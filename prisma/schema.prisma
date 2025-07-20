@@ -2,6 +2,7 @@
 generator client {
   provider = "prisma-client-js"
   output   = "../src/generated/prisma" // Output path for generated client
+  binaryTargets = ["native", "debian-openssl-1.1.x"]
 }
 
 // Database connection configuration
@@ -18,6 +19,8 @@ model User {
   name      String? // User's display name (optional)
   email     String   @unique // Unique email for communications
   phone     String? // Contact number (optional)
+  username  String? // Username from Clerk (optional)
+  imageUrl  String? // Profile image URL from Clerk (optional)
   roles     Role[]   @default([USER]) // System-level roles (array)
   createdAt DateTime @default(now()) // When user was created
   updatedAt DateTime @updatedAt // Last update timestamp

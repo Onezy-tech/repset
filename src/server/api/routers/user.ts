@@ -6,6 +6,38 @@ import { TRPCError } from "@trpc/server";
  * User-related API endpoints
  */
 export const userRouter = router({
+  // Create a new user
+
+  createUser: publicProcedure
+    .input(
+      z.object({
+        name: z.string().min(1, "Name is required"),
+        email: z.string().email("Invalid email address"),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const existingUser = await ctx.prisma.user.findUnique({
+        where: { email: input.email },
+      });
+
+      if (existingUser) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "User with this email already exists",
+        });
+      }
+
+      const user = await ctx.prisma.user.create({
+        data: {
+          name: input.name,
+          email: input.email,
+          clerkId: ctx.auth.userId!,
+        },
+      });
+
+      return user;
+    }),
+
   /**
    * Get the currently authenticated user
    */

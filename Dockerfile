@@ -17,4 +17,14 @@ RUN npx prisma generate
 
 EXPOSE 3000
 
-CMD ["npm", "run", "dev"]
+# Create a startup script that runs migrations and then starts the app
+RUN echo '#!/bin/bash\n\
+set -e\n\
+echo "Running Prisma migrations..."\n\
+npx prisma migrate deploy\n\
+echo "Generating Prisma client..."\n\
+npx prisma generate\n\
+echo "Starting application..."\n\
+npm run dev' > /app/start.sh && chmod +x /app/start.sh
+
+CMD ["/app/start.sh"]
