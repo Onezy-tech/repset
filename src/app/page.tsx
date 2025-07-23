@@ -1,6 +1,7 @@
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import { getUserByClerkId } from "@/lib/auth";
 import { auth } from "@clerk/nextjs/server";
+import Link from "next/link";
 
 export default async function Home() {
   // Get the current user's Clerk ID
@@ -14,6 +15,7 @@ export default async function Home() {
       <SignedIn>
         <div className="flex flex-col items-center gap-4">
           <UserButton />
+          <Link href="/register">Register</Link>
           <h1 className="text-2xl font-bold">Welcome, you're signed in!</h1>
 
           {dbUser ? (

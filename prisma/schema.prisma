@@ -1,7 +1,7 @@
 // Configuration for Prisma Client generation
 generator client {
-  provider = "prisma-client-js"
-  output   = "../src/generated/prisma" // Output path for generated client
+  provider      = "prisma-client-js"
+  output        = "../src/generated/prisma" // Output path for generated client
   binaryTargets = ["native", "debian-openssl-1.1.x"]
 }
 
@@ -26,10 +26,10 @@ model User {
   updatedAt DateTime @updatedAt // Last update timestamp
 
   // One-to-one relations with profile types
-  adminProfile       AdminProfile?
-  memberProfile      MemberProfile?
-  staffProfile       StaffProfile?
-  
+  adminProfile  AdminProfile?
+  memberProfile MemberProfile?
+  staffProfile  StaffProfile?
+
   // One-to-many relations
   userRoles          UserRole[] // Gym-specific roles
   notifications      Notification[] // User notifications
@@ -38,11 +38,11 @@ model User {
   createdMessages    Message[] // Messages sent by user
   classRegistrations ClassRegistration[] // Class bookings
   attendances        Attendance[] // Attendance records
-  
+
   // Relations for ticket management
-  assignedTickets    Ticket[]            @relation("TicketAssignee") // Tickets assigned to user
-  assignedByTickets  Ticket[]            @relation("TicketAssigner") // Tickets assigned by user
-  deletedTickets     Ticket[]            @relation("TicketDeleter") // Tickets deleted by user
+  assignedTickets   Ticket[] @relation("TicketAssignee") // Tickets assigned to user
+  assignedByTickets Ticket[] @relation("TicketAssigner") // Tickets assigned by user
+  deletedTickets    Ticket[] @relation("TicketDeleter") // Tickets deleted by user
 
   // Indexes for performance optimization
   @@index([email]) // Optimize email lookups
@@ -53,7 +53,7 @@ model User {
 // System-wide roles for platform-level permissions
 enum Role {
   SUPERADMIN // Has access to all platform features
-  USER       // Regular user with basic access
+  USER // Regular user with basic access
 }
 
 // Junction model to manage user roles within specific gyms
@@ -71,8 +71,8 @@ model UserRole {
 
 // Gym-specific roles with different permission levels
 enum GymRole {
-  ADMIN  // Can manage gym settings and members
-  STAFF  // Can handle day-to-day operations
+  ADMIN // Can manage gym settings and members
+  STAFF // Can handle day-to-day operations
   MEMBER // Regular gym member with limited access
 }
 
@@ -267,10 +267,10 @@ model PlatformSubscription {
 
 // Possible subscription statuses
 enum SubscriptionStatus {
-  ACTIVE    // Subscription is current and paid
-  INACTIVE  // Subscription is paused or not yet started
+  ACTIVE // Subscription is current and paid
+  INACTIVE // Subscription is paused or not yet started
   CANCELLED // Subscription has been cancelled but not yet expired
-  EXPIRED   // Subscription has ended
+  EXPIRED // Subscription has ended
 }
 
 // Main gym entity representing a physical fitness facility
@@ -315,9 +315,9 @@ model Gym {
 // Possible operational statuses for a gym
 enum GymStatus {
   PENDING_APPROVAL // Newly created, awaiting platform approval
-  ACTIVE           // Fully operational
-  SUSPENDED        // Temporarily inactive due to policy violations or payment issues
-  CLOSED           // Permanently closed
+  ACTIVE // Fully operational
+  SUSPENDED // Temporarily inactive due to policy violations or payment issues
+  CLOSED // Permanently closed
 }
 
 // Facilities and equipment available at a gym
@@ -399,16 +399,16 @@ model Payment {
 // Determines whether payment is for platform or gym subscription
 enum PlanScope {
   PLATFORM // Payment for platform subscription
-  GYM      // Payment for gym membership
+  GYM // Payment for gym membership
 }
 
 // Possible payment processing statuses
 enum PaymentStatus {
-  PENDING     // Payment initiated but not completed
-  AUTHORIZED  // Payment authorized but not captured
-  CAPTURED    // Payment successfully completed
-  FAILED      // Payment failed or declined
-  REFUNDED    // Payment refunded to customer
+  PENDING // Payment initiated but not completed
+  AUTHORIZED // Payment authorized but not captured
+  CAPTURED // Payment successfully completed
+  FAILED // Payment failed or declined
+  REFUNDED // Payment refunded to customer
 }
 
 // Support ticket for platform-level assistance
@@ -445,10 +445,10 @@ model Ticket {
 
 // Possible support ticket statuses
 enum TicketStatus {
-  OPEN     // New ticket awaiting response
-  PENDING  // Awaiting more information from user
+  OPEN // New ticket awaiting response
+  PENDING // Awaiting more information from user
   RESOLVED // Solution provided
-  CLOSED   // Ticket completed and no longer active
+  CLOSED // Ticket completed and no longer active
 }
 
 // Message within a support ticket conversation
@@ -466,9 +466,9 @@ model Message {
 
 // Exercise difficulty levels
 enum Difficulty {
-  BEGINNER     // Suitable for beginners with limited experience
+  BEGINNER // Suitable for beginners with limited experience
   INTERMEDIATE // Suitable for those with some fitness experience
-  ADVANCED     // Suitable for experienced fitness enthusiasts
+  ADVANCED // Suitable for experienced fitness enthusiasts
 }
 
 // Exercise definition - represents a specific workout activity
@@ -583,13 +583,13 @@ model ExerciseTag {
 
 // Diet plan categories based on nutritional goals
 enum DietPlanCategory {
-  GENERAL      // Balanced nutrition without specific goals
-  WEIGHT_LOSS  // Focused on caloric deficit for weight reduction
-  MUSCLE_GAIN  // Higher protein for muscle building
-  MAINTENANCE  // Balanced nutrition to maintain current weight
-  KETO         // High fat, low carb ketogenic diet
-  VEGAN        // Plant-based diet with no animal products
-  OTHER        // Custom or specialized diet plans
+  GENERAL // Balanced nutrition without specific goals
+  WEIGHT_LOSS // Focused on caloric deficit for weight reduction
+  MUSCLE_GAIN // Higher protein for muscle building
+  MAINTENANCE // Balanced nutrition to maintain current weight
+  KETO // High fat, low carb ketogenic diet
+  VEGAN // Plant-based diet with no animal products
+  OTHER // Custom or specialized diet plans
 }
 
 // Member's nutrition plan
@@ -656,8 +656,8 @@ model DietMealItem {
 
 // Workout routine status types
 enum RoutineStatus {
-  DRAFT    // In-progress routine not yet finalized
-  ACTIVE   // Published and ready for use
+  DRAFT // In-progress routine not yet finalized
+  ACTIVE // Published and ready for use
   ARCHIVED // No longer in active use
 }
 
@@ -680,7 +680,6 @@ model WorkoutRoutine {
 
   // Composite primary key (member + routine)
   @@id([memberProfileId, routineId])
-  
   // Indexes for performance optimization
   @@index([memberProfileId, status, updatedAt]) // Optimize member's routine filtering
   @@index([slug]) // Optimize lookup by slug
@@ -708,7 +707,6 @@ model WorkoutRoutineItem {
 
   // Composite primary key (member + routine + sequence)
   @@id([memberProfileId, routineId, sequence])
-  
   // Indexes for performance optimization
   @@index([exerciseId]) // Optimize lookup by exercise
   @@index([memberProfileId, routineId]) // Optimize lookup by routine
@@ -717,9 +715,9 @@ model WorkoutRoutineItem {
 // Possible class statuses
 enum ClassStatus {
   SCHEDULED // Upcoming class
-  ONGOING   // Currently in progress
+  ONGOING // Currently in progress
   COMPLETED // Finished class
-  CANCELED  // Class was canceled
+  CANCELED // Class was canceled
 }
 
 // Group fitness class at a gym
@@ -748,9 +746,9 @@ model Class {
 // Possible registration statuses
 enum RegistrationStatus {
   REGISTERED // Member is signed up
-  ATTENDED   // Member attended the class
-  CANCELLED  // Member cancelled registration
-  NO_SHOW    // Member did not attend
+  ATTENDED // Member attended the class
+  CANCELLED // Member cancelled registration
+  NO_SHOW // Member did not attend
 }
 
 // Member registration for a class
@@ -767,7 +765,6 @@ model ClassRegistration {
 
   // Composite primary key (class + user)
   @@id([classId, userId])
-  
   // Indexes for performance optimization
   @@index([classId]) // Optimize class attendance lookup
   @@index([userId]) // Optimize member schedule lookup
@@ -776,7 +773,7 @@ model ClassRegistration {
 // Sources of attendance records
 enum AttendanceSource {
   MANUAL // Manually recorded by staff
-  CLASS  // Automatically recorded from class check-in
+  CLASS // Automatically recorded from class check-in
 }
 
 // Gym attendance record
