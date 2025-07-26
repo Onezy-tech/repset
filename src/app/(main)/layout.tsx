@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { TRPCProvider } from "@/trpc/provider";
+import Navbar from "@/components/main/Navbar";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -15,9 +16,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>
+       <body className="antialiased">
         <ClerkProvider>
-          <TRPCProvider>{children}</TRPCProvider>
+          <TRPCProvider>
+            {/* <Navbar /> */}
+            {children}
+          </TRPCProvider>
         </ClerkProvider>
       </body>
     </html>
