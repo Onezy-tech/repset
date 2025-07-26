@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { TRPCProvider } from "@/trpc/provider";
-import Navbar from "@/components/main/Navbar";
+import Navbar from "@/components/main/Header";
 
 export const metadata: Metadata = {
   title: "Create Next App",

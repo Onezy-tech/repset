@@ -11,9 +11,5 @@ export default async function Home() {
   // Get the user from our database if they're signed in
   const dbUser = userId ? await getUserByClerkId(userId) : null;
 
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center">
-      <MainPage />
-    </main>
-  );
+  return <MainPage />;
 }
