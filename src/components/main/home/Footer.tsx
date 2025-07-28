@@ -130,8 +130,8 @@ export function FooterWithGrid() {
       >
         <div
           className={cn(
-            "mx-auto flex max-w-6xl items-center justify-between transition-all duration-400 ease-in-out",
-            "border-t border-border bg-background/90 p-4 backdrop-blur-sm pointer-events-auto rounded-t-lg shadow-lg",
+            "mx-auto flex items-center justify-between transition-all duration-400 ease-in-out",
+            "bg-background p-4 pointer-events-auto rounded-t-lg shadow-lg",
             showBar ? "opacity-100 translate-y-0" : "opacity-0 translate-y-full"
           )}
           style={{

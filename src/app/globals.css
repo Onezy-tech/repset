@@ -180,3 +180,15 @@
         font-family: var(--font-subheading);
     }
 }
+
+/* hide scrollbars on WebKit & Firefox */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    /* IE, Edge */
+    scrollbar-width: none;
+    /* Firefox */
+}
