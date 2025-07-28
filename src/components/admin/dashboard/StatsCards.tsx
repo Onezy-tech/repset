@@ -10,47 +10,63 @@ import {
   ArrowDown,
 } from "lucide-react";
 
+type Stat = {
+  title: string;
+  value: string;
+  change: string;
+  trend: "up" | "down";
+  Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  color: "blue" | "green" | "red" | "orange";
+};
+
+const stats: {
+  title: string;
+  value: string;
+  change: string;
+  trend: "up" | "down";
+  Icon: any;
+  color: string;
+}[] = [
+  {
+    title: "Total Members",
+    value: "1,234",
+    change: "+12%",
+    trend: "up",
+    Icon: User,
+    color: "blue",
+  },
+  {
+    title: "Active Subscriptions",
+    value: "987",
+    change: "-5%",
+    trend: "down",
+    Icon: Heart,
+    color: "green",
+  },
+  {
+    title: "Monthly Revenue",
+    value: "$12,345",
+    change: "+8%",
+    trend: "up",
+    Icon: DollarSign,
+    color: "red",
+  },
+  {
+    title: "Maintenance Tasks",
+    value: "3 pending",
+    change: "+1 task",
+    trend: "up",
+    Icon: Wrench,
+    color: "orange",
+  },
+];
+
 export default function StatsCards() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     setIsVisible(true);
   }, []);
-
-  const stats = [
-    {
-      title: "Total Members",
-      value: "1,247",
-      change: "+12%",
-      trend: "up" as const,
-      Icon: User,
-      color: "blue" as const,
-    },
-    {
-      title: "Active Today",
-      value: "342",
-      change: "+8%",
-      trend: "up" as const,
-      Icon: Heart,
-      color: "green" as const,
-    },
-    {
-      title: "Monthly Revenue",
-      value: "$24,580",
-      change: "+15%",
-      trend: "up" as const,
-      Icon: DollarSign,
-      color: "red" as const,
-    },
-    {
-      title: "Equipment Status",
-      value: "96%",
-      change: "-2%",
-      trend: "down" as const,
-      Icon: Wrench,
-      color: "orange" as const,
-    },
-  ];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

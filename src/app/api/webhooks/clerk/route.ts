@@ -2,8 +2,9 @@ import { Webhook } from "svix";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/db";
 
-// Export the config so Next.js doesn't parse the body
-export const config = { api: { bodyParser: false } };
+// Configure the route segment to handle raw body
+export const runtime = 'nodejs';
+export const maxDuration = 30;
 
 type ClerkUser = {
   id: string;

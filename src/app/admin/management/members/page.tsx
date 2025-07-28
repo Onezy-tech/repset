@@ -1,5 +1,5 @@
 // app/admin/members/page.tsx
-import MembersList from "@/components/admin/MembersList";
+import MembersList from "@/components/admin/dashboard/MembersList";
 
 export default function MembersPage() {
   return (

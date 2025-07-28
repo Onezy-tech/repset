@@ -1,14 +1,10 @@
-import ExplorePage from '@/components/main/explore/ExplorePage'
-import React from 'react'
+import ExplorePage from "@/components/main/explore/ExplorePage";
+import React from "react";
 
-type Props = {}
+type Props = {};
 
 const page = (props: Props) => {
-  return (
-    <div>
-      <ExplorePage />
-    </div>
-  )
-}
+  return <ExplorePage />;
+};
 
-export default page
+export default page;

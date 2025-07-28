@@ -291,7 +291,7 @@ model Gym {
   deletedAt            DateTime? // Soft delete timestamp (if deleted)
   deletedByAdminId     String? // Admin who deleted this gym
   creatorId            String // Admin who created this gym
-  creator              AdminProfile          @relation("GymCreator", fields: [creatorId], references: [id])
+  creator              AdminProfile          @relation("GymCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   admins               AdminProfile[]        @relation("GymAdmins") // Admins managing this gym
   userRoles            UserRole[] // User role assignments for this gym
   staffRoleDefinitions StaffRoleDefinition[] // Staff role types defined for this gym
@@ -301,7 +301,7 @@ model Gym {
   images               GymImage[] // Photo gallery
   createdAt            DateTime              @default(now()) // When gym was created
   updatedAt            DateTime              @updatedAt // Last update time
-  AdminProfile         AdminProfile?         @relation(fields: [adminProfileId], references: [id])
+  AdminProfile         AdminProfile?         @relation(fields: [adminProfileId], references: [id], onDelete: Cascade)
   adminProfileId       String?
   GymPlan              GymPlan[] // Membership plans offered
   Payment              Payment[] // Payments associated with this gym

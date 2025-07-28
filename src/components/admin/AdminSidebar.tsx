@@ -47,35 +47,35 @@ const groups: Group[] = [
   {
     label: "Management",
     items: [
-      { href: "/admin/gyms", label: "Gyms", icon: Building },
-      { href: "/admin/members", label: "Members", icon: UserIcon },
-      { href: "/admin/trainers", label: "Trainers", icon: Users },
-      { href: "/admin/classes", label: "Classes", icon: Calendar },
-      { href: "/admin/equipment", label: "Equipment", icon: Coffee },
+      { href: "/admin/management/gyms", label: "Gyms", icon: Building },
+      { href: "/admin/management/members", label: "Members", icon: UserIcon },
+      { href: "/admin/management/trainers", label: "Trainers", icon: Users },
+      { href: "/admin/management/classes", label: "Classes", icon: Calendar },
+      { href: "/admin/management/equipment", label: "Equipment", icon: Coffee },
     ],
   },
   {
     label: "Plans & Tracking",
     items: [
-      { href: "/admin/workouts", label: "Workout Plans", icon: Dumbbell },
-      { href: "/admin/diets", label: "Diet Plans", icon: Coffee },
-      { href: "/admin/attendance", label: "Attendance", icon: CheckSquare },
+      { href: "/admin/tracking/workouts", label: "Workout Plans", icon: Dumbbell },
+      { href: "/admin/tracking/diets", label: "Diet Plans", icon: Coffee },
+      { href: "/admin/tracking/attendance", label: "Attendance", icon: CheckSquare },
     ],
   },
   {
     label: "Transactions",
-    items: [{ href: "/admin/payments", label: "Payments", icon: CreditCard }],
+    items: [{ href: "/admin/transactions/payments", label: "Payments", icon: CreditCard }],
   },
   {
     label: "Analytics",
-    items: [{ href: "/admin/reports", label: "Reports", icon: BarChart2 }],
+    items: [{ href: "/admin/reports/reports", label: "Reports", icon: BarChart2 }],
   },
   {
     label: "Support",
     items: [
-      { href: "/admin/tickets", label: "Tickets", icon: Headphones },
-      { href: "/admin/staff-roles", label: "Staff Roles", icon: Briefcase },
-      { href: "/admin/settings", label: "Settings", icon: Settings2 },
+      { href: "/admin/support/tickets", label: "Tickets", icon: Headphones },
+      { href: "/admin/support/staff-roles", label: "Staff Roles", icon: Briefcase },
+      { href: "/admin/support/settings", label: "Settings", icon: Settings2 },
     ],
   },
 ];
@@ -128,7 +128,7 @@ export default function AdminSidebar() {
       >
         <SignedIn>
           {/* Branding + UserButton */}
-          <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+          <div className="p-4 border-b border-gray-200 flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
                 <UserButton />

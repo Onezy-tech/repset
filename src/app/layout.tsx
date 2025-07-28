@@ -3,6 +3,7 @@ import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { TRPCProvider } from "@/trpc/provider";
 import Loader from "@/components/ui/Loader";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -21,6 +22,7 @@ export default function RootLayout({
           <TRPCProvider>
             <Loader />
             {children}
+            <Toaster richColors position="top-right" />
           </TRPCProvider>
         </ClerkProvider>
       </body>

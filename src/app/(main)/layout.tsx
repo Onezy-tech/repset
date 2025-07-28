@@ -14,9 +14,7 @@ export default function AdminLayout({
       <Header />
 
       {/* Scrollable main content */}
-      <main className="">
-        {children}
-      </main>
+      <main className="mt-[8vh]">{children}</main>
     </div>
   );
 }

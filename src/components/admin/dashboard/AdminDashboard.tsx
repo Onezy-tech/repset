@@ -1,0 +1,26 @@
+import MembersList from "./MembersList";
+import QuickActions from "./QuickActions";
+import RecentActivity from "./RecentActivity";
+import { User, Heart, DollarSign, Wrench } from "lucide-react";
+import RevenueChart from "./RevenueChart";
+import StatsCards from "./StatsCards";
+
+export default function AdminDashboard() {
+
+
+  return (
+    <div className="space-y-6">
+      <StatsCards />
+      <div className="grid lg:grid-cols-2 gap-6">
+        <RevenueChart />
+        <RecentActivity />
+      </div>
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <MembersList />
+        </div>
+        <QuickActions />
+      </div>
+    </div>
+  );
+}

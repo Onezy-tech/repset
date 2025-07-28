@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { router, protectedProcedure, publicProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
-import { GymStatus, ApiResponse, PaginatedResponse } from "../../../trpc/types";
+import {
+  GymStatus,
+  ApiResponse,
+  PaginatedResponse,
+} from "../../../types/types";
+import { Prisma } from "@prisma/client";
 
 // Zod Schema for working hours and input
 const workingHoursSchema = z.object({
@@ -41,107 +46,107 @@ export const gymRouter = router({
   /**
    * Create a new gym (auto-create admin profile and UserRole if needed)
    */
-createGym: protectedProcedure
-  .input(createGymInput)
-  .mutation(async ({ ctx, input }) => {
-    const user = ctx.user;
-    if (!user) {
-      throw new TRPCError({
-        code: "UNAUTHORIZED",
-        message: "You must be signed in to create a gym",
-      });
-    }
-
-    // Generate unique slug
-    const slug =
-      input.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/-+/g, "-")
-        .replace(/^-|-$/g, "") +
-      "-" +
-      Date.now();
-
-    const exists = await ctx.prisma.gym.findUnique({ where: { slug } });
-    if (exists) {
-      throw new TRPCError({
-        code: "CONFLICT",
-        message: "Gym name generates a duplicate URL. Choose another.",
-      });
-    }
-
-    // Main transaction: create admin profile if missing, then gym, amenities, images, and userRole
-    const gym = await ctx.prisma.$transaction(async (tx) => {
-      // 1. Ensure this user has an AdminProfile
-      let adminProfile = await tx.adminProfile.findUnique({
-        where: { userId: user.id },
-      });
-
-      if (!adminProfile) {
-        adminProfile = await tx.adminProfile.create({
-          data: { userId: user.id },
+  createGym: protectedProcedure
+    .input(createGymInput)
+    .mutation(async ({ ctx, input }) => {
+      const user = ctx.user;
+      if (!user) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "You must be signed in to create a gym",
         });
       }
 
-      // 2. Create the gym
-      const newGym = await tx.gym.create({
-        data: {
-          name: input.name,
-          slug,
-          address: input.address,
-          phone: input.phone,
-          email: input.email,
-          website: input.website,
-          latitude: input.latitude,
-          longitude: input.longitude,
-          timezone: input.timezone,
-          description: input.description,
-          workingHours: input.workingHours || [],
-          status: GymStatus.PENDING_APPROVAL,
-          creatorId: adminProfile.id,
-        },
-      });
+      // Generate unique slug
+      const slug =
+        input.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, "") +
+        "-" +
+        Date.now();
 
-      // 3. Add amenities (if any)
-      if (input.amenities?.length) {
-        await tx.gymAmenity.createMany({
-          data: input.amenities.map((a) => ({
+      const exists = await ctx.prisma.gym.findUnique({ where: { slug } });
+      if (exists) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Gym name generates a duplicate URL. Choose another.",
+        });
+      }
+
+      // Main transaction: create admin profile if missing, then gym, amenities, images, and userRole
+      const gym = await ctx.prisma.$transaction(async (tx) => {
+        // 1. Ensure this user has an AdminProfile
+        let adminProfile = await tx.adminProfile.findUnique({
+          where: { userId: user.id },
+        });
+
+        if (!adminProfile) {
+          adminProfile = await tx.adminProfile.create({
+            data: { userId: user.id },
+          });
+        }
+
+        // 2. Create the gym
+        const newGym = await tx.gym.create({
+          data: {
+            name: input.name,
+            slug,
+            address: input.address,
+            phone: input.phone,
+            email: input.email,
+            website: input.website,
+            latitude: input.latitude,
+            longitude: input.longitude,
+            timezone: input.timezone,
+            description: input.description,
+            workingHours: input.workingHours || [],
+            status: GymStatus.PENDING_APPROVAL,
+            creatorId: adminProfile.id,
+          },
+        });
+
+        // 3. Add amenities (if any)
+        if (input.amenities?.length) {
+          await tx.gymAmenity.createMany({
+            data: input.amenities.map((a) => ({
+              gymId: newGym.id,
+              name: a,
+            })),
+          });
+        }
+
+        // 4. Add images (if any)
+        if (input.images?.length) {
+          await tx.gymImage.createMany({
+            data: input.images.map((img) => ({
+              gymId: newGym.id,
+              url: img.url,
+              caption: img.caption,
+              order: img.order,
+            })),
+          });
+        }
+
+        // 5. Add UserRole as ADMIN for this gym
+        await tx.userRole.create({
+          data: {
+            userId: user.id,
             gymId: newGym.id,
-            name: a,
-          })),
+            role: "ADMIN", // Must match your GymRole enum exactly
+          },
         });
-      }
 
-      // 4. Add images (if any)
-      if (input.images?.length) {
-        await tx.gymImage.createMany({
-          data: input.images.map((img) => ({
-            gymId: newGym.id,
-            url: img.url,
-            caption: img.caption,
-            order: img.order,
-          })),
-        });
-      }
-
-      // 5. Add UserRole as ADMIN for this gym
-      await tx.userRole.create({
-        data: {
-          userId: user.id,
-          gymId: newGym.id,
-          role: "ADMIN", // Must match your GymRole enum exactly
-        },
+        return newGym;
       });
 
-      return newGym;
-    });
-
-    return {
-      success: true,
-      data: gym,
-      message: "Gym created successfully",
-    } as ApiResponse<typeof gym>;
-  }),
+      return {
+        success: true,
+        data: gym,
+        message: "Gym created successfully",
+      } as ApiResponse<typeof gym>;
+    }),
 
   /**
    * Paginated gyms with filters
@@ -351,10 +356,19 @@ createGym: protectedProcedure
    * Gyms managed by current admin
    */
   getMyGyms: protectedProcedure.query(async ({ ctx }) => {
+    // Check if user exists in context
+    if (!ctx.user || !ctx.user.id) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User not found in database. Please sign up first.",
+      });
+    }
+
     const adminProfile = await ctx.prisma.adminProfile.findUnique({
-      where: { userId: ctx.user!.id },
+      where: { userId: ctx.user.id },
     });
     if (!adminProfile) return { success: true, data: [] };
+    
     const gyms = await ctx.prisma.gym.findMany({
       where: {
         OR: [
@@ -372,5 +386,10 @@ createGym: protectedProcedure
       orderBy: { createdAt: "desc" },
     });
     return { success: true, data: gyms };
+  }),
+
+  getAmenities: protectedProcedure.query(async ({ ctx }) => {
+    const amenities = await ctx.prisma.gymAmenity.findMany();
+    return { success: true, data: amenities };
   }),
 });
