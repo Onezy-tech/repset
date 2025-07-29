@@ -1,5 +1,5 @@
 // src/server/routers/gym/getGyms.ts
-import { findGyms } from "@/server/services/gymServices";
+import { findGyms } from "@/server/services/gym";
 import { router, publicProcedure } from "../../../trpc";
 import { paginationInput } from "./gymSchema";
 import { PaginatedResponse } from "@/types/types";

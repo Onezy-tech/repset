@@ -1,5 +1,6 @@
 // src/server/routers/gym/myGyms.ts
-import { findMyGyms } from "@/server/services/gymServices";
+
+import { findMyGyms } from "@/server/services/gym";
 import { router, protectedProcedure } from "../../../trpc";
 import { ApiResponse } from "@/types/types";
 

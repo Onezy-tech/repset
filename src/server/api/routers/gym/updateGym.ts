@@ -1,5 +1,6 @@
 // src/server/routers/gym/updateGym.ts
-import { updateGym } from "@/server/services/gymServices";
+
+import { updateGym } from "@/server/services/gym";
 import { router, protectedProcedure } from "../../../trpc";
 import { updateGymInput } from "./gymSchema";
 import { ApiResponse } from "@/types/types";

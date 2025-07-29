@@ -1,8 +1,16 @@
+// app/admin/[id]/management/members/page.tsx  (or wherever MembersList is used)
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { Eye, Edit2, MoreVertical, Search, ChevronDown } from "lucide-react";
+import {
+  Eye,
+  Edit2,
+  MoreVertical,
+  Search,
+  ChevronDown,
+  Plus,
+} from "lucide-react";
 import { api } from "@/trpc";
 import InlineLoader from "@/components/ui/InlineLoader";
 import { ErrorDisplay } from "../management/gym/ErrorDisplay";
@@ -17,14 +25,12 @@ export default function MembersList({
   gymId,
   showAll = false,
 }: MembersListProps) {
-  // Fetch gym data, including its userRoles
   const {
     data: gymResp,
     isLoading,
     error,
   } = api.gym.byId.getGymById.useQuery({ id: gymId });
 
-  // Local UI state
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<"all" | string>("all");
   const [isMounted, setIsMounted] = useState(false);
@@ -33,28 +39,46 @@ export default function MembersList({
     setIsMounted(true);
   }, []);
 
-  // Always call hooks in same order: derive members list
   const allMembers = useMemo<MemberType[]>(() => {
     if (!gymResp?.success || !gymResp.data) return [];
-    const roles = gymResp.data.userRoles;
-    return roles
-      .filter((r: any) => r.role === "MEMBER")
-      .map((r: any) => ({
+    interface MemberRole {
+      userId: string | number;
+      role: string;
+      user: {
+        name?: string;
+        email: string;
+      };
+      gymSubscription?: {
+        plan: {
+          name: string;
+        };
+        status?: string;
+        startDate?: string | number | Date;
+        nextBillingAt?: string | number | Date;
+      };
+    }
+
+    interface GymRespData {
+      userRoles: MemberRole[];
+    }
+
+    return (gymResp.data as GymRespData).userRoles
+      .filter((r: MemberRole) => r.role === "MEMBER")
+      .map((r: MemberRole) => ({
         id: Number(r.userId),
-        name: r.user.name || "",
+        name: r.user.name ?? "",
         email: r.user.email,
-        plan: r.gymSubscription?.plan.name || "",
-        status: (r.gymSubscription?.status || "ACTIVE").toLowerCase(),
+        plan: r.gymSubscription?.plan.name ?? "",
+        status: (r.gymSubscription?.status ?? "ACTIVE").toLowerCase(),
         joinDate: new Date(
-          r.gymSubscription?.startDate || Date.now()
+          r.gymSubscription?.startDate ?? Date.now()
         ).toLocaleDateString(),
         lastCheckIn: new Date(
-          r.gymSubscription?.nextBillingAt || Date.now()
+          r.gymSubscription?.nextBillingAt ?? Date.now()
         ).toLocaleDateString(),
       }));
   }, [gymResp]);
 
-  // Apply search & filter
   const filtered = useMemo(() => {
     return allMembers.filter((m) => {
       const matchesSearch =
@@ -65,14 +89,14 @@ export default function MembersList({
     });
   }, [allMembers, searchTerm, filterStatus]);
 
-  // Early returns after hooks
   if (isLoading) return <InlineLoader />;
-  if (error || !gymResp?.success)
+  if (error || !gymResp?.success) {
     return (
       <ErrorDisplay
-        error={error || gymResp?.error || "Failed to load members"}
+        error={error ?? gymResp?.error ?? "Failed to load members"}
       />
     );
+  }
 
   const display = showAll ? filtered : filtered.slice(0, 5);
 
@@ -87,14 +111,23 @@ export default function MembersList({
         <h2 className="text-xl font-bold text-gray-900">
           {showAll ? "All Members" : "Recent Members"}
         </h2>
-        {!showAll && (
+        <div className="flex items-center space-x-4">
+          {!showAll && (
+            <Link
+              href={`/admin/${gymId}/management/members`}
+              className="text-sm text-red-600 hover:text-red-700 flex items-center"
+            >
+              View All <ChevronDown className="w-4 h-4 ml-1 rotate-180" />
+            </Link>
+          )}
           <Link
-            href={`/admin/${gymId}/members`}
-            className="text-sm text-red-600 hover:text-red-700 flex items-center"
+            href={`/admin/${gymId}/management/members/add`}
+            className="flex items-center px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
           >
-            View All <ChevronDown className="w-4 h-4 ml-1 rotate-180" />
+            <Plus className="w-4 h-4 mr-1" />
+            Add Member
           </Link>
-        )}
+        </div>
       </div>
 
       {/* Filters */}
@@ -153,7 +186,7 @@ export default function MembersList({
             {display.map((member) => (
               <tr
                 key={member.id}
-                className="hover:bg-gray-50 transition-colors duration-150 cursor-pointer"
+                className="hover:bg-gray-50 transition-colors duration-150"
               >
                 <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
                   {member.name}
@@ -185,13 +218,13 @@ export default function MembersList({
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600 flex space-x-2">
                   <Link
-                    href={`/admin/${gymId}/members/${member.id}`}
+                    href={`/admin/${gymId}/management/members/${member.id}`}
                     className="p-1 hover:text-red-600"
                   >
                     <Eye className="w-5 h-5" />
                   </Link>
                   <Link
-                    href={`/admin/${gymId}/members/${member.id}/edit`}
+                    href={`/admin/${gymId}/management/members/${member.id}/edit`}
                     className="p-1 hover:text-red-600"
                   >
                     <Edit2 className="w-5 h-5" />

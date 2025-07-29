@@ -21,7 +21,7 @@ model User {
   phone     String? // Contact number (optional)
   username  String? // Username from Clerk (optional)
   imageUrl  String? // Profile image URL from Clerk (optional)
-  roles     Role[]   @default([USER]) // System-level roles (array)
+  platformRoles     Role     @default(USER) // System-level roles (single value)
   createdAt DateTime @default(now()) // When user was created
   updatedAt DateTime @updatedAt // Last update timestamp
 
@@ -48,11 +48,13 @@ model User {
   @@index([email]) // Optimize email lookups
   @@index([clerkId]) // Optimize auth provider ID lookups
   @@index([createdAt]) // Optimize sorting/filtering by creation date
+  @@index([platformRoles]) // Optimize platform roles lookups
 }
 
 // System-wide roles for platform-level permissions
 enum Role {
   SUPERADMIN // Has access to all platform features
+  ADMIN // Can manage gyms and users
   USER // Regular user with basic access
 }
 
@@ -60,9 +62,9 @@ enum Role {
 model UserRole {
   id        String   @id @default(cuid()) // Unique identifier
   userId    String // Reference to user
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   gymId     String // Reference to gym
-  gym       Gym      @relation(fields: [gymId], references: [id])
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
   role      GymRole // Role within this specific gym
   createdAt DateTime @default(now()) // When role was assigned
 
@@ -90,6 +92,7 @@ model AdminProfile {
   StaffRoleAssignment  StaffRoleAssignment[] // Staff roles assigned by this admin
   Gym                  Gym[] // Additional gym relation
   Ticket               Ticket[] // Additional ticket relation
+  MemberInvite         MemberInvite[]
 }
 
 // Member user profile - represents gym members/clients
@@ -230,7 +233,7 @@ model PlatformPlan {
   id            String                 @id @default(cuid()) // Unique identifier
   name          String // Plan name (e.g., "Basic", "Premium")
   description   String? // Plan description
-  price         Float // Cost of the plan
+  price         Decimal                @db.Decimal(10, 2) // Cost of the plan
   duration      Int // Duration in days
   features      PlatformFeature[]      @relation("PlanFeatures") // Features included
   subscriptions PlatformSubscription[] // Active subscriptions to this plan
@@ -286,7 +289,7 @@ model Gym {
   longitude            Float? // Geographic coordinates for mapping
   timezone             String // Local timezone for scheduling
   description          String? // Detailed description
-  workingHours         Json? // Operating hours in JSON format
+  workingHours         WorkingHour[]         @relation("GymWorkingHours") // Operating hours in JSON format
   status               GymStatus             @default(PENDING_APPROVAL) // Current operational status
   deletedAt            DateTime? // Soft delete timestamp (if deleted)
   deletedByAdminId     String? // Admin who deleted this gym
@@ -306,10 +309,23 @@ model Gym {
   GymPlan              GymPlan[] // Membership plans offered
   Payment              Payment[] // Payments associated with this gym
   Attendance           Attendance[] // Attendance records at this gym
+  MemberInvite         MemberInvite[]
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
   @@index([status]) // Optimize filtering by status
+}
+
+model WorkingHour {
+  id        String   @id @default(cuid())
+  gymId     String
+  gym       Gym      @relation("GymWorkingHours", fields: [gymId], references: [id], onDelete: Cascade)
+  day       String
+  openTime  String
+  closeTime String
+  isOpen    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // Possible operational statuses for a gym
@@ -322,10 +338,12 @@ enum GymStatus {
 
 // Facilities and equipment available at a gym
 model GymAmenity {
-  id    String @id @default(cuid()) // Unique identifier
-  gymId String // Associated gym
-  gym   Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  name  String // Amenity name (e.g., "Pool", "Sauna", "Free Parking")
+  id        String   @id @default(cuid()) // Unique identifier
+  gymId     String // Associated gym
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name      String // Amenity name (e.g., "Pool", "Sauna", "Free Parking")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([gymId, name]) // Prevent duplicate amenities for a gym
 }
@@ -441,6 +459,22 @@ model Ticket {
   @@index([createdByAdminProfileId]) // Optimize filtering by creator
   @@index([assignedToSuperAdminUserId]) // Optimize filtering by assignee
   @@index([createdAt]) // Optimize sorting by creation date
+}
+
+model MemberInvite {
+  id                      String       @id @default(cuid())
+  gymId                   String // Which gym they're being invited to
+  gym                     Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  email                   String       @db.VarChar(255) // Invitee’s email
+  role                    GymRole // ADMIN | STAFF | MEMBER
+  invitedByAdminProfileId String // Who sent the invite
+  invitedByAdminProfile   AdminProfile @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: Cascade)
+  createdAt               DateTime     @default(now())
+  updatedAt               DateTime     @updatedAt
+
+  @@unique([gymId, email])
+  @@index([gymId])
+  @@index([email])
 }
 
 // Possible support ticket statuses

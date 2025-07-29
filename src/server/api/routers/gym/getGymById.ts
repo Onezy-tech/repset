@@ -1,5 +1,6 @@
 // src/server/routers/gym/getGymById.ts
-import { findGymById } from "@/server/services/gymServices";
+
+import { findGymById } from "@/server/services/gym";
 import { router, publicProcedure } from "../../../trpc";
 import { idInput } from "./gymSchema";
 import { ApiResponse } from "@/types/types";

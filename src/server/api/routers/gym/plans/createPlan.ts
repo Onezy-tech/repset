@@ -1,9 +1,9 @@
 // src/server/routers/createPlanRouter.ts
 import { protectedProcedure, router } from "@/server/trpc";
 import { GymPlanInput } from "../gymSchema";
-import { createGymPlan, updateGymPlan } from "@/server/services/gymServices";
 import { ApiResponse } from "@/types/types";
 import z from "zod";
+import { createGymPlan, updateGymPlan } from "@/server/services/plan";
 
 export const createPlanRouter = router({
   createPlan: protectedProcedure
