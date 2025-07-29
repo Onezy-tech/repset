@@ -296,19 +296,68 @@ export async function createGymPlan(
   const { prisma, user } = ctx;
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
 
-  // Ensure the gym exists
-  const gym = await prisma.gym.findUnique({
+  // 1) ensure the gym exists and isn’t soft-deleted
+  const gym = await prisma.gym.findFirst({
     where: { id: input.gymId, deletedAt: null },
   });
-  if (!gym)
+  if (!gym) {
     throw new TRPCError({ code: "NOT_FOUND", message: "Gym not found" });
+  }
 
-  // Create the plan
-  return prisma.gymPlan.create({
+  // 2) (Optional) enforce that the user is an admin of this gym
+  const role = await prisma.userRole.findUnique({
+    where: { userId_gymId: { userId: user.id, gymId: gym.id } },
+  });
+  if (role?.role !== "ADMIN") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Not an admin" });
+  }
+
+  // 3) create the plan — only the real fields
+  const plan = await prisma.gymPlan.create({
     data: {
-      ...input,
       gymId: gym.id,
-      createdById: user.id,
+      name: input.name,
+      description: input.description,
+      price: input.price,
+      durationDays: input.durationDays,
+    },
+  });
+
+  return plan;
+}
+
+export async function updateGymPlan(
+  ctx: { prisma: any; user: { id: string } },
+  input: z.infer<typeof GymPlanInput>
+) {
+  const { prisma, user } = ctx;
+  if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+
+  // 1) ensure the plan exists
+  const plan = await prisma.gymPlan.findUnique({
+    where: { id: input.id },
+    include: { gym: true },
+  });
+  if (!plan) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Plan not found" });
+  }
+
+  // 2) (Optional) enforce that the user is an admin of this gym
+  const role = await prisma.userRole.findUnique({
+    where: { userId_gymId: { userId: user.id, gymId: plan.gymId } },
+  });
+  if (role?.role !== "ADMIN") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Not an admin" });
+  }
+
+  // 3) update the plan
+  return prisma.gymPlan.update({
+    where: { id: input.id },
+    data: {
+      name: input.name,
+      description: input.description,
+      price: input.price,
+      durationDays: input.durationDays,
     },
   });
 }
@@ -319,4 +368,15 @@ export async function findGymPlans(ctx: { prisma: any }, gymId: string) {
     orderBy: { price: "asc" },
   });
   return plans;
+}
+
+export async function findGymPlanById(ctx: { prisma: any }, id: string) {
+  const plan = await ctx.prisma.gymPlan.findUnique({
+    where: { id },
+    include: { gym: true },
+  });
+  if (!plan) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Plan not found" });
+  }
+  return plan;
 }

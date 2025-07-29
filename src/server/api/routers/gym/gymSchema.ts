@@ -64,10 +64,10 @@ export const updateGymInput = idInput.merge(
 );
 
 export const GymPlanInput = z.object({
+  id: z.string().optional(),
   name: z.string().min(1).max(100),
   price: z.number().min(0),
-  duration: z.number().min(1),
+  durationDays: z.number().min(1),
   description: z.string().optional(),
   gymId: z.string(),
-  
 });
