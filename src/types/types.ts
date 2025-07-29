@@ -25,7 +25,7 @@ export type RouterOutputs = inferRouterOutputs<AppRouter>;
  */
 export enum Role {
   SUPERADMIN = "SUPERADMIN",
-  USER = "USER"
+  USER = "USER",
 }
 
 /**
@@ -34,7 +34,7 @@ export enum Role {
 export enum GymRole {
   ADMIN = "ADMIN",
   STAFF = "STAFF",
-  MEMBER = "MEMBER"
+  MEMBER = "MEMBER",
 }
 
 /**
@@ -44,7 +44,7 @@ export enum SubscriptionStatus {
   ACTIVE = "ACTIVE",
   INACTIVE = "INACTIVE",
   CANCELLED = "CANCELLED",
-  EXPIRED = "EXPIRED"
+  EXPIRED = "EXPIRED",
 }
 
 /**
@@ -54,7 +54,7 @@ export enum GymStatus {
   PENDING_APPROVAL = "PENDING_APPROVAL",
   ACTIVE = "ACTIVE",
   SUSPENDED = "SUSPENDED",
-  CLOSED = "CLOSED"
+  CLOSED = "CLOSED",
 }
 
 /**
@@ -62,7 +62,7 @@ export enum GymStatus {
  */
 export enum PlanScope {
   PLATFORM = "PLATFORM",
-  GYM = "GYM"
+  GYM = "GYM",
 }
 
 /**
@@ -73,7 +73,7 @@ export enum PaymentStatus {
   AUTHORIZED = "AUTHORIZED",
   CAPTURED = "CAPTURED",
   FAILED = "FAILED",
-  REFUNDED = "REFUNDED"
+  REFUNDED = "REFUNDED",
 }
 
 /**
@@ -83,7 +83,7 @@ export enum TicketStatus {
   OPEN = "OPEN",
   PENDING = "PENDING",
   RESOLVED = "RESOLVED",
-  CLOSED = "CLOSED"
+  CLOSED = "CLOSED",
 }
 
 /**
@@ -92,7 +92,7 @@ export enum TicketStatus {
 export enum Difficulty {
   BEGINNER = "BEGINNER",
   INTERMEDIATE = "INTERMEDIATE",
-  ADVANCED = "ADVANCED"
+  ADVANCED = "ADVANCED",
 }
 
 /**
@@ -100,7 +100,7 @@ export enum Difficulty {
  */
 export enum MediaType {
   IMAGE = "IMAGE",
-  VIDEO = "VIDEO"
+  VIDEO = "VIDEO",
 }
 
 /**
@@ -113,7 +113,7 @@ export enum DietPlanCategory {
   MAINTENANCE = "MAINTENANCE",
   KETO = "KETO",
   VEGAN = "VEGAN",
-  OTHER = "OTHER"
+  OTHER = "OTHER",
 }
 
 /**
@@ -122,7 +122,7 @@ export enum DietPlanCategory {
 export enum RoutineStatus {
   DRAFT = "DRAFT",
   ACTIVE = "ACTIVE",
-  ARCHIVED = "ARCHIVED"
+  ARCHIVED = "ARCHIVED",
 }
 
 /**
@@ -132,7 +132,7 @@ export enum ClassStatus {
   SCHEDULED = "SCHEDULED",
   ONGOING = "ONGOING",
   COMPLETED = "COMPLETED",
-  CANCELED = "CANCELED"
+  CANCELED = "CANCELED",
 }
 
 /**
@@ -142,7 +142,7 @@ export enum RegistrationStatus {
   REGISTERED = "REGISTERED",
   ATTENDED = "ATTENDED",
   CANCELLED = "CANCELLED",
-  NO_SHOW = "NO_SHOW"
+  NO_SHOW = "NO_SHOW",
 }
 
 /**
@@ -150,7 +150,7 @@ export enum RegistrationStatus {
  */
 export enum AttendanceSource {
   MANUAL = "MANUAL",
-  CLASS = "CLASS"
+  CLASS = "CLASS",
 }
 
 // =====================================
@@ -550,6 +550,16 @@ export interface MeasurementType {
   updatedAt: Date;
 }
 
+export type MemberType = {
+  id: number;
+  name: string;
+  email: string;
+  plan: string;
+  status: string;
+  joinDate: string;
+  lastCheckIn: string;
+};
+
 /**
  * One row per member, per timestamp, per metric
  */
@@ -826,7 +836,7 @@ export interface QueryOptions {
   page?: number;
   limit?: number;
   sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
+  sortOrder?: "asc" | "desc";
   search?: string;
   filters?: Record<string, any>;
 }

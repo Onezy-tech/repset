@@ -1,0 +1,73 @@
+// src/server/schemas/gymSchemas.ts
+import { GymStatus } from "@/types/types";
+import { z } from "zod";
+
+export const workingHoursSchema = z.object({
+  day: z.string().min(1),
+  open: z.string().min(1),
+  close: z.string().min(1),
+  isOpen: z.boolean().default(true),
+});
+
+export const createGymInput = z.object({
+  name: z.string().min(1).max(100),
+  address: z.string().min(1),
+  description: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().email().optional(),
+  website: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().url().optional()
+  ),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  timezone: z.string().default("UTC"),
+  workingHours: z.array(workingHoursSchema).optional(),
+  amenities: z.array(z.string()).optional(),
+  images: z
+    .array(
+      z.object({
+        url: z.string().url(),
+        caption: z.string().optional(),
+        order: z.number().default(0),
+      })
+    )
+    .optional(),
+});
+
+export const paginationInput = z.object({
+  page: z.number().min(1).default(1),
+  limit: z.number().min(1).max(100).default(10),
+  search: z.string().optional(),
+  status: z.nativeEnum(GymStatus).optional(),
+  sortBy: z.enum(["name", "createdAt", "updatedAt"]).default("createdAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc"),
+});
+
+export const idInput = z.object({ id: z.string() });
+export const slugInput = z.object({ slug: z.string() });
+
+export const updateGymInput = idInput.merge(
+  z.object({
+    name: z.string().min(1).max(100).optional(),
+    address: z.string().min(1).optional(),
+    description: z.string().optional(),
+    phone: z.string().optional(),
+    email: z.string().email().optional(),
+    website: z.string().url().optional(),
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
+    timezone: z.string().optional(),
+    workingHours: z.array(workingHoursSchema).optional(),
+    status: z.nativeEnum(GymStatus).optional(),
+  })
+);
+
+export const GymPlanInput = z.object({
+  name: z.string().min(1).max(100),
+  price: z.number().min(0),
+  duration: z.number().min(1),
+  description: z.string().optional(),
+  gymId: z.string(),
+  
+});

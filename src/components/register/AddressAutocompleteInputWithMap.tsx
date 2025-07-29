@@ -1,95 +1,149 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { MapPin, Crosshair, Loader2 } from "lucide-react";
-import { useLoadScript, GoogleMap, Marker } from "@react-google-maps/api";
+import { AnimatePresence, motion } from "framer-motion";
+import { GoogleMap, Libraries, useLoadScript } from "@react-google-maps/api";
 import { api } from "@/trpc";
 
+const LIBRARIES: Libraries = ["places", "marker"];
 const MAP_HEIGHT = 210;
-const LIBRARIES: Array<"places"> = ["places"];
-const GOOGLE_API_KEY = process.env.GOOGLE_MAPS_API_KEY!;
+const AUTOCOMPLETE_MINLEN = 3;
+const MAP_OPTIONS: google.maps.MapOptions = {
+  mapId: process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID,
+  disableDefaultUI: true,
+  zoomControl: true,
+  clickableIcons: false,
+  gestureHandling: "greedy",
+  mapTypeControl: false,
+  streetViewControl: false,
+  fullscreenControl: false,
+};
 
-type AddressAutocompleteInputWithMapProps = {
+const GOOGLE_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!;
+
+type Props = {
   value: string;
-  onChange: (v: string) => void;
+  onChange: (val: string) => void;
   lat?: number;
   lng?: number;
   setLatLng: (lat: number, lng: number) => void;
 };
 
-export const AddressAutocompleteInputWithMap = React.forwardRef<
-  HTMLInputElement,
-  AddressAutocompleteInputWithMapProps
->(({ value, onChange, lat, lng, setLatLng }, ref) => {
+export const AddressAutocompleteInputWithMap: React.FC<Props> = ({
+  value,
+  onChange,
+  lat,
+  lng,
+  setLatLng,
+}) => {
   const [inputValue, setInputValue] = useState(value || "");
-  const [suggestions, setSuggestions] = useState<any[]>([]);
-  const [focused, setFocused] = useState(false);
   const [loading, setLoading] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [focused, setFocused] = useState(false);
 
   const { isLoaded } = useLoadScript({
     googleMapsApiKey: GOOGLE_API_KEY,
     libraries: LIBRARIES,
   });
 
-  // tRPC hooks
   const autocomplete = api.googleMaps.autocomplete.useMutation();
   const placeDetails = api.googleMaps.placeDetails.useMutation();
 
-  // Fetch suggestions via backend (tRPC)
+  // 1) Autocomplete suggestions
   const fetchSuggestions = async (input: string) => {
     setSuggestions([]);
-    if (input.length < 3) return;
+    if (input.length < AUTOCOMPLETE_MINLEN) return;
     setLoading(true);
     try {
       const data = await autocomplete.mutateAsync({ input });
       setSuggestions(data.predictions || []);
-    } catch {
-      setSuggestions([]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
-  // Fetch place details via backend (tRPC)
-  const pick = async (item: any) => {
+  // 2) Pick one suggestion → pull details
+  const pickSuggestion = async (prediction: any) => {
     setLoading(true);
     try {
-      const data = await placeDetails.mutateAsync({ place_id: item.place_id });
-      const loc = data.result.geometry.location;
-      onChange(data.result.formatted_address);
+      const detail = await placeDetails.mutateAsync({
+        place_id: prediction.place_id,
+      });
+      const loc = detail.result.geometry.location;
+      const addr = detail.result.formatted_address;
       setLatLng(loc.lat, loc.lng);
-      setInputValue(data.result.formatted_address);
+      onChange(addr);
+      setInputValue(addr);
       setSuggestions([]);
-    } catch {}
-    setLoading(false);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Browser geolocation + reverse geocode
-  const handleGeoLocation = () => {
+  // 3) Reverse‐geocode typed address on blur
+  const geocodeAddress = async (addr: string) => {
+    if (!addr) return;
+    setLoading(true);
+    try {
+      const data = await autocomplete.mutateAsync({ input: addr });
+      if (data.predictions?.[0]) {
+        await pickSuggestion(data.predictions[0]);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 4) Browser GPS
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation not supported.");
+      return;
+    }
     setGeoLoading(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude } = pos.coords;
+      async ({ coords }) => {
+        const { latitude, longitude } = coords;
         setLatLng(latitude, longitude);
-        fetch(
-          `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_API_KEY}`
-        )
-          .then((r) => r.json())
-          .then((d) => {
-            if (d.results?.[0]?.formatted_address) {
-              onChange(d.results[0].formatted_address);
-              setInputValue(d.results[0].formatted_address);
-            }
-          })
-          .finally(() => setGeoLoading(false));
+        try {
+          const resp = await fetch(
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_API_KEY}`
+          );
+          const json = await resp.json();
+          if (json.status === "OK" && json.results[0]) {
+            const addr = json.results[0].formatted_address;
+            onChange(addr);
+            setInputValue(addr);
+          }
+        } finally {
+          setGeoLoading(false);
+        }
       },
-      () => setGeoLoading(false)
+      () => {
+        alert("Unable to fetch your location.");
+        setGeoLoading(false);
+      }
     );
   };
 
+  // 5) AdvancedMarkerElement on map load
+  const onMapLoad = useCallback(
+    (map: google.maps.Map) => {
+      // @ts-ignore: using new marker namespace
+      new window.google.maps.marker.AdvancedMarkerElement({
+        map,
+        position: { lat: lat!, lng: lng! },
+      });
+    },
+    [lat, lng]
+  );
+
   return (
     <div className="relative w-full">
+      {/* Address input + geolocate */}
       <div className="flex gap-2 mb-2 items-center">
         <div className="relative flex-1">
           <Input
@@ -99,23 +153,20 @@ export const AddressAutocompleteInputWithMap = React.forwardRef<
               onChange(e.target.value);
               fetchSuggestions(e.target.value);
             }}
-            placeholder="Type address..."
+            placeholder="Gym address"
             onFocus={() => setFocused(true)}
-            onBlur={() => setTimeout(() => setFocused(false), 150)}
-            className="flex-1 pr-10"
+            onBlur={(e) => {
+              setTimeout(() => setFocused(false), 150);
+              geocodeAddress(e.target.value);
+            }}
+            className={`pr-10 ${focused ? "ring-2 ring-primary/50" : ""}`}
+            autoComplete="off"
           />
           {loading && (
-            <span className="absolute right-2 top-1/2 -translate-y-1/2">
-              <Loader2 className="animate-spin w-4 h-4 text-gray-400" />
-            </span>
+            <Loader2 className="absolute right-2 top-1/2 -translate-y-1/2 animate-spin text-muted-foreground" />
           )}
         </div>
-        <Button
-          variant="outline"
-          type="button"
-          onClick={handleGeoLocation}
-          disabled={geoLoading}
-        >
+        <Button variant="outline" onClick={useMyLocation} disabled={geoLoading}>
           {geoLoading ? (
             <Loader2 className="animate-spin w-4 h-4" />
           ) : (
@@ -124,46 +175,51 @@ export const AddressAutocompleteInputWithMap = React.forwardRef<
         </Button>
       </div>
 
-      {/* Dropdown suggestions */}
-      {focused && suggestions.length > 0 && (
-        <div className="absolute z-10 w-full bg-white shadow rounded-lg max-h-60 overflow-y-auto">
-          {suggestions.map((s: any, i: number) => (
-            <button
-              key={i}
-              type="button"
-              onMouseDown={() => pick(s)}
-              className="w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center gap-2"
-            >
-              <MapPin className="text-blue-600" /> {s.description}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Suggestions dropdown */}
+      <AnimatePresence>
+        {focused && suggestions.length > 0 && (
+          <motion.ul
+            initial={{ opacity: 0, y: -5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="absolute z-20 w-full bg-popover rounded-lg shadow-md mt-1 max-h-60 overflow-y-auto border border-border"
+          >
+            {suggestions.map((s, i) => (
+              <li
+                key={i}
+                onMouseDown={() => pickSuggestion(s)}
+                className="flex items-center px-4 py-2 gap-2 cursor-pointer hover:bg-accent/50"
+              >
+                <MapPin className="text-primary" size={18} />
+                <span className="text-foreground">{s.description}</span>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
 
-      {/* Map */}
-      <div className="mt-3 w-full h-[210px] rounded-lg overflow-hidden border">
-        {isLoaded && lat && lng ? (
+      {/* Map preview */}
+      <div
+        className="mt-3 w-full rounded-lg overflow-hidden border border-border bg-muted"
+        style={{ height: MAP_HEIGHT }}
+      >
+        {isLoaded && lat != null && lng != null ? (
           <GoogleMap
             mapContainerStyle={{ width: "100%", height: MAP_HEIGHT }}
             center={{ lat, lng }}
             zoom={16}
-            options={{
-              disableDefaultUI: true,
-              zoomControl: true,
-              clickableIcons: false,
-              gestureHandling: "greedy",
-            }}
-          >
-            <Marker position={{ lat, lng }} />
-          </GoogleMap>
+            options={MAP_OPTIONS}
+            onLoad={onMapLoad}
+          />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400">
-            <MapPin size={32} /> Enter address to preview
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+            <MapPin size={32} />
+            <span className="ml-3">Enter address to preview on map</span>
           </div>
         )}
       </div>
     </div>
   );
-});
+};
 
 AddressAutocompleteInputWithMap.displayName = "AddressAutocompleteInputWithMap";

@@ -27,26 +27,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
       where: { clerkId: authData.userId },
       select: { id: true, clerkId: true },
     });
-    
-    // If user doesn't exist in database but is authenticated with Clerk, create them
-    if (!dbUser) {
-      try {
-        dbUser = await prisma.user.create({
-          data: {
-            clerkId: authData.userId,
-            // Add any other required fields here
-          },
-          select: { id: true, clerkId: true },
-        });
-      } catch (error) {
-        // If creation fails, user might have been created by another request
-        dbUser = await prisma.user.findUnique({
-          where: { clerkId: authData.userId },
-          select: { id: true, clerkId: true },
-        });
-      }
-    }
-    
+
     if (dbUser) user = dbUser;
   }
 

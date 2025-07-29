@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   UserPlus,
   Calendar,
@@ -11,15 +12,21 @@ import {
   ArrowRight,
 } from "lucide-react";
 
+// Define each quick action with a dynamic path generator
 type QuickAction = {
   title: string;
   description: string;
   Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   color: "red" | "blue" | "green" | "purple" | "orange" | "indigo";
-  action: () => void;
+  path: (gymId: string) => string;
 };
 
-export default function QuickActions() {
+interface QuickActionsProps {
+  gymId: string;
+}
+
+export default function QuickActions({ gymId }: QuickActionsProps) {
+  const router = useRouter();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -32,42 +39,42 @@ export default function QuickActions() {
       description: "Register a new gym member",
       Icon: UserPlus,
       color: "red",
-      action: () => console.log("Add member"),
+      path: (id) => `/admin/${id}/members/add`,
     },
     {
       title: "Schedule Class",
       description: "Create a new fitness class",
       Icon: Calendar,
       color: "blue",
-      action: () => console.log("Schedule class"),
+      path: (id) => `/admin/${id}/classes/schedule`,
     },
     {
       title: "Equipment Check",
       description: "Log equipment maintenance",
       Icon: Wrench,
       color: "green",
-      action: () => console.log("Equipment check"),
+      path: (id) => `/admin/${id}/maintenance/equipment`,
     },
     {
       title: "Send Notification",
       description: "Notify all members",
       Icon: Bell,
       color: "purple",
-      action: () => console.log("Send notification"),
+      path: (id) => `/admin/${id}/notifications/send`,
     },
     {
       title: "Generate Report",
       description: "Create monthly report",
       Icon: FileText,
       color: "orange",
-      action: () => console.log("Generate report"),
+      path: (id) => `/admin/${id}/reports/generate`,
     },
     {
       title: "Manage Payments",
       description: "Process pending payments",
       Icon: DollarSign,
       color: "indigo",
-      action: () => console.log("Manage payments"),
+      path: (id) => `/admin/${id}/payments`,
     },
   ];
 
@@ -86,7 +93,7 @@ export default function QuickActions() {
 
       <div className="space-y-3">
         {actions.map((act, index) => {
-          const { Icon, color, title, description, action } = act;
+          const { Icon, color, title, description, path } = act;
 
           const bgTextClass =
             color === "red"
@@ -104,7 +111,7 @@ export default function QuickActions() {
           return (
             <button
               key={index}
-              onClick={action}
+              onClick={() => router.push(path(gymId))}
               className={`w-full flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-all duration-200 group ${
                 isVisible
                   ? "opacity-100 translate-x-0"

@@ -140,11 +140,13 @@ export function GymRegistrationForm() {
   const longitude = watch("longitude");
 
   // tRPC mutation for creating gym
-  const createGymMutation = api.gym.createGym.useMutation({
+  const createGymMutation = api.gym.create.createGym.useMutation({
     onSuccess: (result) => {
       if (result.success) {
         toast.success("🎉 Gym registered successfully!");
-        router.push("/admin/dashboard");
+        if (result.data) {
+          router.push(`/admin/${result.data.id}/dashboard`);
+        }
       } else {
         toast.error("Failed to register gym. Please try again.");
       }
@@ -269,10 +271,11 @@ export function GymRegistrationForm() {
                   control={control}
                   render={({ field }) => (
                     <AddressAutocompleteInputWithMap
-                      {...field}
+                      value={field.value || ""}
+                      onChange={field.onChange}
                       lat={latitude}
                       lng={longitude}
-                      setLatLng={(lat, lng) => {
+                      setLatLng={(lat: number, lng: number) => {
                         setValue("latitude", lat);
                         setValue("longitude", lng);
                       }}

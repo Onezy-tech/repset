@@ -1,93 +1,78 @@
-// components/admin/MembersList.tsx
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import Link from "next/link";
 import { Eye, Edit2, MoreVertical, Search, ChevronDown } from "lucide-react";
+import { api } from "@/trpc";
+import InlineLoader from "@/components/ui/InlineLoader";
+import { ErrorDisplay } from "../management/gym/ErrorDisplay";
+import { MemberType } from "@/types/types";
 
-interface Member {
-  id: number;
-  name: string;
-  email: string;
-  plan: string;
-  status: "active" | "inactive" | "expired";
-  joinDate: string;
-  lastCheckIn: string;
+interface MembersListProps {
+  gymId: string;
+  showAll?: boolean;
 }
 
-const SAMPLE_MEMBERS: Member[] = [
-  {
-    id: 1,
-    name: "Sarah Johnson",
-    email: "sarah.j@email.com",
-    plan: "Premium",
-    status: "active",
-    joinDate: "2024-01-15",
-    lastCheckIn: "2024-02-10",
-  },
-  {
-    id: 2,
-    name: "Mike Chen",
-    email: "mike.chen@email.com",
-    plan: "Basic",
-    status: "active",
-    joinDate: "2024-02-01",
-    lastCheckIn: "2024-02-09",
-  },
-  {
-    id: 3,
-    name: "Emma Wilson",
-    email: "emma.w@email.com",
-    plan: "Premium",
-    status: "active",
-    joinDate: "2023-12-20",
-    lastCheckIn: "2024-02-08",
-  },
-  {
-    id: 4,
-    name: "James Rodriguez",
-    email: "james.r@email.com",
-    plan: "Basic",
-    status: "inactive",
-    joinDate: "2024-01-10",
-    lastCheckIn: "2024-01-25",
-  },
-  {
-    id: 5,
-    name: "Lisa Anderson",
-    email: "lisa.a@email.com",
-    plan: "VIP",
-    status: "active",
-    joinDate: "2023-11-05",
-    lastCheckIn: "2024-02-10",
-  },
-  // …more
-];
-
 export default function MembersList({
+  gymId,
   showAll = false,
-}: {
-  showAll?: boolean;
-}) {
+}: MembersListProps) {
+  // Fetch gym data, including its userRoles
+  const {
+    data: gymResp,
+    isLoading,
+    error,
+  } = api.gym.byId.getGymById.useQuery({ id: gymId });
+
+  // Local UI state
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"all" | Member["status"]>(
-    "all"
-  );
+  const [filterStatus, setFilterStatus] = useState<"all" | string>("all");
   const [isMounted, setIsMounted] = useState(false);
 
-  // simulate mount animation
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
+  // Always call hooks in same order: derive members list
+  const allMembers = useMemo<MemberType[]>(() => {
+    if (!gymResp?.success || !gymResp.data) return [];
+    const roles = gymResp.data.userRoles;
+    return roles
+      .filter((r: any) => r.role === "MEMBER")
+      .map((r: any) => ({
+        id: Number(r.userId),
+        name: r.user.name || "",
+        email: r.user.email,
+        plan: r.gymSubscription?.plan.name || "",
+        status: (r.gymSubscription?.status || "ACTIVE").toLowerCase(),
+        joinDate: new Date(
+          r.gymSubscription?.startDate || Date.now()
+        ).toLocaleDateString(),
+        lastCheckIn: new Date(
+          r.gymSubscription?.nextBillingAt || Date.now()
+        ).toLocaleDateString(),
+      }));
+  }, [gymResp]);
+
+  // Apply search & filter
   const filtered = useMemo(() => {
-    return SAMPLE_MEMBERS.filter((m) => {
+    return allMembers.filter((m) => {
       const matchesSearch =
         m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         m.email.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === "all" || m.status === filterStatus;
       return matchesSearch && matchesStatus;
     });
-  }, [searchTerm, filterStatus]);
+  }, [allMembers, searchTerm, filterStatus]);
+
+  // Early returns after hooks
+  if (isLoading) return <InlineLoader />;
+  if (error || !gymResp?.success)
+    return (
+      <ErrorDisplay
+        error={error || gymResp?.error || "Failed to load members"}
+      />
+    );
 
   const display = showAll ? filtered : filtered.slice(0, 5);
 
@@ -103,12 +88,12 @@ export default function MembersList({
           {showAll ? "All Members" : "Recent Members"}
         </h2>
         {!showAll && (
-          <a
-            href="/admin/members"
+          <Link
+            href={`/admin/${gymId}/members`}
             className="text-sm text-red-600 hover:text-red-700 flex items-center"
           >
             View All <ChevronDown className="w-4 h-4 ml-1 rotate-180" />
-          </a>
+          </Link>
         )}
       </div>
 
@@ -128,8 +113,8 @@ export default function MembersList({
           <div className="relative">
             <select
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="appearance-none w-full border border-gray-300 rounded-lg px-4 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-red-500 cursor-pointer"
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="appearance-none w-full text-black border border-gray-300 rounded-lg px-4 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-red-500 cursor-pointer"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -182,11 +167,11 @@ export default function MembersList({
                 <td className="px-4 py-3 whitespace-nowrap">
                   <span
                     className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      member.status === "active"
-                        ? "bg-green-100 text-green-800"
-                        : member.status === "inactive"
-                        ? "bg-yellow-100 text-yellow-800"
-                        : "bg-red-100 text-red-800"
+                      {
+                        active: "bg-green-100 text-green-800",
+                        inactive: "bg-yellow-100 text-yellow-800",
+                        expired: "bg-red-100 text-red-800",
+                      }[member.status]
                     }`}
                   >
                     {member.status}
@@ -199,12 +184,18 @@ export default function MembersList({
                   {member.lastCheckIn}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600 flex space-x-2">
-                  <button className="p-1 hover:text-red-600">
+                  <Link
+                    href={`/admin/${gymId}/members/${member.id}`}
+                    className="p-1 hover:text-red-600"
+                  >
                     <Eye className="w-5 h-5" />
-                  </button>
-                  <button className="p-1 hover:text-red-600">
+                  </Link>
+                  <Link
+                    href={`/admin/${gymId}/members/${member.id}/edit`}
+                    className="p-1 hover:text-red-600"
+                  >
                     <Edit2 className="w-5 h-5" />
-                  </button>
+                  </Link>
                   <button className="p-1 hover:text-red-600">
                     <MoreVertical className="w-5 h-5" />
                   </button>

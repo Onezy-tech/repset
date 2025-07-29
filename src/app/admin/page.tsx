@@ -9,7 +9,7 @@ const AdminRedirectPage = () => {
   const router = useRouter();
 
   // Fetch gyms associated with the current user
-  const { data: gymsResponse, isLoading, error } = api.gym.getMyGyms.useQuery();
+  const { data: gymsResponse, isLoading, error } = api.gym.my.getMyGyms.useQuery();
 
   useEffect(() => {
     // Don't redirect while loading
@@ -26,7 +26,7 @@ const AdminRedirectPage = () => {
 
     if (gyms.length > 0) {
       // User has gyms, redirect to dashboard
-      router.push("/admin/dashboard");
+      router.push(`/admin/${gyms[0].id}/dashboard`);
     } else {
       // User has no gyms, redirect to gym registration
       router.push("/gym/register");
