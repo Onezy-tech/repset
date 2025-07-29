@@ -21,6 +21,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export default function PlanDetailsPage() {
   const { id: gymId, planId } = useParams() as { id: string; planId: string };
@@ -34,18 +35,27 @@ export default function PlanDetailsPage() {
     id: planId,
   });
 
-  // mutations
+  // update mutation
   const updatePlan = api.gym.gymPlan.updatePlan.useMutation({
     onSuccess: async () => {
-      // invalidate and refetch the single-plan query
       await utils.gym.getPlans.getById.invalidate({ id: planId });
+      toast.success("Plan updated successfully");
+      router.push(`/admin/${gymId}/management/plans`);
       setIsEditing(false);
     },
+    onError: (err) => {
+      toast.error(`Update failed: ${err.message}`);
+    },
   });
+
+  // delete mutation
   const deletePlan = api.gym.gymPlan.deletePlan.useMutation({
     onSuccess: () => {
-      // after deletion, navigate back to list
+      toast.success("Plan deleted successfully");
       router.push(`/admin/${gymId}/management/plans`);
+    },
+    onError: (err) => {
+      toast.error(`Delete failed: ${err.message}`);
     },
   });
 
@@ -61,12 +71,7 @@ export default function PlanDetailsPage() {
   useEffect(() => {
     if (data?.plan) {
       const { name, price, durationDays, description } = data.plan;
-      setForm({
-        name,
-        price,
-        durationDays,
-        description: description ?? "",
-      });
+      setForm({ name, price, durationDays, description: description ?? "" });
     }
   }, [data]);
 
@@ -89,9 +94,26 @@ export default function PlanDetailsPage() {
     });
   };
 
+  // delete handler
+  const onDelete = () => {
+    toast(
+      <div>
+        <div className="font-semibold text-red-600 mb-1">Confirm Deletion</div>
+        <div className="mb-2">This action cannot be undone.</div>
+        <Button
+          variant="destructive"
+          size="sm"
+          onClick={() => deletePlan.mutate({ id: plan.id })}
+        >
+          Delete
+        </Button>
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 font-inter">
-      <div className="bg-white rounded-2xl shadow-lg">
+      <div className="bg-white rounded-2xl shadow-lg mx-auto">
         {/* HEADER */}
         <div className="py-6 px-4 flex items-center justify-between">
           <Link
@@ -137,14 +159,7 @@ export default function PlanDetailsPage() {
                 <Button size="sm" onClick={() => setIsEditing(true)}>
                   <Edit2 className="w-4 h-4 mr-1" /> Edit
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    confirm("Delete this plan?") &&
-                    deletePlan.mutate({ id: plan.id })
-                  }
-                >
+                <Button variant="outline" size="sm" onClick={onDelete}>
                   <Trash2 className="w-4 h-4 mr-1" /> Delete
                 </Button>
               </>
@@ -190,10 +205,7 @@ export default function PlanDetailsPage() {
                   type="number"
                   value={form.durationDays}
                   onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      durationDays: +e.target.value,
-                    }))
+                    setForm((f) => ({ ...f, durationDays: +e.target.value }))
                   }
                   className="w-24 text-black"
                 />

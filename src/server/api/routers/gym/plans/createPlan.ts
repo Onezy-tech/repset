@@ -3,6 +3,7 @@ import { protectedProcedure, router } from "@/server/trpc";
 import { GymPlanInput } from "../gymSchema";
 import { createGymPlan, updateGymPlan } from "@/server/services/gymServices";
 import { ApiResponse } from "@/types/types";
+import z from "zod";
 
 export const createPlanRouter = router({
   createPlan: protectedProcedure
@@ -34,5 +35,21 @@ export const createPlanRouter = router({
         data: updatedPlan,
         message: "Plan updated successfully",
       } as ApiResponse<typeof updatedPlan>;
+    }),
+
+  deletePlan: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      if (!ctx.user) {
+        throw new Error("User not authenticated");
+      }
+      const deletedPlan = await ctx.prisma.gymPlan.delete({
+        where: { id: input.id },
+      });
+      return {
+        success: true,
+        data: deletedPlan,
+        message: "Plan deleted successfully",
+      } as ApiResponse<typeof deletedPlan>;
     }),
 });
