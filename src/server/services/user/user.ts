@@ -7,13 +7,11 @@ export async function createUserFromClerk({
   clerkId,
   email,
   name,
-  username,
   imageUrl,
 }: {
   clerkId: string;
   email: string;
   name?: string | null;
-  username?: string | null;
   imageUrl?: string | null;
 }) {
   try {
@@ -22,11 +20,10 @@ export async function createUserFromClerk({
         clerkId,
         email,
         name: name || null,
-        username: username || null,
         imageUrl: imageUrl || null,
       },
     });
-    
+
     return { success: true, user };
   } catch (error) {
     console.error("Error creating user:", error);

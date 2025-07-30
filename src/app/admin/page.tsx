@@ -1,47 +1,23 @@
-"use client";
+// app/admin/page.tsx   ← server component
+import { prisma } from "@/db";
+import { getServerAuthSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { api } from "@/trpc";
-import Loader from "@/components/ui/Loader";
+export default async function AdminPage() {
+  const session = await getServerAuthSession();
+  if (!session) redirect("/auth/signin");
 
-const AdminRedirectPage = () => {
-  const router = useRouter();
+  // fetch gyms from DB directly
+  const gyms = await prisma.gym.findMany({
+    where: { creatorId: session.user.id },
+    take: 1,
+  });
 
-  // Fetch gyms associated with the current user
-  const { data: gymsResponse, isLoading, error } = api.gym.my.getMyGyms.useQuery();
-
-  useEffect(() => {
-    // Don't redirect while loading
-    if (isLoading) return;
-
-    // If there's an error, redirect to gym registration as fallback
-    if (error) {
-      router.push("/gym/register");
-      return;
-    }
-
-    // Check if user has any gyms
-    const gyms = gymsResponse?.data || [];
-
-    if (gyms.length > 0) {
-      // User has gyms, redirect to dashboard
-      router.push(`/admin/${gyms[0].id}/dashboard`);
-    } else {
-      // User has no gyms, redirect to gym registration
-      router.push("/gym/register");
-    }
-  }, [gymsResponse, isLoading, error, router]);
-
-  // Show loading state while determining redirect
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600 mx-auto mb-4"></div>
-        <Loader />
-      </div>
-    </div>
-  );
-};
-
-export default AdminRedirectPage;
+  if (gyms.length > 0) {
+    redirect(`/admin/${gyms[0].id}/dashboard`);
+  } else {
+    console.log("Admin gyms:", gyms);
+    console.log("Admin session:", session);
+    redirect("/gym/register");
+  }
+}

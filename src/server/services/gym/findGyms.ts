@@ -25,6 +25,12 @@ export async function findGyms(
       skip,
       take: limit,
       orderBy: { [sortBy]: sortOrder },
+      include: {
+        amenities: true,
+        images: { orderBy: { order: "asc" } },
+        workingHours: { orderBy: { day: "asc" } }, // Include working hours
+        _count: { select: { userRoles: true, classes: true } },
+      },
     }),
     prisma.gym.count({ where }),
   ]);

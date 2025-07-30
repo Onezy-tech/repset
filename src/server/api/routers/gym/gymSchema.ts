@@ -2,11 +2,12 @@
 import { GymStatus } from "@/types/types";
 import { z } from "zod";
 
+// Schema that matches the WorkingHourInput type from types.ts
 export const workingHoursSchema = z.object({
-  day: z.string().min(1),
-  open: z.string().min(1),
-  close: z.string().min(1),
-  isOpen: z.boolean().default(true),
+  day: z.string().min(1), // Day of the week
+  open: z.string().min(1), // Opening time (e.g., "06:00")
+  close: z.string().min(1), // Closing time (e.g., "22:00")
+  isOpen: z.boolean().default(true), // Whether the gym is open on this day
 });
 
 export const createGymInput = z.object({

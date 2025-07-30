@@ -1,30 +1,38 @@
-FROM node:20-bullseye
+# syntax=docker/dockerfile:1
 
+# ── Stage 0: Install & generate Prisma client ──
+FROM node:22-bullseye AS deps
 WORKDIR /app
 
-# Copy package files for dependency installation
-COPY package.json package-lock.json* ./
+# Copy manifests & schema
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
 
-# Clean install dependencies and ensure we get the right platform binaries
-RUN npm ci --omit=dev && \
-    npm ci --include=dev
-
-# Copy the rest of the application
-COPY . .
-
-# Generate Prisma client
+# Install everything & generate
+RUN npm ci
 RUN npx prisma generate
 
+# ── Stage 1: Build your app ──
+FROM node:22-bullseye AS builder
+WORKDIR /app
+
+# Bring in deps and source
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+# Build step (e.g. Next.js, CRA, etc.)
+RUN npm run build
+
+# ── Stage 2: Production runtime ──
+FROM node:22-bullseye AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Copy only what’s needed
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=deps    /app/node_modules ./node_modules
+COPY package.json ./
+
 EXPOSE 3000
-
-# Create a startup script that runs migrations and then starts the app
-RUN echo '#!/bin/bash\n\
-set -e\n\
-echo "Running Prisma migrations..."\n\
-npx prisma migrate deploy\n\
-echo "Generating Prisma client..."\n\
-npx prisma generate\n\
-echo "Starting application..."\n\
-npm run dev' > /app/start.sh && chmod +x /app/start.sh
-
-CMD ["/app/start.sh"]
+CMD ["npm", "start"]

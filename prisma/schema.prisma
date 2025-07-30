@@ -19,7 +19,6 @@ model User {
   name      String? // User's display name (optional)
   email     String   @unique // Unique email for communications
   phone     String? // Contact number (optional)
-  username  String? // Username from Clerk (optional)
   imageUrl  String? // Profile image URL from Clerk (optional)
   platformRoles     Role     @default(USER) // System-level roles (single value)
   createdAt DateTime @default(now()) // When user was created

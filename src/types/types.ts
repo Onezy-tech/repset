@@ -23,8 +23,9 @@ export type RouterOutputs = inferRouterOutputs<AppRouter>;
 /**
  * System-wide roles for platform-level permissions
  */
-export enum Role {
+export enum PlatformRole {
   SUPERADMIN = "SUPERADMIN",
+  ADMIN = "ADMIN",
   USER = "USER",
 }
 
@@ -166,9 +167,8 @@ export interface User {
   name?: string;
   email: string;
   phone?: string;
-  username?: string;
   imageUrl?: string;
-  roles: Role[];
+  roles: PlatformRole;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -299,6 +299,30 @@ export interface PlatformSubscription {
 // =====================================
 
 /**
+ * Working hours for a gym - represents daily operating hours
+ */
+export interface WorkingHour {
+  id: string;
+  gymId: string;
+  day: string; // e.g., "Monday", "Tuesday", etc.
+  openTime: string; // e.g., "06:00"
+  closeTime: string; // e.g., "22:00"
+  isOpen: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
+ * Input type for working hours (used in forms and API calls)
+ */
+export interface WorkingHourInput {
+  day: string;
+  open: string; // Maps to openTime in database
+  close: string; // Maps to closeTime in database
+  isOpen: boolean;
+}
+
+/**
  * Main gym entity representing a physical fitness facility
  */
 export interface Gym {
@@ -313,7 +337,7 @@ export interface Gym {
   longitude?: number;
   timezone: string;
   description?: string;
-  workingHours?: any; // JSON type
+  workingHours?: WorkingHour[]; // Changed from any to WorkingHour[]
   status: GymStatus;
   deletedAt?: Date;
   deletedByAdminId?: string;

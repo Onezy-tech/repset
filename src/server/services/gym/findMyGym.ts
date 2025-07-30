@@ -20,6 +20,7 @@ export async function findMyGyms(ctx: { prisma: any; user: { id: string } }) {
     include: {
       amenities: true,
       images: { orderBy: { order: "asc" } },
+      workingHours: { orderBy: { day: "asc" } }, // Include working hours
       GymPlan: true,
       _count: { select: { userRoles: true, classes: true } },
       userRoles: {

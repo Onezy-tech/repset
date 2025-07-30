@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { router, publicProcedure, protectedProcedure } from "../../trpc";
+import { router, publicProcedure, protectedProcedure } from "../../../trpc";
 import { TRPCError } from "@trpc/server";
 
 /**
@@ -73,7 +73,7 @@ export const userRouter = router({
           id: true,
           name: true,
           email: true,
-          roles: true,
+          platformRoles: true,
           createdAt: true,
           adminProfile: {
             select: {

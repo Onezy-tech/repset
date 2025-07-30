@@ -9,6 +9,7 @@ export async function findGymById(ctx: { prisma: any }, id: string) {
       admins: true,
       amenities: true,
       images: { orderBy: { order: "asc" } },
+      workingHours: { orderBy: { day: "asc" } }, // Include working hours
       GymPlan: { orderBy: { price: "asc" } },
       classes: {
         where: { startTime: { gte: new Date() } },

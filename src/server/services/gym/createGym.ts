@@ -25,8 +25,8 @@ export async function createGym(
     throw new TRPCError({ code: "CONFLICT", message: "Duplicate slug" });
   }
 
-  // strip out relational fields so they aren’t spread into tx.gym.create
-  const { amenities, images, ...gymData } = input;
+  // strip out relational fields so they aren't spread into tx.gym.create
+  const { amenities, images, workingHours, ...gymData } = input;
 
   return prisma.$transaction(async (tx: any) => {
     // 1) ensure adminProfile
@@ -39,18 +39,30 @@ export async function createGym(
       });
     }
 
-    // 2) create the Gym without amenities/images
+    // 2) create the Gym without working hours, amenities, and images
     const newGym = await tx.gym.create({
       data: {
         ...gymData,
         slug,
-        workingHours: input.workingHours || [],
         status: GymStatus.PENDING_APPROVAL,
         creatorId: adminProfile.id,
       },
     });
 
-    // 3) create amenities rows
+    // 3) create working hours records
+    if (workingHours?.length) {
+      await tx.workingHour.createMany({
+        data: workingHours.map((wh) => ({
+          gymId: newGym.id,
+          day: wh.day,
+          openTime: wh.open, // Map 'open' to 'openTime'
+          closeTime: wh.close, // Map 'close' to 'closeTime'
+          isOpen: wh.isOpen,
+        })),
+      });
+    }
+
+    // 4) create amenities rows
     if (amenities?.length) {
       await tx.gymAmenity.createMany({
         data: amenities.map((name: string) => ({
@@ -60,7 +72,7 @@ export async function createGym(
       });
     }
 
-    // 4) create images rows
+    // 5) create images rows
     if (images?.length) {
       await tx.gymImage.createMany({
         data: images.map((img) => ({
@@ -72,10 +84,11 @@ export async function createGym(
       });
     }
 
-    // 5) assign ADMIN role
+    // 6) assign ADMIN role
     await tx.userRole.create({
       data: { userId: user.id, gymId: newGym.id, role: "ADMIN" },
     });
+    
 
     return newGym;
   });

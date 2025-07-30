@@ -151,7 +151,7 @@ export default function Header() {
             <>
               <SignInButton mode="modal">
                 <span
-                  className={`font-medium transition-colors hover:text-red-600 ${
+                  className={`font-medium transition-colors hover:text-red-600 cursor-pointer ${
                     scrolled ? "text-gray-700" : "text-white"
                   }`}
                 >
@@ -159,7 +159,7 @@ export default function Header() {
                 </span>
               </SignInButton>
               <SignUpButton mode="modal">
-                <span className="bg-red-600 text-white px-5 py-2 rounded-lg hover:bg-red-700 transform hover:scale-105">
+                <span className="bg-red-600 text-white px-3 py-1 rounded-lg hover:bg-red-700 transform hover:scale-105">
                   Free Trial
                 </span>
               </SignUpButton>
@@ -221,12 +221,12 @@ export default function Header() {
             {!isSignedIn ? (
               <>
                 <SignInButton mode="modal">
-                  <span className="block font-medium text-gray-700 hover:text-red-600">
+                  <span className="block font-medium text-gray-700 hover:text-red-600 cursor-pointer">
                     Login
                   </span>
                 </SignInButton>
                 <SignUpButton mode="modal">
-                  <span className="block bg-red-600 text-white px-5 py-2 rounded-lg text-center hover:bg-red-700">
+                  <span className="block bg-red-600 text-white px-3 py-1 rounded-lg text-center hover:bg-red-700">
                     Free Trial
                   </span>
                 </SignUpButton>

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/db";
 
 // Configure the route segment to handle raw body
-export const runtime = 'nodejs';
+export const runtime = "nodejs";
 export const maxDuration = 30;
 
 type ClerkUser = {
@@ -11,7 +11,6 @@ type ClerkUser = {
   email_addresses: { email_address: string }[];
   first_name?: string;
   last_name?: string;
-  username?: string;
   image_url?: string;
 };
 
@@ -53,7 +52,6 @@ export async function POST(req: NextRequest) {
   const email = user.email_addresses?.[0]?.email_address;
   const name =
     [user.first_name, user.last_name].filter(Boolean).join(" ") || null;
-  const username = user.username || null;
   const imageUrl = user.image_url || null;
 
   if (!clerkId || !email) {
@@ -70,8 +68,8 @@ export async function POST(req: NextRequest) {
       // Create or update the user in your database
       await prisma.user.upsert({
         where: { clerkId },
-        create: { clerkId, email, name, username, imageUrl },
-        update: { email, name, username, imageUrl },
+        create: { clerkId, email, name, imageUrl },
+        update: { email, name, imageUrl },
       });
       console.info(`✅ User ${eventType}: ${clerkId}`);
       return NextResponse.json({ ok: true, type: eventType }, { status: 200 });

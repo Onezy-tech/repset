@@ -28,7 +28,40 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
       select: { id: true, clerkId: true },
     });
 
-    if (dbUser) user = dbUser;
+    if (!dbUser) {
+      console.log(`Creating new user for clerkId: ${authData.userId}`);
+      try {
+        // Get additional user info from Clerk if needed
+        const { clerkClient } = await import("@clerk/nextjs/server");
+        const clerkUser = await (clerkClient as any).users.getUser(
+          authData.userId
+        );
+
+        // Auto-create user if they don't exist in database
+        dbUser = await prisma.user.create({
+          data: {
+            clerkId: authData.userId,
+            email:
+              clerkUser.emailAddresses[0]?.emailAddress ||
+              `user-${authData.userId}@placeholder.com`,
+            name:
+              clerkUser.firstName && clerkUser.lastName
+                ? `${clerkUser.firstName} ${clerkUser.lastName}`
+                : clerkUser.username || null,
+            phone: clerkUser.phoneNumbers[0]?.phoneNumber || null,
+            imageUrl: clerkUser.imageUrl || null,
+          },
+          select: { id: true, clerkId: true },
+        });
+        console.log(`Successfully created user with id: ${dbUser.id}`);
+      } catch (error) {
+        console.error("Error creating user in database:", error);
+        // If we can't create the user, we'll still continue but user will be null
+        // This prevents the entire request from failing
+      }
+    }
+
+    user = dbUser;
   }
 
   return {
