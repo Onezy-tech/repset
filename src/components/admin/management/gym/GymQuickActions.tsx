@@ -1,39 +1,67 @@
 "use client";
 import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { PlusCircle, FilePlus, UserPlus, UserCheck } from "lucide-react";
 import Link from "next/link";
 
-export const GymQuickActions: React.FC<{ gymId: string }> = ({ gymId }) => (
-  <div className="bg-white rounded-lg shadow-lg p-6">
-    <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h3>
-    <div className="space-y-3">
-      <Link
-        href="/gym/register"
-        className="flex items-center justify-center w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-      >
-        <PlusCircle className="w-4 h-4 mr-2" /> Add New Gym
-      </Link>
+type Props = {
+  gymId: string;
+};
 
-      <Link
-        href={`/admin/${gymId}/management/plans/add`}
-        className="flex items-center justify-center w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
-      >
-        <FilePlus className="w-4 h-4 mr-2" /> Create Gym Plan
-      </Link>
+export const GymQuickActions: React.FC<Props> = ({ gymId }) => {
+  const actions = [
+    {
+      href: `/gym/register`,
+      label: "Add New Gym",
+      icon: PlusCircle,
+      color: "bg-red-600 hover:bg-red-700 text-white",
+    },
+    {
+      href: `/admin/${gymId}/management/plans/add`,
+      label: "Create Plan",
+      icon: FilePlus,
+      color: "bg-blue-100 hover:bg-blue-600 text-blue-800",
+    },
+    {
+      href: `/admin/${gymId}/management/members/add`,
+      label: "Invite Member",
+      icon: UserPlus,
+      color: "bg-green-100 hover:bg-green-600 text-green-800",
+    },
+    {
+      href: `/admin/${gymId}/management/staff/add`,
+      label: "Add Staff",
+      icon: UserCheck,
+      color: "bg-purple-100 hover:bg-purple-600 text-purple-800",
+    },
+  ];
 
-      <Link
-        href={`/admin/${gymId}/management/members/add`}
-        className="flex items-center justify-center w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
-      >
-        <UserPlus className="w-4 h-4 mr-2" /> Add Member
-      </Link>
-
-      <Link
-        href={`/admin/${gymId}/management/staff/add`}
-        className="flex items-center justify-center w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
-      >
-        <UserCheck className="w-4 h-4 mr-2" /> Add Staff
-      </Link>
-    </div>
-  </div>
-);
+  return (
+    <Card className="bg-white shadow-md p-0 pb-4">
+      <CardHeader className="bg-background rounded-t-lg text-white p-2">
+        <CardTitle className="font-bold text-lg m-0 p-0 text-center">
+          Quick Actions
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {actions.map((action, index) => {
+          const Icon = action.icon;
+          return (
+            <Button
+              key={index}
+              asChild
+              className={`w-full justify-start font-medium transition-all duration-200 ${action.color}`}
+              variant="ghost"
+            >
+              <Link href={action.href}>
+                <Icon className="w-5 h-5 mr-3" />
+                <span>{action.label}</span>
+              </Link>
+            </Button>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+};

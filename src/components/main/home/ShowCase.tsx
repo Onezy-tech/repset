@@ -303,7 +303,7 @@ const TrainerHubView: FC = () => (
           Client Progress
         </CardTitle>
         <CardDescription className="text-muted-foreground">
-          Monitor your clients' consistency.
+          Monitor your clients&apos; consistency.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -433,7 +433,7 @@ const MemberPortalView: FC = () => (
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="font-subheading text-foreground">
-                Today's Workout: Leg Day
+                Today&apos;s Workout: Leg Day
               </CardTitle>
               <CardDescription className="text-muted-foreground">
                 Stay consistent, stay strong.

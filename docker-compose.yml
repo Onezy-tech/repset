@@ -12,7 +12,9 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   web:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
     ports:
       - "3000:3000"
       - "5555:5555"
@@ -21,8 +23,12 @@ services:
     depends_on:
       - db
     volumes:
+      - .:/app
       - /app/node_modules
       - /app/.next
+    environment:
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
     develop:
       watch:
         - path: ./

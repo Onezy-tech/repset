@@ -1,7 +1,7 @@
 // app/admin/[id]/management/members/add/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/trpc";
@@ -17,76 +17,120 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { GymPlan } from "@/types/types";
+import { Gym, GymPlan, GymRole } from "@/types/types";
 
 export default function AddMemberPage() {
-  const { id: gymId } = useParams() as { id: string };
-  const router = useRouter();
-
-  // fetch available plans
-  const {
-    data: plansResp,
-    isLoading: plansLoading,
-    error: plansError,
-  } = api.gym.getPlans.getAll.useQuery(gymId);
-
-  // const createMember = api.gym.gymMember.createMember.useMutation({
-  //   onSuccess: () => {
-  //     toast.success("Member added successfully");
-  //     router.push(`/admin/${gymId}/management/members`);
-  //   },
-  //   onError: (err) => {
-  //     toast.error(`Failed to add member: ${err.message}`);
-  //   },
-  // });
-
+  const [gym, setGym] = useState<Gym | null>(null);
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [planId, setPlanId] = useState("");
+  const [role, setRole] = useState<GymRole>(GymRole.MEMBER);
+  const [planId, setPlanId] = useState<string | undefined>(undefined);
+  const [plans, setPlans] = useState<GymPlan[]>([]);
   const [errors, setErrors] = useState<{
+    name?: string;
     email?: string;
     phone?: string;
     planId?: string;
   }>({});
 
-  if (plansLoading) return <InlineLoader />;
-  if (plansError || !plansResp?.plans) {
-    return <p className="text-red-600 text-center">Failed to load plans.</p>;
-  }
+  const { id: gymId } = useParams() as { id: string };
+  const router = useRouter();
+  const user = api.user.me.useQuery();
 
+  // Get admin profile for the current user
+  const adminProfile = user.data?.adminProfile;
+
+  const { data: gymData } = api.gym.byId.getGymById.useQuery(
+    { id: gymId },
+    { enabled: Boolean(gymId) }
+  );
+
+  useEffect(() => {
+    if (gymData?.success) {
+      setGym(gymData.data);
+      setPlans(gymData.data.GymPlan || []);
+    }
+  }, [gymData]);
+
+  // 3) tRPC mutation to create an invite
+  const invite = api.gym.memberInvites.createInvite.useMutation({
+    onSuccess: () => {
+      toast.success("Invite sent!");
+      router.push(`/admin/${gymId}/management/invites`);
+    },
+    onError: (err) => {
+      toast.error(`Failed: ${err.message}`);
+    },
+  });
+
+  // 6) Validate inputs
   const validate = () => {
     const errs: typeof errors = {};
-    if (!email.trim()) {
-      errs.email = "Email is required";
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
-      errs.email = "Invalid email address";
-    }
-    if (!phone.trim()) {
-      errs.phone = "Phone number is required";
-    } else if (!/^\+?\d{7,15}$/.test(phone.trim())) {
-      errs.phone = "Invalid phone number";
-    }
-    if (!planId) {
-      errs.planId = "Please select a plan";
-    }
+    if (!name.trim()) errs.name = "Name is required";
+    if (!email.trim()) errs.email = "Email is required";
+    else if (!/\S+@\S+\.\S+/.test(email)) errs.email = "Invalid email";
+    if (!phone.trim()) errs.phone = "Phone is required";
+    else if (!/^\+?\d{7,15}$/.test(phone.trim())) errs.phone = "Invalid phone";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  // const handleSubmit = (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   if (!validate()) return;
-  //   createMember.mutate({
-  //     gymId,
-  //     email: email.trim(),
-  //     phone: phone.trim(),
-  //     planId,
-  //   });
-  // };
+  // 7) Submit handler
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate() || !adminProfile) return;
 
+    invite.mutate({
+      gymId,
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      role,
+      planId,
+      invitedByAdminProfileId: adminProfile.id,
+    });
+  };
+
+  // Show loading state while fetching user data
+  if (user.isLoading) {
+    return (
+      <div className="mx-auto flex justify-center items-center min-h-[400px]">
+        <InlineLoader />
+      </div>
+    );
+  }
+
+  // Show error if user data failed to load
+  if (user.error || !user.data) {
+    return (
+      <div className="mx-auto max-w-md">
+        <Card className="shadow-md bg-white rounded-lg">
+          <CardContent className="p-6 text-center">
+            <p className="text-red-600">Error loading user data. Please try again.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Show error if admin profile is not available
+  if (!adminProfile) {
+    return (
+      <div className="mx-auto max-w-md">
+        <Card className="shadow-md bg-white rounded-lg">
+          <CardContent className="p-6 text-center">
+            <p className="text-red-600">Admin profile not found. You don&apos;t have permission to invite members.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // 8) Render form
   return (
-    <div className="">
-      <Card className="border-none bg-white shadow-md">
+    <div className="mx-auto">
+      <Card className="shadow-md bg-white rounded-lg">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-6">
             <Link
@@ -95,12 +139,32 @@ export default function AddMemberPage() {
             >
               ← Back
             </Link>
-            <h1 className="text-2xl font-bold text-gray-900">Add Member</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Invite Member</h1>
             <div /> {/* spacer */}
           </div>
 
-          {/* <form onSubmit={handleSubmit} className="space-y-5"> */}
-          <form className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Name */}
+            <div>
+              <label htmlFor="name" className="block text-gray-700 mb-1">
+                Full Name <span className="text-red-500">*</span>
+              </label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (errors.name)
+                    setErrors((e) => ({ ...e, name: undefined }));
+                }}
+                placeholder="Jane Doe"
+                className={`text-black ${errors.name ? "border-red-500" : ""}`}
+              />
+              {errors.name && (
+                <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+              )}
+            </div>
+
             {/* Email */}
             <div>
               <label htmlFor="email" className="block text-gray-700 mb-1">
@@ -145,41 +209,49 @@ export default function AddMemberPage() {
               )}
             </div>
 
-            {/* Plan */}
+            {/* Role */}
             <div>
-              <label htmlFor="plan" className="block text-gray-700 mb-1">
-                Select Plan <span className="text-red-500">*</span>
+              <label htmlFor="role" className="block text-gray-700 mb-1">
+                Role <span className="text-red-500">*</span>
               </label>
               <Select
-                value={planId}
-                onValueChange={(value) => {
-                  setPlanId(value);
-                  if (errors.planId)
-                    setErrors((e) => ({ ...e, planId: undefined }));
-                }}
+                value={role}
+                onValueChange={(val: GymRole) => setRole(val)}
               >
-                <SelectTrigger
-                  className={`w-full text-black border ${
-                    errors.planId ? "border-red-500" : "border-gray-300"
-                  } rounded-lg`}
-                >
-                  <SelectValue placeholder="Choose a plan…" />
+                <SelectTrigger className="w-full bg-white text-gray-700 rounded-lg">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {plansResp.plans.map((plan: GymPlan) => (
-                    <SelectItem key={plan.id} value={plan.id}>
-                      {plan.name} — ₹{plan.price.toFixed(0)}
+                  {Object.values(GymRole).map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {r}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              {errors.planId && (
-                <p className="mt-1 text-sm text-red-600">{errors.planId}</p>
-              )}
+            </div>
+
+            {/* Plan (optional) */}
+            <div>
+              <label htmlFor="plan" className="block text-gray-700 mb-1">
+                Plan <span className="text-gray-500">(optional)</span>
+              </label>
+              <Select value={planId} onValueChange={(val) => setPlanId(val)}>
+                <SelectTrigger className="w-full bg-white text-gray-700 rounded-lg">
+                  <SelectValue placeholder="Choose a plan…" />
+                </SelectTrigger>
+                <SelectContent>
+                  {plans.map((plan) => (
+                    <SelectItem key={plan.id} value={plan.id}>
+                      {plan.name} - ${plan.price} for {plan.durationDays} days
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Actions */}
-            <div className="flex justify-end space-x-3 pt-4 border-t">
+            <div className="flex justify-end pt-4 space-x-3">
               <Button
                 variant="outline"
                 onClick={() => router.back()}
@@ -190,11 +262,10 @@ export default function AddMemberPage() {
               </Button>
               <Button
                 type="submit"
-                // disabled={createMember.isLoading}
+                disabled={invite.isLoading || !adminProfile}
                 className="px-6"
               >
-                {/* {createMember.isLoading ? <InlineLoader /> : "Add Member"} */}
-                Add Member
+                {invite.isLoading ? "Inviting..." : "Send Invite"}
               </Button>
             </div>
           </form>

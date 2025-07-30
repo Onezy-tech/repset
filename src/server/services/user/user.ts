@@ -31,20 +31,4 @@ export async function createUserFromClerk({
   }
 }
 
-/**
- * Find a user by their Clerk ID
- */
-export async function getUserByClerkId(clerkId: string) {
-  return prisma.user.findUnique({
-    where: { clerkId },
-  });
-}
 
-/**
- * Find a user by their email address
- */
-export async function getUserByEmail(email: string) {
-  return prisma.user.findUnique({
-    where: { email },
-  });
-}

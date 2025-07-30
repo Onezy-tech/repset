@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { router, publicProcedure, protectedProcedure } from "../../../trpc";
 import { TRPCError } from "@trpc/server";
+import { getOrCreateAdminProfile } from "@/server/services/user/getOrCreateAdminProfile";
 
 /**
  * User-related API endpoints
@@ -123,4 +124,26 @@ export const userRouter = router({
 
       return updatedUser;
     }),
+
+  /**
+   * Get or create the admin profile for the current user
+   */
+  getAdminProfile: protectedProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "You must be logged in to perform this action",
+      });
+    }
+
+    const adminProfile = await getOrCreateAdminProfile({
+      prisma: ctx.prisma,
+      user: ctx.user,
+    });
+
+    return {
+      success: true,
+      data: adminProfile,
+    };
+  }),
 });

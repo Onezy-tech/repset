@@ -1,25 +1,26 @@
 // src/app/gym/page.tsx
 "use client";
-
 import React, { useState, useEffect } from "react";
-
 import Link from "next/link";
-
 import InlineLoader from "@/components/ui/InlineLoader";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ErrorDisplay } from "./ErrorDisplay";
 import { GymHeader } from "./GymHeader";
-import { GymSelector } from "./GymSelector";
-import { GymBasicInfo } from "./GymBasicInfo";
-import { GymContactInfo } from "./GymContactInfo";
+import { GymQuickStats } from "./GymQuickStats";
+import { GymQuickActions } from "./GymQuickActions";
+import { GymDetailsCard } from "./GymDetailsCard";
+import { GymWorkingHours } from "./GymWorkingHours";
 import { GymAmenities } from "./GymAmenities";
 import { GymPlans } from "./GymPlans";
-import { GymQuickStats } from "./GymQuickStats";
 import { GymGallery } from "./GymGallery";
-import { GymQuickActions } from "./GymQuickActions";
-import { GymCreationInfo } from "./GymCreationInfo";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { api } from "@/trpc";
-import { GymStatus } from "@/types/types";
+import { GymRole, GymStatus } from "@/types/types";
+import { GymAdmins } from "./GymAdmins";
+import { GymTrainers } from "./GymTrainers";
+import { GymMembersOverview } from "./GymMembersOverview";
+import { GymClasses } from "./GymClasses";
+import { ContactSupport } from "./ContactSupport";
 
 const WrappedGymsPage: React.FC = () => (
   <ErrorBoundary>
@@ -31,7 +32,6 @@ const GymsPage: React.FC = () => {
   const [selectedGymId, setSelectedGymId] = useState<string>();
   const [mounted, setMounted] = useState(false);
 
-  // 1) Fetch my gyms
   const {
     data: myGymsResp,
     isLoading: loadingGyms,
@@ -39,7 +39,6 @@ const GymsPage: React.FC = () => {
   } = api.gym.my.getMyGyms.useQuery();
   const gyms = myGymsResp?.data ?? [];
 
-  // 2) Fetch selected gym details
   const {
     data: gymResp,
     isLoading: loadingGym,
@@ -50,15 +49,18 @@ const GymsPage: React.FC = () => {
   );
   const gym = gymResp?.data;
 
-  // 3) Auto-select first gym on mount
+  const members =
+    gym?.userRoles?.filter((userRole: any) => userRole.role === "MEMBER") ?? [];
+  const staff =
+    gym?.userRoles?.filter((userRole: any) => userRole.role === "STAFF") ?? [];
+  const admins =
+    gym?.userRoles?.filter((userRole: any) => userRole.role === "ADMIN") ?? [];
+
   useEffect(() => {
-    if (gyms.length && !selectedGymId) {
-      setSelectedGymId(gyms[0].id);
-    }
+    if (gyms.length && !selectedGymId) setSelectedGymId(gyms[0].id);
     setMounted(true);
   }, [gyms, selectedGymId]);
 
-  // --- Loading & Errors ---
   if (loadingGyms) return <InlineLoader />;
   if (errGyms || !myGymsResp?.success) {
     return (
@@ -68,11 +70,9 @@ const GymsPage: React.FC = () => {
       />
     );
   }
-
-  // --- No gyms yet ---
-  if (gyms.length === 0) {
+  if (!gyms.length) {
     return (
-      <div className="bg-gray-50 border-dashed border-2 border-gray-200 rounded-lg p-12 text-center">
+      <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg p-12 text-center">
         <p className="text-gray-600 mb-6">You have no gyms yet.</p>
         <Link
           href="/gym/register"
@@ -83,8 +83,6 @@ const GymsPage: React.FC = () => {
       </div>
     );
   }
-
-  // --- Selected gym loading & error ---
   if (loadingGym) return <InlineLoader />;
   if (errGym || !gym) {
     return (
@@ -95,78 +93,92 @@ const GymsPage: React.FC = () => {
     );
   }
 
-  // --- Render page ---
   return (
     <div
-      className={`space-y-6 transition-opacity duration-500 ${
+      className={`min-h-screen transition-opacity duration-500 ${
         mounted ? "opacity-100" : "opacity-0"
       }`}
     >
-      <GymHeader
-        gyms={gyms}
-        selectedGymId={selectedGymId}
-        setSelectedGymId={setSelectedGymId}
-      />
+      <div className="p-6 space-y-8 mx-auto">
+        <GymHeader
+          gyms={gyms}
+          selectedGym={gym}
+          selectedGymId={selectedGymId}
+          setSelectedGymId={setSelectedGymId}
+        />
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Left column */}
-        <div className="lg:col-span-2 space-y-6">
-          <GymBasicInfo
-            name={gym.name}
-            status={gym.status as GymStatus}
-            description={gym.description ?? undefined}
-          />
+        <div className="grid lg:grid-cols-4 gap-8 mt-8">
+          {/* Main Content */}
+          <div className="lg:col-span-3">
+            <Tabs defaultValue="overview">
+              <TabsList className="grid grid-cols-4 w-full">
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="management">Management</TabsTrigger>
+                <TabsTrigger value="members">Members</TabsTrigger>
+                <TabsTrigger value="activity">Activity</TabsTrigger>
+              </TabsList>
 
-          <GymContactInfo
-            address={gym.address}
-            phone={gym.phone ?? undefined}
-            email={gym.email ?? undefined}
-            website={gym.website ?? undefined}
-            workingHours={gym.workingHours ?? []}
-          />
+              <TabsContent value="overview" className="space-y-6 mt-6">
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <GymDetailsCard gym={gym} />
+                  <GymPlans plans={gym.GymPlan ?? []} />
+                </div>
+                <div className="space-y-6">
+                  <GymAmenities amenities={gym.amenities ?? []} />
+                  <GymWorkingHours workingHours={gym.workingHours ?? []} />
+                  {gym.images?.length > 0 && (
+                    <GymGallery
+                      images={gym.images.map(
+                        ({
+                          id,
+                          url,
+                          caption,
+                        }: {
+                          id: string;
+                          url: string;
+                          caption?: string;
+                        }) => ({
+                          id,
+                          url,
+                          caption: caption ?? undefined,
+                        })
+                      )}
+                    />
+                  )}
+                </div>
+              </TabsContent>
 
-          <GymAmenities amenities={gym.amenities ?? []} />
+              <TabsContent value="management" className="space-y-6 mt-6">
+                <GymAdmins creator={gym.creator} admins={gym.admins} />
+                <GymTrainers userRoles={gym.userRoles ?? []} />
+              </TabsContent>
 
-          {/* renamed from GymPlan → plans */}
-          <GymPlans plans={gym.plans ?? []} />
-        </div>
+              <TabsContent value="members" className="space-y-6 mt-6">
+                <GymMembersOverview
+                  gymId={gym.id}
+                  userRoles={gym.userRoles ?? []}
+                  totalCount={gym._count.userRoles}
+                />
+              </TabsContent>
 
-        {/* Right sidebar */}
-        <div className="space-y-6">
-          <GymQuickStats
-            members={gym.userRoles?.length ?? 0}
-            classes={gym._count?.classes ?? 0}
-            plans={gym.plans?.length ?? 0}
-          />
-
-          {/* only if there are images */}
-          {gym.images?.length > 0 && (
-            <GymGallery
-              images={gym.images.map(
-                ({
-                  id,
-                  url,
-                  caption,
-                }: {
-                  id: string;
-                  url: string;
-                  caption?: string;
-                }) => ({
-                  id,
-                  url,
-                  caption: caption ?? undefined,
-                })
-              )}
+              <TabsContent value="activity" className="space-y-6 mt-6">
+                <GymClasses classes={gym.classes} />
+              </TabsContent>
+            </Tabs>
+          </div>
+          {/* Sidebar */}
+          <div className="lg:col-span-1 space-y-6">
+            <GymQuickStats
+              members={members.length}
+              activeMembers={members.length}
+              staff={staff.length}
+              admins={admins.length}
+              classes={gym._count?.classes ?? 0}
+              plans={gym.GymPlan?.length ?? 0}
             />
-          )}
-
-          <GymQuickActions gymId={gym.id} />
-
-          <GymCreationInfo
-            createdAt={gym.createdAt.toISOString()}
-            updatedAt={gym.updatedAt.toISOString()}
-            slug={gym.slug}
-          />
+            <GymQuickActions gymId={gym.id} />
+            <ContactSupport />
+          </div>
         </div>
       </div>
     </div>

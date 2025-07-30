@@ -54,8 +54,9 @@ export async function POST(req: NextRequest) {
     [user.first_name, user.last_name].filter(Boolean).join(" ") || null;
   const imageUrl = user.image_url || null;
 
-  if (!clerkId || !email) {
-    console.error("❌ Missing required user info", { clerkId, email });
+  console.log(`Received Clerk event: ${user}`);
+
+  if (!clerkId) {
     return NextResponse.json(
       { error: "User id or email missing" },
       { status: 400 }

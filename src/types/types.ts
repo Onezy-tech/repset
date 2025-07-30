@@ -344,7 +344,6 @@ export interface Gym {
   creatorId: string;
   createdAt: Date;
   updatedAt: Date;
-  adminProfileId?: string;
 }
 
 /**

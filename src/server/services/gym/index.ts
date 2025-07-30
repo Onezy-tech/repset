@@ -5,3 +5,6 @@ export * from "@/server/services/gym/findMyGym";
 export * from "@/server/services/gym/findAmenities";
 export * from "@/server/services/gym/findGymById";
 export * from "@/server/services/gym/findGyms";
+export * from "@/server/services/gym/createMemberInvite";
+export * from "@/server/services/gym/getMemberInvites";
+export * from "@/server/services/gym/deleteMemberInvite";

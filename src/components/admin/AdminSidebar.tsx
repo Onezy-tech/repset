@@ -91,6 +91,11 @@ export default function AdminSidebar() {
             label: "Plans",
             icon: Briefcase,
           },
+          {
+            label: "Member Invites",
+            href: `/admin/${gymId}/management/invites`,
+            icon: ChevronRight,
+          },
         ],
       },
       {

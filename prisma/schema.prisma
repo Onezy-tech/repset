@@ -14,15 +14,15 @@ datasource db {
 // Core user model - represents any user in the system
 // Integrated with Clerk for authentication
 model User {
-  id        String   @id @default(cuid()) // Unique identifier
-  clerkId   String   @unique // External auth provider ID
-  name      String? // User's display name (optional)
-  email     String   @unique // Unique email for communications
-  phone     String? // Contact number (optional)
-  imageUrl  String? // Profile image URL from Clerk (optional)
-  platformRoles     Role     @default(USER) // System-level roles (single value)
-  createdAt DateTime @default(now()) // When user was created
-  updatedAt DateTime @updatedAt // Last update timestamp
+  id            String   @id @default(cuid()) // Unique identifier
+  clerkId       String   @unique // External auth provider ID
+  name          String? // User's display name (optional)
+  email         String   @unique // Unique email for communications
+  phone         String? // Contact number (optional)
+  imageUrl      String? // Profile image URL from Clerk (optional)
+  platformRoles Role     @default(USER) // System-level roles (single value)
+  createdAt     DateTime @default(now()) // When user was created
+  updatedAt     DateTime @updatedAt // Last update timestamp
 
   // One-to-one relations with profile types
   adminProfile  AdminProfile?
@@ -86,12 +86,10 @@ model AdminProfile {
   createdGyms          Gym[]                 @relation("GymCreator") // Gyms created by this admin
   managedGyms          Gym[]                 @relation("GymAdmins") // Gyms managed by this admin
   createdTickets       Ticket[]              @relation("TicketCreator") // Support tickets created
+  sentInvites          MemberInvite[]        // Member invites sent by this admin
   createdAt            DateTime              @default(now()) // Profile creation time
   updatedAt            DateTime              @updatedAt // Last update time
   StaffRoleAssignment  StaffRoleAssignment[] // Staff roles assigned by this admin
-  Gym                  Gym[] // Additional gym relation
-  Ticket               Ticket[] // Additional ticket relation
-  MemberInvite         MemberInvite[]
 }
 
 // Member user profile - represents gym members/clients
@@ -303,8 +301,6 @@ model Gym {
   images               GymImage[] // Photo gallery
   createdAt            DateTime              @default(now()) // When gym was created
   updatedAt            DateTime              @updatedAt // Last update time
-  AdminProfile         AdminProfile?         @relation(fields: [adminProfileId], references: [id], onDelete: Cascade)
-  adminProfileId       String?
   GymPlan              GymPlan[] // Membership plans offered
   Payment              Payment[] // Payments associated with this gym
   Attendance           Attendance[] // Attendance records at this gym
@@ -430,28 +426,26 @@ enum PaymentStatus {
 
 // Support ticket for platform-level assistance
 model Ticket {
-  id                         String        @id @default(cuid()) // Unique identifier
-  ticketNumber               String        @unique @db.VarChar(20) // Human-readable ticket reference number
-  subject                    String        @db.VarChar(200) // Ticket subject line
+  id                         String       @id @default(cuid()) // Unique identifier
+  ticketNumber               String       @unique @db.VarChar(20) // Human-readable ticket reference number
+  subject                    String       @db.VarChar(200) // Ticket subject line
   description                String // Initial ticket description
-  status                     TicketStatus  @default(OPEN) // Current ticket status
+  status                     TicketStatus @default(OPEN) // Current ticket status
   createdByAdminProfileId    String // Admin who created the ticket
-  createdByAdminProfile      AdminProfile  @relation("TicketCreator", fields: [createdByAdminProfileId], references: [id], onDelete: Cascade)
+  createdByAdminProfile      AdminProfile @relation("TicketCreator", fields: [createdByAdminProfileId], references: [id], onDelete: Cascade)
   assignedToSuperAdminUserId String? // Super admin assigned to handle this ticket
-  assignedToSuperAdminUser   User?         @relation("TicketAssignee", fields: [assignedToSuperAdminUserId], references: [id], onDelete: SetNull)
+  assignedToSuperAdminUser   User?        @relation("TicketAssignee", fields: [assignedToSuperAdminUserId], references: [id], onDelete: SetNull)
   assignedByUserId           String? // User who assigned this ticket
-  assignedByUser             User?         @relation("TicketAssigner", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+  assignedByUser             User?        @relation("TicketAssigner", fields: [assignedByUserId], references: [id], onDelete: SetNull)
   assignedAt                 DateTime? // When ticket was assigned
   messages                   Message[] // Conversation thread
   deletedAt                  DateTime? // Soft delete timestamp (if deleted)
   deletedByUserId            String? // User who deleted this ticket
-  deletedByUser              User?         @relation("TicketDeleter", fields: [deletedByUserId], references: [id], onDelete: SetNull)
-  createdAt                  DateTime      @default(now()) // When ticket was created
-  updatedAt                  DateTime      @updatedAt // Last update time
-  adminProfileId             String? // Additional admin relation
-  AdminProfile               AdminProfile? @relation(fields: [adminProfileId], references: [id])
+  deletedByUser              User?        @relation("TicketDeleter", fields: [deletedByUserId], references: [id], onDelete: SetNull)
+  createdAt                  DateTime     @default(now()) // When ticket was created
+  updatedAt                  DateTime     @updatedAt // Last update time
   userId                     String? // Additional user relation
-  User                       User?         @relation(fields: [userId], references: [id])
+  User                       User?        @relation(fields: [userId], references: [id])
 
   // Indexes for performance optimization
   @@index([status]) // Optimize filtering by status
@@ -463,17 +457,29 @@ model Ticket {
 model MemberInvite {
   id                      String       @id @default(cuid())
   gymId                   String // Which gym they're being invited to
-  gym                     Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  email                   String       @db.VarChar(255) // Invitee’s email
+  name                    String       @db.VarChar(100) // Invitee's name
+  phone                   String       @db.VarChar(20) // Invitee's phone number (optional)
+  email                   String       @db.VarChar(255) // Invitee's email
   role                    GymRole // ADMIN | STAFF | MEMBER
-  invitedByAdminProfileId String // Who sent the invite
-  invitedByAdminProfile   AdminProfile @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: Cascade)
+  planId                  String? // Optional plan ID for membership
+  inviteStatus            InviteStatus @default(PENDING) // Status of the invite
+  invitedByAdminProfileId String? // Admin who sent the invite
+  gym                     Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  invitedByAdminProfile   AdminProfile? @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
   createdAt               DateTime     @default(now())
   updatedAt               DateTime     @updatedAt
 
   @@unique([gymId, email])
   @@index([gymId])
   @@index([email])
+  @@index([invitedByAdminProfileId])
+}
+
+enum InviteStatus {
+  PENDING // Invite sent, awaiting response
+  ACCEPTED // Invite accepted, user created
+  DECLINED // Invite declined by user
+  EXPIRED // Invite expired without action
 }
 
 // Possible support ticket statuses

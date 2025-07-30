@@ -52,9 +52,9 @@ export default function InlineLoader() {
       {/* Logo + brand */}
       <div className="relative mb-6 flex flex-col items-center">
         <div className="w-24 h-12 relative mx-auto">
-          <div className="absolute left-0 top-0 w-6 h-12 bg-gradient-to-b from-red-500 to-red-700 rounded-sm shadow-lg transition-transform transform hover:scale-105" />
+          {/* <div className="absolute left-0 top-0 w-6 h-12 bg-gradient-to-b from-red-500 to-red-700 rounded-sm shadow-lg transition-transform transform hover:scale-105" />
           <div className="absolute right-0 top-0 w-6 h-12 bg-gradient-to-b from-red-500 to-red-700 rounded-sm shadow-lg transition-transform transform hover:scale-105" />
-          <div className="absolute left-6 top-1/2 -translate-y-1/2 w-12 h-3 bg-gradient-to-r from-red-600 to-red-800 rounded-full shadow-md" />
+          <div className="absolute left-6 top-1/2 -translate-y-1/2 w-12 h-3 bg-gradient-to-r from-red-600 to-red-800 rounded-full shadow-md" /> */}
 
           {/* rotating ring */}
           <div className="absolute inset-0 flex items-center justify-center">

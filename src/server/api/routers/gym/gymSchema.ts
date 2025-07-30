@@ -1,5 +1,5 @@
 // src/server/schemas/gymSchemas.ts
-import { GymStatus } from "@/types/types";
+import { GymRole, GymStatus } from "@/types/types";
 import { z } from "zod";
 
 // Schema that matches the WorkingHourInput type from types.ts
@@ -71,4 +71,23 @@ export const GymPlanInput = z.object({
   durationDays: z.number().min(1),
   description: z.string().optional(),
   gymId: z.string(),
+});
+
+// Member invite schemas
+export const createMemberInviteInput = z.object({
+  gymId: z.string(),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email(),
+  phone: z.string(),
+  role: z.nativeEnum(GymRole),
+  planId: z.string().optional(),
+  invitedByAdminProfileId: z.string(),
+});
+
+export const getMemberInvitesInput = z.object({
+  gymId: z.string(),
+});
+
+export const deleteMemberInviteInput = z.object({
+  inviteId: z.string(),
 });
