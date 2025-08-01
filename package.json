@@ -43,6 +43,7 @@
     "react-virtualized-auto-sizer": "^1.0.26",
     "react-window": "^1.8.11",
     "recharts": "^2.15.4",
+    "sharp": "^0.34.3",
     "sonner": "^2.0.6",
     "superjson": "^1.13.1",
     "svix": "^1.69.0",

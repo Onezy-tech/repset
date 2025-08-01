@@ -1,7 +1,6 @@
 // Configuration for Prisma Client generation
 generator client {
   provider      = "prisma-client-js"
-  output        = "../src/generated/prisma" // Output path for generated client
   binaryTargets = ["native", "debian-openssl-1.1.x"]
 }
 
