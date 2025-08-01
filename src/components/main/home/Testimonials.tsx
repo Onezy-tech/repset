@@ -321,7 +321,7 @@ export const TestimonialsSlider = () => {
                   className={cn(
                     "px-4 py-1.5 rounded-full m-1.5 text-xs font-semibold border transition-all duration-300",
                     active === index
-                      ? "border-primary text-primary shadow-[0_0_12px_theme(colors.primary)]"
+                      ? "border-primary text-primary"
                       : "border-border bg-secondary text-muted-foreground hover:bg-muted/50"
                   )}
                   key={index}
