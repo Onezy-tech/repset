@@ -22,19 +22,9 @@ export default function AdminHeader() {
           {/* Brand */}
           <div className="flex items-center space-x-4">
             <Link href="/" className="flex items-center space-x-3 group">
-              <div className="w-8 h-8 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                <Image
-                  src={logo}
-                  alt="Repset Logo"
-                  className="w-full h-full object-contain"
-                />
+              <div className="w-10 h-10 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                <Image src={logo} alt="Repset Logo" width={40} height={40} />
               </div>
-              <span
-                className="text-2xl font-bold text-gray-900 group-hover:text-red-600 transition-colors duration-300"
-                style={{ fontFamily: "Rajdhani, sans-serif" }}
-              >
-                REPSET
-              </span>
             </Link>
             <span className="text-sm text-gray-500 border-l border-gray-300 pl-4">
               Admin Dashboard

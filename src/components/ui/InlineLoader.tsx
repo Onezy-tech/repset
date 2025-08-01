@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
+
+import logo from "@/assets/Logo_No_Bg.png"; // Adjust the path as necessary
 
 export default function InlineLoader() {
   const [isVisible, setIsVisible] = useState(true);
@@ -51,29 +54,14 @@ export default function InlineLoader() {
     <div className="w-full flex flex-col items-center justify-center py-8">
       {/* Logo + brand */}
       <div className="relative mb-6 flex flex-col items-center">
-        <div className="w-24 h-12 relative mx-auto">
-          {/* <div className="absolute left-0 top-0 w-6 h-12 bg-gradient-to-b from-red-500 to-red-700 rounded-sm shadow-lg transition-transform transform hover:scale-105" />
-          <div className="absolute right-0 top-0 w-6 h-12 bg-gradient-to-b from-red-500 to-red-700 rounded-sm shadow-lg transition-transform transform hover:scale-105" />
-          <div className="absolute left-6 top-1/2 -translate-y-1/2 w-12 h-3 bg-gradient-to-r from-red-600 to-red-800 rounded-full shadow-md" /> */}
+        <div className="w-[33vw] h-[33vh] relative mx-auto">
+          <Image src={logo} alt="Logo" layout="fill" objectFit="contain" />
 
-          {/* rotating ring */}
+          {/* Pulsing glow */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-32 h-32 border-2 border-red-500/30 rounded-full animate-spin-slow" />
-          </div>
-
-          {/* pulsing glow */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-20 h-20 bg-red-500/20 rounded-full animate-pulse" />
+            <div className="w-20 h-20 bg-red-500/20 rounded-full animate-pulse"></div>
           </div>
         </div>
-
-        <div
-          className="text-black text-2xl font-bold mb-1 tracking-wider"
-          style={{ fontFamily: "Rajdhani, sans-serif" }}
-        >
-          REPSET
-        </div>
-        <div className="text-black text-xs tracking-widest">GYM MANAGEMENT</div>
       </div>
 
       {/* Progress bar */}

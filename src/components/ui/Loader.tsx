@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
+
+import logo from "@/assets/Logo_No_Bg.png"; // Adjust the path as necessary
 
 export default function Loader() {
   const [isVisible, setIsVisible] = useState(true);
@@ -53,6 +56,17 @@ export default function Loader() {
   return (
     <div className="fixed inset-0 bg-gradient-to-br from-gray-900 via-red-950 to-gray-900 flex items-center justify-center z-50 transition-opacity duration-500">
       <div className="relative text-center">
+        <div className="relative mb-8">
+          {/* Animated dumbbell logo */}
+          <div className="w-[33vw] h-[33vh] relative mx-auto">
+            <Image src={logo} alt="Logo" layout="fill" objectFit="contain" />
+
+            {/* Pulsing glow */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-20 h-20 bg-red-500/20 rounded-full animate-pulse"></div>
+            </div>
+          </div>
+        </div>
         {/* Progress section */}
         <div className="w-80 mx-auto">
           {/* Progress bar */}
