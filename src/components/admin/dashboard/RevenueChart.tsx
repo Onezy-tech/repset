@@ -94,7 +94,7 @@ export default function RevenueChart() {
             >
               <CartesianGrid stroke="#f0f0f0" />
               <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-              <YAxis tickFormatter={(v) => `$${v}`} tick={{ fontSize: 12 }} />
+              <YAxis tickFormatter={(v) => `₹${v}`} tick={{ fontSize: 12 }} />
               <ReTooltip content={<ChartTooltipContent />} />
               <ReLegend content={<ChartLegendContent />} />
               <Line

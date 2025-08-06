@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { api } from "@/trpc";
 import InlineLoader from "@/components/ui/InlineLoader";
-import { ErrorDisplay } from "../management/gym/ErrorDisplay";
+import { ErrorDisplay } from "../gym/ErrorDisplay";
 import { MemberType } from "@/types/types";
 
 interface MembersListProps {

@@ -80,8 +80,26 @@ export const createMemberInviteInput = z.object({
   email: z.string().email(),
   phone: z.string(),
   role: z.nativeEnum(GymRole),
-  planId: z.string().optional(),
+  planId: z.string(),
   invitedByAdminProfileId: z.string(),
+});
+
+export const createStaffInviteInput = z.object({
+  gymId: z.string(),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email(),
+  phone: z.string(),
+  startDate: z.string(),
+  salary: z.number(),
+  role: z.nativeEnum(GymRole),
+  invitedByAdminProfileId: z.string(),
+});
+
+export const getStaffInvitesInput = z.object({
+  gymId: z.string(),
+});
+export const deleteStaffInviteInput = z.object({
+  inviteId: z.string(),
 });
 
 export const getMemberInvitesInput = z.object({
