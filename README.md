@@ -10,7 +10,7 @@
 
 **A modern, full-stack gym management platform built with Next.js 14**
 
-[🚀 Live Demo](https://repset.vercel.app) • [📖 Documentation](./DEPLOYMENT.md) • [🐛 Report Bug](https://github.com/MAnishSingh13275/repset/issues)
+[🚀 Live Demo](https://repset-rust.vercel.app) • [📖 Documentation](./DEPLOYMENT.md) • [🐛 Report Bug](https://github.com/MAnishSingh13275/repset/issues)
 
 </div>
 
