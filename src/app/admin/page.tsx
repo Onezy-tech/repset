@@ -13,7 +13,7 @@ export default async function AdminPage() {
 
   const user = await getAdminProfileFromClerkId(session.user.id);
   if (!user) {
-    redirect("/auth/signin");
+    redirect("/gym/register");
   }
 
   const gyms = await prisma.gym.findMany({
@@ -30,4 +30,6 @@ export default async function AdminPage() {
   } else {
     redirect("/gym/register");
   }
+
+
 }
