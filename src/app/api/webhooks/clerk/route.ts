@@ -1,6 +1,7 @@
 import { Webhook } from "svix";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/db";
+import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
 
 // Configure the route segment to handle raw body
 export const runtime = "nodejs";
@@ -67,11 +68,24 @@ export async function POST(req: NextRequest) {
   try {
     if (eventType === "user.created" || eventType === "user.updated") {
       // Create or update the user in your database
-      await prisma.user.upsert({
+      const user = await prisma.user.upsert({
         where: { clerkId },
         create: { clerkId, email, name, imageUrl },
         update: { email, name, imageUrl },
       });
+      
+      // Send welcome email for new users
+      if (eventType === "user.created") {
+        try {
+          const emailService = getEmailNotificationService();
+          await emailService.sendWelcomeEmail(user.id);
+          console.log('Welcome email sent to new user:', email);
+        } catch (error) {
+          console.error('Failed to send welcome email:', error);
+          // Don't fail the webhook if email fails
+        }
+      }
+      
       console.info(`✅ User ${eventType}: ${clerkId}`);
       return NextResponse.json({ ok: true, type: eventType }, { status: 200 });
     }

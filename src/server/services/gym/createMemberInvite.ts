@@ -1,5 +1,6 @@
 import { prisma } from "@/db";
 import { GymRole } from "@/types/types";
+import { getEmailNotificationService } from "../email/emailNotificationService";
 
 interface CreateMemberInviteData {
   gymId: string;
@@ -110,6 +111,20 @@ export async function createMemberInvite(
       },
     },
   });
+
+  // Send invitation email
+  try {
+    const emailService = getEmailNotificationService();
+    const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${memberInvite.id}`;
+    await emailService.sendMemberInvitation({
+      inviteId: memberInvite.id,
+      acceptUrl,
+    });
+    console.log('Invitation email sent successfully');
+  } catch (error) {
+    console.error('Failed to send invitation email:', error);
+    // Don't fail the invitation creation if email fails
+  }
 
   return memberInvite;
 }

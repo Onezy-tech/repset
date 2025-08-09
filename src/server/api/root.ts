@@ -2,6 +2,7 @@ import { router } from "../trpc";
 import { googleRouter } from "./routers/google";
 import { gymRouter } from "./routers/gym";
 import { userRouter } from "./routers/user/user";
+import { emailRouter } from "./routers/email";
 
 /**
  * Main API router that combines all sub-routers
@@ -10,6 +11,7 @@ export const appRouter = router({
   user: userRouter,
   gym: gymRouter,
   googleMaps: googleRouter,
+  email: emailRouter,
   // Add more routers as your application grows
 });
 

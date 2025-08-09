@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { GymStatus } from "@/types/types";
 import { createGymInput } from "@/server/api/routers/gym/gymSchema";
+import { getEmailNotificationService } from "../email/emailNotificationService";
 
 export async function createGym(
   ctx: { prisma: any; user: { id: string } },
@@ -89,6 +90,15 @@ export async function createGym(
       data: { userId: user.id, gymId: newGym.id, role: "ADMIN" },
     });
     
+    // 7) Send gym registration notification to admin
+    try {
+      const emailService = getEmailNotificationService();
+      await emailService.sendGymRegistrationNotification(newGym.id);
+      console.log('Gym registration notification sent');
+    } catch (error) {
+      console.error('Failed to send gym registration notification:', error);
+      // Don't fail gym creation if email fails
+    }
 
     return newGym;
   });

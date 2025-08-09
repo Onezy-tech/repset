@@ -48,6 +48,26 @@ const nextConfig = {
       aggregateTimeout: 300,
       ignored: ['**/node_modules', '**/.git', '**/.next'],
     };
+    
+    // Exclude server-only packages from client bundle
+    if (!config.isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        tls: false,
+        crypto: false,
+        stream: false,
+        url: false,
+        zlib: false,
+        http: false,
+        https: false,
+        assert: false,
+        os: false,
+        path: false,
+      };
+    }
+    
     return config;
   },
 };

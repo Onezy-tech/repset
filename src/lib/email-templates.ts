@@ -1,0 +1,464 @@
+// src/lib/email-templates.ts
+import { EmailTemplate } from './email';
+
+// Base template with styling
+const getBaseTemplate = (content: string, title?: string) => `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${title || 'RepSet Gym Management'}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #495057;
+        }
+        .content {
+            margin-bottom: 30px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+            margin: 10px 0;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+        .footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        .info-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .success-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">RepSet</div>
+            <p>Gym Management Platform</p>
+        </div>
+        <div class="content">
+            ${content}
+        </div>
+        <div class="footer">
+            <p>This email was sent by RepSet Gym Management Platform</p>
+            <p>© 2024 RepSet. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
+`;
+
+// Member invitation email template
+export const memberInvitationTemplate = (data: {
+  inviteeName: string;
+  gymName: string;
+  role: string;
+  inviterName: string;
+  acceptUrl: string;
+  planName?: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>You're Invited to Join ${data.gymName}!</h2>
+    <p>Hi ${data.inviteeName},</p>
+    <p><strong>${data.inviterName}</strong> has invited you to join <strong>${data.gymName}</strong> as a <strong>${data.role.toLowerCase()}</strong>.</p>
+    
+    ${data.planName ? `
+    <div class="info-box">
+        <h4>Membership Plan</h4>
+        <p><strong>${data.planName}</strong></p>
+    </div>
+    ` : ''}
+    
+    <p>Click the button below to accept your invitation and get started:</p>
+    <p style="text-align: center;">
+        <a href="${data.acceptUrl}" class="button">Accept Invitation</a>
+    </p>
+    
+    <p>If you have any questions, feel free to contact ${data.inviterName} or our support team.</p>
+    <p>Welcome aboard!</p>
+  `;
+
+  return {
+    subject: `Invitation to join ${data.gymName} - RepSet`,
+    html: getBaseTemplate(content, `Invitation to ${data.gymName}`),
+    text: `Hi ${data.inviteeName}, you've been invited to join ${data.gymName} as a ${data.role.toLowerCase()} by ${data.inviterName}. ${data.planName ? `Plan: ${data.planName}. ` : ''}Accept your invitation at: ${data.acceptUrl}`,
+  };
+};
+
+// Welcome email template for new users
+export const welcomeEmailTemplate = (data: {
+  userName: string;
+  userEmail: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>Welcome to RepSet! 🎉</h2>
+    <p>Hi ${data.userName || 'there'},</p>
+    <p>Welcome to RepSet, the comprehensive gym management platform that helps fitness businesses thrive!</p>
+    
+    <div class="success-box">
+        <h4>Your account is now active</h4>
+        <p>Email: <strong>${data.userEmail}</strong></p>
+    </div>
+    
+    <h3>What's Next?</h3>
+    <ul>
+        <li>Complete your profile setup</li>
+        <li>Explore gym listings in your area</li>
+        <li>Set up your fitness goals</li>
+        <li>Connect with local fitness communities</li>
+    </ul>
+    
+    <p style="text-align: center;">
+        <a href="${process.env.NEXTAUTH_URL}/dashboard" class="button">Get Started</a>
+    </p>
+    
+    <p>If you have any questions, our support team is here to help!</p>
+  `;
+
+  return {
+    subject: 'Welcome to RepSet - Your Fitness Journey Starts Here! 🎉',
+    html: getBaseTemplate(content, 'Welcome to RepSet'),
+    text: `Welcome to RepSet, ${data.userName}! Your account (${data.userEmail}) is now active. Get started at ${process.env.NEXTAUTH_URL}/dashboard`,
+  };
+};
+
+// Gym registration notification template
+export const gymRegistrationNotificationTemplate = (data: {
+  gymName: string;
+  ownerName: string;
+  ownerEmail: string;
+  gymAddress: string;
+  approvalUrl: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>New Gym Registration</h2>
+    <p>A new gym has been registered on the RepSet platform and requires approval.</p>
+    
+    <div class="info-box">
+        <h4>Gym Details</h4>
+        <p><strong>Name:</strong> ${data.gymName}</p>
+        <p><strong>Owner:</strong> ${data.ownerName}</p>
+        <p><strong>Email:</strong> ${data.ownerEmail}</p>
+        <p><strong>Address:</strong> ${data.gymAddress}</p>
+    </div>
+    
+    <p style="text-align: center;">
+        <a href="${data.approvalUrl}" class="button">Review & Approve</a>
+    </p>
+  `;
+
+  return {
+    subject: `New Gym Registration: ${data.gymName}`,
+    html: getBaseTemplate(content, 'New Gym Registration'),
+    text: `New gym registration: ${data.gymName} by ${data.ownerName} (${data.ownerEmail}) at ${data.gymAddress}. Review at: ${data.approvalUrl}`,
+  };
+};
+
+// Payment confirmation template
+export const paymentConfirmationTemplate = (data: {
+  userName: string;
+  amount: number;
+  currency: string;
+  planName: string;
+  gymName?: string;
+  transactionId: string;
+  nextBillingDate?: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>Payment Confirmation</h2>
+    <p>Hi ${data.userName},</p>
+    <p>Thank you for your payment! Your subscription has been successfully processed.</p>
+    
+    <div class="success-box">
+        <h4>Payment Details</h4>
+        <p><strong>Amount:</strong> ${data.currency} ${data.amount.toFixed(2)}</p>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        ${data.gymName ? `<p><strong>Gym:</strong> ${data.gymName}</p>` : ''}
+        <p><strong>Transaction ID:</strong> ${data.transactionId}</p>
+        ${data.nextBillingDate ? `<p><strong>Next Billing Date:</strong> ${new Date(data.nextBillingDate).toLocaleDateString()}</p>` : ''}
+    </div>
+    
+    <p>You now have full access to all ${data.gymName ? `${data.gymName}` : 'platform'} features.</p>
+    
+    <p style="text-align: center;">
+        <a href="${process.env.NEXTAUTH_URL}/dashboard" class="button">Access Dashboard</a>
+    </p>
+  `;
+
+  return {
+    subject: `Payment Confirmation - ${data.planName}`,
+    html: getBaseTemplate(content, 'Payment Confirmation'),
+    text: `Payment confirmed: ${data.currency} ${data.amount} for ${data.planName}${data.gymName ? ` at ${data.gymName}` : ''}. Transaction ID: ${data.transactionId}`,
+  };
+};
+
+// Payment failed template
+export const paymentFailedTemplate = (data: {
+  userName: string;
+  amount: number;
+  currency: string;
+  planName: string;
+  reason?: string;
+  retryUrl: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>Payment Failed</h2>
+    <p>Hi ${data.userName},</p>
+    <p>We were unable to process your payment for your subscription.</p>
+    
+    <div class="warning-box">
+        <h4>Payment Details</h4>
+        <p><strong>Amount:</strong> ${data.currency} ${data.amount.toFixed(2)}</p>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        ${data.reason ? `<p><strong>Reason:</strong> ${data.reason}</p>` : ''}
+    </div>
+    
+    <p>To ensure uninterrupted service, please update your payment method and try again.</p>
+    
+    <p style="text-align: center;">
+        <a href="${data.retryUrl}" class="button">Update Payment Method</a>
+    </p>
+    
+    <p>If you continue to experience issues, please contact our support team.</p>
+  `;
+
+  return {
+    subject: `Payment Failed - Action Required`,
+    html: getBaseTemplate(content, 'Payment Failed'),
+    text: `Payment failed for ${data.planName}: ${data.currency} ${data.amount}. ${data.reason || ''} Update payment method at: ${data.retryUrl}`,
+  };
+};
+
+// Class booking confirmation template
+export const classBookingConfirmationTemplate = (data: {
+  userName: string;
+  className: string;
+  gymName: string;
+  startTime: string;
+  endTime: string;
+  instructorName?: string;
+  location: string;
+  cancelUrl: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>Class Booking Confirmed! 🏋️</h2>
+    <p>Hi ${data.userName},</p>
+    <p>Your class booking has been confirmed!</p>
+    
+    <div class="success-box">
+        <h4>Class Details</h4>
+        <p><strong>Class:</strong> ${data.className}</p>
+        <p><strong>Gym:</strong> ${data.gymName}</p>
+        <p><strong>Date & Time:</strong> ${new Date(data.startTime).toLocaleString()} - ${new Date(data.endTime).toLocaleString()}</p>
+        ${data.instructorName ? `<p><strong>Instructor:</strong> ${data.instructorName}</p>` : ''}
+        <p><strong>Location:</strong> ${data.location}</p>
+    </div>
+    
+    <div class="info-box">
+        <h4>Important Reminders</h4>
+        <ul>
+            <li>Please arrive 10 minutes early</li>
+            <li>Bring your own water bottle and towel</li>
+            <li>Wear appropriate workout attire</li>
+        </ul>
+    </div>
+    
+    <p>Need to cancel? Click the button below:</p>
+    <p style="text-align: center;">
+        <a href="${data.cancelUrl}" class="button" style="background-color: #6c757d;">Cancel Booking</a>
+    </p>
+    
+    <p>See you in class!</p>
+  `;
+
+  return {
+    subject: `Class Booking Confirmed: ${data.className}`,
+    html: getBaseTemplate(content, 'Class Booking Confirmed'),
+    text: `Class booking confirmed: ${data.className} at ${data.gymName} on ${new Date(data.startTime).toLocaleString()}. ${data.instructorName ? `Instructor: ${data.instructorName}. ` : ''}Cancel at: ${data.cancelUrl}`,
+  };
+};
+
+// Staff role assignment template
+export const staffRoleAssignmentTemplate = (data: {
+  staffName: string;
+  gymName: string;
+  roleName: string;
+  assignerName: string;
+  responsibilities?: string[];
+  dashboardUrl: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>New Role Assignment</h2>
+    <p>Hi ${data.staffName},</p>
+    <p>You have been assigned a new role at <strong>${data.gymName}</strong>!</p>
+    
+    <div class="success-box">
+        <h4>Role Details</h4>
+        <p><strong>Role:</strong> ${data.roleName}</p>
+        <p><strong>Gym:</strong> ${data.gymName}</p>
+        <p><strong>Assigned by:</strong> ${data.assignerName}</p>
+    </div>
+    
+    ${data.responsibilities && data.responsibilities.length > 0 ? `
+    <div class="info-box">
+        <h4>Your Responsibilities</h4>
+        <ul>
+            ${data.responsibilities.map(resp => `<li>${resp}</li>`).join('')}
+        </ul>
+    </div>
+    ` : ''}
+    
+    <p>You can now access your staff dashboard to manage your responsibilities.</p>
+    
+    <p style="text-align: center;">
+        <a href="${data.dashboardUrl}" class="button">Access Staff Dashboard</a>
+    </p>
+    
+    <p>If you have any questions about your new role, please contact ${data.assignerName}.</p>
+  `;
+
+  return {
+    subject: `New Role Assignment: ${data.roleName} at ${data.gymName}`,
+    html: getBaseTemplate(content, 'New Role Assignment'),
+    text: `You've been assigned as ${data.roleName} at ${data.gymName} by ${data.assignerName}. Access your dashboard at: ${data.dashboardUrl}`,
+  };
+};
+
+// Contact form submission template
+// Basic HTML escape to prevent injection in email markup
+const escapeHtml = (str: string) =>
+  str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+export const contactFormTemplate = (data: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  source: string;
+}): EmailTemplate => {
+  const safe = {
+    name: escapeHtml(data.name),
+    email: escapeHtml(data.email),
+    subject: escapeHtml(data.subject),
+    source: escapeHtml(data.source),
+    // Escape then convert newlines to <br>
+    message: escapeHtml(data.message).replace(/\n/g, '<br>'),
+  };
+
+  const content = `
+    <h2>New Contact Form Submission</h2>
+    
+    <div class="info-box">
+        <h4>Contact Details</h4>
+        <p><strong>Name:</strong> ${safe.name}</p>
+        <p><strong>Email:</strong> ${safe.email}</p>
+        <p><strong>Subject:</strong> ${safe.subject}</p>
+        <p><strong>Source:</strong> ${safe.source}</p>
+    </div>
+    
+    <div class="info-box">
+        <h4>Message</h4>
+        <p>${safe.message}</p>
+    </div>
+    
+    <p>Please respond to this inquiry promptly.</p>
+  `;
+
+  return {
+    subject: `Contact Form: ${safe.subject}`,
+    html: getBaseTemplate(content, 'Contact Form Submission'),
+    text: `Contact form from ${data.name} (${data.email}): ${data.subject}. Message: ${data.message}`,
+  };
+};
+
+// Subscription expiry reminder template
+export const subscriptionExpiryReminderTemplate = (data: {
+  userName: string;
+  planName: string;
+  gymName?: string;
+  expiryDate: string;
+  renewUrl: string;
+  daysRemaining: number;
+}): EmailTemplate => {
+  const content = `
+    <h2>Subscription Expiring Soon ⏰</h2>
+    <p>Hi ${data.userName},</p>
+    <p>Your subscription is expiring soon and needs your attention.</p>
+    
+    <div class="warning-box">
+        <h4>Subscription Details</h4>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        ${data.gymName ? `<p><strong>Gym:</strong> ${data.gymName}</p>` : ''}
+        <p><strong>Expires:</strong> ${new Date(data.expiryDate).toLocaleDateString()}</p>
+        <p><strong>Days Remaining:</strong> ${data.daysRemaining}</p>
+    </div>
+    
+    <p>To avoid any service interruption, please renew your subscription before the expiry date.</p>
+    
+    <p style="text-align: center;">
+        <a href="${data.renewUrl}" class="button">Renew Subscription</a>
+    </p>
+    
+    <p>Thank you for being part of the RepSet community!</p>
+  `;
+
+  return {
+    subject: `Subscription Expiring in ${data.daysRemaining} days`,
+    html: getBaseTemplate(content, 'Subscription Expiring'),
+    text: `Your ${data.planName} subscription${data.gymName ? ` for ${data.gymName}` : ''} expires on ${new Date(data.expiryDate).toLocaleDateString()} (${data.daysRemaining} days). Renew at: ${data.renewUrl}`,
+  };
+};

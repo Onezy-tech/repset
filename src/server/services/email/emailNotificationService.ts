@@ -1,0 +1,548 @@
+// src/server/services/email/emailNotificationService.ts
+import { getEmailService, EmailData } from '@/lib/email';
+import {
+  memberInvitationTemplate,
+  welcomeEmailTemplate,
+  gymRegistrationNotificationTemplate,
+  paymentConfirmationTemplate,
+  paymentFailedTemplate,
+  classBookingConfirmationTemplate,
+  staffRoleAssignmentTemplate,
+  contactFormTemplate,
+  subscriptionExpiryReminderTemplate,
+} from '@/lib/email-templates';
+import { prisma } from '@/db';
+
+export class EmailNotificationService {
+  private emailService;
+
+  constructor() {
+    this.emailService = getEmailService();
+  }
+
+  // Expose a safe connection verification method
+  async verifyConnection(): Promise<boolean> {
+    return this.emailService.verifyConnection();
+  }
+
+  // Expose a raw email send method for simple test / admin utilities
+  async sendRawEmail(data: EmailData): Promise<boolean> {
+    return this.emailService.sendEmail(data);
+  }
+
+  // Send member invitation email
+  async sendMemberInvitation(data: {
+    inviteId: string;
+    acceptUrl: string;
+  }): Promise<boolean> {
+    try {
+      // Fetch invitation details from database
+      const invite = await prisma.memberInvite.findUnique({
+        where: { id: data.inviteId },
+        include: {
+          gym: true,
+          invitedByAdminProfile: {
+            include: {
+              user: true,
+            },
+          },
+        },
+      });
+
+      if (!invite) {
+        console.error('Invitation not found:', data.inviteId);
+        return false;
+      }
+
+      // Get plan name if specified
+      let planName;
+      if (invite.planId) {
+        const plan = await prisma.gymPlan.findUnique({
+          where: { id: invite.planId },
+        });
+        planName = plan?.name;
+      }
+
+      const template = memberInvitationTemplate({
+        inviteeName: invite.name,
+        gymName: invite.gym.name,
+        role: invite.role,
+        inviterName: invite.invitedByAdminProfile?.user.name || 'Admin',
+        acceptUrl: data.acceptUrl,
+        planName,
+      });
+
+      return await this.emailService.sendEmail({
+        to: invite.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send member invitation email:', error);
+      return false;
+    }
+  }
+
+  // Send welcome email to new users
+  async sendWelcomeEmail(userId: string): Promise<boolean> {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+      });
+
+      if (!user) {
+        console.error('User not found:', userId);
+        return false;
+      }
+
+      const template = welcomeEmailTemplate({
+        userName: user.name || 'New User',
+        userEmail: user.email,
+      });
+
+      return await this.emailService.sendEmail({
+        to: user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send welcome email:', error);
+      return false;
+    }
+  }
+
+  // Send gym registration notification to admin
+  async sendGymRegistrationNotification(gymId: string): Promise<boolean> {
+    try {
+      const gym = await prisma.gym.findUnique({
+        where: { id: gymId },
+        include: {
+          creator: {
+            include: {
+              user: true,
+            },
+          },
+        },
+      });
+
+      if (!gym) {
+        console.error('Gym not found:', gymId);
+        return false;
+      }
+
+      const template = gymRegistrationNotificationTemplate({
+        gymName: gym.name,
+        ownerName: gym.creator.user.name || 'Unknown',
+        ownerEmail: gym.creator.user.email,
+        gymAddress: gym.address,
+        approvalUrl: `${process.env.NEXTAUTH_URL}/admin/gyms/${gym.id}/approve`,
+      });
+
+      // Send to platform admins
+      const adminEmail = process.env.ADMIN_EMAIL || 'admin@repset.com';
+
+      return await this.emailService.sendEmail({
+        to: adminEmail,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send gym registration notification:', error);
+      return false;
+    }
+  }
+
+  // Send payment confirmation email
+  async sendPaymentConfirmation(paymentId: string): Promise<boolean> {
+    try {
+      const payment = await prisma.payment.findUnique({
+        where: { id: paymentId },
+        include: {
+          user: true,
+          gymSubscription: {
+            include: {
+              plan: {
+                include: {
+                  gym: true,
+                },
+              },
+            },
+          },
+          platformSubscription: {
+            include: {
+              plan: true,
+            },
+          },
+        },
+      });
+
+      if (!payment || !payment.user) {
+        console.error('Payment or user not found:', paymentId);
+        return false;
+      }
+
+      const isGymPayment = payment.planScope === 'GYM';
+      const planName = isGymPayment 
+        ? payment.gymSubscription?.plan.name || 'Gym Membership'
+        : payment.platformSubscription?.plan.name || 'Platform Subscription';
+      const gymName = isGymPayment ? payment.gymSubscription?.plan.gym.name : undefined;
+
+      const template = paymentConfirmationTemplate({
+        userName: payment.user.name || 'Customer',
+        amount: payment.amount,
+        currency: payment.currency,
+        planName,
+        gymName,
+        transactionId: payment.providerPaymentId || payment.providerOrderId,
+        nextBillingDate: isGymPayment 
+          ? payment.gymSubscription?.nextBillingAt?.toISOString()
+          : payment.platformSubscription?.nextBillingAt?.toISOString(),
+      });
+
+      return await this.emailService.sendEmail({
+        to: payment.user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send payment confirmation email:', error);
+      return false;
+    }
+  }
+
+  // Send payment failed email
+  async sendPaymentFailedNotification(paymentId: string, reason?: string): Promise<boolean> {
+    try {
+      const payment = await prisma.payment.findUnique({
+        where: { id: paymentId },
+        include: {
+          user: true,
+          gymSubscription: {
+            include: {
+              plan: {
+                include: {
+                  gym: true,
+                },
+              },
+            },
+          },
+          platformSubscription: {
+            include: {
+              plan: true,
+            },
+          },
+        },
+      });
+
+      if (!payment || !payment.user) {
+        console.error('Payment or user not found:', paymentId);
+        return false;
+      }
+
+      const isGymPayment = payment.planScope === 'GYM';
+      const planName = isGymPayment 
+        ? payment.gymSubscription?.plan.name || 'Gym Membership'
+        : payment.platformSubscription?.plan.name || 'Platform Subscription';
+
+      const template = paymentFailedTemplate({
+        userName: payment.user.name || 'Customer',
+        amount: payment.amount,
+        currency: payment.currency,
+        planName,
+        reason,
+        retryUrl: `${process.env.NEXTAUTH_URL}/billing/retry/${payment.id}`,
+      });
+
+      return await this.emailService.sendEmail({
+        to: payment.user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send payment failed email:', error);
+      return false;
+    }
+  }
+
+  // Send class booking confirmation
+  async sendClassBookingConfirmation(registrationData: {
+    classId: string;
+    userId: string;
+  }): Promise<boolean> {
+    try {
+      const registration = await prisma.classRegistration.findUnique({
+        where: {
+          classId_userId: {
+            classId: registrationData.classId,
+            userId: registrationData.userId,
+          },
+        },
+        include: {
+          class: {
+            include: {
+              gym: true,
+              staffProfile: {
+                include: {
+                  user: true,
+                },
+              },
+            },
+          },
+          user: true,
+        },
+      });
+
+      if (!registration) {
+        console.error('Class registration not found');
+        return false;
+      }
+
+      const template = classBookingConfirmationTemplate({
+        userName: registration.user.name || 'Member',
+        className: registration.class.title,
+        gymName: registration.class.gym.name,
+        startTime: registration.class.startTime.toISOString(),
+        endTime: registration.class.endTime.toISOString(),
+        instructorName: registration.class.staffProfile?.user.name ?? undefined,
+        location: registration.class.gym.address,
+        cancelUrl: `${process.env.NEXTAUTH_URL}/classes/${registration.classId}/cancel`,
+      });
+
+      return await this.emailService.sendEmail({
+        to: registration.user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send class booking confirmation:', error);
+      return false;
+    }
+  }
+
+  // Send staff role assignment notification
+  async sendStaffRoleAssignment(data: {
+    staffProfileId: string;
+    roleDefinitionId: string;
+    assignedByAdminId?: string;
+  }): Promise<boolean> {
+    try {
+      const assignment = await prisma.staffRoleAssignment.findUnique({
+        where: {
+          staffProfileId_roleDefinitionId: {
+            staffProfileId: data.staffProfileId,
+            roleDefinitionId: data.roleDefinitionId,
+          },
+        },
+        include: {
+          staffProfile: {
+            include: {
+              user: true,
+            },
+          },
+          roleDefinition: {
+            include: {
+              gym: true,
+            },
+          },
+          assignedByAdmin: {
+            include: {
+              user: true,
+            },
+          },
+        },
+      });
+
+      if (!assignment) {
+        console.error('Staff role assignment not found');
+        return false;
+      }
+
+      const template = staffRoleAssignmentTemplate({
+        staffName: assignment.staffProfile.user.name || 'Staff Member',
+        gymName: assignment.roleDefinition.gym.name,
+        roleName: assignment.roleDefinition.name,
+        assignerName: assignment.assignedByAdmin?.user.name || 'Admin',
+        responsibilities: assignment.roleDefinition.description ? [assignment.roleDefinition.description] : undefined,
+        dashboardUrl: `${process.env.NEXTAUTH_URL}/staff/dashboard`,
+      });
+
+      return await this.emailService.sendEmail({
+        to: assignment.staffProfile.user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send staff role assignment email:', error);
+      return false;
+    }
+  }
+
+  // Send contact form submission to admin
+  async sendContactFormSubmission(data: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+    source: string;
+  }): Promise<boolean> {
+    try {
+      const template = contactFormTemplate(data);
+      const adminEmail = process.env.ADMIN_EMAIL || 'support@repset.com';
+
+      return await this.emailService.sendEmail({
+        to: adminEmail,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send contact form submission:', error);
+      return false;
+    }
+  }
+
+  // Send subscription expiry reminder
+  async sendSubscriptionExpiryReminder(subscriptionId: string, subscriptionType: 'gym' | 'platform'): Promise<boolean> {
+    try {
+      let subscription;
+      let user;
+      let planName;
+      let gymName;
+
+      if (subscriptionType === 'gym') {
+        subscription = await prisma.gymSubscription.findUnique({
+          where: { id: subscriptionId },
+          include: {
+            memberProfile: {
+              include: {
+                user: true,
+              },
+            },
+            plan: {
+              include: {
+                gym: true,
+              },
+            },
+          },
+        });
+        user = subscription?.memberProfile.user;
+        planName = subscription?.plan.name;
+        gymName = subscription?.plan.gym.name;
+      } else {
+        subscription = await prisma.platformSubscription.findUnique({
+          where: { id: subscriptionId },
+          include: {
+            adminProfile: {
+              include: {
+                user: true,
+              },
+            },
+            plan: true,
+          },
+        });
+        user = subscription?.adminProfile.user;
+        planName = subscription?.plan.name;
+      }
+
+      if (!subscription || !user || !subscription.currentPeriodEnd) {
+        console.error('Subscription or user not found:', subscriptionId);
+        return false;
+      }
+
+      const daysRemaining = Math.ceil(
+        (subscription.currentPeriodEnd.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
+      );
+
+      const template = subscriptionExpiryReminderTemplate({
+        userName: user.name || 'User',
+        planName: planName || 'Subscription',
+        gymName,
+        expiryDate: subscription.currentPeriodEnd.toISOString(),
+        renewUrl: `${process.env.NEXTAUTH_URL}/billing/renew/${subscriptionId}`,
+        daysRemaining,
+      });
+
+      return await this.emailService.sendEmail({
+        to: user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send subscription expiry reminder:', error);
+      return false;
+    }
+  }
+
+  // Send bulk notifications (for system-wide announcements)
+  async sendBulkNotification(data: {
+    subject: string;
+    message: string;
+    userIds?: string[];
+    userRoles?: string[];
+  }): Promise<{ sent: number; failed: number }> {
+    let results = { sent: 0, failed: 0 };
+
+    try {
+      let users;
+
+      if (data.userIds && data.userIds.length > 0) {
+        users = await prisma.user.findMany({
+          where: {
+            id: { in: data.userIds },
+          },
+        });
+      } else if (data.userRoles && data.userRoles.length > 0) {
+        users = await prisma.user.findMany({
+          where: {
+            platformRoles: { in: data.userRoles as any[] },
+          },
+        });
+      } else {
+        // Send to all users
+        users = await prisma.user.findMany();
+      }
+
+      for (const user of users) {
+        try {
+          const success = await this.emailService.sendEmail({
+            to: user.email,
+            subject: data.subject,
+            html: `<p>${data.message.replace(/\n/g, '<br>')}</p>`,
+            text: data.message,
+          });
+
+          if (success) {
+            results.sent++;
+          } else {
+            results.failed++;
+          }
+        } catch (error) {
+          console.error(`Failed to send email to ${user.email}:`, error);
+          results.failed++;
+        }
+      }
+    } catch (error) {
+      console.error('Failed to send bulk notification:', error);
+    }
+
+    return results;
+  }
+}
+
+// Singleton instance
+let emailNotificationServiceInstance: EmailNotificationService | null = null;
+
+export const getEmailNotificationService = (): EmailNotificationService => {
+  if (!emailNotificationServiceInstance) {
+    emailNotificationServiceInstance = new EmailNotificationService();
+  }
+  return emailNotificationServiceInstance;
+};

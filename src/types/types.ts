@@ -88,6 +88,17 @@ export enum TicketStatus {
 }
 
 /**
+ * Invitation status for member/staff/admin invites
+ * Mirrors Prisma enum InviteStatus in schema.prisma
+ */
+export enum InviteStatus {
+  PENDING = "PENDING", // Invite sent, awaiting response
+  ACCEPTED = "ACCEPTED", // Invite accepted, user created
+  DECLINED = "DECLINED", // Invite declined by user
+  EXPIRED = "EXPIRED", // Invite expired without action
+}
+
+/**
  * Exercise difficulty levels
  */
 export enum Difficulty {
