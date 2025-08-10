@@ -1,6 +1,6 @@
 import { prisma } from "@/db";
 import { GymRole } from "@/types/types";
-import { getEmailNotificationService } from "../email/emailNotificationService";
+import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
 
 interface CreateMemberInviteData {
   gymId: string;
