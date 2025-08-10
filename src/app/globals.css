@@ -1,14 +1,4 @@
-/* 1. Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Montserrat:wght@700&family=Orbitron:wght@400;700&display=swap');
 
-/* 2. (Optional) Animate.css or other third-party CSS that uses Tailwind layers */
-/* If you really need this, install it first with `npm install animate.css` and then: */
-/* @import "animate.css/animate.min.css"; */
-
-/* 3. Custom dark variant for shadcn/ui */
-@custom-variant dark (&:is(.dark *));
-
-/* 4. Core Tailwind directives — these must come before any @layer rules */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
