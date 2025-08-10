@@ -1,5 +1,5 @@
 // app/admin/[id]/dashboard/page.tsx
-import MembersList from "./MembersList";
+import MembersList from "../management/members/MembersList";
 import QuickActions from "./QuickActions";
 import RecentActivity from "./RecentActivity";
 import RevenueChart from "./RevenueChart";

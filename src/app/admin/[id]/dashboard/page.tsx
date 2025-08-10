@@ -8,7 +8,8 @@ interface Props {
   };
 }
 
-export default function AdminOverviewPage({ params }: Props) {
-  // params.id comes straight from the [id] folder name
-  return <AdminDashboard id={params.id} />;
+export default async function AdminOverviewPage({ params }: Props) {
+  const { id } = await params;
+
+  return <AdminDashboard id={id} />;
 }

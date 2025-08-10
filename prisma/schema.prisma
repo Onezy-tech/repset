@@ -85,10 +85,11 @@ model AdminProfile {
   createdGyms          Gym[]                 @relation("GymCreator") // Gyms created by this admin
   managedGyms          Gym[]                 @relation("GymAdmins") // Gyms managed by this admin
   createdTickets       Ticket[]              @relation("TicketCreator") // Support tickets created
-  sentInvites          MemberInvite[]        // Member invites sent by this admin
+  sentInvites          MemberInvite[] // Member invites sent by this admin
   createdAt            DateTime              @default(now()) // Profile creation time
   updatedAt            DateTime              @updatedAt // Last update time
   StaffRoleAssignment  StaffRoleAssignment[] // Staff roles assigned by this admin
+  StaffInvite          StaffInvite[]
 }
 
 // Member user profile - represents gym members/clients
@@ -304,6 +305,7 @@ model Gym {
   Payment              Payment[] // Payments associated with this gym
   Attendance           Attendance[] // Attendance records at this gym
   MemberInvite         MemberInvite[]
+  StaffInvite          StaffInvite[]
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -454,19 +456,41 @@ model Ticket {
 }
 
 model MemberInvite {
-  id                      String       @id @default(cuid())
+  id                      String        @id @default(cuid())
   gymId                   String // Which gym they're being invited to
-  name                    String       @db.VarChar(100) // Invitee's name
-  phone                   String       @db.VarChar(20) // Invitee's phone number (optional)
-  email                   String       @db.VarChar(255) // Invitee's email
+  name                    String        @db.VarChar(100) // Invitee's name
+  phone                   String        @db.VarChar(20) // Invitee's phone number (optional)
+  email                   String        @db.VarChar(255) // Invitee's email
   role                    GymRole // ADMIN | STAFF | MEMBER
-  planId                  String? // Optional plan ID for membership
-  inviteStatus            InviteStatus @default(PENDING) // Status of the invite
+  planId                  String
+  inviteStatus            InviteStatus  @default(PENDING) // Status of the invite
   invitedByAdminProfileId String? // Admin who sent the invite
-  gym                     Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  gym                     Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
   invitedByAdminProfile   AdminProfile? @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
-  createdAt               DateTime     @default(now())
-  updatedAt               DateTime     @updatedAt
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  @@unique([gymId, email])
+  @@index([gymId])
+  @@index([email])
+  @@index([invitedByAdminProfileId])
+}
+
+model StaffInvite {
+  id                      String        @id @default(cuid())
+  gymId                   String // Which gym they're being invited to
+  name                    String        @db.VarChar(100) // Invitee's name
+  phone                   String        @db.VarChar(20) // Invitee's phone number (optional)
+  email                   String        @db.VarChar(255) // Invitee's email
+  role                    GymRole // ADMIN | STAFF | MEMBER
+  startDate               DateTime // Optional start date for the role
+  salary                  Float // Optional salary for the staff role
+  inviteStatus            InviteStatus  @default(PENDING) // Status of the invite
+  invitedByAdminProfileId String? // Admin who sent the invite
+  gym                     Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  invitedByAdminProfile   AdminProfile? @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
 
   @@unique([gymId, email])
   @@index([gymId])

@@ -28,11 +28,16 @@ export default function AddMemberPage() {
   const [planId, setPlanId] = useState<string | undefined>(undefined);
   const [plans, setPlans] = useState<GymPlan[]>([]);
   const [errors, setErrors] = useState<{
-    name?: string;
-    email?: string;
-    phone?: string;
-    planId?: string;
-  }>({});
+    name: string;
+    email: string;
+    phone: string;
+    planId: string;
+  }>({
+    name: "",
+    email: "",
+    phone: "",
+    planId: "",
+  });
 
   const { id: gymId } = useParams() as { id: string };
   const router = useRouter();
@@ -57,7 +62,7 @@ export default function AddMemberPage() {
   const invite = api.gym.memberInvites.createInvite.useMutation({
     onSuccess: () => {
       toast.success("Invite sent!");
-      router.push(`/admin/${gymId}/management/invites`);
+      router.push(`/admin/${gymId}/invites/members`);
     },
     onError: (err) => {
       toast.error(`Failed: ${err.message}`);
@@ -66,13 +71,13 @@ export default function AddMemberPage() {
 
   // 6) Validate inputs
   const validate = () => {
-    const errs: typeof errors = {};
+    const errs: Partial<typeof errors> = {};
     if (!name.trim()) errs.name = "Name is required";
     if (!email.trim()) errs.email = "Email is required";
     else if (!/\S+@\S+\.\S+/.test(email)) errs.email = "Invalid email";
     if (!phone.trim()) errs.phone = "Phone is required";
     else if (!/^\+?\d{7,15}$/.test(phone.trim())) errs.phone = "Invalid phone";
-    setErrors(errs);
+    setErrors(errs as typeof errors);
     return Object.keys(errs).length === 0;
   };
 
@@ -87,7 +92,7 @@ export default function AddMemberPage() {
       email: email.trim(),
       phone: phone.trim(),
       role,
-      planId,
+      planId: planId || "",
       invitedByAdminProfileId: adminProfile.id,
     });
   };
@@ -107,7 +112,9 @@ export default function AddMemberPage() {
       <div className="mx-auto max-w-md">
         <Card className="shadow-md bg-white rounded-lg">
           <CardContent className="p-6 text-center">
-            <p className="text-red-600">Error loading user data. Please try again.</p>
+            <p className="text-red-600">
+              Error loading user data. Please try again.
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -120,7 +127,10 @@ export default function AddMemberPage() {
       <div className="mx-auto max-w-md">
         <Card className="shadow-md bg-white rounded-lg">
           <CardContent className="p-6 text-center">
-            <p className="text-red-600">Admin profile not found. You don&apos;t have permission to invite members.</p>
+            <p className="text-red-600">
+              Admin profile not found. You don&apos;t have permission to invite
+              members.
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -155,7 +165,7 @@ export default function AddMemberPage() {
                 onChange={(e) => {
                   setName(e.target.value);
                   if (errors.name)
-                    setErrors((e) => ({ ...e, name: undefined }));
+                    setErrors((e) => ({ ...e, name: "" }));
                 }}
                 placeholder="Jane Doe"
                 className={`text-black ${errors.name ? "border-red-500" : ""}`}
@@ -177,7 +187,7 @@ export default function AddMemberPage() {
                 onChange={(e) => {
                   setEmail(e.target.value);
                   if (errors.email)
-                    setErrors((e) => ({ ...e, email: undefined }));
+                    setErrors((e) => ({ ...e, email: "" }));
                 }}
                 placeholder="member@example.com"
                 className={`text-black ${errors.email ? "border-red-500" : ""}`}
@@ -199,7 +209,7 @@ export default function AddMemberPage() {
                 onChange={(e) => {
                   setPhone(e.target.value);
                   if (errors.phone)
-                    setErrors((e) => ({ ...e, phone: undefined }));
+                    setErrors((e) => ({ ...e, phone: "" }));
                 }}
                 placeholder="+1234567890"
                 className={`text-black ${errors.phone ? "border-red-500" : ""}`}

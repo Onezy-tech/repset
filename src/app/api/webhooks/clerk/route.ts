@@ -110,13 +110,50 @@ export async function POST(req: NextRequest) {
   // --- 4. Handle each Clerk event
   try {
     if (eventType === "user.created" || eventType === "user.updated") {
-      // Create or update the user in your database
-      await prisma.user.upsert({
-        where: { clerkId },
-        create: { clerkId, email, name, imageUrl },
-        update: { email, name, imageUrl },
-      });
-      console.info(`✅ User ${eventType}: ${clerkId}`);
+      console.log(`Attempting to ${eventType === "user.created" ? "create" : "update"} user in database`);
+      try {
+        // Log the exact data we're sending to Prisma
+        console.log('Prisma upsert data:', JSON.stringify({
+          where: { clerkId },
+          create: { 
+            clerkId, 
+            email, 
+            name, 
+            imageUrl,
+            platformRoles: "USER"
+          },
+          update: { 
+            email, 
+            name, 
+            imageUrl 
+          }
+        }, null, 2));
+        
+        // Create or update the user in your database
+        const result = await prisma.user.upsert({
+          where: { clerkId },
+          create: { 
+            clerkId, 
+            email, 
+            name, 
+            imageUrl,
+            platformRoles: "USER" // Using the default Role enum value
+          },
+          update: { 
+            email, 
+            name, 
+            imageUrl 
+          },
+        });
+        console.info(`✅ User ${eventType}: ${clerkId}, Database ID: ${result.id}`);
+        console.log('Database operation successful:', JSON.stringify(result, null, 2));
+      } catch (dbError: any) {
+        console.error(`Database operation failed:`, dbError);
+        console.error('Error code:', dbError.code);
+        console.error('Error message:', dbError.message);
+        if (dbError.meta) console.error('Error meta:', dbError.meta);
+        throw dbError;
+      }
       return NextResponse.json({ ok: true, type: eventType }, { status: 200 });
     }
 

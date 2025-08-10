@@ -55,16 +55,13 @@ export async function getAdminProfileFromClerkId(userId: string) {
       });
 
       if (!adminProfile) {
-        console.error("Admin profile not found for user ID:", user.id);
         return null;
       }
       return adminProfile;
     } catch (error) {
-      console.error("Error fetching admin profile:", error);
       return null;
     }
   } catch (error) {
-    console.error("Error fetching admin profile:", error);
     return null;
   }
 }

@@ -8,7 +8,7 @@ interface CreateMemberInviteData {
   email: string;
   phone: string;
   role: GymRole;
-  planId?: string;
+  planId: string;
   invitedByAdminProfileId: string;
 }
 

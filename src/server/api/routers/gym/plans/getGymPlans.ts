@@ -1,4 +1,4 @@
-import { findGymPlanById, findGymPlans } from "@/server/services/plan";
+import { findGymPlanById, findGymPlans } from "@/server/services/gym/plan";
 import { protectedProcedure, router } from "@/server/trpc";
 import z from "zod";
 
