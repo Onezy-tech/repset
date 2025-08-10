@@ -35,57 +35,87 @@ export async function POST(req: NextRequest) {
   // --- 2. Verify Svix signature (HMAC)
   let evt: any;
   try {
-    const wh = new Webhook(process.env.CLERK_WEBHOOK_SIGNING_SECRET!);
+    // Check if we have a signing secret
+    const secret = process.env.CLERK_WEBHOOK_SIGNING_SECRET;
+    if (!secret) {
+      console.error("❌ Missing CLERK_WEBHOOK_SIGNING_SECRET in environment variables");
+      return NextResponse.json(
+        { error: "Webhook secret not configured" },
+        { status: 500 }
+      );
+    }
+    
+    console.log(`Verifying webhook signature with secret: ${secret.substring(0, 5)}...`);
+    const wh = new Webhook(secret);
     evt = wh.verify(body, {
       "svix-id": svixId,
       "svix-timestamp": svixTimestamp,
       "svix-signature": svixSignature,
     });
-  } catch (err) {
+    console.log("✅ Webhook signature verified successfully");
+  } catch (err: any) {
     console.error("❌ Invalid webhook signature:", err);
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    console.error("Error details:", err.message);
+    return NextResponse.json({ 
+      error: "Invalid signature",
+      message: err.message || "Verification failed"
+    }, { status: 400 });
   }
 
   // --- 3. Parse user data
+  console.log('Raw webhook payload:', JSON.stringify(evt, null, 2));
+  
   const eventType = evt.type as string;
+  console.log(`Event type: ${eventType}`);
+  
   const user = evt.data as ClerkUser;
+  console.log('User data from webhook:', JSON.stringify(user, null, 2));
+  
+  // Extract needed fields with additional logging
   const clerkId = user.id;
-  const email = user.email_addresses?.[0]?.email_address;
-  const name =
-    [user.first_name, user.last_name].filter(Boolean).join(" ") || null;
+  console.log(`Clerk ID: ${clerkId}`);
+  
+  const emailObj = user.email_addresses?.[0];
+  console.log(`Email object:`, emailObj);
+  
+  const email = emailObj?.email_address;
+  console.log(`Email: ${email}`);
+  
+  const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || null;
+  console.log(`Name: ${name}`);
+  
   const imageUrl = user.image_url || null;
+  console.log(`Image URL: ${imageUrl}`);
 
-  console.log(`Received Clerk event: ${user}`);
+  console.log(`Received Clerk event type: ${eventType}`);
+  console.log(`User data summary: ${JSON.stringify({
+    clerkId,
+    email,
+    name,
+    imageUrl
+  }, null, 2)}`);
 
   if (!clerkId) {
+    console.error('Missing clerkId in webhook payload');
     return NextResponse.json(
       { error: "User id or email missing" },
       { status: 400 }
     );
+  }
+  
+  if (!email) {
+    console.warn('No email found in webhook payload. This may cause issues if email is required.');
   }
 
   // --- 4. Handle each Clerk event
   try {
     if (eventType === "user.created" || eventType === "user.updated") {
       // Create or update the user in your database
-      const user = await prisma.user.upsert({
+      await prisma.user.upsert({
         where: { clerkId },
         create: { clerkId, email, name, imageUrl },
         update: { email, name, imageUrl },
       });
-      
-      // Send welcome email for new users
-      if (eventType === "user.created") {
-        try {
-          const emailService = getEmailNotificationService();
-          await emailService.sendWelcomeEmail(user.id);
-          console.log('Welcome email sent to new user:', email);
-        } catch (error) {
-          console.error('Failed to send welcome email:', error);
-          // Don't fail the webhook if email fails
-        }
-      }
-      
       console.info(`✅ User ${eventType}: ${clerkId}`);
       return NextResponse.json({ ok: true, type: eventType }, { status: 200 });
     }
@@ -102,13 +132,25 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     // Unique constraint error
     if (error.code === "P2002") {
-      return NextResponse.json({ error: "Duplicate user" }, { status: 409 });
+      console.error(`Duplicate constraint error:`, error);
+      return NextResponse.json({ 
+        error: "Duplicate user", 
+        details: error.meta?.target || "Unknown constraint" 
+      }, { status: 409 });
     }
     // Record not found on delete
     if (error.code === "P2025") {
+      console.error(`Record not found:`, error);
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
     console.error("❌ DB error in Clerk webhook:", error);
-    return NextResponse.json({ error: "DB error" }, { status: 500 });
+    // Log more details about the error
+    if (error.message) console.error("Error message:", error.message);
+    if (error.stack) console.error("Error stack:", error.stack);
+    
+    return NextResponse.json({ 
+      error: "DB error", 
+      message: error.message || "Unknown database error"
+    }, { status: 500 });
   }
 }
