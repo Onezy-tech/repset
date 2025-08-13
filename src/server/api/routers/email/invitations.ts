@@ -14,18 +14,36 @@ export const invitationsRouter = router({
         const { inviteId } = input;
 
         // Check if user is authenticated
-        if (!ctx.user) {
+        if (!ctx.auth.userId) {
           return {
             success: false,
             message: "You must be logged in to accept invitations",
           } as ApiResponse<null>;
         }
 
-        // Find the invitation
-        const invite = await prisma.memberInvite.findUnique({
+        // Find the invitation - check member invites first
+        let invite = await prisma.memberInvite.findUnique({
           where: { id: inviteId },
           include: { gym: true },
         });
+
+        let inviteType = "member";
+
+        // If not found, check staff invites
+        if (!invite) {
+          const staffInvite = await prisma.staffInvite.findUnique({
+            where: { id: inviteId },
+            include: { gym: true },
+          });
+
+          if (staffInvite) {
+            invite = {
+              ...staffInvite,
+              planId: null, // Staff invites don't have planId
+            } as any;
+            inviteType = "staff";
+          }
+        }
 
         if (!invite) {
           return {
@@ -43,7 +61,7 @@ export const invitationsRouter = router({
 
         // Get the user from database
         const user = await prisma.user.findUnique({
-          where: { clerkId: ctx.user.id },
+          where: { clerkId: ctx.auth.userId },
         });
 
         if (!user) {
@@ -63,11 +81,18 @@ export const invitationsRouter = router({
 
         // Process invitation acceptance
         const result = await prisma.$transaction(async (tx) => {
-          // Update invitation status
-          await tx.memberInvite.update({
-            where: { id: inviteId },
-            data: { inviteStatus: InviteStatus.ACCEPTED },
-          });
+          // Update invitation status based on type
+          if (inviteType === "member") {
+            await tx.memberInvite.update({
+              where: { id: inviteId },
+              data: { inviteStatus: InviteStatus.ACCEPTED },
+            });
+          } else {
+            await tx.staffInvite.update({
+              where: { id: inviteId },
+              data: { inviteStatus: InviteStatus.ACCEPTED },
+            });
+          }
 
           // Create user role
           await tx.userRole.upsert({
@@ -95,8 +120,8 @@ export const invitationsRouter = router({
               update: {},
             });
 
-            // Create subscription if plan specified
-            if (invite.planId) {
+            // Create subscription if plan specified (only for member invites)
+            if (inviteType === "member" && invite.planId) {
               const memberProfile = await tx.memberProfile.findUnique({
                 where: { userId: user.id },
                 select: { id: true },
@@ -156,7 +181,8 @@ export const invitationsRouter = router({
     .input(z.object({ inviteId: z.string().cuid() }))
     .query(async ({ input }) => {
       try {
-        const invite = await prisma.memberInvite.findUnique({
+        // Try to find member invite first
+        let invite = await prisma.memberInvite.findUnique({
           where: { id: input.inviteId },
           include: {
             gym: {
@@ -179,6 +205,42 @@ export const invitationsRouter = router({
           },
         });
 
+        let inviteType = "member";
+
+        // If not found, try staff invite
+        if (!invite) {
+          const staffInvite = await prisma.staffInvite.findUnique({
+            where: { id: input.inviteId },
+            include: {
+              gym: {
+                select: {
+                  id: true,
+                  name: true,
+                  description: true,
+                  address: true,
+                },
+              },
+              invitedByAdminProfile: {
+                include: {
+                  user: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
+            },
+          });
+
+          if (staffInvite) {
+            invite = {
+              ...staffInvite,
+              planId: null, // Staff invites don't have planId
+            } as any;
+            inviteType = "staff";
+          }
+        }
+
         if (!invite || invite.inviteStatus !== InviteStatus.PENDING) {
           return {
             success: false,
@@ -194,6 +256,7 @@ export const invitationsRouter = router({
           gym: invite.gym,
           inviterName: invite.invitedByAdminProfile?.user.name || "Admin",
           createdAt: invite.createdAt,
+          inviteType,
         };
 
         return {

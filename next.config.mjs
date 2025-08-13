@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
   // Configure images domains if needed
   images: {
     unoptimized: true
@@ -9,6 +8,16 @@ const nextConfig = {
   typescript: {
     // Dangerously allow production builds to successfully complete even if your project has type errors
     ignoreBuildErrors: false,
+  },
+  // Docker hot reload configuration
+  webpack: (config, { dev, isServer }) => {
+    if (dev && !isServer) {
+      config.watchOptions = {
+        poll: 1000,
+        aggregateTimeout: 300,
+      }
+    }
+    return config
   },
   // Handle dev tunnels and forwarded hosts
   experimental: {
@@ -41,34 +50,6 @@ const nextConfig = {
         ],
       },
     ];
-  },
-  webpack: (config) => {
-    config.watchOptions = {
-      poll: 1000, 
-      aggregateTimeout: 300,
-      ignored: ['**/node_modules', '**/.git', '**/.next'],
-    };
-    
-    // Exclude server-only packages from client bundle
-    if (!config.isServer) {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        fs: false,
-        net: false,
-        tls: false,
-        crypto: false,
-        stream: false,
-        url: false,
-        zlib: false,
-        http: false,
-        https: false,
-        assert: false,
-        os: false,
-        path: false,
-      };
-    }
-    
-    return config;
   },
 };
 

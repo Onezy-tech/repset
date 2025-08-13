@@ -244,7 +244,7 @@ export default function AddMemberPage() {
             {/* Plan (optional) */}
             <div>
               <label htmlFor="plan" className="block text-gray-700 mb-1">
-                Plan <span className="text-gray-500">(optional)</span>
+                Plan
               </label>
               <Select value={planId} onValueChange={(val) => setPlanId(val)}>
                 <SelectTrigger className="w-full bg-white text-gray-700 rounded-lg">

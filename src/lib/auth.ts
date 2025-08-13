@@ -65,3 +65,58 @@ export async function getAdminProfileFromClerkId(userId: string) {
     return null;
   }
 }
+
+/**
+ * Checks if the user has any pending invitations and returns the invitation ID
+ * to redirect to the invitation accept page
+ */
+export async function checkForPendingInvitations(clerkUserId: string): Promise<string | null> {
+  try {
+    const client = await clerkClient();
+    const clerkUser = await client.users.getUser(clerkUserId);
+    
+    const primaryEmail =
+      clerkUser.emailAddresses?.find(
+        (e) => e.id === clerkUser.primaryEmailAddressId
+      )?.emailAddress ?? clerkUser.emailAddresses?.[0]?.emailAddress;
+
+    if (!primaryEmail) {
+      return null;
+    }
+
+    // Check for pending member invitations
+    const memberInvite = await prisma.memberInvite.findFirst({
+      where: {
+        email: primaryEmail,
+        inviteStatus: "PENDING",
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    if (memberInvite) {
+      return memberInvite.id;
+    }
+
+    // Check for pending staff invitations
+    const staffInvite = await prisma.staffInvite.findFirst({
+      where: {
+        email: primaryEmail,
+        inviteStatus: "PENDING",
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    if (staffInvite) {
+      return staffInvite.id;
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Error checking for invitations:", error);
+    return null;
+  }
+}
