@@ -16,12 +16,24 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { UserPlus, Trash2 } from "lucide-react";
 import InlineLoader from "@/components/ui/InlineLoader";
 
 export default function MemberInvitesPage() {
   const { id: gymId } = useParams() as { id: string };
+  const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [inviteToDelete, setInviteToDelete] = React.useState<string | null>(
+    null
+  );
 
   const {
     data: invitesResp,
@@ -34,6 +46,8 @@ export default function MemberInvitesPage() {
     onSuccess: () => {
       toast.success("Invite deleted successfully");
       refetch();
+      setDeleteDialogOpen(false);
+      setInviteToDelete(null);
     },
     onError: (err) => {
       toast.error(`Failed to delete invite: ${err.message}`);
@@ -41,9 +55,19 @@ export default function MemberInvitesPage() {
   });
 
   const handleDelete = (inviteId: string) => {
-    if (confirm("Are you sure you want to delete this invite?")) {
-      deleteInvite.mutate({ inviteId });
+    setInviteToDelete(inviteId);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (inviteToDelete) {
+      deleteInvite.mutate({ inviteId: inviteToDelete });
     }
+  };
+
+  const cancelDelete = () => {
+    setDeleteDialogOpen(false);
+    setInviteToDelete(null);
   };
 
   if (isLoading) {
@@ -114,7 +138,9 @@ export default function MemberInvitesPage() {
                   <TableCell>{invite.email}</TableCell>
                   <TableCell>{invite.phone || "N/A"}</TableCell>
                   <TableCell>
-                    <Badge className="text-black" variant="outline">{invite.role}</Badge>
+                    <Badge className="text-black" variant="outline">
+                      {invite.role}
+                    </Badge>
                   </TableCell>
                   <TableCell>{invitedBy}</TableCell>
                   <TableCell>{sentAt}</TableCell>
@@ -141,6 +167,31 @@ export default function MemberInvitesPage() {
           <div className="text-center p-8 text-gray-500">No invites found.</div>
         )}
       </CardContent>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-white">Delete Invite</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this invite? This action cannot be
+              undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={cancelDelete}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={deleteInvite.isLoading}
+            >
+              {deleteInvite.isLoading ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

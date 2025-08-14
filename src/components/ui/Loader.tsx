@@ -59,7 +59,12 @@ export default function Loader() {
         <div className="relative mb-8">
           {/* Animated dumbbell logo */}
           <div className="w-[33vw] h-[33vh] relative mx-auto">
-            <Image src={logo} alt="Logo" layout="fill" objectFit="contain" />
+            <Image 
+              src={logo} 
+              alt="Logo" 
+              fill 
+              style={{ objectFit: 'contain' }}
+            />
 
             {/* Pulsing glow */}
             <div className="absolute inset-0 flex items-center justify-center">

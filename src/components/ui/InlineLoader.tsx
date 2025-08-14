@@ -55,7 +55,12 @@ export default function InlineLoader() {
       {/* Logo + brand */}
       <div className="relative mb-6 flex flex-col items-center">
         <div className="w-[33vw] h-[33vh] relative mx-auto">
-          <Image src={logo} alt="Logo" layout="fill" objectFit="contain" />
+          <Image 
+            src={logo} 
+            alt="Logo" 
+            fill 
+            style={{ objectFit: 'contain' }}
+          />
 
           {/* Pulsing glow */}
           <div className="absolute inset-0 flex items-center justify-center">

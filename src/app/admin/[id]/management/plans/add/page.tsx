@@ -143,7 +143,7 @@ export default function AddPlanPage() {
             {/* Description */}
             <div>
               <label htmlFor="description" className="block mb-2 text-gray-700">
-                Description (optional)
+                Description
               </label>
               <textarea
                 id="description"

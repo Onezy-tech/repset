@@ -89,14 +89,20 @@ export async function createGym(
     await tx.userRole.create({
       data: { userId: user.id, gymId: newGym.id, role: "ADMIN" },
     });
-    
-    // 7) Send gym registration notification to admin
+
+    // 7) Update user's platform role to ADMIN
+    await tx.user.update({
+      where: { id: user.id },
+      data: { platformRoles: "ADMIN" },
+    });
+
+    // 8) Send gym registration notification to admin
     try {
       const emailService = getEmailNotificationService();
       await emailService.sendGymRegistrationNotification(newGym.id);
-      console.log('Gym registration notification sent');
+      console.log("Gym registration notification sent");
     } catch (error) {
-      console.error('Failed to send gym registration notification:', error);
+      console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
     }
 
