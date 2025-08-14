@@ -70,11 +70,13 @@ export async function getAdminProfileFromClerkId(userId: string) {
  * Checks if the user has any pending invitations and returns the invitation ID
  * to redirect to the invitation accept page
  */
-export async function checkForPendingInvitations(clerkUserId: string): Promise<string | null> {
+export async function checkForPendingInvitations(
+  clerkUserId: string
+): Promise<string | null> {
   try {
     const client = await clerkClient();
     const clerkUser = await client.users.getUser(clerkUserId);
-    
+
     const primaryEmail =
       clerkUser.emailAddresses?.find(
         (e) => e.id === clerkUser.primaryEmailAddressId
@@ -118,5 +120,84 @@ export async function checkForPendingInvitations(clerkUserId: string): Promise<s
   } catch (error) {
     console.error("Error checking for invitations:", error);
     return null;
+  }
+}
+
+/**
+ * Security function to verify user access to a specific gym and user combination
+ * Used for protecting user-specific pages in gym contexts
+ */
+export async function verifyUserGymAccess(
+  clerkUserId: string,
+  gymId: string,
+  targetUserId: string
+): Promise<{
+  isAuthorized: boolean;
+  user?: any;
+  userRole?: any;
+  error?: string;
+}> {
+  try {
+    // Get the current user from database
+    const currentUser = await getUserByClerkId(clerkUserId);
+    if (!currentUser) {
+      return {
+        isAuthorized: false,
+        error: "User not found",
+      };
+    }
+
+    // Verify the targetUserId matches the authenticated user
+    if (currentUser.id !== targetUserId) {
+      return {
+        isAuthorized: false,
+        error: "User ID mismatch",
+      };
+    }
+
+    // Verify the user has access to this gym
+    const userRole = await prisma.userRole.findFirst({
+      where: {
+        userId: targetUserId,
+        gymId: gymId,
+      },
+      include: {
+        gym: {
+          select: {
+            id: true,
+            name: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    // If user doesn't have a role in this gym, they shouldn't access it
+    if (!userRole) {
+      return {
+        isAuthorized: false,
+        error: "No access to this gym",
+      };
+    }
+
+    // Verify the gym exists and is active
+    if (!userRole.gym || userRole.gym.status !== "ACTIVE") {
+      return {
+        isAuthorized: false,
+        error: "Gym not active or not found",
+      };
+    }
+
+    return {
+      isAuthorized: true,
+      user: currentUser,
+      userRole: userRole,
+    };
+  } catch (error) {
+    console.error("Error verifying user gym access:", error);
+    return {
+      isAuthorized: false,
+      error: "Internal server error",
+    };
   }
 }

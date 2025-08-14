@@ -112,6 +112,15 @@ export const invitationsRouter = router({
             },
           });
 
+          // update the user's phone number if provided
+          if (invite.phone) {
+            await tx.user.update({
+              where: { id: user.id },
+              data: { phone: invite.phone },
+            });
+          }
+
+
           // Create appropriate profile based on role
           if (invite.role === GymRole.MEMBER) {
             await tx.memberProfile.upsert({
@@ -157,7 +166,7 @@ export const invitationsRouter = router({
             role: invite.role,
             redirectUrl: invite.role === GymRole.ADMIN
               ? `/admin/${invite.gymId}/dashboard`
-              : `/gym/${invite.gymId}`,
+              : `user/${invite.gymId}/${user.id}/dashboard`,
           };
         });
 
