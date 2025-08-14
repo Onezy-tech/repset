@@ -5,6 +5,7 @@ import {
   checkForPendingInvitations,
   verifyUserGymAccess,
 } from "@/lib/auth";
+import UserSidebar from "@/components/user/UserSidebar";
 
 interface UserGymLayoutProps {
   children: React.ReactNode;
@@ -45,7 +46,7 @@ export default async function UserGymLayout({
     <div className="h-screen w-full flex">
       {/* Sidebar - fixed width, full height */}
       <div className="w-64 h-full fixed top-0 left-0 z-30 bg-white shadow-lg">
-        {/* <AdminSidebar /> */}
+        <UserSidebar />
       </div>
 
       {/* Main content area - with left margin for sidebar */}

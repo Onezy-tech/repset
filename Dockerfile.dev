@@ -4,6 +4,9 @@ FROM node:22-bullseye
 
 WORKDIR /app
 
+# Create node user directories with proper ownership
+RUN mkdir -p /home/node/.cache && chown -R node:node /home/node
+
 # Copy package files first for better caching
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
@@ -14,9 +17,9 @@ RUN npm ci
 # Copy source code
 COPY . .
 
-# Create directories and set proper permissions
-RUN mkdir -p .next node_modules/.cache node_modules/prisma/engines
-RUN chown -R node:node /app
+# Create directories with proper permissions
+RUN mkdir -p .next node_modules/.cache node_modules/prisma/engines && \
+    chown -R node:node /app
 
 # Switch to non-root user
 USER node
