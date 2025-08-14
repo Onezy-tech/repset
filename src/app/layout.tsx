@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { TRPCProvider } from "@/trpc/provider";
 import Loader from "@/components/ui/Loader";
 import { Toaster } from "@/components/ui/sonner";
+import { ErrorBoundary } from "@/lib/errors";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -20,9 +21,11 @@ export default function RootLayout({
       <body className="antialiased">
         <ClerkProvider>
           <TRPCProvider>
-            <Loader />
-            {children}
-            <Toaster richColors position="top-right" />
+            <ErrorBoundary>
+              <Loader />
+              {children}
+              <Toaster richColors position="top-right" />
+            </ErrorBoundary>
           </TRPCProvider>
         </ClerkProvider>
       </body>

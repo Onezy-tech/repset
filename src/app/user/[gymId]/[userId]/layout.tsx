@@ -43,14 +43,14 @@ export default async function UserGymLayout({
 
   // If all security checks pass, render the children
   return (
-    <div className="h-screen w-full flex">
+    <div className="h-screen w-screen flex">
       {/* Sidebar - fixed width, full height */}
-      <div className="w-64 h-full fixed top-0 left-0 z-30 bg-white shadow-lg">
+      <div className="h-full fixed top-0 left-0 z-30 bg-white shadow-lg">
         <UserSidebar />
       </div>
 
       {/* Main content area - with left margin for sidebar */}
-      <div className="flex-1 ml-64 flex flex-col h-full">
+      <div className="flex-1 flex flex-col h-full">
         {/* Header - fixed height */}
         <div className="h-16 sticky top-0 z-20 bg-gray-50 border-b border-gray-200">
           {/* <AdminHeader /> */}

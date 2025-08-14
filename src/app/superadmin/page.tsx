@@ -1,73 +1,13 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { verifySuperAdminAccess } from "@/lib/superAdminAuth";
 import PlatformStats from "@/components/superadmin/dashboard/PlatformStats";
 import ActivityFeed from "@/components/superadmin/dashboard/ActivityFeed";
 import SystemAlerts from "@/components/superadmin/dashboard/SystemAlerts";
 import QuickActions from "@/components/superadmin/dashboard/QuickActions";
-
-// Mock data - replace with actual data fetching from your API/database
-const platformStats = {
-  totalUsers: 15234,
-  totalGyms: 456,
-  totalRevenue: 234567,
-  systemHealth: 98.5,
-};
-
-const recentActivities = [
-  {
-    id: 1,
-    type: "user_registration",
-    message: "New user registered: john.doe@example.com",
-    timestamp: "2 minutes ago",
-    severity: "info" as const,
-  },
-  {
-    id: 2,
-    type: "gym_registration",
-    message: "New gym registered: FitZone Downtown",
-    timestamp: "5 minutes ago",
-    severity: "success" as const,
-  },
-  {
-    id: 3,
-    type: "security_alert",
-    message: "Failed login attempts detected for admin account",
-    timestamp: "12 minutes ago",
-    severity: "warning" as const,
-  },
-  {
-    id: 4,
-    type: "system_update",
-    message: "Database backup completed successfully",
-    timestamp: "1 hour ago",
-    severity: "success" as const,
-  },
-  {
-    id: 5,
-    type: "maintenance",
-    message: "Scheduled maintenance completed",
-    timestamp: "2 hours ago",
-    severity: "info" as const,
-  },
-];
-
-const systemAlerts = [
-  {
-    id: 1,
-    title: "High Memory Usage",
-    description: "Database server memory usage at 85%",
-    severity: "warning" as const,
-    timestamp: "30 minutes ago",
-  },
-  {
-    id: 2,
-    title: "SSL Certificate Renewal",
-    description: "SSL certificate expires in 7 days",
-    severity: "info" as const,
-    timestamp: "2 hours ago",
-  },
-];
+import { getSuperAdminDashboardData } from "@/server/services/superAdmin/serverHelpers";
 
 function LoadingSkeleton() {
   return (
@@ -133,7 +73,87 @@ function LoadingSkeleton() {
   );
 }
 
-export default function SuperAdminDashboard() {
+async function DashboardContent() {
+  // Fetch real data from server-side helper
+  const dashboardResult = await getSuperAdminDashboardData();
+  
+  if (!dashboardResult.success) {
+    throw new Error(dashboardResult.error);
+  }
+
+  const { stats, recentGyms, recentUsers, platformAnalytics } = dashboardResult.data;
+
+  // Transform the data for the components
+  const platformStats = {
+    totalUsers: stats.totalUsers,
+    totalGyms: stats.totalGyms,
+    totalRevenue: stats.totalRevenue,
+    systemHealth: 0.98 // Mock system health as 98%
+  };
+
+  // Convert recent activities from gym and user data
+  const recentActivities = [
+    ...recentGyms.map((gym, index) => ({
+      id: index + 1,
+      type: 'gym_registration',
+      message: `New gym "${gym.name}" registered with ${gym.memberCount} members`,
+      timestamp: new Date(gym.createdAt).toLocaleDateString(),
+      severity: 'success' as const
+    })),
+    ...recentUsers.map((user, index) => ({
+      id: recentGyms.length + index + 1,
+      type: 'user_registration',
+      message: `New user "${user.name || user.email}" joined as ${user.platformRoles}`,
+      timestamp: new Date(user.createdAt).toLocaleDateString(),
+      severity: 'info' as const
+    }))
+  ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0, 10);
+
+  // Mock system alerts - replace with actual system monitoring
+  const systemAlerts = [
+    {
+      id: 1,
+      title: "High Memory Usage",
+      description: "Database server memory usage at 85%",
+      severity: "warning" as const,
+      timestamp: "30 minutes ago",
+    },
+    {
+      id: 2,
+      title: "SSL Certificate Renewal",
+      description: "SSL certificate expires in 7 days",
+      severity: "info" as const,
+      timestamp: "2 hours ago",
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Platform Stats */}
+      <PlatformStats stats={platformStats} />
+
+      {/* Main Dashboard Grid */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Recent Activity */}
+        <ActivityFeed activities={recentActivities} />
+
+        {/* Quick Actions */}
+        <QuickActions />
+      </div>
+
+      {/* System Alerts */}
+      <SystemAlerts alerts={systemAlerts} />
+    </div>
+  );
+}
+
+export default async function SuperAdminDashboard() {
+  // Verify SuperAdmin access first
+  const { isAuthorized } = await verifySuperAdminAccess();
+  if (!isAuthorized) {
+    redirect("/"); // Redirect unauthorized users
+  }
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -153,20 +173,7 @@ export default function SuperAdminDashboard() {
       </div>
 
       <Suspense fallback={<LoadingSkeleton />}>
-        {/* Platform Stats */}
-        <PlatformStats stats={platformStats} />
-
-        {/* Main Dashboard Grid */}
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* Recent Activity */}
-          <ActivityFeed activities={recentActivities} />
-
-          {/* Quick Actions */}
-          <QuickActions />
-        </div>
-
-        {/* System Alerts */}
-        <SystemAlerts alerts={systemAlerts} />
+        <DashboardContent />
       </Suspense>
     </div>
   );

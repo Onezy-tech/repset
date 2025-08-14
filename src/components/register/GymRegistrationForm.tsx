@@ -32,6 +32,7 @@ import {
 import { toast } from "sonner";
 import { AmenitiesMultiInput } from "./AmenitiesMultiSelect";
 import { UploadImageInput } from "./UploadImageInput";
+import { useFormErrorHandler } from "@/lib/errors";
 import { api } from "@/trpc";
 
 // SCHEMA & CONSTANTS
@@ -104,6 +105,7 @@ const TIMEZONE_OPTIONS = [
 export function GymRegistrationForm() {
   const router = useRouter();
   const [step, setStep] = useState(0);
+  const { handleFormError } = useFormErrorHandler();
 
   const {
     control,
@@ -152,8 +154,7 @@ export function GymRegistrationForm() {
       }
     },
     onError: (error) => {
-      console.error("Gym creation error:", error);
-      toast.error(error.message || "Failed to register gym. Please try again.");
+      handleFormError(error);
     },
   });
 

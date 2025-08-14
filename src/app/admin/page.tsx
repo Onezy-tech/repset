@@ -3,29 +3,18 @@ import { prisma } from "@/db";
 import {
   getAdminProfileFromClerkId,
   getServerAuthSession,
-  getUserByClerkId,
-  checkForPendingInvitations,
 } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
 export default async function AdminPage() {
+  // At this point, all auth checks are done in layout
+  // We just need to handle gym-specific logic
   const session = await getServerAuthSession();
-  if (!session) redirect("/auth/signin");
-
-  // Check for pending invitations before proceeding
-  const pendingInviteId = await checkForPendingInvitations(session.user.id);
-  if (pendingInviteId) {
-    redirect(`/invitations/accept/${pendingInviteId}`);
-  }
-
-  const user = await getAdminProfileFromClerkId(session.user.id);
-  if (!user) {
-    redirect("/gym/register");
-  }
+  const user = await getAdminProfileFromClerkId(session!.user.id);
 
   const gyms = await prisma.gym.findMany({
     where: {
-      creatorId: user.id,
+      creatorId: user!.id,
     },
     orderBy: {
       createdAt: "desc",
@@ -37,6 +26,4 @@ export default async function AdminPage() {
   } else {
     redirect("/gym/register");
   }
-
-
 }

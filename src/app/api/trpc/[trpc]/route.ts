@@ -1,7 +1,8 @@
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { appRouter } from "@/server/api/root";
-import { createContext } from "@/server/trpc";
+import { createContext } from "@/server/trpc-enhanced";
 import { NextRequest } from "next/server";
+import { logError, normalizeError } from "@/lib/errors";
 
 /**
  * tRPC API handler using App Router's API route
@@ -31,12 +32,27 @@ const handler = async (req: NextRequest) => {
     req,
     router: appRouter,
     createContext: async (opts) => createContext(opts),
-    onError:
-      process.env.NODE_ENV === "development"
-        ? ({ path, error }) => {
-            console.error(`❌ tRPC error on '${path}':`, error);
-          }
-        : undefined,
+    onError: ({ path, error, ctx }) => {
+      // Enhanced error logging with context
+      const normalizedError = normalizeError(error, {
+        requestId: (ctx as any)?.requestId,
+        userId: ctx?.auth.userId || undefined,
+        path: path,
+        method: req.method,
+      });
+      
+      logError(normalizedError);
+      
+      // In development, also log the original error for debugging
+      if (process.env.NODE_ENV === "development") {
+        console.error(`❌ tRPC error on '${path}':`, {
+          originalError: error.message,
+          stack: error.stack,
+          code: error.code,
+          requestId: (ctx as any)?.requestId,
+        });
+      }
+    },
   });
 };
 

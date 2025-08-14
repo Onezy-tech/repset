@@ -3,6 +3,7 @@ import { googleRouter } from "./routers/google";
 import { gymRouter } from "./routers/gym";
 import { userRouter } from "./routers/user/user";
 import { emailRouter } from "./routers/email";
+import { superAdminRouter } from "./routers/superAdmin";
 
 /**
  * Main API router that combines all sub-routers
@@ -12,6 +13,7 @@ export const appRouter = router({
   gym: gymRouter,
   googleMaps: googleRouter,
   email: emailRouter,
+  superAdmin: superAdminRouter,
   // Add more routers as your application grows
 });
 

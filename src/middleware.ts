@@ -1,4 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextRequest } from "next/server";
+import { generateRequestId, logError, normalizeError } from "@/lib/errors";
 
 // Define routes that should be protected
 const isProtectedRoute = createRouteMatcher([
@@ -6,15 +8,40 @@ const isProtectedRoute = createRouteMatcher([
   "/trpc(.*)",
 ]);
 
-export default clerkMiddleware(async (auth, req) => {
-  // Skip authentication for webhook routes
-  if (req.nextUrl.pathname.startsWith('/api/webhooks/clerk')) {
-    return;
-  }
+export default clerkMiddleware(async (auth, req: NextRequest) => {
+  // Generate request ID for tracking
+  const requestId = generateRequestId();
+  
+  // Add request ID to headers for downstream use
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set('x-request-id', requestId);
+  
+  try {
+    // Skip authentication for webhook routes
+    if (req.nextUrl.pathname.startsWith('/api/webhooks/clerk')) {
+      return;
+    }
 
-  // Protect other API routes
-  if (isProtectedRoute(req)) {
-    await auth.protect();
+    // Protect other API routes
+    if (isProtectedRoute(req)) {
+      await auth.protect();
+    }
+  } catch (error) {
+    // Log authentication/authorization errors
+    const normalizedError = normalizeError(error, {
+      requestId,
+      path: req.nextUrl.pathname,
+      method: req.method,
+      userAgent: req.headers.get('user-agent') || undefined,
+      ip: req.headers.get('x-forwarded-for') || 
+          req.headers.get('x-real-ip') || 
+          'unknown',
+    });
+    
+    logError(normalizedError);
+    
+    // Re-throw to let Clerk handle the response
+    throw error;
   }
 });
 

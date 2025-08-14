@@ -94,7 +94,7 @@ export default function SuperAdminSidebar() {
       aria-label="Super Admin Sidebar"
     >
       {/* Header */}
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-3 py-3 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="sticky top-0 z-10 flex items-center gap-2 px-3 py-3 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <button
           onClick={() => setCollapsed((c) => !c)}
           className={cn(

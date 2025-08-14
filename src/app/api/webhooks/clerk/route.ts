@@ -1,7 +1,14 @@
 import { Webhook } from "svix";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { prisma } from "@/db";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
+import { 
+  withWebhookErrorHandling,
+  ValidationError,
+  ExternalServiceError,
+  DatabaseError,
+  NotFoundError
+} from "@/lib/errors";
 
 // Configure the route segment to handle raw body
 export const runtime = "nodejs";
@@ -15,7 +22,7 @@ type ClerkUser = {
   image_url?: string;
 };
 
-export async function POST(req: NextRequest) {
+export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
   // --- 1. Read raw body and headers
   const body = await req.text();
   const headers = req.headers;
@@ -25,26 +32,28 @@ export async function POST(req: NextRequest) {
   const svixSignature = headers.get("svix-signature");
 
   if (!svixId || !svixTimestamp || !svixSignature) {
-    console.error("❌ Missing svix headers");
-    return NextResponse.json(
-      { error: "Missing svix headers" },
-      { status: 400 }
-    );
+    throw new ValidationError("Missing svix headers", {
+      context: { 
+        headers: { 
+          svixId: !!svixId, 
+          svixTimestamp: !!svixTimestamp, 
+          svixSignature: !!svixSignature 
+        } 
+      }
+    });
   }
 
   // --- 2. Verify Svix signature (HMAC)
+  const secret = process.env.CLERK_WEBHOOK_SIGNING_SECRET;
+  if (!secret) {
+    throw new ExternalServiceError(
+      "Clerk Webhook",
+      "Missing CLERK_WEBHOOK_SIGNING_SECRET in environment variables"
+    );
+  }
+
   let evt: any;
   try {
-    // Check if we have a signing secret
-    const secret = process.env.CLERK_WEBHOOK_SIGNING_SECRET;
-    if (!secret) {
-      console.error("❌ Missing CLERK_WEBHOOK_SIGNING_SECRET in environment variables");
-      return NextResponse.json(
-        { error: "Webhook secret not configured" },
-        { status: 500 }
-      );
-    }
-    
     console.log(`Verifying webhook signature with secret: ${secret.substring(0, 5)}...`);
     const wh = new Webhook(secret);
     evt = wh.verify(body, {
@@ -54,12 +63,9 @@ export async function POST(req: NextRequest) {
     });
     console.log("✅ Webhook signature verified successfully");
   } catch (err: any) {
-    console.error("❌ Invalid webhook signature:", err);
-    console.error("Error details:", err.message);
-    return NextResponse.json({ 
-      error: "Invalid signature",
-      message: err.message || "Verification failed"
-    }, { status: 400 });
+    throw new ValidationError("Invalid webhook signature", {
+      context: { signatureVerification: false }
+    });
   }
 
   // --- 3. Parse user data
@@ -96,11 +102,7 @@ export async function POST(req: NextRequest) {
   }, null, 2)}`);
 
   if (!clerkId) {
-    console.error('Missing clerkId in webhook payload');
-    return NextResponse.json(
-      { error: "User id or email missing" },
-      { status: 400 }
-    );
+    throw new ValidationError("Missing clerkId in webhook payload");
   }
   
   if (!email) {
@@ -108,86 +110,94 @@ export async function POST(req: NextRequest) {
   }
 
   // --- 4. Handle each Clerk event
-  try {
-    if (eventType === "user.created" || eventType === "user.updated") {
-      console.log(`Attempting to ${eventType === "user.created" ? "create" : "update"} user in database`);
-      try {
-        // Log the exact data we're sending to Prisma
-        console.log('Prisma upsert data:', JSON.stringify({
-          where: { clerkId },
-          create: { 
-            clerkId, 
-            email, 
-            name, 
-            imageUrl,
-            platformRoles: "USER"
-          },
-          update: { 
-            email, 
-            name, 
-            imageUrl 
-          }
-        }, null, 2));
-        
-        // Create or update the user in your database
-        const result = await prisma.user.upsert({
-          where: { clerkId },
-          create: { 
-            clerkId, 
-            email, 
-            name, 
-            imageUrl,
-            platformRoles: "USER" // Using the default Role enum value
-          },
-          update: { 
-            email, 
-            name, 
-            imageUrl 
-          },
-        });
-        console.info(`✅ User ${eventType}: ${clerkId}, Database ID: ${result.id}`);
-        console.log('Database operation successful:', JSON.stringify(result, null, 2));
-      } catch (dbError: any) {
-        console.error(`Database operation failed:`, dbError);
-        console.error('Error code:', dbError.code);
-        console.error('Error message:', dbError.message);
-        if (dbError.meta) console.error('Error meta:', dbError.meta);
-        throw dbError;
-      }
-      return NextResponse.json({ ok: true, type: eventType }, { status: 200 });
-    }
-
-    if (eventType === "user.deleted") {
-      await prisma.user.deleteMany({ where: { clerkId } });
-      console.info(`🟠 User deleted: ${clerkId}`);
-      return NextResponse.json({ ok: true, type: eventType }, { status: 200 });
-    }
-
-    // Unknown/unsupported event type
-    console.info(`ℹ️ Unhandled event: ${eventType}`);
-    return NextResponse.json({ ok: true, ignored: eventType }, { status: 200 });
-  } catch (error: any) {
-    // Unique constraint error
-    if (error.code === "P2002") {
-      console.error(`Duplicate constraint error:`, error);
-      return NextResponse.json({ 
-        error: "Duplicate user", 
-        details: error.meta?.target || "Unknown constraint" 
-      }, { status: 409 });
-    }
-    // Record not found on delete
-    if (error.code === "P2025") {
-      console.error(`Record not found:`, error);
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-    console.error("❌ DB error in Clerk webhook:", error);
-    // Log more details about the error
-    if (error.message) console.error("Error message:", error.message);
-    if (error.stack) console.error("Error stack:", error.stack);
+  if (eventType === "user.created" || eventType === "user.updated") {
+    console.log(`Attempting to ${eventType === "user.created" ? "create" : "update"} user in database`);
     
-    return NextResponse.json({ 
-      error: "DB error", 
-      message: error.message || "Unknown database error"
-    }, { status: 500 });
+    try {
+      // Log the exact data we're sending to Prisma
+      console.log('Prisma upsert data:', JSON.stringify({
+        where: { clerkId },
+        create: { 
+          clerkId, 
+          email, 
+          name, 
+          imageUrl,
+          platformRoles: "USER"
+        },
+        update: { 
+          email, 
+          name, 
+          imageUrl 
+        }
+      }, null, 2));
+      
+      // Create or update the user in your database
+      const result = await prisma.user.upsert({
+        where: { clerkId },
+        create: { 
+          clerkId, 
+          email, 
+          name, 
+          imageUrl,
+          platformRoles: "USER" // Using the default Role enum value
+        },
+        update: { 
+          email, 
+          name, 
+          imageUrl 
+        },
+      });
+      console.info(`✅ User ${eventType}: ${clerkId}, Database ID: ${result.id}`);
+      console.log('Database operation successful:', JSON.stringify(result, null, 2));
+      
+      return { 
+        success: true, 
+        type: eventType, 
+        userId: result.id 
+      };
+    } catch (dbError: any) {
+      console.error(`Database operation failed:`, dbError);
+      throw new DatabaseError("Failed to upsert user", {
+        cause: dbError,
+        context: { eventType, clerkId, email }
+      });
+    }
   }
-}
+
+  if (eventType === "user.deleted") {
+    try {
+      const deletedUser = await prisma.user.deleteMany({ 
+        where: { clerkId } 
+      });
+      
+      if (deletedUser.count === 0) {
+        throw new NotFoundError("User", {
+          context: { clerkId, eventType }
+        });
+      }
+      
+      console.info(`🟠 User deleted: ${clerkId}`);
+      return { 
+        success: true, 
+        type: eventType, 
+        deletedCount: deletedUser.count 
+      };
+    } catch (error) {
+      if (error instanceof NotFoundError) {
+        throw error;
+      }
+      throw new DatabaseError("Failed to delete user", {
+        cause: error as Error,
+        context: { eventType, clerkId }
+      });
+    }
+  }
+
+  // Unknown/unsupported event type
+  console.info(`ℹ️ Unhandled event: ${eventType}`);
+  return { 
+    success: true, 
+    ignored: eventType,
+    message: "Event type not handled"
+  };
+});
