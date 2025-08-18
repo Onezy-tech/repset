@@ -47,7 +47,7 @@ export default async function AdminLayout({
       <AdminSidebar />
 
       {/* Main content area - with left margin for sidebar */}
-      <div className="flex-1 flex flex-col h-full max-w-[calc(100vw-10vw)]">
+      <div className="flex-1 flex flex-col h-full">
         {/* Header - fixed height */}
         <div className="h-16 sticky top-0 z-20 bg-gray-50 border-b border-gray-200">
           <AdminHeader />
