@@ -39,7 +39,7 @@ export default function QuickActions({ gymId }: QuickActionsProps) {
       description: "Register a new gym member",
       Icon: UserPlus,
       color: "red",
-      path: (id) => `/admin/${id}/members/add`,
+      path: (id) => `/admin/${id}/management/members/add`,
     },
     {
       title: "Schedule Class",

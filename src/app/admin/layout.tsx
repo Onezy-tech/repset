@@ -41,22 +41,13 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="h-screen w-full flex">
-      {/* Sidebar - fixed width, full height */}
-
+    <div className="flex min-w-screen max-h-screen overflow-hidden bg-gray-50">
       <AdminSidebar />
 
-      {/* Main content area - with left margin for sidebar */}
-      <div className="flex-1 flex flex-col h-full">
-        {/* Header - fixed height */}
-        <div className="h-16 sticky top-0 z-20 bg-gray-50 border-b border-gray-200">
-          <AdminHeader />
-        </div>
+      <div className="w-full h-screen flex flex-col overflow-auto scrollbar-hide">
+        <AdminHeader />
 
-        {/* Scrollable content */}
-        <main className="flex-1 overflow-y-auto bg-gray-50 p-4">
-          {children}
-        </main>
+        <main>{children}</main>
       </div>
     </div>
   );
