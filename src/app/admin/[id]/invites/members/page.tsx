@@ -89,7 +89,7 @@ export default function MemberInvitesPage() {
   const invites = invitesResp?.data ?? [];
 
   return (
-    <Card className="rounded-xl shadow-lg bg-white overflow-hidden p-0 pb-4">
+    <Card className="rounded-xl shadow-lg bg-white overflow-hidden p-0 pb-4 m-4">
       <CardHeader className="bg-gray-800 text-white flex items-center justify-between p-4">
         <CardTitle className="text-lg">Member Invites</CardTitle>
         <Button asChild variant="default" size="sm">
