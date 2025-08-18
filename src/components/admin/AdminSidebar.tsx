@@ -299,12 +299,7 @@ export default function AdminSidebar() {
             {/* Collapse toggle (desktop) */}
             <button
               onClick={() => setCollapsed((c) => !c)}
-              className="rounded-md p-2 mx-2"
-              style={{
-                border: "1px solid var(--border)",
-                backgroundColor: "transparent",
-                color: "var(--foreground)",
-              }}
+              className="rounded-md p-2 ml-7"
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               {collapsed ? (
@@ -317,7 +312,12 @@ export default function AdminSidebar() {
 
           {/* Navigation */}
           <TooltipProvider delayDuration={80}>
-            <nav className={cn("p-3 space-y-4 max-h-screen overflow-y-auto scrollbar-hide", collapsed && "px-2")}>
+            <nav
+              className={cn(
+                "p-3 space-y-4 max-h-screen overflow-y-auto scrollbar-hide",
+                collapsed && "px-2"
+              )}
+            >
               {groups.map((group) => (
                 <div key={group.label}>
                   {/* Group header (hidden in collapsed mode) */}

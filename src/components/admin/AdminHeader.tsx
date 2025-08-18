@@ -112,16 +112,6 @@ export default function AdminHeader() {
                 <span className="truncate text-sm" style={{ opacity: 0.9 }}>
                   Admin Dashboard
                 </span>
-                <Badge
-                  variant="outline"
-                  className="border px-2 py-0.5 text-[11px]"
-                  style={{
-                    borderColor: "var(--primary)",
-                    color: "var(--primary)",
-                  }}
-                >
-                  ADMIN
-                </Badge>
               </div>
             </div>
 
@@ -265,46 +255,6 @@ export default function AdminHeader() {
                 className="mx-1 hidden h-6 sm:inline-flex"
                 style={{ backgroundColor: "var(--border)" }}
               />
-
-              {/* Auth */}
-              <SignedIn>
-                <div className="hidden items-center gap-3 sm:flex">
-                  <div className="min-w-0 text-right">
-                    <p className="truncate text-sm font-medium">
-                      {user?.fullName || "—"}
-                    </p>
-                    <p
-                      className="truncate text-[11px]"
-                      style={{ opacity: 0.8 }}
-                    >
-                      {user?.primaryEmailAddress?.emailAddress}
-                    </p>
-                  </div>
-                  <UserButton
-                    appearance={{ elements: { avatarBox: "w-8 h-8" } }}
-                  />
-                </div>
-                <div className="sm:hidden">
-                  <UserButton
-                    appearance={{ elements: { avatarBox: "w-8 h-8" } }}
-                  />
-                </div>
-              </SignedIn>
-
-              <SignedOut>
-                <SignInButton mode="modal">
-                  <Button
-                    className="px-3"
-                    aria-label="Sign in"
-                    style={{
-                      backgroundColor: "var(--primary)",
-                      color: "var(--primary-foreground)",
-                    }}
-                  >
-                    Sign In
-                  </Button>
-                </SignInButton>
-              </SignedOut>
             </div>
           </div>
         </div>
