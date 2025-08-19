@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, UserCheck, Shield, Calendar, DollarSign } from "lucide-react";
+import { Users, UserCheck, Shield, Calendar, DollarSign, IndianRupee } from "lucide-react";
 
 type Props = {
   members: number;
@@ -91,7 +91,7 @@ export const GymQuickStats: React.FC<Props> = ({
           color={getColor("classes")}
         />
         <StatItem
-          icon={DollarSign}
+          icon={IndianRupee}
           label="Plans"
           value={plans}
           color={getColor("plans")}

@@ -167,7 +167,7 @@ export default function Header() {
           ) : (
             <>
               <Link
-                href="/admin"
+                href="/redirect"
                 className="bg-red-600 text-white px-4 py-1 rounded-lg hover:bg-red-700 transform hover:scale-105"
               >
                 Dashboard
@@ -234,7 +234,7 @@ export default function Header() {
             ) : (
               <>
                 <Link
-                  href="/admin"
+                  href="/redirect"
                   className="block font-medium text-gray-700 hover:text-red-600"
                 >
                   Dashboard

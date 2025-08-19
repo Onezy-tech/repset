@@ -66,6 +66,56 @@ export async function getAdminProfileFromClerkId(userId: string) {
   }
 }
 
+export async function getMemberProfileFromClerkId(userId: string) {
+  if (!userId) {
+    return null;
+  }
+  try {
+    const user = await prisma.user.findUnique({
+      where: { clerkId: userId },
+    });
+
+    if (!user) {
+      console.error("User not found for ID:", userId);
+      return null;
+    }
+
+    const memberProfile = await prisma.memberProfile.findUnique({
+      where: { userId: user.id },
+    });
+
+    return memberProfile;
+  } catch (error) {
+    console.error("Error fetching member profile:", error);
+    return null;
+  }
+}
+
+export async function getStaffProfileFromClerkId(userId: string) {
+  if (!userId) {
+    return null;
+  }
+  try {
+    const user = await prisma.user.findUnique({
+      where: { clerkId: userId },
+    });
+
+    if (!user) {
+      console.error("User not found for ID:", userId);
+      return null;
+    }
+
+    const staffProfile = await prisma.staffProfile.findUnique({
+      where: { userId: user.id },
+    });
+
+    return staffProfile;
+  } catch (error) {
+    console.error("Error fetching staff profile:", error);
+    return null;
+  }
+}
+
 /**
  * Checks if the user has any pending invitations and returns the invitation ID
  * to redirect to the invitation accept page
@@ -199,6 +249,127 @@ export async function verifyUserGymAccess(
       isAuthorized: false,
       error: "Internal server error",
     };
+  }
+}
+
+/**
+ * Get comprehensive user profile information including all roles and gym associations
+ * This is useful for determining where to redirect a user
+ */
+export async function getUserProfilesAndRoles(clerkUserId: string) {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { clerkId: clerkUserId },
+      include: {
+        adminProfile: {
+          include: {
+            createdGyms: {
+              where: {
+                status: "ACTIVE",
+                deletedAt: null,
+              },
+              select: {
+                id: true,
+                name: true,
+                status: true,
+                createdAt: true,
+              },
+              orderBy: {
+                createdAt: "desc",
+              },
+            },
+            managedGyms: {
+              where: {
+                status: "ACTIVE",
+                deletedAt: null,
+              },
+              select: {
+                id: true,
+                name: true,
+                status: true,
+                createdAt: true,
+              },
+              orderBy: {
+                createdAt: "desc",
+              },
+            },
+          },
+        },
+        memberProfile: {
+          include: {
+            gymSubscriptions: {
+              where: {
+                status: "ACTIVE",
+              },
+              include: {
+                plan: {
+                  include: {
+                    gym: {
+                      select: {
+                        id: true,
+                        name: true,
+                        status: true,
+                      },
+                    },
+                  },
+                },
+              },
+              orderBy: {
+                createdAt: "desc",
+              },
+            },
+          },
+        },
+        staffProfile: {
+          include: {
+            roleAssignments: {
+              include: {
+                roleDefinition: {
+                  include: {
+                    gym: {
+                      select: {
+                        id: true,
+                        name: true,
+                        status: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        userRoles: {
+          where: {
+            gym: {
+              status: "ACTIVE",
+              deletedAt: null,
+            },
+          },
+          include: {
+            gym: {
+              select: {
+                id: true,
+                name: true,
+                status: true,
+              },
+            },
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return user;
+  } catch (error) {
+    console.error("Error fetching user profiles and roles:", error);
+    return null;
   }
 }
 
