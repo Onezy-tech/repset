@@ -134,15 +134,11 @@ const AdminDashboardView: FC = () => (
     {/* Main Panel */}
     <div className="lg:col-span-2 space-y-6">
       <Card className="bg-secondary border-border shadow-lg shadow-primary/10">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="font-subheading text-foreground">
-              Revenue Analytics
-            </CardTitle>
-            <CardDescription className="text-muted-foreground">
-              Last 6 Months
-            </CardDescription>
-          </div>
+        <CardHeader className="bg-gray-800 text-white flex items-center justify-between p-4">
+          <CardTitle className="text-lg">Revenue Analytics</CardTitle>
+          <CardDescription className="text-muted-foreground">
+            Last 6 Months
+          </CardDescription>
           <LineChart className="h-6 w-6 text-primary" />
         </CardHeader>
         <CardContent>

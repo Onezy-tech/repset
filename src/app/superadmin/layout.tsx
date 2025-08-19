@@ -2,8 +2,8 @@ import React from "react";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { getUserByClerkId } from "@/lib/auth";
-import SuperAdminSidebar from "@/components/superadmin/SuperAdminSidebar";
-import SuperAdminHeader from "@/components/superadmin/SuperAdminHeader";
+import AutoSidebar from "@/components/ui/AutoSidebar";
+import AutoHeader from "@/components/ui/AutoHeader";
 
 export default async function SuperAdminLayout({
   children,
@@ -28,13 +28,13 @@ export default async function SuperAdminLayout({
     <div className="h-screen w-full flex">
       {/* Sidebar - fixed width, full height */}
 
-      <SuperAdminSidebar />
+      <AutoSidebar />
 
       {/* Main content area - with left margin for sidebar */}
       <div className="flex-1  flex flex-col h-full">
         {/* Header - fixed height */}
         <div className="h-16 sticky top-0 z-20 bg-gray-50 border-b border-gray-200">
-          <SuperAdminHeader />
+          <AutoHeader />
         </div>
 
         {/* Scrollable content */}

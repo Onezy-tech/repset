@@ -23,7 +23,7 @@ export const GymPlans: React.FC<{
                 <div className="flex justify-between items-start mb-2">
                   <h4 className="font-semibold text-gray-900">{p.name}</h4>
                   <span className="text-red-600 font-bold text-lg">
-                    ${p.price.toFixed(2)}
+                    ₹{p.price.toFixed(2)}
                   </span>
                 </div>
                 <p className="text-gray-600 text-sm">{p.durationDays} days</p>
