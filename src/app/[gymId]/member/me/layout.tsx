@@ -6,8 +6,6 @@ import {
   verifyUserGymAccess,
   getUserByClerkId,
 } from "@/lib/auth";
-import AutoSidebar from "@/components/ui/AutoSidebar";
-import AutoHeader from "@/components/ui/AutoHeader";
 
 interface UserGymLayoutProps {
   children: React.ReactNode;
