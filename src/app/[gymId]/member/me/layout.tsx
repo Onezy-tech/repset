@@ -53,7 +53,7 @@ export default async function UserGymLayout({
 
   // If all security checks pass, render the children
   return (
-    <div className="h-screen w-screen flex">
+    <div className="h-screen flex">
       {/* Sidebar - fixed width, full height */}
 
       {/* Main content area - with left margin for sidebar */}
@@ -61,7 +61,7 @@ export default async function UserGymLayout({
         {/* Header - fixed height */}
 
         {/* Scrollable content */}
-        <main className="flex-1 overflow-y-auto bg-gray-50 p-4">
+        <main className="flex-1 bg-gray-50 p-4">
           {children}
         </main>
       </div>
