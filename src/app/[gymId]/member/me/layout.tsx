@@ -4,6 +4,7 @@ import {
   getServerAuthSession,
   checkForPendingInvitations,
   verifyUserGymAccess,
+  getUserByClerkId,
 } from "@/lib/auth";
 import AutoSidebar from "@/components/ui/AutoSidebar";
 import AutoHeader from "@/components/ui/AutoHeader";
@@ -12,7 +13,7 @@ interface UserGymLayoutProps {
   children: React.ReactNode;
   params: Promise<{
     gymId: string;
-    userId: string;
+    // userId: string; // Remove this
   }>;
 }
 
@@ -20,7 +21,7 @@ export default async function UserGymLayout({
   children,
   params,
 }: UserGymLayoutProps) {
-  const { gymId, userId } = await params;
+  const { gymId } = await params;
 
   // Get current authenticated session
   const session = await getServerAuthSession();
@@ -34,8 +35,18 @@ export default async function UserGymLayout({
     redirect(`/invitations/accept/${pendingInviteId}`);
   }
 
+  // Get the current user's database ID
+  const currentUser = await getUserByClerkId(session.user.id);
+  if (!currentUser) {
+    notFound();
+  }
+
   // Verify user access to this gym and user combination
-  const accessCheck = await verifyUserGymAccess(session.user.id, gymId, userId);
+  const accessCheck = await verifyUserGymAccess(
+    session.user.id,
+    gymId,
+    currentUser.id
+  );
 
   if (!accessCheck.isAuthorized) {
     console.warn(`Unauthorized access attempt: ${accessCheck.error}`);
@@ -46,16 +57,10 @@ export default async function UserGymLayout({
   return (
     <div className="h-screen w-screen flex">
       {/* Sidebar - fixed width, full height */}
-      <div className="h-full fixed top-0 left-0 z-30 bg-white shadow-lg">
-        <AutoSidebar />
-      </div>
 
       {/* Main content area - with left margin for sidebar */}
       <div className="flex-1 flex flex-col h-full">
         {/* Header - fixed height */}
-        <div className="h-16 sticky top-0 z-20 bg-gray-50 border-b border-gray-200">
-          <AutoHeader />
-        </div>
 
         {/* Scrollable content */}
         <main className="flex-1 overflow-y-auto bg-gray-50 p-4">

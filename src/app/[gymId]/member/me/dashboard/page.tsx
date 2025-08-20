@@ -1,15 +1,14 @@
 import React from 'react';
-import { verifyUserGymAccess, getServerAuthSession } from '@/lib/auth';
+import { verifyUserGymAccess, getServerAuthSession, getUserByClerkId } from '@/lib/auth';
 
 interface UserDashboardPageProps {
   params: Promise<{
     gymId: string;
-    userId: string;
   }>;
 }
 
 export default async function UserDashboardPage({ params }: UserDashboardPageProps) {
-  const { gymId, userId } = await params;
+  const { gymId } = await params;
 
   // Since layout already handles security, we can just get the user info for display
   const session = await getServerAuthSession();
@@ -18,8 +17,13 @@ export default async function UserDashboardPage({ params }: UserDashboardPagePro
     return <div>Loading...</div>;
   }
 
+    // Get the current user's database ID
+  const currentUser = await getUserByClerkId(session.user.id);
+  if (!currentUser) {
+    return <div>User not found</div>;
+  }
   
-  const accessCheck = await verifyUserGymAccess(session.user.id, gymId, userId);
+  const accessCheck = await verifyUserGymAccess(session.user.id, gymId, currentUser.id);
   
   // If layout didn't catch this, something's wrong
   if (!accessCheck.isAuthorized) {
