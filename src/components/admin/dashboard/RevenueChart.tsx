@@ -76,7 +76,7 @@ export default function RevenueChart() {
       </div>
 
       {/* Chart */}
-      <div className="h-64 mb-10">
+      <div>
         <ChartContainer
           id="revenue"
           config={{
