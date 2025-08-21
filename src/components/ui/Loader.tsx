@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+// Using native img to avoid Next image loader during build
 import { useEffect, useState } from "react";
 
 import logo from "@/assets/Logo_No_Bg.png"; // Adjust the path as necessary
@@ -59,11 +59,12 @@ export default function Loader() {
         <div className="relative mb-8">
           {/* Animated dumbbell logo */}
           <div className="w-[33vw] h-[33vh] relative mx-auto">
-            <Image 
-              src={logo} 
-              alt="Logo" 
-              fill 
-              style={{ objectFit: 'contain' }}
+            <img 
+              src={logo as unknown as string} 
+              alt="Logo"
+              className="absolute inset-0 w-full h-full object-contain"
+              loading="eager"
+              decoding="async"
             />
 
             {/* Pulsing glow */}

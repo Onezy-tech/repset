@@ -400,7 +400,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                       : "h-9 w-9 bg-white border border-border"
                   )}
                 >
-                  <Image src={logo} alt="Repset Logo" fill sizes="48px" />
+                  <Image src={logo} alt="Repset Logo" fill sizes="48px" placeholder="empty" priority />
                 </div>
               </Link>
 

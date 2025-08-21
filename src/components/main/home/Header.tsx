@@ -123,7 +123,7 @@ export default function Header() {
         {/* Logo */}
         <Link href="/" className="flex items-center space-x-3">
           <div className="w-8 h-8 transition-transform group-hover:scale-110 group-hover:rotate-12">
-            <Image src={logo} alt="Repset" className="object-contain" />
+            <Image src={logo} alt="Repset" className="object-contain" placeholder="empty" priority />
           </div>
           <span
             className={`

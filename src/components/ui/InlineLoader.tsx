@@ -60,6 +60,8 @@ export default function InlineLoader() {
             alt="Logo" 
             fill 
             style={{ objectFit: 'contain' }}
+            placeholder="empty"
+            priority
           />
 
           {/* Pulsing glow */}
