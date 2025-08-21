@@ -1,9 +1,9 @@
 // src/server/services/email/scheduledEmailTasks.ts
 import { prisma } from '@/db';
-import { getEmailNotificationService } from './emailNotificationService';
+import { getEmailNotificationService, EmailNotificationService } from './emailNotificationService';
 
 export class ScheduledEmailTasks {
-  private emailService;
+  private emailService: EmailNotificationService;
 
   constructor() {
     this.emailService = getEmailNotificationService();
@@ -249,9 +249,9 @@ export class ScheduledEmailTasks {
         `;
         const text = `Weekly Summary for ${gym.name}: ${weeklyStats.newMembers} new members, ${weeklyStats.newClasses} new classes, $${weeklyStats.totalRevenue.toFixed(2)} revenue.`;
 
-        for (const email of adminEmails) {
+    for (const email of adminEmails) {
           try {
-            await this.emailService.sendEmail({
+      await this.emailService.sendRawEmail({
               to: email,
               subject,
               html,
