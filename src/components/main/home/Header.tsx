@@ -3,7 +3,7 @@
 import { useUser, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+// Using native img for static logo to avoid Next image loader
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import logo from "@/assets/Logo_No_Bg.png";
@@ -122,8 +122,8 @@ export default function Header() {
       <nav className="container mx-auto flex items-center justify-between px-6 py-4">
         {/* Logo */}
         <Link href="/" className="flex items-center space-x-3">
-          <div className="w-8 h-8 transition-transform group-hover:scale-110 group-hover:rotate-12">
-            <Image src={logo} alt="Repset" className="object-contain" placeholder="empty" priority />
+          <div className="w-8 h-8 transition-transform group-hover:scale-110 group-hover:rotate-12 relative">
+            <img src={logo as unknown as string} alt="Repset" className="absolute inset-0 w-full h-full object-contain" />
           </div>
           <span
             className={`

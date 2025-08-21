@@ -6,6 +6,7 @@ const nextConfig = {
   // Keep images unoptimized on the server (Vercel will still serve efficiently)
   // Next will use its own platform-provided sharp during build
   unoptimized: true,
+  disableStaticImages: true,
   },
   typescript: {
     // Dangerously allow production builds to successfully complete even if your project has type errors

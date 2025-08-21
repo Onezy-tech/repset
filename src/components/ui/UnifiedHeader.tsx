@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+// Using native img for static logo to avoid Next image loader
 import { useEffect, useState } from "react";
 import {
   SignedIn,
@@ -400,7 +400,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                       : "h-9 w-9 bg-white border border-border"
                   )}
                 >
-                  <Image src={logo} alt="Repset Logo" fill sizes="48px" placeholder="empty" priority />
+                  <img src={logo as unknown as string} alt="Repset Logo" className="absolute inset-0 h-full w-full object-contain" />
                 </div>
               </Link>
 
