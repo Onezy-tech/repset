@@ -243,8 +243,7 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
             label: "Account",
             items: [
               { href: `/${gymId}/member/me/subscription`, label: "Subscription", icon: CreditCard },
-              { href: `/${gymId}/member/me/support`, label: "Support", icon: Headphones },
-              { href: `/${gymId}/member/me/settings`, label: "Settings", icon: Settings2 },
+              { href: `/${gymId}/member/me/profile`, label: "Profile", icon: Users },
             ],
           },
         ];
