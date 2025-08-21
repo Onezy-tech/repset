@@ -18,7 +18,7 @@ export default function SignInPage() {
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-card" />
         <div className="absolute inset-0 opacity-[0.05] [mask-image:radial-gradient(60%_60%_at_50%_40%,black,transparent)]">
-          <div className="h-full w-full bg-[radial-gradient(40rem_40rem_at_70%_-10%,theme(colors.primary/40%),transparent),radial-gradient(30rem_30rem_at_10%_110%,theme(colors.accent/30%),transparent)]" />
+          <div className="h-full w-full bg-[radial-gradient(40rem_40rem_at_70%_-10%,hsl(var(--primary)/0.4),transparent),radial-gradient(30rem_30rem_at_10%_110%,hsl(var(--accent)/0.3),transparent)]" />
         </div>
       </div>
 
