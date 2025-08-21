@@ -14,6 +14,17 @@ const nextConfig = {
   },
   // Docker hot reload configuration
   webpack: (config, { dev, isServer }) => {
+    // Ensure PNG imports resolve to URLs for use with native <img src={...} />
+    // This avoids relying on Next/Image static imports and fixes "Module parse failed" for PNGs
+    config.module = config.module || {};
+    config.module.rules = config.module.rules || [];
+    config.module.rules.push({
+      test: /\.(png)$/i,
+      type: 'asset/resource',
+      generator: {
+        filename: 'static/media/[name].[hash][ext]'
+      }
+    });
     if (dev && !isServer) {
       config.watchOptions = {
         poll: 1000,
