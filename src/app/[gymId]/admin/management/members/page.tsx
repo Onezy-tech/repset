@@ -2,9 +2,9 @@
 import MembersList from "@/components/admin/management/members/MembersList";
 
 interface MembersPageProps {
-  params: {
+  params: Promise<{
     gymId: string;
-  };
+  }>;
 }
 
 export default async function MembersPage({ params }: MembersPageProps) {

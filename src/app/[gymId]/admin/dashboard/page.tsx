@@ -3,9 +3,9 @@
 import AdminDashboard from "@/components/admin/dashboard/AdminDashboard";
 
 interface Props {
-  params: {
+  params: Promise<{
     gymId: string;
-  };
+  }>;
 }
 
 export default async function AdminOverviewPage({ params }: Props) {

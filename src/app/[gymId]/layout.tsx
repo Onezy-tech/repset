@@ -9,7 +9,7 @@ export default async function AdminLayout({
   children: React.ReactNode;
   params: Promise<{ gymId: string }>;
 }) {
-
+ 
   return (
     <div className="flex min-w-screen max-h-screen overflow-hidden bg-gray-50">
       <div className="flex-1" >
