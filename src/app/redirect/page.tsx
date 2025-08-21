@@ -66,7 +66,7 @@ const page = async (props: Props) => {
 
     if (activeSubscriptions.length > 0) {
       const gymId = activeSubscriptions[0].plan.gym!.id;
-      redirect(`/${gymId}/member/dashboard`);
+      redirect(`/${gymId}/member/me/dashboard`);
     }
   }
 
@@ -102,9 +102,9 @@ const page = async (props: Props) => {
         case "STAFF":
           redirect(`/${gymId}/staff/dashboard`);
         case "MEMBER":
-          redirect(`/${gymId}/member/dashboard`);
+          redirect(`/${gymId}/member/me/dashboard`);
         default:
-          redirect(`/${gymId}/member/dashboard`);
+          redirect(`/${gymId}/member/me/dashboard`);
       }
     }
   }
