@@ -39,7 +39,7 @@ export default function AddPlanPage() {
   const { mutate, isLoading } = api.gym.gymPlan.createPlan.useMutation({
     onSuccess: () => {
       toast.success("Plan created successfully");
-      router.push(`/admin/${gymId}/management/plans`);
+      router.push(`/${gymId}/admin/management/plans`);
     },
     onError: (err) => toast.error(err.message),
   });

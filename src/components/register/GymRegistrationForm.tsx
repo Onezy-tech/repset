@@ -147,7 +147,7 @@ export function GymRegistrationForm() {
       if (result.success) {
         toast.success("🎉 Gym registered successfully!");
         if (result.data) {
-          router.push(`/admin/${result.data.id}/dashboard`);
+          router.push(`/${result.data.id}/admin/dashboard`);
         }
       } else {
         toast.error("Failed to register gym. Please try again.");

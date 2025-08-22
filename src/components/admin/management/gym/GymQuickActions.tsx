@@ -18,19 +18,19 @@ export const GymQuickActions: React.FC<Props> = ({ gymId }) => {
       color: "bg-red-600 hover:bg-red-700 text-white",
     },
     {
-      href: `/admin/${gymId}/management/plans/add`,
+      href: `/${gymId}/admin/management/plans/add`,
       label: "Create Plan",
       icon: FilePlus,
       color: "bg-blue-100 hover:bg-blue-600 text-blue-800",
     },
     {
-      href: `/admin/${gymId}/management/members/add`,
+      href: `/${gymId}/admin/management/members/add`,
       label: "Invite Member",
       icon: UserPlus,
       color: "bg-green-100 hover:bg-green-600 text-green-800",
     },
     {
-      href: `/admin/${gymId}/management/staff/add`,
+      href: `/${gymId}/admin/management/staff/add`,
       label: "Add Staff",
       icon: UserCheck,
       color: "bg-purple-100 hover:bg-purple-600 text-purple-800",

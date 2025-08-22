@@ -1,4 +1,3 @@
-// app/admin/[id]/management/members/add/page.tsx
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -72,7 +71,7 @@ export default function AddMemberPage() {
   const invite = api.gym.memberInvites.createInvite.useMutation({
     onSuccess: () => {
       toast.success("Invite sent!");
-      router.push(`/admin/${gymId}/invites/members`);
+      router.push(`/${gymId}/admin/invites/members`);
     },
     onError: (err) => {
       toast.error(`Failed: ${err.message}`);

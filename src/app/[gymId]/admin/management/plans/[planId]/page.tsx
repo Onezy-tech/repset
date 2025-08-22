@@ -40,7 +40,7 @@ export default function PlanDetailsPage() {
     onSuccess: async () => {
       await utils.gym.getPlans.getById.invalidate({ id: planId });
       toast.success("Plan updated successfully");
-      router.push(`/admin/${gymId}/management/plans`);
+      router.push(`/${gymId}/admin/management/plans`);
       setIsEditing(false);
     },
     onError: (err) => {
@@ -52,7 +52,7 @@ export default function PlanDetailsPage() {
   const deletePlan = api.gym.gymPlan.deletePlan.useMutation({
     onSuccess: () => {
       toast.success("Plan deleted successfully");
-      router.push(`/admin/${gymId}/management/plans`);
+      router.push(`/${gymId}/admin/management/plans`);
     },
     onError: (err) => {
       toast.error(`Delete failed: ${err.message}`);
@@ -117,7 +117,7 @@ export default function PlanDetailsPage() {
         {/* HEADER */}
         <div className="py-6 px-4 flex items-center justify-between">
           <Link
-            href={`/admin/${gymId}/management/plans`}
+            href={`/${gymId}/admin/management/plans`}
             className="flex items-center text-gray-600 hover:text-gray-800"
           >
             <ArrowLeft className="w-5 h-5 mr-1" />

@@ -116,7 +116,7 @@ export const GymMembersOverview: React.FC<Props> = ({
             <UserPlus className="w-5 h-5 mr-2" />
             Recent Members
           </CardTitle>
-          <Link className="" href={`/admin/${gymId}/management/members`}>
+          <Link className="" href={`/${gymId}/admin/management/members`}>
             View All Members
           </Link>
         </CardHeader>
