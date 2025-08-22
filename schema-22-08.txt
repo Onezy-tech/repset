@@ -1,0 +1,864 @@
+ // Configuration for Prisma Client generation
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x"]
+}
+
+// Database connection configuration
+datasource db {
+  provider = "postgresql" // Using PostgreSQL as the database
+  url      = env("DATABASE_URL") // Connection string from environment variable
+}
+
+// Core user model - represents any user in the system
+// Integrated with Clerk for authentication
+model User {
+  id            String   @id @default(cuid()) // Unique identifier
+  clerkId       String   @unique // External auth provider ID
+  name          String? // User's display name (optional)
+  email         String   @unique // Unique email for communications
+  phone         String? // Contact number (optional)
+  imageUrl      String? // Profile image URL from Clerk (optional)
+  platformRoles Role     @default(USER) // System-level roles (single value)
+  createdAt     DateTime @default(now()) // When user was created
+  updatedAt     DateTime @updatedAt // Last update timestamp
+
+  // One-to-one relations with profile types
+  adminProfile  AdminProfile?
+  memberProfile MemberProfile?
+  staffProfile  StaffProfile?
+
+  // One-to-many relations
+  userRoles          UserRole[] // Gym-specific roles
+  notifications      Notification[] // User notifications
+  payments           Payment[] // Payments made by user
+  tickets            Ticket[] // Tickets owned by user
+  createdMessages    Message[] // Messages sent by user
+  classRegistrations ClassRegistration[] // Class bookings
+  attendances        Attendance[] // Attendance records
+
+  // Relations for ticket management
+  assignedTickets   Ticket[] @relation("TicketAssignee") // Tickets assigned to user
+  assignedByTickets Ticket[] @relation("TicketAssigner") // Tickets assigned by user
+  deletedTickets    Ticket[] @relation("TicketDeleter") // Tickets deleted by user
+
+  // Indexes for performance optimization
+  @@index([email]) // Optimize email lookups
+  @@index([clerkId]) // Optimize auth provider ID lookups
+  @@index([createdAt]) // Optimize sorting/filtering by creation date
+  @@index([platformRoles]) // Optimize platform roles lookups
+}
+
+// System-wide roles for platform-level permissions
+enum Role {
+  SUPERADMIN // Has access to all platform features
+  ADMIN // Can manage gyms and users
+  USER // Regular user with basic access
+}
+
+// Junction model to manage user roles within specific gyms
+model UserRole {
+  id        String   @id @default(cuid()) // Unique identifier
+  userId    String // Reference to user
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymId     String // Reference to gym
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  role      GymRole // Role within this specific gym
+  createdAt DateTime @default(now()) // When role was assigned
+
+  @@unique([userId, gymId]) // Ensures a user has only one role per gym
+}
+
+// Gym-specific roles with different permission levels
+enum GymRole {
+  ADMIN // Can manage gym settings and members
+  STAFF // Can handle day-to-day operations
+  MEMBER // Regular gym member with limited access
+}
+
+// Admin user profile - has gym management capabilities
+model AdminProfile {
+  id                   String                @id @default(cuid()) // Unique identifier
+  userId               String                @unique // One-to-one with User
+  user                 User                  @relation(fields: [userId], references: [id])
+  platformSubscription PlatformSubscription? // Admin's platform subscription
+  createdGyms          Gym[]                 @relation("GymCreator") // Gyms created by this admin
+  managedGyms          Gym[]                 @relation("GymAdmins") // Gyms managed by this admin
+  createdTickets       Ticket[]              @relation("TicketCreator") // Support tickets created
+  sentInvites          MemberInvite[] // Member invites sent by this admin
+  createdAt            DateTime              @default(now()) // Profile creation time
+  updatedAt            DateTime              @updatedAt // Last update time
+  StaffRoleAssignment  StaffRoleAssignment[] // Staff roles assigned by this admin
+  StaffInvite          StaffInvite[]
+}
+
+// Member user profile - represents gym members/clients
+model MemberProfile {
+  id               String            @id @default(cuid()) // Unique identifier
+  userId           String            @unique // One-to-one with User
+  user             User              @relation(fields: [userId], references: [id])
+  gymSubscriptions GymSubscription[] // Subscriptions to gyms
+  routines         WorkoutRoutine[] // Personal workout routines
+  diets            DietPlan[] // Diet/nutrition plans
+  measurements     Measurement[] // Body measurements and progress tracking
+  createdAt        DateTime          @default(now()) // Profile creation time
+  updatedAt        DateTime          @updatedAt // Last update time
+}
+
+/// === MEASUREMENT TYPES ===
+/// Defines each metric that a member can record (e.g. Weight, Body Fat)
+model MeasurementType {
+  /// Primary key
+  id String @id @default(cuid())
+
+  /// Machine-friendly code (e.g. “WEIGHT”, “BODY_FAT”)
+  code String @unique @db.VarChar(50)
+
+  /// Human-readable name (e.g. “Body Weight”)
+  name String @db.VarChar(100)
+
+  /// Default unit for this metric (e.g. “kg”, “%”, “cm”)
+  unit String @db.VarChar(10)
+
+  /// Optional description or guidance
+  description String? @db.Text
+
+  /// Back-relation to all user entries of this type
+  entries Measurement[]
+
+  /// Audit timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// === USER MEASUREMENTS ===
+/// One row per member, per timestamp, per metric
+model Measurement {
+  /// Surrogate primary key
+  id String @id @default(cuid())
+
+  /// Which member recorded this
+  memberProfileId String
+  memberProfile   MemberProfile @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
+
+  /// Which metric was recorded
+  typeId String
+  type   MeasurementType @relation(fields: [typeId], references: [id], onDelete: Restrict)
+
+  /// Recorded value with two-decimal precision
+  value Decimal @db.Decimal(10, 2)
+
+  /// Override unit if needed (otherwise defaults to MeasurementType.unit)
+  unit String? @db.VarChar(10)
+
+  /// When the member recorded this measurement
+  recordedAt DateTime @default(now())
+
+  /// Optional member note (e.g. “fasted”, “post-workout”)
+  note String? @db.Text
+
+  /// Soft-delete flag so history is preserved
+  isDeleted Boolean @default(false)
+
+  /// Audit timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// Ensure no duplicate entry for the same metric at the same moment
+  @@unique([memberProfileId, typeId, recordedAt])
+  /// Query a member’s measurements over time
+  @@index([memberProfileId, recordedAt])
+  /// Query all entries of a given metric (for trend charts)
+  @@index([typeId, recordedAt])
+}
+
+// Staff user profile - represents gym employees
+model StaffProfile {
+  id              String                @id @default(cuid()) // Unique identifier
+  userId          String                @unique // One-to-one with User
+  user            User                  @relation(fields: [userId], references: [id])
+  roleAssignments StaffRoleAssignment[] // Staff role assignments across gyms
+  attendances     Attendance[] // Attendance records managed by this staff
+  createdAt       DateTime              @default(now()) // Profile creation time
+  updatedAt       DateTime              @updatedAt // Last update time
+  classes         Class[] // Classes taught by this staff member
+}
+
+// Definition of staff roles within a gym
+model StaffRoleDefinition {
+  id          String                @id @default(cuid()) // Unique identifier
+  gymId       String // Gym this role belongs to
+  gym         Gym                   @relation(fields: [gymId], references: [id])
+  name        String                @db.VarChar(100) // Role name (e.g., "Trainer", "Front Desk")
+  description String? // Description of role responsibilities
+  assignments StaffRoleAssignment[] // Staff assigned to this role
+  createdAt   DateTime              @default(now()) // When role was created
+  updatedAt   DateTime              @updatedAt // Last update time
+
+  @@unique([gymId, name]) // Prevent duplicate role names within a gym
+}
+
+// Junction table connecting staff to their roles
+model StaffRoleAssignment {
+  staffProfileId    String // Staff member
+  roleDefinitionId  String // Role being assigned
+  assignedByAdminId String? // Admin who assigned this role (optional)
+  assignedByAdmin   AdminProfile?       @relation(fields: [assignedByAdminId], references: [id])
+  assignedAt        DateTime            @default(now()) // When role was assigned
+  staffProfile      StaffProfile        @relation(fields: [staffProfileId], references: [id])
+  roleDefinition    StaffRoleDefinition @relation(fields: [roleDefinitionId], references: [id])
+
+  @@id([staffProfileId, roleDefinitionId]) // Composite primary key
+  @@index([roleDefinitionId]) // Index for performance
+}
+
+// User notification system
+model Notification {
+  id        String   @id @default(cuid()) // Unique identifier
+  userId    String // User receiving the notification
+  user      User     @relation(fields: [userId], references: [id])
+  title     String? // Short notification title
+  message   String // Main notification content
+  link      String? // Optional deep link within the app
+  isRead    Boolean  @default(false) // Tracking read status
+  createdAt DateTime @default(now()) // When notification was created
+  updatedAt DateTime @updatedAt // Last update time
+}
+
+// Platform-level subscription plans
+model PlatformPlan {
+  id            String                 @id @default(cuid()) // Unique identifier
+  name          String // Plan name (e.g., "Basic", "Premium")
+  description   String? // Plan description
+  price         Decimal                @db.Decimal(10, 2) // Cost of the plan
+  duration      Int // Duration in days
+  features      PlatformFeature[]      @relation("PlanFeatures") // Features included
+  subscriptions PlatformSubscription[] // Active subscriptions to this plan
+  createdAt     DateTime               @default(now()) // When plan was created
+  updatedAt     DateTime               @updatedAt // Last update time
+}
+
+// Features that can be included in platform subscription plans
+model PlatformFeature {
+  id          String         @id @default(cuid()) // Unique identifier
+  name        String         @unique // Feature name (e.g., "Multiple Gyms", "Advanced Analytics")
+  description String? // Feature description
+  plans       PlatformPlan[] @relation("PlanFeatures") // Plans including this feature
+  createdAt   DateTime       @default(now()) // When feature was created
+  updatedAt   DateTime       @updatedAt // Last update time
+}
+
+// Admin's subscription to the platform
+model PlatformSubscription {
+  id                     String             @id @default(cuid()) // Unique identifier
+  planId                 String // Selected plan
+  plan                   PlatformPlan       @relation(fields: [planId], references: [id], onDelete: Cascade)
+  adminProfileId         String             @unique // One-to-one with AdminProfile
+  adminProfile           AdminProfile       @relation(fields: [adminProfileId], references: [id], onDelete: Cascade)
+  providerSubscriptionId String?            @unique // External payment provider subscription ID
+  startDate              DateTime // When subscription started
+  currentPeriodEnd       DateTime? // When current billing period ends
+  nextBillingAt          DateTime? // Next billing date
+  status                 SubscriptionStatus // Current subscription status
+  payments               Payment[]          @relation("PlatformSubscriptionPayments") // Payment history
+  createdAt              DateTime           @default(now()) // When subscription was created
+  updatedAt              DateTime           @updatedAt // Last update time
+}
+
+// Possible subscription statuses
+enum SubscriptionStatus {
+  ACTIVE // Subscription is current and paid
+  INACTIVE // Subscription is paused or not yet started
+  CANCELLED // Subscription has been cancelled but not yet expired
+  EXPIRED // Subscription has ended
+}
+
+// Main gym entity representing a physical fitness facility
+model Gym {
+  id                   String                @id @default(cuid()) // Unique identifier
+  slug                 String                @unique // URL-friendly unique identifier
+  name                 String // Gym name
+  address              String // Physical address
+  phone                String? // Contact phone (optional)
+  email                String? // Contact email (optional)
+  website              String? // Website URL (optional)
+  latitude             Float? // Geographic coordinates for mapping
+  longitude            Float? // Geographic coordinates for mapping
+  timezone             String // Local timezone for scheduling
+  description          String? // Detailed description
+  workingHours         WorkingHour[]         @relation("GymWorkingHours") // Operating hours in JSON format
+  status               GymStatus             @default(PENDING_APPROVAL) // Current operational status
+  deletedAt            DateTime? // Soft delete timestamp (if deleted)
+  deletedByAdminId     String? // Admin who deleted this gym
+  creatorId            String // Admin who created this gym
+  creator              AdminProfile          @relation("GymCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  admins               AdminProfile[]        @relation("GymAdmins") // Admins managing this gym
+  userRoles            UserRole[] // User role assignments for this gym
+  staffRoleDefinitions StaffRoleDefinition[] // Staff role types defined for this gym
+  classes              Class[] // Classes offered at this gym
+  routines             WorkoutRoutine[] // Workout routines associated with this gym
+  amenities            GymAmenity[] // Facilities and equipment available
+  images               GymImage[] // Photo gallery
+  createdAt            DateTime              @default(now()) // When gym was created
+  updatedAt            DateTime              @updatedAt // Last update time
+  GymPlan              GymPlan[] // Membership plans offered
+  Payment              Payment[] // Payments associated with this gym
+  Attendance           Attendance[] // Attendance records at this gym
+  MemberInvite         MemberInvite[]
+  StaffInvite          StaffInvite[]
+
+  // Indexes for performance optimization
+  @@index([latitude, longitude]) // Optimize geographic queries
+  @@index([status]) // Optimize filtering by status
+}
+
+model WorkingHour {
+  id        String   @id @default(cuid())
+  gymId     String
+  gym       Gym      @relation("GymWorkingHours", fields: [gymId], references: [id], onDelete: Cascade)
+  day       String
+  openTime  String
+  closeTime String
+  isOpen    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Possible operational statuses for a gym
+enum GymStatus {
+  PENDING_APPROVAL // Newly created, awaiting platform approval
+  ACTIVE // Fully operational
+  SUSPENDED // Temporarily inactive due to policy violations or payment issues
+  CLOSED // Permanently closed
+}
+
+// Facilities and equipment available at a gym
+model GymAmenity {
+  id        String   @id @default(cuid()) // Unique identifier
+  gymId     String // Associated gym
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name      String // Amenity name (e.g., "Pool", "Sauna", "Free Parking")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([gymId, name]) // Prevent duplicate amenities for a gym
+}
+
+// Images of the gym for the gallery
+model GymImage {
+  id      String  @id @default(cuid()) // Unique identifier
+  gymId   String // Associated gym
+  gym     Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  url     String // Image URL
+  caption String? // Optional description
+  order   Int     @default(0) // Display order in gallery
+}
+
+// Membership plan offered by a gym
+model GymPlan {
+  id            String            @id @default(cuid()) // Unique identifier
+  gymId         String // Associated gym
+  gym           Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name          String            @db.VarChar(100) // Plan name (e.g., "Monthly", "Annual")
+  description   String? // Plan description and benefits
+  price         Float // Cost of the plan
+  durationDays  Int // Duration in days
+  subscriptions GymSubscription[] // Active subscriptions to this plan
+  createdAt     DateTime          @default(now()) // When plan was created
+  updatedAt     DateTime          @updatedAt // Last update time
+
+  @@unique([gymId, name]) // Prevent duplicate plan names within a gym
+}
+
+// Member's subscription to a specific gym plan
+model GymSubscription {
+  id                     String             @id @default(cuid()) // Unique identifier
+  planId                 String // Selected plan
+  plan                   GymPlan            @relation(fields: [planId], references: [id], onDelete: Cascade)
+  memberProfileId        String // Member subscribing
+  memberProfile          MemberProfile      @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
+  providerSubscriptionId String?            @unique // External payment provider subscription ID
+  startDate              DateTime // When subscription started
+  currentPeriodEnd       DateTime? // When current billing period ends
+  nextBillingAt          DateTime? // Next billing date
+  status                 SubscriptionStatus // Current subscription status
+  payments               Payment[]          @relation("GymSubscriptionPayments") // Payment history
+  createdAt              DateTime           @default(now()) // When subscription was created
+  updatedAt              DateTime           @updatedAt // Last update time
+}
+
+// Payment transaction record
+model Payment {
+  id                     String                @id @default(cuid()) // Unique identifier
+  userId                 String? // User who made the payment (optional - allows for payments by non-users)
+  user                   User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  gymId                  String? // Associated gym (if applicable)
+  gym                    Gym?                  @relation(fields: [gymId], references: [id], onDelete: SetNull)
+  planScope              PlanScope // Whether payment is for platform or gym subscription
+  gymSubscriptionId      String? // Associated gym subscription (if applicable)
+  gymSubscription        GymSubscription?      @relation(fields: [gymSubscriptionId], references: [id], onDelete: SetNull, name: "GymSubscriptionPayments")
+  platformSubscriptionId String? // Associated platform subscription (if applicable)
+  platformSubscription   PlatformSubscription? @relation(fields: [platformSubscriptionId], references: [id], onDelete: SetNull, name: "PlatformSubscriptionPayments")
+  amount                 Float // Payment amount
+  currency               String                @default("INR") // Currency code
+  providerOrderId        String                @unique // Payment gateway order ID
+  providerPaymentId      String?               @unique // Payment gateway payment ID
+  providerSignature      String? // Payment gateway verification signature
+  metadata               Json? // Additional payment data
+  status                 PaymentStatus // Current payment status
+  createdAt              DateTime              @default(now()) // When payment was created
+  updatedAt              DateTime              @updatedAt // Last update time
+}
+
+// Determines whether payment is for platform or gym subscription
+enum PlanScope {
+  PLATFORM // Payment for platform subscription
+  GYM // Payment for gym membership
+}
+
+// Possible payment processing statuses
+enum PaymentStatus {
+  PENDING // Payment initiated but not completed
+  AUTHORIZED // Payment authorized but not captured
+  CAPTURED // Payment successfully completed
+  FAILED // Payment failed or declined
+  REFUNDED // Payment refunded to customer
+}
+
+// Support ticket for platform-level assistance
+model Ticket {
+  id                         String       @id @default(cuid()) // Unique identifier
+  ticketNumber               String       @unique @db.VarChar(20) // Human-readable ticket reference number
+  subject                    String       @db.VarChar(200) // Ticket subject line
+  description                String // Initial ticket description
+  status                     TicketStatus @default(OPEN) // Current ticket status
+  createdByAdminProfileId    String // Admin who created the ticket
+  createdByAdminProfile      AdminProfile @relation("TicketCreator", fields: [createdByAdminProfileId], references: [id], onDelete: Cascade)
+  assignedToSuperAdminUserId String? // Super admin assigned to handle this ticket
+  assignedToSuperAdminUser   User?        @relation("TicketAssignee", fields: [assignedToSuperAdminUserId], references: [id], onDelete: SetNull)
+  assignedByUserId           String? // User who assigned this ticket
+  assignedByUser             User?        @relation("TicketAssigner", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+  assignedAt                 DateTime? // When ticket was assigned
+  messages                   Message[] // Conversation thread
+  deletedAt                  DateTime? // Soft delete timestamp (if deleted)
+  deletedByUserId            String? // User who deleted this ticket
+  deletedByUser              User?        @relation("TicketDeleter", fields: [deletedByUserId], references: [id], onDelete: SetNull)
+  createdAt                  DateTime     @default(now()) // When ticket was created
+  updatedAt                  DateTime     @updatedAt // Last update time
+  userId                     String? // Additional user relation
+  User                       User?        @relation(fields: [userId], references: [id])
+
+  // Indexes for performance optimization
+  @@index([status]) // Optimize filtering by status
+  @@index([createdByAdminProfileId]) // Optimize filtering by creator
+  @@index([assignedToSuperAdminUserId]) // Optimize filtering by assignee
+  @@index([createdAt]) // Optimize sorting by creation date
+}
+
+model MemberInvite {
+  id                      String        @id @default(cuid())
+  gymId                   String // Which gym they're being invited to
+  name                    String        @db.VarChar(100) // Invitee's name
+  phone                   String        @db.VarChar(20) // Invitee's phone number (optional)
+  email                   String        @db.VarChar(255) // Invitee's email
+  role                    GymRole // ADMIN | STAFF | MEMBER
+  planId                  String
+  inviteStatus            InviteStatus  @default(PENDING) // Status of the invite
+  invitedByAdminProfileId String? // Admin who sent the invite
+  gym                     Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  invitedByAdminProfile   AdminProfile? @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  @@unique([gymId, email])
+  @@index([gymId])
+  @@index([email])
+  @@index([invitedByAdminProfileId])
+}
+
+model StaffInvite {
+  id                      String        @id @default(cuid())
+  gymId                   String // Which gym they're being invited to
+  name                    String        @db.VarChar(100) // Invitee's name
+  phone                   String        @db.VarChar(20) // Invitee's phone number (optional)
+  email                   String        @db.VarChar(255) // Invitee's email
+  role                    GymRole // ADMIN | STAFF | MEMBER
+  startDate               DateTime // Optional start date for the role
+  salary                  Float // Optional salary for the staff role
+  inviteStatus            InviteStatus  @default(PENDING) // Status of the invite
+  invitedByAdminProfileId String? // Admin who sent the invite
+  gym                     Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  invitedByAdminProfile   AdminProfile? @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  @@unique([gymId, email])
+  @@index([gymId])
+  @@index([email])
+  @@index([invitedByAdminProfileId])
+}
+
+enum InviteStatus {
+  PENDING // Invite sent, awaiting response
+  ACCEPTED // Invite accepted, user created
+  DECLINED // Invite declined by user
+  EXPIRED // Invite expired without action
+}
+
+// Possible support ticket statuses
+enum TicketStatus {
+  OPEN // New ticket awaiting response
+  PENDING // Awaiting more information from user
+  RESOLVED // Solution provided
+  CLOSED // Ticket completed and no longer active
+}
+
+// Message within a support ticket conversation
+model Message {
+  id        String   @id @default(cuid()) // Unique identifier
+  ticketId  String // Associated ticket
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId  String // User who sent this message
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  content   String // Message content
+  isDeleted Boolean  @default(false) // Soft delete flag
+  createdAt DateTime @default(now()) // When message was sent
+  updatedAt DateTime @updatedAt // Last update time
+}
+
+// Exercise difficulty levels
+enum Difficulty {
+  BEGINNER // Suitable for beginners with limited experience
+  INTERMEDIATE // Suitable for those with some fitness experience
+  ADVANCED // Suitable for experienced fitness enthusiasts
+}
+
+// Exercise definition - represents a specific workout activity
+model Exercise {
+  id                   String                @id @default(cuid()) // Unique identifier
+  slug                 String                @unique @db.VarChar(100) // URL-friendly identifier
+  name                 String                @db.VarChar(200) // Exercise name
+  description          String?               @db.Text // Detailed description
+  difficulty           Difficulty            @default(BEGINNER) // Difficulty level
+  primaryMuscleGroupId String // Main muscle group targeted
+  primaryMuscleGroup   MuscleGroup           @relation(fields: [primaryMuscleGroupId], references: [id])
+  muscleGroups         ExerciseMuscleGroup[] // All muscle groups involved
+  equipment            ExerciseEquipment[] // Equipment required
+  instructions         ExerciseInstruction[] // Step-by-step instructions
+  media                ExerciseMedia[] // Images and videos
+  tags                 ExerciseTag[] // Categorization tags
+  recommendedReps      Int? // Suggested repetitions
+  recommendedSets      Int? // Suggested sets
+  restPeriodSeconds    Int? // Suggested rest between sets
+  isActive             Boolean               @default(true) // Whether exercise is available for use
+  createdAt            DateTime              @default(now()) // When exercise was created
+  updatedAt            DateTime              @updatedAt // Last update time
+  WorkoutRoutineItem   WorkoutRoutineItem[] // Inclusion in workout routines
+}
+
+// Muscle group categorization
+model MuscleGroup {
+  id          String                @id @default(cuid()) // Unique identifier
+  name        String                @unique @db.VarChar(100) // Muscle group name
+  description String?               @db.Text // Description of this muscle group
+  exercises   ExerciseMuscleGroup[] // Exercises targeting this muscle group
+  Exercise    Exercise[] // Exercises primarily targeting this muscle group
+}
+
+// Junction table connecting exercises to muscle groups
+model ExerciseMuscleGroup {
+  exerciseId    String // Exercise reference
+  muscleGroupId String // Muscle group reference
+  isPrimary     Boolean     @default(false) // Whether this is the primary muscle group for the exercise
+  exercise      Exercise    @relation(fields: [exerciseId], references: [id])
+  muscleGroup   MuscleGroup @relation(fields: [muscleGroupId], references: [id])
+
+  @@id([exerciseId, muscleGroupId]) // Composite primary key
+}
+
+// Exercise equipment categories
+model Equipment {
+  id          String              @id @default(cuid()) // Unique identifier
+  name        String              @unique @db.VarChar(100) // Equipment name
+  description String?             @db.Text // Equipment description
+  exercises   ExerciseEquipment[] // Exercises using this equipment
+}
+
+// Junction table connecting exercises to required equipment
+model ExerciseEquipment {
+  exerciseId  String // Exercise reference
+  equipmentId String // Equipment reference
+  exercise    Exercise  @relation(fields: [exerciseId], references: [id])
+  equipment   Equipment @relation(fields: [equipmentId], references: [id])
+
+  @@id([exerciseId, equipmentId]) // Composite primary key
+}
+
+// Step-by-step instructions for exercises
+model ExerciseInstruction {
+  id         String         @id @default(cuid()) // Unique identifier
+  exerciseId String // Associated exercise
+  stepNumber Int // Sequence number for this instruction
+  title      String?        @db.VarChar(200) // Optional step title
+  content    String         @db.Text // Instruction text
+  mediaId    String? // Optional media illustration
+  media      ExerciseMedia? @relation(fields: [mediaId], references: [id])
+  exercise   Exercise       @relation(fields: [exerciseId], references: [id])
+
+  @@unique([exerciseId, stepNumber]) // Ensure step numbers are unique per exercise
+}
+
+// Media types for exercise illustrations
+enum MediaType {
+  IMAGE // Static image
+  VIDEO // Video demonstration
+}
+
+// Images and videos illustrating exercises
+model ExerciseMedia {
+  id                  String                @id @default(cuid()) // Unique identifier
+  exerciseId          String // Associated exercise
+  type                MediaType // Media type (image/video)
+  url                 String                @db.Text // Media URL
+  caption             String?               @db.VarChar(200) // Optional description
+  order               Int                   @default(0) // Display order
+  exercise            Exercise              @relation(fields: [exerciseId], references: [id])
+  ExerciseInstruction ExerciseInstruction[] // Instructions using this media
+}
+
+// Tags for categorizing exercises
+model Tag {
+  id        String        @id @default(cuid()) // Unique identifier
+  name      String        @unique @db.VarChar(50) // Tag name
+  exercises ExerciseTag[] // Exercises with this tag
+}
+
+// Junction table connecting exercises to tags
+model ExerciseTag {
+  exerciseId String // Exercise reference
+  tagId      String // Tag reference
+  exercise   Exercise @relation(fields: [exerciseId], references: [id])
+  tag        Tag      @relation(fields: [tagId], references: [id])
+
+  @@id([exerciseId, tagId]) // Composite primary key
+}
+
+// Diet plan categories based on nutritional goals
+enum DietPlanCategory {
+  GENERAL // Balanced nutrition without specific goals
+  WEIGHT_LOSS // Focused on caloric deficit for weight reduction
+  MUSCLE_GAIN // Higher protein for muscle building
+  MAINTENANCE // Balanced nutrition to maintain current weight
+  KETO // High fat, low carb ketogenic diet
+  VEGAN // Plant-based diet with no animal products
+  OTHER // Custom or specialized diet plans
+}
+
+// Member's nutrition plan
+model DietPlan {
+  id              String           @id @default(cuid()) // Unique identifier
+  memberProfileId String // Member who owns this plan
+  memberProfile   MemberProfile    @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
+  name            String           @db.VarChar(100) // Plan name
+  description     String?          @db.Text // Plan description
+  category        DietPlanCategory @default(GENERAL) // Nutritional goal category
+  startDate       DateTime? // When plan begins
+  endDate         DateTime? // When plan ends (optional)
+  meals           DietMeal[] // Meals included in this plan
+  createdAt       DateTime         @default(now()) // When plan was created
+  updatedAt       DateTime         @updatedAt // Last update time
+
+  @@index([memberProfileId]) // Optimize lookup by member
+}
+
+// Individual meal within a diet plan
+model DietMeal {
+  id            String         @id @default(cuid()) // Unique identifier
+  dietPlanId    String // Associated diet plan
+  dietPlan      DietPlan       @relation(fields: [dietPlanId], references: [id], onDelete: Cascade)
+  name          String         @db.VarChar(100) // Meal name (e.g., "Breakfast", "Lunch")
+  scheduledTime DateTime? // Suggested time for this meal
+  items         DietMealItem[] // Food items in this meal
+  createdAt     DateTime       @default(now()) // When meal was created
+  updatedAt     DateTime       @updatedAt // Last update time
+
+  @@index([dietPlanId]) // Optimize lookup by diet plan
+}
+
+// Food item definition with nutritional information
+model FoodItem {
+  id          String         @id @default(cuid()) // Unique identifier
+  name        String         @unique @db.VarChar(100) // Food name
+  servingSize Float? // Default serving size
+  servingUnit String?        @db.VarChar(20) // Unit of measurement (e.g., "g", "ml", "oz")
+  calories    Float? // Calories per serving
+  protein     Float? // Protein content (g)
+  carbs       Float? // Carbohydrate content (g)
+  fats        Float? // Fat content (g)
+  fiber       Float? // Fiber content (g)
+  sugar       Float? // Sugar content (g)
+  sodium      Float? // Sodium content (mg)
+  mealItems   DietMealItem[] // References in meal plans
+  createdAt   DateTime       @default(now()) // When item was created
+  updatedAt   DateTime       @updatedAt // Last update time
+}
+
+// Junction table connecting meals to food items with quantity
+model DietMealItem {
+  dietMealId String // Meal reference
+  foodItemId String // Food item reference
+  quantity   Float // Amount of this food
+  unit       String   @db.VarChar(20) // Unit of measurement
+  dietMeal   DietMeal @relation(fields: [dietMealId], references: [id], onDelete: Cascade)
+  foodItem   FoodItem @relation(fields: [foodItemId], references: [id], onDelete: Cascade)
+
+  @@id([dietMealId, foodItemId]) // Composite primary key
+  @@index([foodItemId]) // Optimize lookup by food item
+}
+
+// Workout routine status types
+enum RoutineStatus {
+  DRAFT // In-progress routine not yet finalized
+  ACTIVE // Published and ready for use
+  ARCHIVED // No longer in active use
+}
+
+// Workout plan with exercises
+model WorkoutRoutine {
+  memberProfileId String // Member who owns this routine
+  routineId       String               @default(cuid()) // Unique identifier
+  title           String               @db.VarChar(100) // Routine name
+  slug            String               @unique @db.VarChar(120) // URL-friendly identifier
+  description     String?              @db.Text // Routine description
+  status          RoutineStatus        @default(DRAFT) // Current status
+  version         Int                  @default(1) // Version number for tracking changes
+  itemCount       Int                  @default(0) // Number of exercises in routine
+  createdAt       DateTime             @default(now()) // When routine was created
+  updatedAt       DateTime             @updatedAt // Last update time
+  memberProfile   MemberProfile        @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
+  items           WorkoutRoutineItem[] // Exercises in this routine
+  gymId           String? // Associated gym (if shared with gym)
+  gym             Gym?                 @relation(fields: [gymId], references: [id])
+
+  // Composite primary key (member + routine)
+  @@id([memberProfileId, routineId])
+  // Indexes for performance optimization
+  @@index([memberProfileId, status, updatedAt]) // Optimize member's routine filtering
+  @@index([slug]) // Optimize lookup by slug
+  @@index([gymId]) // Optimize lookup by gym
+  @@index([status]) // Optimize filtering by status
+}
+
+// Individual exercise item within a workout routine
+model WorkoutRoutineItem {
+  memberProfileId               String // Member reference
+  routineId                     String // Routine reference
+  sequence                      Int // Order in the routine
+  exerciseId                    String // Exercise to perform
+  exercise                      Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  sets                          Int? // Number of sets
+  reps                          Int? // Number of repetitions
+  restSeconds                   Int? // Rest period between sets
+  supersetGroupId               Int? // Group ID for supersets (exercises performed together)
+  notes                         String?         @db.Text // Additional instructions
+  createdAt                     DateTime        @default(now()) // When item was added
+  updatedAt                     DateTime        @updatedAt // Last update time
+  WorkoutRoutine                WorkoutRoutine? @relation(fields: [workoutRoutineMemberProfileId, workoutRoutineRoutineId], references: [memberProfileId, routineId])
+  workoutRoutineMemberProfileId String?
+  workoutRoutineRoutineId       String?
+
+  // Composite primary key (member + routine + sequence)
+  @@id([memberProfileId, routineId, sequence])
+  // Indexes for performance optimization
+  @@index([exerciseId]) // Optimize lookup by exercise
+  @@index([memberProfileId, routineId]) // Optimize lookup by routine
+}
+
+// Possible class statuses
+enum ClassStatus {
+  SCHEDULED // Upcoming class
+  ONGOING // Currently in progress
+  COMPLETED // Finished class
+  CANCELED // Class was canceled
+}
+
+// Group fitness class at a gym
+model Class {
+  id             String              @id @default(cuid()) // Unique identifier
+  gymId          String // Gym where class is held
+  gym            Gym                 @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  title          String              @db.VarChar(100) // Class name
+  description    String?             @db.Text // Class description
+  staffProfileId String? // Instructor leading the class
+  staffProfile   StaffProfile?       @relation(fields: [staffProfileId], references: [id])
+  startTime      DateTime // Class start time
+  endTime        DateTime // Class end time
+  capacity       Int? // Maximum participants
+  status         ClassStatus         @default(SCHEDULED) // Current status
+  registrations  ClassRegistration[] // Member registrations
+  createdAt      DateTime            @default(now()) // When class was created
+  updatedAt      DateTime            @updatedAt // Last update time
+
+  // Indexes for performance optimization
+  @@index([gymId, startTime]) // Optimize class schedule lookup
+  @@index([staffProfileId]) // Optimize instructor schedule lookup
+  @@index([startTime, endTime]) // Optimize time-based queries
+}
+
+// Possible registration statuses
+enum RegistrationStatus {
+  REGISTERED // Member is signed up
+  ATTENDED // Member attended the class
+  CANCELLED // Member cancelled registration
+  NO_SHOW // Member did not attend
+}
+
+// Member registration for a class
+model ClassRegistration {
+  classId    String // Class reference
+  userId     String // User reference
+  class      Class              @relation(fields: [classId], references: [id], onDelete: Cascade)
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     RegistrationStatus @default(REGISTERED) // Registration status
+  checkInAt  DateTime? // When member checked in
+  createdAt  DateTime           @default(now()) // When registration was created
+  updatedAt  DateTime           @updatedAt // Last update time
+  Attendance Attendance[] // Attendance records
+
+  // Composite primary key (class + user)
+  @@id([classId, userId])
+  // Indexes for performance optimization
+  @@index([classId]) // Optimize class attendance lookup
+  @@index([userId]) // Optimize member schedule lookup
+}
+
+// Sources of attendance records
+enum AttendanceSource {
+  MANUAL // Manually recorded by staff
+  CLASS // Automatically recorded from class check-in
+}
+
+// Gym attendance record
+model Attendance {
+  id                String             @id @default(cuid()) // Unique identifier
+  userId            String // User who attended
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymId             String // Gym that was visited
+  gym               Gym                @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  classId           String? // Associated class (if applicable)
+  userId_classId    String?            @db.VarChar(255) // Nullable composite reference
+  classRegistration ClassRegistration? @relation(fields: [classId, userId], references: [classId, userId], onDelete: Restrict)
+  checkInAt         DateTime           @default(now()) // When member checked in
+  checkOutAt        DateTime? // When member checked out
+  source            AttendanceSource   @default(MANUAL) // How record was created
+  createdAt         DateTime           @default(now()) // When record was created
+  updatedAt         DateTime           @updatedAt // Last update time
+  staffProfileId    String? // Staff who recorded this (if manual)
+  StaffProfile      StaffProfile?      @relation(fields: [staffProfileId], references: [id])
+
+  // Indexes for performance optimization
+  @@index([userId, checkInAt]) // Optimize member attendance history
+  @@index([gymId, checkInAt]) // Optimize gym attendance reports
+  @@index([classId, userId]) // Optimize class attendance lookup
+  @@index([staffProfileId]) // Optimize staff-recorded attendance
+}

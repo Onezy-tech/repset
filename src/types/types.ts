@@ -200,6 +200,43 @@ export interface AdminProfile {
 export interface MemberProfile {
   id: string;
   userId: string;
+  
+  // Personal Information
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: Date;
+  gender?: "MALE" | "FEMALE" | "OTHER";
+  address?: string;
+  emergencyContact?: string;
+  emergencyPhone?: string;
+
+  // Health & Fitness Information
+  height?: string;
+  weight?: string;
+  fitnessGoals: string[];
+  medicalConditions?: string;
+  previousInjuries?: string;
+
+  // Lifestyle & Schedule
+  occupation?: string;
+  preferredWorkoutTime?: string;
+  sleepHours?: "FIVE_TO_SIX" | "SIX_TO_SEVEN" | "SEVEN_TO_EIGHT" | "EIGHT_PLUS";
+  stressLevel?: "LOW" | "MODERATE" | "HIGH";
+  availableDays: string[];
+
+  // Goals & Motivation
+  primaryGoal?: string;
+  targetTimeline?: "THREE_MONTHS" | "SIX_MONTHS" | "TWELVE_MONTHS";
+  previousChallenges?: string;
+  successMeasurement?: string;
+
+  // Notification Preferences
+  emailNotifications: boolean;
+  smsNotifications: boolean;
+  pushNotifications: boolean;
+  classReminders: boolean;
+  workoutReminders: boolean;
+
   createdAt: Date;
   updatedAt: Date;
 }

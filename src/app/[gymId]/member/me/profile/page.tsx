@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Calendar,
   Edit3,
@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import clsx from "clsx";
+import { api } from "@/trpc/provider";
+import { toast } from "sonner";
+import { useParams } from "next/navigation";
 
 /* -------------------- Types -------------------- */
 type NotificationPrefs = {
@@ -29,8 +32,8 @@ type Profile = {
   lastName: string;
   email: string;
   phone: string;
-  dob: string;
-  gender: "Male" | "Female" | "Other";
+  dateOfBirth: string;
+  gender: "MALE" | "FEMALE" | "OTHER";
   address: string;
   emergencyContact: string;
   emergencyPhone: string;
@@ -43,55 +46,94 @@ type Profile = {
 
   occupation: string;
   preferredWorkoutTime: string;
-  sleepHours: "5-6 hours" | "6-7 hours" | "7-8 hours" | "8+ hours";
-  stressLevel: "Low" | "Moderate" | "High";
+  sleepHours: "FIVE_TO_SIX" | "SIX_TO_SEVEN" | "SEVEN_TO_EIGHT" | "EIGHT_PLUS";
+  stressLevel: "LOW" | "MODERATE" | "HIGH";
   availableDays: string[];
 
   primaryGoal: string;
-  targetTimeline: "3 Months" | "6 Months" | "12 Months";
+  targetTimeline: "THREE_MONTHS" | "SIX_MONTHS" | "TWELVE_MONTHS";
   previousChallenges: string;
   successMeasurement: string;
 
   notifications: NotificationPrefs;
 };
 
-/* -------------------- Data -------------------- */
-const initialProfile: Profile = {
-  firstName: "Sarah",
-  lastName: "Johnson",
-  email: "sarah.j@email.com",
-  phone: "+1 (555) 123-4567",
-  dob: "15-03-1992",
-  gender: "Female",
-  address: "123 Fitness Street, Gym City, GC 12345",
-  emergencyContact: "John Johnson",
-  emergencyPhone: "+1 (555) 987-6543",
+// Helper functions to transform data between API and form formats
+const transformApiDataToFormData = (apiData: any): Profile => {
+  const user = apiData?.user || {};
+  const profile = apiData || {};
+  
+  return {
+    firstName: profile.firstName || "",
+    lastName: profile.lastName || "",
+    email: user.email || "",
+    phone: user.phone || "",
+    dateOfBirth: profile.dateOfBirth ? new Date(profile.dateOfBirth).toISOString().split('T')[0] : "",
+    gender: profile.gender || "MALE",
+    address: profile.address || "",
+    emergencyContact: profile.emergencyContact || "",
+    emergencyPhone: profile.emergencyPhone || "",
 
-  height: `5'6"`,
-  weight: "140 lbs",
-  fitnessGoals: ["Weight Loss", "Muscle Gain", "General Health"],
-  medicalConditions: "None",
-  previousInjuries: "Previous knee injury (2020) - fully recovered",
+    height: profile.height || "",
+    weight: profile.weight || "",
+    fitnessGoals: profile.fitnessGoals || [],
+    medicalConditions: profile.medicalConditions || "",
+    previousInjuries: profile.previousInjuries || "",
 
-  occupation: "Marketing Manager",
-  preferredWorkoutTime: "Morning (7AM - 10AM)",
-  sleepHours: "7-8 hours",
-  stressLevel: "Moderate",
-  availableDays: ["Monday", "Wednesday", "Friday", "Saturday"],
+    occupation: profile.occupation || "",
+    preferredWorkoutTime: profile.preferredWorkoutTime || "",
+    sleepHours: profile.sleepHours || "SEVEN_TO_EIGHT",
+    stressLevel: profile.stressLevel || "MODERATE",
+    availableDays: profile.availableDays || [],
 
-  primaryGoal: "Improve Overall Health",
-  targetTimeline: "6 Months",
-  previousChallenges: "Inconsistent schedule due to work commitments",
-  successMeasurement:
-    "Increased energy levels, consistent workout routine, improved strength",
+    primaryGoal: profile.primaryGoal || "",
+    targetTimeline: profile.targetTimeline || "SIX_MONTHS",
+    previousChallenges: profile.previousChallenges || "",
+    successMeasurement: profile.successMeasurement || "",
 
-  notifications: {
-    email: true,
-    sms: false,
-    push: true,
-    classReminders: true,
-    workoutReminders: true,
-  },
+    notifications: {
+      email: profile.emailNotifications ?? true,
+      sms: profile.smsNotifications ?? false,
+      push: profile.pushNotifications ?? true,
+      classReminders: profile.classReminders ?? true,
+      workoutReminders: profile.workoutReminders ?? true,
+    },
+  };
+};
+
+const transformFormDataToApiData = (formData: Profile) => {
+  return {
+    firstName: formData.firstName || undefined,
+    lastName: formData.lastName || undefined,
+    dateOfBirth: formData.dateOfBirth ? new Date(formData.dateOfBirth).toISOString() : undefined,
+    gender: formData.gender || undefined,
+    address: formData.address || undefined,
+    emergencyContact: formData.emergencyContact || undefined,
+    emergencyPhone: formData.emergencyPhone || undefined,
+
+    height: formData.height || undefined,
+    weight: formData.weight || undefined,
+    fitnessGoals: formData.fitnessGoals || [],
+    medicalConditions: formData.medicalConditions || undefined,
+    previousInjuries: formData.previousInjuries || undefined,
+
+    occupation: formData.occupation || undefined,
+    preferredWorkoutTime: formData.preferredWorkoutTime || undefined,
+    sleepHours: formData.sleepHours || undefined,
+    stressLevel: formData.stressLevel || undefined,
+    availableDays: formData.availableDays || [],
+
+    primaryGoal: formData.primaryGoal || undefined,
+    targetTimeline: formData.targetTimeline || undefined,
+    previousChallenges: formData.previousChallenges || undefined,
+    successMeasurement: formData.successMeasurement || undefined,
+
+    emailNotifications: formData.notifications.email,
+    smsNotifications: formData.notifications.sms,
+    pushNotifications: formData.notifications.push,
+    classReminders: formData.notifications.classReminders,
+    workoutReminders: formData.notifications.workoutReminders,
+  };
 };
 
 /* -------------------- Small UI helpers -------------------- */
@@ -218,27 +260,89 @@ const Toggle = ({
 
 /* -------------------- Page -------------------- */
 export default function ProfilePage() {
+  const params = useParams();
+  const gymId = params.gymId as string;
+  
   const [isEditing, setIsEditing] = useState(false);
-  const [profile, setProfile] = useState<Profile>(initialProfile);
-  const [draft, setDraft] = useState<Profile>(initialProfile);
+  const [draft, setDraft] = useState<Profile | null>(null);
 
-  const stats = useMemo(
-    () => ({ since: "Jan 2024", checkins: 47, classes: 23, level: "Intermediate" }),
-    []
-  );
+  // API hooks
+  const utils = api.useContext();
+  const { data: profileData, isLoading, error } = api.memberProfile.getProfileWithStats.useQuery();
+  const updateProfileMutation = api.memberProfile.updateProfile.useMutation({
+    onSuccess: () => {
+      toast.success("Profile updated successfully!");
+      setIsEditing(false);
+      // Invalidate queries to refetch data
+      utils.memberProfile.getProfileWithStats.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to update profile");
+    },
+  });
+
+  // Initialize profile data when loaded
+  useEffect(() => {
+    if (profileData?.data?.profile) {
+      const formProfile = transformApiDataToFormData(profileData.data.profile);
+      setDraft(formProfile);
+    }
+  }, [profileData]);
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen px-4 md:px-6 py-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-rose-600 mx-auto"></div>
+          <p className="mt-4 text-lg">Loading your profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen px-4 md:px-6 py-6 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 text-lg">Failed to load profile</p>
+          <p className="text-sm text-gray-500 mt-2">{error.message}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const profile = draft || transformApiDataToFormData(profileData?.data?.profile);
+  const stats = profileData?.data?.stats || {
+    since: new Date(),
+    checkins: 0,
+    classes: 0,
+    level: "Beginner"
+  };
 
   const startEdit = () => {
-    setDraft(profile);
     setIsEditing(true);
   };
-  const save = () => {
-    // TODO: call API later
-    setProfile(draft);
+
+  const save = async () => {
+    if (!draft) return;
+    
+    const apiPayload = transformFormDataToApiData(draft);
+    updateProfileMutation.mutate(apiPayload);
+  };
+
+  const cancel = () => {
+    if (profileData?.data?.profile) {
+      setDraft(transformApiDataToFormData(profileData.data.profile));
+    }
     setIsEditing(false);
   };
-  const cancel = () => {
-    setDraft(profile);
-    setIsEditing(false);
+
+  const updateDraft = (updates: Partial<Profile>) => {
+    if (draft) {
+      setDraft({ ...draft, ...updates });
+    }
   };
 
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -252,6 +356,18 @@ export default function ProfilePage() {
     "Rehabilitation",
     "Sport Performance",
   ];
+
+  // Display user's name from the actual data
+  const displayName = profile.firstName && profile.lastName 
+    ? `${profile.firstName} ${profile.lastName}`
+    : profileData?.data?.profile?.user?.name || "Member";
+
+  const formatDate = (date: Date) => {
+    return new Intl.DateTimeFormat('en-US', { 
+      month: 'short', 
+      year: 'numeric' 
+    }).format(new Date(date));
+  };
 
   return (
     <div className="min-h-screen px-4 md:px-6 py-6">
@@ -274,7 +390,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="text-center">
-              <div className="text-xl font-semibold text-rose-600">Sarah Johnson</div>
+              <div className="text-xl font-semibold text-rose-600">{displayName}</div>
               <div className="text-sm text-zinc-500">Premium Member</div>
             </div>
 
@@ -286,7 +402,7 @@ export default function ProfilePage() {
           <div className="my-6 h-px bg-zinc-200 dark:bg-zinc-800" />
 
           <dl className="space-y-3 text-sm">
-            <Row label="Member Since" value={stats.since} />
+            <Row label="Member Since" value={formatDate(stats.since)} />
             <Row label="Check-ins" value={`${stats.checkins} times`} />
             <Row label="Classes Attended" value={`${stats.classes} classes`} />
             <Row label="Fitness Level" value={stats.level} />
@@ -316,12 +432,15 @@ export default function ProfilePage() {
                 >
                   Cancel
                 </button>
+                <div>
                 <button
                   onClick={save}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700"
+                  disabled={updateProfileMutation.isPending}
+                  className="rounded-lg bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
-                  Save Changes
+                  {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
                 </button>
+              </div>
               </div>
             )}
           </div>
@@ -332,15 +451,15 @@ export default function ProfilePage() {
               <div>
                 <Label>First Name</Label>
                 <Input
-                  value={draft.firstName}
-                  onChange={(e) => setDraft({ ...draft, firstName: e.target.value })}
+                  value={draft?.firstName || ""}
+                  onChange={(e) => updateDraft({ firstName: e.target.value })}
                 />
               </div>
               <div>
                 <Label>Last Name</Label>
                 <Input
-                  value={draft.lastName}
-                  onChange={(e) => setDraft({ ...draft, lastName: e.target.value })}
+                  value={draft?.lastName || ""}
+                  onChange={(e) => updateDraft({ lastName: e.target.value })}
                 />
               </div>
 
@@ -350,8 +469,9 @@ export default function ProfilePage() {
                   <Mail className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
                   <Input
                     className="pl-9"
-                    value={draft.email}
-                    onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+                    value={profile.email}
+                    disabled={true}
+                    title="Email cannot be changed"
                   />
                 </div>
               </div>
@@ -362,8 +482,9 @@ export default function ProfilePage() {
                   <Phone className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
                   <Input
                     className="pl-9"
-                    value={draft.phone}
-                    onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+                    value={profile.phone}
+                    disabled={true}
+                    title="Phone number is managed through your account settings"
                   />
                 </div>
               </div>
@@ -374,9 +495,9 @@ export default function ProfilePage() {
                   <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
                   <Input
                     className="pl-9"
-                    value={draft.dob}
-                    onChange={(e) => setDraft({ ...draft, dob: e.target.value })}
-                    placeholder="dd-mm-yyyy"
+                    type="date"
+                    value={draft?.dateOfBirth || ""}
+                    onChange={(e) => updateDraft({ dateOfBirth: e.target.value })}
                   />
                 </div>
               </div>
@@ -384,41 +505,40 @@ export default function ProfilePage() {
               <div>
                 <Label>Gender</Label>
                 <Select
-                  value={draft.gender}
+                  value={draft?.gender || "MALE"}
                   onChange={(e) =>
-                    setDraft({
-                      ...draft,
+                    updateDraft({
                       gender: e.target.value as Profile["gender"],
                     })
                   }
                 >
-                  <option>Male</option>
-                  <option>Female</option>
-                  <option>Other</option>
+                  <option value="MALE">Male</option>
+                  <option value="FEMALE">Female</option>
+                  <option value="OTHER">Other</option>
                 </Select>
               </div>
 
               <div className="md:col-span-2">
                 <Label>Address</Label>
                 <Input
-                  value={draft.address}
-                  onChange={(e) => setDraft({ ...draft, address: e.target.value })}
+                  value={draft?.address || ""}
+                  onChange={(e) => updateDraft({ address: e.target.value })}
                 />
               </div>
 
               <div>
                 <Label>Emergency Contact</Label>
                 <Input
-                  value={draft.emergencyContact}
-                  onChange={(e) => setDraft({ ...draft, emergencyContact: e.target.value })}
+                  value={draft?.emergencyContact || ""}
+                  onChange={(e) => updateDraft({ emergencyContact: e.target.value })}
                 />
               </div>
 
               <div>
                 <Label>Emergency Phone</Label>
                 <Input
-                  value={draft.emergencyPhone}
-                  onChange={(e) => setDraft({ ...draft, emergencyPhone: e.target.value })}
+                  value={draft?.emergencyPhone || ""}
+                  onChange={(e) => updateDraft({ emergencyPhone: e.target.value })}
                 />
               </div>
             </fieldset>
@@ -430,15 +550,15 @@ export default function ProfilePage() {
               <div>
                 <Label>Height</Label>
                 <Input
-                  value={draft.height}
-                  onChange={(e) => setDraft({ ...draft, height: e.target.value })}
+                  value={draft?.height || ""}
+                  onChange={(e) => updateDraft({ height: e.target.value })}
                 />
               </div>
               <div>
                 <Label>Weight</Label>
                 <Input
-                  value={draft.weight}
-                  onChange={(e) => setDraft({ ...draft, weight: e.target.value })}
+                  value={draft?.weight || ""}
+                  onChange={(e) => updateDraft({ weight: e.target.value })}
                 />
               </div>
 
@@ -446,20 +566,19 @@ export default function ProfilePage() {
                 <Label>Fitness Goals</Label>
                 <div className="flex flex-wrap gap-2">
                   {goalOptions.map((g) => {
-                    const selected = draft.fitnessGoals.includes(g);
+                    const selected = draft?.fitnessGoals?.includes(g) || false;
                     return (
                       <Chip
                         key={g}
                         selected={selected}
                         disabled={!isEditing}
                         onClick={() => {
-                          if (!isEditing) return;
-                          setDraft((p) => ({
-                            ...p,
+                          if (!isEditing || !draft) return;
+                          updateDraft({
                             fitnessGoals: selected
-                              ? p.fitnessGoals.filter((x) => x !== g)
-                              : [...p.fitnessGoals, g],
-                          }));
+                              ? draft.fitnessGoals.filter((x) => x !== g)
+                              : [...draft.fitnessGoals, g],
+                          });
                         }}
                       >
                         {g}
@@ -472,9 +591,9 @@ export default function ProfilePage() {
               <div className="md:col-span-2">
                 <Label>Medical Conditions</Label>
                 <Textarea
-                  value={draft.medicalConditions}
+                  value={draft?.medicalConditions || ""}
                   onChange={(e) =>
-                    setDraft({ ...draft, medicalConditions: e.target.value })
+                    updateDraft({ medicalConditions: e.target.value })
                   }
                 />
               </div>
@@ -482,9 +601,9 @@ export default function ProfilePage() {
               <div className="md:col-span-2">
                 <Label>Previous Injuries</Label>
                 <Textarea
-                  value={draft.previousInjuries}
+                  value={draft?.previousInjuries || ""}
                   onChange={(e) =>
-                    setDraft({ ...draft, previousInjuries: e.target.value })
+                    updateDraft({ previousInjuries: e.target.value })
                   }
                 />
               </div>
@@ -497,26 +616,27 @@ export default function ProfilePage() {
               <div>
                 <Label>Occupation</Label>
                 <Input
-                  value={draft.occupation}
-                  onChange={(e) => setDraft({ ...draft, occupation: e.target.value })}
+                  value={draft?.occupation || ""}
+                  onChange={(e) => updateDraft({ occupation: e.target.value })}
                 />
               </div>
 
               <div>
                 <Label>Preferred Workout Time</Label>
                 <Select
-                  value={draft.preferredWorkoutTime}
+                  value={draft?.preferredWorkoutTime || ""}
                   onChange={(e) =>
-                    setDraft({ ...draft, preferredWorkoutTime: e.target.value })
+                    updateDraft({ preferredWorkoutTime: e.target.value })
                   }
                 >
+                  <option value="">Select time</option>
                   {[
                     "Morning (6AM - 12PM)",
                     "Morning (7AM - 10AM)",
                     "Afternoon (12PM - 5PM)",
                     "Evening (5PM - 9PM)",
                   ].map((t) => (
-                    <option key={t}>{t}</option>
+                    <option key={t} value={t}>{t}</option>
                   ))}
                 </Select>
               </div>
@@ -524,35 +644,33 @@ export default function ProfilePage() {
               <div>
                 <Label>Sleep Hours</Label>
                 <Select
-                  value={draft.sleepHours}
+                  value={draft?.sleepHours || "SEVEN_TO_EIGHT"}
                   onChange={(e) =>
-                    setDraft({
-                      ...draft,
+                    updateDraft({
                       sleepHours: e.target.value as Profile["sleepHours"],
                     })
                   }
                 >
-                  <option>5-6 hours</option>
-                  <option>6-7 hours</option>
-                  <option>7-8 hours</option>
-                  <option>8+ hours</option>
+                  <option value="FIVE_TO_SIX">5-6 hours</option>
+                  <option value="SIX_TO_SEVEN">6-7 hours</option>
+                  <option value="SEVEN_TO_EIGHT">7-8 hours</option>
+                  <option value="EIGHT_PLUS">8+ hours</option>
                 </Select>
               </div>
 
               <div>
                 <Label>Stress Level</Label>
                 <Select
-                  value={draft.stressLevel}
+                  value={draft?.stressLevel || "MODERATE"}
                   onChange={(e) =>
-                    setDraft({
-                      ...draft,
+                    updateDraft({
                       stressLevel: e.target.value as Profile["stressLevel"],
                     })
                   }
                 >
-                  <option>Low</option>
-                  <option>Moderate</option>
-                  <option>High</option>
+                  <option value="LOW">Low</option>
+                  <option value="MODERATE">Moderate</option>
+                  <option value="HIGH">High</option>
                 </Select>
               </div>
 
@@ -560,20 +678,19 @@ export default function ProfilePage() {
                 <Label>Available Days</Label>
                 <div className="flex flex-wrap gap-2">
                   {days.map((d) => {
-                    const selected = draft.availableDays.includes(d);
+                    const selected = draft?.availableDays?.includes(d) || false;
                     return (
                       <Chip
                         key={d}
                         selected={selected}
                         disabled={!isEditing}
                         onClick={() => {
-                          if (!isEditing) return;
-                          setDraft((p) => ({
-                            ...p,
+                          if (!isEditing || !draft) return;
+                          updateDraft({
                             availableDays: selected
-                              ? p.availableDays.filter((x) => x !== d)
-                              : [...p.availableDays, d],
-                          }));
+                              ? draft.availableDays.filter((x) => x !== d)
+                              : [...draft.availableDays, d],
+                          });
                         }}
                       >
                         {d}
@@ -591,33 +708,32 @@ export default function ProfilePage() {
               <div>
                 <Label>Primary Goal</Label>
                 <Input
-                  value={draft.primaryGoal}
-                  onChange={(e) => setDraft({ ...draft, primaryGoal: e.target.value })}
+                  value={draft?.primaryGoal || ""}
+                  onChange={(e) => updateDraft({ primaryGoal: e.target.value })}
                 />
               </div>
               <div>
                 <Label>Target Timeline</Label>
                 <Select
-                  value={draft.targetTimeline}
+                  value={draft?.targetTimeline || "SIX_MONTHS"}
                   onChange={(e) =>
-                    setDraft({
-                      ...draft,
+                    updateDraft({
                       targetTimeline: e.target.value as Profile["targetTimeline"],
                     })
                   }
                 >
-                  <option>3 Months</option>
-                  <option>6 Months</option>
-                  <option>12 Months</option>
+                  <option value="THREE_MONTHS">3 Months</option>
+                  <option value="SIX_MONTHS">6 Months</option>
+                  <option value="TWELVE_MONTHS">12 Months</option>
                 </Select>
               </div>
 
               <div className="md:col-span-2">
                 <Label>Previous Challenges</Label>
                 <Textarea
-                  value={draft.previousChallenges}
+                  value={draft?.previousChallenges || ""}
                   onChange={(e) =>
-                    setDraft({ ...draft, previousChallenges: e.target.value })
+                    updateDraft({ previousChallenges: e.target.value })
                   }
                 />
               </div>
@@ -625,9 +741,9 @@ export default function ProfilePage() {
               <div className="md:col-span-2">
                 <Label>Success Measurement</Label>
                 <Textarea
-                  value={draft.successMeasurement}
+                  value={draft?.successMeasurement || ""}
                   onChange={(e) =>
-                    setDraft({ ...draft, successMeasurement: e.target.value })
+                    updateDraft({ successMeasurement: e.target.value })
                   }
                 />
               </div>
@@ -640,11 +756,10 @@ export default function ProfilePage() {
               <NotifyRow
                 title="Email Notifications"
                 subtitle="Receive updates via email"
-                value={draft.notifications.email}
+                value={draft?.notifications?.email || false}
                 onChange={(v) =>
-                  setDraft({
-                    ...draft,
-                    notifications: { ...draft.notifications, email: v },
+                  updateDraft({
+                    notifications: { ...draft?.notifications!, email: v },
                   })
                 }
                 disabled={!isEditing}
@@ -652,11 +767,10 @@ export default function ProfilePage() {
               <NotifyRow
                 title="SMS Notifications"
                 subtitle="Receive text messages"
-                value={draft.notifications.sms}
+                value={draft?.notifications?.sms || false}
                 onChange={(v) =>
-                  setDraft({
-                    ...draft,
-                    notifications: { ...draft.notifications, sms: v },
+                  updateDraft({
+                    notifications: { ...draft?.notifications!, sms: v },
                   })
                 }
                 disabled={!isEditing}
@@ -664,11 +778,10 @@ export default function ProfilePage() {
               <NotifyRow
                 title="Push Notifications"
                 subtitle="Mobile app notifications"
-                value={draft.notifications.push}
+                value={draft?.notifications?.push || false}
                 onChange={(v) =>
-                  setDraft({
-                    ...draft,
-                    notifications: { ...draft.notifications, push: v },
+                  updateDraft({
+                    notifications: { ...draft?.notifications!, push: v },
                   })
                 }
                 disabled={!isEditing}
@@ -676,11 +789,10 @@ export default function ProfilePage() {
               <NotifyRow
                 title="Class Reminders"
                 subtitle="Reminders before booked classes"
-                value={draft.notifications.classReminders}
+                value={draft?.notifications?.classReminders || false}
                 onChange={(v) =>
-                  setDraft({
-                    ...draft,
-                    notifications: { ...draft.notifications, classReminders: v },
+                  updateDraft({
+                    notifications: { ...draft?.notifications!, classReminders: v },
                   })
                 }
                 disabled={!isEditing}
@@ -688,11 +800,10 @@ export default function ProfilePage() {
               <NotifyRow
                 title="Workout Reminders"
                 subtitle="Daily reminders to stay active"
-                value={draft.notifications.workoutReminders}
+                value={draft?.notifications?.workoutReminders || false}
                 onChange={(v) =>
-                  setDraft({
-                    ...draft,
-                    notifications: { ...draft.notifications, workoutReminders: v },
+                  updateDraft({
+                    notifications: { ...draft?.notifications!, workoutReminders: v },
                   })
                 }
                 disabled={!isEditing}
