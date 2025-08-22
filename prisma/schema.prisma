@@ -108,8 +108,6 @@ model MemberProfile {
   emergencyPhone   String?           @db.VarChar(20)
 
   // Health & Fitness Information
-  height           String?           @db.VarChar(20) // e.g., "5'6\"" or "170cm"
-  weight           String?           @db.VarChar(20) // e.g., "140 lbs" or "65kg"
   fitnessGoals     String[]         // Array of fitness goals
   medicalConditions String?         @db.Text
   previousInjuries String?          @db.Text
