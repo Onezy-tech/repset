@@ -122,11 +122,10 @@ export async function getMemberProfileWithStats(ctx: ServiceContext) {
   try {
     const memberProfile = await getMemberProfile(ctx);
 
-    // Get gym subscriptions
+    // Get gym subscriptions (all statuses)
     const gymSubscriptions = await ctx.prisma.gymSubscription.findMany({
       where: {
         memberProfileId: memberProfile.id,
-        status: "ACTIVE",
       },
       include: {
         plan: {
@@ -140,6 +139,9 @@ export async function getMemberProfileWithStats(ctx: ServiceContext) {
             },
           },
         },
+      },
+      orderBy: {
+        createdAt: 'desc', // Most recent first
       },
     });
 

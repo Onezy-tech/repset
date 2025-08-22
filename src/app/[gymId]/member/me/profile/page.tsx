@@ -27,6 +27,14 @@ type NotificationPrefs = {
   workoutReminders: boolean;
 };
 
+type GymSubscription = {
+  status: 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'SUSPENDED' | string;
+  plan?: {
+    name?: string;
+  };
+  // Add other fields as needed
+};
+
 type Profile = {
   firstName: string;
   lastName: string;
@@ -56,6 +64,8 @@ type Profile = {
   successMeasurement: string;
 
   notifications: NotificationPrefs;
+
+  gymSubscriptions?: GymSubscription[];
 };
 
 // Helper functions to transform data between API and form formats
@@ -98,6 +108,7 @@ const transformApiDataToFormData = (apiData: any): Profile => {
       classReminders: profile.classReminders ?? true,
       workoutReminders: profile.workoutReminders ?? true,
     },
+    gymSubscriptions: profile.gymSubscriptions || [],
   };
 };
 
@@ -321,6 +332,47 @@ export default function ProfilePage() {
     level: "Beginner"
   };
 
+  // Extract subscription information
+  // Define SubscriptionStatus type to match all used status strings
+  type SubscriptionStatus = 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'SUSPENDED' | string;
+
+  const subscriptions = profileData?.data?.gymSubscriptions || [];
+  
+  // Get the most recent subscription (or the active one if it exists)
+  const currentSubscription = subscriptions.find(
+    (sub: { status: SubscriptionStatus }) => sub.status === 'ACTIVE'
+  ) || subscriptions[0];
+
+  // Helper functions for membership display
+  const getMembershipPlan = () => {
+    if (!currentSubscription) return "Free Member";
+    
+    // Show the actual plan name regardless of status
+    const planName = currentSubscription.plan?.name || "Basic Plan";
+    return planName;
+  };
+
+  const getMembershipStatus = () => {
+    if (!currentSubscription) {
+      return { text: "No Subscription", className: "bg-gray-100 text-gray-700" };
+    }
+    
+    switch (currentSubscription.status as SubscriptionStatus) {
+      case 'ACTIVE':
+        return { text: "Active", className: "bg-emerald-100 text-emerald-700" };
+      case 'EXPIRED':
+        return { text: "Expired", className: "bg-red-100 text-red-700" };
+      case 'CANCELLED':
+        return { text: "Cancelled", className: "bg-orange-100 text-orange-700" };
+      case 'SUSPENDED':
+        return { text: "Suspended", className: "bg-yellow-100 text-yellow-700" };
+      default:
+        return { text: "Unknown", className: "bg-gray-100 text-gray-700" };
+    }
+  };
+
+  const membershipStatus = getMembershipStatus();
+
   const startEdit = () => {
     setIsEditing(true);
   };
@@ -391,11 +443,11 @@ export default function ProfilePage() {
 
             <div className="text-center">
               <div className="text-xl font-semibold text-rose-600">{displayName}</div>
-              <div className="text-sm text-zinc-500">Premium Member</div>
+              <div className="text-sm text-zinc-500">{getMembershipPlan()}</div>
             </div>
 
-            <span className="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-700">
-              Active
+            <span className={clsx("text-xs px-2 py-1 rounded-full", membershipStatus.className)}>
+              {membershipStatus.text}
             </span>
           </div>
 
