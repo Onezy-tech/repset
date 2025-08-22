@@ -97,12 +97,75 @@ model MemberProfile {
   id               String            @id @default(cuid()) // Unique identifier
   userId           String            @unique // One-to-one with User
   user             User              @relation(fields: [userId], references: [id])
+
+  // Personal Information
+  firstName        String?           @db.VarChar(100)
+  lastName         String?           @db.VarChar(100)
+  dateOfBirth      DateTime?
+  gender           Gender?
+  address          String?           @db.Text
+  emergencyContact String?           @db.VarChar(200)
+  emergencyPhone   String?           @db.VarChar(20)
+
+  // Health & Fitness Information
+  fitnessGoals     String[]         // Array of fitness goals
+  medicalConditions String?         @db.Text
+  previousInjuries String?          @db.Text
+
+  // Lifestyle & Schedule
+  occupation           String?       @db.VarChar(100)
+  preferredWorkoutTime String?       @db.VarChar(50)
+  sleepHours          SleepHours?
+  stressLevel         StressLevel?
+  availableDays       String[]      // Array of available days
+
+  // Goals & Motivation
+  primaryGoal         String?       @db.VarChar(200)
+  targetTimeline      Timeline?
+  previousChallenges  String?       @db.Text
+  successMeasurement  String?       @db.Text
+
+  // Notification Preferences
+  emailNotifications      Boolean   @default(true)
+  smsNotifications        Boolean   @default(false)
+  pushNotifications       Boolean   @default(true)
+  classReminders          Boolean   @default(true)
+  workoutReminders        Boolean   @default(true)
+
+  // Relations
   gymSubscriptions GymSubscription[] // Subscriptions to gyms
   routines         WorkoutRoutine[] // Personal workout routines
   diets            DietPlan[] // Diet/nutrition plans
   measurements     Measurement[] // Body measurements and progress tracking
+  
   createdAt        DateTime          @default(now()) // Profile creation time
   updatedAt        DateTime          @updatedAt // Last update time
+}
+
+// Enums for member profile
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum SleepHours {
+  FIVE_TO_SIX     // "5-6 hours"
+  SIX_TO_SEVEN    // "6-7 hours"
+  SEVEN_TO_EIGHT  // "7-8 hours"
+  EIGHT_PLUS      // "8+ hours"
+}
+
+enum StressLevel {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum Timeline {
+  THREE_MONTHS    // "3 Months"
+  SIX_MONTHS      // "6 Months"
+  TWELVE_MONTHS   // "12 Months"
 }
 
 /// === MEASUREMENT TYPES ===
