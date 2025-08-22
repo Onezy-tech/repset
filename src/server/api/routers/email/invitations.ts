@@ -166,7 +166,7 @@ export const invitationsRouter = router({
             role: invite.role,
             redirectUrl: invite.role === GymRole.ADMIN
               ? `/${invite.gymId}/admin/dashboard`
-              : `/${invite.gymId}/members/me/dashboard`,
+              : `/${invite.gymId}/member/me/dashboard`,
           };
         });
 
