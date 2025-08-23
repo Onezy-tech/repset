@@ -21,7 +21,7 @@ export default function PlansPage() {
     error,
   } = api.gym.getPlans.getAll.useQuery(id as string);
 
-  const goCreate = () => router.push(`/admin/${id}/management/plans/add`);
+  const goCreate = () => router.push(`/${id}/admin/management/plans/add`);
 
   if (isLoading) {
     return (
@@ -58,7 +58,7 @@ export default function PlansPage() {
               key={plan.id}
               className="shadow-lg hover:shadow-xl transition cursor-pointer bg-white"
               onClick={() =>
-                router.push(`/admin/${id}/management/plans/${plan.id}`)
+                router.push(`/${id}/admin/management/plans/${plan.id}`)
               }
             >
               <CardContent className="p-5 space-y-2">

@@ -93,7 +93,7 @@ export default function StaffInvitePage() {
       <CardHeader className="bg-gray-800 text-white flex items-center justify-between p-4">
         <CardTitle className="text-lg">Staff Invites</CardTitle>
         <Button asChild variant="default" size="sm">
-          <Link href={`/admin/${gymId}/management/staff/add`}>
+          <Link href={`/${gymId}/admin/management/staff/add`}>
             <UserPlus className="mr-2 h-4 w-4" />
             Invite Staff
           </Link>

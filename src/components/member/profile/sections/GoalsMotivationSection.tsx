@@ -4,6 +4,12 @@ import { Profile } from "@/types/member/profile";
 import { Section } from "../ui/Section";
 import { Label, Input, Select, Textarea } from "../ui/FormControls";
 
+const RequiredLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <Label>
+    {children} <span className="text-red-500">*</span>
+  </Label>
+);
+
 interface GoalsMotivationSectionProps {
   draft: Profile | null;
   isEditing: boolean;
@@ -19,10 +25,13 @@ export const GoalsMotivationSection: React.FC<GoalsMotivationSectionProps> = ({
     <Section title="Goals & Motivation" icon={<Dumbbell className="h-5 w-5 text-rose-600" />}>
       <fieldset disabled={!isEditing} className="grid md:grid-cols-2 gap-5">
         <div>
-          <Label>Primary Goal</Label>
+          <RequiredLabel>Primary Goal</RequiredLabel>
           <Input
             value={draft?.primaryGoal || ""}
             onChange={(e) => onUpdateDraft({ primaryGoal: e.target.value })}
+            required
+            className={!draft?.primaryGoal && isEditing ? "border-red-300 focus:border-red-500" : ""}
+            placeholder="e.g., Lose 10kg, Build muscle, Improve endurance"
           />
         </div>
         <div>

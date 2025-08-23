@@ -84,14 +84,8 @@ export default function InvitationAcceptPage() {
       ),
   });
 
-  // Redirect effect — still a hook, still unconditional.
-  useEffect(() => {
-    if (isLoaded && !isSignedIn) {
-      router.push(
-        `/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`
-      );
-    }
-  }, [isLoaded, isSignedIn, router]);
+  // Don't auto-redirect to sign-in, let users see invitation details first
+  // Authentication will be required when they try to accept
 
   // ⬇️ Plain values derived from data (not hooks)
   const invite = invitationData?.data;
@@ -255,7 +249,25 @@ export default function InvitationAcceptPage() {
               </div>
 
               <div className="flex gap-3">
-                {canAccept ? (
+                {!isLoaded ? (
+                  // Loading auth state
+                  <Button className="flex-1" disabled>
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    Loading...
+                  </Button>
+                ) : !isSignedIn ? (
+                  // Not signed in - show sign in button
+                  <Button
+                    onClick={() => router.push(
+                      `/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`
+                    )}
+                    className="flex-1"
+                    aria-label="Sign in to accept invitation"
+                  >
+                    Sign in to accept
+                  </Button>
+                ) : canAccept ? (
+                  // Signed in and can accept
                   <Button
                     onClick={handleAccept}
                     disabled={acceptMutation.isPending}
@@ -275,25 +287,30 @@ export default function InvitationAcceptPage() {
                     )}
                   </Button>
                 ) : (
+                  // Signed in but can't accept (already processed)
                   <Button className="flex-1" disabled>
                     {status === "ACCEPTED" ? "Already accepted" : "Unavailable"}
                   </Button>
                 )}
 
-                <Button
-                  onClick={handleDecline}
-                  variant="outline"
-                  className="flex-1"
-                  disabled={acceptMutation.isPending}
-                  aria-label="Decline invitation"
-                >
-                  Decline
-                </Button>
+                {isSignedIn && (
+                  <Button
+                    onClick={handleDecline}
+                    variant="outline"
+                    className="flex-1"
+                    disabled={acceptMutation.isPending}
+                    aria-label="Decline invitation"
+                  >
+                    Decline
+                  </Button>
+                )}
               </div>
 
-              <div className="flex justify-end">
-                <UserButton afterSignOutUrl="/" />
-              </div>
+              {isSignedIn && (
+                <div className="flex justify-end">
+                  <UserButton afterSignOutUrl="/" />
+                </div>
+              )}
             </CardContent>
           </>
         )}

@@ -64,7 +64,7 @@ export default function AddStaffPage() {
     onSuccess: (data) => {
       console.log("Invite success:", data);
       toast.success("Invite sent!");
-      router.push(`/admin/${gymId}/invites/staff`);
+      router.push(`/${gymId}/admin/invites/staff`);
     },
     onError: (err) => {
       console.error("Invite error:", err);
@@ -196,7 +196,7 @@ export default function AddStaffPage() {
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-6">
             <Link
-              href={`/admin/${gymId}/management/staff`}
+              href={`/${gymId}/admin/management/staff`}
               className="text-gray-600 hover:text-gray-800"
             >
               ← Back

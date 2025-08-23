@@ -6,6 +6,12 @@ import { Label, Input, Textarea } from "../ui/FormControls";
 import { Chip } from "../ui/Chip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
+const RequiredLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <Label>
+    {children} <span className="text-red-500">*</span>
+  </Label>
+);
+
 interface HealthFitnessSectionProps {
   draft: Profile | null;
   isEditing: boolean;
@@ -193,13 +199,14 @@ export const HealthFitnessSection: React.FC<HealthFitnessSectionProps> = ({
       <fieldset disabled={!isEditing} className="grid md:grid-cols-2 gap-5">
         {/* Height with unit dropdown */}
         <div>
-          <Label>Height</Label>
+          <RequiredLabel>Height</RequiredLabel>
           <div className="flex gap-2">
             <Input
               placeholder="Enter height"
               value={heightData.value}
               onChange={(e) => updateHeight(e.target.value, heightData.unit || "cm")}
-              className="flex-1"
+              className={`flex-1 ${!heightData.value && isEditing ? "border-red-300 focus:border-red-500" : ""}`}
+              required
             />
             <Select
               value={heightData.unit || "cm"}
@@ -225,13 +232,14 @@ export const HealthFitnessSection: React.FC<HealthFitnessSectionProps> = ({
 
         {/* Weight with unit dropdown */}
         <div>
-          <Label>Weight</Label>
+          <RequiredLabel>Weight</RequiredLabel>
           <div className="flex gap-2">
             <Input
               placeholder="Enter weight"
               value={weightData.value}
               onChange={(e) => updateWeight(e.target.value, weightData.unit || "kg")}
-              className="flex-1"
+              className={`flex-1 ${!weightData.value && isEditing ? "border-red-300 focus:border-red-500" : ""}`}
+              required
             />
             <Select
               value={weightData.unit || "kg"}

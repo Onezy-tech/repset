@@ -83,7 +83,7 @@ Recommended schedule: Daily at 9:00 AM
 ### 1. Member Invitations
 
 **Automatically triggered when:**
-- Admin invites a new member through `/admin/[id]/management/members/add`
+- Admin invites a new member through `/[id]/admin/management/members/add`
 
 **Email includes:**
 - Gym name and inviter information

@@ -95,8 +95,8 @@ model AdminProfile {
 // Member user profile - represents gym members/clients
 model MemberProfile {
   id               String            @id @default(cuid()) // Unique identifier
-  userId           String            @unique // One-to-one with User
-  user             User              @relation(fields: [userId], references: [id])
+  userId           String            @unique // One-to-one with User 
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Personal Information
   firstName        String?           @db.VarChar(100)

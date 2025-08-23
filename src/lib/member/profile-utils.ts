@@ -103,3 +103,10 @@ export const getDisplayName = (profile: Profile, fallbackName?: string) => {
   }
   return fallbackName || "Member";
 };
+
+// Profile completion functions moved to separate file to avoid import issues
+export { 
+  isProfileComplete, 
+  getMissingRequiredFields, 
+  getFieldDisplayName
+} from "./profile-completion";

@@ -140,7 +140,7 @@ export default function MembersList({
               variant="secondary"
               className="text-black"
             >
-              <Link href={`/admin/${gymId}/management/members`}>
+              <Link href={`/${gymId}/admin/management/members`}>
                 View All
                 <ChevronDown className="ml-1 h-4 w-4 rotate-180" />
               </Link>
@@ -152,7 +152,7 @@ export default function MembersList({
             variant="default"
             className="bg-red-600 hover:bg-red-700"
           >
-            <Link href={`/admin/${gymId}/management/members/add`}>
+            <Link href={`/${gymId}/admin/management/members/add`}>
               <Plus className="mr-2 h-4 w-4" />
               Invite Member
             </Link>
@@ -229,7 +229,7 @@ export default function MembersList({
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Link
-                          href={`/admin/${gymId}/management/members/${member.id}`}
+                          href={`/${gymId}/admin/management/members/${member.id}`}
                         >
                           <Eye className="h-4 w-4" />
                         </Link>
@@ -242,7 +242,7 @@ export default function MembersList({
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Link
-                          href={`/admin/${gymId}/management/members/${member.id}/edit`}
+                          href={`/${gymId}/admin/management/members/${member.id}/edit`}
                         >
                           <Edit2 className="h-4 w-4" />
                         </Link>

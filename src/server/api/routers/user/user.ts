@@ -146,4 +146,39 @@ export const userRouter = router({
       data: adminProfile,
     };
   }),
+
+  /**
+   * Get user roles across all gyms
+   */
+  getUserRoles: protectedProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "You must be logged in to perform this action",
+      });
+    }
+
+    const userRoles = await ctx.prisma.userRole.findMany({
+      where: {
+        userId: ctx.user.id,
+      },
+      include: {
+        gym: {
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    return {
+      success: true,
+      data: userRoles,
+    };
+  }),
 });
