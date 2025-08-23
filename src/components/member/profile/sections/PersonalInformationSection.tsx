@@ -4,6 +4,12 @@ import { Profile } from "@/types/member/profile";
 import { Section } from "../ui/Section";
 import { Label, Input, Select } from "../ui/FormControls";
 
+const RequiredLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <Label>
+    {children} <span className="text-red-500">*</span>
+  </Label>
+);
+
 interface PersonalInformationSectionProps {
   profile: Profile;
   draft: Profile | null;
@@ -21,17 +27,21 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
     <Section title="Personal Information" icon={<User2 className="h-5 w-5 text-rose-600" />}>
       <fieldset disabled={!isEditing} className="grid md:grid-cols-2 gap-5">
         <div>
-          <Label>First Name</Label>
+          <RequiredLabel>First Name</RequiredLabel>
           <Input
             value={draft?.firstName || ""}
             onChange={(e) => onUpdateDraft({ firstName: e.target.value })}
+            required
+            className={!draft?.firstName && isEditing ? "border-red-300 focus:border-red-500" : ""}
           />
         </div>
         <div>
-          <Label>Last Name</Label>
+          <RequiredLabel>Last Name</RequiredLabel>
           <Input
             value={draft?.lastName || ""}
             onChange={(e) => onUpdateDraft({ lastName: e.target.value })}
+            required
+            className={!draft?.lastName && isEditing ? "border-red-300 focus:border-red-500" : ""}
           />
         </div>
 
@@ -49,33 +59,37 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
         </div>
 
         <div>
-          <Label>Phone</Label>
+          <RequiredLabel>Phone</RequiredLabel>
           <div className="relative">
             <Phone className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
             <Input
-              className="pl-9"
+              className={`pl-9 ${!profile.phone && isEditing ? "border-red-300 focus:border-red-500" : ""}`}
               value={profile.phone}
               disabled={true}
               title="Phone number is managed through your account settings"
             />
           </div>
+          {!profile.phone && isEditing && (
+            <p className="text-sm text-red-600 mt-1">Please update your phone number in account settings</p>
+          )}
         </div>
 
         <div>
-          <Label>Date of Birth</Label>
+          <RequiredLabel>Date of Birth</RequiredLabel>
           <div className="relative">
             <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
             <Input
-              className="pl-9"
+              className={`pl-9 ${!draft?.dateOfBirth && isEditing ? "border-red-300 focus:border-red-500" : ""}`}
               type="date"
               value={draft?.dateOfBirth || ""}
               onChange={(e) => onUpdateDraft({ dateOfBirth: e.target.value })}
+              required
             />
           </div>
         </div>
 
         <div>
-          <Label>Gender</Label>
+          <RequiredLabel>Gender</RequiredLabel>
           <Select
             value={draft?.gender || "MALE"}
             onChange={(e) =>
@@ -83,7 +97,9 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
                 gender: e.target.value as Profile["gender"],
               })
             }
+            required
           >
+            <option value="">Select Gender</option>
             <option value="MALE">Male</option>
             <option value="FEMALE">Female</option>
             <option value="OTHER">Other</option>
@@ -99,18 +115,22 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
         </div>
 
         <div>
-          <Label>Emergency Contact</Label>
+          <RequiredLabel>Emergency Contact</RequiredLabel>
           <Input
             value={draft?.emergencyContact || ""}
             onChange={(e) => onUpdateDraft({ emergencyContact: e.target.value })}
+            required
+            className={!draft?.emergencyContact && isEditing ? "border-red-300 focus:border-red-500" : ""}
           />
         </div>
 
         <div>
-          <Label>Emergency Phone</Label>
+          <RequiredLabel>Emergency Phone</RequiredLabel>
           <Input
             value={draft?.emergencyPhone || ""}
             onChange={(e) => onUpdateDraft({ emergencyPhone: e.target.value })}
+            required
+            className={!draft?.emergencyPhone && isEditing ? "border-red-300 focus:border-red-500" : ""}
           />
         </div>
       </fieldset>

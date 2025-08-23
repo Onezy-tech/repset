@@ -6,6 +6,7 @@ import {
   updateMemberProfile,
   getMemberProfileWithStats,
 } from "@/server/services/member/memberProfileService";
+import { checkProfileCompletion } from "@/server/services/member/profileCompletionService";
 import { ApiResponse } from "@/types/types";
 
 /**
@@ -115,4 +116,37 @@ export const memberProfileRouter = router({
         });
       }
     }),
+
+  /**
+   * Check if member profile is complete
+   */
+  checkProfileCompletion: protectedProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+      });
+    }
+
+    try {
+      const result = await checkProfileCompletion({
+        prisma: ctx.prisma,
+        user: ctx.user,
+      });
+
+      return {
+        success: true,
+        data: result,
+        message: "Profile completion status checked successfully",
+      } as ApiResponse<typeof result>;
+    } catch (error) {
+      console.error("Error in checkProfileCompletion:", error);
+      if (error instanceof TRPCError) throw error;
+      
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to check profile completion",
+      });
+    }
+  }),
 });
