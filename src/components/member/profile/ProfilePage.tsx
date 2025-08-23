@@ -7,13 +7,13 @@ import { toast } from "sonner";
 
 // Types and utilities
 import { Profile, ProfileStats } from "@/types/member/profile";
-import { 
-  transformApiDataToFormData, 
-  transformFormDataToApiData
+import {
+  transformApiDataToFormData,
+  transformFormDataToApiData,
 } from "@/lib/member/profile-utils";
-import { 
-  getProfileCompletionStatus, 
-  getFieldDisplayName 
+import {
+  getProfileCompletionStatus,
+  getFieldDisplayName,
 } from "@/lib/member/profile-completion";
 
 // Components
@@ -28,19 +28,25 @@ import { NotificationSection } from "./sections/NotificationSection";
 function ProfilePage() {
   const params = useParams();
   const gymId = params.gymId as string;
-  
+
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<Profile | null>(null);
 
   // API hooks
   const utils = api.useContext();
-  const { data: profileData, isLoading, error } = api.memberProfile.getProfileWithStats.useQuery();
+  const {
+    data: profileData,
+    isLoading,
+    error,
+  } = api.memberProfile.getProfileWithStats.useQuery();
   const updateProfileMutation = api.memberProfile.updateProfile.useMutation({
     onSuccess: () => {
       toast.success("Profile updated successfully!");
       setIsEditing(false);
       // Invalidate queries to refetch data
       utils.memberProfile.getProfileWithStats.invalidate();
+      // Also invalidate profile completion check to update route protection
+      utils.memberProfile.checkProfileCompletion.invalidate();
     },
     onError: (error) => {
       toast.error(error.message || "Failed to update profile");
@@ -79,11 +85,12 @@ function ProfilePage() {
     );
   }
 
-  const profile = draft || transformApiDataToFormData(profileData?.data?.profile);
+  const profile =
+    draft || transformApiDataToFormData(profileData?.data?.profile);
   const stats: ProfileStats = profileData?.data?.stats || {
     since: new Date(),
     checkins: 0,
-    classes: 0
+    classes: 0,
   };
 
   const subscriptions = profileData?.data?.gymSubscriptions || [];
@@ -95,18 +102,20 @@ function ProfilePage() {
 
   const save = async () => {
     if (!draft) return;
-    
+
     // Validate required fields before saving
     const completionStatus = getProfileCompletionStatus(draft);
     if (!completionStatus.isComplete) {
-      const fieldNames = completionStatus.missingFields.map(getFieldDisplayName).join(', ');
+      const fieldNames = completionStatus.missingFields
+        .map(getFieldDisplayName)
+        .join(", ");
       toast.error("Please fill in all required fields", {
         description: `Missing: ${fieldNames}`,
         duration: 5000,
       });
       return;
     }
-    
+
     const apiPayload = transformFormDataToApiData(draft);
     updateProfileMutation.mutate(apiPayload);
   };
@@ -125,11 +134,13 @@ function ProfilePage() {
   };
 
   // Check profile completion status
-  const completionStatus = draft ? getProfileCompletionStatus(draft) : {
-    isComplete: false,
-    missingFields: [],
-    completionPercentage: 0
-  };
+  const completionStatus = draft
+    ? getProfileCompletionStatus(draft)
+    : {
+        isComplete: false,
+        missingFields: [],
+        completionPercentage: 0,
+      };
 
   return (
     <div className="min-h-screen px-4 md:px-6 py-6">
@@ -139,7 +150,8 @@ function ProfilePage() {
           <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg">
             <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
             <span className="text-sm font-medium text-amber-700">
-              Profile Incomplete ({completionStatus.missingFields.length} fields missing)
+              Profile Incomplete ({completionStatus.missingFields.length} fields
+              missing)
             </span>
           </div>
         )}
@@ -155,9 +167,12 @@ function ProfilePage() {
 
       {!completionStatus.isComplete && (
         <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <h3 className="font-semibold text-blue-900 mb-2">Complete Your Profile</h3>
+          <h3 className="font-semibold text-blue-900 mb-2">
+            Complete Your Profile
+          </h3>
           <p className="text-blue-700 text-sm mb-3">
-            Please fill in all required fields to access all features. Missing fields:
+            Please fill in all required fields to access all features. Missing
+            fields:
           </p>
           <div className="flex flex-wrap gap-2">
             {completionStatus.missingFields.map((field) => (

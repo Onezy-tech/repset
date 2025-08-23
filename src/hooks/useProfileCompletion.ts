@@ -17,6 +17,7 @@ interface UseProfileCompletionReturn {
   shouldRedirect: boolean;
   completionPercentage: number;
   missingFields: string[];
+  refetch: () => void;
 }
 
 /**
@@ -34,13 +35,14 @@ export function useProfileCompletion({
   // Auto-detect gymId from pathname if not provided
   const detectedGymId = gymId || extractGymIdFromPath(pathname);
   
-  const { data: completionData, isLoading, error } = api.memberProfile.checkProfileCompletion.useQuery(
+  const { data: completionData, isLoading, error, refetch } = api.memberProfile.checkProfileCompletion.useQuery(
     undefined,
     {
       enabled,
       retry: 1,
-      refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000, // 5 minutes
+      refetchOnWindowFocus: true, // Refetch when user comes back to tab
+      staleTime: 30 * 1000, // 30 seconds - much shorter cache
+      cacheTime: 60 * 1000, // 1 minute cache time
     }
   );
 
@@ -72,11 +74,16 @@ export function useProfileCompletion({
     !completionData.data.isComplete && 
     shouldProtectRoute(pathname);
 
+  const refreshCompletion = useCallback(() => {
+    refetch();
+  }, [refetch]);
+
   return {
     isLoading,
     isComplete,
     shouldRedirect: !!shouldRedirect,
-    completionPercentage: 0, // TODO: Add this to API response
-    missingFields: [] // TODO: Add this to API response
+    completionPercentage: completionData?.data?.completionPercentage ?? 0,
+    missingFields: completionData?.data?.missingFields ?? [],
+    refetch: refreshCompletion
   };
 }
