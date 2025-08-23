@@ -87,8 +87,11 @@ export function normalizeError(
   }
   
   // Prisma database errors
-  if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    return handlePrismaError(error, context, requestId);
+  if (error && typeof error === 'object' && 'code' in error && 'meta' in error) {
+    // Check if it's a Prisma error by duck typing instead of instanceof
+    if (error.constructor?.name === 'PrismaClientKnownRequestError') {
+      return handlePrismaError(error as Prisma.PrismaClientKnownRequestError, context, requestId);
+    }
   }
   
   // tRPC errors

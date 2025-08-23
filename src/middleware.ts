@@ -4,8 +4,9 @@ import { generateRequestId, logError, normalizeError } from "@/lib/errors";
 
 // Define routes that should be protected
 const isProtectedRoute = createRouteMatcher([
-  "/api(.*)",
-  "/trpc(.*)",
+  "/api/auth(.*)",
+  "/api/webhooks/protected(.*)",
+  // Note: tRPC routes handle their own authentication via procedures
 ]);
 
 export default clerkMiddleware(async (auth, req: NextRequest) => {
@@ -17,8 +18,9 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
   requestHeaders.set('x-request-id', requestId);
   
   try {
-    // Skip authentication for webhook routes
-    if (req.nextUrl.pathname.startsWith('/api/webhooks/clerk')) {
+    // Skip authentication for webhook routes and tRPC routes
+    if (req.nextUrl.pathname.startsWith('/api/webhooks/clerk') ||
+        req.nextUrl.pathname.startsWith('/api/trpc/')) {
       return;
     }
 
@@ -49,7 +51,7 @@ export const config = {
   matcher: [
     // Skip Next.js internals, static files, etc.
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    // Protect all API routes except webhooks
-    "/(api|trpc)(.*)",
+    // Run middleware on API routes (but let tRPC handle its own auth)
+    "/(api)(.*)",
   ],
 };
