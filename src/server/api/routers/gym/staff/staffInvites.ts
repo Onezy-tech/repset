@@ -9,7 +9,7 @@ import {
   getStaffInvites,
   deleteStaffInvite,
 } from "@/server/services/gym";
-import { ApiResponse } from "@/types/types";
+import { ApiResponse, GymRole } from "@/types/types";
 import {
   createApiResponse,
   withServiceErrorHandling,
@@ -40,7 +40,7 @@ export const staffInvitesRouter = router({
               name: String(input.name),
               email: String(input.email),
               phone: String(input.phone),
-              role: input.role,
+              role: input.role as GymRole,
               startDate: new Date(input.startDate),
               salary: Number(input.salary),
               invitedByAdminProfileId: String(input.invitedByAdminProfileId),
