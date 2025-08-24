@@ -1,5 +1,5 @@
 // src/server/schemas/gymSchemas.ts
-import { GymRole, GymStatus } from "@/types/types";
+import { GymRole, GymStatus } from "@prisma/client";
 import { z } from "zod";
 
 // Schema that matches the WorkingHourInput type from types.ts
@@ -82,6 +82,48 @@ export const createMemberInviteInput = z.object({
   role: z.nativeEnum(GymRole),
   planId: z.string(),
   invitedByAdminProfileId: z.string(),
+  
+  // New payment-related fields (optional for backward compatibility)
+  paymentDetails: z.object({
+    amount: z.number().min(0, "Payment amount must be non-negative"),
+    currency: z.string().regex(/^[A-Z]{3}$/, "Currency must be a valid 3-letter ISO code (e.g., USD, INR)"),
+    paymentMethod: z.string().min(1, "Payment method is required"),
+    transactionId: z.string().min(5, "Transaction ID must be at least 5 characters long"),
+    paymentDate: z.date().max(new Date(), "Payment date cannot be in the future"),
+    metadata: z.record(z.any()).optional(),
+  }).optional(),
+  
+  // New subscription details (optional)
+  subscriptionDetails: z.object({
+    startDate: z.date().min(
+      new Date(Date.now() - 365 * 24 * 60 * 60 * 1000), 
+      "Subscription start date cannot be more than 1 year in the past"
+    ),
+    customPeriodEnd: z.date().optional(),
+  }).optional().refine((data) => {
+    if (data?.customPeriodEnd && data?.startDate) {
+      return data.customPeriodEnd > data.startDate;
+    }
+    return true;
+  }, {
+    message: "Custom period end must be after start date",
+  }),
+  
+  // Optional member profile details
+  memberDetails: z.object({
+    firstName: z.string().min(1, "First name cannot be empty").optional(),
+    lastName: z.string().min(1, "Last name cannot be empty").optional(),
+    dateOfBirth: z.date().max(new Date(), "Date of birth cannot be in the future").refine((date) => {
+      const age = new Date().getFullYear() - date.getFullYear();
+      return age <= 120;
+    }, {
+      message: "Date of birth indicates an unrealistic age",
+    }).optional(),
+    gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional(),
+    address: z.string().optional(),
+    emergencyContact: z.string().optional(),
+    emergencyPhone: z.string().min(1, "Emergency phone cannot be empty").optional(),
+  }).optional(),
 });
 
 export const createStaffInviteInput = z.object({
@@ -104,6 +146,16 @@ export const deleteStaffInviteInput = z.object({
 
 export const getMemberInvitesInput = z.object({
   gymId: z.string(),
+  // Filtering options
+  status: z.union([
+    z.enum(["PENDING", "ACCEPTED", "DECLINED", "EXPIRED"]),
+    z.array(z.enum(["PENDING", "ACCEPTED", "DECLINED", "EXPIRED"]))
+  ]).optional(),
+  // Sorting options
+  sortBy: z.enum(["createdAt", "updatedAt", "name", "email", "inviteStatus"]).default("createdAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc"),
+  // Include expired invites (default: false)
+  includeExpired: z.boolean().default(false),
 });
 
 export const deleteMemberInviteInput = z.object({

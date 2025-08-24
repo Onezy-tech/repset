@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { api } from "@/trpc/provider";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 
 export function useGyms({
   page,

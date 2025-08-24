@@ -264,10 +264,6 @@ export async function getUserProfilesAndRoles(clerkUserId: string) {
         adminProfile: {
           include: {
             createdGyms: {
-              where: {
-                status: "ACTIVE",
-                deletedAt: null,
-              },
               select: {
                 id: true,
                 name: true,
@@ -279,10 +275,6 @@ export async function getUserProfilesAndRoles(clerkUserId: string) {
               },
             },
             managedGyms: {
-              where: {
-                status: "ACTIVE",
-                deletedAt: null,
-              },
               select: {
                 id: true,
                 name: true,
@@ -372,5 +364,3 @@ export async function getUserProfilesAndRoles(clerkUserId: string) {
     return null;
   }
 }
-
-

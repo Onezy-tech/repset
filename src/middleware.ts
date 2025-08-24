@@ -1,5 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { generateRequestId, logError, normalizeError } from "@/lib/errors";
 
 // Define routes that should be protected

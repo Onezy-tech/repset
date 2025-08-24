@@ -9,6 +9,9 @@ import SystemAlerts from "@/components/superadmin/dashboard/SystemAlerts";
 import QuickActions from "@/components/superadmin/dashboard/QuickActions";
 import { getSuperAdminDashboardData } from "@/server/services/superAdmin/serverHelpers";
 
+// Force dynamic rendering since we use auth() which requires headers
+export const dynamic = 'force-dynamic';
+
 function LoadingSkeleton() {
   return (
     <div className="space-y-6">

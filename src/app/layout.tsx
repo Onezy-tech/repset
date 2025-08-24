@@ -5,6 +5,7 @@ import { TRPCProvider } from "@/trpc/provider";
 import Loader from "@/components/ui/Loader";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorBoundary } from "@/lib/errors";
+import ServiceWorkerCleanup from "@/components/ServiceWorkerCleanup";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -22,6 +23,7 @@ export default function RootLayout({
         <ClerkProvider>
           <TRPCProvider>
             <ErrorBoundary>
+              <ServiceWorkerCleanup />
               <Loader />
               {children}
               <Toaster richColors position="top-right" />

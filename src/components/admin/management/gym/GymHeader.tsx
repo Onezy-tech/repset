@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { ChevronDown, CheckCircle, AlertCircle, XCircle } from "lucide-react";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 
 type Gym = {
   id: string;

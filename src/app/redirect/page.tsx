@@ -36,6 +36,8 @@ const page = async (props: Props) => {
     redirect("/sign-in");
   }
 
+  console.log("User with roles:", userWithRoles);
+
   // Priority 1: Admin Profile - Check for gym admin access
   if (userWithRoles.adminProfile) {
     const { createdGyms, managedGyms } = userWithRoles.adminProfile;
@@ -47,6 +49,8 @@ const page = async (props: Props) => {
         (managed) => !createdGyms.some((created) => created.id === managed.id)
       ),
     ];
+
+    console.log("All admin gyms:", allAdminGyms);
 
     if (allAdminGyms.length > 0) {
       // Redirect to the most recently created/managed gym's admin dashboard

@@ -2,6 +2,7 @@
 import { getEmailService, EmailData } from '@/lib/email';
 import {
   memberInvitationTemplate,
+  memberInviteReminderTemplate,
   welcomeEmailTemplate,
   gymRegistrationNotificationTemplate,
   paymentConfirmationTemplate,
@@ -34,9 +35,10 @@ export class EmailNotificationService {
   async sendMemberInvitation(data: {
     inviteId: string;
     acceptUrl: string;
+    isPrePopulated?: boolean;
   }): Promise<boolean> {
     try {
-      // Fetch invitation details from database
+      // Fetch invitation details from database with enhanced data for pre-populated invites
       const invite = await prisma.memberInvite.findUnique({
         where: { id: data.inviteId },
         include: {
@@ -46,6 +48,13 @@ export class EmailNotificationService {
               user: true,
             },
           },
+          createdSubscription: {
+            include: {
+              plan: true,
+            },
+          },
+          createdPayment: true,
+          createdMemberProfile: true,
         },
       });
 
@@ -54,9 +63,11 @@ export class EmailNotificationService {
         return false;
       }
 
-      // Get plan name if specified
+      // Get plan name - prefer from created subscription if available
       let planName;
-      if (invite.planId) {
+      if (invite.createdSubscription?.plan) {
+        planName = invite.createdSubscription.plan.name;
+      } else if (invite.planId) {
         const plan = await prisma.gymPlan.findUnique({
           where: { id: invite.planId },
         });
@@ -70,6 +81,21 @@ export class EmailNotificationService {
         inviterName: invite.invitedByAdminProfile?.user.name || 'Admin',
         acceptUrl: data.acceptUrl,
         planName,
+        isPrePopulated: data.isPrePopulated || !!invite.createdSubscription,
+        subscriptionDetails: invite.createdSubscription
+          ? {
+              startDate: invite.createdSubscription.startDate.toISOString(),
+              endDate: invite.createdSubscription.currentPeriodEnd?.toISOString() || '',
+              status: invite.createdSubscription.status,
+            }
+          : undefined,
+        paymentDetails: invite.createdPayment
+          ? {
+              amount: invite.createdPayment.amount,
+              currency: invite.createdPayment.currency,
+              paymentDate: invite.createdPayment.createdAt.toISOString(),
+            }
+          : undefined,
       });
 
       return await this.emailService.sendEmail({
@@ -404,6 +430,40 @@ export class EmailNotificationService {
       });
     } catch (error) {
       console.error('Failed to send contact form submission:', error);
+      return false;
+    }
+  }
+
+  // Send member invite reminder email
+  async sendMemberInviteReminderEmail(data: {
+    to: string;
+    memberName: string;
+    gymName: string;
+    invitedByName: string;
+    planName?: string;
+    planPrice?: number;
+    inviteId: string;
+    daysRemaining: number;
+  }): Promise<boolean> {
+    try {
+      const template = memberInviteReminderTemplate({
+        memberName: data.memberName,
+        gymName: data.gymName,
+        invitedByName: data.invitedByName,
+        planName: data.planName,
+        planPrice: data.planPrice,
+        inviteId: data.inviteId,
+        daysRemaining: data.daysRemaining,
+      });
+
+      return await this.emailService.sendEmail({
+        to: data.to,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send member invite reminder email:', error);
       return false;
     }
   }

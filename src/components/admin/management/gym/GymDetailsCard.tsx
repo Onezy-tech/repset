@@ -5,7 +5,7 @@ import React from "react";
 import Link from "next/link";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Building2, MapPin, Phone, Mail, Globe2, Map } from "lucide-react";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 
 export type FullGymMinimal = {

@@ -41,6 +41,9 @@ model User {
   assignedTickets   Ticket[] @relation("TicketAssignee") // Tickets assigned to user
   assignedByTickets Ticket[] @relation("TicketAssigner") // Tickets assigned by user
   deletedTickets    Ticket[] @relation("TicketDeleter") // Tickets deleted by user
+  
+  // Relations for member invites
+  memberInvites     MemberInvite[] // Member invites that created this user
 
   // Indexes for performance optimization
   @@index([email]) // Optimize email lookups
@@ -137,6 +140,7 @@ model MemberProfile {
   routines         WorkoutRoutine[] // Personal workout routines
   diets            DietPlan[] // Diet/nutrition plans
   measurements     Measurement[] // Body measurements and progress tracking
+  memberInvites    MemberInvite[] // Member invites that created this profile
   
   createdAt        DateTime          @default(now()) // Profile creation time
   updatedAt        DateTime          @updatedAt // Last update time
@@ -446,6 +450,7 @@ model GymSubscription {
   nextBillingAt          DateTime? // Next billing date
   status                 SubscriptionStatus // Current subscription status
   payments               Payment[]          @relation("GymSubscriptionPayments") // Payment history
+  memberInvites          MemberInvite[]     // Member invites that created this subscription
   createdAt              DateTime           @default(now()) // When subscription was created
   updatedAt              DateTime           @updatedAt // Last update time
 }
@@ -469,6 +474,7 @@ model Payment {
   providerSignature      String? // Payment gateway verification signature
   metadata               Json? // Additional payment data
   status                 PaymentStatus // Current payment status
+  memberInvites          MemberInvite[] // Member invites that created this payment
   createdAt              DateTime              @default(now()) // When payment was created
   updatedAt              DateTime              @updatedAt // Last update time
 }
@@ -528,8 +534,21 @@ model MemberInvite {
   planId                  String
   inviteStatus            InviteStatus  @default(PENDING) // Status of the invite
   invitedByAdminProfileId String? // Admin who sent the invite
+  
+  // New fields for pre-populated onboarding
+  createdUserId           String?       // Reference to pre-created User
+  createdMemberProfileId  String?       // Reference to pre-created MemberProfile
+  createdSubscriptionId   String?       // Reference to pre-created GymSubscription
+  createdPaymentId        String?       // Reference to pre-created Payment
+  
+  // Relations
   gym                     Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
   invitedByAdminProfile   AdminProfile? @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
+  createdUser             User?         @relation(fields: [createdUserId], references: [id], onDelete: SetNull)
+  createdMemberProfile    MemberProfile? @relation(fields: [createdMemberProfileId], references: [id], onDelete: SetNull)
+  createdSubscription     GymSubscription? @relation(fields: [createdSubscriptionId], references: [id], onDelete: SetNull)
+  createdPayment          Payment?      @relation(fields: [createdPaymentId], references: [id], onDelete: SetNull)
+  
   createdAt               DateTime      @default(now())
   updatedAt               DateTime      @updatedAt
 
@@ -537,6 +556,7 @@ model MemberInvite {
   @@index([gymId])
   @@index([email])
   @@index([invitedByAdminProfileId])
+  @@index([createdUserId])
 }
 
 model StaffInvite {

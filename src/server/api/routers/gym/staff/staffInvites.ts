@@ -6,77 +6,123 @@ import {
 } from "../gymSchema";
 import {
   createStaffInvite,
-  getStaff,
   getStaffInvites,
+  deleteStaffInvite,
 } from "@/server/services/gym";
 import { ApiResponse } from "@/types/types";
-import { deleteStaffInvite } from "@/server/services/gym/staff/invites/deleteStaffInvite";
+import {
+  createApiResponse,
+  withServiceErrorHandling,
+} from "@/server/utils/errorHandling";
+import { AuthenticationError } from "@/lib/errors";
 
 export const staffInvitesRouter = router({
   createStaffInvite: protectedProcedure
     .input(createStaffInviteInput)
     .mutation(async ({ ctx, input }) => {
-      if (!ctx.user) {
-        throw new Error("User not authenticated");
-      }
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "createStaffInvite" },
+            });
+          }
 
-      const staffInvite = await createStaffInvite(
-        { prisma: ctx.prisma, user: { id: ctx.user.id } },
+          const staffInvite = await createStaffInvite(
+            {
+              prisma: ctx.prisma,
+              user: { id: ctx.user.id },
+            },
+            {
+              ...input,
+              gymId: String(input.gymId),
+              name: String(input.name),
+              email: String(input.email),
+              phone: String(input.phone),
+              role: input.role,
+              startDate: new Date(input.startDate),
+              salary: Number(input.salary),
+              invitedByAdminProfileId: String(input.invitedByAdminProfileId),
+            }
+          );
+
+          return createApiResponse(
+            staffInvite,
+            "Staff invite created successfully"
+          );
+        },
         {
-          ...input,
-          gymId: String(input.gymId),
-          name: String(input.name),
-          email: String(input.email),
-          phone: String(input.phone),
-          role: input.role,
-          startDate: new Date(input.startDate),
-          salary: Number(input.salary),
-          invitedByAdminProfileId: String(input.invitedByAdminProfileId),
+          operationName: "createStaffInvite",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
         }
       );
-
-      return {
-        success: true,
-        data: staffInvite,
-        message: "Staff invite created successfully",
-      } as ApiResponse<typeof staffInvite>;
     }),
 
   getInvites: protectedProcedure
     .input(getStaffInvitesInput)
     .query(async ({ ctx, input }) => {
-      if (!ctx.user) {
-        throw new Error("User not authenticated");
-      }
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "getStaffInvites" },
+            });
+          }
 
-      const staffInvites = await getStaffInvites(
-        { prisma: ctx.prisma, user: { id: ctx.user.id } },
-        input.gymId
+          const staffInvites = await getStaffInvites(
+            {
+              prisma: ctx.prisma,
+              user: { id: ctx.user.id },
+            },
+            input.gymId
+          );
+
+          return createApiResponse(
+            staffInvites,
+            "Staff invites fetched successfully"
+          );
+        },
+        {
+          operationName: "getStaffInvites",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
+        }
       );
-
-      return {
-        success: true,
-        data: staffInvites,
-        message: "Staff invites fetched successfully",
-      } as ApiResponse<typeof staffInvites>;
     }),
 
   deleteInvite: protectedProcedure
     .input(deleteStaffInviteInput)
     .mutation(async ({ ctx, input }) => {
-      if (!ctx.user) {
-        throw new Error("User not authenticated");
-      }
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "deleteStaffInvite" },
+            });
+          }
 
-      const deletedInvite = await deleteStaffInvite(
-        { prisma: ctx.prisma, user: { id: ctx.user.id } },
-        input.inviteId
+          const deletedInvite = await deleteStaffInvite(
+            {
+              prisma: ctx.prisma,
+              user: { id: ctx.user.id },
+            },
+            input.inviteId
+          );
+
+          return createApiResponse(
+            deletedInvite,
+            "Staff invite deleted successfully"
+          );
+        },
+        {
+          operationName: "deleteStaffInvite",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
+        }
       );
-
-      return {
-        success: true,
-        data: deletedInvite,
-        message: "Staff invite deleted successfully",
-      } as ApiResponse<typeof deletedInvite>;
     }),
 });

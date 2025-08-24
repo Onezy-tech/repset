@@ -32,7 +32,7 @@ import {
   UserX,
   Star,
 } from "lucide-react";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
