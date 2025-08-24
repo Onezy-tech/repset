@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 
 export async function deleteGym(
   ctx: { prisma: any; user: { id: string } },

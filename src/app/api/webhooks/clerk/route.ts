@@ -114,52 +114,116 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
     console.log(`Attempting to ${eventType === "user.created" ? "create" : "update"} user in database`);
     
     try {
-      // Log the exact data we're sending to Prisma
-      console.log('Prisma upsert data:', JSON.stringify({
-        where: { clerkId },
-        create: { 
+      // First check if user exists by clerkId
+      let existingUserByClerkId = await prisma.user.findUnique({
+        where: { clerkId }
+      });
+      console.log(`User found by clerkId (${clerkId}):`, existingUserByClerkId ? `Yes (ID: ${existingUserByClerkId.id})` : 'No');
+
+      // If user exists by clerkId, update their information
+      if (existingUserByClerkId) {
+        console.log(`Updating existing user with clerkId: ${clerkId}`);
+        const result = await prisma.user.update({
+          where: { clerkId },
+          data: { 
+            email: email || existingUserByClerkId.email, // Update email if provided
+            name: name || existingUserByClerkId.name, // Update name if provided
+            imageUrl: imageUrl || existingUserByClerkId.imageUrl // Update image if provided
+          }
+        });
+        
+        console.info(`✅ Updated existing user: ${clerkId}, Database ID: ${result.id}`);
+        return { 
+          success: true, 
+          type: `${eventType}_updated_existing`, 
+          userId: result.id,
+          message: "Updated existing user with Clerk data"
+        };
+      }
+
+      // If not found by clerkId but we have an email, check if user exists by email (from invitation)
+      let existingUserByEmail = null;
+      if (email) {
+        existingUserByEmail = await prisma.user.findUnique({
+          where: { email }
+        });
+        console.log(`User found by email (${email}):`, existingUserByEmail ? `Yes (ID: ${existingUserByEmail.id}, clerkId: ${existingUserByEmail.clerkId || 'null'})` : 'No');
+      }
+
+      if (existingUserByEmail && !existingUserByEmail.clerkId) {
+        // User exists from invitation but doesn't have clerkId - link the accounts
+        console.log(`Found pre-created user by email, linking with clerkId: ${existingUserByEmail.id}`);
+        const result = await prisma.user.update({
+          where: { id: existingUserByEmail.id },
+          data: { 
+            clerkId,
+            name: name || existingUserByEmail.name, // Keep existing name if new name is null
+            imageUrl: imageUrl || existingUserByEmail.imageUrl,
+            platformRoles: existingUserByEmail.platformRoles || "USER" // Keep existing role or default to USER
+          }
+        });
+        
+        console.info(`✅ Linked Clerk account to existing invitation user: ${clerkId}, Database ID: ${result.id}`);
+        return { 
+          success: true, 
+          type: `${eventType}_linked_invitation`, 
+          userId: result.id,
+          message: "Linked Clerk account to existing invitation user"
+        };
+      }
+
+      if (existingUserByEmail && existingUserByEmail.clerkId) {
+        // User exists by email but has a different clerkId - this is a conflict
+        console.warn(`Email conflict: User with email ${email} already exists with different clerkId: ${existingUserByEmail.clerkId}`);
+        throw new ValidationError("Email already associated with different Clerk account", {
+          context: { 
+            existingClerkId: existingUserByEmail.clerkId, 
+            newClerkId: clerkId, 
+            email 
+          }
+        });
+      }
+
+      // No existing user found - create new user
+      console.log('Creating new user with Clerk data');
+      console.log('Prisma create data:', JSON.stringify({
+        clerkId, 
+        email, 
+        name, 
+        imageUrl,
+        platformRoles: "USER"
+      }, null, 2));
+      
+      const result = await prisma.user.create({
+        data: { 
           clerkId, 
           email, 
           name, 
           imageUrl,
           platformRoles: "USER"
-        },
-        update: { 
-          email, 
-          name, 
-          imageUrl 
         }
-      }, null, 2));
-      
-      // Create or update the user in your database
-      const result = await prisma.user.upsert({
-        where: { clerkId },
-        create: { 
-          clerkId, 
-          email, 
-          name, 
-          imageUrl,
-          platformRoles: "USER" // Using the default Role enum value
-        },
-        update: { 
-          email, 
-          name, 
-          imageUrl 
-        },
       });
-      console.info(`✅ User ${eventType}: ${clerkId}, Database ID: ${result.id}`);
+      
+      console.info(`✅ Created new user: ${clerkId}, Database ID: ${result.id}`);
       console.log('Database operation successful:', JSON.stringify(result, null, 2));
       
       return { 
         success: true, 
-        type: eventType, 
-        userId: result.id 
+        type: `${eventType}_created_new`, 
+        userId: result.id,
+        message: "Created new user from Clerk data"
       };
     } catch (dbError: any) {
       console.error(`Database operation failed:`, dbError);
-      throw new DatabaseError("Failed to upsert user", {
+      console.error('Error details:', {
+        code: dbError.code,
+        meta: dbError.meta,
+        message: dbError.message
+      });
+      
+      throw new DatabaseError("Failed to process user data", {
         cause: dbError,
-        context: { eventType, clerkId, email }
+        context: { eventType, clerkId, email, errorCode: dbError.code }
       });
     }
   }
@@ -171,9 +235,13 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
       });
       
       if (deletedUser.count === 0) {
-        throw new NotFoundError("User", {
-          context: { clerkId, eventType }
-        });
+        console.info(`ℹ️ User deletion requested but user not found in database: ${clerkId} (this is normal for users who never completed registration)`);
+        return { 
+          success: true, 
+          type: eventType, 
+          deletedCount: 0,
+          message: "User not found in database (already deleted or never registered)"
+        };
       }
       
       console.info(`🟠 User deleted: ${clerkId}`);
@@ -183,9 +251,6 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
         deletedCount: deletedUser.count 
       };
     } catch (error) {
-      if (error instanceof NotFoundError) {
-        throw error;
-      }
       throw new DatabaseError("Failed to delete user", {
         cause: error as Error,
         context: { eventType, clerkId }

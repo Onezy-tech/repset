@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 import { createGymInput } from "@/server/api/routers/gym/gymSchema";
 import { getEmailNotificationService } from "../email/emailNotificationService";
 

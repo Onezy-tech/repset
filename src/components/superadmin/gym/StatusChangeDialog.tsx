@@ -8,7 +8,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { statusConfig } from "./statusConfig";
-import { Gym, GymStatus } from "@/types/types";
+import { Gym } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 
 export function StatusChangeDialog({
   open,

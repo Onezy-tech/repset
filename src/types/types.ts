@@ -200,7 +200,7 @@ export interface AdminProfile {
 export interface MemberProfile {
   id: string;
   userId: string;
-  
+
   // Personal Information
   firstName?: string;
   lastName?: string;

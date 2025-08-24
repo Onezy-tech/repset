@@ -105,6 +105,17 @@ export const memberInvitationTemplate = (data: {
   inviterName: string;
   acceptUrl: string;
   planName?: string;
+  isPrePopulated?: boolean;
+  subscriptionDetails?: {
+    startDate: string;
+    endDate: string;
+    status: string;
+  };
+  paymentDetails?: {
+    amount: number;
+    currency: string;
+    paymentDate: string;
+  };
 }): EmailTemplate => {
   const content = `
     <h2>You're Invited to Join ${data.gymName}!</h2>
@@ -114,17 +125,61 @@ export const memberInvitationTemplate = (data: {
   }</strong> as a <strong>${data.role.toLowerCase()}</strong>.</p>
     
     ${
-      data.planName
+      data.isPrePopulated
         ? `
-    <div class="info-box">
-        <h4>Membership Plan</h4>
-        <p><strong>${data.planName}</strong></p>
+    <div class="info-box" style="background-color: #e8f5e8; padding: 15px; border-radius: 5px; margin: 15px 0;">
+        <h4 style="color: #2d5a2d; margin-top: 0;">🎉 Your Membership is Ready!</h4>
+        <p style="margin-bottom: 5px;">Great news! Your membership has been pre-configured and is ready to use.</p>
+        <p style="margin-bottom: 0;"><strong>Simply accept this invitation to start accessing the gym immediately.</strong></p>
     </div>
     `
         : ""
     }
     
-    <p>Click the button below to accept your invitation and get started:</p>
+    ${
+      data.planName || data.subscriptionDetails
+        ? `
+    <div class="info-box">
+        <h4>Membership Details</h4>
+        ${data.planName ? `<p><strong>Plan:</strong> ${data.planName}</p>` : ""}
+        ${
+          data.subscriptionDetails
+            ? `
+        <p><strong>Status:</strong> ${data.subscriptionDetails.status}</p>
+        <p><strong>Start Date:</strong> ${new Date(
+          data.subscriptionDetails.startDate
+        ).toLocaleDateString()}</p>
+        <p><strong>Valid Until:</strong> ${new Date(
+          data.subscriptionDetails.endDate
+        ).toLocaleDateString()}</p>
+        `
+            : ""
+        }
+    </div>
+    `
+        : ""
+    }
+    
+    ${
+      data.paymentDetails
+        ? `
+    <div class="info-box">
+        <h4>Payment Information</h4>
+        <p><strong>Amount Paid:</strong> ${data.paymentDetails.currency} ${
+            data.paymentDetails.amount
+          }</p>
+        <p><strong>Payment Date:</strong> ${new Date(
+          data.paymentDetails.paymentDate
+        ).toLocaleDateString()}</p>
+        <p style="color: #2d5a2d;"><strong>✓ Payment Confirmed</strong></p>
+    </div>
+    `
+        : ""
+    }
+    
+    <p>Click the button below to accept your invitation and ${
+      data.isPrePopulated ? "start using your membership" : "get started"
+    }:</p>
     <p style="text-align: center;">
         <a href="${data.acceptUrl}" class="button">Accept Invitation</a>
     </p>
@@ -141,7 +196,19 @@ export const memberInvitationTemplate = (data: {
     text: `Hi ${data.inviteeName}, you've been invited to join ${
       data.gymName
     } as a ${data.role.toLowerCase()} by ${data.inviterName}. ${
-      data.planName ? `Plan: ${data.planName}. ` : ""
+      data.isPrePopulated
+        ? "Great news! Your membership has been pre-configured and is ready to use. "
+        : ""
+    }${data.planName ? `Plan: ${data.planName}. ` : ""}${
+      data.subscriptionDetails
+        ? `Status: ${data.subscriptionDetails.status}. Valid until: ${new Date(
+            data.subscriptionDetails.endDate
+          ).toLocaleDateString()}. `
+        : ""
+    }${
+      data.paymentDetails
+        ? `Payment confirmed: ${data.paymentDetails.currency} ${data.paymentDetails.amount}. `
+        : ""
     }Accept your invitation at: ${data.acceptUrl}`,
   };
 };
@@ -476,6 +543,55 @@ export const contactFormTemplate = (data: {
     subject: `Contact Form: ${safe.subject}`,
     html: getBaseTemplate(content, "Contact Form Submission"),
     text: `Contact form from ${data.name} (${data.email}): ${data.subject}. Message: ${data.message}`,
+  };
+};
+
+// Member invite reminder template
+export const memberInviteReminderTemplate = (data: {
+  memberName: string;
+  gymName: string;
+  invitedByName: string;
+  planName?: string;
+  planPrice?: number;
+  inviteId: string;
+  daysRemaining: number;
+}): EmailTemplate => {
+  const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${data.inviteId}`;
+  
+  const content = `
+    <h2>Reminder: Your Gym Invitation is Waiting! ⏰</h2>
+    <p>Hi ${data.memberName},</p>
+    <p>This is a friendly reminder that you have a pending invitation to join <strong>${data.gymName}</strong>.</p>
+    
+    <div class="warning-box">
+        <h4>Invitation Details</h4>
+        <p><strong>Gym:</strong> ${data.gymName}</p>
+        <p><strong>Invited by:</strong> ${data.invitedByName}</p>
+        ${data.planName ? `<p><strong>Plan:</strong> ${data.planName}</p>` : ""}
+        ${data.planPrice ? `<p><strong>Plan Price:</strong> $${data.planPrice}</p>` : ""}
+        <p><strong>Days Remaining:</strong> ${data.daysRemaining} days until expiration</p>
+    </div>
+    
+    <div class="info-box">
+        <h4>🎉 Your Membership is Ready!</h4>
+        <p>Great news! Your membership has been pre-configured and is ready to use.</p>
+        <p><strong>Simply accept this invitation to start accessing the gym immediately.</strong></p>
+    </div>
+    
+    <p>Don't miss out on your gym membership! Accept your invitation before it expires.</p>
+    
+    <p style="text-align: center;">
+        <a href="${acceptUrl}" class="button">Accept Invitation Now</a>
+    </p>
+    
+    <p>If you have any questions, feel free to contact ${data.invitedByName} or our support team.</p>
+    <p>We're excited to welcome you to ${data.gymName}!</p>
+  `;
+
+  return {
+    subject: `Reminder: Your ${data.gymName} invitation expires in ${data.daysRemaining} days`,
+    html: getBaseTemplate(content, `Invitation Reminder - ${data.gymName}`),
+    text: `Reminder: You have a pending invitation to join ${data.gymName} from ${data.invitedByName}. ${data.planName ? `Plan: ${data.planName}. ` : ""}${data.planPrice ? `Price: $${data.planPrice}. ` : ""}Your invitation expires in ${data.daysRemaining} days. Accept at: ${acceptUrl}`,
   };
 };
 

@@ -75,7 +75,7 @@ export async function createStaffInvite(
   }
 
   // Check if there's already a pending invite for this email and gym
-  const existingInvite = await ctx.prisma.memberInvite.findUnique({
+  const existingInvite = await ctx.prisma.staffInvite.findUnique({
     where: {
       gymId_email: {
         gymId,

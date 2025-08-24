@@ -1,69 +1,185 @@
-import { prisma } from "@/db";
+import { ServiceContext } from "@/server/types/serviceContext";
+import { withServiceErrorHandling } from "@/server/utils/errorHandling";
+import { InviteStatus } from "@prisma/client";
 
-interface ServiceContext {
-  prisma: typeof prisma;
-  user: {
-    id: string;
-  };
+export interface GetMemberInvitesOptions {
+  status?: InviteStatus | InviteStatus[];
+  sortBy?: 'createdAt' | 'updatedAt' | 'name' | 'email' | 'inviteStatus';
+  sortOrder?: 'asc' | 'desc';
+  includeExpired?: boolean;
 }
 
 export async function getMemberInvites(
   ctx: ServiceContext,
-  gymId: string
+  gymId: string,
+  options: GetMemberInvitesOptions = {}
 ) {
-  // Get the admin profile for the current user
-  const adminProfile = await ctx.prisma.adminProfile.findFirst({
-    where: {
-      userId: ctx.user.id,
-    },
-  });
-
-  if (!adminProfile) {
-    throw new Error("Admin profile not found");
-  }
-
-  // Check if admin has permission to view invites for this gym
-  const gymAccess = await ctx.prisma.gym.findFirst({
-    where: {
-      id: gymId,
-      OR: [
-        { creatorId: adminProfile.id },
-        { admins: { some: { id: adminProfile.id } } },
-      ],
-    },
-  });
-
-  if (!gymAccess) {
-    throw new Error("You don't have permission to view invites for this gym");
-  }
-
-  // Get all member invites for the gym
-  const memberInvites = await ctx.prisma.memberInvite.findMany({
-    where: {
-      gymId,
-    },
-    include: {
-      gym: {
-        select: {
-          id: true,
-          name: true,
+  return withServiceErrorHandling(
+    async () => {
+      // Get the admin profile for the current user
+      const adminProfile = await ctx.prisma.adminProfile.findFirst({
+        where: {
+          userId: ctx.user.id,
         },
-      },
-      invitedByAdminProfile: {
+      });
+
+      if (!adminProfile) {
+        throw new Error("Admin profile not found");
+      }
+
+      // Check if admin has permission to view invites for this gym
+      const gymAccess = await ctx.prisma.gym.findFirst({
+        where: {
+          id: gymId,
+          OR: [
+            { creatorId: adminProfile.id },
+            { admins: { some: { id: adminProfile.id } } },
+          ],
+        },
+      });
+
+      if (!gymAccess) {
+        throw new Error("You don't have permission to view invites for this gym");
+      }
+
+      // Build where clause with filtering options
+      const whereClause: any = {
+        gymId,
+      };
+
+      // Add status filtering
+      if (options.status) {
+        if (Array.isArray(options.status)) {
+          whereClause.inviteStatus = { in: options.status };
+        } else {
+          whereClause.inviteStatus = options.status;
+        }
+      }
+
+      // Add expiration filtering (exclude expired by default)
+      if (!options.includeExpired) {
+        whereClause.inviteStatus = {
+          ...whereClause.inviteStatus,
+          not: InviteStatus.EXPIRED,
+        };
+      }
+
+      // Build order by clause
+      const orderBy: any = {};
+      const sortBy = options.sortBy || 'createdAt';
+      const sortOrder = options.sortOrder || 'desc';
+      orderBy[sortBy] = sortOrder;
+
+      // Get all member invites for the gym with pre-created records
+      const memberInvites = await ctx.prisma.memberInvite.findMany({
+        where: whereClause,
         include: {
-          user: {
+          gym: {
             select: {
+              id: true,
+              name: true,
+            },
+          },
+          invitedByAdminProfile: {
+            include: {
+              user: {
+                select: {
+                  name: true,
+                  email: true,
+                },
+              },
+            },
+          },
+          // Include pre-created records for enhanced invite details
+          createdUser: {
+            select: {
+              id: true,
               name: true,
               email: true,
+              clerkId: true,
+            },
+          },
+          createdMemberProfile: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              dateOfBirth: true,
+              gender: true,
+              address: true,
+              emergencyContact: true,
+              emergencyPhone: true,
+            },
+          },
+          createdSubscription: {
+            select: {
+              id: true,
+              status: true,
+              startDate: true,
+              currentPeriodEnd: true,
+              createdAt: true,
+              updatedAt: true,
+              plan: {
+                select: {
+                  id: true,
+                  name: true,
+                  price: true,
+                  durationDays: true,
+                  description: true,
+                },
+              },
+            },
+          },
+          createdPayment: {
+            select: {
+              id: true,
+              amount: true,
+              currency: true,
+              status: true,
+              providerOrderId: true,
+              providerPaymentId: true,
+              metadata: true,
+              createdAt: true,
+              updatedAt: true,
             },
           },
         },
-      },
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
+        orderBy,
+      });
 
-  return memberInvites;
+      // Enhance the response with computed fields for better UI experience
+      const enhancedInvites = memberInvites.map(invite => ({
+        ...invite,
+        // Pre-created record details
+        preCreatedRecords: {
+          userId: invite.createdUserId,
+          memberProfileId: invite.createdMemberProfileId,
+          subscriptionId: invite.createdSubscriptionId,
+          paymentId: invite.createdPaymentId,
+        },
+        // Computed fields for easier frontend consumption
+        isPrePopulated: !!(invite.createdUserId),
+        hasActiveSubscription: !!(invite.createdSubscription && invite.createdSubscription.status === 'ACTIVE'),
+        paymentAmount: invite.createdPayment?.amount,
+        paymentCurrency: invite.createdPayment?.currency,
+        paymentStatus: invite.createdPayment?.status,
+        subscriptionStartDate: invite.createdSubscription?.startDate,
+        subscriptionEndDate: invite.createdSubscription?.currentPeriodEnd,
+        planName: invite.createdSubscription?.plan?.name,
+        planPrice: invite.createdSubscription?.plan?.price,
+        // Check if invite is expired (older than 30 days and still pending)
+        isExpired: invite.inviteStatus === InviteStatus.PENDING && 
+                   new Date(invite.createdAt).getTime() < Date.now() - (30 * 24 * 60 * 60 * 1000),
+        // Days since invite was created
+        daysSinceCreated: Math.floor((Date.now() - new Date(invite.createdAt).getTime()) / (24 * 60 * 60 * 1000)),
+      }));
+
+      return enhancedInvites;
+    },
+    {
+      operationName: "getMemberInvites",
+      userId: ctx.user.id,
+      requestId: ctx.requestId,
+    }
+  );
 }

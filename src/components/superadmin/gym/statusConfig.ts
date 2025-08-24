@@ -1,5 +1,5 @@
 import { CheckCircle, XCircle, Pause, AlertTriangle } from "lucide-react";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 
 export const statusConfig = {
   [GymStatus.PENDING_APPROVAL]: {

@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Search, Filter } from "lucide-react";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 import { cn } from "@/lib/utils";
 
 export type Filters = { search: string; status: string };

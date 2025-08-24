@@ -1,6 +1,6 @@
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { appRouter } from "@/server/api/root";
-import { createContext } from "@/server/trpc-enhanced";
+import { createContext } from "@/server/trpc";
 import { NextRequest } from "next/server";
 import { logError, normalizeError } from "@/lib/errors";
 

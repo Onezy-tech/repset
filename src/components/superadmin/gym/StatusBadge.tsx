@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 import { cn } from "@/lib/utils";
 import { statusConfig } from "./statusConfig";
 
