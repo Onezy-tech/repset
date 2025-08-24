@@ -80,7 +80,7 @@ export function GymTable({
               <GymRowActions
                 gym={gym}
                 onChangeStatus={(g, next) =>
-                  onChangeStatus({ ...g, status: next })
+                  onChangeStatus({ ...g, status: next as Gym['status'] })
                 }
               />
             </div>
@@ -178,7 +178,7 @@ export function GymTable({
                       <GymRowActions
                         gym={gym}
                         onChangeStatus={(g, next) =>
-                          onChangeStatus({ ...g, status: next })
+                          onChangeStatus({ ...g, status: next as Gym['status'] })
                         }
                         className="text-white"
                       />
