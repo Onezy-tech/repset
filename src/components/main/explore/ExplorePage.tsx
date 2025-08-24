@@ -1,159 +1,537 @@
 "use client";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import {
+  MapPin,
+  Star,
+  ChevronDown,
+  SlidersHorizontal,
+  Search,
+  Grid2x2,
+  Map as MapIcon,
+  DollarSign,
+} from "lucide-react";
+import { FooterWithGrid } from "../home/Footer";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { MapPin, List as ListIcon } from "lucide-react";
-import Filters from "./Filters";
-import GymCard from "./GymCard";
-import GymMap from "./GymMap";
+// Mock data for gyms
+const MOCK_GYMS = [
+  {
+    id: "1",
+    name: "FitZone Premium",
+    address: "123 Fitness Ave, Downtown",
+    amenities: ["Pool", "Sauna", "Parking", "Trainers"],
+    image:
+      "https://readdy.ai/api/search-image?query=modern%20gym%20interior%20with%20state-of-the-art%20equipment%2C%20red%20accent%20lighting%2C%20dark%20industrial%20design%2C%20spacious%20workout%20area%20with%20treadmills%20and%20weight%20machines&width=400&height=300&seq=1&orientation=landscape",
+    rating: 4.8,
+    distance: "0.5 km away",
+    price: 49,
+  },
+  {
+    id: "2",
+    name: "PowerLift Studio",
+    address: "456 Strength St, Midtown",
+    amenities: ["Trainers", "Parking", "Lockers"],
+    image:
+      "https://readdy.ai/api/search-image?query=strength%20training%20gym%20with%20barbells%20and%20dumbbells%2C%20industrial%20design%2C%20dark%20lighting%20with%20red%20accents%2C%20professional%20weightlifting%20equipment%20and%20mirrors&width=400&height=300&seq=2&orientation=landscape",
+    rating: 4.6,
+    distance: "1.2 km away",
+    price: 35,
+  },
+  {
+    id: "3",
+    name: "Aqua Fitness Center",
+    address: "789 Water Way, Uptown",
+    amenities: ["Pool", "Sauna", "Showers", "Parking"],
+    image:
+      "https://readdy.ai/api/search-image?query=fitness%20center%20with%20swimming%20pool%2C%20dark%20modern%20design%20with%20red%20lighting%20accents%2C%20professional%20swimming%20lanes%20and%20poolside%20equipment&width=400&height=300&seq=3&orientation=landscape",
+    rating: 4.9,
+    distance: "2.1 km away",
+    price: 65,
+  },
+  {
+    id: "4",
+    name: "CrossFit Revolution",
+    address: "321 Athletic Blvd, Eastside",
+    amenities: ["Trainers", "Classes", "Parking"],
+    image:
+      "https://readdy.ai/api/search-image?query=crossfit%20gym%20with%20functional%20training%20equipment%2C%20rope%20climbing%2C%20kettlebells%2C%20dark%20industrial%20atmosphere%20with%20red%20accent%20colors&width=400&height=300&seq=4&orientation=landscape",
+    rating: 4.7,
+    distance: "3 km away",
+    price: 89,
+  },
+  {
+    id: "5",
+    name: "Zen Wellness Hub",
+    address: "555 Mindful Path, Westside",
+    amenities: ["Yoga", "Massage", "Sauna", "Parking"],
+    image:
+      "https://readdy.ai/api/search-image?query=wellness%20center%20with%20yoga%20studio%2C%20dark%20peaceful%20interior%20with%20red%20ambient%20lighting%2C%20meditation%20space%2C%20modern%20minimalist%20design&width=400&height=300&seq=5&orientation=landscape",
+    rating: 4.5,
+    distance: "1.8 km away",
+    price: 55,
+  },
+  {
+    id: "6",
+    name: "Elite Sports Complex",
+    address: "888 Champion Dr, Southside",
+    amenities: ["Pool", "Trainers", "Classes", "Parking"],
+    image:
+      "https://readdy.ai/api/search-image?query=large%20sports%20complex%20with%20multiple%20workout%20areas%2C%20basketball%20court%2C%20dark%20modern%20equipment%20with%20red%20accent%20lighting%2C%20professional%20athletic%20facility&width=400&height=300&seq=6&orientation=landscape",
+    rating: 4.8,
+    distance: "2.5 km away",
+    price: 75,
+  },
+];
 
-interface Gym {
-  id: string;
-  name: string;
-  address?: string;
-  latitude?: number;
-  longitude?: number;
-}
+// Animation variants
+const staggerContainer = {
+  animate: {
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const cardVariants = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6 },
+};
+
+// Parallax background effect
+const useParallax = () => {
+  const [offset, setOffset] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setOffset(window.scrollY * 0.5);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return offset;
+};
 
 export default function ExplorePage() {
-  const [gyms, setGyms] = useState<Gym[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({
-    name: "",
-    amenities: [] as string[],
-    radius: 10,
-    lat: 0,
-    lng: 0,
-  });
-  const [view, setView] = useState<"list" | "map">("list");
-  const [isVisible, setIsVisible] = useState(false);
-
-  // mount animation
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
-
-  // get user location once
-  useEffect(() => {
-    navigator.geolocation?.getCurrentPosition((pos) => {
-      setFilters((f) => ({
-        ...f,
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-      }));
-    });
-  }, []);
-
-  // fetch gyms on filter changes
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({
-      lat: filters.lat.toString(),
-      lng: filters.lng.toString(),
-      r: filters.radius.toString(),
-    });
-    filters.amenities.forEach((a) => params.append("amenities", a));
-    if (filters.name) params.append("name", filters.name);
-
-    fetch(`/api/gyms?${params}`)
-      .then((res) => res.json())
-      .then((data: Gym[]) => setGyms(data))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [filters]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [view, setView] = useState<"grid" | "map">("grid");
+  const [priceRange, setPriceRange] = useState([0, 200]);
+  const parallaxOffset = useParallax();
 
   return (
-    <div
-      className={`p-6 bg-gray-50 min-h-screen transition-all duration-500 transform ${
-        isVisible ? "opacity-100" : "opacity-0 translate-y-4"
-      }`}
-    >
-      {/* Page Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Explore Gyms</h1>
-        <Link
-          href="/gym/register"
-          className="inline-block bg-blue-600 text-white px-5 py-2 rounded-lg shadow hover:bg-blue-700 transition"
-        >
-          Register Your Gym
-        </Link>
-      </div>
+    <main className="bg-gray-900 text-white">
+      {/* Hero Section */}
+      <section className="min-h-[70vh] relative overflow-hidden flex items-center pt-16">
+        <div
+          className="absolute inset-0 bg-cover bg-center transition-transform duration-100"
+          style={{
+            backgroundImage: `url("https://readdy.ai/api/search-image?query=Modern%20high-tech%20gym%20interior%20with%20people%20working%20out%2C%20red%20accent%20lighting%2C%20dark%20industrial%20design%2C%20futuristic%20fitness%20technology%2C%20motivational%20atmosphere&width=1920&height=1080&seq=explore-hero&orientation=landscape")`,
+            transform: `translate(0px, ${parallaxOffset * 0.1}px) scale(1.05)`,
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-gray-900/95 via-gray-900/80 to-gray-900/60" />
 
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* Filters Panel */}
-        <aside className="lg:w-1/4">
-          <div className="bg-white rounded-lg shadow-lg p-4 mb-6">
-            <h2 className="text-xl font-semibold mb-4">Filters</h2>
-            <Filters filters={filters} onChange={setFilters} />
-          </div>
-        </aside>
+        <div className="container mx-auto px-6 relative z-10 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1 }}
+          >
+            <h1
+              className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight"
+              style={{ fontFamily: "Rajdhani, sans-serif" }}
+            >
+              Find Your Perfect
+              <br />
+              <span className="bg-gradient-to-r from-red-500 to-orange-500 bg-clip-text text-transparent animate-pulse">
+                FITNESS CENTER
+              </span>
+            </h1>
+            <p className="text-xl text-gray-300 mb-12 max-w-2xl mx-auto leading-relaxed">
+              Discover gyms and fitness studios near you. Compare prices,
+              amenities, and find your ideal workout space.
+            </p>
+          </motion.div>
 
-        {/* List & Map Content */}
-        <div className="flex-1 flex flex-col">
-          {/* View Toggle */}
-          <div className="flex justify-end mb-4 lg:hidden space-x-2">
-            <button
-              onClick={() => setView("list")}
-              className={`flex items-center gap-1 px-3 py-1 rounded-lg transition ${
-                view === "list"
-                  ? "bg-red-600 text-white shadow"
-                  : "bg-white text-gray-700 shadow-sm hover:bg-gray-100"
-              }`}
-            >
-              <ListIcon className="w-5 h-5" /> List
-            </button>
-            <button
-              onClick={() => setView("map")}
-              className={`flex items-center gap-1 px-3 py-1 rounded-lg transition ${
-                view === "map"
-                  ? "bg-red-600 text-white shadow"
-                  : "bg-white text-gray-700 shadow-sm hover:bg-gray-100"
-              }`}
-            >
-              <MapPin className="w-5 h-5" /> Map
-            </button>
-          </div>
-
-          <div className="flex-1 flex overflow-hidden">
-            {/* Gym List */}
-            <div
-              className={`overflow-y-auto transition-all duration-500 ${
-                view === "map" ? "hidden lg:block lg:w-1/2" : "w-full lg:w-1/2"
-              }`}
-            >
-              <div className="space-y-4">
-                {loading ? (
-                  <div className="flex justify-center items-center h-full py-20">
-                    <div className="w-10 h-10 border-4 border-blue-300 border-t-blue-600 rounded-full animate-spin" />
-                  </div>
-                ) : gyms.length > 0 ? (
-                  gyms.map((gym) => (
-                    <GymCard
-                      key={gym.id}
-                      gym={gym}
-                      showJoinButton
-                      onJoin={(id) => alert(`Joining gym ${id}`)}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.3 }}
+            className="max-w-4xl mx-auto mb-8"
+          >
+            <form className="relative">
+              <div className="flex flex-col md:flex-row bg-white rounded-2xl shadow-2xl overflow-hidden">
+                <div className="flex-1 p-4">
+                  <div className="flex items-center space-x-3">
+                    <Search className="text-gray-400 text-xl" />
+                    <input
+                      placeholder="Search by gym name, city, or pin code..."
+                      className="flex-1 text-lg text-gray-900 placeholder-gray-400 bg-transparent border-none outline-none"
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
                     />
-                  ))
-                ) : (
-                  <p className="text-center text-gray-500 py-20">
-                    No gyms found.
-                  </p>
-                )}
+                  </div>
+                </div>
+                <div className="flex">
+                  <button
+                    type="button"
+                    className="px-6 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition-colors duration-300 flex items-center space-x-2 whitespace-nowrap"
+                  >
+                    <MapPin className="w-4 h-4" />
+                    <span>Near Me</span>
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 text-white font-semibold hover:from-red-700 hover:to-red-800 transition-all duration-300 hover:scale-105 whitespace-nowrap"
+                  >
+                    Search Gyms
+                  </button>
+                </div>
+              </div>
+            </form>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.5 }}
+            className="flex flex-wrap justify-center gap-3 items-center"
+          >
+            <span className="text-gray-400 mr-4">Popular locations:</span>
+            {["New York", "Los Angeles", "Chicago", "Houston", "Miami"].map(
+              (city) => (
+                <button
+                  key={city}
+                  className="px-4 py-2 bg-gray-800/50 text-white rounded-full hover:bg-red-600 transition-all duration-300 hover:scale-105 backdrop-blur-sm whitespace-nowrap"
+                >
+                  {city}
+                </button>
+              )
+            )}
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.7 }}
+            className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-16"
+          >
+            <div className="text-center">
+              <div
+                className="text-3xl font-bold text-white mb-2"
+                style={{ fontFamily: "Rajdhani, sans-serif" }}
+              >
+                1,200+
+              </div>
+              <div className="text-gray-400">Gyms Listed</div>
+            </div>
+            <div className="text-center">
+              <div
+                className="text-3xl font-bold text-white mb-2"
+                style={{ fontFamily: "Rajdhani, sans-serif" }}
+              >
+                50,000+
+              </div>
+              <div className="text-gray-400">Active Members</div>
+            </div>
+            <div className="text-center">
+              <div
+                className="text-3xl font-bold text-white mb-2"
+                style={{ fontFamily: "Rajdhani, sans-serif" }}
+              >
+                250+
+              </div>
+              <div className="text-gray-400">Cities Covered</div>
+            </div>
+            <div className="text-center">
+              <div
+                className="text-3xl font-bold text-white mb-2"
+                style={{ fontFamily: "Rajdhani, sans-serif" }}
+              >
+                4.8★
+              </div>
+              <div className="text-gray-400">Average Rating</div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Filters Section */}
+      <div className="container mx-auto px-6 py-8">
+        <div className="sticky top-16 z-40 bg-gray-800 border-b border-gray-700 py-4 px-4 rounded-lg">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="relative">
+                <button className="flex items-center space-x-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-300 whitespace-nowrap">
+                  <MapPin className="w-4 h-4" />
+                  <span>Location</span>
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="relative">
+                <button className="flex items-center space-x-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-300 whitespace-nowrap">
+                  <SlidersHorizontal className="w-4 h-4" />
+                  <span>Amenities</span>
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center space-x-3 px-4 py-2 bg-gray-700 text-white rounded-lg">
+                <DollarSign className="w-4 h-4" />
+                <span className="whitespace-nowrap">$</span>
+                <input
+                  min="0"
+                  max="200"
+                  className="w-16 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+                  type="range"
+                  value={priceRange[0]}
+                  onChange={(e) =>
+                    setPriceRange([parseInt(e.target.value), priceRange[1]])
+                  }
+                />
+                <span className="text-sm">-</span>
+                <input
+                  min="0"
+                  max="200"
+                  className="w-16 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+                  type="range"
+                  value={priceRange[1]}
+                  onChange={(e) =>
+                    setPriceRange([priceRange[0], parseInt(e.target.value)])
+                  }
+                />
+                <span className="text-sm whitespace-nowrap">
+                  ${priceRange[0]} - ${priceRange[1]}
+                </span>
+              </div>
+
+              <div className="relative">
+                <button className="flex items-center space-x-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-300 whitespace-nowrap">
+                  <span>Sort: Distance</span>
+                  <ChevronDown className="w-4 h-4" />
+                </button>
               </div>
             </div>
 
-            {/* Map */}
-            <div
-              className={`transition-all duration-500 ${
-                view === "list" ? "hidden lg:block lg:w-1/2" : "w-full lg:w-1/2"
-              }`}
-            >
-              <GymMap gyms={gyms} center={[filters.lat, filters.lng]} />
+            <div className="flex items-center space-x-4">
+              <span className="text-gray-400 text-sm whitespace-nowrap">
+                6 gyms found
+              </span>
+              <div className="flex bg-gray-700 rounded-lg p-1">
+                <button
+                  className={`px-3 py-1 rounded-md transition-all duration-300 flex items-center space-x-1 whitespace-nowrap ${
+                    view === "grid"
+                      ? "bg-red-600 text-white"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                  onClick={() => setView("grid")}
+                >
+                  <Grid2x2 className="w-4 h-4" />
+                  <span>Grid</span>
+                </button>
+                <button
+                  className={`px-3 py-1 rounded-md transition-all duration-300 flex items-center space-x-1 whitespace-nowrap ${
+                    view === "map"
+                      ? "bg-red-600 text-white"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                  onClick={() => setView("map")}
+                >
+                  <MapIcon className="w-4 h-4" />
+                  <span>Map</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Content Area - Grid or Map View */}
+        <div className="mt-8">
+          {view === "grid" ? (
+            // Grid View
+            <motion.div
+              variants={staggerContainer}
+              initial="initial"
+              animate="animate"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            >
+              {MOCK_GYMS.map((gym, index) => (
+                <motion.div
+                  key={gym.id}
+                  variants={cardVariants}
+                  initial="initial"
+                  animate="animate"
+                  transition={{ delay: index * 0.1 }}
+                  className="bg-gray-800 rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 group border border-gray-700"
+                >
+                  <div className="relative h-48 overflow-hidden">
+                    <Image
+                      alt={gym.name}
+                      className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500"
+                      src={gym.image}
+                      width={400}
+                      height={300}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900/60 to-transparent" />
+                    <div className="absolute top-4 left-4 bg-red-600/90 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm font-semibold">
+                      {gym.distance}
+                    </div>
+                    <div className="absolute top-4 right-4 bg-gray-900/80 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm font-semibold flex items-center space-x-1">
+                      <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                      <span>{gym.rating}</span>
+                    </div>
+                  </div>
+
+                  <div className="p-6">
+                    <div className="mb-4">
+                      <h3
+                        className="text-xl font-bold text-white mb-2"
+                        style={{ fontFamily: "Rajdhani, sans-serif" }}
+                      >
+                        {gym.name}
+                      </h3>
+                      <p className="text-gray-400 text-sm flex items-center space-x-1">
+                        <MapPin className="w-4 h-4 text-red-400" />
+                        <span>{gym.address}</span>
+                      </p>
+                    </div>
+
+                    <div className="mb-4">
+                      <div className="flex flex-wrap gap-2">
+                        {gym.amenities.map((amenity, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center space-x-1 bg-gray-700 px-3 py-1 rounded-full text-xs text-gray-300"
+                          >
+                            <span>{amenity}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div
+                          className="text-2xl font-bold text-white"
+                          style={{ fontFamily: "Rajdhani, sans-serif" }}
+                        >
+                          ${gym.price}
+                          <span className="text-sm text-gray-400 font-normal">
+                            /month
+                          </span>
+                        </div>
+                        <div className="text-xs text-gray-400">
+                          Starting from
+                        </div>
+                      </div>
+                      <div className="flex space-x-2">
+                        <button className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-300 text-sm whitespace-nowrap">
+                          View Details
+                        </button>
+                        <button className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-lg hover:from-red-700 hover:to-red-800 transition-all duration-300 hover:scale-105 text-sm whitespace-nowrap">
+                          Join Now
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          ) : (
+            // Map View
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5 }}
+              className="grid lg:grid-cols-3 gap-8 h-[600px]"
+            >
+              {/* Gym List Sidebar */}
+              <div className="lg:col-span-1 space-y-4 overflow-y-auto bg-gray-800 rounded-2xl p-6 border border-gray-700">
+                <h3
+                  className="text-lg font-bold text-white mb-4"
+                  style={{ fontFamily: "Rajdhani, sans-serif" }}
+                >
+                  Gyms Near You
+                </h3>
+                {MOCK_GYMS.map((gym) => (
+                  <div
+                    key={gym.id}
+                    className="p-4 rounded-xl cursor-pointer transition-all duration-300 border bg-gray-700 border-gray-600 hover:bg-gray-600"
+                  >
+                    <div className="flex items-center space-x-4">
+                      <Image
+                        alt={gym.name}
+                        className="w-16 h-16 object-cover rounded-lg"
+                        src={gym.image}
+                        width={64}
+                        height={64}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h4
+                          className="font-semibold text-white truncate"
+                          style={{ fontFamily: "Rajdhani, sans-serif" }}
+                        >
+                          {gym.name}
+                        </h4>
+                        <p className="text-gray-400 text-sm truncate">
+                          {gym.address}
+                        </p>
+                        <div className="flex items-center justify-between mt-2">
+                          <div className="flex items-center space-x-3 text-sm">
+                            <span className="text-red-400 font-semibold">
+                              ${gym.price}/mo
+                            </span>
+                            <span className="flex items-center space-x-1 text-gray-300">
+                              <Star className="w-3 h-3 text-yellow-400 fill-current" />
+                              <span>{gym.rating}</span>
+                            </span>
+                          </div>
+                          <span className="text-gray-400 text-xs">
+                            {gym.distance.replace(" away", "")}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Map Area */}
+              <div className="lg:col-span-2 relative bg-gray-800 rounded-2xl overflow-hidden border border-gray-700">
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d193595.15830921833!2d-74.11976393946229!3d40.69766374865957!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c24fa5d33f083b%3A0xc80b8f06e177fe62!2sNew%20York%2C%20NY%2C%20USA!5e0!3m2!1sen!2sus!4v1635959064716!5m2!1sen!2sus"
+                  width="100%"
+                  height="100%"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="absolute inset-0"
+                  style={{ border: 0 }}
+                />
+                {/* Map Controls */}
+                <div className="absolute top-4 right-4 flex flex-col space-y-2">
+                  <button className="w-10 h-10 bg-gray-800/90 backdrop-blur-sm text-white rounded-lg hover:bg-gray-700 transition-colors duration-300 flex items-center justify-center">
+                    <span className="text-lg font-bold">+</span>
+                  </button>
+                  <button className="w-10 h-10 bg-gray-800/90 backdrop-blur-sm text-white rounded-lg hover:bg-gray-700 transition-colors duration-300 flex items-center justify-center">
+                    <span className="text-lg font-bold">−</span>
+                  </button>
+                  <button className="w-10 h-10 bg-gray-800/90 backdrop-blur-sm text-white rounded-lg hover:bg-gray-700 transition-colors duration-300 flex items-center justify-center">
+                    <MapPin className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </div>
       </div>
-    </div>
+
+      <FooterWithGrid />
+    </main>
   );
 }
