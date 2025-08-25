@@ -44,10 +44,11 @@ const nextConfig = {
             '*.devtunnels.ms',
             '*.inc1.devtunnels.ms'
           ],
-      bodySizeLimit: '2mb'
+      // Increase body size limit for larger uploads (optimized for compressed images)
+      bodySizeLimit: '10mb'
     }
   },
-  // Add headers configuration for dev tunnels
+  // Add headers configuration for dev tunnels and upload optimization
   async headers() {
     return [
       {
@@ -60,6 +61,24 @@ const nextConfig = {
           {
             key: 'X-Content-Type-Options',
             value: 'nosniff',
+          },
+        ],
+      },
+      // Optimize upload endpoints
+      {
+        source: '/api/uploadthing/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+          {
+            key: 'Connection',
+            value: 'keep-alive',
+          },
+          {
+            key: 'X-Upload-Optimized',
+            value: 'true',
           },
         ],
       },

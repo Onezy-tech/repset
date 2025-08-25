@@ -10,7 +10,8 @@
     "vercel-build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "next lint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "check-uploadthing": "node scripts/check-uploadthing.js"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.25.5",
@@ -38,6 +39,7 @@
     "@trpc/server": "^10.43.6",
     "@types/node": "^22.12.0",
     "@types/nodemailer": "^6.4.17",
+    "@uploadthing/react": "^7.3.3",
     "animate.css": "^4.1.1",
     "autoprefixer": "^10.4.21",
     "chart.js": "^4.5.0",
@@ -67,6 +69,7 @@
     "tailwindcss": "^3.4.17",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5",
+    "uploadthing": "^7.7.4",
     "zod": "^3.25.76"
   },
   "devDependencies": {
