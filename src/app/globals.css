@@ -4,180 +4,179 @@
 
 /* 5. Your theme tokens (optional grouping) */
 @theme {
-    --color-background: #2C2C2C;
-    --color-foreground: #F4F4F4;
+  --color-background: #2c2c2c;
+  --color-foreground: #f4f4f4;
 
-    --color-card: #1A1A1A;
-    --color-card-foreground: #F4F4F4;
+  --color-card: #1a1a1a;
+  --color-card-foreground: #f4f4f4;
 
-    --color-popover: #1A1A1A;
-    --color-popover-foreground: #F4F4F4;
+  --color-popover: #1a1a1a;
+  --color-popover-foreground: #f4f4f4;
 
-    --color-primary: #B4322C;
-    --color-primary-foreground: #F4F4F4;
+  --color-primary: #b4322c;
+  --color-primary-foreground: #f4f4f4;
 
-    --color-secondary: #1A1A1A;
-    --color-secondary-foreground: #F4F4F4;
+  --color-secondary: #1a1a1a;
+  --color-secondary-foreground: #f4f4f4;
 
-    --color-muted: #1A1A1A;
-    --color-muted-foreground: #F4F4F4;
+  --color-muted: #1a1a1a;
+  --color-muted-foreground: #f4f4f4;
 
-    --color-accent: #B4322C;
-    --color-accent-foreground: #F4F4F4;
+  --color-accent: #b4322c;
+  --color-accent-foreground: #f4f4f4;
 
-    --color-destructive: #B4322C;
-    --color-destructive-foreground: #F4F4F4;
+  --color-destructive: #b4322c;
+  --color-destructive-foreground: #f4f4f4;
 
-    --color-border: #1A1A1A;
-    --color-input: #1A1A1A;
-    --color-ring: #B4322C;
+  --color-border: #1a1a1a;
+  --color-input: #1a1a1a;
+  --color-ring: #b4322c;
 
-    --color-chart-1: #e67e22;
-    --color-chart-2: #2d8659;
-    --color-chart-3: #1e3a5f;
-    --color-chart-4: #f1c40f;
-    --color-chart-5: #e74c3c;
+  --color-chart-1: #e67e22;
+  --color-chart-2: #2d8659;
+  --color-chart-3: #1e3a5f;
+  --color-chart-4: #f1c40f;
+  --color-chart-5: #e74c3c;
 
-    --color-success: #84CC16;
+  --color-success: #84cc16;
 
-    --font-heading: "Orbitron", sans-serif;
-    --font-subheading: "Montserrat", sans-serif;
-    --font-body: "Inter", sans-serif;
+  --font-heading: "Orbitron", sans-serif;
+  --font-subheading: "Montserrat", sans-serif;
+  --font-body: "Inter", sans-serif;
 
-    --radius-lg: 0.5rem;
-    --radius-md: calc(0.5rem - 2px);
-    --radius-sm: calc(0.5rem - 4px);
+  --radius-lg: 0.5rem;
+  --radius-md: calc(0.5rem - 2px);
+  --radius-sm: calc(0.5rem - 4px);
 
-    --animate-accordion-down: accordion-down 0.2s ease-out;
-    --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
 
-    @keyframes accordion-down {
-        from {
-            height: 0;
-        }
-
-        to {
-            height: var(--radix-accordion-content-height);
-        }
+  @keyframes accordion-down {
+    from {
+      height: 0;
     }
 
-    @keyframes accordion-up {
-        from {
-            height: var(--radix-accordion-content-height);
-        }
-
-        to {
-            height: 0;
-        }
+    to {
+      height: var(--radix-accordion-content-height);
     }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+
+    to {
+      height: 0;
+    }
+  }
 }
 
 /* 6. All your base-layer overrides in one place */
 @layer base {
+  /* restore Tailwind v3 border-color default */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: #1a1a1a;
+  }
 
-    /* restore Tailwind v3 border-color default */
-    *,
-    ::after,
-    ::before,
-    ::backdrop,
-    ::file-selector-button {
-        border-color: #1A1A1A;
-    }
+  /* theme variables on :root */
+  :root {
+    --background: #2c2c2c;
+    --foreground: #f4f4f4;
+    --card: #1a1a1a;
+    --card-foreground: #f4f4f4;
+    --popover: #1a1a1a;
+    --popover-foreground: #f4f4f4;
+    --primary: #b4322c;
+    --primary-foreground: #f4f4f4;
+    --secondary: #1a1a1a;
+    --secondary-foreground: #f4f4f4;
+    --muted: #1a1a1a;
+    --muted-foreground: #f4f4f4;
+    --accent: #b4322c;
+    --accent-foreground: #f4f4f4;
+    --destructive: #b4322c;
+    --destructive-foreground: #f4f4f4;
+    --border: #1a1a1a;
+    --input: #1a1a1a;
+    --ring: #b4322c;
+    --chart-1: #e67e22;
+    --chart-2: #2d8659;
+    --chart-3: #1e3a5f;
+    --chart-4: #f1c40f;
+    --chart-5: #e74c3c;
+    --radius: 0.5rem;
+    --success: #84cc16;
+  }
 
-    /* theme variables on :root */
-    :root {
-        --background: #2C2C2C;
-        --foreground: #F4F4F4;
-        --card: #1A1A1A;
-        --card-foreground: #F4F4F4;
-        --popover: #1A1A1A;
-        --popover-foreground: #F4F4F4;
-        --primary: #B4322C;
-        --primary-foreground: #F4F4F4;
-        --secondary: #1A1A1A;
-        --secondary-foreground: #F4F4F4;
-        --muted: #1A1A1A;
-        --muted-foreground: #F4F4F4;
-        --accent: #B4322C;
-        --accent-foreground: #F4F4F4;
-        --destructive: #B4322C;
-        --destructive-foreground: #F4F4F4;
-        --border: #1A1A1A;
-        --input: #1A1A1A;
-        --ring: #B4322C;
-        --chart-1: #e67e22;
-        --chart-2: #2d8659;
-        --chart-3: #1e3a5f;
-        --chart-4: #f1c40f;
-        --chart-5: #e74c3c;
-        --radius: 0.5rem;
-        --success: #84CC16;
-    }
+  /* global element resets */
+  * {
+    border-color: var(--border);
+  }
 
-    /* global element resets */
-    * {
-        border-color: var(--border);
-    }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+  }
 
-    body {
-        background-color: var(--background);
-        color: var(--foreground);
-        font-family: var(--font-body);
-    }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    color: var(--foreground);
+  }
 
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-        font-family: var(--font-heading);
-        color: black;
-    }
+  h1 {
+    font-size: 3rem;
+    line-height: 1.2;
+  }
 
-    h1 {
-        font-size: 3rem;
-        line-height: 1.2;
-    }
+  h2 {
+    font-size: 2.5rem;
+    line-height: 1.3;
+  }
 
-    h2 {
-        font-size: 2.5rem;
-        line-height: 1.3;
-    }
+  h3 {
+    font-family: var(--font-subheading);
+    font-size: 2rem;
+    line-height: 1.4;
+  }
 
-    h3 {
-        font-family: var(--font-subheading);
-        font-size: 2rem;
-        line-height: 1.4;
-    }
+  a {
+    color: var(--primary);
+    text-decoration: none;
+  }
 
-    a {
-        color: var(--primary);
-        text-decoration: none;
-    }
+  a:hover {
+    text-decoration: underline;
+  }
 
-    a:hover {
-        text-decoration: underline;
-    }
+  p {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
 
-    p {
-        font-size: 1rem;
-        line-height: 1.5;
-    }
-
-    strong {
-        font-family: var(--font-subheading);
-    }
+  strong {
+    font-family: var(--font-subheading);
+  }
 }
 
 /* hide scrollbars on WebKit & Firefox */
 .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 
 .scrollbar-hide {
-    -ms-overflow-style: none;
-    /* IE, Edge */
-    scrollbar-width: none;
-    /* Firefox */
+  -ms-overflow-style: none;
+  /* IE, Edge */
+  scrollbar-width: none;
+  /* Firefox */
 }
