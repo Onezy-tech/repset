@@ -29,15 +29,24 @@ import {
   AlertTriangle,
   Globe,
   UserCheck,
-  UserX,
   Star,
 } from "lucide-react";
 import { GymStatus } from "@prisma/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
+// import { parseWorkingHours } from "@/lib/working-hours-utils"; // optional
 
-const statusConfig = {
+type StatusConfig = Record<
+  GymStatus,
+  {
+    label: string;
+    color: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }
+>;
+
+const statusConfig: StatusConfig = {
   [GymStatus.PENDING_APPROVAL]: {
     label: "Pending Approval",
     color: "bg-yellow-100 text-yellow-800 border-yellow-200",
@@ -60,10 +69,11 @@ const statusConfig = {
   },
 };
 
-export default function GymDetailsPage() {
+export default function SuperAdminGymDetailsPage() {
   const router = useRouter();
   const params = useParams();
-  const gymId = params.id as string;
+  const gymId = (params?.id as string) ?? "";
+
   const [statusChangeDialog, setStatusChangeDialog] = useState<{
     open: boolean;
     newStatus: GymStatus | null;
@@ -75,7 +85,10 @@ export default function GymDetailsPage() {
     isLoading: loadingGym,
     error: errorGym,
     refetch: refetchGym,
-  } = api.superAdmin.gyms.getGymDetails.useQuery({ gymId });
+  } = api.superAdmin.gyms.getGymDetails.useQuery(
+    { gymId },
+    { enabled: Boolean(gymId) }
+  );
 
   // Update gym status mutation
   const updateGymStatusMutation =
@@ -101,7 +114,6 @@ export default function GymDetailsPage() {
 
   const confirmStatusChange = () => {
     if (!statusChangeDialog.newStatus) return;
-
     updateGymStatusMutation.mutate({
       gymId,
       status: statusChangeDialog.newStatus,
@@ -110,8 +122,7 @@ export default function GymDetailsPage() {
 
   const getStatusActions = () => {
     if (!gym) return [];
-
-    const actions = [];
+    const actions: React.ReactNode[] = [];
 
     if (gym.gym.status === GymStatus.PENDING_APPROVAL) {
       actions.push(
@@ -206,6 +217,25 @@ export default function GymDetailsPage() {
 
   const statusInfo = statusConfig[gym.gym.status];
   const StatusIcon = statusInfo.icon;
+
+  // Safely parse working hours if string/JSON
+  const parsedHours: Array<{
+    day: string;
+    isOpen: boolean;
+    openTime?: string;
+    closeTime?: string;
+  }> = (() => {
+    const raw = gym.gym.workingHours;
+    try {
+      if (!raw) return [];
+      if (typeof raw === "string") return JSON.parse(raw);
+      if (Array.isArray(raw)) return raw as any[];
+      // if it's Prisma Json object form
+      return (raw as unknown as any[]) ?? [];
+    } catch {
+      return [];
+    }
+  })();
 
   return (
     <div className="space-y-6 p-6">
@@ -347,7 +377,7 @@ export default function GymDetailsPage() {
                   Administrators ({gym.gym.admins.length})
                 </p>
                 <div className="space-y-2">
-                  {gym.gym.admins.map((admin, index) => (
+                  {gym.gym.admins.map((admin: any, index: number) => (
                     <div key={index} className="bg-muted/50 p-3 rounded-lg">
                       <p className="font-medium">
                         {admin.user?.name || "No Name"}
@@ -379,7 +409,7 @@ export default function GymDetailsPage() {
         </Card>
 
         {/* Working Hours */}
-        {gym.gym.workingHours && gym.gym.workingHours.length > 0 && (
+        {parsedHours.length > 0 && (
           <Card className="lg:col-span-2 shadow-xl bg-white rounded-lg text-black">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -389,9 +419,9 @@ export default function GymDetailsPage() {
             </CardHeader>
             <CardContent>
               <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7">
-                {gym.gym.workingHours.map((hours) => (
+                {parsedHours.map((hours) => (
                   <div
-                    key={hours.id}
+                    key={hours.day}
                     className="flex flex-col p-3 border rounded-lg"
                   >
                     <p className="font-medium text-sm">{hours.day}</p>
@@ -410,29 +440,33 @@ export default function GymDetailsPage() {
         )}
 
         {/* Amenities */}
-        {gym.gym.amenities && gym.gym.amenities.length > 0 && (
-          <Card className="lg:col-span-2 shadow-xl bg-white rounded-lg text-black">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Star className="h-5 w-5" />
-                Amenities ({gym.gym.amenities.length})
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
-                {gym.gym.amenities.map((amenity) => (
-                  <div
-                    key={amenity.id}
-                    className="flex items-center gap-2 p-2 bg-muted/50 rounded-lg"
-                  >
-                    <Star className="h-4 w-4 text-yellow-500" />
-                    <span className="text-sm">{amenity.name}</span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        {gym.gym.amenities &&
+          gym.gym.amenities.length > 0 && (
+            <Card className="lg:col-span-2 shadow-xl bg-white rounded-lg text-black">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Star className="h-5 w-5" />
+                  Amenities (
+                  {gym.gym.amenities.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+                  {gym.gym.amenities.map(
+                    (amenity: string, index: number) => (
+                      <div
+                        key={`amenity-${index}`}
+                        className="flex items-center gap-2 p-2 bg-muted/50 rounded-lg"
+                      >
+                        <Star className="h-4 w-4 text-yellow-500" />
+                        <span className="text-sm">{amenity}</span>
+                      </div>
+                    )
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
       </div>
 
       {/* Status Change Confirmation Dialog */}
@@ -442,7 +476,8 @@ export default function GymDetailsPage() {
           !open && setStatusChangeDialog({ open: false, newStatus: null })
         }
       >
-        <DialogContent className="text-white">
+        {/* use default dialog text colors to avoid white-on-white */}
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Confirm Status Change</DialogTitle>
             <DialogDescription>
@@ -453,13 +488,13 @@ export default function GymDetailsPage() {
               </span>
               ?
               {statusChangeDialog.newStatus === GymStatus.SUSPENDED && (
-                <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-sm">
+                <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-sm text-yellow-900">
                   This will temporarily disable the gym and prevent new
                   registrations.
                 </div>
               )}
               {statusChangeDialog.newStatus === GymStatus.CLOSED && (
-                <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-sm">
+                <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-sm text-red-900">
                   This will permanently close the gym and cancel all active
                   subscriptions.
                 </div>

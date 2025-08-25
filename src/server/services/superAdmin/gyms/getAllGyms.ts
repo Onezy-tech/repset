@@ -1,6 +1,7 @@
 import { prisma } from "@/db";
 import { Gym } from "@/types/types";
 import { Prisma } from "@prisma/client";
+import { parseAmenitiesJson } from "../../../utils/amenities-parser";
 
 export interface GetAllGymsOptions {
   page?: number;
@@ -119,12 +120,17 @@ export async function getAllGyms(options: GetAllGymsOptions = {}) {
           },
         });
 
+        // Parse amenitiesJson into amenities array and remove amenitiesJson from response
+        const { amenitiesJson, ...gymWithoutAmenitiesJson } = gym;
+        const amenities = parseAmenitiesJson(amenitiesJson as string | string[] | null);
+
         return {
-          ...gym,
+          ...gymWithoutAmenitiesJson,
           phone: gym.phone ?? undefined,
           totalRevenue: totalRevenue._sum.amount || 0,
           activeMembers,
           staffCount,
+          amenities,
         } as Gym;
       })
     );

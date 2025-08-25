@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { updateGymInput } from "@/server/api/routers/gym/gymSchema";
+import { formatWorkingHoursForStorage } from "@/lib/working-hours-utils";
 
 export async function updateGym(
   ctx: { prisma: any; user: { id: string } },
@@ -38,8 +39,15 @@ export async function updateGym(
     slugUpdate = { slug: newSlug };
   }
 
+  // Format working hours as JSON if provided
+  let formattedData: any = { ...updateData, ...slugUpdate };
+  
+  if (updateData.workingHours?.length) {
+    formattedData.workingHours = formatWorkingHoursForStorage(updateData.workingHours);
+  }
+
   return prisma.gym.update({
     where: { id },
-    data: { ...updateData, ...slugUpdate },
+    data: formattedData,
   });
 }

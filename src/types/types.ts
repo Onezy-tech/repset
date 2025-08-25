@@ -347,17 +347,13 @@ export interface PlatformSubscription {
 // =====================================
 
 /**
- * Working hours for a gym - represents daily operating hours
+ * Working hours for a gym - now stored as JSON in the gym table
  */
 export interface WorkingHour {
-  id: string;
-  gymId: string;
   day: string; // e.g., "Monday", "Tuesday", etc.
   openTime: string; // e.g., "06:00"
   closeTime: string; // e.g., "22:00"
   isOpen: boolean;
-  createdAt: Date;
-  updatedAt: Date;
 }
 
 /**
@@ -365,13 +361,40 @@ export interface WorkingHour {
  */
 export interface WorkingHourInput {
   day: string;
-  open: string; // Maps to openTime in database
-  close: string; // Maps to closeTime in database
+  open: string; // Maps to openTime in JSON
+  close: string; // Maps to closeTime in JSON
   isOpen: boolean;
 }
 
 /**
+ * Internal gym entity with raw database fields (includes amenitiesJson)
+ * This should only be used for database operations and internal processing
+ */
+export interface GymRaw {
+  id: string;
+  slug: string;
+  name: string;
+  address: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  latitude?: number;
+  longitude?: number;
+  timezone: string;
+  description?: string;
+  workingHours?: WorkingHour[] | string;
+  amenitiesJson?: string | null; // Raw JSON string from database
+  status: GymStatus;
+  deletedAt?: Date;
+  deletedByAdminId?: string;
+  creatorId: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
  * Main gym entity representing a physical fitness facility
+ * This is the public interface used for API responses
  */
 export interface Gym {
   id: string;
@@ -385,7 +408,8 @@ export interface Gym {
   longitude?: number;
   timezone: string;
   description?: string;
-  workingHours?: WorkingHour[]; // Changed from any to WorkingHour[]
+  workingHours?: WorkingHour[] | string; // Can be JSON string or array for backwards compatibility
+  amenities: string[]; // Parsed amenities array for API responses
   status: GymStatus;
   deletedAt?: Date;
   deletedByAdminId?: string;
@@ -813,12 +837,18 @@ export interface UserWithProfiles extends User {
 }
 
 /**
+ * Utility type for transforming raw gym data to public gym data
+ */
+export type GymTransformed = Omit<GymRaw, 'amenitiesJson'> & {
+  amenities: string[];
+};
+
+/**
  * Gym with related data
  */
 export interface GymWithDetails extends Gym {
   creator?: AdminProfile;
   admins?: AdminProfile[];
-  amenities?: GymAmenity[];
   images?: GymImage[];
   plans?: GymPlan[];
   classes?: Class[];

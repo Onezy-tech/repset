@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { parseAmenitiesJson } from "../../utils/amenities-parser";
 
 export async function findGymById(ctx: { prisma: any }, id: string) {
   const gym = await ctx.prisma.gym.findUnique({
@@ -10,9 +11,9 @@ export async function findGymById(ctx: { prisma: any }, id: string) {
       admins: {
         include: { user: true },
       },
-      amenities: true,
+      // amenities: true, // Using amenitiesJson instead
       images: { orderBy: { order: "asc" } },
-      workingHours: { orderBy: { day: "asc" } },
+      // workingHours is now a JSON column, no need for include
       GymPlan: { orderBy: { price: "asc" } },
       classes: {
         where: { startTime: { gte: new Date() } },
@@ -36,5 +37,12 @@ export async function findGymById(ctx: { prisma: any }, id: string) {
     throw new TRPCError({ code: "NOT_FOUND", message: "Gym not found" });
   }
 
-  return gym;
+  // Parse amenitiesJson into amenities array and remove amenitiesJson from response
+  const { amenitiesJson, ...gymWithoutAmenitiesJson } = gym;
+  const amenities = parseAmenitiesJson(amenitiesJson as string | string[] | null);
+
+  return {
+    ...gymWithoutAmenitiesJson,
+    amenities,
+  };
 }

@@ -2,6 +2,7 @@
 
 import { prisma } from "@/db";
 import { GymStatus } from "@prisma/client";
+import { parseAmenitiesJson } from "../../../utils/amenities-parser";
 
 export interface UpdateGymStatusData {
   gymId: string;
@@ -29,10 +30,10 @@ export async function updateGymStatus(data: UpdateGymStatusData) {
       include: {
         creator: {
           include: {
-            user: true
-          }
-        }
-      }
+            user: true,
+          },
+        },
+      },
     });
 
     if (!gym) {
@@ -44,24 +45,30 @@ export async function updateGymStatus(data: UpdateGymStatusData) {
       where: { id: gymId },
       data: {
         status,
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       include: {
         creator: {
           include: {
-            user: true
-          }
-        }
-      }
+            user: true,
+          },
+        },
+      },
     });
 
     // Log the action (you might want to create an audit log table)
-    console.log(`Gym ${gym.name} status changed to ${status} by admin ${adminId}. Reason: ${reason || 'No reason provided'}`);
+    console.log(
+      `Gym ${
+        gym.name
+      } status changed to ${status} by admin ${adminId}. Reason: ${
+        reason || "No reason provided"
+      }`
+    );
 
     return {
       success: true,
       gym: updatedGym,
-      message: `Gym status updated to ${status}`
+      message: `Gym status updated to ${status}`,
     };
   } catch (error) {
     console.error("Error updating gym status:", error);
@@ -82,10 +89,10 @@ export async function deleteGym(data: DeleteGymData) {
       include: {
         creator: {
           include: {
-            user: true
-          }
-        }
-      }
+            user: true,
+          },
+        },
+      },
     });
 
     if (!gym) {
@@ -102,17 +109,21 @@ export async function deleteGym(data: DeleteGymData) {
       data: {
         deletedAt: new Date(),
         deletedByAdminId: adminId,
-        status: 'CLOSED'
-      }
+        status: "CLOSED",
+      },
     });
 
     // Log the action
-    console.log(`Gym ${gym.name} deleted by admin ${adminId}. Reason: ${reason || 'No reason provided'}`);
+    console.log(
+      `Gym ${gym.name} deleted by admin ${adminId}. Reason: ${
+        reason || "No reason provided"
+      }`
+    );
 
     return {
       success: true,
       gym: deletedGym,
-      message: "Gym deleted successfully"
+      message: "Gym deleted successfully",
     };
   } catch (error) {
     console.error("Error deleting gym:", error);
@@ -136,10 +147,10 @@ export async function getGymDetails(gymId: string) {
                 name: true,
                 email: true,
                 phone: true,
-                createdAt: true
-              }
-            }
-          }
+                createdAt: true,
+              },
+            },
+          },
         },
         admins: {
           include: {
@@ -148,10 +159,10 @@ export async function getGymDetails(gymId: string) {
                 id: true,
                 name: true,
                 email: true,
-                phone: true
-              }
-            }
-          }
+                phone: true,
+              },
+            },
+          },
         },
         userRoles: {
           include: {
@@ -160,29 +171,30 @@ export async function getGymDetails(gymId: string) {
                 id: true,
                 name: true,
                 email: true,
-                phone: true
-              }
-            }
-          }
+                phone: true,
+              },
+            },
+          },
         },
         classes: {
           where: {
             startTime: {
-              gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) // Last 30 days
-            }
-          }
+              gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // Last 30 days
+            },
+          },
         },
         GymPlan: true,
-        amenities: true,
-        workingHours: true,
+        // amenities: true, // Using amenitiesJson instead
+
+        // workingHours is now a JSON column, no need for include
         _count: {
           select: {
             userRoles: true,
             classes: true,
-            GymPlan: true
-          }
-        }
-      }
+            GymPlan: true,
+          },
+        },
+      },
     });
 
     if (!gym) {
@@ -190,71 +202,74 @@ export async function getGymDetails(gymId: string) {
     }
 
     // Get additional stats
-    const [
-      totalRevenue,
-      recentPayments,
-      memberStats,
-      classStats
-    ] = await Promise.all([
-      // Total revenue
-      prisma.payment.aggregate({
-        where: {
-          gymId,
-          status: 'CAPTURED'
-        },
-        _sum: {
-          amount: true
-        }
-      }),
-      // Recent payments
-      prisma.payment.findMany({
-        where: {
-          gymId,
-          status: 'CAPTURED'
-        },
-        take: 10,
-        orderBy: {
-          createdAt: 'desc'
-        },
-        include: {
-          user: {
-            select: {
-              name: true,
-              email: true
-            }
-          }
-        }
-      }),
-      // Member statistics
-      prisma.userRole.groupBy({
-        by: ['role'],
-        where: {
-          gymId
-        },
-        _count: {
-          role: true
-        }
-      }),
-      // Class statistics
-      prisma.class.aggregate({
-        where: {
-          gymId,
-          startTime: {
-            gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-          }
-        },
-        _count: true
-      })
-    ]);
+    const [totalRevenue, recentPayments, memberStats, classStats] =
+      await Promise.all([
+        // Total revenue
+        prisma.payment.aggregate({
+          where: {
+            gymId,
+            status: "CAPTURED",
+          },
+          _sum: {
+            amount: true,
+          },
+        }),
+        // Recent payments
+        prisma.payment.findMany({
+          where: {
+            gymId,
+            status: "CAPTURED",
+          },
+          take: 10,
+          orderBy: {
+            createdAt: "desc",
+          },
+          include: {
+            user: {
+              select: {
+                name: true,
+                email: true,
+              },
+            },
+          },
+        }),
+        // Member statistics
+        prisma.userRole.groupBy({
+          by: ["role"],
+          where: {
+            gymId,
+          },
+          _count: {
+            role: true,
+          },
+        }),
+        // Class statistics
+        prisma.class.aggregate({
+          where: {
+            gymId,
+            startTime: {
+              gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+            },
+          },
+          _count: true,
+        }),
+      ]);
+
+    // Parse amenitiesJson into amenities array and remove amenitiesJson from response
+    const { amenitiesJson, ...gymWithoutAmenitiesJson } = gym;
+    const amenities = parseAmenitiesJson(amenitiesJson as string | string[] | null);
 
     return {
-      gym,
+      gym: {
+        ...gymWithoutAmenitiesJson,
+        amenities,
+      },
       stats: {
         totalRevenue: totalRevenue._sum.amount || 0,
         memberStats,
         totalClasses: classStats._count,
-        recentPayments
-      }
+        recentPayments,
+      },
     };
   } catch (error) {
     console.error("Error fetching gym details:", error);

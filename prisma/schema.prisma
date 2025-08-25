@@ -353,7 +353,8 @@ model Gym {
   longitude            Float? // Geographic coordinates for mapping
   timezone             String // Local timezone for scheduling
   description          String? // Detailed description
-  workingHours         WorkingHour[]         @relation("GymWorkingHours") // Operating hours in JSON format
+  workingHours         Json? // Operating hours as JSON object: [{day: string, openTime: string, closeTime: string, isOpen: boolean}]
+  amenitiesJson        Json? // Amenities as JSON array of strings
   status               GymStatus             @default(PENDING_APPROVAL) // Current operational status
   deletedAt            DateTime? // Soft delete timestamp (if deleted)
   deletedByAdminId     String? // Admin who deleted this gym
@@ -364,7 +365,6 @@ model Gym {
   staffRoleDefinitions StaffRoleDefinition[] // Staff role types defined for this gym
   classes              Class[] // Classes offered at this gym
   routines             WorkoutRoutine[] // Workout routines associated with this gym
-  amenities            GymAmenity[] // Facilities and equipment available
   images               GymImage[] // Photo gallery
   createdAt            DateTime              @default(now()) // When gym was created
   updatedAt            DateTime              @updatedAt // Last update time
@@ -379,18 +379,6 @@ model Gym {
   @@index([status]) // Optimize filtering by status
 }
 
-model WorkingHour {
-  id        String   @id @default(cuid())
-  gymId     String
-  gym       Gym      @relation("GymWorkingHours", fields: [gymId], references: [id], onDelete: Cascade)
-  day       String
-  openTime  String
-  closeTime String
-  isOpen    Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
 // Possible operational statuses for a gym
 enum GymStatus {
   PENDING_APPROVAL // Newly created, awaiting platform approval
@@ -399,17 +387,7 @@ enum GymStatus {
   CLOSED // Permanently closed
 }
 
-// Facilities and equipment available at a gym
-model GymAmenity {
-  id        String   @id @default(cuid()) // Unique identifier
-  gymId     String // Associated gym
-  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  name      String // Amenity name (e.g., "Pool", "Sauna", "Free Parking")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
-  @@unique([gymId, name]) // Prevent duplicate amenities for a gym
-}
 
 // Images of the gym for the gallery
 model GymImage {

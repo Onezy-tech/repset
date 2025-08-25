@@ -5,29 +5,18 @@ import React from "react";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Clock } from "lucide-react";
 import { WorkingHour } from "@/types/types";
+import { parseWorkingHours, sortWorkingHours } from "@/lib/working-hours-utils";
 
 type Props = {
-  workingHours: WorkingHour[];
+  workingHours: WorkingHour[] | string | null;
 };
 
 export const GymWorkingHours: React.FC<Props> = ({ workingHours }) => {
-  if (!workingHours || workingHours.length === 0) return null;
+  const parsedHours = parseWorkingHours(workingHours);
+  
+  if (parsedHours.length === 0) return null;
 
-  // Define the desired weekday order
-  const dayOrder = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-  ];
-
-  // Sort the hours according to our dayOrder array
-  const sortedHours = [...workingHours].sort(
-    (a, b) => dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day)
-  );
+  const sortedHours = sortWorkingHours(parsedHours);
 
   const formatTime = (time: string) => {
     const [h, m] = time.split(":");
@@ -52,7 +41,7 @@ export const GymWorkingHours: React.FC<Props> = ({ workingHours }) => {
       <CardContent className="text-gray-700 text-sm space-y-2">
         {sortedHours.map((wh) => (
           <div
-            key={wh.id || wh.day}
+            key={wh.day}
             className="flex justify-between items-center py-2 border-b last:border-b-0"
           >
             <span className="font-medium">{wh.day}</span>
