@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginationInput } from "@/server/api/routers/gym/gymSchema";
+import { parseAmenitiesJson } from "../../utils/amenities-parser";
 
 export async function findGyms(
   ctx: { prisma: any },
@@ -26,14 +27,24 @@ export async function findGyms(
       take: limit,
       orderBy: { [sortBy]: sortOrder },
       include: {
-        amenities: true,
+        // amenities: true, // Using amenitiesJson instead
         images: { orderBy: { order: "asc" } },
-        workingHours: { orderBy: { day: "asc" } }, // Include working hours
+        // workingHours is now a JSON column, no need for include
         _count: { select: { userRoles: true, classes: true } },
       },
     }),
     prisma.gym.count({ where }),
   ]);
 
-  return { data, total };
+  // Parse amenitiesJson into amenities array for each gym and remove amenitiesJson from response
+  const gymsWithParsedAmenities = data.map((gym: any) => {
+    const { amenitiesJson, ...gymWithoutAmenitiesJson } = gym;
+    const amenities = parseAmenitiesJson(amenitiesJson as string | string[] | null);
+    return {
+      ...gymWithoutAmenitiesJson,
+      amenities,
+    };
+  });
+
+  return { data: gymsWithParsedAmenities, total };
 }

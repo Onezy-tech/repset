@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { parseAmenitiesJson } from "../../utils/amenities-parser";
 
 export async function findMyGyms(ctx: { prisma: any; user: { id: string } }) {
   const { prisma, user } = ctx;
@@ -9,7 +10,7 @@ export async function findMyGyms(ctx: { prisma: any; user: { id: string } }) {
   });
   if (!adminProfile) return [];
 
-  return prisma.gym.findMany({
+  const gyms = await prisma.gym.findMany({
     where: {
       OR: [
         { creatorId: adminProfile.id },
@@ -18,9 +19,8 @@ export async function findMyGyms(ctx: { prisma: any; user: { id: string } }) {
       deletedAt: null,
     },
     include: {
-      amenities: true,
       images: { orderBy: { order: "asc" } },
-      workingHours: { orderBy: { day: "asc" } }, // Include working hours
+      // workingHours is now a JSON column, no need for include
       GymPlan: true,
       _count: { select: { userRoles: true, classes: true } },
       userRoles: {
@@ -29,5 +29,15 @@ export async function findMyGyms(ctx: { prisma: any; user: { id: string } }) {
       },
     },
     orderBy: { createdAt: "desc" },
+  });
+
+  // Parse amenitiesJson into amenities array for each gym and remove amenitiesJson from response
+  return gyms.map((gym: any) => {
+    const { amenitiesJson, ...gymWithoutAmenitiesJson } = gym;
+    const amenities = parseAmenitiesJson(amenitiesJson as string | string[] | null);
+    return {
+      ...gymWithoutAmenitiesJson,
+      amenities,
+    };
   });
 }

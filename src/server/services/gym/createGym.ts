@@ -4,6 +4,7 @@ import { z } from "zod";
 import { GymStatus } from "@prisma/client";
 import { createGymInput } from "@/server/api/routers/gym/gymSchema";
 import { getEmailNotificationService } from "../email/emailNotificationService";
+import { formatWorkingHoursForStorage } from "@/lib/working-hours-utils";
 
 export async function createGym(
   ctx: { prisma: any; user: { id: string } },
@@ -40,49 +41,39 @@ export async function createGym(
       });
     }
 
-    // 2) create the Gym without working hours, amenities, and images
+    // 2) create the Gym with working hours and amenities as JSON
+    const workingHoursJson = workingHours?.length 
+      ? formatWorkingHoursForStorage(workingHours)
+      : null;
+
+    const amenitiesJson = amenities?.length 
+      ? amenities
+      : null;
+
     const newGym = await tx.gym.create({
       data: {
         ...gymData,
         slug,
+        workingHours: workingHoursJson,
+        amenitiesJson: amenitiesJson,
         status: GymStatus.PENDING_APPROVAL,
         creatorId: adminProfile.id,
       },
     });
 
-    // 3) create working hours records
-    if (workingHours?.length) {
-      await tx.workingHour.createMany({
-        data: workingHours.map((wh) => ({
-          gymId: newGym.id,
-          day: wh.day,
-          openTime: wh.open, // Map 'open' to 'openTime'
-          closeTime: wh.close, // Map 'close' to 'closeTime'
-          isOpen: wh.isOpen,
-        })),
-      });
-    }
-
-    // 4) create amenities rows
-    if (amenities?.length) {
-      await tx.gymAmenity.createMany({
-        data: amenities.map((name: string) => ({
-          gymId: newGym.id,
-          name,
-        })),
-      });
-    }
-
-    // 5) create images rows
+    // 4) create images rows
     if (images?.length) {
-      await tx.gymImage.createMany({
-        data: images.map((img) => ({
-          gymId: newGym.id,
-          url: img.url,
-          caption: img.caption,
-          order: img.order ?? 0,
-        })),
-      });
+      // Create images one by one instead of using createMany
+      for (const img of images) {
+        await tx.gymImage.create({
+          data: {
+            gymId: newGym.id,
+            url: img.url,
+            caption: img.caption,
+            order: img.order ?? 0,
+          },
+        });
+      }
     }
 
     // 6) assign ADMIN role

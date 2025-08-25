@@ -403,7 +403,7 @@ export default function ExplorePage() {
 
                     <div className="mb-4">
                       <div className="flex flex-wrap gap-2">
-                        {gym.amenities.map((amenity, idx) => (
+                        {(gym.amenities ?? []).map((amenity, idx) => (
                           <div
                             key={idx}
                             className="flex items-center space-x-1 bg-gray-700 px-3 py-1 rounded-full text-xs text-gray-300"
