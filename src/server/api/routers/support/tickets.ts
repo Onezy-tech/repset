@@ -103,7 +103,7 @@ const getRoleBasedFilters = (
   // Regular users can only see their own tickets from their dashboard context
   const userFilters = {
     ...baseFilters,
-    userId: ctx.user.id,
+    createdByUserId: ctx.user.id, // Use the correct field for filtering user's tickets
   };
 
   // Add dashboard context isolation
@@ -179,7 +179,7 @@ export const ticketsRouter = createTRPCRouter({
         const skip = (page - 1) * limit;
 
         // Apply role-based access control
-        const roleBasedFilters = getRoleBasedFilters(ctx, filters);
+        const roleBasedFilters = getRoleBasedFilters(ctx, filters, input.dashboardContext);
 
         // Build where clause
         const where: any = {
@@ -400,7 +400,7 @@ export const ticketsRouter = createTRPCRouter({
               lte: input.dateRange.end,
             },
           }),
-        });
+        }, input.dashboardContext);
 
         const [
           totalTickets,
