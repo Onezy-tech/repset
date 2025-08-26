@@ -502,17 +502,17 @@ model Ticket {
   // New fields for chat support and role-based isolation
   priority          TicketPriority @default(MEDIUM) // Ticket priority level
   category          String?        @db.VarChar(100) // Ticket category for organization
-  tags              String[]       // Array of tags for categorization
-  lastMessageAt     DateTime?      // Timestamp of last message
-  responseTime      Int?           // Average response time in minutes
-  resolutionTime    Int?           // Time to resolution in minutes
-  satisfactionScore Int?           // User satisfaction rating (1-5)
+  tags              String[] // Array of tags for categorization
+  lastMessageAt     DateTime? // Timestamp of last message
+  responseTime      Int? // Average response time in minutes
+  resolutionTime    Int? // Time to resolution in minutes
+  satisfactionScore Int? // User satisfaction rating (1-5)
   originatingRole   GymRole        @default(MEMBER) // Role context where ticket was created
   dashboardContext  String         @default("member") // Dashboard area identifier for isolation
-  
+
   // Relations to new models
-  internalNotes     TicketNote[]   // Internal admin notes
-  participants      TicketParticipant[] // Users involved in the ticket
+  internalNotes TicketNote[] // Internal admin notes
+  participants  TicketParticipant[] // Users involved in the ticket
 
   // Indexes for performance optimization
   @@index([status]) // Optimize filtering by status
@@ -610,16 +610,16 @@ model Message {
   updatedAt DateTime @updatedAt // Last update time
 
   // New fields for enhanced chat features
-  messageType   MessageType @default(TEXT) // Type of message (text, system, internal, attachment)
-  editedAt      DateTime? // When message was last edited
-  editedBy      String? // User who edited the message
-  replyToId     String? // For threaded conversations
-  replyTo       Message? @relation("MessageReplies", fields: [replyToId], references: [id])
-  replies       Message[] @relation("MessageReplies")
-  
+  messageType MessageType @default(TEXT) // Type of message (text, system, internal, attachment)
+  editedAt    DateTime? // When message was last edited
+  editedBy    String? // User who edited the message
+  replyToId   String? // For threaded conversations
+  replyTo     Message?    @relation("MessageReplies", fields: [replyToId], references: [id])
+  replies     Message[]   @relation("MessageReplies")
+
   // Relations to new models
-  attachments   MessageAttachment[] // File attachments
-  reactions     MessageReaction[] // Emoji reactions
+  attachments MessageAttachment[] // File attachments
+  reactions   MessageReaction[] // Emoji reactions
 
   // Indexes for performance optimization
   @@index([ticketId, createdAt]) // Optimize message retrieval by ticket
@@ -636,16 +636,16 @@ enum TicketPriority {
 
 // Participant roles in ticket conversations
 enum ParticipantRole {
-  CREATOR     // Original ticket creator
-  ASSIGNEE    // Assigned admin/support agent
-  OBSERVER    // Other admins who can view/participate
+  CREATOR // Original ticket creator
+  ASSIGNEE // Assigned admin/support agent
+  OBSERVER // Other admins who can view/participate
 }
 
 // Message types for enhanced chat features
 enum MessageType {
   TEXT
-  SYSTEM      // System-generated messages (status changes, etc.)
-  INTERNAL    // Internal admin notes
+  SYSTEM // System-generated messages (status changes, etc.)
+  INTERNAL // Internal admin notes
   ATTACHMENT
 }
 
@@ -659,21 +659,21 @@ model TicketNote {
   content   String   @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   @@index([ticketId])
 }
 
 // Track all participants in a ticket conversation
 model TicketParticipant {
-  id           String   @id @default(cuid())
-  ticketId     String
-  ticket       Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  userId       String
-  user         User     @relation(fields: [userId], references: [id])
-  role         ParticipantRole
-  joinedAt     DateTime @default(now())
-  lastSeenAt   DateTime?
-  
+  id         String          @id @default(cuid())
+  ticketId   String
+  ticket     Ticket          @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User            @relation(fields: [userId], references: [id])
+  role       ParticipantRole
+  joinedAt   DateTime        @default(now())
+  lastSeenAt DateTime?
+
   @@unique([ticketId, userId])
   @@index([ticketId])
 }
@@ -699,19 +699,19 @@ model MessageReaction {
   user      User     @relation(fields: [userId], references: [id])
   emoji     String   @db.VarChar(10)
   createdAt DateTime @default(now())
-  
+
   @@unique([messageId, userId, emoji])
 }
 
 // Real-time presence tracking
 model UserPresence {
-  id         String    @id @default(cuid())
-  userId     String    @unique
-  user       User      @relation(fields: [userId], references: [id])
-  isOnline   Boolean   @default(false)
-  lastSeen   DateTime  @default(now())
-  currentUrl String?   // Current page/ticket they're viewing
-  updatedAt  DateTime  @updatedAt
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id])
+  isOnline   Boolean  @default(false)
+  lastSeen   DateTime @default(now())
+  currentUrl String? // Current page/ticket they're viewing
+  updatedAt  DateTime @updatedAt
 }
 
 // Exercise difficulty levels
