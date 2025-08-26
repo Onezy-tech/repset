@@ -133,11 +133,11 @@ export default function SuperAdminTicketPage({
         createdAt: apiTicket.createdAt.toString(),
         updatedAt: apiTicket.updatedAt.toString(),
         createdBy: {
-          id: apiTicket.createdByAdminProfile.user.id,
-          name: apiTicket.createdByAdminProfile.user.name || "Unknown",
-          imageUrl: apiTicket.createdByAdminProfile.user.imageUrl || undefined,
-          role: "Admin", // Based on the fact they have an admin profile
-          email: apiTicket.createdByAdminProfile.user.email,
+          id: apiTicket.createdByUser?.id || "unknown",
+          name: apiTicket.createdByUser?.name || "Unknown",
+          imageUrl: apiTicket.createdByUser?.imageUrl || undefined,
+          role: "User", // Generic role since we don't have admin profile anymore
+          email: apiTicket.createdByUser?.email || "unknown@example.com",
         },
         assignedTo: apiTicket.assignedToSuperAdminUser
           ? {

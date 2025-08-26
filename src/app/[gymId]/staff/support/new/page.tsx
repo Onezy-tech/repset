@@ -3,12 +3,14 @@ import type { GymRole } from "@/types/support";
 import { GymRole as GymRoleEnum } from "@prisma/client";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     gymId: string;
-  };
+  }>;
 }
 
-export default function NewStaffTicketPage({ params }: PageProps) {
+export default async function NewStaffTicketPage({ params }: PageProps) {
+  const { gymId } = await params;
+  
   return (
     <div className="container mx-auto py-6">
       <div className="mb-6">
@@ -21,7 +23,7 @@ export default function NewStaffTicketPage({ params }: PageProps) {
       <TicketCreateForm
         dashboardContext="staff"
         originatingRole={"STAFF" as GymRole}
-        gymId={params.gymId}
+        gymId={gymId}
       />
     </div>
   );

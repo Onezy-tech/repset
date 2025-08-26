@@ -127,8 +127,8 @@ function StaffSupportPageContent() {
           originatingRole: ticket.originatingRole as GymRole,
           dashboardContext: ticket.dashboardContext,
           createdBy: {
-            name: ticket.createdByAdminProfile.user.name,
-            email: ticket.createdByAdminProfile.user.email,
+            name: ticket.createdByUser?.name || "Unknown",
+            email: ticket.createdByUser?.email || "unknown@example.com",
           },
           messageCount: ticket._count.messages,
         }))}

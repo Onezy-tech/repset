@@ -43,9 +43,7 @@ const checkTicketAccess = async (ctx: any, ticketId: string) => {
   const ticket = await ctx.prisma.ticket.findUnique({
     where: { id: ticketId },
     include: {
-      createdByAdminProfile: {
-        include: { user: true },
-      },
+      createdByUser: true,
       participants: {
         where: { userId: ctx.user.id },
       },
@@ -61,7 +59,7 @@ const checkTicketAccess = async (ctx: any, ticketId: string) => {
 
   const user = ctx.user;
   const isSuperAdmin = user.platformRoles === "SUPERADMIN";
-  const isTicketCreator = ticket.createdByAdminProfile.userId === user.id;
+  const isTicketCreator = ticket.createdByUserId === user.id;
   const isParticipant = ticket.participants.length > 0;
 
   // Super admins have full access
@@ -86,9 +84,7 @@ const checkMessageAccess = async (
     include: {
       ticket: {
         include: {
-          createdByAdminProfile: {
-            include: { user: true },
-          },
+          createdByUser: true,
           participants: {
             where: { userId: ctx.user.id },
           },
@@ -107,8 +103,7 @@ const checkMessageAccess = async (
   const user = ctx.user;
   const isSuperAdmin = user.platformRoles === "SUPERADMIN";
   const isMessageSender = message.senderId === user.id;
-  const isTicketCreator =
-    message.ticket.createdByAdminProfile.userId === user.id;
+  const isTicketCreator = message.ticket.createdByUserId === user.id;
   const isParticipant = message.ticket.participants.length > 0;
 
   // Check read access

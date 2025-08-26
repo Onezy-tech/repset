@@ -44,7 +44,7 @@ const ticketFiltersSchema = z.object({
   originatingRole: z.nativeEnum(GymRole).optional(),
   dashboardContext: z.string().optional(),
   assignedToSuperAdminUserId: z.string().optional(),
-  createdByAdminProfileId: z.string().optional(),
+  createdByUserId: z.string().optional(),
   search: z.string().optional(),
   page: z.number().min(1).default(1),
   limit: z.number().min(1).max(100).default(20),
@@ -74,9 +74,7 @@ const checkTicketAccess = async (
   const ticket = await ctx.prisma.ticket.findUnique({
     where: { id: ticketId },
     include: {
-      createdByAdminProfile: {
-        include: { user: true },
-      },
+      createdByUser: true,
     },
   });
 
@@ -105,7 +103,7 @@ const getRoleBasedFilters = (
   // Regular users can only see their own tickets from their dashboard context
   const userFilters = {
     ...baseFilters,
-    createdById: ctx.user.id,
+    userId: ctx.user.id,
   };
 
   // Add dashboard context isolation
@@ -124,18 +122,6 @@ export const ticketsRouter = createTRPCRouter({
     .input(createTicketSchema)
     .mutation(async ({ ctx, input }) => {
       try {
-        // Find the user's admin profile
-        const adminProfile = await ctx.prisma.adminProfile.findUnique({
-          where: { userId: ctx.user.id },
-        });
-
-        if (!adminProfile) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: "Admin profile required to create tickets",
-          });
-        }
-
         // Generate unique ticket number
         const ticketCount = await ctx.prisma.ticket.count();
         const ticketNumber = `TKT-${String(ticketCount + 1).padStart(6, "0")}`;
@@ -150,13 +136,13 @@ export const ticketsRouter = createTRPCRouter({
             tags: input.tags,
             originatingRole: input.originatingRole,
             dashboardContext: input.dashboardContext,
-            createdByAdminProfileId: adminProfile.id,
             status: TicketStatus.OPEN,
+            createdByUserId: ctx.user.id, // Always set the user who created it
+            userId: ctx.user.id, // Keep for backward compatibility
           },
           include: {
-            createdByAdminProfile: {
-              include: { user: true },
-            },
+            createdByUser: true, // Include the user who created it
+            User: true, // Include the user relation
             assignedToSuperAdminUser: true,
             messages: {
               include: {
@@ -214,9 +200,7 @@ export const ticketsRouter = createTRPCRouter({
           ctx.prisma.ticket.findMany({
             where,
             include: {
-              createdByAdminProfile: {
-                include: { user: true },
-              },
+              createdByUser: true,
               assignedToSuperAdminUser: true,
               messages: {
                 take: 1,
@@ -272,9 +256,7 @@ export const ticketsRouter = createTRPCRouter({
         const fullTicket = await ctx.prisma.ticket.findUnique({
           where: { id: input.ticketId },
           include: {
-            createdByAdminProfile: {
-              include: { user: true },
-            },
+            createdByUser: true,
             assignedToSuperAdminUser: true,
             assignedByUser: true,
             messages: {
@@ -336,9 +318,7 @@ export const ticketsRouter = createTRPCRouter({
             updatedAt: new Date(),
           },
           include: {
-            createdByAdminProfile: {
-              include: { user: true },
-            },
+            createdByUser: true,
             assignedToSuperAdminUser: true,
             assignedByUser: true,
           },

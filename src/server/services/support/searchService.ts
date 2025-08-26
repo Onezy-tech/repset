@@ -8,7 +8,7 @@ export interface SearchFilters {
   originatingRole?: GymRole;
   dashboardContext?: string;
   assignedToSuperAdminUserId?: string;
-  createdByAdminProfileId?: string;
+  createdByUserId?: string;
   dateRange?: {
     start: Date;
     end: Date;
@@ -47,7 +47,7 @@ export class SearchService {
       originatingRole,
       dashboardContext,
       assignedToSuperAdminUserId,
-      createdByAdminProfileId,
+      createdByUserId,
       dateRange,
       page = 1,
       limit = 20,
@@ -64,9 +64,7 @@ export class SearchService {
     // Apply role-based access control
     if (userRole !== "SUPERADMIN") {
       // Regular users can only see their own tickets from their dashboard context
-      where.createdByAdminProfile = {
-        userId: userId,
-      };
+      where.createdByUserId = userId;
       
       if (dashboardContext) {
         where.dashboardContext = dashboardContext;
@@ -94,8 +92,8 @@ export class SearchService {
       where.assignedToSuperAdminUserId = assignedToSuperAdminUserId;
     }
 
-    if (createdByAdminProfileId) {
-      where.createdByAdminProfileId = createdByAdminProfileId;
+    if (createdByUserId) {
+      where.createdByUserId = createdByUserId;
     }
 
     if (dateRange) {
@@ -132,13 +130,11 @@ export class SearchService {
       // Search in user information (for super admins)
       if (userRole === "SUPERADMIN") {
         searchConditions.push({
-          createdByAdminProfile: {
-            user: {
-              OR: [
-                { name: { contains: query, mode: 'insensitive' } },
-                { email: { contains: query, mode: 'insensitive' } },
-              ]
-            }
+          createdByUser: {
+            OR: [
+              { name: { contains: query, mode: 'insensitive' } },
+              { email: { contains: query, mode: 'insensitive' } },
+            ]
           }
         });
       }
@@ -179,9 +175,7 @@ export class SearchService {
       this.prisma.ticket.findMany({
         where,
         include: {
-          createdByAdminProfile: {
-            include: { user: true }
-          },
+          createdByUser: true,
           assignedToSuperAdminUser: true,
           messages: {
             take: 1,
@@ -226,9 +220,7 @@ export class SearchService {
       where: {
         id: ticketId,
         ...(userRole !== "SUPERADMIN" && {
-          createdByAdminProfile: {
-            userId: userId,
-          },
+          createdByUserId: userId,
           ...(dashboardContext && { dashboardContext })
         })
       }
@@ -272,9 +264,7 @@ export class SearchService {
     };
 
     if (userRole !== "SUPERADMIN") {
-      where.createdByAdminProfile = {
-        userId: userId,
-      };
+      where.createdByUserId = userId;
       
       if (dashboardContext) {
         where.dashboardContext = dashboardContext;

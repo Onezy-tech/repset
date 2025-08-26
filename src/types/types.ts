@@ -2,6 +2,7 @@
  * Inference helpers for input types
  */
 import { AppRouter } from "@/server/api/root";
+import { TicketNote, TicketParticipant, TicketPriority } from "@prisma/client";
 import { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 
 /**
@@ -506,7 +507,7 @@ export interface Ticket {
   subject: string;
   description: string;
   status: TicketStatus;
-  createdByAdminProfileId: string;
+  createdByUserId: string;
   assignedToSuperAdminUserId?: string;
   assignedByUserId?: string;
   assignedAt?: Date;
@@ -514,8 +515,16 @@ export interface Ticket {
   deletedByUserId?: string;
   createdAt: Date;
   updatedAt: Date;
-  adminProfileId?: string;
   userId?: string;
+  priority: TicketPriority;
+  category?: string;
+  tags: string[];
+  lastMessageAt?: Date;
+  responseTime?: number;
+  resolutionTime?: number;
+  satisfactionScore?: number;
+  originatingRole: GymRole;
+  dashboardContext: string;
 }
 
 /**
@@ -896,9 +905,14 @@ export interface ClassWithDetails extends Class {
  * Ticket with messages and related users
  */
 export interface TicketWithDetails extends Ticket {
-  createdByAdminProfile?: AdminProfile;
+  createdByUser?: User;
   assignedToSuperAdminUser?: User;
+  assignedByUser?: User;
+  deletedByUser?: User;
+  User?: User;
   messages?: Message[];
+  internalNotes?: TicketNote[];
+  participants?: TicketParticipant[];
 }
 
 // =====================================

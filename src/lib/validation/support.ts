@@ -84,7 +84,7 @@ export const ticketValidation = {
     originatingRole: z.nativeEnum(GymRole).optional(),
     dashboardContext: z.string().optional(),
     assignedToSuperAdminUserId: z.string().optional(),
-    createdByAdminProfileId: z.string().optional(),
+    createdByUserId: z.string().optional(),
     dateRange: z.object({
       start: z.date(),
       end: z.date(),

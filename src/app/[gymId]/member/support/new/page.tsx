@@ -2,12 +2,14 @@ import { TicketCreateForm } from "@/components/support/TicketCreateForm";
 import { GymRole } from "@/types/support"; // Import GymRole from the same location as TicketCreateForm expects
 
 interface PageProps {
-  params: {
+  params: Promise<{
     gymId: string;
-  };
+  }>;
 }
 
-export default function NewMemberTicketPage({ params }: PageProps) {
+export default async function NewMemberTicketPage({ params }: PageProps) {
+  const { gymId } = await params;
+  
   return (
     <div className="container mx-auto py-6">
       <div className="mb-6">
@@ -20,7 +22,7 @@ export default function NewMemberTicketPage({ params }: PageProps) {
       <TicketCreateForm
         dashboardContext="member"
         originatingRole={"MEMBER" as GymRole}
-        gymId={params.gymId}
+        gymId={gymId}
       />
     </div>
   );

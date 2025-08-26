@@ -38,6 +38,7 @@ model User {
   attendances        Attendance[] // Attendance records
 
   // Relations for ticket management
+  createdTickets    Ticket[] @relation("TicketCreator") // Tickets created by user
   assignedTickets   Ticket[] @relation("TicketAssignee") // Tickets assigned to user
   assignedByTickets Ticket[] @relation("TicketAssigner") // Tickets assigned by user
   deletedTickets    Ticket[] @relation("TicketDeleter") // Tickets deleted by user
@@ -93,7 +94,7 @@ model AdminProfile {
   platformSubscription PlatformSubscription? // Admin's platform subscription
   createdGyms          Gym[]                 @relation("GymCreator") // Gyms created by this admin
   managedGyms          Gym[]                 @relation("GymAdmins") // Gyms managed by this admin
-  createdTickets       Ticket[]              @relation("TicketCreator") // Support tickets created
+
   sentInvites          MemberInvite[] // Member invites sent by this admin
   createdAt            DateTime              @default(now()) // Profile creation time
   updatedAt            DateTime              @updatedAt // Last update time
@@ -483,8 +484,8 @@ model Ticket {
   subject                    String       @db.VarChar(200) // Ticket subject line
   description                String // Initial ticket description
   status                     TicketStatus @default(OPEN) // Current ticket status
-  createdByAdminProfileId    String // Admin who created the ticket
-  createdByAdminProfile      AdminProfile @relation("TicketCreator", fields: [createdByAdminProfileId], references: [id], onDelete: Cascade)
+  createdByUserId            String // User who created the ticket
+  createdByUser              User @relation("TicketCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
   assignedToSuperAdminUserId String? // Super admin assigned to handle this ticket
   assignedToSuperAdminUser   User?        @relation("TicketAssignee", fields: [assignedToSuperAdminUserId], references: [id], onDelete: SetNull)
   assignedByUserId           String? // User who assigned this ticket
@@ -516,7 +517,7 @@ model Ticket {
 
   // Indexes for performance optimization
   @@index([status]) // Optimize filtering by status
-  @@index([createdByAdminProfileId]) // Optimize filtering by creator
+  @@index([createdByUserId]) // Optimize filtering by creator
   @@index([assignedToSuperAdminUserId]) // Optimize filtering by assignee
   @@index([createdAt]) // Optimize sorting by creation date
   @@index([priority, status]) // Optimize filtering by priority and status

@@ -16,7 +16,7 @@ const superAdminFiltersSchema = z.object({
   originatingRole: z.nativeEnum(GymRole).optional(),
   dashboardContext: z.string().optional(),
   assignedToSuperAdminUserId: z.string().optional(),
-  createdByAdminProfileId: z.string().optional(),
+  createdByUserId: z.string().optional(),
   search: z.string().optional(),
   dateRange: z
     .object({
@@ -100,11 +100,11 @@ export const superAdminRouter = createTRPCRouter({
           ctx.prisma.ticket.findMany({
             where,
             include: {
-              createdByAdminProfile: {
-                include: { user: true },
-              },
+              createdByUser: true,
               assignedToSuperAdminUser: true,
               assignedByUser: true,
+              deletedByUser: true,
+              User: true,
               messages: {
                 take: 1,
                 orderBy: { createdAt: "desc" },
@@ -344,9 +344,7 @@ export const superAdminRouter = createTRPCRouter({
             updatedAt: new Date(),
           },
           include: {
-            createdByAdminProfile: {
-              include: { user: true },
-            },
+            createdByUser: true,
             assignedToSuperAdminUser: true,
             assignedByUser: true,
           },
@@ -723,9 +721,7 @@ export const superAdminRouter = createTRPCRouter({
         const tickets = await ctx.prisma.ticket.findMany({
           where,
           include: {
-            createdByAdminProfile: {
-              include: { user: true },
-            },
+            createdByUser: true,
             assignedToSuperAdminUser: true,
             _count: {
               select: {

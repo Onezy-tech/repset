@@ -134,9 +134,7 @@ export class PermissionService {
       const ticket = await this.prisma.ticket.findUnique({
         where: { id: ticketId },
         include: {
-          createdByAdminProfile: {
-            include: { user: true }
-          },
+          createdByUser: true,
           assignedToSuperAdminUser: true
         }
       });
@@ -164,7 +162,7 @@ export class PermissionService {
       }
 
       // Check if user created the ticket
-      const isCreator = ticket.createdByAdminProfile.userId === userId;
+      const isCreator = ticket.createdByUserId === userId;
 
       // Check role-based access with dashboard context isolation
       const dashboardAccess = await this.checkDashboardAccess(

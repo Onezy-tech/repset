@@ -1,6 +1,8 @@
 // Support system type definitions
 // These types mirror the Prisma schema enums but are available even if Prisma client isn't generated
 
+import { User } from './types';
+
 export enum TicketStatus {
   OPEN = "OPEN",
   PENDING = "PENDING", 
@@ -79,22 +81,25 @@ export interface TicketDetails extends TicketSummary {
     imageUrl?: string;
   };
   messages: Message[];
-  internalNotes?: InternalNote[];
+  internalNotes?: TicketNote[];
   participants?: TicketParticipant[];
 }
 
-export interface InternalNote {
+export interface TicketNote {
   id: string;
-  content: string;
+  ticketId: string;
   authorId: string;
-  authorName: string;
+  author?: User;
+  content: string;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface TicketParticipant {
   id: string;
+  ticketId: string;
   userId: string;
-  userName: string;
+  user?: User;
   role: ParticipantRole;
   joinedAt: Date;
   lastSeenAt?: Date;
@@ -138,7 +143,7 @@ export interface TicketFilters {
   originatingRole?: GymRole;
   dashboardContext?: string;
   assignedToSuperAdminUserId?: string;
-  createdByAdminProfileId?: string;
+  createdByUserId?: string;
   dateRange?: {
     start: Date;
     end: Date;
