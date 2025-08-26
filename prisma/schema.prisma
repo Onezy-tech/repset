@@ -41,9 +41,9 @@ model User {
   assignedTickets   Ticket[] @relation("TicketAssignee") // Tickets assigned to user
   assignedByTickets Ticket[] @relation("TicketAssigner") // Tickets assigned by user
   deletedTickets    Ticket[] @relation("TicketDeleter") // Tickets deleted by user
-  
+
   // Relations for member invites
-  memberInvites     MemberInvite[] // Member invites that created this user
+  memberInvites MemberInvite[] // Member invites that created this user
 
   // Indexes for performance optimization
   @@index([email]) // Optimize email lookups
@@ -97,43 +97,43 @@ model AdminProfile {
 
 // Member user profile - represents gym members/clients
 model MemberProfile {
-  id               String            @id @default(cuid()) // Unique identifier
-  userId           String            @unique // One-to-one with User 
-  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid()) // Unique identifier
+  userId String @unique // One-to-one with User 
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Personal Information
-  firstName        String?           @db.VarChar(100)
-  lastName         String?           @db.VarChar(100)
+  firstName        String?   @db.VarChar(100)
+  lastName         String?   @db.VarChar(100)
   dateOfBirth      DateTime?
   gender           Gender?
-  address          String?           @db.Text
-  emergencyContact String?           @db.VarChar(200)
-  emergencyPhone   String?           @db.VarChar(20)
+  address          String?   @db.Text
+  emergencyContact String?   @db.VarChar(200)
+  emergencyPhone   String?   @db.VarChar(20)
 
   // Health & Fitness Information
-  fitnessGoals     String[]         // Array of fitness goals
-  medicalConditions String?         @db.Text
-  previousInjuries String?          @db.Text
+  fitnessGoals      String[] // Array of fitness goals
+  medicalConditions String?  @db.Text
+  previousInjuries  String?  @db.Text
 
   // Lifestyle & Schedule
-  occupation           String?       @db.VarChar(100)
-  preferredWorkoutTime String?       @db.VarChar(50)
-  sleepHours          SleepHours?
-  stressLevel         StressLevel?
-  availableDays       String[]      // Array of available days
+  occupation           String?      @db.VarChar(100)
+  preferredWorkoutTime String?      @db.VarChar(50)
+  sleepHours           SleepHours?
+  stressLevel          StressLevel?
+  availableDays        String[] // Array of available days
 
   // Goals & Motivation
-  primaryGoal         String?       @db.VarChar(200)
-  targetTimeline      Timeline?
-  previousChallenges  String?       @db.Text
-  successMeasurement  String?       @db.Text
+  primaryGoal        String?   @db.VarChar(200)
+  targetTimeline     Timeline?
+  previousChallenges String?   @db.Text
+  successMeasurement String?   @db.Text
 
   // Notification Preferences
-  emailNotifications      Boolean   @default(true)
-  smsNotifications        Boolean   @default(false)
-  pushNotifications       Boolean   @default(true)
-  classReminders          Boolean   @default(true)
-  workoutReminders        Boolean   @default(true)
+  emailNotifications Boolean @default(true)
+  smsNotifications   Boolean @default(false)
+  pushNotifications  Boolean @default(true)
+  classReminders     Boolean @default(true)
+  workoutReminders   Boolean @default(true)
 
   // Relations
   gymSubscriptions GymSubscription[] // Subscriptions to gyms
@@ -141,9 +141,9 @@ model MemberProfile {
   diets            DietPlan[] // Diet/nutrition plans
   measurements     Measurement[] // Body measurements and progress tracking
   memberInvites    MemberInvite[] // Member invites that created this profile
-  
-  createdAt        DateTime          @default(now()) // Profile creation time
-  updatedAt        DateTime          @updatedAt // Last update time
+
+  createdAt DateTime @default(now()) // Profile creation time
+  updatedAt DateTime @updatedAt // Last update time
 }
 
 // Enums for member profile
@@ -154,10 +154,10 @@ enum Gender {
 }
 
 enum SleepHours {
-  FIVE_TO_SIX     // "5-6 hours"
-  SIX_TO_SEVEN    // "6-7 hours"
-  SEVEN_TO_EIGHT  // "7-8 hours"
-  EIGHT_PLUS      // "8+ hours"
+  FIVE_TO_SIX // "5-6 hours"
+  SIX_TO_SEVEN // "6-7 hours"
+  SEVEN_TO_EIGHT // "7-8 hours"
+  EIGHT_PLUS // "8+ hours"
 }
 
 enum StressLevel {
@@ -167,9 +167,9 @@ enum StressLevel {
 }
 
 enum Timeline {
-  THREE_MONTHS    // "3 Months"
-  SIX_MONTHS      // "6 Months"
-  TWELVE_MONTHS   // "12 Months"
+  THREE_MONTHS // "3 Months"
+  SIX_MONTHS // "6 Months"
+  TWELVE_MONTHS // "12 Months"
 }
 
 /// === MEASUREMENT TYPES ===
@@ -387,8 +387,6 @@ enum GymStatus {
   CLOSED // Permanently closed
 }
 
-
-
 // Images of the gym for the gallery
 model GymImage {
   id      String  @id @default(cuid()) // Unique identifier
@@ -401,16 +399,16 @@ model GymImage {
 
 // Membership plan offered by a gym
 model GymPlan {
-  id            String            @id @default(cuid()) // Unique identifier
-  gymId         String // Associated gym
-  gym           Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  name          String            @db.VarChar(100) // Plan name (e.g., "Monthly", "Annual")
-  description   String? // Plan description and benefits
-  price         Float // Cost of the plan
-  durationDays  Int // Duration in days
-  subscriptions GymSubscription[] // Active subscriptions to this plan
-  createdAt     DateTime          @default(now()) // When plan was created
-  updatedAt     DateTime          @updatedAt // Last update time
+  id              String            @id @default(cuid()) // Unique identifier
+  gymId           String // Associated gym
+  gym             Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name            String            @db.VarChar(100) // Plan name (e.g., "Monthly", "Annual")
+  descriptionJson Json // Plan description and benefits
+  price           Float // Cost of the plan
+  durationDays    Int // Duration in days
+  subscriptions   GymSubscription[] // Active subscriptions to this plan
+  createdAt       DateTime          @default(now()) // When plan was created
+  updatedAt       DateTime          @updatedAt // Last update time
 
   @@unique([gymId, name]) // Prevent duplicate plan names within a gym
 }
@@ -428,7 +426,7 @@ model GymSubscription {
   nextBillingAt          DateTime? // Next billing date
   status                 SubscriptionStatus // Current subscription status
   payments               Payment[]          @relation("GymSubscriptionPayments") // Payment history
-  memberInvites          MemberInvite[]     // Member invites that created this subscription
+  memberInvites          MemberInvite[] // Member invites that created this subscription
   createdAt              DateTime           @default(now()) // When subscription was created
   updatedAt              DateTime           @updatedAt // Last update time
 }
@@ -503,32 +501,32 @@ model Ticket {
 }
 
 model MemberInvite {
-  id                      String        @id @default(cuid())
+  id                      String       @id @default(cuid())
   gymId                   String // Which gym they're being invited to
-  name                    String        @db.VarChar(100) // Invitee's name
-  phone                   String        @db.VarChar(20) // Invitee's phone number (optional)
-  email                   String        @db.VarChar(255) // Invitee's email
+  name                    String       @db.VarChar(100) // Invitee's name
+  phone                   String       @db.VarChar(20) // Invitee's phone number (optional)
+  email                   String       @db.VarChar(255) // Invitee's email
   role                    GymRole // ADMIN | STAFF | MEMBER
   planId                  String
-  inviteStatus            InviteStatus  @default(PENDING) // Status of the invite
+  inviteStatus            InviteStatus @default(PENDING) // Status of the invite
   invitedByAdminProfileId String? // Admin who sent the invite
-  
+
   // New fields for pre-populated onboarding
-  createdUserId           String?       // Reference to pre-created User
-  createdMemberProfileId  String?       // Reference to pre-created MemberProfile
-  createdSubscriptionId   String?       // Reference to pre-created GymSubscription
-  createdPaymentId        String?       // Reference to pre-created Payment
-  
+  createdUserId          String? // Reference to pre-created User
+  createdMemberProfileId String? // Reference to pre-created MemberProfile
+  createdSubscriptionId  String? // Reference to pre-created GymSubscription
+  createdPaymentId       String? // Reference to pre-created Payment
+
   // Relations
-  gym                     Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  invitedByAdminProfile   AdminProfile? @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
-  createdUser             User?         @relation(fields: [createdUserId], references: [id], onDelete: SetNull)
-  createdMemberProfile    MemberProfile? @relation(fields: [createdMemberProfileId], references: [id], onDelete: SetNull)
-  createdSubscription     GymSubscription? @relation(fields: [createdSubscriptionId], references: [id], onDelete: SetNull)
-  createdPayment          Payment?      @relation(fields: [createdPaymentId], references: [id], onDelete: SetNull)
-  
-  createdAt               DateTime      @default(now())
-  updatedAt               DateTime      @updatedAt
+  gym                   Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  invitedByAdminProfile AdminProfile?    @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
+  createdUser           User?            @relation(fields: [createdUserId], references: [id], onDelete: SetNull)
+  createdMemberProfile  MemberProfile?   @relation(fields: [createdMemberProfileId], references: [id], onDelete: SetNull)
+  createdSubscription   GymSubscription? @relation(fields: [createdSubscriptionId], references: [id], onDelete: SetNull)
+  createdPayment        Payment?         @relation(fields: [createdPaymentId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([gymId, email])
   @@index([gymId])

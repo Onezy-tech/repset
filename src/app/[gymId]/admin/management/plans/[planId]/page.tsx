@@ -1,7 +1,7 @@
 // app/admin/[id]/management/plans/[planId]/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/trpc";
@@ -12,154 +12,299 @@ import {
   Trash2,
   Check,
   X,
-  DollarSign,
-  Calendar,
+  IndianRupee,
+  CalendarClock,
   Info,
   Clock,
+  CheckCircle2,
+  Plus,
+  ArrowUp,
+  ArrowDown,
+  Save,
+  PencilLine,
+  ScrollText,
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardAction,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import type { GymPlan } from "@/types/types";
+
+type Pointer = { id: string; text: string };
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+// ── helpers kept consistent with the list page ───────────────────────────────
+function inr(n: number) {
+  return `₹${Number.isFinite(n) ? n.toFixed(0) : "—"}`;
+}
+function perDay(price?: number, days?: number) {
+  if (!price || !days) return "—";
+  const v = price / days;
+  return `₹${v % 1 === 0 ? v.toFixed(0) : v.toFixed(2)}/day`;
+}
+function getPointers(plan: GymPlan): string[] {
+  const json = (plan as any).descriptionJson as string[] | undefined;
+  if (Array.isArray(json) && json.length) return json.filter(Boolean);
+  const txt = (plan as any).description as string | undefined;
+  if (!txt) return [];
+  return txt
+    .split(/\n|•|;|-\s/g)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 export default function PlanDetailsPage() {
-  const { gymId, planId } = useParams() as { gymId: string; planId: string };
-  const router = useRouter();
+  // match list page's param handling
+  const params = useParams() as {
+    gymId?: string | string[];
+    planId?: string | string[];
+  };
 
-  // tRPC context for cache invalidation
+  const id =
+    typeof params.gymId === "string"
+      ? params.gymId
+      : Array.isArray(params.gymId)
+      ? params.gymId[0]
+      : "";
+
+  const planId =
+    typeof params.planId === "string"
+      ? params.planId
+      : Array.isArray(params.planId)
+      ? params.planId[0]
+      : "";
+
+  const router = useRouter();
   const utils = api.useContext();
 
-  // fetch the plan
   const { data, isLoading, error } = api.gym.getPlans.getById.useQuery({
     id: planId,
   });
 
-  // update mutation
   const updatePlan = api.gym.gymPlan.updatePlan.useMutation({
     onSuccess: async () => {
       await utils.gym.getPlans.getById.invalidate({ id: planId });
       toast.success("Plan updated successfully");
-      router.push(`/${gymId}/admin/management/plans`);
       setIsEditing(false);
+      router.push(`/${id}/admin/management/plans`);
     },
-    onError: (err) => {
-      toast.error(`Update failed: ${err.message}`);
-    },
+    onError: (err) => toast.error(`Update failed: ${err.message}`),
   });
 
-  // delete mutation
   const deletePlan = api.gym.gymPlan.deletePlan.useMutation({
     onSuccess: () => {
       toast.success("Plan deleted successfully");
-      router.push(`/${gymId}/admin/management/plans`);
+      router.push(`/${id}/admin/management/plans`);
     },
-    onError: (err) => {
-      toast.error(`Delete failed: ${err.message}`);
-    },
+    onError: (err) => toast.error(`Delete failed: ${err.message}`),
   });
 
-  // edit mode + form state
   const [isEditing, setIsEditing] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    price: 0,
-    durationDays: 0,
-    description: "",
-  });
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState<number>(0);
+  const [durationDays, setDurationDays] = useState<number>(0);
+  const [pointers, setPointers] = useState<Pointer[]>([]);
+  const [draft, setDraft] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
 
+  // hydrate
   useEffect(() => {
-    if (data?.plan) {
-      const { name, price, durationDays, description } = data.plan;
-      setForm({ name, price, durationDays, description: description ?? "" });
-    }
-  }, [data]);
+    if (!data?.plan) return;
+    const p = data.plan as unknown as GymPlan;
+    setName((p as any).name ?? "");
+    setPrice(Number.isFinite((p as any).price) ? Number((p as any).price) : 0);
+    setDurationDays(
+      Number.isFinite((p as any).durationDays)
+        ? Number((p as any).durationDays)
+        : 0
+    );
+
+    const arr = getPointers(p);
+    setPointers(arr.map((t: string) => ({ id: uid(), text: t })));
+  }, [data?.plan]);
+
+  const created = useMemo(
+    () => (data?.plan ? new Date(data.plan.createdAt).toLocaleString() : "—"),
+    [data?.plan]
+  );
+  const updated = useMemo(
+    () => (data?.plan ? new Date(data.plan.updatedAt).toLocaleString() : "—"),
+    [data?.plan]
+  );
+
+  const perDayLabel = useMemo(
+    () => perDay(price, durationDays),
+    [price, durationDays]
+  );
+
+  // pointer helpers
+  const addPointer = () => {
+    const t = draft.trim();
+    if (!t) return;
+    setPointers((prev) => [...prev, { id: uid(), text: t }]);
+    setDraft("");
+  };
+  const removePointer = (pid: string) =>
+    setPointers((prev) => prev.filter((p) => p.id !== pid));
+  const movePointer = (pid: string, dir: "up" | "down") =>
+    setPointers((prev) => {
+      const idx = prev.findIndex((p) => p.id === pid);
+      if (idx < 0) return prev;
+      const j = dir === "up" ? idx - 1 : idx + 1;
+      if (j < 0 || j >= prev.length) return prev;
+      const next = [...prev];
+      [next[idx], next[j]] = [next[j], next[idx]];
+      return next;
+    });
+  const saveEdit = (pid: string, value: string) => {
+    const t = value.trim();
+    if (!t) return;
+    setPointers((prev) =>
+      prev.map((p) => (p.id === pid ? { ...p, text: t } : p))
+    );
+    setEditingId(null);
+  };
+
+  const onSave = () => {
+    const trimmedName = name.trim();
+    const descriptionArray = pointers.map((p) => p.text.trim()).filter(Boolean);
+
+    if (!trimmedName) return toast.error("Name is required");
+    if (!Number.isFinite(price) || price <= 0)
+      return toast.error("Price must be > 0");
+    if (!Number.isFinite(durationDays) || durationDays <= 0)
+      return toast.error("Duration must be > 0 days");
+
+    updatePlan.mutate({
+      id: planId,
+      gymId: id,
+      name: trimmedName,
+      price: Math.max(0, Math.floor(price)),
+      durationDays: Math.max(0, Math.floor(durationDays)),
+      descriptionJson: descriptionArray.length ? descriptionArray : undefined,
+    } as any);
+  };
+
+  const onDelete = () => {
+    toast(
+      <div className="space-y-3">
+        <div className="font-semibold text-red-600">Delete this plan?</div>
+        <p className="text-sm text-slate-700">This action cannot be undone.</p>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => toast.dismiss()}
+            className="bg-slate-100 text-slate-800"
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => deletePlan.mutate({ id: planId })}
+            disabled={deletePlan.isLoading}
+            className="bg-red-600 hover:bg-red-500"
+          >
+            {deletePlan.isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2 className="w-4 h-4 mr-1" />
+            )}
+            Delete
+          </Button>
+        </div>
+      </div>,
+      { duration: 6000 }
+    );
+  };
 
   if (isLoading) return <LoaderOverlay />;
   if (error || !data?.plan) return <ErrorOverlay msg={error?.message} />;
 
-  const { plan } = data;
-  const created = new Date(plan.createdAt).toLocaleString();
-  const updated = new Date(plan.updatedAt).toLocaleString();
-
-  // save handler
-  const onSave = () => {
-    updatePlan.mutate({
-      id: plan.id,
-      gymId,
-      name: form.name,
-      price: form.price,
-      durationDays: form.durationDays,
-      description: form.description || undefined,
-    });
-  };
-
-  // delete handler
-  const onDelete = () => {
-    toast(
-      <div>
-        <div className="font-semibold text-red-600 mb-1">Confirm Deletion</div>
-        <div className="mb-2">This action cannot be undone.</div>
-        <Button
-          variant="destructive"
-          size="sm"
-          onClick={() => deletePlan.mutate({ id: plan.id })}
-        >
-          Delete
-        </Button>
-      </div>
-    );
-  };
+  const isBusy = updatePlan.isLoading || deletePlan.isLoading;
 
   return (
-    <div className="min-h-screen bg-gray-50 font-inter">
-      <div className="bg-white rounded-2xl shadow-lg mx-auto">
-        {/* HEADER */}
-        <div className="py-6 px-4 flex items-center justify-between">
+    <div className="min-h-screen bg-white shadow-lg p-4 rounded-md">
+      <div className="mx-auto max-w-7xl py-6">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between mb-4">
           <Link
-            href={`/${gymId}/admin/management/plans`}
-            className="flex items-center text-gray-600 hover:text-gray-800"
+            href={`/${id}/admin/management/plans`}
+            className="inline-flex items-center text-black hover:opacity-80"
           >
-            <ArrowLeft className="w-5 h-5 mr-1" />
+            <ArrowLeft className="w-5 h-5 mr-2" />
             Back
           </Link>
 
           {isEditing ? (
             <Input
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="text-xl font-semibold text-gray-900 flex-1 mx-4"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") onSave();
+                if (e.key === "Escape") setIsEditing(false);
+              }}
+              disabled={isBusy}
+              className="mx-4 flex-1 text-xl font-semibold bg-white border border-slate-200 text-slate-900"
             />
           ) : (
-            <h1 className="text-xl font-semibold text-gray-900 flex-1 text-center">
-              {plan.name}
+            <h1 className="mx-4 flex-1 text-center text-xl font-semibold text-black">
+              {name}
             </h1>
           )}
 
-          <div className="flex space-x-2">
+          <div className="flex gap-2">
             {isEditing ? (
               <>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setIsEditing(false)}
+                  disabled={isBusy}
+                  className="border-slate-300 text-slate-900 bg-white"
                 >
                   <X className="w-4 h-4 mr-1" /> Cancel
                 </Button>
                 <Button
                   size="sm"
                   onClick={onSave}
-                  disabled={updatePlan.isLoading}
+                  disabled={isBusy}
+                  className="bg-red-600 hover:bg-red-500 text-white"
                 >
-                  <Check className="w-4 h-4 mr-1" /> Save
+                  {updatePlan.isLoading ? (
+                    <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                  ) : (
+                    <Check className="w-4 h-4 mr-1" />
+                  )}
+                  Save
                 </Button>
               </>
             ) : (
               <>
-                <Button size="sm" onClick={() => setIsEditing(true)}>
+                <Button
+                  size="sm"
+                  onClick={() => setIsEditing(true)}
+                  disabled={isBusy}
+                  className="bg-slate-900 text-white hover:bg-slate-800"
+                >
                   <Edit2 className="w-4 h-4 mr-1" /> Edit
                 </Button>
-                <Button variant="outline" size="sm" onClick={onDelete}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onDelete}
+                  disabled={isBusy}
+                  className="border-slate-300 text-slate-900 bg-white"
+                >
                   <Trash2 className="w-4 h-4 mr-1" /> Delete
                 </Button>
               </>
@@ -167,101 +312,301 @@ export default function PlanDetailsPage() {
           </div>
         </div>
 
-        {/* DETAILS */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4 py-8">
+        {/* Content */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Price */}
-          <Card className="p-4 border rounded-lg">
-            <CardContent className="flex items-center justify-between p-0">
-              <span className="flex items-center space-x-2 text-gray-700">
-                <DollarSign className="w-5 h-5 text-green-600" />
-                <span className="font-medium">Price:</span>
-              </span>
-              {isEditing ? (
-                <Input
-                  type="number"
-                  value={form.price}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, price: +e.target.value }))
-                  }
-                  className="w-24 text-black"
-                />
-              ) : (
-                <span className="font-semibold text-black">
-                  ₹{plan.price.toFixed(0)}
-                </span>
+          <Card className="bg-white text-black shadow-lg rounded-md border-none p-0">
+            <CardHeader className="h-14 bg-background text-white rounded-t-md flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <IndianRupee className="h-5 w-5" />
+                Price
+              </CardTitle>
+              {!isEditing && (
+                <CardAction>
+                  <div className="rounded-full bg-white text-slate-900 shadow px-3 py-1 text-sm font-semibold">
+                    {inr(Math.max(0, Math.floor(price)))}
+                  </div>
+                </CardAction>
               )}
+            </CardHeader>
+
+            <CardContent className="p-5">
+              {isEditing ? (
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-slate-800">Amount</span>
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step="1"
+                    value={Number.isFinite(price) ? price : 0}
+                    onChange={(e) => {
+                      const n = Number(e.target.value);
+                      setPrice(Number.isFinite(n) ? Math.max(0, n) : 0);
+                    }}
+                    disabled={isBusy}
+                    className="w-40 bg-white border border-slate-200 text-slate-900"
+                  />
+                </div>
+              ) : (
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-slate-800">Amount</span>
+                  <span className="font-semibold">
+                    {inr(Math.max(0, Math.floor(price)))}
+                  </span>
+                </div>
+              )}
+
+              <Separator className="my-4 bg-slate-200" />
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-600">Per day</span>
+                <span className="text-slate-800">{perDayLabel}</span>
+              </div>
             </CardContent>
           </Card>
 
           {/* Duration */}
-          <Card className="p-4 border rounded-lg">
-            <CardContent className="flex items-center justify-between p-0">
-              <span className="flex items-center space-x-2 text-gray-700">
-                <Calendar className="w-5 h-5 text-blue-600" />
-                <span className="font-medium">Duration:</span>
-              </span>
+          <Card className="bg-white text-black shadow-lg rounded-md border-none p-0">
+            <CardHeader className="h-14 bg-background text-white rounded-t-md flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <CalendarClock className="h-5 w-5" />
+                Duration
+              </CardTitle>
+              {!isEditing && (
+                <CardAction>
+                  <div className="rounded-full bg-white text-slate-900 shadow px-3 py-1 text-sm font-semibold">
+                    {Math.max(0, Math.floor(durationDays))} days
+                  </div>
+                </CardAction>
+              )}
+            </CardHeader>
+
+            <CardContent className="p-5">
               {isEditing ? (
-                <Input
-                  type="number"
-                  value={form.durationDays}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, durationDays: +e.target.value }))
-                  }
-                  className="w-24 text-black"
-                />
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-slate-800">Days</span>
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    step="1"
+                    value={Number.isFinite(durationDays) ? durationDays : 0}
+                    onChange={(e) => {
+                      const n = Number(e.target.value);
+                      setDurationDays(
+                        Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0
+                      );
+                    }}
+                    disabled={isBusy}
+                    className="w-40 bg-white border border-slate-200 text-slate-900"
+                  />
+                </div>
               ) : (
-                <span className="font-semibold text-black">
-                  {plan.durationDays} days
-                </span>
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-slate-800">Days</span>
+                  <span className="font-semibold">
+                    {Math.max(0, Math.floor(durationDays))} days
+                  </span>
+                </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Description (full width) */}
+          {/* Description */}
           <div className="md:col-span-2">
-            <Card className="p-4 border rounded-lg">
-              <CardContent className="flex items-start justify-between p-0">
-                <span className="flex items-center space-x-2 text-gray-700">
-                  <Info className="w-5 h-5 text-purple-600" />
-                  <span className="font-medium">Description:</span>
-                </span>
-                {isEditing ? (
-                  <Textarea
-                    value={form.description}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, description: e.target.value }))
-                    }
-                    rows={3}
-                    className="flex-1 ml-4"
-                  />
-                ) : (
-                  <p className="flex-1 ml-4 text-gray-700">
-                    {plan.description || "—"}
-                  </p>
-                )}
+            <Card className="bg-white text-black shadow-lg rounded-md border-none p-0">
+              <CardHeader className="h-14 bg-background text-white rounded-t-md flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <Info className="h-5 w-5" />
+                  Description
+                </CardTitle>
+              </CardHeader>
+
+              <CardContent className="p-5">
+                <div className="space-y-3">
+                  {isEditing ? (
+                    <>
+                      {/* add bar */}
+                      <div className="flex gap-2">
+                        <Input
+                          value={draft}
+                          onChange={(e) => setDraft(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              addPointer();
+                            }
+                          }}
+                          disabled={isBusy}
+                          placeholder="Add a benefit, access rule, or note…"
+                          className="bg-white border border-slate-200 text-slate-900 placeholder:text-slate-500"
+                        />
+                        <Button
+                          type="button"
+                          onClick={addPointer}
+                          disabled={!draft.trim() || isBusy}
+                          className="bg-red-600 hover:bg-red-500 text-white"
+                        >
+                          <Plus className="h-4 w-4 mr-1" /> Add
+                        </Button>
+                      </div>
+
+                      {/* list of pointers */}
+                      <ul className="space-y-2">
+                        {pointers.map((p, idx) => (
+                          <li
+                            key={p.id}
+                            className="flex items-start gap-2 rounded-md bg-slate-50 p-3"
+                          >
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
+                            {editingId === p.id ? (
+                              <div className="flex-1 flex items-center gap-2">
+                                <Input
+                                  defaultValue={p.text}
+                                  autoFocus
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      const val = (
+                                        e.currentTarget as HTMLInputElement
+                                      ).value;
+                                      saveEdit(p.id, val);
+                                    }
+                                    if (e.key === "Escape") setEditingId(null);
+                                  }}
+                                  disabled={isBusy}
+                                  className="bg-white border border-slate-200 text-slate-900"
+                                />
+                                <Button
+                                  size="icon"
+                                  className="bg-slate-900 text-white hover:bg-slate-800"
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => {
+                                    const el =
+                                      (document.activeElement as HTMLInputElement) ??
+                                      null;
+                                    saveEdit(p.id, el?.value ?? p.text);
+                                  }}
+                                >
+                                  <Save className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => setEditingId(null)}
+                                  className="text-slate-700"
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            ) : (
+                              <div className="flex-1 text-sm text-slate-800">
+                                {p.text}
+                              </div>
+                            )}
+
+                            <div className="flex items-center gap-1">
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => movePointer(p.id, "up")}
+                                disabled={idx === 0 || isBusy}
+                                aria-label="Move up"
+                                className="text-slate-700"
+                              >
+                                <ArrowUp className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => movePointer(p.id, "down")}
+                                disabled={idx === pointers.length - 1 || isBusy}
+                                aria-label="Move down"
+                                className="text-slate-700"
+                              >
+                                <ArrowDown className="h-4 w-4" />
+                              </Button>
+                              {editingId !== p.id && (
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  onClick={() => setEditingId(p.id)}
+                                  disabled={isBusy}
+                                  aria-label="Edit"
+                                  className="text-slate-700"
+                                >
+                                  <PencilLine className="h-4 w-4" />
+                                </Button>
+                              )}
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => removePointer(p.id)}
+                                disabled={isBusy}
+                                aria-label="Remove"
+                                className="text-red-600"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : pointers.length ? (
+                    <ul className="space-y-1">
+                      {pointers.map((p) => (
+                        <li key={p.id} className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
+                          <span className="text-sm text-slate-800">
+                            {p.text}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-slate-600">
+                      No description yet.
+                    </p>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </div>
 
-          {/* Created */}
-          <Card className="p-4 border rounded-lg">
-            <CardContent className="flex items-center justify-between p-0">
-              <span className="flex items-center space-x-2 text-gray-700">
-                <Clock className="w-5 h-5 text-gray-500" />
-                <span className="font-medium">Created:</span>
-              </span>
-              <span className="text-gray-900">{created}</span>
+          {/* Created / Updated */}
+          <Card className="bg-white text-black shadow-lg rounded-md border-none p-0">
+            <CardHeader className="h-14 bg-background text-white rounded-t-md flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="w-5 h-5" />
+                Created
+              </CardTitle>
+              <CardAction>
+                <ScrollText className="w-5 h-5 opacity-80" />
+              </CardAction>
+            </CardHeader>
+            <CardContent className="p-5 flex items-center justify-between">
+              <span className="text-slate-700">Timestamp</span>
+              <span className="font-medium text-slate-900">{created}</span>
             </CardContent>
           </Card>
 
-          {/* Updated */}
-          <Card className="p-4 border rounded-lg">
-            <CardContent className="flex items-center justify-between p-0">
-              <span className="flex items-center space-x-2 text-gray-700">
-                <Clock className="w-5 h-5 text-gray-500" />
-                <span className="font-medium">Updated:</span>
-              </span>
-              <span className="text-gray-900">{updated}</span>
+          <Card className="bg-white text-black shadow-lg rounded-md border-none p-0">
+            <CardHeader className="h-14 bg-background text-white rounded-t-md flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="w-5 h-5" />
+                Updated
+              </CardTitle>
+              <CardAction>
+                <ScrollText className="w-5 h-5 opacity-80" />
+              </CardAction>
+            </CardHeader>
+            <CardContent className="p-5 flex items-center justify-between">
+              <span className="text-slate-700">Timestamp</span>
+              <span className="font-medium text-slate-900">{updated}</span>
             </CardContent>
           </Card>
         </div>
@@ -272,16 +617,17 @@ export default function PlanDetailsPage() {
 
 function LoaderOverlay() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <Loader2 className="h-10 w-10 animate-spin text-gray-400" />
+    <div className="min-h-screen bg-white flex items-center justify-center">
+      <Loader2 className="h-10 w-10 animate-spin text-slate-500" />
     </div>
   );
 }
-
 function ErrorOverlay({ msg }: { msg?: string }) {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <p className="text-red-600 font-medium">Error{msg ? `: ${msg}` : ""}</p>
+    <div className="min-h-screen bg-white flex items-center justify-center">
+      <p className="text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+        Error{msg ? `: ${msg}` : ""}
+      </p>
     </div>
   );
 }

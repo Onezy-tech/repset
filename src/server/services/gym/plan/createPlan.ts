@@ -30,7 +30,7 @@ export async function createGymPlan(
     data: {
       gymId: gym.id,
       name: input.name,
-      description: input.description,
+      descriptionJson: input.descriptionJson,
       price: input.price,
       durationDays: input.durationDays,
     },

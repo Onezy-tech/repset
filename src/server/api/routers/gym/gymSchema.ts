@@ -69,7 +69,7 @@ export const GymPlanInput = z.object({
   name: z.string().min(1).max(100),
   price: z.number().min(0),
   durationDays: z.number().min(1),
-  description: z.string().optional(),
+  descriptionJson: z.array(z.string()).optional(),
   gymId: z.string(),
 });
 

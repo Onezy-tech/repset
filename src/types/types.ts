@@ -445,7 +445,7 @@ export interface GymPlan {
   id: string;
   gymId: string;
   name: string;
-  description?: string;
+  descriptionJson?: string[];
   price: number;
   durationDays: number;
   createdAt: Date;
