@@ -32,15 +32,56 @@ export async function createMeasurement(
   input: CreateMeasurementInput
 ) {
   try {
-    // Get the measurement type
-    const measurementType = await ctx.prisma.measurementType.findUnique({
+    // Get or create the measurement type
+    let measurementType = await ctx.prisma.measurementType.findUnique({
       where: { code: input.typeCode },
     });
 
     if (!measurementType) {
+      // Create the measurement type if it doesn't exist
+      const defaultMeasurementTypes: Record<string, { name: string; unit: string; description: string }> = {
+        HEIGHT: { name: 'Height', unit: 'cm', description: 'Body height measurement' },
+        WEIGHT: { name: 'Weight', unit: 'kg', description: 'Body weight measurement' },
+        BODY_FAT: { name: 'Body Fat Percentage', unit: '%', description: 'Body fat percentage measurement' },
+        MUSCLE_MASS: { name: 'Muscle Mass', unit: 'kg', description: 'Muscle mass measurement' },
+        BMI: { name: 'Body Mass Index', unit: 'kg/m²', description: 'Body Mass Index calculation' },
+        WAIST: { name: 'Waist Circumference', unit: 'cm', description: 'Waist circumference measurement' },
+        CHEST: { name: 'Chest Circumference', unit: 'cm', description: 'Chest circumference measurement' },
+        ARM: { name: 'Arm Circumference', unit: 'cm', description: 'Arm circumference measurement' },
+        THIGH: { name: 'Thigh Circumference', unit: 'cm', description: 'Thigh circumference measurement' },
+        NECK: { name: 'Neck Circumference', unit: 'cm', description: 'Neck circumference measurement' },
+      };
+
+      const typeConfig = defaultMeasurementTypes[input.typeCode];
+      if (!typeConfig) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `Unknown measurement type: ${input.typeCode}`,
+        });
+      }
+
+      measurementType = await ctx.prisma.measurementType.create({
+        data: {
+          code: input.typeCode,
+          name: typeConfig.name,
+          unit: typeConfig.unit,
+          description: typeConfig.description,
+        },
+      });
+    }
+
+    // Validate the measurement value
+    if (input.value < 0) {
       throw new TRPCError({
-        code: "NOT_FOUND",
-        message: `Measurement type ${input.typeCode} not found`,
+        code: "BAD_REQUEST",
+        message: "Measurement value cannot be negative",
+      });
+    }
+
+    if (input.value > 99999999.99) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Measurement value is too large. Maximum allowed value is 99,999,999.99",
       });
     }
 

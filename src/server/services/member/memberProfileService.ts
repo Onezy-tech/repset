@@ -61,8 +61,12 @@ export async function getMemberProfile(ctx: ServiceContext) {
 
     return {
       ...memberProfile,
-      height: heightAndWeight.height ? `${heightAndWeight.height.value} ${heightAndWeight.height.unit}` : null,
-      weight: heightAndWeight.weight ? `${heightAndWeight.weight.value} ${heightAndWeight.weight.unit}` : null,
+      height: heightAndWeight.height
+        ? `${heightAndWeight.height.value} ${heightAndWeight.height.unit}`
+        : null,
+      weight: heightAndWeight.weight
+        ? `${heightAndWeight.weight.value} ${heightAndWeight.weight.unit}`
+        : null,
     };
   } catch (error) {
     console.error("Error in getMemberProfile:", error);
@@ -92,7 +96,9 @@ export async function updateMemberProfile(
     // Convert string date to Date object if provided
     const updateData = {
       ...profileData,
-      dateOfBirth: profileData.dateOfBirth ? new Date(profileData.dateOfBirth) : undefined,
+      dateOfBirth: profileData.dateOfBirth
+        ? new Date(profileData.dateOfBirth)
+        : undefined,
     };
 
     // Update the member profile (excluding height and weight)
@@ -121,23 +127,41 @@ export async function updateMemberProfile(
     } = {};
 
     if (height) {
+      console.log("Processing height input:", height);
       // Parse height string (e.g., "170 cm", "5'6\"", "170")
       const heightMatch = height.match(/(\d+(?:\.\d+)?)\s*(cm|m|ft|in|'|")?/i);
       if (heightMatch) {
         const value = parseFloat(heightMatch[1]);
-        let unit = heightMatch[2]?.toLowerCase() || 'cm';
-        
+        console.log("Parsed height value:", value);
+
+        if (isNaN(value) || !isFinite(value)) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: `Invalid height format: "${height}". Please enter a valid number.`,
+          });
+        }
+
+        let unit = heightMatch[2]?.toLowerCase() || "cm";
+
         // Convert to cm if needed
         let finalValue = value;
-        if (unit === 'm') {
+        if (unit === "m") {
           finalValue = value * 100;
-          unit = 'cm';
-        } else if (unit === 'ft' || unit === "'") {
+          unit = "cm";
+        } else if (unit === "ft" || unit === "'") {
           finalValue = value * 30.48;
-          unit = 'cm';
-        } else if (unit === 'in' || unit === '"') {
+          unit = "cm";
+        } else if (unit === "in" || unit === '"') {
           finalValue = value * 2.54;
-          unit = 'cm';
+          unit = "cm";
+        }
+
+        // Validate height range (reasonable human height: 30cm to 300cm)
+        if (finalValue < 30 || finalValue > 300) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: `Invalid height: ${finalValue}cm. Height must be between 30cm and 300cm.`,
+          });
         }
 
         measurementInput.height = { value: finalValue, unit };
@@ -145,17 +169,35 @@ export async function updateMemberProfile(
     }
 
     if (weight) {
+      console.log("Processing weight input:", weight);
       // Parse weight string (e.g., "70 kg", "154 lbs", "70")
       const weightMatch = weight.match(/(\d+(?:\.\d+)?)\s*(kg|lbs|lb)?/i);
       if (weightMatch) {
         const value = parseFloat(weightMatch[1]);
-        let unit = weightMatch[2]?.toLowerCase() || 'kg';
-        
+        console.log("Parsed weight value:", value);
+
+        if (isNaN(value) || !isFinite(value)) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: `Invalid weight format: "${weight}". Please enter a valid number.`,
+          });
+        }
+
+        let unit = weightMatch[2]?.toLowerCase() || "kg";
+
         // Convert to kg if needed
         let finalValue = value;
-        if (unit === 'lbs' || unit === 'lb') {
+        if (unit === "lbs" || unit === "lb") {
           finalValue = value * 0.453592;
-          unit = 'kg';
+          unit = "kg";
+        }
+
+        // Validate weight range (reasonable human weight: 1kg to 1000kg)
+        if (finalValue < 1 || finalValue > 1000) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: `Invalid weight: ${finalValue}kg. Weight must be between 1kg and 1000kg.`,
+          });
         }
 
         measurementInput.weight = { value: finalValue, unit };
@@ -206,7 +248,7 @@ export async function getMemberProfileWithStats(ctx: ServiceContext) {
         },
       },
       orderBy: {
-        createdAt: 'desc', // Most recent first
+        createdAt: "desc", // Most recent first
       },
     });
 
