@@ -11,6 +11,8 @@ import { useParams } from "next/navigation";
 import TicketList from "@/components/support/TicketList";
 import TicketStats from "@/components/support/TicketStats";
 import SupportErrorBoundary from "@/components/support/SupportErrorBoundary";
+import { api } from "@/trpc/provider";
+import { TicketStatus, TicketPriority, GymRole } from "@/types/support";
 
 // Loading component for the admin support page
 function AdminSupportPageSkeleton() {
@@ -68,16 +70,23 @@ function AdminSupportPageContent() {
     redirect("/sign-in");
   }
 
-  // Mock data for now - will be replaced with real data from tRPC
-  const ticketStats = {
-    total: 0,
-    open: 0,
-    pending: 0,
-    resolved: 0,
-    closed: 0,
-  };
+  // Fetch tickets using tRPC
+  const { data: ticketsData, isLoading: ticketsLoading } = api.support.tickets.list.useQuery({
+    page: 1,
+    limit: 20,
+    dashboardContext: "admin",
+  });
 
-  const recentTickets: any[] = []; // Will be populated with real data
+  const tickets = ticketsData?.data?.tickets || [];
+  
+  // Calculate statistics from tickets
+  const ticketStats = {
+    total: tickets.length,
+    open: tickets.filter((t: any) => t.status === "OPEN").length,
+    pending: tickets.filter((t: any) => t.status === "PENDING").length,
+    resolved: tickets.filter((t: any) => t.status === "RESOLVED").length,
+    closed: tickets.filter((t: any) => t.status === "CLOSED").length,
+  };
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
@@ -106,7 +115,24 @@ function AdminSupportPageContent() {
 
       {/* Recent Tickets */}
       <TicketList 
-        tickets={recentTickets}
+        tickets={tickets.map((ticket: any) => ({
+          id: ticket.id,
+          ticketNumber: ticket.ticketNumber,
+          subject: ticket.subject,
+          status: ticket.status as TicketStatus,
+          priority: ticket.priority as TicketPriority,
+          createdAt: new Date(ticket.createdAt),
+          updatedAt: new Date(ticket.updatedAt),
+          lastMessageAt: ticket.lastMessageAt ? new Date(ticket.lastMessageAt) : undefined,
+          originatingRole: ticket.originatingRole as GymRole,
+          dashboardContext: ticket.dashboardContext,
+          createdBy: {
+            name: ticket.createdByAdminProfile.user.name,
+            email: ticket.createdByAdminProfile.user.email,
+          },
+          messageCount: ticket._count.messages,
+        }))}
+        isLoading={ticketsLoading}
         showCreateButton={true}
         emptyStateMessage="No tickets yet"
         emptyStateDescription="You haven't created any support tickets. Create your first ticket to get help with admin operations."

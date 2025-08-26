@@ -1,15 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import TicketList from "@/components/support/TicketList";
 import SupportErrorBoundary from "@/components/support/SupportErrorBoundary";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   AlertCircle,
   CheckCircle,
@@ -17,91 +11,23 @@ import {
   MessageCircle,
   XCircle,
 } from "lucide-react";
-import {
-  TicketSummary,
-  TicketStatus,
-  TicketPriority,
-  GymRole,
-} from "@/types/support";
+import { TicketStatus, TicketPriority, GymRole } from "@/types/support";
+import { api } from "@/trpc/provider";
 
 export default function SuperAdminSupportPage() {
-  const [tickets, setTickets] = useState<TicketSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
-  // Mock data for now
-  useEffect(() => {
-    const loadTickets = async () => {
-      try {
-        // TODO: Replace with actual tRPC query
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+  // Fetch tickets using tRPC
+  const { data: ticketsData, isLoading } =
+    api.support.superAdmin.getDashboard.useQuery({
+      page: 1,
+      limit: 50,
+    });
 
-        const mockTickets: TicketSummary[] = [
-          {
-            id: "ticket-1",
-            ticketNumber: "TKT-000001",
-            subject: "Unable to access gym dashboard",
-            status: TicketStatus.OPEN,
-            priority: TicketPriority.HIGH,
-            createdAt: new Date(Date.now() - 3600000),
-            updatedAt: new Date(Date.now() - 1800000),
-            lastMessageAt: new Date(Date.now() - 1800000),
-            originatingRole: GymRole.ADMIN,
-            dashboardContext: "admin",
-            createdBy: {
-              name: "John Smith",
-              email: "john@example.com",
-            },
-            messageCount: 3,
-          },
-          {
-            id: "ticket-2",
-            ticketNumber: "TKT-000002",
-            subject: "Payment processing error",
-            status: TicketStatus.PENDING,
-            priority: TicketPriority.URGENT,
-            createdAt: new Date(Date.now() - 7200000),
-            updatedAt: new Date(Date.now() - 3600000),
-            lastMessageAt: new Date(Date.now() - 3600000),
-            originatingRole: GymRole.MEMBER,
-            dashboardContext: "member",
-            createdBy: {
-              name: "Sarah Johnson",
-              email: "sarah@example.com",
-            },
-            messageCount: 5,
-          },
-          {
-            id: "ticket-3",
-            ticketNumber: "TKT-000003",
-            subject: "Feature request: Dark mode",
-            status: TicketStatus.RESOLVED,
-            priority: TicketPriority.LOW,
-            createdAt: new Date(Date.now() - 86400000),
-            updatedAt: new Date(Date.now() - 43200000),
-            lastMessageAt: new Date(Date.now() - 43200000),
-            originatingRole: GymRole.STAFF,
-            dashboardContext: "staff",
-            createdBy: {
-              name: "Mike Wilson",
-              email: "mike@example.com",
-            },
-            messageCount: 2,
-          },
-        ];
+  const tickets = ticketsData?.data?.tickets || [];
+  const pagination = ticketsData?.data?.pagination;
 
-        setTickets(mockTickets);
-      } catch (error) {
-        console.error("Error loading tickets:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadTickets();
-  }, []);
-
-  // Calculate statistics
+  // Calculate statistics from tickets
   const stats = {
     total: tickets.length,
     open: tickets.filter((t) => t.status === TicketStatus.OPEN).length,
@@ -189,7 +115,25 @@ export default function SuperAdminSupportPage() {
 
         {/* Tickets List with Role Context */}
         <TicketList
-          tickets={tickets}
+          tickets={tickets.map((ticket) => ({
+            id: ticket.id,
+            ticketNumber: ticket.ticketNumber,
+            subject: ticket.subject,
+            status: ticket.status as TicketStatus,
+            priority: ticket.priority as TicketPriority,
+            createdAt: new Date(ticket.createdAt),
+            updatedAt: new Date(ticket.updatedAt),
+            lastMessageAt: ticket.lastMessageAt
+              ? new Date(ticket.lastMessageAt)
+              : undefined,
+            originatingRole: ticket.originatingRole as GymRole,
+            dashboardContext: ticket.dashboardContext,
+            createdBy: {
+              name: ticket.createdByAdminProfile.user.name,
+              email: ticket.createdByAdminProfile.user.email,
+            },
+            messageCount: ticket._count.messages,
+          }))}
           isLoading={isLoading}
           showCreateButton={false}
           emptyStateMessage="No tickets found"
