@@ -17,7 +17,7 @@ export function useWebSocket() {
       const connectWebSocket = async () => {
         try {
           // Get auth token from Clerk
-          const token = await user.getToken();
+          const token = await fetch('/api/getToken').then(res => res.text());
           if (!token) {
             throw new Error("No auth token available");
           }

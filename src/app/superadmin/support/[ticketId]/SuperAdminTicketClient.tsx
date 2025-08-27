@@ -32,7 +32,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { api } from "@/trpc/provider";
-import { TicketStatus } from "@/server/api/routers/support/tickets"; // Adjust path if needed
+import { TicketStatus } from "@/types/support";
 
 interface Message {
   id: string;
