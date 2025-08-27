@@ -457,3 +457,5 @@ export const ticketsRouter = createTRPCRouter({
       }
     }),
 });
+
+export { TicketStatus };
