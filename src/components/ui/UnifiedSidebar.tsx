@@ -18,6 +18,7 @@ import {
   Headphones,
   Briefcase,
   Settings2,
+  Plus,
   ChevronRight,
   ChevronDown,
   ChevronLeft,
@@ -120,6 +121,12 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
             ],
           },
           {
+            label: "Support",
+            items: [
+              { href: "/superadmin/support", label: "Support Dashboard", icon: Headphones },
+            ],
+          },
+          {
             label: "System",
             items: [
               { href: "/superadmin/settings", label: "System Settings", icon: Settings },
@@ -180,9 +187,8 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
           {
             label: "Support",
             items: [
-              { href: `/${gymId}/admin/support/tickets`, label: "Tickets", icon: Headphones },
-              { href: `/${gymId}/admin/support/staff-roles`, label: "Staff Roles", icon: Briefcase },
-              { href: `/${gymId}/admin/support/settings`, label: "Settings", icon: Settings2 },
+              { href: `/${gymId}/admin/support`, label: "Support Dashboard", icon: Headphones },
+              { href: `/${gymId}/admin/support/new`, label: "Create Ticket", icon: Plus },
             ],
           },
         ];
@@ -214,7 +220,8 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
           {
             label: "Support",
             items: [
-              { href: `/${gymId}/staff/tickets`, label: "Support Tickets", icon: Headphones },
+              { href: `/${gymId}/staff/support`, label: "Support Dashboard", icon: Headphones },
+              { href: `/${gymId}/staff/support/new`, label: "Create Ticket", icon: Plus },
               { href: `/${gymId}/staff/schedule`, label: "My Schedule", icon: Clock },
             ],
           },
@@ -244,6 +251,13 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
             items: [
               { href: `/${gymId}/member/me/membership`, label: "Membership", icon: CreditCard },
               { href: `/${gymId}/member/me/profile`, label: "Profile", icon: Users },
+            ],
+          },
+          {
+            label: "Support",
+            items: [
+              { href: `/${gymId}/member/support`, label: "Support Dashboard", icon: Headphones },
+              { href: `/${gymId}/member/support/new`, label: "Create Ticket", icon: Plus },
             ],
           },
         ];

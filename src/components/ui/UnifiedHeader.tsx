@@ -143,8 +143,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
           { label: "Plans", href: `/${gymId}/admin/management/plans`, icon: Briefcase },
           { label: "Payments", href: `/${gymId}/admin/transactions/payments`, icon: CreditCard },
           { label: "Analytics", href: `/${gymId}/admin/reports/analytics`, icon: BarChart2 },
-          { label: "Tickets", href: `/${gymId}/admin/support/tickets`, icon: Headphones },
-          { label: "Settings", href: `/${gymId}/admin/support/settings`, icon: Settings2 },
+          { label: "Support", href: `/${gymId}/admin/support`, icon: Headphones },
         ];
 
       case 'staff':
@@ -155,7 +154,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
           { label: "Attendance", href: `/${gymId}/staff/attendance`, icon: CheckSquare },
           { label: "Equipment", href: `/${gymId}/staff/equipment`, icon: Coffee },
           { label: "Workouts", href: `/${gymId}/staff/workouts`, icon: Dumbbell },
-          { label: "Support Tickets", href: `/${gymId}/staff/tickets`, icon: Headphones },
+          { label: "Support", href: `/${gymId}/staff/support`, icon: Headphones },
           { label: "My Schedule", href: `/${gymId}/staff/schedule`, icon: Clock },
         ];
 
@@ -168,7 +167,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
           { label: "Classes", href: `/${gymId}/member/me/classes`, icon: CalendarIcon },
           { label: "Attendance", href: `/${gymId}/member/me/attendance`, icon: CheckSquare },
           { label: "Subscription", href: `/${gymId}/member/me/subscription`, icon: CreditCard },
-          { label: "Support", href: `/${gymId}/member/me/support`, icon: Headphones },
+          { label: "Support", href: `/${gymId}/member/support`, icon: Headphones },
           { label: "Settings", href: `/${gymId}/member/me/settings`, icon: Settings2 },
         ];
 
@@ -345,7 +344,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
           {
             icon: MessageSquareText,
             label: "Tickets",
-            action: () => router.push(`/${gymId}/admin/support/tickets`),
+            action: () => router.push(`/${gymId}/admin/support`),
             mobile: false,
           },
         ];
@@ -356,7 +355,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
           {
             icon: MessageSquareText,
             label: "Support",
-            action: () => router.push(`/${gymId}/staff/tickets`),
+            action: () => router.push(`/${gymId}/staff/support`),
             mobile: false,
           },
         ];
@@ -367,7 +366,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
           {
             icon: MessageSquareText,
             label: "Support",
-            action: () => router.push(`/${gymId}/member/me/support`),
+            action: () => router.push(`/${gymId}/member/support`),
             mobile: false,
           },
         ];

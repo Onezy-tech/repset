@@ -260,6 +260,192 @@ const requireGymMembership = t.middleware(async ({ next, ctx, rawInput }) => {
   });
 });
 
+// Dashboard context validation middleware
+const requireDashboardContext = t.middleware(async ({ next, ctx, rawInput }) => {
+  if (!ctx.user) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "User authentication required",
+    });
+  }
+
+  // Extract dashboard context from input
+  let dashboardContext: string | undefined;
+  let originatingRole: string | undefined;
+  
+  if (typeof rawInput === 'object' && rawInput !== null) {
+    const input = rawInput as Record<string, any>;
+    dashboardContext = input.dashboardContext;
+    originatingRole = input.originatingRole;
+  }
+
+  return next({
+    ctx: {
+      ...ctx,
+      dashboardContext,
+      originatingRole,
+    },
+  });
+});
+
+// Role-specific middleware
+const requireMemberRole = t.middleware(async ({ next, ctx, rawInput }) => {
+  if (!ctx.user) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "User authentication required",
+    });
+  }
+
+  // Extract gymId from input to check member role
+  let gymId: string | undefined;
+  
+  if (typeof rawInput === 'object' && rawInput !== null) {
+    const input = rawInput as Record<string, any>;
+    gymId = input.gymId;
+  }
+
+  if (gymId) {
+    // Check if user has member role in this gym
+    const userRole = await ctx.prisma.userRole.findUnique({
+      where: {
+        userId_gymId: {
+          userId: ctx.user.id,
+          gymId: gymId,
+        }
+      }
+    });
+
+    if (!userRole || userRole.role !== "MEMBER") {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Member role required for this operation",
+      });
+    }
+  }
+
+  return next({
+    ctx: {
+      ...ctx,
+      gymRole: "MEMBER",
+    },
+  });
+});
+
+const requireStaffRole = t.middleware(async ({ next, ctx, rawInput }) => {
+  if (!ctx.user) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "User authentication required",
+    });
+  }
+
+  // Extract gymId from input to check staff role
+  let gymId: string | undefined;
+  
+  if (typeof rawInput === 'object' && rawInput !== null) {
+    const input = rawInput as Record<string, any>;
+    gymId = input.gymId;
+  }
+
+  if (gymId) {
+    // Check if user has staff role in this gym
+    const userRole = await ctx.prisma.userRole.findUnique({
+      where: {
+        userId_gymId: {
+          userId: ctx.user.id,
+          gymId: gymId,
+        }
+      }
+    });
+
+    if (!userRole || userRole.role !== "STAFF") {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Staff role required for this operation",
+      });
+    }
+  }
+
+  return next({
+    ctx: {
+      ...ctx,
+      gymRole: "STAFF",
+    },
+  });
+});
+
+const requireAdminRole = t.middleware(async ({ next, ctx, rawInput }) => {
+  if (!ctx.user) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "User authentication required",
+    });
+  }
+
+  // Check if user has admin profile or gym admin role
+  const adminProfile = await ctx.prisma.adminProfile.findUnique({
+    where: { userId: ctx.user.id }
+  });
+
+  if (!adminProfile) {
+    // Check if user has admin role in any gym
+    let gymId: string | undefined;
+    
+    if (typeof rawInput === 'object' && rawInput !== null) {
+      const input = rawInput as Record<string, any>;
+      gymId = input.gymId;
+    }
+
+    if (gymId) {
+      const userRole = await ctx.prisma.userRole.findUnique({
+        where: {
+          userId_gymId: {
+            userId: ctx.user.id,
+            gymId: gymId,
+          }
+        }
+      });
+
+      if (!userRole || userRole.role !== "ADMIN") {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Admin role required for this operation",
+        });
+      }
+    } else {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Admin profile required for this operation",
+      });
+    }
+  }
+
+  return next({
+    ctx: {
+      ...ctx,
+      gymRole: "ADMIN",
+      adminProfile,
+    },
+  });
+});
+
+const requireSuperAdminRole = t.middleware(async ({ next, ctx }) => {
+  if (!ctx.user || ctx.user.platformRoles !== "SUPERADMIN") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Super admin role required for this operation",
+    });
+  }
+
+  return next({
+    ctx: {
+      ...ctx,
+      gymRole: "SUPERADMIN",
+    },
+  });
+});
+
 // Export enhanced procedures
 export const safeProcedure = withErrorHandling;
 export const authProcedure = withErrorHandling.use(isAuthed);
@@ -269,3 +455,20 @@ export const gymProcedure = protectedProcedure.use(requireApprovedGymAccess);
 export const gymMemberProcedure = protectedProcedure
   .use(requireApprovedGymAccess)
   .use(requireGymMembership);
+
+// Dashboard-aware role-based procedures
+export const memberProcedure = protectedProcedure
+  .use(requireDashboardContext)
+  .use(requireMemberRole);
+
+export const staffProcedure = protectedProcedure
+  .use(requireDashboardContext)
+  .use(requireStaffRole);
+
+export const adminProcedure = protectedProcedure
+  .use(requireDashboardContext)
+  .use(requireAdminRole);
+
+export const superAdminProcedure = protectedProcedure
+  .use(requireDashboardContext)
+  .use(requireSuperAdminRole);

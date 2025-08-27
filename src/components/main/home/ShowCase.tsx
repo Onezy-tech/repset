@@ -268,15 +268,16 @@ const AdminDashboardView: FC = () => (
         <CardHeader>
           <CardTitle className="font-subheading">Need Assistance?</CardTitle>
           <CardDescription className="text-primary-foreground/80">
-            Our support team is here to help 24/7
+            Access support through your dashboard after signing in
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Button
             variant="secondary"
             className="bg-foreground/20 hover:bg-foreground/30 text-primary-foreground w-full"
+            onClick={() => window.location.href = '/sign-in'}
           >
-            Contact Support
+            Sign In for Support
           </Button>
         </CardContent>
       </Card>

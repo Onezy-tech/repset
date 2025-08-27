@@ -10,7 +10,11 @@ export {
   authProcedure,
   safeProcedure,
   gymProcedure,
-  gymMemberProcedure
+  gymMemberProcedure,
+  memberProcedure,
+  staffProcedure,
+  adminProcedure,
+  superAdminProcedure
 } from "../trpc";
 
 export type { Context } from "../trpc";

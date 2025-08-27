@@ -125,7 +125,6 @@ export async function getMemberInvites(
                   name: true,
                   price: true,
                   durationDays: true,
-                  description: true,
                 },
               },
             },

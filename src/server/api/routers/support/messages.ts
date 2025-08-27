@@ -1,0 +1,603 @@
+import { z } from "zod";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { TRPCError } from "@trpc/server";
+import { MessageType, ParticipantRole } from "@/types/support";
+
+// Input validation schemas
+const sendMessageSchema = z.object({
+  ticketId: z.string(),
+  content: z.string().min(1, "Message content is required"),
+  messageType: z.nativeEnum(MessageType).default(MessageType.TEXT),
+  replyToId: z.string().optional(),
+  attachments: z
+    .array(
+      z.object({
+        fileName: z.string(),
+        fileUrl: z.string(),
+        fileSize: z.number(),
+        mimeType: z.string(),
+      })
+    )
+    .optional(),
+});
+
+const editMessageSchema = z.object({
+  messageId: z.string(),
+  content: z.string().min(1, "Message content is required"),
+});
+
+const addReactionSchema = z.object({
+  messageId: z.string(),
+  emoji: z.string().max(10),
+});
+
+const getMessagesSchema = z.object({
+  ticketId: z.string(),
+  cursor: z.string().optional(), // For pagination
+  limit: z.number().min(1).max(100).default(50),
+  messageType: z.nativeEnum(MessageType).optional(),
+});
+
+// Helper function to check ticket access
+const checkTicketAccess = async (ctx: any, ticketId: string) => {
+  const ticket = await ctx.prisma.ticket.findUnique({
+    where: { id: ticketId },
+    include: {
+      createdByUser: true,
+      participants: {
+        where: { userId: ctx.user.id },
+      },
+    },
+  });
+
+  if (!ticket) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Ticket not found",
+    });
+  }
+
+  const user = ctx.user;
+  const isSuperAdmin = user.platformRoles === "SUPERADMIN";
+  const isTicketCreator = ticket.createdByUserId === user.id;
+  const isParticipant = ticket.participants.length > 0;
+
+  // Super admins have full access
+  if (isSuperAdmin || isTicketCreator || isParticipant) {
+    return ticket;
+  }
+
+  throw new TRPCError({
+    code: "FORBIDDEN",
+    message: "You don't have access to this ticket",
+  });
+};
+
+// Helper function to check message access
+const checkMessageAccess = async (
+  ctx: any,
+  messageId: string,
+  action: "read" | "edit" | "delete"
+) => {
+  const message = await ctx.prisma.message.findUnique({
+    where: { id: messageId },
+    include: {
+      ticket: {
+        include: {
+          createdByUser: true,
+          participants: {
+            where: { userId: ctx.user.id },
+          },
+        },
+      },
+    },
+  });
+
+  if (!message) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Message not found",
+    });
+  }
+
+  const user = ctx.user;
+  const isSuperAdmin = user.platformRoles === "SUPERADMIN";
+  const isMessageSender = message.senderId === user.id;
+  const isTicketCreator = message.ticket.createdByUserId === user.id;
+  const isParticipant = message.ticket.participants.length > 0;
+
+  // Check read access
+  if (action === "read") {
+    if (isSuperAdmin || isTicketCreator || isParticipant) {
+      return message;
+    }
+  }
+
+  // Check edit/delete access
+  if (action === "edit" || action === "delete") {
+    if (isSuperAdmin || isMessageSender) {
+      return message;
+    }
+  }
+
+  throw new TRPCError({
+    code: "FORBIDDEN",
+    message: `You don't have permission to ${action} this message`,
+  });
+};
+
+export const messagesRouter = createTRPCRouter({
+  /**
+   * Send a new message in a ticket
+   */
+  send: protectedProcedure
+    .input(sendMessageSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Check ticket access
+        const ticket = await checkTicketAccess(ctx, input.ticketId);
+
+        // Validate reply-to message if provided
+        if (input.replyToId) {
+          const replyToMessage = await ctx.prisma.message.findUnique({
+            where: { id: input.replyToId },
+          });
+
+          if (!replyToMessage || replyToMessage.ticketId !== input.ticketId) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Invalid reply-to message",
+            });
+          }
+        }
+
+        // Create the message
+        const message = await ctx.prisma.message.create({
+          data: {
+            ticketId: input.ticketId,
+            senderId: ctx.user.id,
+            content: input.content,
+            messageType: input.messageType,
+            replyToId: input.replyToId,
+            attachments: input.attachments
+              ? {
+                  create: input.attachments,
+                }
+              : undefined,
+          },
+          include: {
+            sender: true,
+            attachments: true,
+            reactions: {
+              include: { user: true },
+            },
+            replyTo: {
+              include: { sender: true },
+            },
+          },
+        });
+
+        // Update ticket's last message timestamp
+        await ctx.prisma.ticket.update({
+          where: { id: input.ticketId },
+          data: {
+            lastMessageAt: new Date(),
+            updatedAt: new Date(),
+          },
+        });
+
+        // Ensure sender is a participant
+        await ctx.prisma.ticketParticipant.upsert({
+          where: {
+            ticketId_userId: {
+              ticketId: input.ticketId,
+              userId: ctx.user.id,
+            },
+          },
+          create: {
+            ticketId: input.ticketId,
+            userId: ctx.user.id,
+            role:
+              ctx.user.platformRoles === "SUPERADMIN"
+                ? ParticipantRole.ASSIGNEE
+                : ParticipantRole.CREATOR,
+          },
+          update: {
+            lastSeenAt: new Date(),
+          },
+        });
+
+        return {
+          success: true,
+          data: message,
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error sending message:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to send message",
+        });
+      }
+    }),
+
+  /**
+   * Get messages for a ticket with pagination
+   */
+  list: protectedProcedure
+    .input(getMessagesSchema)
+    .query(async ({ ctx, input }) => {
+      try {
+        // Check ticket access
+        await checkTicketAccess(ctx, input.ticketId);
+
+        const { ticketId, cursor, limit, messageType } = input;
+
+        // Build where clause
+        const where: any = {
+          ticketId,
+          isDeleted: false,
+        };
+
+        if (messageType) {
+          where.messageType = messageType;
+        }
+
+        if (cursor) {
+          where.createdAt = {
+            lt: new Date(cursor),
+          };
+        }
+
+        const messages = await ctx.prisma.message.findMany({
+          where,
+          include: {
+            sender: true,
+            attachments: true,
+            reactions: {
+              include: { user: true },
+            },
+            replyTo: {
+              include: { sender: true },
+            },
+            replies: {
+              include: {
+                sender: true,
+                attachments: true,
+              },
+              orderBy: { createdAt: "asc" },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+          take: limit + 1, // Take one extra to determine if there are more
+        });
+
+        let nextCursor: string | undefined = undefined;
+        if (messages.length > limit) {
+          const nextItem = messages.pop(); // Remove the extra item
+          nextCursor = nextItem!.createdAt.toISOString();
+        }
+
+        return {
+          success: true,
+          data: {
+            messages: messages.reverse(), // Reverse to show oldest first
+            nextCursor,
+            hasMore: !!nextCursor,
+          },
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error listing messages:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to list messages",
+        });
+      }
+    }),
+
+  /**
+   * Edit a message
+   */
+  edit: protectedProcedure
+    .input(editMessageSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Check message access
+        await checkMessageAccess(ctx, input.messageId, "edit");
+
+        const message = await ctx.prisma.message.update({
+          where: { id: input.messageId },
+          data: {
+            content: input.content,
+            editedAt: new Date(),
+            editedBy: ctx.user.id,
+          },
+          include: {
+            sender: true,
+            attachments: true,
+            reactions: {
+              include: { user: true },
+            },
+            replyTo: {
+              include: { sender: true },
+            },
+          },
+        });
+
+        return {
+          success: true,
+          data: message,
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error editing message:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to edit message",
+        });
+      }
+    }),
+
+  /**
+   * Delete a message (soft delete)
+   */
+  delete: protectedProcedure
+    .input(z.object({ messageId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Check message access
+        await checkMessageAccess(ctx, input.messageId, "delete");
+
+        await ctx.prisma.message.update({
+          where: { id: input.messageId },
+          data: {
+            isDeleted: true,
+            content: "[Message deleted]",
+            updatedAt: new Date(),
+          },
+        });
+
+        return {
+          success: true,
+          data: { deleted: true },
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error deleting message:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to delete message",
+        });
+      }
+    }),
+
+  /**
+   * Add reaction to a message
+   */
+  addReaction: protectedProcedure
+    .input(addReactionSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Check message access
+        await checkMessageAccess(ctx, input.messageId, "read");
+
+        const reaction = await ctx.prisma.messageReaction.upsert({
+          where: {
+            messageId_userId_emoji: {
+              messageId: input.messageId,
+              userId: ctx.user.id,
+              emoji: input.emoji,
+            },
+          },
+          create: {
+            messageId: input.messageId,
+            userId: ctx.user.id,
+            emoji: input.emoji,
+          },
+          update: {
+            createdAt: new Date(), // Update timestamp if reaction already exists
+          },
+          include: {
+            user: true,
+          },
+        });
+
+        return {
+          success: true,
+          data: reaction,
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error adding reaction:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to add reaction",
+        });
+      }
+    }),
+
+  /**
+   * Remove reaction from a message
+   */
+  removeReaction: protectedProcedure
+    .input(addReactionSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Check message access
+        await checkMessageAccess(ctx, input.messageId, "read");
+
+        await ctx.prisma.messageReaction.delete({
+          where: {
+            messageId_userId_emoji: {
+              messageId: input.messageId,
+              userId: ctx.user.id,
+              emoji: input.emoji,
+            },
+          },
+        });
+
+        return {
+          success: true,
+          data: { removed: true },
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error removing reaction:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to remove reaction",
+        });
+      }
+    }),
+
+  /**
+   * Mark messages as read for current user
+   */
+  markAsRead: protectedProcedure
+    .input(
+      z.object({
+        ticketId: z.string(),
+        messageIds: z.array(z.string()).optional(), // If not provided, marks all as read
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Check ticket access
+        await checkTicketAccess(ctx, input.ticketId);
+
+        // Update participant's last seen timestamp
+        await ctx.prisma.ticketParticipant.updateMany({
+          where: {
+            ticketId: input.ticketId,
+            userId: ctx.user.id,
+          },
+          data: {
+            lastSeenAt: new Date(),
+          },
+        });
+
+        return {
+          success: true,
+          data: { marked: true },
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error marking messages as read:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to mark messages as read",
+        });
+      }
+    }),
+
+  /**
+   * Get unread message count for a ticket
+   */
+  getUnreadCount: protectedProcedure
+    .input(z.object({ ticketId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      try {
+        // Check ticket access
+        await checkTicketAccess(ctx, input.ticketId);
+
+        // Get participant's last seen timestamp
+        const participant = await ctx.prisma.ticketParticipant.findUnique({
+          where: {
+            ticketId_userId: {
+              ticketId: input.ticketId,
+              userId: ctx.user.id,
+            },
+          },
+        });
+
+        if (!participant) {
+          // If not a participant, all messages are unread
+          const totalMessages = await ctx.prisma.message.count({
+            where: {
+              ticketId: input.ticketId,
+              isDeleted: false,
+            },
+          });
+
+          return {
+            success: true,
+            data: { unreadCount: totalMessages },
+          };
+        }
+
+        // Count messages created after last seen
+        const unreadCount = await ctx.prisma.message.count({
+          where: {
+            ticketId: input.ticketId,
+            isDeleted: false,
+            createdAt: {
+              gt: participant.lastSeenAt || participant.joinedAt,
+            },
+            senderId: {
+              not: ctx.user.id, // Don't count own messages as unread
+            },
+          },
+        });
+
+        return {
+          success: true,
+          data: { unreadCount },
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error getting unread count:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to get unread count",
+        });
+      }
+    }),
+
+  /**
+   * Search messages within a ticket
+   */
+  search: protectedProcedure
+    .input(
+      z.object({
+        ticketId: z.string(),
+        query: z.string().min(1),
+        limit: z.number().min(1).max(50).default(20),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      try {
+        // Check ticket access
+        await checkTicketAccess(ctx, input.ticketId);
+
+        const messages = await ctx.prisma.message.findMany({
+          where: {
+            ticketId: input.ticketId,
+            isDeleted: false,
+            content: {
+              contains: input.query,
+              mode: "insensitive",
+            },
+          },
+          include: {
+            sender: true,
+            attachments: true,
+          },
+          orderBy: { createdAt: "desc" },
+          take: input.limit,
+        });
+
+        return {
+          success: true,
+          data: { messages },
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error searching messages:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to search messages",
+        });
+      }
+    }),
+});
