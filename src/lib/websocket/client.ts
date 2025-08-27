@@ -1,9 +1,10 @@
 "use client";
 
-import { io, Socket } from "socket.io-client";
+import io from "socket.io-client";
+import type { Socket as SocketIOClientSocket } from "socket.io-client";
 
 class WebSocketClient {
-  private socket: Socket | null = null;
+  private socket: SocketIOClientSocket | null = null;
   private isConnected = false;
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 5;
@@ -40,7 +41,7 @@ class WebSocketClient {
         }
       });
 
-      this.socket.on("disconnect", (reason) => {
+  this.socket.on("disconnect", (reason: string) => {
         console.log("WebSocket disconnected:", reason);
         this.isConnected = false;
         
@@ -50,12 +51,12 @@ class WebSocketClient {
         }
       });
 
-      this.socket.on("connect_error", (error) => {
+  this.socket.on("connect_error", (error: Error) => {
         console.error("WebSocket connection error:", error);
         this.handleReconnect();
       });
 
-      this.socket.on("error", (error) => {
+  this.socket.on("error", (error: Error) => {
         console.error("WebSocket error:", error);
       });
 
@@ -231,7 +232,7 @@ class WebSocketClient {
     return this.isConnected && this.socket?.connected === true;
   }
 
-  getSocket(): Socket | null {
+  getSocket(): SocketIOClientSocket | null {
     return this.socket;
   }
 }
