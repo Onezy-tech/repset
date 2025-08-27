@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import {
   MapPin,
   Star,
@@ -12,7 +13,7 @@ import {
   Map as MapIcon,
   DollarSign,
 } from "lucide-react";
-import { FooterWithGrid } from "../home/Footer";
+import Footer from "../home/Footer";
 
 // Mock data for gyms
 const MOCK_GYMS = [
@@ -119,7 +120,116 @@ export default function ExplorePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [view, setView] = useState<"grid" | "map">("grid");
   const [priceRange, setPriceRange] = useState([0, 200]);
+  const [selectedLocation, setSelectedLocation] = useState("");
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<"distance" | "price" | "rating">(
+    "distance"
+  );
+  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
+  const [showAmenitiesDropdown, setShowAmenitiesDropdown] = useState(false);
+  const [showSortDropdown, setShowSortDropdown] = useState(false);
   const parallaxOffset = useParallax();
+
+  // Available filter options
+  const locations = [
+    "Downtown",
+    "Midtown",
+    "Uptown",
+    "Eastside",
+    "Westside",
+    "Southside",
+  ];
+  const amenities = [
+    "Pool",
+    "Sauna",
+    "Parking",
+    "Trainers",
+    "Classes",
+    "Lockers",
+    "Showers",
+    "Yoga",
+    "Massage",
+  ];
+
+  // Filter and sort gyms
+  const filteredGyms = MOCK_GYMS.filter((gym) => {
+    // Search query filter
+    if (
+      searchQuery &&
+      !gym.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
+      !gym.address.toLowerCase().includes(searchQuery.toLowerCase())
+    ) {
+      return false;
+    }
+
+    // Location filter
+    if (selectedLocation && !gym.address.includes(selectedLocation)) {
+      return false;
+    }
+
+    // Price range filter
+    if (gym.price < priceRange[0] || gym.price > priceRange[1]) {
+      return false;
+    }
+
+    // Amenities filter
+    if (selectedAmenities.length > 0) {
+      const hasAllAmenities = selectedAmenities.every((amenity) =>
+        gym.amenities.includes(amenity)
+      );
+      if (!hasAllAmenities) {
+        return false;
+      }
+    }
+
+    return true;
+  }).sort((a, b) => {
+    switch (sortBy) {
+      case "price":
+        return a.price - b.price;
+      case "rating":
+        return b.rating - a.rating;
+      case "distance":
+      default:
+        return parseFloat(a.distance) - parseFloat(b.distance);
+    }
+  });
+
+  // Handle amenity toggle
+  const toggleAmenity = (amenity: string) => {
+    setSelectedAmenities((prev) =>
+      prev.includes(amenity)
+        ? prev.filter((a) => a !== amenity)
+        : [...prev, amenity]
+    );
+  };
+
+  // Handle search form submission
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Search is handled by the filter logic above
+  };
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest(".dropdown-container")) {
+        setShowLocationDropdown(false);
+        setShowAmenitiesDropdown(false);
+        setShowSortDropdown(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Handle popular location clicks
+  const handleLocationClick = (city: string) => {
+    setSearchQuery(city);
+    setSelectedLocation("");
+  };
 
   return (
     <main className="bg-gray-900 text-white">
@@ -133,15 +243,30 @@ export default function ExplorePage() {
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-gray-900/95 via-gray-900/80 to-gray-900/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-red-900/20 via-transparent to-red-900/20" />
 
-        <div className="container mx-auto px-6 relative z-10 text-center">
+        {/* Mouse-reactive glow orbs */}
+        <div className="absolute inset-0">
+          <motion.div
+            className="absolute top-1/4 left-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-500/10 rounded-full blur-3xl"
+            animate={{ x: parallaxOffset * 0.02, y: parallaxOffset * 0.02 }}
+            transition={{ type: "spring", stiffness: 50, damping: 50 }}
+          />
+          <motion.div
+            className="absolute bottom-1/4 right-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-600/5 rounded-full blur-3xl"
+            animate={{ x: parallaxOffset * -0.01, y: parallaxOffset * -0.01 }}
+            transition={{ type: "spring", stiffness: 30, damping: 30 }}
+          />
+        </div>
+
+        <div className="container max-w-7xl mx-auto px-6 relative z-10 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1 }}
           >
             <h1
-              className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight"
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black text-white mb-6 leading-tight"
               style={{ fontFamily: "Rajdhani, sans-serif" }}
             >
               Find Your Perfect
@@ -162,7 +287,7 @@ export default function ExplorePage() {
             transition={{ duration: 1, delay: 0.3 }}
             className="max-w-4xl mx-auto mb-8"
           >
-            <form className="relative">
+            <form className="relative" onSubmit={handleSearch}>
               <div className="flex flex-col md:flex-row bg-white rounded-2xl shadow-2xl overflow-hidden">
                 <div className="flex-1 p-4">
                   <div className="flex items-center space-x-3">
@@ -180,6 +305,10 @@ export default function ExplorePage() {
                   <button
                     type="button"
                     className="px-6 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition-colors duration-300 flex items-center space-x-2 whitespace-nowrap"
+                    onClick={() => {
+                      setSelectedLocation("");
+                      setSearchQuery("");
+                    }}
                   >
                     <MapPin className="w-4 h-4" />
                     <span>Near Me</span>
@@ -207,11 +336,44 @@ export default function ExplorePage() {
                 <button
                   key={city}
                   className="px-4 py-2 bg-gray-800/50 text-white rounded-full hover:bg-red-600 transition-all duration-300 hover:scale-105 backdrop-blur-sm whitespace-nowrap"
+                  onClick={() => handleLocationClick(city)}
                 >
                   {city}
                 </button>
               )
             )}
+          </motion.div>
+
+          {/* Register Gym CTA */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.6 }}
+            className="mt-12 mb-8"
+          >
+            <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6 max-w-2xl mx-auto">
+              <div className="text-center">
+                <h3
+                  className="text-xl font-black text-white mb-2"
+                  style={{ fontFamily: "Rajdhani, sans-serif" }}
+                >
+                  Own a Gym or Fitness Center?
+                </h3>
+                <p className="text-gray-400 mb-4">
+                  Join our platform and connect with thousands of fitness
+                  enthusiasts in your area.
+                </p>
+                <Link href="/gym/register">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="px-6 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white font-semibold rounded-lg hover:from-red-700 hover:to-red-800 transition-all duration-300 shadow-lg"
+                  >
+                    Register Your Gym
+                  </motion.button>
+                </Link>
+              </div>
+            </div>
           </motion.div>
 
           <motion.div
@@ -222,7 +384,7 @@ export default function ExplorePage() {
           >
             <div className="text-center">
               <div
-                className="text-3xl font-bold text-white mb-2"
+                className="text-3xl font-black text-white mb-2"
                 style={{ fontFamily: "Rajdhani, sans-serif" }}
               >
                 1,200+
@@ -231,7 +393,7 @@ export default function ExplorePage() {
             </div>
             <div className="text-center">
               <div
-                className="text-3xl font-bold text-white mb-2"
+                className="text-3xl font-black text-white mb-2"
                 style={{ fontFamily: "Rajdhani, sans-serif" }}
               >
                 50,000+
@@ -240,7 +402,7 @@ export default function ExplorePage() {
             </div>
             <div className="text-center">
               <div
-                className="text-3xl font-bold text-white mb-2"
+                className="text-3xl font-black text-white mb-2"
                 style={{ fontFamily: "Rajdhani, sans-serif" }}
               >
                 250+
@@ -249,7 +411,7 @@ export default function ExplorePage() {
             </div>
             <div className="text-center">
               <div
-                className="text-3xl font-bold text-white mb-2"
+                className="text-3xl font-black text-white mb-2"
                 style={{ fontFamily: "Rajdhani, sans-serif" }}
               >
                 4.8★
@@ -265,20 +427,97 @@ export default function ExplorePage() {
         <div className="sticky top-16 z-40 bg-gray-800 border-b border-gray-700 py-4 px-4 rounded-lg">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-4">
-              <div className="relative">
-                <button className="flex items-center space-x-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-300 whitespace-nowrap">
+              {/* Location Filter */}
+              <div className="relative dropdown-container">
+                <button
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors duration-300 whitespace-nowrap ${
+                    selectedLocation
+                      ? "bg-red-600 text-white"
+                      : "bg-gray-700 text-white hover:bg-gray-600"
+                  }`}
+                  onClick={() => setShowLocationDropdown(!showLocationDropdown)}
+                >
                   <MapPin className="w-4 h-4" />
-                  <span>Location</span>
+                  <span>{selectedLocation || "Location"}</span>
                   <ChevronDown className="w-4 h-4" />
                 </button>
+                {showLocationDropdown && (
+                  <div className="absolute top-full left-0 mt-2 w-48 bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-50">
+                    <div className="p-2">
+                      <button
+                        className="w-full text-left px-3 py-2 text-gray-300 hover:bg-gray-700 rounded-md transition-colors duration-200"
+                        onClick={() => {
+                          setSelectedLocation("");
+                          setShowLocationDropdown(false);
+                        }}
+                      >
+                        All Locations
+                      </button>
+                      {locations.map((location) => (
+                        <button
+                          key={location}
+                          className="w-full text-left px-3 py-2 text-gray-300 hover:bg-gray-700 rounded-md transition-colors duration-200"
+                          onClick={() => {
+                            setSelectedLocation(location);
+                            setShowLocationDropdown(false);
+                          }}
+                        >
+                          {location}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div className="relative">
-                <button className="flex items-center space-x-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-300 whitespace-nowrap">
+              {/* Amenities Filter */}
+              <div className="relative dropdown-container">
+                <button
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors duration-300 whitespace-nowrap ${
+                    selectedAmenities.length > 0
+                      ? "bg-red-600 text-white"
+                      : "bg-gray-700 text-white hover:bg-gray-600"
+                  }`}
+                  onClick={() =>
+                    setShowAmenitiesDropdown(!showAmenitiesDropdown)
+                  }
+                >
                   <SlidersHorizontal className="w-4 h-4" />
-                  <span>Amenities</span>
+                  <span>
+                    Amenities{" "}
+                    {selectedAmenities.length > 0 &&
+                      `(${selectedAmenities.length})`}
+                  </span>
                   <ChevronDown className="w-4 h-4" />
                 </button>
+                {showAmenitiesDropdown && (
+                  <div className="absolute top-full left-0 mt-2 w-56 bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-50">
+                    <div className="p-2 max-h-64 overflow-y-auto">
+                      <div className="mb-2 pb-2 border-b border-gray-700">
+                        <button
+                          className="text-sm text-red-400 hover:text-red-300 transition-colors duration-200"
+                          onClick={() => setSelectedAmenities([])}
+                        >
+                          Clear All
+                        </button>
+                      </div>
+                      {amenities.map((amenity) => (
+                        <label
+                          key={amenity}
+                          className="flex items-center px-3 py-2 text-gray-300 hover:bg-gray-700 rounded-md cursor-pointer transition-colors duration-200"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedAmenities.includes(amenity)}
+                            onChange={() => toggleAmenity(amenity)}
+                            className="mr-3 w-4 h-4 text-red-600 bg-gray-700 border-gray-600 rounded focus:ring-red-500"
+                          />
+                          {amenity}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center space-x-3 px-4 py-2 bg-gray-700 text-white rounded-lg">
@@ -310,17 +549,52 @@ export default function ExplorePage() {
                 </span>
               </div>
 
-              <div className="relative">
-                <button className="flex items-center space-x-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-300 whitespace-nowrap">
-                  <span>Sort: Distance</span>
+              {/* Sort Filter */}
+              <div className="relative dropdown-container">
+                <button
+                  className="flex items-center space-x-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-300 whitespace-nowrap"
+                  onClick={() => setShowSortDropdown(!showSortDropdown)}
+                >
+                  <span>
+                    Sort: {sortBy.charAt(0).toUpperCase() + sortBy.slice(1)}
+                  </span>
                   <ChevronDown className="w-4 h-4" />
                 </button>
+                {showSortDropdown && (
+                  <div className="absolute top-full left-0 mt-2 w-40 bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-50">
+                    <div className="p-2">
+                      {[
+                        { value: "distance", label: "Distance" },
+                        { value: "price", label: "Price" },
+                        { value: "rating", label: "Rating" },
+                      ].map((option) => (
+                        <button
+                          key={option.value}
+                          className={`w-full text-left px-3 py-2 rounded-md transition-colors duration-200 ${
+                            sortBy === option.value
+                              ? "bg-red-600 text-white"
+                              : "text-gray-300 hover:bg-gray-700"
+                          }`}
+                          onClick={() => {
+                            setSortBy(
+                              option.value as "distance" | "price" | "rating"
+                            );
+                            setShowSortDropdown(false);
+                          }}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
             <div className="flex items-center space-x-4">
               <span className="text-gray-400 text-sm whitespace-nowrap">
-                6 gyms found
+                {filteredGyms.length} gym{filteredGyms.length !== 1 ? "s" : ""}{" "}
+                found
               </span>
               <div className="flex bg-gray-700 rounded-lg p-1">
                 <button
@@ -360,7 +634,7 @@ export default function ExplorePage() {
               animate="animate"
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
-              {MOCK_GYMS.map((gym, index) => (
+              {filteredGyms.map((gym, index) => (
                 <motion.div
                   key={gym.id}
                   variants={cardVariants}
@@ -390,7 +664,7 @@ export default function ExplorePage() {
                   <div className="p-6">
                     <div className="mb-4">
                       <h3
-                        className="text-xl font-bold text-white mb-2"
+                        className="text-xl font-black text-white mb-2"
                         style={{ fontFamily: "Rajdhani, sans-serif" }}
                       >
                         {gym.name}
@@ -417,7 +691,7 @@ export default function ExplorePage() {
                     <div className="flex items-center justify-between">
                       <div>
                         <div
-                          className="text-2xl font-bold text-white"
+                          className="text-2xl font-black text-white"
                           style={{ fontFamily: "Rajdhani, sans-serif" }}
                         >
                           ${gym.price}
@@ -458,7 +732,7 @@ export default function ExplorePage() {
                 >
                   Gyms Near You
                 </h3>
-                {MOCK_GYMS.map((gym) => (
+                {filteredGyms.map((gym) => (
                   <div
                     key={gym.id}
                     className="p-4 rounded-xl cursor-pointer transition-all duration-300 border bg-gray-700 border-gray-600 hover:bg-gray-600"
@@ -531,7 +805,7 @@ export default function ExplorePage() {
         </div>
       </div>
 
-      <FooterWithGrid />
+      <Footer />
     </main>
   );
 }
