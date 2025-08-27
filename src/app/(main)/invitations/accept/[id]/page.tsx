@@ -238,14 +238,10 @@ export default function InvitationAcceptPage() {
 
               <div className="text-center">
                 <p className="text-foreground/90">
-                  Join <strong>{invite?.gym?.name}</strong> as a{" "}
+                  Join{" "}
+                  <strong>{invite?.gym?.name}</strong> as a{" "}
                   <strong className="capitalize">{role || "member"}</strong>.
                 </p>
-                {invite?.gym?.description ? (
-                  <p className="text-sm text-muted-foreground mt-2 line-clamp-3">
-                    {invite.gym.description}
-                  </p>
-                ) : null}
               </div>
 
               <div className="flex gap-3">
