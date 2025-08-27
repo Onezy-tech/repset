@@ -254,27 +254,35 @@ export function useErrorHandler() {
 
 // Retry logic hook
 export function useRetry(maxAttempts: number = 3, delay: number = 1000) {
-  const retry = async <T>(fn: () => Promise<T>): Promise<T> => {
-    let lastError: any;
-    
+  /**
+   * Retry a promise-returning function with exponential backoff.
+   * Throws the last error if all attempts fail.
+   * Handles both Error and non-Error exceptions.
+   */
+  let cancelled = false;
+  const cancel = () => { cancelled = true; };
+
+  const retry = async <T,>(fn: () => Promise<T>): Promise<T> => {
+    let lastError: unknown;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      if (cancelled) throw new Error('Retry cancelled');
       try {
         return await fn();
       } catch (error) {
         lastError = error;
-        
         if (attempt === maxAttempts) {
-          throw error;
+          if (error instanceof Error) throw error;
+          throw new Error(typeof error === 'string' ? error : 'Unknown error');
         }
-        
-        // Exponential backoff
-        const waitTime = delay * Math.pow(2, attempt - 1);
+        const base = delay * Math.pow(2, attempt - 1);
+        const jitter = Math.floor(Math.random() * (base / 2));
+        const waitTime = base + jitter;
         await new Promise(resolve => setTimeout(resolve, waitTime));
       }
     }
-    
-    throw lastError;
+    if (lastError instanceof Error) throw lastError;
+    throw new Error('Unknown error in retry');
   };
 
-  return { retry };
+  return { retry, cancel };
 }
