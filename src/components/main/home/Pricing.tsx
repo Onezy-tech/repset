@@ -1,200 +1,229 @@
 "use client";
 
-import { useState } from "react";
-import { Check } from "lucide-react";
-
-const tiers = [
-  {
-    id: "starter",
-    name: "Starter",
-    price: { monthly: "$49", annually: "$469" },
-    description:
-      "Perfect for new and growing gyms to manage their member base efficiently.",
-    features: [
-      "Up to 200 members",
-      "Basic class scheduling",
-      "Staff management tools",
-      "Standard analytics dashboard",
-      "Email support",
-    ],
-    featured: false,
-  },
-  {
-    id: "professional",
-    name: "Professional",
-    price: { monthly: "$99", annually: "$949" },
-    description:
-      "The complete solution for established gyms to scale and automate operations.",
-    features: [
-      "Up to 1000 members",
-      "Advanced class & PT scheduling",
-      "Integrated payment processing",
-      "Automated billing & invoicing",
-      "In-depth revenue analytics",
-      "24/7 priority support",
-    ],
-    featured: true,
-  },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    price: { monthly: "Custom", annually: "Custom" },
-    description:
-      "Tailored solutions for large franchises and multi-location fitness centers.",
-    features: [
-      "Unlimited members",
-      "Custom API integrations",
-      "Dedicated account manager",
-      "Branded mobile app",
-      "Advanced security features",
-      "Bespoke reporting tools",
-    ],
-    featured: false,
-  },
-];
+import { useState, useRef } from "react";
+import { motion, useInView } from "framer-motion";
 
 export default function Pricing() {
-  const [frequency, setFrequency] = useState<"monthly" | "annually">("monthly");
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [isAnnual, setIsAnnual] = useState(true);
+
+  const plans = [
+    {
+      name: "Starter",
+      description: "Perfect for small gyms and studios",
+      monthlyPrice: 99,
+      annualPrice: 79,
+      features: [
+        "Up to 200 members",
+        "Basic member management",
+        "Class scheduling",
+        "Payment processing",
+        "Mobile app access",
+        "Email support",
+      ],
+      popular: false,
+      cta: "Start Free Trial",
+    },
+    {
+      name: "Professional",
+      description: "Ideal for growing fitness businesses",
+      monthlyPrice: 199,
+      annualPrice: 159,
+      features: [
+        "Up to 1,000 members",
+        "Advanced analytics",
+        "Multi-location support",
+        "Staff management",
+        "Custom branding",
+        "API access",
+        "Priority support",
+      ],
+      popular: true,
+      cta: "Start Free Trial",
+    },
+    {
+      name: "Enterprise",
+      description: "For large chains and franchises",
+      monthlyPrice: 399,
+      annualPrice: 319,
+      features: [
+        "Unlimited members",
+        "White-label solution",
+        "Advanced integrations",
+        "Custom development",
+        "Dedicated account manager",
+        "24/7 phone support",
+        "SLA guarantee",
+      ],
+      popular: false,
+      cta: "Contact Sales",
+    },
+  ];
 
   return (
-    <form className="group/tiers bg-background py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl text-center">
-          <h2 className="font-display text-base/7 font-semibold text-primary">
-            Pricing
-          </h2>
-          <p className="font-display mt-2 text-5xl font-semibold tracking-tight text-balance text-foreground sm:text-6xl">
-            The Right Plan for Your Gym
-          </p>
-        </div>
-        <p className="mx-auto mt-6 max-w-2xl text-center text-lg/8 font-medium text-pretty text-foreground/80">
-          Simple, transparent pricing for gyms of all sizes. Get 2 months free
-          with annual billing.
-        </p>
-        <div className="mt-16 flex justify-center">
-          <fieldset aria-label="Payment frequency">
-            <div className="grid grid-cols-2 gap-x-1 rounded-full p-1 text-center text-xs/5 font-semibold ring-1 ring-inset ring-border">
-              <label
-                className={`group relative rounded-full px-2.5 py-1 transition-colors cursor-pointer ${
-                  frequency === "monthly" ? "bg-primary" : ""
-                }`}
-              >
-                <input
-                  value="monthly"
-                  checked={frequency === "monthly"}
-                  onChange={() => setFrequency("monthly")}
-                  name="frequency"
-                  type="radio"
-                  className="absolute inset-0 appearance-none rounded-full"
-                />
-                <span
-                  className={`text-foreground/80 ${
-                    frequency === "monthly" ? "text-primary-foreground" : ""
-                  }`}
-                >
-                  Monthly
-                </span>
-              </label>
-              <label
-                className={`group relative rounded-full px-2.5 py-1 transition-colors cursor-pointer ${
-                  frequency === "annually" ? "bg-primary" : ""
-                }`}
-              >
-                <input
-                  value="annually"
-                  checked={frequency === "annually"}
-                  onChange={() => setFrequency("annually")}
-                  name="frequency"
-                  type="radio"
-                  className="absolute inset-0 appearance-none rounded-full"
-                />
-                <span
-                  className={`text-foreground/80 ${
-                    frequency === "annually" ? "text-primary-foreground" : ""
-                  }`}
-                >
-                  Annually
-                </span>
-              </label>
-            </div>
-          </fieldset>
-        </div>
-        <div className="isolate mx-auto mt-10 grid max-w-md grid-cols-1 gap-8 lg:mx-0 lg:max-w-none lg:grid-cols-3">
-          {tiers.map((tier) => {
-            const isCustom =
-              frequency === "monthly"
-                ? tier.price.monthly === "Custom"
-                : tier.price.annually === "Custom";
-            const price =
-              frequency === "monthly"
-                ? tier.price.monthly
-                : tier.price.annually;
-            const priceSuffix = isCustom
-              ? ""
-              : frequency === "monthly"
-              ? "/month"
-              : "/year";
-            const ctaText =
-              tier.id === "enterprise" ? "Contact Sales" : "Get Started";
-
-            return (
-              <div
-                key={tier.id}
-                data-featured={tier.featured ? "true" : undefined}
-                className="group/tier rounded-3xl p-8 transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-primary/20 bg-card ring-1 ring-border data-featured:ring-2 data-featured:ring-primary data-featured:shadow-lg data-featured:shadow-primary/20 xl:p-10"
-              >
-                <div className="flex items-center justify-between gap-x-4">
-                  <h3
-                    id={`tier-${tier.id}`}
-                    className="text-lg/8 font-bold text-card-foreground group-data-featured/tier:text-primary"
-                  >
-                    {tier.name}
-                  </h3>
-                  <p className="rounded-full bg-primary/10 px-2.5 py-1 text-xs/5 font-semibold text-primary group-not-data-featured/tier:hidden">
-                    Recommended
-                  </p>
-                </div>
-                <p className="mt-4 text-sm/6 text-card-foreground/80">
-                  {tier.description}
-                </p>
-                <p className="mt-6 flex items-baseline gap-x-1">
-                  <span className="text-4xl font-semibold tracking-tight text-card-foreground">
-                    {price}
-                  </span>
-                  {priceSuffix && (
-                    <span className="text-sm/6 font-semibold text-card-foreground/80">
-                      {priceSuffix}
-                    </span>
-                  )}
-                </p>
-                <button
-                  value={tier.id}
-                  name="tier"
-                  type="submit"
-                  aria-describedby={`tier-${tier.id}`}
-                  className="mt-6 block w-full rounded-md px-3 py-2 text-center text-sm/6 font-semibold transition-all duration-200 hover:scale-105 text-primary ring-1 ring-inset ring-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary group-data-featured/tier:bg-primary group-data-featured/tier:text-primary-foreground group-data-featured/tier:hover:bg-primary/90"
-                >
-                  {ctaText}
-                </button>
-                <ul
-                  role="list"
-                  className="mt-8 space-y-3 text-sm/6 text-card-foreground/80 xl:mt-10"
-                >
-                  {tier.features.map((feature) => (
-                    <li key={feature} className="flex gap-x-3">
-                      <Check
-                        aria-hidden="true"
-                        className="h-6 w-5 flex-none text-primary"
-                      />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
+    <section
+      id="pricing"
+      ref={ref}
+      className="py-16 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-950 to-gray-900 relative overflow-hidden"
+    >
+      {/* Background Elements */}
+      <div className="absolute inset-0">
+        <div className="absolute top-1/3 left-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-500/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/3 right-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-600/5 rounded-full blur-3xl"></div>
       </div>
-    </form>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-6 sm:mb-12 lg:mb-16"
+        >
+          <div className="inline-flex items-center px-3 sm:px-4 py-2 rounded-full bg-red-500/10 border border-red-500/20 backdrop-blur-sm mb-4 sm:mb-6">
+            <span className="text-red-400 text-xs sm:text-sm font-medium uppercase tracking-wider">
+              Flexible Pricing
+            </span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white mb-4 sm:mb-6 leading-tight px-4">
+            Choose Your{" "}
+            <span className="bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
+              Growth Plan
+            </span>
+          </h2>
+          <p className="text-base sm:text-lg lg:text-xl text-gray-400 max-w-3xl mx-auto px-4">
+            Scale at your own pace with transparent pricing. No hidden fees, no
+            setup costs.
+          </p>
+        </motion.div>
+
+        {/* Billing Toggle */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="flex justify-center mb-6 sm:mb-10 px-4"
+        >
+          <div className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 rounded-xl p-1 flex">
+            <button
+              onClick={() => setIsAnnual(false)}
+              className={`px-4 sm:px-6 py-2 sm:py-3 rounded-lg text-sm sm:text-base font-medium transition-all duration-300 whitespace-nowrap ${
+                !isAnnual
+                  ? "bg-red-500 text-white shadow-lg"
+                  : "text-gray-400 hover:text-white"
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              onClick={() => setIsAnnual(true)}
+              className={`px-4 sm:px-6 py-2 sm:py-3 rounded-lg text-sm sm:text-base font-medium transition-all duration-300 relative whitespace-nowrap ${
+                isAnnual
+                  ? "bg-red-500 text-white shadow-lg"
+                  : "text-gray-400 hover:text-white"
+              }`}
+            >
+              Annual
+              <span className="absolute -top-1 -right-1 bg-green-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                Save 20%
+              </span>
+            </button>
+          </div>
+        </motion.div>
+
+        {/* Pricing Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {plans.map((plan, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 30 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+              whileHover={{
+                y: -10,
+                transition: { duration: 0.2 },
+              }}
+              className={`relative bg-gray-800/40 backdrop-blur-sm border rounded-2xl p-6 sm:p-8 transition-all duration-300 ${
+                plan.popular
+                  ? "border-red-500/50 bg-red-500/5"
+                  : "border-gray-700/50 hover:border-red-500/30"
+              }`}
+            >
+              {/* Popular Badge */}
+              {plan.popular && (
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                  <div className="bg-gradient-to-r from-red-500 to-red-600 text-white px-4 py-1 rounded-full text-sm font-bold">
+                    Most Popular
+                  </div>
+                </div>
+              )}
+
+              {/* Plan Header */}
+              <div className="text-center mb-6 sm:mb-8">
+                <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
+                  {plan.name}
+                </h3>
+                <p className="text-sm sm:text-base text-gray-400 mb-4 sm:mb-6">
+                  {plan.description}
+                </p>
+                <div className="flex items-baseline justify-center gap-1">
+                  <span className="text-3xl sm:text-4xl lg:text-5xl font-black text-white">
+                    ${isAnnual ? plan.annualPrice : plan.monthlyPrice}
+                  </span>
+                  <span className="text-gray-400 text-sm sm:text-base">
+                    /month
+                  </span>
+                </div>
+                {isAnnual && (
+                  <div className="text-green-400 text-xs sm:text-sm mt-1">
+                    Save ${(plan.monthlyPrice - plan.annualPrice) * 12}/year
+                  </div>
+                )}
+              </div>
+
+              {/* Features */}
+              <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
+                {plan.features.map((feature, featureIndex) => (
+                  <div key={featureIndex} className="flex items-center gap-3">
+                    <div className="w-5 h-5 flex items-center justify-center">
+                      <i className="ri-check-line text-red-400 text-lg"></i>
+                    </div>
+                    <span className="text-sm sm:text-base text-gray-300">
+                      {feature}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* CTA Button */}
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className={`w-full py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 whitespace-nowrap ${
+                  plan.popular
+                    ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-xl"
+                    : "bg-gray-700/50 hover:bg-gray-600/50 text-white border border-gray-600/50 hover:border-red-500/50"
+                }`}
+              >
+                {plan.cta}
+              </motion.button>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Bottom Note */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.8 }}
+          className="text-center mt-12 sm:mt-16 px-4"
+        >
+          <p className="text-sm sm:text-base text-gray-400">
+            All plans include 14-day free trial • No setup fees • Cancel anytime
+          </p>
+        </motion.div>
+      </div>
+    </section>
   );
 }

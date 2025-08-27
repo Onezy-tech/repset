@@ -1,207 +1,189 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Dumbbell, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { useScrollDirection } from "@/hooks/useScrollDirection"; // Adjust path as needed
+import { motion } from "framer-motion";
 
-export function FooterWithGrid() {
-  const scrollDir = useScrollDirection();
-  const [showBar, setShowBar] = useState(false);
+export default function Footer() {
+  const footerSections = [
+    {
+      title: "Product",
+      links: [
+        { name: "Features", href: "#features" },
+        { name: "Pricing", href: "#pricing" },
+        { name: "API Documentation", href: "#" },
+        { name: "Integration", href: "#" },
+        { name: "Changelog", href: "#" },
+      ],
+    },
+    {
+      title: "Company",
+      links: [
+        { name: "About Us", href: "#" },
+        { name: "Careers", href: "#" },
+        { name: "Press Kit", href: "#" },
+        { name: "Contact", href: "#" },
+        { name: "Partners", href: "#" },
+      ],
+    },
+    {
+      title: "Resources",
+      links: [
+        { name: "Blog", href: "#" },
+        { name: "Help Center", href: "#" },
+        { name: "Community", href: "#" },
+        { name: "Webinars", href: "#" },
+        { name: "Case Studies", href: "#" },
+      ],
+    },
+    {
+      title: "Legal",
+      links: [
+        { name: "Privacy Policy", href: "#" },
+        { name: "Terms of Service", href: "#" },
+        { name: "Cookie Policy", href: "#" },
+        { name: "GDPR", href: "#" },
+        { name: "Security", href: "#" },
+      ],
+    },
+  ];
 
-  useEffect(() => {
-    if (scrollDir === "down") setShowBar(true);
-    else setShowBar(false);
-  }, [scrollDir]);
+  const socialLinks = [
+    { name: "Twitter", icon: "ri-twitter-x-line", href: "#" },
+    { name: "LinkedIn", icon: "ri-linkedin-line", href: "#" },
+    { name: "Facebook", icon: "ri-facebook-line", href: "#" },
+    { name: "Instagram", icon: "ri-instagram-line", href: "#" },
+    { name: "YouTube", icon: "ri-youtube-line", href: "#" },
+  ];
 
   return (
-    <div className="bg-background font-sans text-foreground">
-      {/* ... footer content ... */}
-      <div className="mx-auto max-w-7xl px-4 py-10 md:px-8 pb-24">
-        <div className="border-b border-border pb-8">
-          <div className="mb-10 max-w-xl">
-            <Logo className="justify-start pb-6 pt-0" />
-            <p className="mb-6 text-sm text-muted-foreground">
-              Powering the future of fitness management.
-            </p>
-            <div className="flex items-center space-x-4">
-              {SOCIALS.map((social) => (
-                <Link
-                  key={social.name}
-                  href={social.href}
-                  aria-label={social.name}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted-foreground transition-colors hover:text-primary"
-                >
-                  <social.icon className="h-6 w-6" />
-                </Link>
-              ))}
+    <footer className="bg-gradient-to-b from-gray-950 to-black border-t border-gray-800/50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Main Footer Content */}
+        <div className="py-12 sm:py-16 lg:py-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 lg:gap-12">
+            {/* Company Info */}
+            <div className="lg:col-span-2">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+                className="mb-6 sm:mb-8"
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center">
+                    <i className="ri-fitness-line text-white text-xl"></i>
+                  </div>
+                  <span className="text-2xl font-black text-white">Repset</span>
+                </div>
+                <p className="text-gray-400 text-sm sm:text-base leading-relaxed mb-6">
+                  The complete gym management ecosystem connecting fitness
+                  businesses, staff, and members in one powerful platform.
+                </p>
+                {/* Social Links */}
+                <div className="flex gap-3">
+                  {socialLinks.map((social, index) => (
+                    <motion.a
+                      key={index}
+                      href={social.href}
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      className="w-10 h-10 bg-gray-800/50 hover:bg-red-500/20 border border-gray-700/50 hover:border-red-500/30 rounded-lg flex items-center justify-center transition-all duration-300 group"
+                    >
+                      <i
+                        className={`${social.icon} text-gray-400 group-hover:text-red-400 transition-colors duration-300`}
+                      ></i>
+                    </motion.a>
+                  ))}
+                </div>
+              </motion.div>
             </div>
+
+            {/* Footer Links */}
+            {footerSections.map((section, sectionIndex) => (
+              <div key={sectionIndex} className="lg:col-span-1">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: sectionIndex * 0.1 }}
+                >
+                  <h3 className="text-white font-bold text-sm sm:text-base mb-4 sm:mb-6">
+                    {section.title}
+                  </h3>
+                  <ul className="space-y-2 sm:space-y-3">
+                    {section.links.map((link, linkIndex) => (
+                      <li key={linkIndex}>
+                        <motion.a
+                          href={link.href}
+                          whileHover={{ x: 5 }}
+                          className="text-gray-400 hover:text-red-400 transition-all duration-200 text-sm sm:text-base block"
+                        >
+                          {link.name}
+                        </motion.a>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              </div>
+            ))}
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-10 border-b border-border pb-10 pt-10 md:grid-cols-4">
-          <ul className="text-base font-medium text-foreground">
-            <li className="mb-4 text-sm font-bold text-foreground">Product</li>
-            {PRODUCT_LINKS.map((item, idx) => (
-              <li key={"product" + idx} className="mb-4 text-sm font-normal">
-                <Link
-                  href={item.href}
-                  className="text-muted-foreground transition-colors hover:text-primary"
-                >
-                  {item.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ul className="text-base font-medium text-foreground">
-            <li className="mb-4 text-sm font-bold text-foreground">
-              Resources
-            </li>
-            {RESOURCES_LINKS.map((item, idx) => (
-              <li key={"resource" + idx} className="mb-4 text-sm font-normal">
-                <Link
-                  href={item.href}
-                  className="text-muted-foreground transition-colors hover:text-primary"
-                >
-                  {item.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ul className="text-base font-medium text-foreground">
-            <li className="mb-4 text-sm font-bold text-foreground">Company</li>
-            {COMPANY_LINKS.map((item, idx) => (
-              <li key={"company" + idx} className="mb-4 text-sm font-normal">
-                <Link
-                  href={item.href}
-                  className="text-muted-foreground transition-colors hover:text-primary"
-                >
-                  {item.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div>
-            <h3 className="mb-4 text-sm font-bold text-foreground">
-              Newsletter
-            </h3>
-            <p className="mb-4 text-sm text-muted-foreground">
-              Get fitness industry insights.
-            </p>
-            <form className="flex w-full max-w-sm items-center space-x-2">
+
+        {/* Newsletter Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="py-6 sm:py-8 border-t border-gray-800/50"
+        >
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div>
+              <h3 className="text-white font-bold text-lg sm:text-xl mb-2">
+                Stay Updated
+              </h3>
+              <p className="text-gray-400 text-sm sm:text-base">
+                Get the latest features and fitness industry insights.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
               <input
                 type="email"
-                placeholder="Email"
-                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
+                placeholder="Enter your email"
+                className="bg-gray-800/50 border border-gray-700/50 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-red-500/50 transition-colors duration-300 w-full sm:w-80"
               />
-              <button
-                type="submit"
-                className="inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-3 rounded-lg font-bold transition-all duration-300 whitespace-nowrap"
               >
-                Sign Up
-              </button>
-            </form>
+                Subscribe
+              </motion.button>
+            </div>
           </div>
-        </div>
-        <div className="flex flex-col items-center justify-between gap-4 pt-10 md:flex-row">
-          <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} Repset. All Rights Reserved.
-          </p>
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-            {LEGAL_LINKS.map((link) => (
-              <Link
-                key={link.title}
-                href={link.href}
-                className="text-muted-foreground transition-colors hover:text-primary"
-              >
-                {link.title}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
+        </motion.div>
 
-      {/* Sticky bottom bar */}
-      <div
-        className={cn("fixed bottom-0 left-0 z-50 w-full pointer-events-none")}
-        aria-live="polite"
-      >
-        <div
-          className={cn(
-            "mx-auto flex items-center justify-between transition-all duration-400 ease-in-out",
-            "bg-background p-4 pointer-events-auto rounded-t-lg shadow-lg",
-            showBar ? "opacity-100 translate-y-0" : "opacity-0 translate-y-full"
-          )}
-          style={{
-            minHeight: "56px",
-            transitionProperty: "opacity, transform",
-          }}
+        {/* Bottom Bar */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 0.6 }}
+          className="py-6 sm:py-8 border-t border-gray-800/50"
         >
-          <p className="font-sans text-lg font-medium text-foreground">
-            Ready to transform your gym?
-          </p>
-          <a
-            href="#"
-            className="whitespace-nowrap rounded-md bg-primary px-6 py-2.5 font-sans text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            Start Free Trial
-          </a>
-        </div>
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-gray-400 text-sm text-center sm:text-left">
+              © 2024 Repset. All rights reserved. Built for the future of
+              fitness.
+            </div>
+            <div className="flex items-center gap-6 text-sm">
+              <span className="text-gray-400">
+                Trusted by 500+ gyms worldwide
+              </span>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span className="text-gray-400">All systems operational</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
-    </div>
+    </footer>
   );
 }
-
-// ---- Static Data ----
-
-const PRODUCT_LINKS = [
-  { title: "Features", href: "#" },
-  { title: "Pricing", href: "#" },
-  { title: "Integrations", href: "#" },
-  { title: "API", href: "#" },
-];
-
-const RESOURCES_LINKS = [
-  { title: "Blog", href: "#" },
-  { title: "Help Center", href: "#" },
-  { title: "Case Studies", href: "#" },
-];
-
-const COMPANY_LINKS = [
-  { title: "About Us", href: "#" },
-  { title: "Careers", href: "#" },
-  { title: "Contact", href: "#" },
-];
-
-const LEGAL_LINKS = [
-  { title: "Privacy Policy", href: "#" },
-  { title: "Terms of Service", href: "#" },
-  { title: "Data Security", href: "#" },
-  { title: "HIPAA Compliance", href: "#" },
-];
-
-const SOCIALS = [
-  { name: "Instagram", href: "#", icon: Instagram },
-  { name: "Twitter", href: "#", icon: Twitter },
-  { name: "LinkedIn", href: "#", icon: Linkedin },
-  { name: "YouTube", href: "#", icon: Youtube },
-];
-
-const Logo = ({ className }: { className?: string }) => {
-  return (
-    <Link
-      href="/"
-      className={cn(
-        "flex shrink-0 items-center space-x-2 text-center",
-        className
-      )}
-    >
-      <Dumbbell className="h-8 w-8 text-primary" />
-      <span className="font-sans text-2xl font-bold text-foreground">
-        Repset
-      </span>
-    </Link>
-  );
-};

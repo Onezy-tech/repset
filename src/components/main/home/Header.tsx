@@ -3,9 +3,8 @@
 import { useUser, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-// Using native img for static logo to avoid Next image loader
 import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { motion } from "framer-motion";
 import logo from "@/assets/Logo_No_Bg.png";
 
 type NavItem = {
@@ -28,14 +27,14 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const [scrolled, setScrolled] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // track scroll + hash‐section
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 20);
       const pos = window.scrollY + 100;
       for (let { id, href } of NAV_ITEMS) {
         if (!href.startsWith("#")) continue;
@@ -52,7 +51,7 @@ export default function Header() {
 
   const handleClick = (href: string, id: string) => {
     setActiveSection(id);
-    setMobileOpen(false);
+    setIsMobileMenuOpen(false);
     if (href.startsWith("#")) {
       document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
     } else {
@@ -69,24 +68,20 @@ export default function Header() {
       ? activeSection === id
       : isPathActive(href);
 
-    const baseText = scrolled ? "text-gray-700" : "text-white";
-
     if (href.startsWith("/")) {
       return (
         <Link
           href={href}
-          className={`
-            relative px-1 py-0.5 font-medium transition hover:scale-105
-            ${isActive ? "text-red-600" : baseText}
-          `}
+          className={`relative px-1 py-0.5 font-medium transition-all duration-200 hover:scale-105 ${
+            isActive ? "text-red-400" : "text-gray-300 hover:text-red-400"
+          }`}
           aria-current={isActive ? "page" : undefined}
         >
           {label}
           <span
-            className={`
-              absolute left-0 bottom-0 h-[2px] bg-red-600 transition-all
-              ${isActive ? "w-full" : "w-0"}
-            `}
+            className={`absolute left-0 bottom-0 h-[2px] bg-red-500 transition-all ${
+              isActive ? "w-full" : "w-0"
+            }`}
           />
         </Link>
       );
@@ -94,18 +89,16 @@ export default function Header() {
       return (
         <button
           onClick={() => handleClick(href, id)}
-          className={`
-            relative px-1 py-0.5 font-medium transition hover:scale-105
-            ${isActive ? "text-red-600" : baseText}
-          `}
+          className={`relative px-1 py-0.5 font-medium transition-all duration-200 hover:scale-105 ${
+            isActive ? "text-red-400" : "text-gray-300 hover:text-red-400"
+          }`}
           aria-current={isActive ? "page" : undefined}
         >
           {label}
           <span
-            className={`
-              absolute left-0 bottom-0 h-[2px] bg-red-600 transition-all
-              ${isActive ? "w-full" : "w-0"}
-            `}
+            className={`absolute left-0 bottom-0 h-[2px] bg-red-500 transition-all ${
+              isActive ? "w-full" : "w-0"
+            }`}
           />
         </button>
       );
@@ -113,138 +106,164 @@ export default function Header() {
   }
 
   return (
-    <header
-      className={`
-        fixed inset-x-0 top-0 z-50 h-[8vh] transition
-        ${scrolled ? "bg-white/90 backdrop-blur shadow" : "bg-transparent"}
-      `}
+    <motion.header
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6 }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled
+          ? "bg-gray-950/90 backdrop-blur-md border-b border-gray-800/50"
+          : "bg-transparent"
+      }`}
     >
-      <nav className="container mx-auto flex items-center justify-between px-6 py-4">
-        {/* Logo */}
-        <Link href="/" className="flex items-center space-x-3">
-          <div className="w-8 h-8 transition-transform group-hover:scale-110 group-hover:rotate-12 relative">
-            <img src={logo as unknown as string} alt="Repset" className="absolute inset-0 w-full h-full object-contain" />
-          </div>
-          <span
-            className={`
-              text-2xl font-bold transition-colors
-              ${
-                scrolled ? "text-gray-900" : "text-white"
-              } group-hover:text-red-600
-            `}
-            style={{ fontFamily: "Rajdhani, sans-serif" }}
-          >
-            REPSET
-          </span>
-        </Link>
-
-        {/* Desktop Nav */}
-        <div className="hidden md:flex space-x-8">
-          {NAV_ITEMS.map((item) => (
-            <NavLink key={item.id} {...item} />
-          ))}
-        </div>
-
-        {/* Desktop Actions */}
-        <div className="hidden md:flex items-center space-x-4">
-          {!isSignedIn ? (
-            <>
-              <SignInButton mode="modal">
-                <span
-                  className={`font-medium transition-colors hover:text-red-600 cursor-pointer ${
-                    scrolled ? "text-gray-700" : "text-white"
-                  }`}
-                >
-                  Login
-                </span>
-              </SignInButton>
-              <SignUpButton mode="modal">
-                <span className="bg-red-600 text-white px-3 py-1 rounded-lg hover:bg-red-700 transform hover:scale-105">
-                  Free Trial
-                </span>
-              </SignUpButton>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/redirect"
-                className="bg-red-600 text-white px-4 py-1 rounded-lg hover:bg-red-700 transform hover:scale-105"
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-[8vh] sm:h-[8vh]">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-3">
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              className="flex items-center gap-3"
+            >
+              <div className="w-8 sm:w-10 h-8 sm:h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center">
+                <img
+                  src={logo as unknown as string}
+                  alt="Repset"
+                  className="w-5 sm:w-6 h-5 sm:h-6 object-contain filter brightness-0 invert"
+                />
+              </div>
+              <span
+                className="text-xl sm:text-2xl font-black text-white"
+                style={{ fontFamily: "Rajdhani, sans-serif" }}
               >
-                Dashboard
-              </Link>
-              <UserButton afterSignOutUrl="/" />
-            </>
-          )}
-        </div>
+                REPSET
+              </span>
+            </motion.div>
+          </Link>
 
-        {/* Mobile Toggle */}
-        <button
-          className="md:hidden p-1 text-current"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </nav>
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-8">
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.id} {...item} />
+            ))}
+          </nav>
 
-      {/* Mobile Menu */}
-      <div
-        className={`
-          md:hidden bg-white/90 backdrop-blur transition-all overflow-hidden
-          ${mobileOpen ? "max-h-60 opacity-100" : "max-h-0 opacity-0"}
-        `}
-      >
-        <div className="px-6 py-4 space-y-4">
-          {NAV_ITEMS.map(({ id, label, href }) => {
-            const isActive = href.startsWith("#")
-              ? activeSection === id
-              : isPathActive(href);
-            return (
-              <button
-                key={id}
-                onClick={() => handleClick(href, id)}
-                className={`
-                  block w-full text-left font-medium transition-colors
-                  ${
-                    isActive
-                      ? "text-red-600"
-                      : "text-gray-700 hover:text-red-600"
-                  }
-                `}
-              >
-                {label}
-              </button>
-            );
-          })}
-
-          <div className="pt-4 border-t border-gray-200 space-y-3">
+          {/* Desktop Actions */}
+          <div className="hidden md:flex items-center gap-4">
             {!isSignedIn ? (
               <>
                 <SignInButton mode="modal">
-                  <span className="block font-medium text-gray-700 hover:text-red-600 cursor-pointer">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="text-gray-300 hover:text-white px-4 py-2 rounded-lg transition-colors duration-200 font-medium whitespace-nowrap cursor-pointer"
+                  >
                     Login
-                  </span>
+                  </motion.button>
                 </SignInButton>
                 <SignUpButton mode="modal">
-                  <span className="block bg-red-600 text-white px-3 py-1 rounded-lg text-center hover:bg-red-700">
+                  <motion.button
+                    whileHover={{
+                      scale: 1.05,
+                      boxShadow: "0 10px 20px rgba(239, 68, 68, 0.3)",
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer"
+                  >
                     Free Trial
-                  </span>
+                  </motion.button>
                 </SignUpButton>
               </>
             ) : (
               <>
                 <Link
                   href="/redirect"
-                  className="block font-medium text-gray-700 hover:text-red-600"
+                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap"
                 >
                   Dashboard
                 </Link>
-                <UserButton afterSignOutUrl="/" />
+                <UserButton />
               </>
             )}
           </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="md:hidden w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white transition-colors duration-200"
+          >
+            <motion.i
+              animate={{ rotate: isMobileMenuOpen ? 90 : 0 }}
+              className={
+                isMobileMenuOpen
+                  ? "ri-close-line text-xl"
+                  : "ri-menu-line text-xl"
+              }
+            />
+          </button>
         </div>
+
+        {/* Mobile Menu */}
+        <motion.div
+          initial={false}
+          animate={{
+            height: isMobileMenuOpen ? "auto" : 0,
+            opacity: isMobileMenuOpen ? 1 : 0,
+          }}
+          transition={{ duration: 0.3 }}
+          className="md:hidden overflow-hidden bg-gray-900/95 backdrop-blur-md border-t border-gray-800/50"
+        >
+          <div className="py-4 space-y-1">
+            {NAV_ITEMS.map(({ id, label, href }) => {
+              const isActive = href.startsWith("#")
+                ? activeSection === id
+                : isPathActive(href);
+              return (
+                <motion.button
+                  key={id}
+                  onClick={() => handleClick(href, id)}
+                  whileTap={{ scale: 0.95 }}
+                  className={`block w-full text-left px-4 py-3 rounded-lg transition-all duration-200 font-medium ${
+                    isActive
+                      ? "text-red-400 bg-gray-800/50"
+                      : "text-gray-300 hover:text-red-400 hover:bg-gray-800/50"
+                  }`}
+                >
+                  {label}
+                </motion.button>
+              );
+            })}
+
+            <div className="pt-4 px-4 space-y-2 border-t border-gray-800/50">
+              {!isSignedIn ? (
+                <>
+                  <SignInButton mode="modal">
+                    <button className="w-full text-left text-gray-300 hover:text-white py-2 font-medium cursor-pointer">
+                      Login
+                    </button>
+                  </SignInButton>
+                  <SignUpButton mode="modal">
+                    <button className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer">
+                      Free Trial
+                    </button>
+                  </SignUpButton>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/redirect"
+                    className="block font-medium text-gray-300 hover:text-red-400 py-2"
+                  >
+                    Dashboard
+                  </Link>
+                  <div className="py-2">
+                    <UserButton />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </motion.div>
       </div>
-    </header>
+    </motion.header>
   );
 }

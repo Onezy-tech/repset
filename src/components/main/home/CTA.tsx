@@ -1,133 +1,134 @@
+"use client";
 
-'use client';
-
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { useRef } from "react";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
 
 export default function CTA() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [counters, setCounters] = useState({ gyms: 0, members: 0, uptime: 0 });
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-            
-            // Animate counters
-            const targets = { gyms: 5000, members: 500, uptime: 99.9 };
-            const duration = 2000;
-            const steps = 60;
-            const stepDuration = duration / steps;
-            
-            let currentStep = 0;
-            const interval = setInterval(() => {
-              if (currentStep <= steps) {
-                setCounters({
-                  gyms: Math.floor((targets.gyms * currentStep) / steps),
-                  members: Math.floor((targets.members * currentStep) / steps),
-                  uptime: parseFloat(((targets.uptime * currentStep) / steps).toFixed(1))
-                });
-                currentStep++;
-              } else {
-                clearInterval(interval);
-              }
-            }, stepDuration);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
 
-    const element = document.querySelector('#cta-section');
-    if (element) observer.observe(element);
-
-    return () => observer.disconnect();
-  }, []);
+  const y = useTransform(scrollYProgress, [0, 1], [50, -50]);
 
   return (
-    <section 
-      id="cta-section"
-      className="py-20 relative overflow-hidden"
+    <section
+      ref={ref}
+      className="py-16 sm:py-24 lg:py-32 relative overflow-hidden"
       style={{
-        backgroundImage: 'url(https://readdy.ai/api/search-image?query=Professional%20fitness%20center%20with%20modern%20equipment%2C%20clean%20environment%2C%20motivational%20atmosphere%2C%20red%20and%20orange%20accent%20lighting%2C%20dynamic%20workout%20space%2C%20business%20success%20concept&width=1920&height=600&seq=cta1&orientation=landscape)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed'
+        backgroundImage:
+          "url(https://readdy.ai/api/search-image?query=Professional%20fitness%20center%20with%20modern%20equipment%2C%20clean%20environment%2C%20motivational%20atmosphere%2C%20red%20and%20orange%20accent%20lighting%2C%20dynamic%20workout%20space%2C%20business%20success%20concept&width=1920&height=600&seq=cta1&orientation=landscape)",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
       }}
     >
+      {/* Background Overlay */}
       <div className="absolute inset-0 bg-gradient-to-r from-gray-900/95 via-red-900/80 to-orange-900/90"></div>
-      
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="text-center">
-          <h2 className={`text-4xl md:text-5xl font-bold text-white mb-6 transition-all duration-1000 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`} style={{ fontFamily: 'Rajdhani, sans-serif' }}>
+
+      {/* Background Elements */}
+      <motion.div style={{ y }} className="absolute inset-0">
+        <div className="absolute top-1/4 left-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-600/5 rounded-full blur-3xl"></div>
+      </motion.div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="text-center bg-black/20 backdrop-blur-sm rounded-3xl p-8 sm:p-12 lg:p-16"
+        >
+          {/* Badge */}
+          <div className="inline-flex items-center px-3 sm:px-4 py-2 rounded-full bg-red-500/10 border border-red-500/20 backdrop-blur-sm mb-6 sm:mb-8">
+            <span className="w-2 h-2 bg-red-500 rounded-full mr-2 sm:mr-3 animate-pulse"></span>
+            <span className="text-red-400 text-xs sm:text-sm font-medium">
+              Join 500+ successful gyms today
+            </span>
+          </div>
+
+          {/* Heading */}
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white mb-4 sm:mb-6 leading-tight px-4"
+          >
             Ready to Transform
             <br />
-            Your Fitness Business?
-          </h2>
-          <p className={`text-xl text-white/90 max-w-2xl mx-auto mb-8 transition-all duration-1000 delay-200 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}>
-            Join thousands of gym owners who have already revolutionized their operations with Repset.
-          </p>
-          
-          <div className={`flex flex-col sm:flex-row gap-4 justify-center mb-12 transition-all duration-1000 delay-400 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}>
-            <Link 
-              href="#signup" 
-              className="bg-white text-red-600 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-all duration-300 hover:scale-105 hover:shadow-2xl cursor-pointer whitespace-nowrap group"
+            <span className="bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
+              Your Fitness Business?
+            </span>
+          </motion.h2>
+
+          {/* Subtitle */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="text-base sm:text-lg lg:text-xl text-gray-300 mb-8 sm:mb-12 max-w-3xl mx-auto px-4"
+          >
+            Start your 14-day free trial today. No credit card required.
+            Experience the complete gym management ecosystem that grows with
+            your business.
+          </motion.p>
+
+          {/* CTA Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center mb-8 sm:mb-12 px-4"
+          >
+            <motion.button
+              whileHover={{
+                scale: 1.05,
+                boxShadow: "0 20px 40px rgba(239, 68, 68, 0.4)",
+              }}
+              whileTap={{ scale: 0.95 }}
+              className="group relative bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-8 sm:px-10 py-3 sm:py-4 rounded-xl text-base sm:text-lg font-bold transition-all duration-300 shadow-xl overflow-hidden w-full sm:w-auto whitespace-nowrap"
             >
-              <span className="flex items-center gap-2">
+              <span className="relative z-10 flex items-center justify-center">
                 Start Free Trial
-                <i className="ri-arrow-right-line group-hover:translate-x-1 transition-transform duration-300"></i>
+                <i className="ri-arrow-right-line ml-2 group-hover:translate-x-1 transition-transform duration-200"></i>
               </span>
-            </Link>
-            <Link 
-              href="#contact" 
-              className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white hover:text-red-600 transition-all duration-300 hover:scale-105 cursor-pointer whitespace-nowrap group"
+              <div className="absolute inset-0 bg-gradient-to-r from-red-600 to-red-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            </motion.button>
+
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="group flex items-center justify-center text-gray-300 hover:text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl border border-gray-700 hover:border-red-500/50 transition-all duration-300 w-full sm:w-auto whitespace-nowrap"
             >
-              <span className="flex items-center gap-2">
-                <i className="ri-calendar-line group-hover:scale-110 transition-transform duration-300"></i>
-                Schedule Demo
-              </span>
-            </Link>
-          </div>
-          
-          {/* Statistics */}
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className={`text-center group transition-all duration-1000 delay-600 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-            }`}>
-              <div className="text-3xl font-bold text-white mb-2 group-hover:scale-110 transition-transform duration-300">
-                {counters.gyms.toLocaleString()}+
-              </div>
-              <div className="text-white/80 group-hover:text-white transition-colors duration-300">Active Gyms</div>
-              <div className="w-12 h-1 bg-gradient-to-r from-red-500 to-orange-500 mx-auto mt-2 group-hover:w-16 transition-all duration-300"></div>
+              <i className="ri-calendar-line text-lg sm:text-xl mr-2 sm:mr-3 text-red-400 group-hover:scale-110 transition-transform duration-200"></i>
+              Schedule Demo
+            </motion.button>
+          </motion.div>
+
+          {/* Trust Indicators */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, delay: 0.8 }}
+            className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-8 text-sm text-gray-400 px-4"
+          >
+            <div className="flex items-center gap-2">
+              <i className="ri-shield-check-line text-green-400"></i>
+              <span>14-day free trial</span>
             </div>
-            <div className={`text-center group transition-all duration-1000 delay-800 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-            }`}>
-              <div className="text-3xl font-bold text-white mb-2 group-hover:scale-110 transition-transform duration-300">
-                {counters.members}K+
-              </div>
-              <div className="text-white/80 group-hover:text-white transition-colors duration-300">Members Managed</div>
-              <div className="w-12 h-1 bg-gradient-to-r from-red-500 to-orange-500 mx-auto mt-2 group-hover:w-16 transition-all duration-300"></div>
+            <div className="flex items-center gap-2">
+              <i className="ri-credit-card-line text-blue-400"></i>
+              <span>No credit card required</span>
             </div>
-            <div className={`text-center group transition-all duration-1000 delay-1000 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-            }`}>
-              <div className="text-3xl font-bold text-white mb-2 group-hover:scale-110 transition-transform duration-300">
-                {counters.uptime}%
-              </div>
-              <div className="text-white/80 group-hover:text-white transition-colors duration-300">Uptime</div>
-              <div className="w-12 h-1 bg-gradient-to-r from-red-500 to-orange-500 mx-auto mt-2 group-hover:w-16 transition-all duration-300"></div>
+            <div className="flex items-center gap-2">
+              <i className="ri-customer-service-2-line text-red-400"></i>
+              <span>24/7 support included</span>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );
