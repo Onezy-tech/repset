@@ -136,7 +136,6 @@ export const ticketsRouter = createTRPCRouter({
             dashboardContext: input.dashboardContext,
             status: TicketStatus.OPEN,
             createdByUserId: ctx.user.id, // Always set the user who created it
-            userId: ctx.user.id, // Keep for backward compatibility
           },
           include: {
             createdByUser: true, // Include the user who created it
