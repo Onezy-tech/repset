@@ -5,7 +5,6 @@ import {
   TicketStatus,
   TicketPriority,
   GymRole,
-  ParticipantRole,
 } from "@/types/support";
 
 // Input validation schemas
@@ -15,7 +14,6 @@ const superAdminFiltersSchema = z.object({
   category: z.string().optional(),
   originatingRole: z.nativeEnum(GymRole).optional(),
   dashboardContext: z.string().optional(),
-  assignedToSuperAdminUserId: z.string().optional(),
   createdByUserId: z.string().optional(),
   search: z.string().optional(),
   dateRange: z
@@ -28,11 +26,6 @@ const superAdminFiltersSchema = z.object({
   limit: z.number().min(1).max(100).default(20),
 });
 
-const assignTicketSchema = z.object({
-  ticketId: z.string(),
-  assignedToSuperAdminUserId: z.string(),
-});
-
 const addInternalNoteSchema = z.object({
   ticketId: z.string(),
   content: z.string().min(1, "Note content is required"),
@@ -43,7 +36,6 @@ const bulkUpdateSchema = z.object({
   updates: z.object({
     status: z.nativeEnum(TicketStatus).optional(),
     priority: z.nativeEnum(TicketPriority).optional(),
-    assignedToSuperAdminUserId: z.string().optional(),
     category: z.string().optional(),
     tags: z.array(z.string()).optional(),
   }),
@@ -101,8 +93,6 @@ export const superAdminRouter = createTRPCRouter({
             where,
             include: {
               createdByUser: true,
-              assignedToSuperAdminUser: true,
-              assignedByUser: true,
               deletedByUser: true,
               User: true,
               messages: {
@@ -312,75 +302,7 @@ export const superAdminRouter = createTRPCRouter({
       }
     }),
 
-  /**
-   * Assign ticket to super admin
-   */
-  assignTicket: protectedProcedure
-    .input(assignTicketSchema)
-    .mutation(async ({ ctx, input }) => {
-      requireSuperAdmin(ctx);
 
-      try {
-        const { ticketId, assignedToSuperAdminUserId } = input;
-
-        // Verify the assignee is a super admin
-        const assignee = await ctx.prisma.user.findUnique({
-          where: { id: assignedToSuperAdminUserId },
-        });
-
-        if (!assignee || assignee.platformRoles !== "SUPERADMIN") {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Can only assign tickets to super admins",
-          });
-        }
-
-        const ticket = await ctx.prisma.ticket.update({
-          where: { id: ticketId },
-          data: {
-            assignedToSuperAdminUserId,
-            assignedByUserId: ctx.user.id,
-            assignedAt: new Date(),
-            updatedAt: new Date(),
-          },
-          include: {
-            createdByUser: true,
-            assignedToSuperAdminUser: true,
-            assignedByUser: true,
-          },
-        });
-
-        // Add assignee as participant
-        await ctx.prisma.ticketParticipant.upsert({
-          where: {
-            ticketId_userId: {
-              ticketId,
-              userId: assignedToSuperAdminUserId,
-            },
-          },
-          create: {
-            ticketId,
-            userId: assignedToSuperAdminUserId,
-            role: ParticipantRole.ASSIGNEE,
-          },
-          update: {
-            role: ParticipantRole.ASSIGNEE,
-          },
-        });
-
-        return {
-          success: true,
-          data: ticket,
-        };
-      } catch (error) {
-        if (error instanceof TRPCError) throw error;
-        console.error("Error assigning ticket:", error);
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to assign ticket",
-        });
-      }
-    }),
 
   /**
    * Add internal note to ticket
@@ -461,37 +383,9 @@ export const superAdminRouter = createTRPCRouter({
           },
           data: {
             ...updates,
-            ...(updates.assignedToSuperAdminUserId && {
-              assignedByUserId: ctx.user.id,
-              assignedAt: new Date(),
-            }),
             updatedAt: new Date(),
           },
         });
-
-        // If assigning tickets, add assignee as participant for each ticket
-        if (updates.assignedToSuperAdminUserId) {
-          await Promise.all(
-            ticketIds.map((ticketId) =>
-              ctx.prisma.ticketParticipant.upsert({
-                where: {
-                  ticketId_userId: {
-                    ticketId,
-                    userId: updates.assignedToSuperAdminUserId!,
-                  },
-                },
-                create: {
-                  ticketId,
-                  userId: updates.assignedToSuperAdminUserId!,
-                  role: ParticipantRole.ASSIGNEE,
-                },
-                update: {
-                  role: ParticipantRole.ASSIGNEE,
-                },
-              })
-            )
-          );
-        }
 
         return {
           success: true,
@@ -528,9 +422,7 @@ export const superAdminRouter = createTRPCRouter({
         const { superAdminUserId, dateRange } = input;
         const where: any = { deletedAt: null };
 
-        if (superAdminUserId) {
-          where.assignedToSuperAdminUserId = superAdminUserId;
-        }
+        // Remove assignment-based filtering as we no longer use assignments
 
         if (dateRange) {
           where.createdAt = {
@@ -540,15 +432,13 @@ export const superAdminRouter = createTRPCRouter({
         }
 
         const [
-          assignedTickets,
+          totalTickets,
           resolvedTickets,
           avgResponseTime,
           avgResolutionTime,
           satisfactionStats,
         ] = await Promise.all([
-          ctx.prisma.ticket.count({
-            where: { ...where, assignedToSuperAdminUserId: { not: null } },
-          }),
+          ctx.prisma.ticket.count({ where }),
           ctx.prisma.ticket.count({
             where: { ...where, status: TicketStatus.RESOLVED },
           }),
@@ -567,62 +457,17 @@ export const superAdminRouter = createTRPCRouter({
           }),
         ]);
 
-        // Get individual super admin performance if not filtered by specific admin
-        interface AdminPerformance {
-          assignedToSuperAdminUserId: string | null;
-          _count: { id: number };
-          _avg: {
-            responseTime: number | null;
-            resolutionTime: number | null;
-            satisfactionScore: number | null;
-          };
-          admin?: {
-            id: string;
-            name: string | null;
-            email: string;
-          };
-        }
-
-        let adminPerformance: AdminPerformance[] = [];
-        if (!superAdminUserId) {
-          const rawAdminPerformance = await ctx.prisma.ticket.groupBy({
-            by: ["assignedToSuperAdminUserId"],
-            where: { ...where, assignedToSuperAdminUserId: { not: null } },
-            _count: { id: true },
-            _avg: {
-              responseTime: true,
-              resolutionTime: true,
-              satisfactionScore: true,
-            },
-          });
-
-          // Get admin details
-          const adminIds = rawAdminPerformance
-            .map((p) => p.assignedToSuperAdminUserId)
-            .filter((id): id is string => id !== null);
-
-          const admins = await ctx.prisma.user.findMany({
-            where: { id: { in: adminIds } },
-            select: { id: true, name: true, email: true },
-          });
-
-          adminPerformance = rawAdminPerformance.map((perf) => ({
-            ...perf,
-            admin: admins.find(
-              (admin) => admin.id === perf.assignedToSuperAdminUserId
-            ),
-          }));
-        }
+        // No individual admin performance tracking since we removed assignments
 
         return {
           success: true,
           data: {
             overview: {
-              assignedTickets,
+              totalTickets,
               resolvedTickets,
               resolutionRate:
-                assignedTickets > 0
-                  ? (resolvedTickets / assignedTickets) * 100
+                totalTickets > 0
+                  ? (resolvedTickets / totalTickets) * 100
                   : 0,
               averageResponseTime: avgResponseTime._avg.responseTime || 0,
               averageResolutionTime: avgResolutionTime._avg.resolutionTime || 0,
@@ -631,7 +476,6 @@ export const superAdminRouter = createTRPCRouter({
               totalSatisfactionResponses:
                 satisfactionStats._count.satisfactionScore || 0,
             },
-            adminPerformance,
           },
         };
       } catch (error) {
@@ -643,48 +487,7 @@ export const superAdminRouter = createTRPCRouter({
       }
     }),
 
-  /**
-   * Get available super admins for assignment
-   */
-  getAvailableSuperAdmins: protectedProcedure.query(async ({ ctx }) => {
-    requireSuperAdmin(ctx);
 
-    try {
-      const superAdmins = await ctx.prisma.user.findMany({
-        where: {
-          platformRoles: "SUPERADMIN",
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          imageUrl: true,
-          _count: {
-            select: {
-              assignedTickets: {
-                where: {
-                  status: { in: [TicketStatus.OPEN, TicketStatus.PENDING] },
-                  deletedAt: null,
-                },
-              },
-            },
-          },
-        },
-        orderBy: { name: "asc" },
-      });
-
-      return {
-        success: true,
-        data: superAdmins,
-      };
-    } catch (error) {
-      console.error("Error getting available super admins:", error);
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Failed to get available super admins",
-      });
-    }
-  }),
 
   /**
    * Export tickets data for reporting
@@ -722,7 +525,6 @@ export const superAdminRouter = createTRPCRouter({
           where,
           include: {
             createdByUser: true,
-            assignedToSuperAdminUser: true,
             _count: {
               select: {
                 messages: true,

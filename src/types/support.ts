@@ -1,40 +1,37 @@
 // Support system type definitions
 // These types mirror the Prisma schema enums but are available even if Prisma client isn't generated
 
-import { User } from './types';
+import { User } from "./types";
+import { ParticipantRole } from "@prisma/client";
 
 export enum TicketStatus {
   OPEN = "OPEN",
-  PENDING = "PENDING", 
+  PENDING = "PENDING",
   RESOLVED = "RESOLVED",
-  CLOSED = "CLOSED"
+  CLOSED = "CLOSED",
 }
 
 export enum TicketPriority {
   LOW = "LOW",
   MEDIUM = "MEDIUM",
-  HIGH = "HIGH", 
-  URGENT = "URGENT"
+  HIGH = "HIGH",
+  URGENT = "URGENT",
 }
 
 export enum GymRole {
   MEMBER = "MEMBER",
   STAFF = "STAFF",
-  ADMIN = "ADMIN"
+  ADMIN = "ADMIN",
 }
 
 export enum MessageType {
   TEXT = "TEXT",
   SYSTEM = "SYSTEM",
   INTERNAL = "INTERNAL",
-  ATTACHMENT = "ATTACHMENT"
+  ATTACHMENT = "ATTACHMENT",
 }
 
-export enum ParticipantRole {
-  CREATOR = "CREATOR",
-  ASSIGNEE = "ASSIGNEE", 
-  OBSERVER = "OBSERVER"
-}
+// ParticipantRole is now imported from @prisma/client
 
 // Interface definitions for components
 export interface TicketSummary {
@@ -75,11 +72,6 @@ export interface TicketDetails extends TicketSummary {
   responseTime?: number;
   resolutionTime?: number;
   satisfactionScore?: number;
-  assignedTo?: {
-    id: string;
-    name: string;
-    imageUrl?: string;
-  };
   messages: Message[];
   internalNotes?: TicketNote[];
   participants?: TicketParticipant[];
@@ -132,7 +124,6 @@ export interface UpdateTicketInput {
   priority?: TicketPriority;
   category?: string;
   tags?: string[];
-  assignedToSuperAdminUserId?: string;
   satisfactionScore?: number;
 }
 
@@ -142,7 +133,6 @@ export interface TicketFilters {
   priority?: TicketPriority;
   originatingRole?: GymRole;
   dashboardContext?: string;
-  assignedToSuperAdminUserId?: string;
   createdByUserId?: string;
   dateRange?: {
     start: Date;

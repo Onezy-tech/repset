@@ -3,7 +3,7 @@
 import { useUser } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -22,7 +22,7 @@ function AdminSupportPageSkeleton() {
         <div className="h-8 bg-gray-200 rounded w-48 mb-2 animate-pulse"></div>
         <div className="h-4 bg-gray-200 rounded w-96 animate-pulse"></div>
       </div>
-      
+
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
         {[1, 2, 3].map((i) => (
           <Card key={i}>
@@ -36,7 +36,7 @@ function AdminSupportPageSkeleton() {
           </Card>
         ))}
       </div>
-      
+
       <div className="space-y-4">
         {[1, 2, 3].map((i) => (
           <Card key={i}>
@@ -71,14 +71,15 @@ function AdminSupportPageContent() {
   }
 
   // Fetch tickets using tRPC
-  const { data: ticketsData, isLoading: ticketsLoading } = api.support.tickets.list.useQuery({
-    page: 1,
-    limit: 20,
-    dashboardContext: "admin",
-  });
+  const { data: ticketsData, isLoading: ticketsLoading } =
+    api.support.tickets.list.useQuery({
+      page: 1,
+      limit: 20,
+      dashboardContext: "admin",
+    });
 
   const tickets = ticketsData?.data?.tickets || [];
-  
+
   // Calculate statistics from tickets
   const ticketStats = {
     total: tickets.length,
@@ -94,7 +95,8 @@ function AdminSupportPageContent() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Support</h1>
         <p className="text-gray-600">
-          Get help with admin operations, report issues, or ask questions. Our support team is here to help.
+          Get help with admin operations, report issues, or ask questions. Our
+          support team is here to help.
         </p>
       </div>
 
@@ -114,7 +116,7 @@ function AdminSupportPageContent() {
       </div>
 
       {/* Recent Tickets */}
-      <TicketList 
+      <TicketList
         tickets={tickets.map((ticket: any) => ({
           id: ticket.id,
           ticketNumber: ticket.ticketNumber,
@@ -123,7 +125,9 @@ function AdminSupportPageContent() {
           priority: ticket.priority as TicketPriority,
           createdAt: new Date(ticket.createdAt),
           updatedAt: new Date(ticket.updatedAt),
-          lastMessageAt: ticket.lastMessageAt ? new Date(ticket.lastMessageAt) : undefined,
+          lastMessageAt: ticket.lastMessageAt
+            ? new Date(ticket.lastMessageAt)
+            : undefined,
           originatingRole: ticket.originatingRole as GymRole,
           dashboardContext: ticket.dashboardContext,
           createdBy: {

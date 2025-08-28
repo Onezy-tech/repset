@@ -58,48 +58,9 @@ export default function ChatInterface({
   // Load ticket data if not provided via props
   useEffect(() => {
     if (!propMessages) {
-      const loadTicketData = async () => {
-        setIsLoading(true);
-        try {
-          // TODO: Replace with actual tRPC query
-          // const ticketData = await api.tickets.getById.query({ 
-          //   id: ticketId,
-          //   dashboardContext,
-          //   gymId 
-          // });
-          
-          // Mock data for now
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          
-          const mockMessages: Message[] = [
-            {
-              id: "1",
-              content: `Hello! I'm having an issue with my ${dashboardContext} dashboard. Can you help?`,
-              senderId: currentUser.id,
-              senderName: currentUser.fullName || "You",
-              senderImageUrl: currentUser.imageUrl,
-              createdAt: new Date(Date.now() - 3600000).toISOString(),
-              messageType: "TEXT",
-            },
-            {
-              id: "2",
-              content: "Hi! I'd be happy to help you with your issue. Could you please describe what specific problem you're experiencing?",
-              senderId: "support-1",
-              senderName: "Support",
-              createdAt: new Date(Date.now() - 1800000).toISOString(),
-              messageType: "TEXT",
-            },
-          ];
-          
-          setMessages(mockMessages);
-        } catch (error) {
-          console.error("Error loading ticket data:", error);
-        } finally {
-          setIsLoading(false);
-        }
-      };
-
-      loadTicketData();
+      // For now, show empty state - real implementation should use tRPC
+      setMessages([]);
+      setIsLoading(false);
     }
   }, [ticketId, dashboardContext, gymId, currentUser, propMessages]);
 
@@ -132,27 +93,8 @@ export default function ChatInterface({
       if (propOnSendMessage) {
         await propOnSendMessage(newMessage.trim());
       } else {
-        // TODO: Replace with actual tRPC mutation
-        // await api.messages.send.mutate({
-        //   ticketId,
-        //   content: newMessage.trim(),
-        //   dashboardContext,
-        // });
-        
-        // Mock sending message
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        const mockMessage: Message = {
-          id: Date.now().toString(),
-          content: newMessage.trim(),
-          senderId: currentUser.id,
-          senderName: currentUser.fullName || "You",
-          senderImageUrl: currentUser.imageUrl,
-          createdAt: new Date().toISOString(),
-          messageType: "TEXT",
-        };
-        
-        setMessages(prev => [...prev, mockMessage]);
+        // This should be replaced with actual tRPC mutation in real implementation
+        console.warn("No onSendMessage handler provided to ChatInterface");
       }
       
       setNewMessage("");

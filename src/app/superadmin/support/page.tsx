@@ -25,7 +25,6 @@ export default function SuperAdminSupportPage() {
     });
 
   const tickets = ticketsData?.data?.tickets || [];
-  const pagination = ticketsData?.data?.pagination;
 
   // Calculate statistics from tickets
   const stats = {
