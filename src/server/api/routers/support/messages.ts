@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
-import { MessageType, ParticipantRole } from "@/types/support";
+import { MessageType } from "@/types/support";
+import { ParticipantRole } from "@prisma/client";
+import { determineUserParticipantRole } from "@/lib/support/utils";
 
 // Input validation schemas
 const sendMessageSchema = z.object({
@@ -38,7 +40,7 @@ const getMessagesSchema = z.object({
   messageType: z.nativeEnum(MessageType).optional(),
 });
 
-// Helper function to check ticket access
+// Helper function to check ticket access with chat isolation
 const checkTicketAccess = async (ctx: any, ticketId: string) => {
   const ticket = await ctx.prisma.ticket.findUnique({
     where: { id: ticketId },
@@ -62,8 +64,52 @@ const checkTicketAccess = async (ctx: any, ticketId: string) => {
   const isTicketCreator = ticket.createdByUserId === user.id;
   const isParticipant = ticket.participants.length > 0;
 
-  // Super admins have full access
-  if (isSuperAdmin || isTicketCreator || isParticipant) {
+  // Super admins have full access to all tickets for support
+  if (isSuperAdmin) {
+    return ticket;
+  }
+
+  // Regular users can only access tickets they created from their role context
+  if (isTicketCreator) {
+    // Additional check: ensure user's current role matches ticket's originating role
+    // This implements chat isolation by role
+    const userRoles = await ctx.prisma.userRole.findMany({
+      where: { userId: user.id },
+      include: { gym: true },
+    });
+
+    const userAdminProfile = await ctx.prisma.user.findUnique({
+      where: { id: user.id },
+      include: { adminProfile: true },
+    });
+
+    // Determine user's current role context
+    let userRole = "MEMBER";
+    if (userAdminProfile?.adminProfile) {
+      userRole = "ADMIN";
+    } else if (
+      userRoles.some((role: { role: string }) => role.role === "STAFF")
+    ) {
+      userRole = "STAFF";
+    } else if (
+      userRoles.some((role: { role: string }) => role.role === "ADMIN")
+    ) {
+      userRole = "ADMIN";
+    }
+
+    // Check if user's role matches ticket's originating role
+    if (userRole === ticket.originatingRole) {
+      return ticket;
+    }
+
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "You can only access tickets from your current role context",
+    });
+  }
+
+  // Participants can access if they're in the right role context
+  if (isParticipant) {
     return ticket;
   }
 
@@ -186,6 +232,9 @@ export const messagesRouter = createTRPCRouter({
           },
         });
 
+        // Determine participant role based on user's actual role
+        const participantRole = await determineUserParticipantRole(ctx.user.id, ctx.prisma);
+
         // Ensure sender is a participant
         await ctx.prisma.ticketParticipant.upsert({
           where: {
@@ -197,10 +246,7 @@ export const messagesRouter = createTRPCRouter({
           create: {
             ticketId: input.ticketId,
             userId: ctx.user.id,
-            role:
-              ctx.user.platformRoles === "SUPERADMIN"
-                ? ParticipantRole.ASSIGNEE
-                : ParticipantRole.CREATOR,
+            role: participantRole,
           },
           update: {
             lastSeenAt: new Date(),

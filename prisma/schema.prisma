@@ -39,8 +39,6 @@ model User {
 
   // Relations for ticket management
   createdTickets    Ticket[] @relation("TicketCreator") // Tickets created by user
-  assignedTickets   Ticket[] @relation("TicketAssignee") // Tickets assigned to user
-  assignedByTickets Ticket[] @relation("TicketAssigner") // Tickets assigned by user
   deletedTickets    Ticket[] @relation("TicketDeleter") // Tickets deleted by user
 
   // Relations for member invites
@@ -510,8 +508,6 @@ model Ticket {
   deletedByUser              User?        @relation("TicketDeleter", fields: [deletedByUserId], references: [id], onDelete: SetNull)
   createdAt                  DateTime     @default(now()) // When ticket was created
   updatedAt                  DateTime     @updatedAt // Last update time
-  userId                     String? // Additional user relation
-  User                       User?        @relation(fields: [userId], references: [id])
 
   // New fields for chat support and role-based isolation
   priority          TicketPriority @default(MEDIUM) // Ticket priority level
@@ -522,7 +518,7 @@ model Ticket {
   resolutionTime    Int? // Time to resolution in minutes
   satisfactionScore Int? // User satisfaction rating (1-5)
   originatingRole   GymRole        @default(MEMBER) // Role context where ticket was created
-  dashboardContext  String         @default("member") // Dashboard area identifier for isolation
+  dashboardContext  String         @default("member") // Dashbard area identifier for isolation
 
   // Relations to new models
   internalNotes TicketNote[] // Internal admin notes
@@ -531,12 +527,12 @@ model Ticket {
   // Indexes for performance optimization
   @@index([status]) // Optimize filtering by status
   @@index([createdByUserId]) // Optimize filtering by creator
-  @@index([assignedToSuperAdminUserId]) // Optimize filtering by assignee
   @@index([createdAt]) // Optimize sorting by creation date
   @@index([priority, status]) // Optimize filtering by priority and status
   @@index([lastMessageAt]) // Optimize sorting by last message
   @@index([category]) // Optimize filtering by category
   @@index([originatingRole, dashboardContext]) // Optimize role-based filtering
+  User User[]
 }
 
 model MemberInvite {
@@ -648,11 +644,12 @@ enum TicketPriority {
   URGENT
 }
 
-// Participant roles in ticket conversations
+// Participant roles in ticket conversations - using actual gym roles
 enum ParticipantRole {
-  CREATOR // Original ticket creator
-  ASSIGNEE // Assigned admin/support agent
-  OBSERVER // Other admins who can view/participate
+  MEMBER  // Member user
+  STAFF   // Staff user
+  ADMIN   // Admin user  
+  SUPPORT // Super admin providing support
 }
 
 // Message types for enhanced chat features

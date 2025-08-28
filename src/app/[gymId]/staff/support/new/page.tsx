@@ -1,6 +1,5 @@
 import { TicketCreateForm } from "@/components/support/TicketCreateForm";
 import type { GymRole } from "@/types/support";
-import { GymRole as GymRoleEnum } from "@prisma/client";
 
 interface PageProps {
   params: Promise<{

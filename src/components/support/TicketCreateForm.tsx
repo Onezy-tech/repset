@@ -6,8 +6,20 @@ import { api } from "@/trpc/provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { X } from "lucide-react";
@@ -21,11 +33,11 @@ interface TicketCreateFormProps {
   onSuccess?: (ticketId: string) => void;
 }
 
-export function TicketCreateForm({ 
-  dashboardContext, 
-  originatingRole, 
+export function TicketCreateForm({
+  dashboardContext,
+  originatingRole,
   gymId,
-  onSuccess 
+  onSuccess,
 }: TicketCreateFormProps) {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -53,7 +65,7 @@ export function TicketCreateForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.subject.trim() || !formData.description.trim()) {
       toast.error("Please fill in all required fields");
       return;
@@ -68,38 +80,44 @@ export function TicketCreateForm({
 
   const addTag = () => {
     if (newTag.trim() && !formData.tags.includes(newTag.trim())) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        tags: [...prev.tags, newTag.trim()]
+        tags: [...prev.tags, newTag.trim()],
       }));
       setNewTag("");
     }
   };
 
   const removeTag = (tagToRemove: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      tags: prev.tags.filter(tag => tag !== tagToRemove)
+      tags: prev.tags.filter((tag) => tag !== tagToRemove),
     }));
   };
 
-
-
   const getContextTitle = () => {
     switch (dashboardContext) {
-      case "member": return "Member Support Request";
-      case "staff": return "Staff Support Request";
-      case "admin": return "Admin Support Request";
-      default: return "Support Request";
+      case "member":
+        return "Member Support Request";
+      case "staff":
+        return "Staff Support Request";
+      case "admin":
+        return "Admin Support Request";
+      default:
+        return "Support Request";
     }
   };
 
   const getContextDescription = () => {
     switch (dashboardContext) {
-      case "member": return "Submit a support request for membership-related issues";
-      case "staff": return "Submit a support request for staff-related issues";
-      case "admin": return "Submit a support request for administrative issues";
-      default: return "Submit a support request";
+      case "member":
+        return "Submit a support request for membership-related issues";
+      case "staff":
+        return "Submit a support request for staff-related issues";
+      case "admin":
+        return "Submit a support request for administrative issues";
+      default:
+        return "Submit a support request";
     }
   };
 
@@ -112,9 +130,7 @@ export function TicketCreateForm({
             {dashboardContext}
           </Badge>
         </CardTitle>
-        <CardDescription>
-          {getContextDescription()}
-        </CardDescription>
+        <CardDescription>{getContextDescription()}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -124,7 +140,9 @@ export function TicketCreateForm({
               id="subject"
               placeholder="Brief description of your issue"
               value={formData.subject}
-              onChange={(e) => setFormData(prev => ({ ...prev, subject: e.target.value }))}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, subject: e.target.value }))
+              }
               maxLength={200}
               required
             />
@@ -139,7 +157,12 @@ export function TicketCreateForm({
               id="description"
               placeholder="Detailed description of your issue..."
               value={formData.description}
-              onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  description: e.target.value,
+                }))
+              }
               rows={6}
               required
             />
@@ -150,8 +173,8 @@ export function TicketCreateForm({
               <Label htmlFor="priority">Priority</Label>
               <Select
                 value={formData.priority}
-                onValueChange={(value: TicketPriority) => 
-                  setFormData(prev => ({ ...prev, priority: value }))
+                onValueChange={(value: TicketPriority) =>
+                  setFormData((prev) => ({ ...prev, priority: value }))
                 }
               >
                 <SelectTrigger>
@@ -192,7 +215,9 @@ export function TicketCreateForm({
                 id="category"
                 placeholder="e.g., Technical, Billing, General"
                 value={formData.category}
-                onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, category: e.target.value }))
+                }
                 maxLength={100}
               />
             </div>
@@ -205,7 +230,9 @@ export function TicketCreateForm({
                 placeholder="Add a tag..."
                 value={newTag}
                 onChange={(e) => setNewTag(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())}
+                onKeyDown={(e) =>
+                  e.key === "Enter" && (e.preventDefault(), addTag())
+                }
               />
               <Button type="button" onClick={addTag} variant="outline">
                 Add
@@ -214,10 +241,14 @@ export function TicketCreateForm({
             {formData.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {formData.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary" className="flex items-center gap-1">
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className="flex items-center gap-1"
+                  >
                     {tag}
-                    <X 
-                      className="h-3 w-3 cursor-pointer" 
+                    <X
+                      className="h-3 w-3 cursor-pointer"
                       onClick={() => removeTag(tag)}
                     />
                   </Badge>
@@ -234,10 +265,7 @@ export function TicketCreateForm({
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={createTicket.isPending}
-            >
+            <Button type="submit" disabled={createTicket.isPending}>
               {createTicket.isPending ? "Creating..." : "Create Ticket"}
             </Button>
           </div>
