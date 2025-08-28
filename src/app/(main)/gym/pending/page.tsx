@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -35,7 +35,7 @@ interface ToastState {
   message: string;
 }
 
-export default function GymPendingPage() {
+function GymPendingContent() {
   const searchParams = useSearchParams();
   const gymId = searchParams.get("gymId") || "";
 
@@ -783,5 +783,20 @@ export default function GymPendingPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function GymPendingPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-400">Loading gym information...</p>
+        </div>
+      </div>
+    }>
+      <GymPendingContent />
+    </Suspense>
   );
 }

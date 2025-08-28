@@ -39,6 +39,8 @@ model User {
 
   // Relations for ticket management
   createdTickets    Ticket[] @relation("TicketCreator") // Tickets created by user
+  assignedTickets   Ticket[] @relation("TicketAssignee") // Tickets assigned to user
+  assignedByTickets Ticket[] @relation("TicketAssigner") // Tickets assigned by user
   deletedTickets    Ticket[] @relation("TicketDeleter") // Tickets deleted by user
 
   // Relations for member invites
@@ -523,6 +525,7 @@ model Ticket {
   // Relations to new models
   internalNotes TicketNote[] // Internal admin notes
   participants  TicketParticipant[] // Users involved in the ticket
+  User          User[]
 
   // Indexes for performance optimization
   @@index([status]) // Optimize filtering by status
@@ -532,7 +535,6 @@ model Ticket {
   @@index([lastMessageAt]) // Optimize sorting by last message
   @@index([category]) // Optimize filtering by category
   @@index([originatingRole, dashboardContext]) // Optimize role-based filtering
-  User User[]
 }
 
 model MemberInvite {
@@ -646,9 +648,9 @@ enum TicketPriority {
 
 // Participant roles in ticket conversations - using actual gym roles
 enum ParticipantRole {
-  MEMBER  // Member user
-  STAFF   // Staff user
-  ADMIN   // Admin user  
+  MEMBER // Member user
+  STAFF // Staff user
+  ADMIN // Admin user  
   SUPPORT // Super admin providing support
 }
 

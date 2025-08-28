@@ -74,7 +74,13 @@ export async function createPlatformSubscription(
     },
   });
 
-  return subscription;
+  return {
+    ...subscription,
+    plan: {
+      ...subscription.plan,
+      price: subscription.plan.price.toNumber(),
+    },
+  };
 }
 
 export async function getPlatformSubscriptionByAdminId(
@@ -88,7 +94,17 @@ export async function getPlatformSubscriptionByAdminId(
     },
   });
 
-  return subscription;
+  if (!subscription) {
+    return null;
+  }
+
+  return {
+    ...subscription,
+    plan: {
+      ...subscription.plan,
+      price: subscription.plan.price.toNumber(),
+    },
+  };
 }
 
 export async function activatePlatformSubscription(
@@ -141,7 +157,13 @@ export async function activatePlatformSubscription(
     },
   });
 
-  return subscription;
+  return {
+    ...subscription,
+    plan: {
+      ...subscription.plan,
+      price: subscription.plan.price.toNumber(),
+    },
+  };
 }
 
 export async function createPlatformPayment(

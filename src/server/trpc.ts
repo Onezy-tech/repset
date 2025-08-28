@@ -50,7 +50,8 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
         try {
           // Get additional user info from Clerk if needed
           const { clerkClient } = await import("@clerk/nextjs/server");
-          const clerkUser = await clerkClient.users.getUser(
+          const client = await clerkClient();
+          const clerkUser = await client.users.getUser(
             authData.userId
           );
 
