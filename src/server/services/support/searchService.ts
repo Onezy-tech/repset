@@ -176,7 +176,6 @@ export class SearchService {
         where,
         include: {
           createdByUser: true,
-          assignedToSuperAdminUser: true,
           messages: {
             take: 1,
             orderBy: { createdAt: 'desc' },

@@ -6,12 +6,10 @@ import { Suspense } from "react";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageCircle } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import TicketList from "@/components/support/TicketList";

@@ -66,11 +66,7 @@ interface Ticket {
     role: string;
     email: string;
   };
-  assignedTo?: {
-    id: string;
-    name: string;
-    imageUrl?: string;
-  };
+
   messages: Message[];
   internalNotes: InternalNote[];
 }
@@ -123,13 +119,7 @@ export default function SuperAdminTicketClient({ ticketId }: Props) {
             : d.createdByUser?.platformRoles?.toString() || "User",
           email: d.createdByUser?.email || "unknown@example.com",
         },
-        assignedTo: d.assignedToSuperAdminUser
-          ? {
-              id: d.assignedToSuperAdminUser.id,
-              name: d.assignedToSuperAdminUser.name || "Unknown",
-              imageUrl: d.assignedToSuperAdminUser.imageUrl || undefined,
-            }
-          : undefined,
+
         messages: d.messages.map((m: any) => ({
           id: m.id,
           content: m.content,

@@ -33,7 +33,6 @@ const updateTicketSchema = z.object({
   priority: z.nativeEnum(TicketPriority).optional(),
   category: z.string().max(100).optional(),
   tags: z.array(z.string()).optional(),
-  assignedToSuperAdminUserId: z.string().optional(),
   satisfactionScore: z.number().min(1).max(5).optional(),
 });
 
@@ -43,7 +42,6 @@ const ticketFiltersSchema = z.object({
   category: z.string().optional(),
   originatingRole: z.nativeEnum(GymRole).optional(),
   dashboardContext: z.string().optional(),
-  assignedToSuperAdminUserId: z.string().optional(),
   createdByUserId: z.string().optional(),
   search: z.string().optional(),
   page: z.number().min(1).default(1),
@@ -143,7 +141,6 @@ export const ticketsRouter = createTRPCRouter({
           include: {
             createdByUser: true, // Include the user who created it
             User: true, // Include the user relation
-            assignedToSuperAdminUser: true,
             messages: {
               include: {
                 sender: true,
@@ -201,7 +198,6 @@ export const ticketsRouter = createTRPCRouter({
             where,
             include: {
               createdByUser: true,
-              assignedToSuperAdminUser: true,
               messages: {
                 take: 1,
                 orderBy: { createdAt: "desc" },
@@ -257,8 +253,6 @@ export const ticketsRouter = createTRPCRouter({
           where: { id: input.ticketId },
           include: {
             createdByUser: true,
-            assignedToSuperAdminUser: true,
-            assignedByUser: true,
             messages: {
               include: {
                 sender: true,
@@ -296,35 +290,20 @@ export const ticketsRouter = createTRPCRouter({
         // Check access permissions
         const { permissions } = await checkTicketAccess(ctx, ticketId);
 
-        // Super admins can assign tickets
-        if (
-          updateData.assignedToSuperAdminUserId &&
-          ctx.user.platformRoles !== "SUPERADMIN"
-        ) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: "Only super admins can assign tickets",
-          });
-        }
+        // Remove assignment-related logic as we no longer use assignments
 
         const ticket = await ctx.prisma.ticket.update({
           where: { id: ticketId },
           data: {
             ...updateData,
-            ...(updateData.assignedToSuperAdminUserId && {
-              assignedByUserId: ctx.user.id,
-              assignedAt: new Date(),
-            }),
             updatedAt: new Date(),
           },
           include: {
             createdByUser: true,
-            assignedToSuperAdminUser: true,
-            assignedByUser: true,
           },
         });
 
-        // TODO: If assigning to someone, add them as a participant when TicketParticipant model is available
+        // No assignment logic needed - all super admins can participate
 
         return {
           success: true,

@@ -104,7 +104,7 @@ export class PermissionService {
   }
 
   /**
-   * Check user permissions for a specific ticket
+   * Check user permissions for a specific ticket with chat isolation
    */
   async checkTicketPermissions(
     userId: string,
@@ -134,8 +134,7 @@ export class PermissionService {
       const ticket = await this.prisma.ticket.findUnique({
         where: { id: ticketId },
         include: {
-          createdByUser: true,
-          assignedToSuperAdminUser: true
+          createdByUser: true
         }
       });
 
@@ -150,13 +149,13 @@ export class PermissionService {
         };
       }
 
-      // Super admin has full access
+      // Super admin has full access to all tickets
       if (user.platformRoles === "SUPERADMIN") {
         return {
           canRead: true,
           canWrite: true,
           canDelete: true,
-          canAssign: true,
+          canAssign: false, // No assignment functionality
           canViewInternal: true
         };
       }
@@ -167,7 +166,7 @@ export class PermissionService {
       // Check role-based access with dashboard context isolation
       const dashboardAccess = await this.checkDashboardAccess(
         userId,
-        dashboardContext || "member"
+        dashboardContext || ticket.dashboardContext
       );
 
       if (!dashboardAccess.hasAccess) {
@@ -181,16 +180,35 @@ export class PermissionService {
         };
       }
 
-      // For now, allow access if user has dashboard access and is creator
-      // TODO: Implement proper dashboard context isolation when schema is updated
+      // Implement chat isolation: users can only access tickets from their role context
+      const userRole = dashboardAccess.userRole;
+      const ticketOriginatingRole = ticket.originatingRole;
+      const ticketDashboardContext = ticket.dashboardContext;
 
-      // Regular users can only access their own tickets
-      if (isCreator) {
+      // Check if user's role matches the ticket's originating context
+      const hasRoleAccess = 
+        (userRole === "MEMBER" && ticketOriginatingRole === "MEMBER" && ticketDashboardContext === "member") ||
+        (userRole === "STAFF" && ticketOriginatingRole === "STAFF" && ticketDashboardContext === "staff") ||
+        (userRole === "ADMIN" && ticketOriginatingRole === "ADMIN" && ticketDashboardContext === "admin");
+
+      if (!hasRoleAccess && !isCreator) {
+        return {
+          canRead: false,
+          canWrite: false,
+          canDelete: false,
+          canAssign: false,
+          canViewInternal: false,
+          reason: "Ticket is from a different role context"
+        };
+      }
+
+      // Regular users can only access their own tickets from their role context
+      if (isCreator && hasRoleAccess) {
         return {
           canRead: true,
           canWrite: true,
           canDelete: false, // Users can't delete tickets
-          canAssign: false,
+          canAssign: false, // No assignment functionality
           canViewInternal: false
         };
       }
