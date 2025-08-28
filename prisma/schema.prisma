@@ -360,6 +360,8 @@ model Gym {
   longitude            Float? // Geographic coordinates for mapping
   timezone             String // Local timezone for scheduling
   description          String? // Detailed description
+  logoUrl              String? // Gym logo URL from UploadThing
+  coverImageUrl        String? // Cover image URL from UploadThing
   workingHours         Json? // Operating hours as JSON object: [{day: string, openTime: string, closeTime: string, isOpen: boolean}]
   amenitiesJson        Json? // Amenities as JSON array of strings
   status               GymStatus             @default(PENDING_APPROVAL) // Current operational status
@@ -399,9 +401,19 @@ model GymImage {
   id      String  @id @default(cuid()) // Unique identifier
   gymId   String // Associated gym
   gym     Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  url     String // Image URL
+  url     String // Image URL from UploadThing
   caption String? // Optional description
   order   Int     @default(0) // Display order in gallery
+  imageType GymImageType @default(GALLERY) // Type of image (logo, cover, gallery)
+  createdAt DateTime @default(now()) // When image was uploaded
+  updatedAt DateTime @updatedAt // Last update time
+}
+
+// Types of gym images
+enum GymImageType {
+  LOGO // Gym logo
+  COVER // Cover/hero image
+  GALLERY // Gallery/showcase images
 }
 
 // Membership plan offered by a gym

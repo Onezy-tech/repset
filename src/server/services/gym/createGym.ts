@@ -11,24 +11,35 @@ export async function createGym(
   input: z.infer<typeof createGymInput>
 ) {
   const { prisma, user } = ctx;
-  if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+  if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: "User not authenticated" });
+
+  // Validate required fields
+  if (!input.name?.trim()) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "Gym name is required" });
+  }
+  
+  if (!input.address?.trim()) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "Address is required" });
+  }
 
   // generate unique slug
-  const slug =
-    input.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/-+/g, "-")
-      .replace(/^-|-$/g, "") +
-    "-" +
-    Date.now();
-
-  if (await prisma.gym.findUnique({ where: { slug } })) {
-    throw new TRPCError({ code: "CONFLICT", message: "Duplicate slug" });
+  const baseSlug = input.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+    
+  let slug = baseSlug;
+  let counter = 1;
+  
+  // Ensure slug uniqueness
+  while (await prisma.gym.findUnique({ where: { slug } })) {
+    slug = `${baseSlug}-${counter}`;
+    counter++;
   }
 
   // strip out relational fields so they aren't spread into tx.gym.create
-  const { amenities, images, workingHours, ...gymData } = input;
+  const { amenities, images, workingHours, logoUrl, coverImageUrl, galleryImages, ...gymData } = input;
 
   return prisma.$transaction(async (tx: any) => {
     // 1) ensure adminProfile
@@ -56,22 +67,43 @@ export async function createGym(
         slug,
         workingHours: workingHoursJson,
         amenitiesJson: amenitiesJson,
+        logoUrl: logoUrl || null,
+        coverImageUrl: coverImageUrl || null,
         status: GymStatus.PENDING_APPROVAL,
         creatorId: adminProfile.id,
       },
     });
 
-    // 4) create images rows
+    // 4) create images rows - handle both new format and legacy format
+    const imagesToCreate = [];
+    
+    // Handle gallery images from new format
+    if (galleryImages?.length) {
+      imagesToCreate.push(...galleryImages.map(img => ({
+        gymId: newGym.id,
+        url: img.url,
+        caption: img.caption || '',
+        order: img.order ?? 0,
+        imageType: 'GALLERY' as const,
+      })));
+    }
+    
+    // Handle legacy images format for backward compatibility
     if (images?.length) {
-      // Create images one by one instead of using createMany
-      for (const img of images) {
+      imagesToCreate.push(...images.map(img => ({
+        gymId: newGym.id,
+        url: img.url,
+        caption: img.caption || '',
+        order: img.order ?? 0,
+        imageType: 'GALLERY' as const,
+      })));
+    }
+    
+    // Create all images
+    if (imagesToCreate.length > 0) {
+      for (const img of imagesToCreate) {
         await tx.gymImage.create({
-          data: {
-            gymId: newGym.id,
-            url: img.url,
-            caption: img.caption,
-            order: img.order ?? 0,
-          },
+          data: img,
         });
       }
     }
