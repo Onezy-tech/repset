@@ -31,7 +31,8 @@ export async function updateGymPlan(
     where: { id: input.id },
     data: {
       name: input.name,
-      descriptionJson: input.descriptionJson,
+      description: input.description,
+      benefits: input.benefits || [],
       price: input.price,
       durationDays: input.durationDays,
     },

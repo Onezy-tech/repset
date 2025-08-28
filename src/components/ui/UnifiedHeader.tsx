@@ -383,7 +383,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
       <header
         className={cn(
           "sticky top-0 w-full border-b z-10",
-          "bg-background text-foreground"
+          "bg-gray-900 text-foreground"
         )}
       >
         <div className="mx-auto px-3 sm:px-6">

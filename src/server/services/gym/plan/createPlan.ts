@@ -25,12 +25,13 @@ export async function createGymPlan(
     throw new TRPCError({ code: "FORBIDDEN", message: "Not an admin" });
   }
 
-  // 3) create the plan — only the real fields
+  // 3) create the plan
   const plan = await prisma.gymPlan.create({
     data: {
       gymId: gym.id,
       name: input.name,
-      descriptionJson: input.descriptionJson,
+      description: input.description,
+      benefits: input.benefits || [],
       price: input.price,
       durationDays: input.durationDays,
     },

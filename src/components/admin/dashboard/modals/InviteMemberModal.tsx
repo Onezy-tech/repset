@@ -24,7 +24,6 @@ interface GymPlan {
   durationDays: number;
   description?: string;
   benefits?: string[];
-  descriptionJson?: string[]; // Legacy field for backward compatibility
 }
 
 interface FormData {
@@ -608,9 +607,18 @@ export default function InviteMemberModal({
                                   </div>
                                   <p className="text-gray-400 text-xs sm:text-sm">
                                     {plan.description || 
-                                     plan.descriptionJson?.join(", ") ||
                                      "No description available"}
                                   </p>
+                                  {plan.benefits && plan.benefits.length > 0 && (
+                                    <div className="mt-1">
+                                      <p className="text-gray-500 text-xs">Benefits:</p>
+                                      <ul className="text-gray-400 text-xs list-disc list-inside">
+                                        {plan.benefits.map((benefit, index) => (
+                                          <li key={index}>{benefit}</li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
                                   <div className="mt-2 flex items-center gap-2">
                                     <i
                                       className={`ri-checkbox-${
