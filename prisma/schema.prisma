@@ -491,8 +491,6 @@ model Ticket {
   deletedByUser              User?        @relation("TicketDeleter", fields: [deletedByUserId], references: [id], onDelete: SetNull)
   createdAt                  DateTime     @default(now()) // When ticket was created
   updatedAt                  DateTime     @updatedAt // Last update time
-  userId                     String? // Additional user relation
-  User                       User?        @relation(fields: [userId], references: [id])
 
   // New fields for chat support and role-based isolation
   priority          TicketPriority @default(MEDIUM) // Ticket priority level
@@ -503,7 +501,7 @@ model Ticket {
   resolutionTime    Int? // Time to resolution in minutes
   satisfactionScore Int? // User satisfaction rating (1-5)
   originatingRole   GymRole        @default(MEMBER) // Role context where ticket was created
-  dashboardContext  String         @default("member") // Dashboard area identifier for isolation
+  dashboardContext  String         @default("member") // Dashbard area identifier for isolation
 
   // Relations to new models
   internalNotes TicketNote[] // Internal admin notes
@@ -517,6 +515,7 @@ model Ticket {
   @@index([lastMessageAt]) // Optimize sorting by last message
   @@index([category]) // Optimize filtering by category
   @@index([originatingRole, dashboardContext]) // Optimize role-based filtering
+  User User[]
 }
 
 model MemberInvite {
