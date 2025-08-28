@@ -5,6 +5,7 @@ import { GymStatus } from "@prisma/client";
 import { createGymInput } from "@/server/api/routers/gym/gymSchema";
 import { getEmailNotificationService } from "../email/emailNotificationService";
 import { formatWorkingHoursForStorage } from "@/lib/working-hours-utils";
+import { checkGymLimit } from "../platform/subscriptionService";
 
 export async function createGym(
   ctx: { prisma: any; user: { id: string } },
@@ -52,7 +53,22 @@ export async function createGym(
       });
     }
 
-    // 2) create the Gym with working hours and amenities as JSON
+    // 2) Check if user has any active subscription (optional check - gym can be created without subscription)
+    // The gym limit will be enforced after payment during the approval process
+    const existingSubscription = await tx.platformSubscription.findUnique({
+      where: { adminProfileId: adminProfile.id },
+      include: { plan: true },
+    });
+
+    // Log subscription status for debugging
+    console.log("Admin subscription status:", {
+      adminProfileId: adminProfile.id,
+      hasSubscription: !!existingSubscription,
+      subscriptionStatus: existingSubscription?.status,
+      planName: existingSubscription?.plan?.name,
+    });
+
+    // 3) create the Gym with working hours and amenities as JSON
     const workingHoursJson = workingHours?.length 
       ? formatWorkingHoursForStorage(workingHours)
       : null;

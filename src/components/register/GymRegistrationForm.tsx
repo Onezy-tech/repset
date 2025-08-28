@@ -12,7 +12,6 @@ import BrandingMediaStep from "./BrandingMediaStep";
 import PoliciesComplianceStep from "./PoliciesComplianceStep";
 import ReviewSubmitStep from "./ReviewSubmitStep";
 import RegisterGymLayout from "./RegisterGymLayout";
-import { createGym } from "@/server/services/gym";
 import { api } from "@/trpc";
 
 // -----------------
@@ -229,18 +228,20 @@ export function GymRegistrationForm() {
   };
   const onPrev = () => setStep((s) => Math.max(s - 1, 0));
 
+
+
   // ---- Real tRPC mutation ----
   const createGymMutation = api.gym.create.createGym.useMutation({
     onSuccess: (result) => {
       console.log("Gym created successfully:", result);
       toast.success(
-        "🎉 Gym registered successfully! Your gym is now pending approval."
+        "🎉 Gym registered successfully! Complete your subscription to proceed with approval."
       );
       setSubmitted(true);
-      // Redirect after a delay
+      // Redirect to pending page with gym ID
       setTimeout(() => {
-        router.push("/");
-      }, 3000);
+        router.push(`/gym/pending?gymId=${result.data.id}`);
+      }, 2000);
     },
     onError: (error) => {
       console.error("Gym creation failed:", error);
@@ -363,6 +364,16 @@ export function GymRegistrationForm() {
               Join our platform and connect with fitness enthusiasts in your
               area. Let's get your gym set up in just a few simple steps.
             </p>
+            
+            {/* Information about the process */}
+            <div className="mt-6 p-4 bg-blue-900/20 rounded-lg border border-blue-700/30">
+              <div className="flex items-center justify-center gap-2 text-blue-400">
+                <i className="ri-information-line text-lg"></i>
+                <span className="text-sm">
+                  Your registration will be reviewed and you'll be notified once approved.
+                </span>
+              </div>
+            </div>
           </motion.div>
 
           <motion.div

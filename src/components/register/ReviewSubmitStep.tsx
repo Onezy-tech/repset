@@ -328,9 +328,11 @@ export default function ReviewSubmitStep({
             <StatRow label="URL Slug:" value={`repset.com/gym/${urlSlug}`} />
             <div className="pt-1">
               <span className="text-sm text-gray-400">Description:</span>
-              <p className="mt-1 text-sm text-white/90 text-clip ">
-                {gymData.basics.description || "Not provided"}
-              </p>
+              <div className="mt-1 max-h-20 overflow-y-auto">
+                <p className="text-sm text-white/90 leading-relaxed break-words">
+                  {gymData.basics.description || "Not provided"}
+                </p>
+              </div>
             </div>
             <StatRow
               label="Timezone:"

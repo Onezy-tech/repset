@@ -222,69 +222,88 @@ export default function WorkingHoursStep({
           <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-4 md:p-5">
             <h3 className="text-white font-semibold text-sm mb-3 flex items-center gap-2">
               <i className="ri-tools-line text-red-400" />
-              Bulk actions
+              Quick actions
             </h3>
-            <div className="flex flex-col xl:flex-row xl:items-center gap-2 xl:gap-3">
-              <div className="flex gap-2">
+            <div className="space-y-3">
+              {/* Open/Close all */}
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setAllOpenState(true)}
-                  className="px-3 py-2 rounded-lg bg-gray-800/60 border border-gray-700 text-gray-200 hover:bg-gray-700"
+                  className="px-4 py-2 rounded-lg bg-green-600/20 border border-green-500/40 text-green-300 hover:bg-green-600/30 transition-colors flex items-center gap-2"
                 >
-                  Open all
+                  <i className="ri-door-open-line text-sm" />
+                  Open All Days
                 </button>
                 <button
                   type="button"
                   onClick={() => setAllOpenState(false)}
-                  className="px-3 py-2 rounded-lg bg-gray-800/60 border border-gray-700 text-gray-200 hover:bg-gray-700"
+                  className="px-4 py-2 rounded-lg bg-red-600/20 border border-red-500/40 text-red-300 hover:bg-red-600/30 transition-colors flex items-center gap-2"
                 >
-                  Close all
+                  <i className="ri-door-close-line text-sm" />
+                  Close All Days
                 </button>
               </div>
-              <div className="flex gap-2">
+
+              {/* Copy patterns */}
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => copyWeekdaysFrom("monday")}
-                  className="px-3 py-2 rounded-lg bg-gray-800/60 border border-gray-700 text-gray-200 hover:bg-gray-700"
-                  title="Copy Monday hours to Tue–Fri"
+                  className="px-4 py-2 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 hover:bg-blue-600/30 transition-colors flex items-center gap-2"
+                  title="Apply Monday's hours to Tuesday through Friday"
                 >
-                  Mon–Fri same (from Mon)
+                  <i className="ri-calendar-check-line text-sm" />
+                  Copy Mon → Tue-Fri
                 </button>
                 <button
                   type="button"
                   onClick={() => copyWeekendFrom("saturday")}
-                  className="px-3 py-2 rounded-lg bg-gray-800/60 border border-gray-700 text-gray-200 hover:bg-gray-700"
-                  title="Copy Saturday hours to Sunday"
+                  className="px-4 py-2 rounded-lg bg-purple-600/20 border border-purple-500/40 text-purple-300 hover:bg-purple-600/30 transition-colors flex items-center gap-2"
+                  title="Apply Saturday's hours to Sunday"
                 >
-                  Weekend same (from Sat)
+                  <i className="ri-calendar-2-line text-sm" />
+                  Copy Sat → Sun
                 </button>
               </div>
-              <div className="flex gap-2">
-                <label htmlFor="copyFrom" className="sr-only">
-                  Copy from
+
+              {/* Copy from specific day */}
+              <div className="flex items-center gap-3">
+                <label
+                  htmlFor="copyFrom"
+                  className="text-sm text-gray-300 font-medium"
+                >
+                  Copy one day to all:
                 </label>
                 <select
                   id="copyFrom"
-                  className="px-3 py-2 rounded-lg bg-gray-800/60 border border-gray-700 text-gray-200"
+                  className="px-3 py-2 rounded-lg bg-gray-800/60 border border-gray-700 text-gray-200 hover:border-gray-600 transition-colors"
                   defaultValue=""
                   onChange={(e) => {
                     const val = e.target.value;
-                    if (val) copyToAll(val);
+                    if (val) {
+                      copyToAll(val);
+                      // Show which day was copied
+                      const dayLabel = days.find((d) => d.key === val)?.label;
+                      console.log(`Copied ${dayLabel} hours to all days`);
+                    }
                     e.currentTarget.value = "";
                   }}
                 >
                   <option value="" disabled>
-                    Copy from…
+                    Select day to copy...
                   </option>
                   {days.map((d) => (
                     <option key={d.key} value={d.key} className="bg-gray-900">
-                      {d.label}
+                      {d.label}{" "}
+                      {data[d.key]?.isOpen
+                        ? `(${formatTime(data[d.key].openTime)} - ${formatTime(
+                            data[d.key].closeTime
+                          )})`
+                        : "(Closed)"}
                     </option>
                   ))}
                 </select>
-                <span className="text-xs text-gray-500 self-center">
-                  Copies selected day to all days
-                </span>
               </div>
             </div>
           </section>
