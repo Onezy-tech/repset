@@ -1,124 +1,109 @@
-"use client";
-import React, { useRef } from "react";
-import { X, Plus } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { useState } from "react";
+'use client';
 
-// List of default options
-const DEFAULT_AMENITIES = [
-  "Pool",
-  "Sauna",
-  "Free Weights",
-  "Yoga",
-  "Cardio",
-  "Personal Training",
-  "Parking",
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+interface AmenitiesMultiSelectProps {
+  selectedAmenities: string[];
+  onSelectionChange: (amenities: string[]) => void;
+  availableAmenities?: Array<{
+    id: string;
+    name: string;
+    icon: string;
+    category: string;
+  }>;
+}
+
+const defaultAmenities = [
+  { id: 'cardio', name: 'Cardio Equipment', icon: 'ri-heart-pulse-line', category: 'Equipment' },
+  { id: 'weights', name: 'Free Weights', icon: 'ri-weight-line', category: 'Equipment' },
+  { id: 'machines', name: 'Strength Machines', icon: 'ri-robot-line', category: 'Equipment' },
+  { id: 'lockers', name: 'Lockers', icon: 'ri-lock-line', category: 'Facilities' },
+  { id: 'showers', name: 'Showers', icon: 'ri-drop-line', category: 'Facilities' },
+  { id: 'parking', name: 'Parking', icon: 'ri-car-line', category: 'Convenience' },
+  { id: 'wifi', name: 'WiFi', icon: 'ri-wifi-line', category: 'Convenience' },
+  { id: 'personal-training', name: 'Personal Training', icon: 'ri-user-star-line', category: 'Services' },
 ];
 
-type AmenitiesMultiInputProps = {
-  value: string[];
-  onChange: (value: string[]) => void;
-};
+export default function AmenitiesMultiSelect({
+  selectedAmenities,
+  onSelectionChange,
+  availableAmenities = defaultAmenities
+}: AmenitiesMultiSelectProps) {
+  const [searchTerm, setSearchTerm] = useState('');
 
-export const AmenitiesMultiInput: React.FC<AmenitiesMultiInputProps> = ({
-  value,
-  onChange,
-}) => {
-  const [input, setInput] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const available = DEFAULT_AMENITIES.filter((a) => !value.includes(a)).filter(
-    (a) => a.toLowerCase().includes(input.trim().toLowerCase())
+  const filteredAmenities = availableAmenities.filter(amenity =>
+    amenity.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Add amenity
-  const handleAdd = (item: string) => {
-    if (!item.trim() || value.includes(item)) return;
-    onChange([...value, item]);
-    setInput("");
-    inputRef.current?.focus();
+  const toggleAmenity = (amenityId: string) => {
+    const newSelection = selectedAmenities.includes(amenityId)
+      ? selectedAmenities.filter(id => id !== amenityId)
+      : [...selectedAmenities, amenityId];
+    
+    onSelectionChange(newSelection);
   };
 
-  // Remove amenity
-  const handleRemove = (item: string) => {
-    onChange(value.filter((v) => v !== item));
-  };
-
-  // Enter key to add
-  const onInputKeyDown = (e: React.KeyboardEvent) => {
-    if (
-      (e.key === "Enter" || e.key === ",") &&
-      input.trim() &&
-      !value.includes(input.trim())
-    ) {
-      e.preventDefault();
-      handleAdd(input.trim());
+  const groupedAmenities = filteredAmenities.reduce((acc, amenity) => {
+    if (!acc[amenity.category]) {
+      acc[amenity.category] = [];
     }
-    if (e.key === "Backspace" && !input && value.length > 0) {
-      handleRemove(value[value.length - 1]);
-    }
-  };
+    acc[amenity.category].push(amenity);
+    return acc;
+  }, {} as Record<string, typeof availableAmenities>);
 
   return (
-    <div>
-      <div className="flex flex-wrap gap-2 mb-2">
-        {value.map((v) => (
-          <span
-            key={v}
-            className="flex items-center bg-red-50 border border-red-300 px-2 py-1 rounded-full text-red-600 text-xs"
-          >
-            {v}
-            <button
-              type="button"
-              className="ml-1 p-0.5 hover:bg-red-100 rounded-full"
-              onClick={() => handleRemove(v)}
-              tabIndex={-1}
-            >
-              <X className="w-3 h-3" />
-            </button>
-          </span>
+    <div className="space-y-4">
+      {/* Search */}
+      <div className="relative">
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Search amenities..."
+          className="w-full px-4 py-2 pl-10 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-red-500"
+        />
+        <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+      </div>
+
+      {/* Amenities by Category */}
+      <div className="space-y-6">
+        {Object.entries(groupedAmenities).map(([category, amenities]) => (
+          <div key={category}>
+            <h4 className="text-white font-medium mb-3">{category}</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {amenities.map((amenity) => (
+                <motion.button
+                  key={amenity.id}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => toggleAmenity(amenity.id)}
+                  className={`p-3 rounded-lg border transition-all duration-200 text-left ${
+                    selectedAmenities.includes(amenity.id)
+                      ? 'bg-red-500/20 border-red-500/50 text-red-400'
+                      : 'bg-gray-800/30 border-gray-700/50 text-gray-300 hover:border-red-500/30'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <i className={`${amenity.icon} text-lg`}></i>
+                    <span className="text-sm font-medium">{amenity.name}</span>
+                    {selectedAmenities.includes(amenity.id) && (
+                      <i className="ri-check-line text-green-400 ml-auto"></i>
+                    )}
+                  </div>
+                </motion.button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
-      <div className="flex gap-2">
-        <Input
-          ref={inputRef}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={onInputKeyDown}
-          placeholder="Add amenity or choose from list..."
-          className="flex-1"
-        />
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="px-2"
-          onClick={() => handleAdd(input.trim())}
-          disabled={!input.trim() || value.includes(input.trim())}
-          aria-label="Add custom amenity"
-        >
-          <Plus className="w-4 h-4" />
-        </Button>
+
+      {/* Selected Count */}
+      <div className="text-center">
+        <p className="text-gray-400 text-sm">
+          {selectedAmenities.length} amenities selected
+        </p>
       </div>
-      {available.length > 0 && (
-        <div className="flex flex-wrap mt-2 gap-2">
-          {available.map((a) => (
-            <button
-              type="button"
-              key={a}
-              onClick={() => handleAdd(a)}
-              className={cn(
-                "text-xs border px-2 py-1 rounded-full hover:bg-orange-100 hover:border-orange-400 transition",
-                "bg-orange-50 border-orange-200 text-orange-700"
-              )}
-            >
-              {a}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
-};
+}

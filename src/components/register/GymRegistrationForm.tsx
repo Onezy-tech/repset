@@ -1,518 +1,515 @@
 "use client";
 
-import React, { useState } from "react";
-import { useForm, Controller, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Progress } from "@/components/ui/progress";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { Info, MapPin, Camera, Check, Loader2 } from "lucide-react";
-import { AddressAutocompleteInputWithMap } from "./AddressAutocompleteInputWithMap";
-import { FormLabel } from "./FormLabel";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/ui/select";
+import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { AmenitiesMultiInput } from "./AmenitiesMultiSelect";
-import { UploadImageInput } from "./UploadImageInput";
-import { useFormErrorHandler } from "@/lib/errors";
+import BasicInfoStep from "./BasicInfoStep";
+import ContactLocationStep from "./ContactLocationStep";
+import WorkingHoursStep from "./WorkingHoursStep";
+import AmenitiesStep from "./AmenitiesStep";
+import BrandingMediaStep from "./BrandingMediaStep";
+import PoliciesComplianceStep from "./PoliciesComplianceStep";
+import ReviewSubmitStep from "./ReviewSubmitStep";
+import RegisterGymLayout from "./RegisterGymLayout";
 import { api } from "@/trpc";
 
-// SCHEMA & CONSTANTS
-const workingHoursSchema = z.object({
-  day: z.string(),
-  open: z.string(),
-  close: z.string(),
-  isOpen: z.boolean(),
-});
+// -----------------
+// 1) UI State model
+// -----------------
+type GymData = {
+  basics: {
+    gymName: string;
+    description: string;
+    timezone: string;
+  };
+  contactLocation: {
+    address: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+    phone: string;
+    email: string;
+    website: string;
+    latitude: number | undefined;
+    longitude: number | undefined;
+  };
+  workingHours: Record<
+    | "monday"
+    | "tuesday"
+    | "wednesday"
+    | "thursday"
+    | "friday"
+    | "saturday"
+    | "sunday",
+    { isOpen: boolean; openTime: string; closeTime: string }
+  >;
+  amenities: string[];
+  branding: {
+    logoUrl: string | undefined;
+    coverImageUrl: string | undefined;
+    galleryImages: Array<{
+      url: string;
+      caption: string;
+      order: number;
+    }>;
+  };
+  policies: { termsAccepted: boolean };
+};
 
-const formSchema = z.object({
-  name: z.string().min(2),
-  address: z.string().min(5),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
-  phone: z.string().optional(),
-  email: z.string().email().optional(),
-  website: z.string().url().optional().or(z.literal("")),
-  timezone: z.string().min(1),
-  amenities: z.array(z.string()).optional(),
-  images: z
-    .array(
-      z.object({
-        url: z.string().url(),
-        order: z.number().optional(),
-        caption: z.string().optional(),
-      })
-    )
-    .optional(),
-  description: z.string().max(250).optional(),
-  workingHours: z.array(workingHoursSchema),
-});
-export type GymForm = z.infer<typeof formSchema>;
-
-const DEFAULT_WORKING_HOURS = [
-  { day: "Monday", open: "06:00", close: "22:00", isOpen: true },
-  { day: "Tuesday", open: "06:00", close: "22:00", isOpen: true },
-  { day: "Wednesday", open: "06:00", close: "22:00", isOpen: true },
-  { day: "Thursday", open: "06:00", close: "22:00", isOpen: true },
-  { day: "Friday", open: "06:00", close: "22:00", isOpen: true },
-  { day: "Saturday", open: "08:00", close: "20:00", isOpen: true },
-  { day: "Sunday", open: "08:00", close: "18:00", isOpen: false },
-];
-
-const STEPS = [
-  {
-    title: "Basic Info",
-    icon: <MapPin size={20} />,
-    tip: "Start with your gym’s core details",
+const initialGymData: GymData = {
+  basics: { gymName: "", description: "", timezone: "Asia/Kolkata" },
+  contactLocation: {
+    address: "",
+    city: "",
+    state: "",
+    postalCode: "",
+    country: "India",
+    phone: "",
+    email: "",
+    website: "",
+    latitude: undefined,
+    longitude: undefined,
   },
-  {
-    title: "Details",
-    icon: <Info size={20} />,
-    tip: "Add amenities & opening hours",
+  workingHours: {
+    monday: { isOpen: true, openTime: "06:00", closeTime: "22:00" },
+    tuesday: { isOpen: true, openTime: "06:00", closeTime: "22:00" },
+    wednesday: { isOpen: true, openTime: "06:00", closeTime: "22:00" },
+    thursday: { isOpen: true, openTime: "06:00", closeTime: "22:00" },
+    friday: { isOpen: true, openTime: "06:00", closeTime: "22:00" },
+    saturday: { isOpen: true, openTime: "08:00", closeTime: "20:00" },
+    sunday: { isOpen: false, openTime: "08:00", closeTime: "18:00" },
   },
-  {
-    title: "Finish",
-    icon: <Camera size={20} />,
-    tip: "Add images & review everything",
-  },
-];
+  amenities: [],
+  branding: { logoUrl: undefined, coverImageUrl: undefined, galleryImages: [] },
+  policies: { termsAccepted: false },
+};
 
-const TIMEZONE_OPTIONS = [
-  { value: "Asia/Kolkata", label: "Asia/Kolkata" },
-  { value: "America/New_York", label: "America/New_York" },
-  { value: "Europe/London", label: "Europe/London" },
-  { value: "Australia/Sydney", label: "Australia/Sydney" },
-];
+// ------------------------------
+// 2) Map UI → your API input
+// ------------------------------
+function mapToCreateGymInput(g: GymData) {
+  // Convert step-model to API input format
+  return {
+    name: g.basics.gymName,
+    address: [
+      g.contactLocation.address,
+      g.contactLocation.city,
+      g.contactLocation.state,
+      g.contactLocation.postalCode,
+      g.contactLocation.country,
+    ]
+      .filter(Boolean)
+      .join(", "),
+    description: g.basics.description || undefined,
+    phone: g.contactLocation.phone || undefined,
+    email: g.contactLocation.email || undefined,
+    website: g.contactLocation.website || undefined,
+    latitude: g.contactLocation.latitude,
+    longitude: g.contactLocation.longitude,
+    timezone: g.basics.timezone,
+    workingHours: Object.entries(g.workingHours)
+      .filter(([, v]) => v.isOpen)
+      .map(([day, v]) => ({
+        day: day[0].toUpperCase() + day.slice(1), // Monday, Tuesday, ...
+        open: v.openTime,
+        close: v.closeTime,
+        isOpen: true,
+      })),
+    amenities: g.amenities,
+    logoUrl: g.branding.logoUrl,
+    coverImageUrl: g.branding.coverImageUrl,
+    galleryImages: g.branding.galleryImages,
+  };
+}
 
+// ------------------------------
+// 3) Page component
+// ------------------------------
 export function GymRegistrationForm() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const { handleFormError } = useFormErrorHandler();
+  const [gymData, setGymData] = useState<GymData>(initialGymData);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
-  const {
-    control,
-    formState: { errors },
-    setValue,
-    trigger,
-    watch,
-    handleSubmit,
-  } = useForm<GymForm>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      address: "",
-      latitude: undefined,
-      longitude: undefined,
-      phone: "",
-      email: "",
-      website: "",
-      timezone: "Asia/Kolkata",
-      amenities: [],
-      images: [],
-      description: "",
-      workingHours: DEFAULT_WORKING_HOURS,
-    },
-    mode: "onTouched",
-  });
+  const steps = [
+    "basics",
+    "contact",
+    "hours",
+    "amenities",
+    "branding",
+    "policies",
+    "review",
+  ] as const;
 
-  const { fields: workingFields } = useFieldArray({
-    name: "workingHours",
-    control,
-  });
+  const update = <K extends keyof GymData>(k: K, patch: Partial<GymData[K]>) =>
+    setGymData((prev) => ({ ...prev, [k]: { ...prev[k], ...patch } }));
 
-  const latitude = watch("latitude");
-  const longitude = watch("longitude");
+  // ---- Validation borrowed from your new page.tsx (light) ----
+  function validateCurrent(): boolean {
+    const e: Record<string, string> = {};
 
-  // tRPC mutation for creating gym
+    if (step === 0) {
+      // Basic Info validation
+      if (!gymData.basics.gymName.trim()) {
+        e.gymName = "Gym name is required";
+      } else if (gymData.basics.gymName.length > 100) {
+        e.gymName = "Gym name must be less than 100 characters";
+      }
+
+      if (!gymData.basics.description.trim()) {
+        e.description = "Description is required";
+      } else if (gymData.basics.description.length < 20) {
+        e.description = "Description must be at least 20 characters";
+      }
+
+      if (!gymData.basics.timezone) e.timezone = "Timezone is required";
+    } else if (step === 1) {
+      // Contact & Location validation
+      const c = gymData.contactLocation;
+      if (!c.address.trim()) e.address = "Street address is required";
+      if (!c.city.trim()) e.city = "City is required";
+      if (!c.state.trim()) e.state = "State/Province is required";
+      if (!c.postalCode.trim()) e.postalCode = "Postal code is required";
+      if (!c.phone.trim()) e.phone = "Phone number is required";
+      if (!c.email.trim()) {
+        e.email = "Email address is required";
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) {
+        e.email = "Please enter a valid email address";
+      }
+
+      if (c.website && c.website.trim() && !c.website.match(/^https?:\/\/.+/)) {
+        e.website =
+          "Please enter a valid website URL (starting with http:// or https://)";
+      }
+
+      if (c.latitude == undefined || c.longitude == undefined) {
+        e.coordinates = "Please select your location on the map";
+      }
+    } else if (step === 2) {
+      // Working Hours validation
+      const hasOpenDays = Object.values(gymData.workingHours).some(
+        (day) => day.isOpen
+      );
+      if (!hasOpenDays)
+        e.workingHours = "Your gym must be open at least one day per week";
+
+      // Validate time format for open days
+      Object.entries(gymData.workingHours).forEach(([day, hours]) => {
+        if (hours.isOpen) {
+          if (!hours.openTime || !hours.closeTime) {
+            e[`${day}Time`] = `Please set opening and closing times for ${day}`;
+          } else if (hours.openTime >= hours.closeTime) {
+            e[
+              `${day}Time`
+            ] = `Closing time must be after opening time for ${day}`;
+          }
+        }
+      });
+    } else if (step === 5) {
+      // Policies validation
+      if (!gymData.policies.termsAccepted)
+        e.terms = "You must accept the terms and conditions to continue";
+    }
+
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  const onNext = () => {
+    if (validateCurrent()) {
+      setStep((s) => Math.min(s + 1, steps.length - 1));
+      // Clear errors when successfully moving to next step
+      setErrors({});
+    }
+  };
+  const onPrev = () => setStep((s) => Math.max(s - 1, 0));
+
+
+
+  // ---- Real tRPC mutation ----
   const createGymMutation = api.gym.create.createGym.useMutation({
     onSuccess: (result) => {
-      if (result.success) {
-        toast.success("🎉 Gym registered successfully!");
-        if (result.data) {
-          router.push(`/${result.data.id}/admin/dashboard`);
-        }
-      } else {
-        toast.error("Failed to register gym. Please try again.");
-      }
+      console.log("Gym created successfully:", result);
+      toast.success(
+        "🎉 Gym registered successfully! Complete your subscription to proceed with approval."
+      );
+      setSubmitted(true);
+      // Redirect to pending page with gym ID
+      setTimeout(() => {
+        router.push(`/gym/pending?gymId=${result.data.id}`);
+      }, 2000);
     },
     onError: (error) => {
-      handleFormError(error);
+      console.error("Gym creation failed:", error);
+      let errorMessage = "Failed to register gym. Please try again.";
+
+      if (error.message.includes("UNAUTHORIZED")) {
+        errorMessage = "Please sign in to register your gym.";
+        // Redirect to sign in page
+        setTimeout(() => {
+          router.push("/sign-in");
+        }, 2000);
+      } else if (error.message.includes("BAD_REQUEST")) {
+        errorMessage = error.message;
+      } else if (error.message.includes("validation")) {
+        errorMessage = "Please check your form data and try again.";
+      }
+
+      toast.error(errorMessage);
     },
   });
 
-  // Handle final gym creation (only called on last step submit)
-  const handleGymCreation = async () => {
+  const handleSubmit = async () => {
+    if (!validateCurrent()) return;
+    setSubmitting(true);
     try {
-      // Get current form values
-      const formData = watch();
-
-      // Transform form data to match API expectations
-      const gymData = {
-        name: formData.name,
-        address: formData.address,
-        description: formData.description,
-        phone: formData.phone,
-        email: formData.email,
-        website: formData.website === "" ? undefined : formData.website,
-        latitude: formData.latitude,
-        longitude: formData.longitude,
-        timezone: formData.timezone,
-        workingHours: formData.workingHours?.filter((wh) => wh.isOpen) || [],
-        amenities: formData.amenities || [],
-        images:
-          formData.images?.map((img, index) => ({
-            url: img.url,
-            caption: img.caption,
-            order: img.order ?? index,
-          })) || [],
-      };
-
-      await createGymMutation.mutateAsync(gymData);
+      const payload = mapToCreateGymInput(gymData);
+      console.log("Submitting gym registration:", payload);
+      await createGymMutation.mutateAsync(payload);
     } catch (error) {
-      // Error is already handled in onError callback
-      console.error("Submit error:", error);
+      console.error("Gym registration error:", error);
+      // Error handling is done in the mutation's onError callback
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  // Dummy submit handler to prevent form submission
-  const onSubmit = (data: GymForm) => {
-    // This should never be called since we prevent default
-    console.log("Form onSubmit called - this should not happen");
-  };
-
-  const percent = Math.round(((step + 1) / STEPS.length) * 100);
-
-  const nextStep = async () => {
-    let valid = false;
-    if (step === 0) valid = await trigger(["name", "address", "timezone"]);
-    else if (step === 1) valid = await trigger(["amenities", "workingHours"]);
-    else if (step === 2) valid = await trigger(["images", "description"]);
-    else valid = true;
-    if (valid) setStep((s) => s + 1);
-  };
+  // ---- Render current step ----
+  const stepView = (() => {
+    switch (step) {
+      case 0:
+        return (
+          <BasicInfoStep
+            data={gymData.basics}
+            onChange={(d) => update("basics", d)}
+            errors={errors}
+          />
+        );
+      case 1:
+        return (
+          <ContactLocationStep
+            data={gymData.contactLocation}
+            onChange={(d) => update("contactLocation", d)}
+            errors={errors}
+          />
+        );
+      case 2:
+        return (
+          <WorkingHoursStep
+            data={gymData.workingHours}
+            onChange={(d) =>
+              setGymData((prev) => ({ ...prev, workingHours: d }))
+            }
+            errors={errors}
+          />
+        );
+      case 3:
+        return (
+          <AmenitiesStep
+            data={gymData.amenities}
+            onChange={(list) =>
+              setGymData((prev) => ({ ...prev, amenities: list }))
+            }
+            errors={errors}
+          />
+        );
+      case 4:
+        return (
+          <BrandingMediaStep
+            data={gymData.branding}
+            onChange={(d) => update("branding", d)}
+            errors={errors}
+          />
+        );
+      case 5:
+        return (
+          <PoliciesComplianceStep
+            data={gymData.policies}
+            onChange={(d) => update("policies", d)}
+            errors={errors}
+          />
+        );
+      default:
+        return (
+          <ReviewSubmitStep
+            gymData={gymData}
+            onSubmit={handleSubmit}
+            isSubmitting={submitting || createGymMutation.isPending}
+            submitSuccess={submitted}
+            errors={errors}
+          />
+        );
+    }
+  })();
 
   return (
-    <div className="max-w-2xl mx-auto bg-white/95 rounded-2xl shadow-2xl p-8 overflow-y-auto w-full">
-      <Progress value={percent} className="h-2 mb-6 rounded-full" />
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        {STEPS.map((s, i) => (
-          <div key={i} className="text-center">
-            <div
-              className={`p-2 rounded-full inline-block shadow transition-all ${
-                i === step
-                  ? "bg-gradient-to-r from-red-600 to-orange-500 text-white scale-110"
-                  : "bg-gray-100 text-gray-500"
-              }`}
-            >
-              {s.icon}
-            </div>
-            <div
-              className={`mt-2 font-semibold text-base ${
-                i === step ? "text-gray-900" : "text-gray-400"
-              }`}
-            >
-              {s.title}
-            </div>
-            <div className="text-xs text-gray-400">{s.tip}</div>
-          </div>
-        ))}
-      </div>
-      <form
-        className="text-black"
-        onSubmit={
-          step === STEPS.length - 1
-            ? handleSubmit(onSubmit)
-            : (e) => e.preventDefault()
-        }
-      >
-        <AnimatePresence mode="wait">
-          {step === 0 && (
-            <motion.div
-              key="step1"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-4"
-            >
-              <FormLabel label="Gym Name" required error={errors.name?.message}>
-                <Controller
-                  name="name"
-                  control={control}
-                  render={({ field }) => (
-                    <Input {...field} placeholder="Gold's Gym" />
-                  )}
-                />
-              </FormLabel>
-              <FormLabel
-                label="Address"
-                required
-                hint="Type or use map"
-                error={errors.address?.message}
-              >
-                <Controller
-                  name="address"
-                  control={control}
-                  render={({ field }) => (
-                    <AddressAutocompleteInputWithMap
-                      value={field.value || ""}
-                      onChange={field.onChange}
-                      lat={latitude}
-                      lng={longitude}
-                      setLatLng={(lat: number, lng: number) => {
-                        setValue("latitude", lat);
-                        setValue("longitude", lng);
-                      }}
-                    />
-                  )}
-                />
-              </FormLabel>
-              <div className="grid grid-cols-2 gap-4">
-                <FormLabel label="Phone">
-                  <Controller
-                    name="phone"
-                    control={control}
-                    render={({ field }) => (
-                      <Input {...field} placeholder="Contact No." />
-                    )}
-                  />
-                </FormLabel>
-                <FormLabel label="Email" error={errors.email?.message}>
-                  <Controller
-                    name="email"
-                    control={control}
-                    render={({ field }) => (
-                      <Input {...field} placeholder="Gym Email" />
-                    )}
-                  />
-                </FormLabel>
-              </div>
-              <div className="grid grid-cols-2 gap-4 mt-4">
-                <FormLabel label="Website">
-                  <Controller
-                    name="website"
-                    control={control}
-                    render={({ field }) => (
-                      <Input {...field} placeholder="https://..." />
-                    )}
-                  />
-                </FormLabel>
-                <FormLabel
-                  label="Timezone"
-                  required
-                  error={errors.timezone?.message}
-                >
-                  <Controller
-                    name="timezone"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger className="w-full">
-                          {TIMEZONE_OPTIONS.find((t) => t.value === field.value)
-                            ?.label || "Select timezone"}
-                        </SelectTrigger>
-                        <SelectContent>
-                          {TIMEZONE_OPTIONS.map((tz) => (
-                            <SelectItem key={tz.value} value={tz.value}>
-                              {tz.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </FormLabel>
-              </div>
-            </motion.div>
-          )}
-
-          {step === 1 && (
-            <motion.div
-              key="step2"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-4"
-            >
-              <Separator className="my-4" />
-              <FormLabel label="Amenities">
-                <Controller
-                  name="amenities"
-                  control={control}
-                  render={({ field }) => (
-                    <AmenitiesMultiInput
-                      value={field.value || []}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-              </FormLabel>
-              <Separator className="my-4 " />
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Day</TableHead>
-                    <TableHead>Open</TableHead>
-                    <TableHead>Close</TableHead>
-                    <TableHead>Open?</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {workingFields.map((f, idx) => (
-                    <TableRow key={f.id}>
-                      <TableCell>{f.day}</TableCell>
-                      <TableCell>
-                        <Controller
-                          name={`workingHours.${idx}.open`}
-                          control={control}
-                          render={({ field }) => (
-                            <Input
-                              {...field}
-                              type="time"
-                              disabled={!watch(`workingHours.${idx}.isOpen`)}
-                            />
-                          )}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Controller
-                          name={`workingHours.${idx}.close`}
-                          control={control}
-                          render={({ field }) => (
-                            <Input
-                              {...field}
-                              type="time"
-                              disabled={!watch(`workingHours.${idx}.isOpen`)}
-                            />
-                          )}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Controller
-                          name={`workingHours.${idx}.isOpen`}
-                          control={control}
-                          render={({ field }) => (
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          )}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </motion.div>
-          )}
-
-          {step === 2 && (
-            <motion.div
-              key="step3"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-4"
-            >
-              <Separator className="my-4" />
-              <FormLabel label="Images">
-                <Controller
-                  name="images"
-                  control={control}
-                  render={({ field }) => (
-                    <UploadImageInput
-                      value={field.value || []}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-              </FormLabel>
-              <FormLabel
-                label="Description"
-                hint="Max 250 chars"
-                error={errors.description?.message}
-              >
-                <Controller
-                  name="description"
-                  control={control}
-                  render={({ field }) => <Textarea {...field} />}
-                />
-              </FormLabel>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className="flex justify-between mt-6 gap-2">
-          <Button
-            variant="outline"
-            type="button"
-            onClick={() => setStep((s) => s - 1)}
-            disabled={step === 0}
-            className="text-gray-600 border-gray-300 bg-gray-100"
+    <RegisterGymLayout>
+      <div className="w-full px-6 py-12">
+        <div className="mx-auto max-w-7xl">
+          {/* Header Section */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-12"
           >
-            Previous
-          </Button>
-          {step < STEPS.length - 1 ? (
-            <Button
-              type="button"
-              onClick={nextStep}
-              className="bg-gradient-to-r from-red-600 to-orange-500 text-white"
-            >
-              Next
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              onClick={async () => {
-                // Validate final step before submission
-                const isValid = await trigger();
-                if (isValid) {
-                  await handleGymCreation();
-                }
-              }}
-              disabled={createGymMutation.isPending}
-              className="bg-gradient-to-r from-red-600 to-orange-500 text-white disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {createGymMutation.isPending ? (
-                <>
-                  <Loader2 className="inline-block mr-2 h-4 w-4 animate-spin" />
-                  Creating Gym...
-                </>
-              ) : (
-                <>
-                  <Check className="inline-block mr-2" />
-                  Register Gym
-                </>
-              )}
-            </Button>
-          )}
-        </div>
-      </form>
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+              Register Your Gym
+            </h1>
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">
+              Join our platform and connect with fitness enthusiasts in your
+              area. Let's get your gym set up in just a few simple steps.
+            </p>
+            
+            {/* Information about the process */}
+            <div className="mt-6 p-4 bg-blue-900/20 rounded-lg border border-blue-700/30">
+              <div className="flex items-center justify-center gap-2 text-blue-400">
+                <i className="ri-information-line text-lg"></i>
+                <span className="text-sm">
+                  Your registration will be reviewed and you'll be notified once approved.
+                </span>
+              </div>
+            </div>
+          </motion.div>
 
-      <p className="mt-8 text-sm text-center text-gray-500 flex items-center justify-center gap-1">
-        <Info size={16} /> All fields marked{" "}
-        <span className="text-red-500">*</span> are required.
-      </p>
-    </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="bg-black/40 backdrop-blur-xl border border-gray-800/60 rounded-3xl p-8 md:p-12 shadow-2xl shadow-black/50"
+          >
+            {/* Progress Indicator */}
+            <div className="mb-12">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-red-500 to-red-600 flex items-center justify-center text-white font-bold">
+                    {step + 1}
+                  </div>
+                  <div>
+                    <span className="text-white font-semibold text-lg">
+                      Step {step + 1} of {steps.length}
+                    </span>
+                    <p className="text-gray-400 text-sm">
+                      {steps[step].charAt(0).toUpperCase() +
+                        steps[step].slice(1)}{" "}
+                      Information
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="text-red-400 font-medium text-lg">
+                    {Math.round(((step + 1) / steps.length) * 100)}%
+                  </span>
+                  <p className="text-gray-400 text-sm">Complete</p>
+                </div>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="relative">
+                <div className="w-full h-3 bg-gray-800/60 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full bg-gradient-to-r from-red-500 via-red-600 to-red-500 rounded-full shadow-lg shadow-red-500/30"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${((step + 1) / steps.length) * 100}%` }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                  />
+                </div>
+
+                {/* Step Indicators */}
+                <div className="flex justify-between mt-4">
+                  {steps.map((stepName, index) => (
+                    <div key={stepName} className="flex flex-col items-center">
+                      <div
+                        className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                          index <= step
+                            ? "bg-red-500 shadow-lg shadow-red-500/50"
+                            : "bg-gray-700"
+                        }`}
+                      />
+                      <span
+                        className={`text-xs mt-2 transition-colors duration-300 ${
+                          index <= step
+                            ? "text-red-400 font-medium"
+                            : "text-gray-500"
+                        }`}
+                      >
+                        {stepName.charAt(0).toUpperCase() + stepName.slice(1)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Step Content */}
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+              className="min-h-[500px]"
+            >
+              {stepView}
+            </motion.div>
+
+            {/* Navigation */}
+            <div className="mt-12 pt-8 border-t border-gray-800/50">
+              <div className="flex justify-between items-center gap-4">
+                <button
+                  onClick={onPrev}
+                  disabled={step === 0}
+                  className="px-8 py-4 rounded-xl border-2 border-gray-700 text-gray-300 hover:border-gray-600 hover:text-white hover:bg-gray-800/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-3 font-medium"
+                >
+                  <i className="ri-arrow-left-line text-lg"></i>
+                  Previous
+                </button>
+
+                <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <i className="ri-information-line"></i>
+                  <span>All fields marked with * are required</span>
+                </div>
+
+                {step < steps.length - 1 ? (
+                  <button
+                    onClick={onNext}
+                    className="px-8 py-4 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-semibold transition-all duration-200 flex items-center gap-3 shadow-lg shadow-red-500/25 hover:shadow-red-500/40 hover:scale-105"
+                  >
+                    Continue
+                    <i className="ri-arrow-right-line text-lg"></i>
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleSubmit}
+                    disabled={
+                      submitting ||
+                      createGymMutation.isPending ||
+                      !gymData.policies.termsAccepted
+                    }
+                    className="px-8 py-4 rounded-xl bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-3 shadow-lg shadow-green-500/25 hover:shadow-green-500/40 hover:scale-105 disabled:hover:scale-100"
+                  >
+                    {submitting || createGymMutation.isPending ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                        Creating Gym...
+                      </>
+                    ) : (
+                      <>
+                        <i className="ri-rocket-line text-lg"></i>
+                        Register Gym
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </RegisterGymLayout>
   );
 }

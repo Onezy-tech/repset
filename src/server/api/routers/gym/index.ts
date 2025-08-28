@@ -11,6 +11,7 @@ import { createPlanRouter } from "./plans/createPlan";
 import { getGymPlansRouter } from "./plans/getGymPlans";
 import { memberInvitesRouter } from "./member/memberInvites";
 import { staffInvitesRouter } from "./staff/staffInvites";
+import { gymStatusRouter } from "./status";
 
 export const gymRouter = router({
   create: createGymRouter,
@@ -24,6 +25,7 @@ export const gymRouter = router({
   getPlans: getGymPlansRouter,
   memberInvites: memberInvitesRouter,
   staffInvites: staffInvitesRouter,
+  status: gymStatusRouter,
 });
 
 

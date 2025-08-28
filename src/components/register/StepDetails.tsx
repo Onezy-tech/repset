@@ -1,45 +1,44 @@
-"use client";
+'use client';
 
-import React from "react";
-import { Controller, useFormContext, useFieldArray } from "react-hook-form";
-import { Separator } from "@/components/ui/separator";
-import { WorkingHoursTable } from "./WorkingHoursTable";
-import { FormLabel } from "./FormLabel";
-import { AmenitiesMultiInput } from "./AmenitiesMultiSelect";
+import { motion } from 'framer-motion';
 
-export function StepDetails() {
-  const {
-    control,
-    watch,
-    formState: { errors },
-  } = useFormContext();
-  const { fields } = useFieldArray({ name: "workingHours", control });
+interface StepDetailsProps {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+  stepNumber?: number;
+  totalSteps?: number;
+}
 
+export default function StepDetails({
+  title,
+  description,
+  children,
+  stepNumber,
+  totalSteps
+}: StepDetailsProps) {
   return (
-    <div className="space-y-4">
-      <Separator className="my-4" />
-      <FormLabel label="Amenities">
-        <Controller
-          name="amenities"
-          control={control}
-          render={({ field }) => (
-            <AmenitiesMultiInput
-              value={field.value || []}
-              onChange={field.onChange}
-            />
-          )}
-        />
-      </FormLabel>
-      <Separator className="my-4" />
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+      className="space-y-8"
+    >
+      {/* Header */}
+      <div className="text-center">
+        {stepNumber && totalSteps && (
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <span className="text-red-400 font-bold">Step {stepNumber}</span>
+            <span className="text-gray-400">of</span>
+            <span className="text-gray-400">{totalSteps}</span>
+          </div>
+        )}
+        <h2 className="text-3xl font-black text-white mb-2">{title}</h2>
+        <p className="text-gray-400">{description}</p>
+      </div>
 
-      <WorkingHoursTable
-        fields={fields.map((field) => ({
-          id: field.id,
-          day: (field as any).day ?? "",
-        }))}
-        control={control}
-        watch={watch}
-      />
-    </div>
+      {/* Content */}
+      <div>{children}</div>
+    </motion.div>
   );
 }

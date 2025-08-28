@@ -11,20 +11,33 @@ export const workingHoursSchema = z.object({
 });
 
 export const createGymInput = z.object({
-  name: z.string().min(1).max(100),
-  address: z.string().min(1),
-  description: z.string().optional(),
+  name: z.string().min(1, "Gym name is required").max(100, "Gym name must be less than 100 characters"),
+  address: z.string().min(1, "Address is required"),
+  description: z.string().min(20, "Description must be at least 20 characters").optional(),
   phone: z.string().optional(),
-  email: z.string().email().optional(),
+  email: z.string().email("Please enter a valid email address").optional(),
   website: z.preprocess(
     (v) => (v === "" ? undefined : v),
-    z.string().url().optional()
+    z.string().url("Please enter a valid website URL").optional()
   ),
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
-  timezone: z.string().default("UTC"),
+  timezone: z.string().default("Asia/Kolkata"),
   workingHours: z.array(workingHoursSchema).optional(),
   amenities: z.array(z.string()).optional(),
+  
+  // Branding and media fields
+  logoUrl: z.string().url("Invalid logo URL").optional(),
+  coverImageUrl: z.string().url("Invalid cover image URL").optional(),
+  galleryImages: z.array(
+    z.object({
+      url: z.string().url("Invalid image URL"),
+      caption: z.string().optional(),
+      order: z.number().default(0),
+    })
+  ).max(10, "Maximum 10 gallery images allowed").optional(),
+  
+  // Legacy images field for backward compatibility
   images: z
     .array(
       z.object({

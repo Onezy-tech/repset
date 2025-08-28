@@ -73,7 +73,7 @@ export default function Benefits() {
     <section
       id="benefits"
       ref={ref}
-      className="py-10 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-900 via-gray-950 to-gray-900 relative overflow-hidden"
+      className="bg-gradient-to-b from-gray-900 via-gray-950 to-gray-900 relative overflow-hidden"
     >
       {/* Background Elements */}
       <motion.div style={{ y }} className="absolute inset-0">
