@@ -1,5 +1,5 @@
 // src/server/routers/gym/index.ts
-import { createTRPCRouter } from "../../trpc";
+import { router } from "../../trpc";
 import { createGymRouter } from "./createGym";
 import { getGymsRouter } from "./getGyms";
 import { getByIdRouter } from "./getGymById";
@@ -13,7 +13,7 @@ import { memberInvitesRouter } from "./member/memberInvites";
 import { staffInvitesRouter } from "./staff/staffInvites";
 import { gymStatusRouter } from "./status";
 
-export const gymRouter = createTRPCRouter({
+export const gymRouter = router({
   create: createGymRouter,
   list: getGymsRouter,
   byId: getByIdRouter,

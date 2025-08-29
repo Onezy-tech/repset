@@ -1,11 +1,11 @@
 // src/server/routers/gym/updateGym.ts
 
 import { updateGym } from "@/server/services/gym";
-import { createTRPCRouter, protectedProcedure } from "../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { updateGymInput } from "./gymSchema";
 import { ApiResponse } from "@/types/types";
 
-export const updateGymRouter = createTRPCRouter({
+export const updateGymRouter = router({
   updateGym: protectedProcedure
     .input(updateGymInput)
     .mutation(async ({ ctx, input }) => {

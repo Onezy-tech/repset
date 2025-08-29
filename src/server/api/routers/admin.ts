@@ -1,7 +1,7 @@
 // src/server/api/routers/admin.ts
-import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import { router, publicProcedure } from "@/server/api/trpc";
 
-export const adminRouter = createTRPCRouter({
+export const adminRouter = router({
   // Test procedure to verify admin router is working
   test: publicProcedure.query(() => {
     return { success: true, message: "Admin router is working" };

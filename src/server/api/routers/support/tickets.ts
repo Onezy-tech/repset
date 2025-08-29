@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  createTRPCRouter,
+  router,
   protectedProcedure,
   memberProcedure,
   staffProcedure,
@@ -118,7 +118,7 @@ const getRoleBasedFilters = (
   return userFilters;
 };
 
-export const ticketsRouter = createTRPCRouter({
+export const ticketsRouter = router({
   /**
    * Create a new support ticket
    */

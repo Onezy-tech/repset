@@ -1,4 +1,4 @@
-import { protectedProcedure, createTRPCRouter } from "../../../trpc";
+import { protectedProcedure, router } from "../../../trpc";
 import {
   createStaffInviteInput,
   deleteStaffInviteInput,
@@ -16,7 +16,7 @@ import {
 } from "@/server/utils/errorHandling";
 import { AuthenticationError } from "@/lib/errors";
 
-export const staffInvitesRouter = createTRPCRouter({
+export const staffInvitesRouter = router({
   createStaffInvite: protectedProcedure
     .input(createStaffInviteInput)
     .mutation(async ({ ctx, input }) => {

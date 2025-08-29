@@ -9,7 +9,7 @@ import {
   getUserGrowthAnalytics,
   getRecentActivities,
 } from "@/server/services/superAdmin/analytics/platformAnalytics";
-import { protectedProcedure, createTRPCRouter } from "../../trpc";
+import { protectedProcedure, router } from "../../trpc";
 
 // Input schemas
 const getRevenueAnalyticsSchema = z.object({
@@ -24,7 +24,7 @@ const getRecentActivitiesSchema = z.object({
   limit: z.number().min(1).max(100).default(20),
 });
 
-export const superAdminAnalyticsRouter = createTRPCRouter({
+export const superAdminAnalyticsRouter = router({
   // Get platform statistics
   getPlatformStats: protectedProcedure.query(async ({ ctx }) => {
     // Verify SuperAdmin access

@@ -1,4 +1,4 @@
-import { createTRPCRouter } from "./trpc";
+import { router } from "./trpc";
 import { supportRouter } from "./routers/support";
 import { gymRouter } from "./routers/gym";
 import { platformRouter } from "./routers/platform";
@@ -14,7 +14,7 @@ import { googleRouter } from "./routers/google";
  *
  * All routers added in /api/routers should be manually added here.
  */
-export const appRouter = createTRPCRouter({
+export const appRouter = router({
   support: supportRouter,
   gym: gymRouter,
   platform: platformRouter,

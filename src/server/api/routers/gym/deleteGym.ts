@@ -1,11 +1,11 @@
 // src/server/routers/gym/deleteGym.ts
 import { deleteGym } from "@/server/services/gym";
-import { createTRPCRouter, protectedProcedure } from "../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { idInput } from "./gymSchema";
 import { ApiResponse } from "@/types/types";
 
 
-export const deleteGymRouter = createTRPCRouter({
+export const deleteGymRouter = router({
   deleteGym: protectedProcedure
     .input(idInput)
     .mutation(async ({ ctx, input }) => {

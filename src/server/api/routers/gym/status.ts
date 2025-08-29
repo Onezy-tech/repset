@@ -1,10 +1,10 @@
-import { createTRPCRouter, protectedProcedure } from "../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { z } from "zod";
 import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 import { GymStatus } from "@prisma/client";
 
-export const gymStatusRouter = createTRPCRouter({
+export const gymStatusRouter = router({
   getStatus: protectedProcedure
     .input(z.object({
       gymId: z.string(),

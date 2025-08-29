@@ -1,5 +1,5 @@
 // src/server/api/routers/gym/memberInvites.ts
-import { createTRPCRouter, protectedProcedure } from "../../../trpc";
+import { router, protectedProcedure } from "../../../trpc";
 import {
   createMemberInviteInput,
   getMemberInvitesInput,
@@ -14,7 +14,7 @@ import { ApiResponse, GymRole } from "@/types/types";
 import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { AuthenticationError } from "@/lib/errors";
 
-export const memberInvitesRouter = createTRPCRouter({
+export const memberInvitesRouter = router({
   // Create a new member invite
   createInvite: protectedProcedure
     .input(createMemberInviteInput)

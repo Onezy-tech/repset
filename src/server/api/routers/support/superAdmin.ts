@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { router, protectedProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
 import {
   TicketStatus,
@@ -51,7 +51,7 @@ const requireSuperAdmin = (ctx: any) => {
   }
 };
 
-export const superAdminRouter = createTRPCRouter({
+export const superAdminRouter = router({
   /**
    * Get comprehensive ticket dashboard with multi-role filtering
    */

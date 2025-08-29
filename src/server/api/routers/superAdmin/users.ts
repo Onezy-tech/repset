@@ -1,5 +1,5 @@
 // src/server/api/routers/superAdmin/users.ts
-import { protectedProcedure, createTRPCRouter } from "../../trpc";
+import { protectedProcedure, router } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { verifySuperAdminAccess } from "@/lib/superAdminAuth";
@@ -31,7 +31,7 @@ const getUserDetailsSchema = z.object({
   userId: z.string().cuid(),
 });
 
-export const superAdminUsersRouter = createTRPCRouter({
+export const superAdminUsersRouter = router({
   // Get all users with filtering and pagination
   getAllUsers: protectedProcedure
     .input(getAllUsersSchema)

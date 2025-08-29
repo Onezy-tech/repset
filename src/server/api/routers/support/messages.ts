@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { router, protectedProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
 import { MessageType } from "@/types/support";
 import { determineUserParticipantRole } from "@/lib/support/utils";
@@ -179,7 +179,7 @@ const checkMessageAccess = async (
   });
 };
 
-export const messagesRouter = createTRPCRouter({
+export const messagesRouter = router({
   /**
    * Send a new message in a ticket
    */

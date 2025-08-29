@@ -1,4 +1,4 @@
-import { createTRPCRouter, protectedProcedure } from "../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import {
   createPlatformSubscription,
   getPlatformSubscriptionByAdminId,
@@ -11,7 +11,7 @@ import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 import { PaymentStatus } from "@prisma/client";
 
-export const subscriptionRouter = createTRPCRouter({
+export const subscriptionRouter = router({
   create: protectedProcedure
     .input(
       z.object({

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 
 const cleanupOptionsSchema = z.object({
@@ -9,7 +9,7 @@ const cleanupOptionsSchema = z.object({
   cleanupOrphaned: z.boolean().optional().default(true),
 });
 
-export const cleanupMaintenanceRouter = createTRPCRouter({
+export const cleanupMaintenanceRouter = router({
   /**
    * Get cleanup statistics for a specific gym or all gyms
    */

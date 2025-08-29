@@ -1,6 +1,6 @@
 // src/server/api/routers/superAdmin/gyms.ts
 
-import { protectedProcedure, createTRPCRouter } from "../../trpc";
+import { protectedProcedure, router } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { verifySuperAdminAccess } from "@/lib/superAdminAuth";
@@ -39,7 +39,7 @@ const getGymDetailsSchema = z.object({
   gymId: z.string().cuid(),
 });
 
-export const superAdminGymsRouter = createTRPCRouter({
+export const superAdminGymsRouter = router({
   // Get all gyms with filtering and pagination
   getAllGyms: protectedProcedure
     .input(getAllGymsSchema)

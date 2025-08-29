@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { createTRPCRouter, publicProcedure, protectedProcedure } from "../../trpc";
+import { router, publicProcedure, protectedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { getOrCreateAdminProfile } from "@/server/services/user/getOrCreateAdminProfile";
 
 /**
  * User-related API endpoints
  */
-export const userRouter = createTRPCRouter({
+export const userRouter = router({
   // Create a new user
 
   createUser: publicProcedure

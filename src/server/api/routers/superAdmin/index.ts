@@ -3,9 +3,9 @@
 import { superAdminGymsRouter } from "./gyms";
 import { superAdminUsersRouter } from "./users";
 import { superAdminAnalyticsRouter } from "./analytics";
-import { createTRPCRouter } from "../../trpc";
+import { router } from "../../trpc";
 
-export const superAdminRouter = createTRPCRouter({
+export const superAdminRouter = router({
   gyms: superAdminGymsRouter,
   users: superAdminUsersRouter,
   analytics: superAdminAnalyticsRouter,

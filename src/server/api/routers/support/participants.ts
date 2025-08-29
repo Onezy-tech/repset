@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { router, protectedProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
 import { ParticipantRole } from "@prisma/client";
 import { determineUserParticipantRole } from "@/lib/support/utils";
@@ -56,7 +56,7 @@ const checkTicketAccess = async (ctx: any, ticketId: string) => {
   return ticket;
 };
 
-export const participantsRouter = createTRPCRouter({
+export const participantsRouter = router({
   /**
    * Get all participants for a ticket
    */

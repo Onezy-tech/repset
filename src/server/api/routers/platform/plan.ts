@@ -1,9 +1,9 @@
-import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { router, publicProcedure } from "../../trpc";
 import { getPlatformPlans, getPlatformPlanById } from "@/server/services/platform/planService";
 import { z } from "zod";
 import { ApiResponse } from "@/types/types";
 
-export const planRouter = createTRPCRouter({
+export const planRouter = router({
   getAll: publicProcedure.query(async ({ ctx }) => {
     const plans = await getPlatformPlans(ctx);
     return {

@@ -1,12 +1,12 @@
 // src/server/routers/gym/createGym.ts
 import { TRPCError } from "@trpc/server";
 import { createGym } from "@/server/services/gym";
-import { createTRPCRouter, protectedProcedure } from "../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { createGymInput } from "./gymSchema";
 import { ApiResponse } from "@/types/types";
 import { AuthenticationError, withServerErrorHandling } from "@/lib/errors";
 
-export const createGymRouter = createTRPCRouter({
+export const createGymRouter = router({
   createGym: protectedProcedure
     .input(createGymInput)
     .mutation(async ({ ctx, input }) => {

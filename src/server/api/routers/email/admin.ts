@@ -1,5 +1,5 @@
 // src/server/api/routers/email/admin.ts
-import { createTRPCRouter, protectedProcedure } from "../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import {
   bulkNotificationInput,
   scheduledTasksInput,
@@ -10,7 +10,7 @@ import { getScheduledEmailTasks } from "@/server/services/email/scheduledEmailTa
 import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 
-export const adminEmailRouter = createTRPCRouter({
+export const adminEmailRouter = router({
   // Send bulk notification (admin only)
   sendBulkNotification: protectedProcedure
     .input(bulkNotificationInput)
