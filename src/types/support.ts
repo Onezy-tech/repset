@@ -95,6 +95,7 @@ export interface TicketParticipant {
   role: ParticipantRole;
   joinedAt: Date;
   lastSeenAt?: Date;
+  leftAt?: Date;
 }
 
 export interface CreateTicketInput {

@@ -686,6 +686,7 @@ model TicketParticipant {
   role       ParticipantRole
   joinedAt   DateTime        @default(now())
   lastSeenAt DateTime?
+  leftAt     DateTime?       // When participant left the conversation (null = still active)
 
   @@unique([ticketId, userId])
   @@index([ticketId])
