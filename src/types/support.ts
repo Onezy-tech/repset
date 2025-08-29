@@ -106,6 +106,12 @@ export interface CreateTicketInput {
   originatingRole: GymRole;
   dashboardContext: string;
   gymId?: string;
+  attachments?: {
+    fileName: string;
+    fileUrl: string;
+    fileSize: number;
+    mimeType: string;
+  }[];
 }
 
 export interface SendMessageInput {

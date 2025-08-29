@@ -114,10 +114,10 @@ export function formatDuration(minutes: number): string {
 }
 
 /**
- * Validate file upload
+ * Validate file upload for support tickets
  */
 export function validateFileUpload(file: File): { isValid: boolean; error?: string } {
-  const maxSize = 10 * 1024 * 1024; // 10MB
+  const maxSize = 4 * 1024 * 1024; // 4MB
   const allowedTypes = [
     'image/jpeg',
     'image/png', 
@@ -127,14 +127,36 @@ export function validateFileUpload(file: File): { isValid: boolean; error?: stri
   ];
   
   if (file.size > maxSize) {
-    return { isValid: false, error: 'File size must be less than 10MB' };
+    return { isValid: false, error: 'File size must be less than 4MB' };
   }
   
   if (!allowedTypes.includes(file.type)) {
-    return { isValid: false, error: 'File type not supported' };
+    return { isValid: false, error: 'File type not supported. Allowed: JPEG, PNG, GIF, PDF, TXT' };
   }
   
   return { isValid: true };
+}
+
+/**
+ * Validate multiple files for support tickets
+ */
+export function validateSupportFiles(files: File[]): { isValid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  const maxFiles = 5;
+  
+  if (files.length > maxFiles) {
+    errors.push(`Maximum ${maxFiles} files allowed`);
+    return { isValid: false, errors };
+  }
+  
+  files.forEach((file, index) => {
+    const validation = validateFileUpload(file);
+    if (!validation.isValid) {
+      errors.push(`File ${index + 1} (${file.name}): ${validation.error}`);
+    }
+  });
+  
+  return { isValid: errors.length === 0, errors };
 }
 
 /**

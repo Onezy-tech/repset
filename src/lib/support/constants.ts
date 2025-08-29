@@ -11,16 +11,15 @@ export const SUPPORT_CONSTANTS = {
   MAX_CATEGORY_LENGTH: 100,
 
   // File upload limits
-  MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
+  MAX_FILE_SIZE: 4 * 1024 * 1024, // 4MB
   ALLOWED_FILE_TYPES: [
     "image/jpeg",
     "image/png",
     "image/gif",
     "application/pdf",
     "text/plain",
-    "application/msword",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   ],
+  MAX_FILES_PER_TICKET: 5,
 
   // Dashboard contexts
   DASHBOARD_CONTEXTS: {

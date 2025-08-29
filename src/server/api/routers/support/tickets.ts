@@ -23,6 +23,12 @@ const createTicketSchema = z.object({
   tags: z.array(z.string()).default([]),
   originatingRole: z.nativeEnum(GymRole).default(GymRole.MEMBER),
   dashboardContext: z.string().default("member"),
+  attachments: z.array(z.object({
+    fileName: z.string(),
+    fileUrl: z.string(),
+    fileSize: z.number(),
+    mimeType: z.string(),
+  })).optional(),
 });
 
 const updateTicketSchema = z.object({
@@ -143,17 +149,63 @@ export const ticketsRouter = createTRPCRouter({
             messages: {
               include: {
                 sender: true,
+                attachments: true,
               },
               orderBy: { createdAt: "asc" },
             },
           },
         });
 
-        // TODO: Create initial participant record when TicketParticipant model is available
+        // Create initial system message with description
+        await ctx.prisma.message.create({
+          data: {
+            ticketId: ticket.id,
+            senderId: ctx.user.id,
+            content: input.description,
+            messageType: "SYSTEM",
+            attachments: input.attachments ? {
+              create: input.attachments,
+            } : undefined,
+          },
+        });
+
+        // Update ticket's last message timestamp
+        await ctx.prisma.ticket.update({
+          where: { id: ticket.id },
+          data: {
+            lastMessageAt: new Date(),
+          },
+        });
+
+        // Create initial participant record
+        await ctx.prisma.ticketParticipant.create({
+          data: {
+            ticketId: ticket.id,
+            userId: ctx.user.id,
+            role: input.originatingRole === GymRole.MEMBER ? "MEMBER" : 
+                  input.originatingRole === GymRole.STAFF ? "STAFF" : "ADMIN",
+          },
+        });
+
+        // Fetch the complete ticket with messages
+        const completeTicket = await ctx.prisma.ticket.findUnique({
+          where: { id: ticket.id },
+          include: {
+            createdByUser: true,
+            User: true,
+            messages: {
+              include: {
+                sender: true,
+                attachments: true,
+              },
+              orderBy: { createdAt: "asc" },
+            },
+          },
+        });
 
         return {
           success: true,
-          data: ticket,
+          data: completeTicket,
         };
       } catch (error) {
         console.error("Error creating ticket:", error);
