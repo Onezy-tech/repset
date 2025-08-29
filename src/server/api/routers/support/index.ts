@@ -1,7 +1,8 @@
 import { createTRPCRouter } from "@/server/api/trpc";
 import { ticketsRouter } from "./tickets";
 import { messagesRouter } from "./messages";
-import { superAdminRouter } from "./superAdmin";
+import { participantsRouter } from "./participants";
+import { superAdminRouter as supportSuperAdminRouter } from "./superAdmin";
 
 /**
  * Support system router that combines all support-related functionality
@@ -9,7 +10,8 @@ import { superAdminRouter } from "./superAdmin";
 export const supportRouter = createTRPCRouter({
   tickets: ticketsRouter,
   messages: messagesRouter,
-  superAdmin: superAdminRouter,
+  participants: participantsRouter,
+  superAdmin: supportSuperAdminRouter,
 });
 
 export type SupportRouter = typeof supportRouter;

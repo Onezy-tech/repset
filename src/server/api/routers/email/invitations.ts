@@ -1,5 +1,5 @@
 // src/server/api/routers/email/invitations.ts
-import { router, publicProcedure } from "@/server/trpc";
+import { createTRPCRouter, publicProcedure } from "../../trpc";
 import { acceptInvitationInput } from "./emailSchema";
 import { ApiResponse } from "@/types/types";
 import { z } from "zod";
@@ -7,7 +7,7 @@ import { acceptInvitation, getInvitationDetails } from "../../../services/invita
 import { createApiResponse, createErrorResponse, withServiceErrorHandling } from "../../../utils/errorHandling";
 import { AuthenticationError } from "@/lib/errors";
 
-export const invitationsRouter = router({
+export const invitationsRouter = createTRPCRouter({
   // Accept invitation
   accept: publicProcedure
     .input(acceptInvitationInput)

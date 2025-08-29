@@ -1,4 +1,4 @@
-import { router, protectedProcedure } from "../../../trpc";
+import { createTRPCRouter, protectedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { updateMemberProfileInput } from "./memberProfileSchema";
 import {
@@ -12,7 +12,7 @@ import { ApiResponse } from "@/types/types";
 /**
  * Member profile related API endpoints
  */
-export const memberProfileRouter = router({
+export const memberProfileRouter = createTRPCRouter({
   /**
    * Get current member profile
    */

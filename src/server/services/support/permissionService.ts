@@ -8,6 +8,29 @@ export interface TicketPermission {
   canDelete: boolean;
   canAssign: boolean;
   canViewInternal: boolean;
+  canSendMessage: boolean;
+  canEditTicket: boolean;
+  canChangeStatus: boolean;
+  canAddParticipants: boolean;
+  reason?: string;
+}
+
+export interface MessagePermission {
+  canRead: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  canReact: boolean;
+  canReply: boolean;
+  canViewAttachments: boolean;
+  reason?: string;
+}
+
+export interface ParticipantPermission {
+  canJoin: boolean;
+  canLeave: boolean;
+  canInviteOthers: boolean;
+  canRemoveOthers: boolean;
+  canViewParticipants: boolean;
   reason?: string;
 }
 
@@ -127,6 +150,10 @@ export class PermissionService {
           canDelete: false,
           canAssign: false,
           canViewInternal: false,
+          canSendMessage: false,
+          canEditTicket: false,
+          canChangeStatus: false,
+          canAddParticipants: false,
           reason: "User not found"
         };
       }
@@ -145,6 +172,10 @@ export class PermissionService {
           canDelete: false,
           canAssign: false,
           canViewInternal: false,
+          canSendMessage: false,
+          canEditTicket: false,
+          canChangeStatus: false,
+          canAddParticipants: false,
           reason: "Ticket not found"
         };
       }
@@ -156,7 +187,11 @@ export class PermissionService {
           canWrite: true,
           canDelete: true,
           canAssign: false, // No assignment functionality
-          canViewInternal: true
+          canViewInternal: true,
+          canSendMessage: true,
+          canEditTicket: true,
+          canChangeStatus: true,
+          canAddParticipants: true
         };
       }
 
@@ -176,6 +211,10 @@ export class PermissionService {
           canDelete: false,
           canAssign: false,
           canViewInternal: false,
+          canSendMessage: false,
+          canEditTicket: false,
+          canChangeStatus: false,
+          canAddParticipants: false,
           reason: "No dashboard access"
         };
       }
@@ -198,6 +237,10 @@ export class PermissionService {
           canDelete: false,
           canAssign: false,
           canViewInternal: false,
+          canSendMessage: false,
+          canEditTicket: false,
+          canChangeStatus: false,
+          canAddParticipants: false,
           reason: "Ticket is from a different role context"
         };
       }
@@ -209,7 +252,11 @@ export class PermissionService {
           canWrite: true,
           canDelete: false, // Users can't delete tickets
           canAssign: false, // No assignment functionality
-          canViewInternal: false
+          canViewInternal: false,
+          canSendMessage: true,
+          canEditTicket: true,
+          canChangeStatus: false, // Only super admins can change status
+          canAddParticipants: false // Only super admins can add participants
         };
       }
 
@@ -220,6 +267,10 @@ export class PermissionService {
         canDelete: false,
         canAssign: false,
         canViewInternal: false,
+        canSendMessage: false,
+        canEditTicket: false,
+        canChangeStatus: false,
+        canAddParticipants: false,
         reason: "Not ticket creator and not super admin"
       };
 
@@ -231,6 +282,10 @@ export class PermissionService {
         canDelete: false,
         canAssign: false,
         canViewInternal: false,
+        canSendMessage: false,
+        canEditTicket: false,
+        canChangeStatus: false,
+        canAddParticipants: false,
         reason: "Error checking permissions"
       };
     }
@@ -275,6 +330,319 @@ export class PermissionService {
     if (userRole) return userRole.role;
 
     return null;
+  }
+
+  /**
+   * Check user permissions for a specific message
+   */
+  async checkMessagePermissions(
+    userId: string,
+    messageId: string,
+    action: "read" | "edit" | "delete" | "react" | "reply"
+  ): Promise<MessagePermission> {
+    try {
+      const message = await this.prisma.message.findUnique({
+        where: { id: messageId },
+        include: {
+          ticket: {
+            include: {
+              createdByUser: true,
+              participants: {
+                where: { userId }
+              }
+            }
+          },
+          sender: true
+        }
+      });
+
+      if (!message) {
+        return {
+          canRead: false,
+          canEdit: false,
+          canDelete: false,
+          canReact: false,
+          canReply: false,
+          canViewAttachments: false,
+          reason: "Message not found"
+        };
+      }
+
+      // First check if user has access to the ticket
+      const ticketPermissions = await this.checkTicketPermissions(
+        userId,
+        message.ticketId
+      );
+
+      if (!ticketPermissions.canRead) {
+        return {
+          canRead: false,
+          canEdit: false,
+          canDelete: false,
+          canReact: false,
+          canReply: false,
+          canViewAttachments: false,
+          reason: "No access to ticket"
+        };
+      }
+
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId }
+      });
+
+      const isSuperAdmin = user?.platformRoles === "SUPERADMIN";
+      const isMessageSender = message.senderId === userId;
+      const isTicketCreator = message.ticket.createdByUserId === userId;
+      const isParticipant = message.ticket.participants.length > 0;
+
+      // Base permissions for reading
+      const basePermissions: MessagePermission = {
+        canRead: true,
+        canEdit: false,
+        canDelete: false,
+        canReact: true,
+        canReply: true,
+        canViewAttachments: true
+      };
+
+      // Super admins can do everything
+      if (isSuperAdmin) {
+        return {
+          ...basePermissions,
+          canEdit: true,
+          canDelete: true
+        };
+      }
+
+      // Message senders can edit their own messages (within time limit)
+      if (isMessageSender) {
+        const messageAge = Date.now() - message.createdAt.getTime();
+        const editTimeLimit = 15 * 60 * 1000; // 15 minutes
+
+        return {
+          ...basePermissions,
+          canEdit: messageAge < editTimeLimit && message.messageType === "TEXT",
+          canDelete: false // Users can't delete messages, only edit
+        };
+      }
+
+      // Ticket creators and participants can read and react
+      if (isTicketCreator || isParticipant) {
+        return basePermissions;
+      }
+
+      return {
+        canRead: false,
+        canEdit: false,
+        canDelete: false,
+        canReact: false,
+        canReply: false,
+        canViewAttachments: false,
+        reason: "No message access"
+      };
+
+    } catch (error) {
+      console.error("Error checking message permissions:", error);
+      return {
+        canRead: false,
+        canEdit: false,
+        canDelete: false,
+        canReact: false,
+        canReply: false,
+        canViewAttachments: false,
+        reason: "Error checking permissions"
+      };
+    }
+  }
+
+  /**
+   * Check user permissions for ticket participants
+   */
+  async checkParticipantPermissions(
+    userId: string,
+    ticketId: string
+  ): Promise<ParticipantPermission> {
+    try {
+      const ticketPermissions = await this.checkTicketPermissions(userId, ticketId);
+
+      if (!ticketPermissions.canRead) {
+        return {
+          canJoin: false,
+          canLeave: false,
+          canInviteOthers: false,
+          canRemoveOthers: false,
+          canViewParticipants: false,
+          reason: "No ticket access"
+        };
+      }
+
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId }
+      });
+
+      const isSuperAdmin = user?.platformRoles === "SUPERADMIN";
+
+      // Super admins have full participant management
+      if (isSuperAdmin) {
+        return {
+          canJoin: true,
+          canLeave: true,
+          canInviteOthers: true,
+          canRemoveOthers: true,
+          canViewParticipants: true
+        };
+      }
+
+      // Regular users have limited participant permissions
+      return {
+        canJoin: true, // Users can join conversations by sending messages
+        canLeave: false, // Users can't leave ticket conversations
+        canInviteOthers: false, // Only super admins can invite
+        canRemoveOthers: false, // Only super admins can remove
+        canViewParticipants: true // Users can see who's in the conversation
+      };
+
+    } catch (error) {
+      console.error("Error checking participant permissions:", error);
+      return {
+        canJoin: false,
+        canLeave: false,
+        canInviteOthers: false,
+        canRemoveOthers: false,
+        canViewParticipants: false,
+        reason: "Error checking permissions"
+      };
+    }
+  }
+
+  /**
+   * Check if user can upload files to a ticket
+   */
+  async checkFileUploadPermissions(
+    userId: string,
+    ticketId: string
+  ): Promise<{ canUpload: boolean; maxFileSize: number; allowedTypes: string[]; reason?: string }> {
+    try {
+      const ticketPermissions = await this.checkTicketPermissions(userId, ticketId);
+
+      if (!ticketPermissions.canSendMessage) {
+        return {
+          canUpload: false,
+          maxFileSize: 0,
+          allowedTypes: [],
+          reason: "No message sending permissions"
+        };
+      }
+
+      // Standard file upload limits for support tickets
+      return {
+        canUpload: true,
+        maxFileSize: 4 * 1024 * 1024, // 4MB
+        allowedTypes: [
+          "image/jpeg",
+          "image/png",
+          "image/gif",
+          "application/pdf",
+          "text/plain"
+        ]
+      };
+
+    } catch (error) {
+      console.error("Error checking file upload permissions:", error);
+      return {
+        canUpload: false,
+        maxFileSize: 0,
+        allowedTypes: [],
+        reason: "Error checking permissions"
+      };
+    }
+  }
+
+  /**
+   * Check if user can perform bulk operations on tickets
+   */
+  async checkBulkOperationPermissions(
+    userId: string,
+    operation: "delete" | "status_change" | "export"
+  ): Promise<{ canPerform: boolean; reason?: string }> {
+    try {
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId }
+      });
+
+      const isSuperAdmin = user?.platformRoles === "SUPERADMIN";
+
+      // Only super admins can perform bulk operations
+      if (!isSuperAdmin) {
+        return {
+          canPerform: false,
+          reason: "Only super admins can perform bulk operations"
+        };
+      }
+
+      return {
+        canPerform: true
+      };
+
+    } catch (error) {
+      console.error("Error checking bulk operation permissions:", error);
+      return {
+        canPerform: false,
+        reason: "Error checking permissions"
+      };
+    }
+  }
+
+  /**
+   * Check if user can access analytics and reporting
+   */
+  async checkAnalyticsPermissions(
+    userId: string,
+    scope: "own" | "gym" | "global"
+  ): Promise<{ canView: boolean; allowedScopes: string[]; reason?: string }> {
+    try {
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        include: {
+          adminProfile: true,
+          userRoles: true
+        }
+      });
+
+      if (!user) {
+        return {
+          canView: false,
+          allowedScopes: [],
+          reason: "User not found"
+        };
+      }
+
+      const allowedScopes: string[] = ["own"]; // Everyone can see their own stats
+
+      // Super admins can see global analytics
+      if (user.platformRoles === "SUPERADMIN") {
+        allowedScopes.push("gym", "global");
+      }
+
+      // Gym admins can see gym-level analytics
+      if (user.adminProfile || user.userRoles.some(role => role.role === "ADMIN")) {
+        allowedScopes.push("gym");
+      }
+
+      return {
+        canView: allowedScopes.includes(scope),
+        allowedScopes,
+        reason: allowedScopes.includes(scope) ? undefined : `No access to ${scope} analytics`
+      };
+
+    } catch (error) {
+      console.error("Error checking analytics permissions:", error);
+      return {
+        canView: false,
+        allowedScopes: [],
+        reason: "Error checking permissions"
+      };
+    }
   }
 
   /**

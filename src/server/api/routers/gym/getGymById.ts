@@ -1,12 +1,12 @@
 // src/server/routers/gym/getGymById.ts
 
 import { findGymById } from "@/server/services/gym";
-import { router, publicProcedure, gymProcedure } from "../../../trpc";
+import { createTRPCRouter, publicProcedure, gymProcedure } from "../../trpc";
 import { idInput } from "./gymSchema";
 import { ApiResponse } from "@/types/types";
 
 
-export const getByIdRouter = router({
+export const getByIdRouter = createTRPCRouter({
   // Public endpoint for basic gym info (no security check needed)
   getGymById: publicProcedure
     .input(idInput)

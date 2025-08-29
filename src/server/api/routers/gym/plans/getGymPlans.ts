@@ -1,8 +1,8 @@
 import { findGymPlanById, findGymPlans } from "@/server/services/gym/plan";
-import { protectedProcedure, router } from "@/server/trpc";
+import { protectedProcedure, createTRPCRouter } from "../../../trpc";
 import z from "zod";
 
-export const getGymPlansRouter = router({
+export const getGymPlansRouter = createTRPCRouter({
   getAll: protectedProcedure.input(z.string()).query(async ({ ctx, input }) => {
     const plans = await findGymPlans(ctx, input);
     return { plans };

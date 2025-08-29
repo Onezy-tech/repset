@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/trpc/provider";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -81,14 +81,16 @@ export function TicketCreateForm({
     },
   });
 
-  const createTicket = api.support.tickets.create.useMutation({
-    onSuccess: (data) => {
+  const createTicket = api.tickets.create.useMutation({
+    onSuccess: (response) => {
       toast.success("Support ticket created successfully!");
-      if (data.data) {
+      if (response.success && response.data) {
         if (onSuccess) {
-          onSuccess(data.data.id);
+          onSuccess(response.data.id);
         } else {
-          router.push(`/${gymId}/${dashboardContext}/support/${data.data.id}`);
+          router.push(
+            `/${gymId}/${dashboardContext}/support/${response.data.id}`
+          );
         }
       }
     },
@@ -173,6 +175,7 @@ export function TicketCreateForm({
   };
 
   const getFileIcon = (mimeType: string) => {
+    // eslint-disable-next-line jsx-a11y/alt-text
     if (mimeType.startsWith("image/")) return <Image className="h-4 w-4" />;
     return <File className="h-4 w-4" />;
   };

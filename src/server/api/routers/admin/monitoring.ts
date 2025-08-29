@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { createTRPCRouter, protectedProcedure } from "../../trpc";
 import { inviteMonitoringService } from "@/server/services/monitoring/inviteMonitoring";
 import { alertingSystem } from "@/server/services/monitoring/alertingSystem";
 import { metricsTracker } from "@/server/services/monitoring/metricsTracker";

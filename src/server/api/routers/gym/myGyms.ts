@@ -1,10 +1,10 @@
 // src/server/routers/gym/myGyms.ts
 
 import { findMyGyms } from "@/server/services/gym";
-import { router, protectedProcedure } from "../../../trpc";
+import { createTRPCRouter, protectedProcedure } from "../../trpc";
 import { ApiResponse } from "@/types/types";
 
-export const myGymsRouter = router({
+export const myGymsRouter = createTRPCRouter({
   getMyGyms: protectedProcedure.query(async ({ ctx }) => {
     if (!ctx.user || !ctx.user.id) {
       throw new Error("User not authenticated");

@@ -1,11 +1,11 @@
 // src/server/routers/gym/getGyms.ts
 import { findGyms } from "@/server/services/gym";
-import { router, publicProcedure } from "../../../trpc";
+import { createTRPCRouter, publicProcedure } from "../../trpc";
 import { paginationInput } from "./gymSchema";
 import { PaginatedResponse } from "@/types/types";
 
 
-export const getGymsRouter = router({
+export const getGymsRouter = createTRPCRouter({
   getGyms: publicProcedure
     .input(paginationInput)
     .query(async ({ ctx, input }) => {

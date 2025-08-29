@@ -1,10 +1,10 @@
 // src/server/api/routers/email/contact.ts
-import { router, publicProcedure } from "../../../trpc";
+import { createTRPCRouter, publicProcedure } from "../../trpc";
 import { contactFormInput } from "./emailSchema";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
 import { ApiResponse } from "@/types/types";
 
-export const contactRouter = router({
+export const contactRouter = createTRPCRouter({
   // Submit contact form
   submit: publicProcedure
     .input(contactFormInput)

@@ -4,7 +4,7 @@ import { useUser } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { useParams } from "next/navigation";
-import ChatInterface from "@/components/support/ChatInterface";
+import { ChatInterface } from "@/components/support/ChatInterface";
 import SupportErrorBoundary from "@/components/support/SupportErrorBoundary";
 
 // Loading component for the member ticket chat page

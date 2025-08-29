@@ -1,8 +1,8 @@
 // server/routers/google.ts
-import { publicProcedure, router } from "@/server/trpc"; // adjust import as per your setup
+import { publicProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { z } from "zod";
 
-export const googleRouter = router({
+export const googleRouter = createTRPCRouter({
   autocomplete: publicProcedure
     .input(z.object({ input: z.string().min(1) }))
     .mutation(async ({ input }) => {

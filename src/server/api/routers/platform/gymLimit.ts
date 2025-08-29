@@ -1,10 +1,10 @@
 import { TRPCError } from "@trpc/server";
-import { router, protectedProcedure } from "@/server/trpc";
+import { createTRPCRouter, protectedProcedure } from "../../trpc";
 import { checkGymLimit } from "@/server/services/platform/subscriptionService";
 import { ApiResponse } from "@/types/types";
 import { withServerErrorHandling } from "@/lib/errors";
 
-export const gymLimitRouter = router({
+export const gymLimitRouter = createTRPCRouter({
   checkLimit: protectedProcedure
     .query(async ({ ctx }) => {
       return await withServerErrorHandling(async () => {

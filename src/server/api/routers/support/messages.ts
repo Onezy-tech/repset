@@ -2,7 +2,6 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
 import { MessageType } from "@/types/support";
-import { ParticipantRole } from "@prisma/client";
 import { determineUserParticipantRole } from "@/lib/support/utils";
 
 // Input validation schemas
@@ -38,6 +37,14 @@ const getMessagesSchema = z.object({
   cursor: z.string().optional(), // For pagination
   limit: z.number().min(1).max(100).default(50),
   messageType: z.nativeEnum(MessageType).optional(),
+  senderId: z.string().optional(), // Filter by sender
+  dateRange: z
+    .object({
+      start: z.date(),
+      end: z.date(),
+    })
+    .optional(),
+  hasAttachments: z.boolean().optional(), // Filter messages with attachments
 });
 
 // Helper function to check ticket access with chat isolation
@@ -181,7 +188,7 @@ export const messagesRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       try {
         // Check ticket access
-        const ticket = await checkTicketAccess(ctx, input.ticketId);
+        await checkTicketAccess(ctx, input.ticketId);
 
         // Validate reply-to message if provided
         if (input.replyToId) {
@@ -212,13 +219,34 @@ export const messagesRouter = createTRPCRouter({
               : undefined,
           },
           include: {
-            sender: true,
+            sender: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                imageUrl: true,
+              },
+            },
             attachments: true,
             reactions: {
-              include: { user: true },
+              include: { 
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
             },
             replyTo: {
-              include: { sender: true },
+              include: { 
+                sender: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
             },
           },
         });
@@ -233,7 +261,10 @@ export const messagesRouter = createTRPCRouter({
         });
 
         // Determine participant role based on user's actual role
-        const participantRole = await determineUserParticipantRole(ctx.user.id, ctx.prisma);
+        const participantRole = await determineUserParticipantRole(
+          ctx.user.id,
+          ctx.prisma
+        );
 
         // Ensure sender is a participant
         await ctx.prisma.ticketParticipant.upsert({
@@ -268,7 +299,7 @@ export const messagesRouter = createTRPCRouter({
     }),
 
   /**
-   * Get messages for a ticket with pagination
+   * Get messages for a ticket with enhanced pagination and filtering
    */
   list: protectedProcedure
     .input(getMessagesSchema)
@@ -277,9 +308,17 @@ export const messagesRouter = createTRPCRouter({
         // Check ticket access
         await checkTicketAccess(ctx, input.ticketId);
 
-        const { ticketId, cursor, limit, messageType } = input;
+        const {
+          ticketId,
+          cursor,
+          limit,
+          messageType,
+          senderId,
+          dateRange,
+          hasAttachments,
+        } = input;
 
-        // Build where clause
+        // Build where clause with enhanced filtering
         const where: any = {
           ticketId,
           isDeleted: false,
@@ -289,8 +328,32 @@ export const messagesRouter = createTRPCRouter({
           where.messageType = messageType;
         }
 
+        if (senderId) {
+          where.senderId = senderId;
+        }
+
+        if (dateRange) {
+          where.createdAt = {
+            gte: dateRange.start,
+            lte: dateRange.end,
+          };
+        }
+
+        if (hasAttachments !== undefined) {
+          if (hasAttachments) {
+            where.attachments = {
+              some: {},
+            };
+          } else {
+            where.attachments = {
+              none: {},
+            };
+          }
+        }
+
         if (cursor) {
           where.createdAt = {
+            ...where.createdAt,
             lt: new Date(cursor),
           };
         }
@@ -298,17 +361,43 @@ export const messagesRouter = createTRPCRouter({
         const messages = await ctx.prisma.message.findMany({
           where,
           include: {
-            sender: true,
+            sender: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                imageUrl: true,
+              },
+            },
             attachments: true,
             reactions: {
-              include: { user: true },
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
             },
             replyTo: {
-              include: { sender: true },
+              include: {
+                sender: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
             },
             replies: {
               include: {
-                sender: true,
+                sender: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
                 attachments: true,
               },
               orderBy: { createdAt: "asc" },
@@ -324,10 +413,24 @@ export const messagesRouter = createTRPCRouter({
           nextCursor = nextItem!.createdAt.toISOString();
         }
 
+        // Get participant roles for each message sender
+        const messagesWithRoles = await Promise.all(
+          messages.map(async (message) => {
+            const participantRole = await determineUserParticipantRole(
+              message.senderId,
+              ctx.prisma
+            );
+            return {
+              ...message,
+              participantRole,
+            };
+          })
+        );
+
         return {
           success: true,
           data: {
-            messages: messages.reverse(), // Reverse to show oldest first
+            messages: messagesWithRoles.reverse(), // Reverse to show oldest first
             nextCursor,
             hasMore: !!nextCursor,
           },
@@ -360,13 +463,34 @@ export const messagesRouter = createTRPCRouter({
             editedBy: ctx.user.id,
           },
           include: {
-            sender: true,
+            sender: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                imageUrl: true,
+              },
+            },
             attachments: true,
             reactions: {
-              include: { user: true },
+              include: { 
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
             },
             replyTo: {
-              include: { sender: true },
+              include: { 
+                sender: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
             },
           },
         });
@@ -445,7 +569,12 @@ export const messagesRouter = createTRPCRouter({
             createdAt: new Date(), // Update timestamp if reaction already exists
           },
           include: {
-            user: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         });
 
@@ -601,7 +730,7 @@ export const messagesRouter = createTRPCRouter({
     }),
 
   /**
-   * Search messages within a ticket
+   * Search messages within a ticket with enhanced filtering
    */
   search: protectedProcedure
     .input(
@@ -609,6 +738,15 @@ export const messagesRouter = createTRPCRouter({
         ticketId: z.string(),
         query: z.string().min(1),
         limit: z.number().min(1).max(50).default(20),
+        messageType: z.nativeEnum(MessageType).optional(),
+        senderId: z.string().optional(),
+        dateRange: z
+          .object({
+            start: z.date(),
+            end: z.date(),
+          })
+          .optional(),
+        hasAttachments: z.boolean().optional(),
       })
     )
     .query(async ({ ctx, input }) => {
@@ -616,26 +754,109 @@ export const messagesRouter = createTRPCRouter({
         // Check ticket access
         await checkTicketAccess(ctx, input.ticketId);
 
+        const {
+          ticketId,
+          query,
+          limit,
+          messageType,
+          senderId,
+          dateRange,
+          hasAttachments,
+        } = input;
+
+        // Build where clause
+        const where: any = {
+          ticketId,
+          isDeleted: false,
+          content: {
+            contains: query,
+            mode: "insensitive",
+          },
+        };
+
+        if (messageType) {
+          where.messageType = messageType;
+        }
+
+        if (senderId) {
+          where.senderId = senderId;
+        }
+
+        if (dateRange) {
+          where.createdAt = {
+            gte: dateRange.start,
+            lte: dateRange.end,
+          };
+        }
+
+        if (hasAttachments !== undefined) {
+          if (hasAttachments) {
+            where.attachments = {
+              some: {},
+            };
+          } else {
+            where.attachments = {
+              none: {},
+            };
+          }
+        }
+
         const messages = await ctx.prisma.message.findMany({
-          where: {
-            ticketId: input.ticketId,
-            isDeleted: false,
-            content: {
-              contains: input.query,
-              mode: "insensitive",
+          where,
+          include: {
+            sender: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                imageUrl: true,
+              },
+            },
+            attachments: true,
+            reactions: {
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
             },
           },
-          include: {
-            sender: true,
-            attachments: true,
-          },
           orderBy: { createdAt: "desc" },
-          take: input.limit,
+          take: limit,
         });
+
+        // Add participant roles and highlight matches
+        const messagesWithRoles = await Promise.all(
+          messages.map(async (message) => {
+            const participantRole = await determineUserParticipantRole(
+              message.senderId,
+              ctx.prisma
+            );
+
+            // Simple highlighting - in a real app you might use a more sophisticated approach
+            const highlightedContent = message.content.replace(
+              new RegExp(`(${query})`, "gi"),
+              "<mark>$1</mark>"
+            );
+
+            return {
+              ...message,
+              participantRole,
+              highlightedContent,
+            };
+          })
+        );
 
         return {
           success: true,
-          data: { messages },
+          data: {
+            messages: messagesWithRoles,
+            query,
+            total: messages.length,
+          },
         };
       } catch (error) {
         if (error instanceof TRPCError) throw error;
@@ -643,6 +864,203 @@ export const messagesRouter = createTRPCRouter({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to search messages",
+        });
+      }
+    }),
+
+  /**
+   * Get message statistics for a ticket
+   */
+  getStats: protectedProcedure
+    .input(z.object({ ticketId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      try {
+        // Check ticket access
+        await checkTicketAccess(ctx, input.ticketId);
+
+        const [
+          totalMessages,
+          messagesByType,
+          messagesBySender,
+          messagesWithAttachments,
+          messagesWithReactions,
+          avgResponseTime,
+        ] = await Promise.all([
+          // Total message count
+          ctx.prisma.message.count({
+            where: {
+              ticketId: input.ticketId,
+              isDeleted: false,
+            },
+          }),
+
+          // Messages by type
+          ctx.prisma.message.groupBy({
+            by: ["messageType"],
+            where: {
+              ticketId: input.ticketId,
+              isDeleted: false,
+            },
+            _count: {
+              id: true,
+            },
+          }),
+
+          // Messages by sender
+          ctx.prisma.message.groupBy({
+            by: ["senderId"],
+            where: {
+              ticketId: input.ticketId,
+              isDeleted: false,
+            },
+            _count: {
+              id: true,
+            },
+          }),
+
+          // Messages with attachments
+          ctx.prisma.message.count({
+            where: {
+              ticketId: input.ticketId,
+              isDeleted: false,
+              attachments: {
+                some: {},
+              },
+            },
+          }),
+
+          // Messages with reactions
+          ctx.prisma.message.count({
+            where: {
+              ticketId: input.ticketId,
+              isDeleted: false,
+              reactions: {
+                some: {},
+              },
+            },
+          }),
+
+          // Calculate average response time between messages
+          ctx.prisma.message.findMany({
+            where: {
+              ticketId: input.ticketId,
+              isDeleted: false,
+            },
+            select: {
+              createdAt: true,
+              senderId: true,
+            },
+            orderBy: { createdAt: "asc" },
+          }),
+        ]);
+
+        // Calculate response times
+        let totalResponseTime = 0;
+        let responseCount = 0;
+
+        for (let i = 1; i < avgResponseTime.length; i++) {
+          const current = avgResponseTime[i];
+          const previous = avgResponseTime[i - 1];
+
+          // Only count as response if different senders
+          if (current.senderId !== previous.senderId) {
+            const responseTime =
+              current.createdAt.getTime() - previous.createdAt.getTime();
+            totalResponseTime += responseTime;
+            responseCount++;
+          }
+        }
+
+        const averageResponseTimeMinutes =
+          responseCount > 0
+            ? Math.round(totalResponseTime / responseCount / 1000 / 60)
+            : 0;
+
+        return {
+          success: true,
+          data: {
+            totalMessages,
+            messagesByType: messagesByType.reduce((acc, item) => {
+              acc[item.messageType] = item._count.id;
+              return acc;
+            }, {} as Record<string, number>),
+            messagesBySender: messagesBySender.length,
+            messagesWithAttachments,
+            messagesWithReactions,
+            averageResponseTimeMinutes,
+          },
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error getting message stats:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to get message statistics",
+        });
+      }
+    }),
+
+  /**
+   * Get recent activity for a ticket
+   */
+  getRecentActivity: protectedProcedure
+    .input(
+      z.object({
+        ticketId: z.string(),
+        limit: z.number().min(1).max(20).default(10),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      try {
+        // Check ticket access
+        await checkTicketAccess(ctx, input.ticketId);
+
+        const recentMessages = await ctx.prisma.message.findMany({
+          where: {
+            ticketId: input.ticketId,
+            isDeleted: false,
+          },
+          include: {
+            sender: {
+              select: {
+                id: true,
+                name: true,
+                imageUrl: true,
+              },
+            },
+            attachments: {
+              select: {
+                id: true,
+                fileName: true,
+                mimeType: true,
+              },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+          take: input.limit,
+        });
+
+        const activities = recentMessages.map((message) => ({
+          id: message.id,
+          type: "message" as const,
+          content: message.content,
+          messageType: message.messageType,
+          sender: message.sender,
+          createdAt: message.createdAt,
+          hasAttachments: message.attachments.length > 0,
+          attachmentCount: message.attachments.length,
+        }));
+
+        return {
+          success: true,
+          data: { activities },
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error("Error getting recent activity:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to get recent activity",
         });
       }
     }),
