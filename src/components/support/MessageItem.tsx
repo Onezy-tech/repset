@@ -1,380 +1,169 @@
 "use client";
 
-import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { 
-  User, 
-  Edit, 
-  MoreVertical, 
-  Reply, 
-  Smile,
-  File,
-  Image as ImageIcon,
-  Download,
-  Check,
-  X,
-  Clock,
-  Shield
-} from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import { Message, MessageType } from "@/types/support";
-import { ParticipantRole } from "@prisma/client";
+import { format } from "date-fns";
+import { Download, Eye, FileText, Image, Paperclip, User } from "lucide-react";
+import { MessageType } from "@/types/support";
 
-interface MessageItemProps {
-  message: Message & {
-    participantRole?: ParticipantRole;
-    attachments?: {
-      id: string;
-      fileName: string;
-      fileUrl: string;
-      fileSize: number;
-      mimeType: string;
-    }[];
-    reactions?: {
-      id: string;
-      emoji: string;
-      userId: string;
-      userName: string;
-    }[];
-    replyTo?: {
-      id: string;
-      content: string;
-      senderName: string;
-    };
-  };
-  currentUserId: string;
-  isGrouped?: boolean;
-  onEdit?: (messageId: string, content: string) => void;
-  onReply?: (messageId: string) => void;
-  onReaction?: (messageId: string, emoji: string) => void;
-  onRemoveReaction?: (messageId: string, emoji: string) => void;
+interface MessageAttachment {
+  id: string;
+  fileName: string;
+  fileUrl: string;
+  fileSize: number;
+  mimeType: string;
 }
 
-export function MessageItem({
-  message,
-  currentUserId,
-  isGrouped = false,
-  onEdit,
-  onReply,
-  onReaction,
-  onRemoveReaction,
-}: MessageItemProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [editContent, setEditContent] = useState(message.content);
-  const [showReactions, setShowReactions] = useState(false);
+interface Message {
+  id: string;
+  content: string;
+  senderId: string;
+  senderName: string;
+  senderImageUrl?: string;
+  createdAt: string;
+  messageType: "TEXT" | "SYSTEM" | "INTERNAL" | "ATTACHMENT";
+  attachments?: MessageAttachment[];
+}
 
-  const isOwnMessage = message.senderId === currentUserId;
-  const canEdit = isOwnMessage && message.messageType === MessageType.TEXT;
-  const isSystemMessage = message.messageType === MessageType.SYSTEM;
-  const isInternalMessage = message.messageType === MessageType.INTERNAL;
+interface MessageItemProps {
+  message: Message;
+  currentUserId: string;
+  isSupport?: boolean;
+}
 
-  const handleSaveEdit = () => {
-    if (editContent.trim() && editContent !== message.content) {
-      onEdit?.(message.id, editContent.trim());
-    }
-    setIsEditing(false);
+const formatFileSize = (bytes: number): string => {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
+
+const isImageFile = (mimeType: string): boolean => {
+  return mimeType.startsWith('image/');
+};
+
+const getFileIcon = (mimeType: string) => {
+  if (mimeType.startsWith('image/')) return <Image className="w-4 h-4" />;
+  if (mimeType.includes('pdf')) return <FileText className="w-4 h-4" />;
+  return <Paperclip className="w-4 h-4" />;
+};
+
+const FileAttachmentDisplay: React.FC<{ attachments: MessageAttachment[] }> = ({ attachments }) => {
+  const downloadFile = (url: string, fileName: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
-  const handleCancelEdit = () => {
-    setEditContent(message.content);
-    setIsEditing(false);
+  const openImagePreview = (url: string) => {
+    window.open(url, '_blank');
   };
 
-  const formatTime = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
+  return (
+    <div className="space-y-2 mt-2">
+      {attachments.map((attachment) => (
+        <div key={attachment.id} className="border rounded-lg p-3 bg-white/10 backdrop-blur-sm">
+          <div className="flex items-center space-x-3">
+            {getFileIcon(attachment.mimeType)}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">
+                {attachment.fileName}
+              </p>
+              <p className="text-xs opacity-75">
+                {formatFileSize(attachment.fileSize)}
+              </p>
+            </div>
+            <div className="flex space-x-2">
+              {isImageFile(attachment.mimeType) && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => openImagePreview(attachment.fileUrl)}
+                  className="h-8 w-8 p-0"
+                >
+                  <Eye className="w-4 h-4" />
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => downloadFile(attachment.fileUrl, attachment.fileName)}
+                className="h-8 w-8 p-0"
+              >
+                <Download className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    if (date.toDateString() === today.toDateString()) {
-      return 'Today';
-    } else if (date.toDateString() === yesterday.toDateString()) {
-      return 'Yesterday';
-    } else {
-      return date.toLocaleDateString();
-    }
-  };
-
-  const getRoleColor = (role?: ParticipantRole) => {
-    switch (role) {
-      case ParticipantRole.SUPPORT:
-        return "bg-red-100 text-red-800";
-      case ParticipantRole.ADMIN:
-        return "bg-orange-100 text-orange-800";
-      case ParticipantRole.STAFF:
-        return "bg-purple-100 text-purple-800";
-      case ParticipantRole.MEMBER:
-        return "bg-blue-100 text-blue-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  const getRoleIcon = (role?: ParticipantRole) => {
-    switch (role) {
-      case ParticipantRole.SUPPORT:
-        return <Shield className="h-3 w-3" />;
-      case ParticipantRole.ADMIN:
-        return <User className="h-3 w-3" />;
-      default:
-        return null;
-    }
-  };
-
-  const commonReactions = ['👍', '👎', '❤️', '😊', '😢', '😮'];
-
-  if (isSystemMessage) {
+export const MessageItem: React.FC<MessageItemProps> = ({ message, currentUserId, isSupport = false }) => {
+  // For super admin view: super admin messages go right, user messages go left
+  // For user view: user messages go right, super admin messages go left
+  const isOwnMessage = isSupport 
+    ? message.senderId === currentUserId || message.senderId?.includes('superadmin') || message.senderId?.includes('admin')
+    : message.senderId === currentUserId;
+  
+  const isSuperAdmin = isSupport && (message.senderId === currentUserId || message.senderId?.includes('superadmin') || message.senderId?.includes('admin'));
+  
+  // System messages are centered
+  if (message.messageType === "SYSTEM") {
     return (
       <div className="flex justify-center my-4">
-        <div className="bg-gray-100 text-gray-600 text-sm px-3 py-1 rounded-full flex items-center gap-2">
-          <Clock className="h-3 w-3" />
+        <div className="bg-gray-100 text-gray-600 text-sm px-3 py-1 rounded-full">
           {message.content}
-          <span className="text-xs opacity-75">
-            {formatTime(message.createdAt)}
-          </span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={cn(
-      "group flex gap-3 px-4 py-2 hover:bg-gray-50",
-      isGrouped && "py-1",
-      isInternalMessage && "bg-yellow-50 border-l-4 border-yellow-400"
-    )}>
-      {/* Avatar */}
-      {!isGrouped && (
-        <Avatar className="h-8 w-8 flex-shrink-0">
+    <div className={`flex mb-4 ${isOwnMessage ? 'justify-end' : 'justify-start'}`} data-testid="message-container">
+      <div className={`flex max-w-[70%] ${isOwnMessage ? 'flex-row-reverse' : 'flex-row'}`}>
+        {/* Avatar */}
+        <Avatar className="w-8 h-8 flex-shrink-0">
           <AvatarImage src={message.senderImageUrl} />
           <AvatarFallback>
-            {message.senderName.charAt(0).toUpperCase()}
+            {isSuperAdmin ? "SA" : isOwnMessage ? "You" : message.senderName?.[0] || <User className="w-4 h-4" />}
           </AvatarFallback>
         </Avatar>
-      )}
-      
-      {isGrouped && <div className="w-8" />}
-
-      {/* Message Content */}
-      <div className="flex-1 min-w-0">
-        {/* Header */}
-        {!isGrouped && (
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-medium text-sm text-gray-900">
-              {message.senderName}
-            </span>
-            
-            {message.participantRole && (
-              <Badge 
-                variant="secondary" 
-                className={cn("text-xs px-1.5 py-0.5", getRoleColor(message.participantRole))}
-              >
-                {getRoleIcon(message.participantRole)}
-                {message.participantRole}
-              </Badge>
-            )}
-            
-            {isInternalMessage && (
-              <Badge variant="outline" className="text-xs">
-                Internal
-              </Badge>
-            )}
-            
-            <span className="text-xs text-gray-500">
-              {formatDate(message.createdAt)} at {formatTime(message.createdAt)}
-            </span>
-            
-            {message.editedAt && (
-              <span className="text-xs text-gray-400 flex items-center gap-1">
-                <Edit className="h-3 w-3" />
-                edited
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* Reply Context */}
-        {message.replyTo && (
-          <div className="mb-2 pl-3 border-l-2 border-gray-300 bg-gray-50 rounded p-2">
-            <div className="text-xs text-gray-600 font-medium">
-              Replying to {message.replyTo.senderName}
-            </div>
-            <div className="text-sm text-gray-700 truncate">
-              {message.replyTo.content}
-            </div>
-          </div>
-        )}
 
         {/* Message Content */}
-        <div className="text-sm text-gray-900">
-          {isEditing ? (
-            <div className="space-y-2">
-              <Textarea
-                value={editContent}
-                onChange={(e) => setEditContent(e.target.value)}
-                className="min-h-[60px] resize-none"
-                placeholder="Edit your message..."
-              />
-              <div className="flex gap-2">
-                <Button size="sm" onClick={handleSaveEdit}>
-                  <Check className="h-3 w-3 mr-1" />
-                  Save
-                </Button>
-                <Button size="sm" variant="outline" onClick={handleCancelEdit}>
-                  <X className="h-3 w-3 mr-1" />
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="whitespace-pre-wrap break-words">
+        <div className={`mx-3 ${isOwnMessage ? 'text-right' : 'text-left'}`}>
+          <div className={`flex items-center space-x-2 mb-1 ${isOwnMessage ? 'flex-row-reverse space-x-reverse' : ''}`}>
+            <span className="text-sm font-medium text-gray-900">
+              {isOwnMessage ? 'You' : message.senderName}
+            </span>
+            <span className="text-xs text-gray-500">
+              {format(new Date(message.createdAt), "p")}
+            </span>
+          </div>
+
+          <div className={`rounded-lg px-4 py-2 ${
+            isOwnMessage 
+              ? isSuperAdmin 
+                ? "bg-red-600 text-white" 
+                : "bg-blue-600 text-white"
+              : "bg-gray-100 text-gray-900"
+          }`}>
+            <p className="text-sm whitespace-pre-wrap break-words">
               {message.content}
-            </div>
-          )}
-        </div>
-
-        {/* Attachments */}
-        {message.attachments && message.attachments.length > 0 && (
-          <div className="mt-2 space-y-2">
-            {message.attachments.map((attachment) => (
-              <div
-                key={attachment.id}
-                className="flex items-center gap-2 p-2 bg-gray-50 rounded border"
-              >
-                {attachment.mimeType.startsWith('image/') ? (
-                  <ImageIcon className="h-4 w-4 text-gray-500" />
-                ) : (
-                  <File className="h-4 w-4 text-gray-500" />
-                )}
-                <span className="text-sm text-gray-700 flex-1 truncate">
-                  {attachment.fileName}
-                </span>
-                <span className="text-xs text-gray-500">
-                  {(attachment.fileSize / 1024).toFixed(1)} KB
-                </span>
-                <Button size="sm" variant="ghost" asChild>
-                  <a href={attachment.fileUrl} download={attachment.fileName}>
-                    <Download className="h-3 w-3" />
-                  </a>
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Reactions */}
-        {message.reactions && message.reactions.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-2">
-            {Object.entries(
-              message.reactions.reduce((acc, reaction) => {
-                if (!acc[reaction.emoji]) {
-                  acc[reaction.emoji] = [];
-                }
-                acc[reaction.emoji].push(reaction);
-                return acc;
-              }, {} as Record<string, typeof message.reactions>)
-            ).map(([emoji, reactions]) => {
-              const hasUserReacted = reactions.some(r => r.userId === currentUserId);
-              return (
-                <Button
-                  key={emoji}
-                  size="sm"
-                  variant={hasUserReacted ? "default" : "outline"}
-                  className="h-6 px-2 text-xs"
-                  onClick={() => {
-                    if (hasUserReacted) {
-                      onRemoveReaction?.(message.id, emoji);
-                    } else {
-                      onReaction?.(message.id, emoji);
-                    }
-                  }}
-                >
-                  {emoji} {reactions.length}
-                </Button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex items-center gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          {/* Reaction Picker */}
-          <div className="relative">
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-2"
-              onClick={() => setShowReactions(!showReactions)}
-            >
-              <Smile className="h-3 w-3" />
-            </Button>
+            </p>
             
-            {showReactions && (
-              <div className="absolute bottom-full left-0 mb-1 bg-white border rounded-lg shadow-lg p-2 flex gap-1 z-10">
-                {commonReactions.map((emoji) => (
-                  <Button
-                    key={emoji}
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 w-6 p-0"
-                    onClick={() => {
-                      onReaction?.(message.id, emoji);
-                      setShowReactions(false);
-                    }}
-                  >
-                    {emoji}
-                  </Button>
-                ))}
-              </div>
+            {/* File Attachments */}
+            {message.attachments && message.attachments.length > 0 && (
+              <FileAttachmentDisplay attachments={message.attachments} />
             )}
           </div>
-
-          {/* Reply */}
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-6 px-2"
-            onClick={() => onReply?.(message.id)}
-          >
-            <Reply className="h-3 w-3" />
-          </Button>
-
-          {/* More Actions */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="sm" variant="ghost" className="h-6 px-2">
-                <MoreVertical className="h-3 w-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              {canEdit && (
-                <DropdownMenuItem onClick={() => setIsEditing(true)}>
-                  <Edit className="h-3 w-3 mr-2" />
-                  Edit message
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={() => onReply?.(message.id)}>
-                <Reply className="h-3 w-3 mr-2" />
-                Reply
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </div>
     </div>
   );
-}
+};
