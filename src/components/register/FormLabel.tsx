@@ -1,31 +1,16 @@
-import React from "react";
+'use client';
 
-type FormLabelProps = {
-  label: string;
-  error?: string;
-  required?: boolean;
-  hint?: string;
+interface FormLabelProps {
   children: React.ReactNode;
-};
+  required?: boolean;
+  className?: string;
+}
 
-export const FormLabel: React.FC<FormLabelProps> = ({
-  label,
-  error,
-  required,
-  hint,
-  children,
-}) => {
+export default function FormLabel({ children, required = false, className = "" }: FormLabelProps) {
   return (
-    <div className="mb-4">
-      <label className="block font-medium text-gray-700 mb-1">
-        {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
-        {hint && <span className="ml-2 text-xs text-gray-400">{hint}</span>}
-      </label>
+    <label className={`block text-white font-bold mb-2 ${className}`}>
       {children}
-      {error && (
-        <p className="mt-1 text-xs text-red-500 font-medium">{error}</p>
-      )}
-    </div>
+      {required && <span className="text-red-400 ml-1">*</span>}
+    </label>
   );
-};
+}

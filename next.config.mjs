@@ -25,6 +25,28 @@ const nextConfig = {
         filename: 'static/media/[name].[hash][ext]'
       }
     });
+
+    // Fix for Node.js modules in client-side bundle
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        dns: false,
+        child_process: false,
+        tls: false,
+        crypto: false,
+        stream: false,
+        url: false,
+        zlib: false,
+        http: false,
+        https: false,
+        assert: false,
+        os: false,
+        path: false,
+      };
+    }
+
     if (dev && !isServer) {
       config.watchOptions = {
         poll: 1000,

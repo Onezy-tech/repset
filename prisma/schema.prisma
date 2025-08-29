@@ -39,6 +39,8 @@ model User {
 
   // Relations for ticket management
   createdTickets    Ticket[] @relation("TicketCreator") // Tickets created by user
+  assignedTickets   Ticket[] @relation("TicketAssignee") // Tickets assigned to user
+  assignedByTickets Ticket[] @relation("TicketAssigner") // Tickets assigned by user
   deletedTickets    Ticket[] @relation("TicketDeleter") // Tickets deleted by user
 
   // Relations for member invites
@@ -93,11 +95,11 @@ model AdminProfile {
   createdGyms          Gym[]                 @relation("GymCreator") // Gyms created by this admin
   managedGyms          Gym[]                 @relation("GymAdmins") // Gyms managed by this admin
 
-  sentInvites          MemberInvite[] // Member invites sent by this admin
-  createdAt            DateTime              @default(now()) // Profile creation time
-  updatedAt            DateTime              @updatedAt // Last update time
-  StaffRoleAssignment  StaffRoleAssignment[] // Staff roles assigned by this admin
-  StaffInvite          StaffInvite[]
+  sentInvites         MemberInvite[] // Member invites sent by this admin
+  createdAt           DateTime              @default(now()) // Profile creation time
+  updatedAt           DateTime              @updatedAt // Last update time
+  StaffRoleAssignment StaffRoleAssignment[] // Staff roles assigned by this admin
+  StaffInvite         StaffInvite[]
 }
 
 // Member user profile - represents gym members/clients
@@ -304,6 +306,7 @@ model PlatformPlan {
   description   String? // Plan description
   price         Decimal                @db.Decimal(10, 2) // Cost of the plan
   duration      Int // Duration in days
+  gymLimit      Int                    @default(1) // Maximum number of gyms allowed
   features      PlatformFeature[]      @relation("PlanFeatures") // Features included
   subscriptions PlatformSubscription[] // Active subscriptions to this plan
   createdAt     DateTime               @default(now()) // When plan was created
@@ -358,6 +361,8 @@ model Gym {
   longitude            Float? // Geographic coordinates for mapping
   timezone             String // Local timezone for scheduling
   description          String? // Detailed description
+  logoUrl              String? // Gym logo URL from UploadThing
+  coverImageUrl        String? // Cover image URL from UploadThing
   workingHours         Json? // Operating hours as JSON object: [{day: string, openTime: string, closeTime: string, isOpen: boolean}]
   amenitiesJson        Json? // Amenities as JSON array of strings
   status               GymStatus             @default(PENDING_APPROVAL) // Current operational status
@@ -394,12 +399,22 @@ enum GymStatus {
 
 // Images of the gym for the gallery
 model GymImage {
-  id      String  @id @default(cuid()) // Unique identifier
-  gymId   String // Associated gym
-  gym     Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  url     String // Image URL
-  caption String? // Optional description
-  order   Int     @default(0) // Display order in gallery
+  id        String       @id @default(cuid()) // Unique identifier
+  gymId     String // Associated gym
+  gym       Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  url       String // Image URL from UploadThing
+  caption   String? // Optional description
+  order     Int          @default(0) // Display order in gallery
+  imageType GymImageType @default(GALLERY) // Type of image (logo, cover, gallery)
+  createdAt DateTime     @default(now()) // When image was uploaded
+  updatedAt DateTime     @updatedAt // Last update time
+}
+
+// Types of gym images
+enum GymImageType {
+  LOGO // Gym logo
+  COVER // Cover/hero image
+  GALLERY // Gallery/showcase images
 }
 
 // Membership plan offered by a gym
@@ -483,8 +498,12 @@ model Ticket {
   description                String // Initial ticket description
   status                     TicketStatus @default(OPEN) // Current ticket status
   createdByUserId            String // User who created the ticket
-  createdByUser              User @relation("TicketCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
-
+  createdByUser              User         @relation("TicketCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
+  assignedToSuperAdminUserId String? // Super admin assigned to handle this ticket
+  assignedToSuperAdminUser   User?        @relation("TicketAssignee", fields: [assignedToSuperAdminUserId], references: [id], onDelete: SetNull)
+  assignedByUserId           String? // User who assigned this ticket
+  assignedByUser             User?        @relation("TicketAssigner", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+  assignedAt                 DateTime? // When ticket was assigned
   messages                   Message[] // Conversation thread
   deletedAt                  DateTime? // Soft delete timestamp (if deleted)
   deletedByUserId            String? // User who deleted this ticket
@@ -506,6 +525,7 @@ model Ticket {
   // Relations to new models
   internalNotes TicketNote[] // Internal admin notes
   participants  TicketParticipant[] // Users involved in the ticket
+  User          User[]
 
   // Indexes for performance optimization
   @@index([status]) // Optimize filtering by status
@@ -515,7 +535,6 @@ model Ticket {
   @@index([lastMessageAt]) // Optimize sorting by last message
   @@index([category]) // Optimize filtering by category
   @@index([originatingRole, dashboardContext]) // Optimize role-based filtering
-  User User[]
 }
 
 model MemberInvite {
@@ -629,9 +648,9 @@ enum TicketPriority {
 
 // Participant roles in ticket conversations - using actual gym roles
 enum ParticipantRole {
-  MEMBER  // Member user
-  STAFF   // Staff user
-  ADMIN   // Admin user  
+  MEMBER // Member user
+  STAFF // Staff user
+  ADMIN // Admin user  
   SUPPORT // Super admin providing support
 }
 
