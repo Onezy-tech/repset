@@ -33,9 +33,6 @@ export const gymLimitRouter = router({
           success: true,
           data: gymLimitInfo,
           message: "Gym limit information retrieved successfully",
-          requestId: ctx.requestId,
-          userId: ctx.user.id,
-          path: "platform.gymLimit.checkLimit",
         };
 
         return response;

@@ -11,7 +11,7 @@ import Image from "next/image";
 import { processFilesForUpload, uploadWithRetry, UploadSpeedCalculator } from "@/lib/upload-utils";
 
 interface FileUploadProps {
-  endpoint: "profileImage" | "gymImage" | "gymDocuments" | "fileUploader";
+  endpoint: "profileImage" | "gymLogo" | "gymCoverImage" | "gymGallery";
   onUploadComplete?: (files: { url: string; uploadedBy: string }[]) => void;
   onUploadError?: (error: Error) => void;
   maxFiles?: number;
@@ -114,12 +114,10 @@ export function FileUpload({
 
     try {
       // Determine file processing options based on endpoint
-      const isImageEndpoint = endpoint === "profileImage" || endpoint === "gymImage";
-      const maxFileSize = endpoint === "gymDocuments" ? 16 * 1024 * 1024 : 8 * 1024 * 1024;
+      const isImageEndpoint = ["profileImage", "gymLogo", "gymCoverImage", "gymGallery"].includes(endpoint);
+      const maxFileSize = 8 * 1024 * 1024; // 8MB for all image endpoints
       
-      const allowedTypes = endpoint === "gymDocuments" 
-        ? ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf']
-        : ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
       // Process files with compression if they are images
       const { processedFiles, errors } = await processFilesForUpload(fileArray, {
@@ -224,13 +222,7 @@ export function FileUpload({
             onChange={(e) => handleFileChange(e.target.files)}
             className="hidden"
             id={`file-upload-${endpoint}`}
-            accept={
-              endpoint === "profileImage" || endpoint === "gymImage"
-                ? "image/jpeg,image/jpg,image/png,image/gif,image/webp"
-                : endpoint === "gymDocuments"
-                ? "image/jpeg,image/jpg,image/png,image/gif,image/webp,application/pdf"
-                : "image/jpeg,image/jpg,image/png,image/gif,image/webp,application/pdf"
-            }
+            accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
           />
           <label
             htmlFor={`file-upload-${endpoint}`}

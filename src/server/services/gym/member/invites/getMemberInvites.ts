@@ -159,9 +159,6 @@ export async function getMemberInvites(
         // Computed fields for easier frontend consumption
         isPrePopulated: !!(invite.createdUserId),
         hasActiveSubscription: !!(invite.createdSubscription && invite.createdSubscription.status === 'ACTIVE'),
-        paymentAmount: invite.createdPayment?.amount,
-        paymentCurrency: invite.createdPayment?.currency,
-        paymentStatus: invite.createdPayment?.status,
         subscriptionStartDate: invite.createdSubscription?.startDate,
         subscriptionEndDate: invite.createdSubscription?.currentPeriodEnd,
         planName: invite.createdSubscription?.plan?.name,

@@ -55,7 +55,7 @@ export default function PlansPage() {
     data: plansData,
     isLoading,
     error,
-  } = api.gym.getPlans.getAll.useQuery(id);
+  } = api.gym.plans.getAll.useQuery(id);
   const goCreate = () => router.push(`/${id}/admin/management/plans/add`);
 
   if (isLoading) {

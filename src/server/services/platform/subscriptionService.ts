@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { PrismaClient, SubscriptionStatus, PaymentStatus, PlanScope } from "@prisma/client";
+import { Decimal } from "@prisma/client/runtime/library";
 
 export interface CreatePlatformSubscriptionInput {
   planId: string;
@@ -19,8 +20,11 @@ export interface PlatformSubscriptionWithPlan {
     id: string;
     name: string;
     description: string | null;
-    price: number;
+    price: Decimal;
     duration: number;
+    gymLimit: number;
+    createdAt: Date;
+    updatedAt: Date;
   };
   createdAt: Date;
   updatedAt: Date;

@@ -429,6 +429,15 @@ export interface GymAmenity {
 }
 
 /**
+ * Types of gym images
+ */
+export enum GymImageType {
+  LOGO = 'LOGO',
+  COVER = 'COVER',
+  GALLERY = 'GALLERY'
+}
+
+/**
  * Images of the gym for the gallery
  */
 export interface GymImage {
@@ -437,6 +446,9 @@ export interface GymImage {
   url: string;
   caption?: string;
   order: number;
+  imageType: GymImageType;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 /**

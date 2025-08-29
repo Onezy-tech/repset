@@ -84,7 +84,7 @@ export default function InviteMemberModal({
 
   // Fetch gym plans for selected gym
   const { data: plansData, isLoading: plansLoading } =
-    api.gym.getPlans.getAll.useQuery(formData.gymId, {
+    api.gym.plans.getAll.useQuery(formData.gymId, {
       enabled: !!formData.gymId,
     });
 

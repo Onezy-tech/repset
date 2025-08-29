@@ -88,13 +88,13 @@ export default function PlanDetailsPage() {
   const router = useRouter();
   const utils = api.useContext();
 
-  const { data, isLoading, error } = api.gym.getPlans.getById.useQuery({
+  const { data, isLoading, error } = api.gym.plans.getById.useQuery({
     id: planId,
   });
 
   const updatePlan = api.gym.gymPlan.updatePlan.useMutation({
     onSuccess: async () => {
-      await utils.gym.getPlans.getById.invalidate({ id: planId });
+      await utils.gym.plans.getById.invalidate({ id: planId });
       toast.success("Plan updated successfully");
       setIsEditing(false);
       router.push(`/${id}/admin/management/plans`);

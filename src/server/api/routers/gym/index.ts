@@ -10,8 +10,13 @@ import { amenitiesRouter } from "./amenities";
 import { createPlanRouter } from "./plans/createPlan";
 import { getGymPlansRouter } from "./plans/getGymPlans";
 import { memberInvitesRouter } from "./member/memberInvites";
+import { gymMembersRouter } from "./member/gymMembers";
 import { staffInvitesRouter } from "./staff/staffInvites";
+import { gymStaffRouter } from "./staff/gymStaff";
 import { gymStatusRouter } from "./status";
+import { gymPaymentsRouter } from "./payments/gymPayments";
+import { attendanceStatsRouter } from "./attendance/attendanceStats";
+import { invitesRouter } from "./invites";
 
 export const gymRouter = router({
   create: createGymRouter,
@@ -22,10 +27,15 @@ export const gymRouter = router({
   my: myGymsRouter,
   amenities: amenitiesRouter,
   gymPlan: createPlanRouter,
-  getPlans: getGymPlansRouter,
+  plans: getGymPlansRouter,
   memberInvites: memberInvitesRouter,
+  members: gymMembersRouter,
+  staff: gymStaffRouter,
   staffInvites: staffInvitesRouter,
+  invites: invitesRouter,
   status: gymStatusRouter,
+  payments: gymPaymentsRouter,
+  attendanceStats: attendanceStatsRouter,
 });
 
 
