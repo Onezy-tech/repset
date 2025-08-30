@@ -3,7 +3,6 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import {
@@ -247,15 +246,34 @@ const UnifiedChatInterfaceInner: React.FC<UnifiedChatInterfaceProps> = ({
   // Note: File upload is handled by the file upload service (e.g., UploadThing)
   // and the URLs are passed to the message send mutation
 
-  // Handle scroll position and show/hide scroll button
-  const handleScroll = useCallback(() => {
-    const scrollArea = scrollAreaRef.current;
-    if (scrollArea) {
-      const { scrollTop, scrollHeight, clientHeight } = scrollArea;
-      const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
-      setShowScrollButton(!isNearBottom && allMessages.length > 0);
+  // Handle scroll position and show/hide scroll button with proper throttling
+  const scrollHandlerRef = useRef<NodeJS.Timeout | null>(null);
+  
+  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    // Clear previous timeout
+    if (scrollHandlerRef.current) {
+      clearTimeout(scrollHandlerRef.current);
     }
+    
+    // Throttle scroll updates
+    scrollHandlerRef.current = setTimeout(() => {
+      const scrollArea = e.currentTarget;
+      if (scrollArea) {
+        const { scrollTop, scrollHeight, clientHeight } = scrollArea;
+        const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
+        setShowScrollButton(!isNearBottom && allMessages.length > 0);
+      }
+    }, 150); // Increased throttle to 150ms for better stability
   }, [allMessages.length]);
+  
+  // Cleanup scroll handler timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (scrollHandlerRef.current) {
+        clearTimeout(scrollHandlerRef.current);
+      }
+    };
+  }, []);
 
   // Auto-scroll to bottom when new messages arrive
   const scrollToBottom = useCallback(
@@ -289,17 +307,23 @@ const UnifiedChatInterfaceInner: React.FC<UnifiedChatInterfaceProps> = ({
         // Force scroll on first load or when user sends a message
         const lastMessage = allMessages[messageCount - 1];
         const isOwnMessage = lastMessage?.senderId === currentUser.id;
-        scrollToBottom(isOwnMessage);
-      }
+        
+        // Use a timeout to prevent immediate re-renders
+        const timeoutId = setTimeout(() => {
+          scrollToBottom(isOwnMessage);
+        }, 0);
 
-      // Enable virtualization for large message counts
-      if (messageCount > 100 && !enableVirtualization) {
-        setEnableVirtualization(true);
+        // Enable virtualization for large message counts
+        if (messageCount > 100 && !enableVirtualization) {
+          setEnableVirtualization(true);
+        }
+
+        return () => clearTimeout(timeoutId);
       }
     } catch (error) {
       console.error("Error in auto-scroll effect:", error);
     }
-  }, [allMessages, scrollToBottom, currentUser.id, enableVirtualization]);
+  }, [allMessages?.length, currentUser.id, enableVirtualization, scrollToBottom]);
 
   // Monitor connection status and show notifications
   useEffect(() => {
@@ -767,10 +791,14 @@ const UnifiedChatInterfaceInner: React.FC<UnifiedChatInterfaceProps> = ({
               className="px-6"
             />
           ) : (
-            <ScrollArea
+            <div
               ref={scrollAreaRef}
-              className="h-full px-6"
-              onScrollCapture={handleScroll}
+              className="h-full px-6 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"
+              onScroll={handleScroll}
+              style={{
+                scrollbarWidth: 'thin',
+                scrollbarColor: '#d1d5db #f3f4f6'
+              }}
             >
               <div className="py-4 space-y-4">
                 {!allMessages || allMessages.length === 0 ? (
@@ -833,7 +861,7 @@ const UnifiedChatInterfaceInner: React.FC<UnifiedChatInterfaceProps> = ({
                   </>
                 )}
               </div>
-            </ScrollArea>
+            </div>
           )}
 
           {/* Scroll to bottom button */}
