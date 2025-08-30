@@ -1,213 +1,176 @@
 "use client";
 
-import { useUser } from "@clerk/nextjs";
-import { redirect } from "next/navigation";
-import { Suspense } from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { useState } from "react";
 import { useParams } from "next/navigation";
-import TicketList from "@/components/support/TicketList";
-import TicketStats from "@/components/support/TicketStats";
-import SupportErrorBoundary from "@/components/support/SupportErrorBoundary";
-import { api } from "@/trpc/provider";
-import {
-  TicketSummary,
-  TicketStatus,
-  TicketPriority,
-  GymRole,
-} from "@/types/support";
-
-// Loading component for the member support page
-function MemberSupportPageSkeleton() {
-  return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      <div className="mb-8">
-        <div className="h-8 bg-gray-200 rounded w-48 mb-2 animate-pulse"></div>
-        <div className="h-4 bg-gray-200 rounded w-96 animate-pulse"></div>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
-        {[1, 2, 3].map((i) => (
-          <Card key={i}>
-            <CardHeader>
-              <div className="h-6 bg-gray-200 rounded w-32 animate-pulse"></div>
-              <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
-            </CardHeader>
-            <CardContent>
-              <div className="h-8 bg-gray-200 rounded w-16 animate-pulse"></div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="space-y-4">
-        {[1, 2, 3].map((i) => (
-          <Card key={i}>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="h-5 bg-gray-200 rounded w-64 mb-2 animate-pulse"></div>
-                  <div className="h-4 bg-gray-200 rounded w-48 animate-pulse"></div>
-                </div>
-                <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Main member support page content
-function MemberSupportPageContent() {
-  const { user, isLoaded } = useUser();
-  const params = useParams();
-  const gymId = params.gymId as string;
-
-  if (!isLoaded) {
-    return <MemberSupportPageSkeleton />;
-  }
-
-  if (!user) {
-    redirect("/sign-in");
-  }
-
-  // Fetch tickets using tRPC - only when user is loaded
-  const {
-    data: ticketsData,
-    isLoading: ticketsLoading,
-    error: ticketsError,
-  } = api.support.tickets.list.useQuery(
-    {
-      dashboardContext: "member",
-      page: 1,
-      limit: 20,
-    },
-    {
-      enabled: !!user && isLoaded, // Only run query when user is available
-    }
-  );
-
-  // Fetch ticket statistics - only when user is loaded
-  const {
-    data: statsData,
-    isLoading: statsLoading,
-    error: statsError,
-  } = api.support.tickets.getStats.useQuery(
-    {
-      dashboardContext: "member",
-    },
-    {
-      enabled: !!user && isLoaded, // Only run query when user is available
-    }
-  );
-
-  // Handle errors
-  if (ticketsError || statsError) {
-    console.error("Support system error:", ticketsError || statsError);
-    return (
-      <div className="container mx-auto px-4 py-8 max-w-6xl">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-red-600 mb-4">
-            Error Loading Support System
-          </h1>
-          <p className="text-gray-600 mb-4">
-            {ticketsError?.message ||
-              statsError?.message ||
-              "An unexpected error occurred"}
-          </p>
-          <Button onClick={() => window.location.reload()}>Try Again</Button>
-        </div>
-      </div>
-    );
-  }
-
-  // Transform the API response to match TicketSummary interface
-  const tickets: TicketSummary[] = (ticketsData?.data?.tickets || []).map(
-    (ticket) => ({
-      id: ticket.id,
-      ticketNumber: ticket.ticketNumber,
-      subject: ticket.subject,
-      status: ticket.status as TicketStatus,
-      priority: ticket.priority as TicketPriority,
-      createdAt: ticket.createdAt,
-      updatedAt: ticket.updatedAt,
-      messageCount: ticket._count?.messages || 0,
-      lastMessageAt: ticket.lastMessageAt ?? undefined,
-      originatingRole: ticket.originatingRole as GymRole,
-      dashboardContext: ticket.dashboardContext,
-      createdBy: {
-        name: ticket.createdByUser?.name || null,
-        email: ticket.createdByUser?.email || "",
-      },
-    })
-  );
-
-  // Map the API response to the expected format for TicketStats
-  const rawStats = statsData?.data;
-  const ticketStats = {
-    total: rawStats?.total || 0,
-    open: rawStats?.byStatus?.open || 0,
-    pending: rawStats?.byStatus?.pending || 0,
-    resolved: rawStats?.byStatus?.resolved || 0,
-    closed: rawStats?.byStatus?.closed || 0,
-  };
-
-  return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          Member Support
-        </h1>
-        <p className="text-gray-600">
-          Get help with your membership, report issues, or ask questions. Our
-          support team is here to help.
-        </p>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="mb-8">
-        <Link href={`/${gymId}/member/support/new`}>
-          <Button size="lg" className="bg-red-600 hover:bg-red-700">
-            <Plus className="w-5 h-5 mr-2" />
-            Create New Ticket
-          </Button>
-        </Link>
-      </div>
-
-      {/* Ticket Statistics */}
-      <div className="mb-8">
-        <TicketStats stats={ticketStats} isLoading={statsLoading} />
-      </div>
-
-      {/* Recent Tickets */}
-      <TicketList
-        tickets={tickets}
-        isLoading={ticketsLoading}
-        showCreateButton={true}
-        emptyStateMessage="No tickets yet"
-        emptyStateDescription="You haven't created any support tickets. Create your first ticket to get help with your membership."
-        dashboardContext="member"
-        gymId={gymId}
-      />
-    </div>
-  );
-}
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, RefreshCw } from "lucide-react";
+import { api } from "@/lib/api";
+import TicketList from "@/components/simple-support/TicketList";
+import { SimpleSupportStatus } from "@/types/simple-support";
 
 export default function MemberSupportPage() {
+  const params = useParams();
+  const gymId = params.gymId as string;
+  const [statusFilter, setStatusFilter] = useState<SimpleSupportStatus | "all">("all");
+
+  // Fetch member's tickets
+  const {
+    data: ticketsData,
+    isLoading,
+    refetch,
+  } = api.simpleSupport.tickets.getUserTickets.useQuery({
+    status: statusFilter === "all" ? undefined : statusFilter,
+    limit: 20,
+    offset: 0,
+  });
+
+  const handleRefresh = () => {
+    refetch();
+  };
+
+  const tickets = ticketsData?.tickets || [];
+  const total = ticketsData?.total || 0;
+
   return (
-    <SupportErrorBoundary>
-      <Suspense fallback={<MemberSupportPageSkeleton />}>
-        <MemberSupportPageContent />
-      </Suspense>
-    </SupportErrorBoundary>
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            Support Tickets
+          </h1>
+          <p className="text-gray-600">
+            Get help from our support team
+          </p>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            onClick={handleRefresh}
+            disabled={isLoading}
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+          
+          <Link href={`/${gymId}/member/support/new`}>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              New Ticket
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Total Tickets
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{total}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Open Tickets
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">
+              {tickets.filter((t: { status: any; }) => t.status === SimpleSupportStatus.OPEN).length}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Pending Response
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-yellow-600">
+              {tickets.filter((t: { status: any; }) => t.status === SimpleSupportStatus.PENDING).length}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Resolved
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-600">
+              {tickets.filter((t: { status: any; }) => t.status === SimpleSupportStatus.RESOLVED).length}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-center gap-2">
+          <label className="text-sm font-medium text-gray-700">
+            Filter by Status:
+          </label>
+          <Select
+            value={statusFilter}
+            onValueChange={(value: SimpleSupportStatus | "all") => setStatusFilter(value)}
+          >
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Tickets</SelectItem>
+              <SelectItem value={SimpleSupportStatus.OPEN}>Open</SelectItem>
+              <SelectItem value={SimpleSupportStatus.PENDING}>Pending</SelectItem>
+              <SelectItem value={SimpleSupportStatus.RESOLVED}>Resolved</SelectItem>
+              <SelectItem value={SimpleSupportStatus.CLOSED}>Closed</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Tickets List */}
+      <TicketList
+        tickets={tickets}
+        isLoading={isLoading}
+        userRole="user"
+      />
+
+      {/* Empty State */}
+      {!isLoading && tickets.length === 0 && statusFilter === "all" && (
+        <Card className="mt-8">
+          <CardContent className="text-center py-12">
+            <div className="text-gray-500 mb-4">
+              <h3 className="text-lg font-semibold mb-2">
+                No support tickets yet
+              </h3>
+              <p className="mb-6">
+                Need help? Create a support ticket and our team will assist you.
+              </p>
+              <Link href={`/${gymId}/member/support/new`}>
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Your First Ticket
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 }
