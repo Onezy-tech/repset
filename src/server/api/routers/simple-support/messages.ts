@@ -88,7 +88,7 @@ export const simpleMessagesRouter = router({
 
         // Notify real-time subscribers about the new message
         try {
-          const { broadcastToTicket } = await import('@/app/api/realtime/route');
+          const { broadcastToTicket } = await import('@/lib/realtime');
           broadcastToTicket(input.ticketId, 'message-received', {
             id: message.id,
             ticketId: input.ticketId,

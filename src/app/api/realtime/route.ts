@@ -1,30 +1,5 @@
 import { NextRequest } from 'next/server';
-
-// Simple in-memory store for real-time connections
-// In production, you'd use Redis or similar
-const connections = new Map<string, ReadableStreamDefaultController>();
-const ticketSubscribers = new Map<string, Set<string>>();
-
-// Helper function to broadcast message to all subscribers of a ticket
-export function broadcastToTicket(ticketId: string, event: string, data: any) {
-  const subscribers = ticketSubscribers.get(ticketId);
-  if (!subscribers) return;
-
-  const message = JSON.stringify({ event, data });
-  
-  for (const connectionId of subscribers) {
-    const controller = connections.get(connectionId);
-    if (controller) {
-      try {
-        controller.enqueue(`data: ${message}\n\n`);
-      } catch (error) {
-        // Connection closed, clean up
-        connections.delete(connectionId);
-        subscribers.delete(connectionId);
-      }
-    }
-  }
-}
+import { addConnection, removeConnection, broadcastToTicket } from '@/lib/realtime';
 
 // Server-Sent Events endpoint for real-time updates
 export async function GET(req: NextRequest) {
@@ -41,13 +16,7 @@ export async function GET(req: NextRequest) {
   const stream = new ReadableStream({
     start(controller) {
       // Store connection
-      connections.set(connectionId, controller);
-      
-      // Add to ticket subscribers
-      if (!ticketSubscribers.has(ticketId)) {
-        ticketSubscribers.set(ticketId, new Set());
-      }
-      ticketSubscribers.get(ticketId)!.add(connectionId);
+      addConnection(connectionId, ticketId, controller);
       
       // Send initial connection message
       controller.enqueue(`data: ${JSON.stringify({ 
@@ -70,14 +39,7 @@ export async function GET(req: NextRequest) {
       // Clean up on close
       const cleanup = () => {
         clearInterval(keepAlive);
-        connections.delete(connectionId);
-        const subscribers = ticketSubscribers.get(ticketId);
-        if (subscribers) {
-          subscribers.delete(connectionId);
-          if (subscribers.size === 0) {
-            ticketSubscribers.delete(ticketId);
-          }
-        }
+        removeConnection(connectionId, ticketId);
       };
       
       // Handle connection close
@@ -86,14 +48,7 @@ export async function GET(req: NextRequest) {
     
     cancel() {
       // Clean up when stream is cancelled
-      connections.delete(connectionId);
-      const subscribers = ticketSubscribers.get(ticketId);
-      if (subscribers) {
-        subscribers.delete(connectionId);
-        if (subscribers.size === 0) {
-          ticketSubscribers.delete(ticketId);
-        }
-      }
+      removeConnection(connectionId, ticketId);
     }
   });
 
