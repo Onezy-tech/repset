@@ -81,4 +81,5 @@ export interface TicketListResponse {
 
 export interface TicketDetailResponse {
   ticket: SupportTicket;
+  currentUserId: string;
 }

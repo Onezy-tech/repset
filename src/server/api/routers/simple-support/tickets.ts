@@ -360,6 +360,7 @@ export const simpleTicketsRouter = router({
             messageCount: ticket.messages.length,
             lastMessageAt: ticket.messages[ticket.messages.length - 1]?.createdAt.toISOString(),
           },
+          currentUserId: ctx.user.id, // Add the current user's database ID
         };
       } catch (error) {
         if (error instanceof TRPCError) throw error;

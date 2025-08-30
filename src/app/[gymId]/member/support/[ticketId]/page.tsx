@@ -68,9 +68,12 @@ export default function MemberTicketDetailPage() {
   return (
     <TicketDetailsPage
       ticket={ticketData.ticket}
-      currentUserId={user.id}
+      currentUserId={ticketData.currentUserId}
+      currentUserName={user.fullName || user.firstName || 'Member'}
+      currentUserRole="MEMBER"
       isSupportUser={false} // Members can't change ticket status, only super admins can
       onSendMessage={handleSendMessage}
+      onRefreshTicket={refetch}
       backUrl={`/${gymId}/member/support`}
     />
   );

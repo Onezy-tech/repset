@@ -32,18 +32,24 @@ import {
 interface TicketDetailsPageProps {
   ticket: SupportTicket;
   currentUserId: string;
+  currentUserName: string;
+  currentUserRole: string;
   isSupportUser: boolean; // true for super admins, false for gym users
   onSendMessage: (messageData: SendMessageInput) => Promise<void>;
   onUpdateTicketStatus?: (statusData: UpdateTicketStatusInput) => Promise<void>;
+  onRefreshTicket?: () => void; // callback to refetch ticket data
   backUrl?: string;
 }
 
 export default function TicketDetailsPage({
   ticket,
   currentUserId,
+  currentUserName,
+  currentUserRole,
   isSupportUser,
   onSendMessage,
   onUpdateTicketStatus,
+  onRefreshTicket,
   backUrl = "/support"
 }: TicketDetailsPageProps) {
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
@@ -272,10 +278,11 @@ export default function TicketDetailsPage({
                 messages={ticket.messages || []}
                 onSendMessage={onSendMessage}
                 currentUserId={currentUserId}
-                currentUserName={ticket.createdByUser?.name || 'You'}
-                currentUserRole={isSupportUser ? 'SUPERADMIN' : 'MEMBER'}
+                currentUserName={currentUserName}
+                currentUserRole={currentUserRole}
                 gymId={ticket.gymId || undefined}
                 isSupportUser={isSupportUser}
+                onMessagesUpdate={onRefreshTicket}
               />
             </CardContent>
           </Card>

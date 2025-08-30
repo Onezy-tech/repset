@@ -82,9 +82,12 @@ export default function AdminTicketDetailPage() {
   return (
     <TicketDetailsPage
       ticket={ticketData.ticket}
-      currentUserId={user.id}
+      currentUserId={ticketData.currentUserId}
+      currentUserName={user.fullName || user.firstName || 'Admin'}
+      currentUserRole="ADMIN"
       isSupportUser={false} // Admins can't change ticket status, only super admins can
       onSendMessage={handleSendMessage}
+      onRefreshTicket={refetch}
       backUrl={`/${gymId}/admin/support`}
     />
   );

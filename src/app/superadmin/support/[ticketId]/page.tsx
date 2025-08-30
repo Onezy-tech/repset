@@ -82,10 +82,13 @@ export default function SuperAdminTicketDetailPage() {
   return (
     <TicketDetailsPage
       ticket={ticketData.ticket}
-      currentUserId={user.id}
+      currentUserId={ticketData.currentUserId}
+      currentUserName={user.fullName || user.firstName || 'Support'}
+      currentUserRole="SUPERADMIN"
       isSupportUser={true} // Super admins can change ticket status
       onSendMessage={handleSendMessage}
       onUpdateTicketStatus={handleUpdateTicketStatus}
+      onRefreshTicket={refetch}
       backUrl="/superadmin/simple-support"
     />
   );

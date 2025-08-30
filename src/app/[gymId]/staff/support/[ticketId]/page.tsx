@@ -68,9 +68,12 @@ export default function StaffTicketDetailPage() {
   return (
     <TicketDetailsPage
       ticket={ticketData.ticket}
-      currentUserId={user.id}
+      currentUserId={ticketData.currentUserId}
+      currentUserName={user.fullName || user.firstName || 'Staff'}
+      currentUserRole="STAFF"
       isSupportUser={false} // Staff can't change ticket status, only super admins can
       onSendMessage={handleSendMessage}
+      onRefreshTicket={refetch}
       backUrl={`/${gymId}/staff/support`}
     />
   );

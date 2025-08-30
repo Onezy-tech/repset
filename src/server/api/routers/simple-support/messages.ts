@@ -86,6 +86,28 @@ export const simpleMessagesRouter = router({
           data: { updatedAt: new Date() },
         });
 
+        // Notify real-time subscribers about the new message
+        try {
+          const { broadcastToTicket } = await import('@/app/api/realtime/route');
+          broadcastToTicket(input.ticketId, 'message-received', {
+            id: message.id,
+            ticketId: input.ticketId,
+            content: message.content,
+            senderId: message.senderId,
+            senderName: message.sender?.name || message.sender?.email || 'Unknown',
+            senderRole: message.sender?.platformRoles || 'USER',
+            createdAt: message.createdAt.toISOString(),
+            messageType: 'USER',
+            sender: message.sender ? {
+              ...message.sender,
+              role: message.sender.platformRoles,
+            } : undefined,
+          });
+        } catch (error) {
+          // Don't fail the request if real-time notification fails
+          console.error('Failed to send real-time notification:', error);
+        }
+
         return {
           success: true,
           message: {

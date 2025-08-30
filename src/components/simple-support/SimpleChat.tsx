@@ -14,7 +14,7 @@ import {
   SimpleSupportMessageType, 
   type SendMessageInput 
 } from "@/types/simple-support";
-import { useSimpleChatWebSocket } from "@/hooks/useSimpleChatWebSocket";
+import { useRealTimeMessages } from "@/hooks/useRealTimeMessages";
 
 interface SimpleChatProps {
   ticketId: string;
@@ -26,6 +26,7 @@ interface SimpleChatProps {
   gymId?: string;
   isLoading?: boolean;
   isSupportUser?: boolean; // true for super admins, false for gym users
+  onMessagesUpdate?: () => void; // callback to refetch messages
 }
 
 export default function SimpleChat({
@@ -37,56 +38,29 @@ export default function SimpleChat({
   currentUserRole,
   gymId,
   isLoading = false,
-  isSupportUser = false
+  isSupportUser = false,
+  onMessagesUpdate
 }: SimpleChatProps) {
   const [messageContent, setMessageContent] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [messages, setMessages] = useState<SupportMessage[]>(initialMessages);
-  const [typingUsers, setTypingUsers] = useState<string[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // WebSocket integration for real-time chat
-  const { 
-    connectionState, 
-    sendMessage: sendWebSocketMessage,
-    sendTypingStart,
-    sendTypingStop,
-    reconnect 
-  } = useSimpleChatWebSocket({
+  // Real-time connection for instant messaging
+  const { connectionState } = useRealTimeMessages({
     ticketId,
     currentUserId,
-    currentUserName,
-    currentUserRole,
-    gymId,
-    onNewMessage: (newMessage) => {
-      setMessages(prev => [...prev, newMessage]);
+    onNewMessage: (message: SupportMessage) => {
+      setMessages(prev => [...prev, message]);
     },
-    onStatusChange: (status) => {
-      console.log('Ticket status changed to:', status);
-    },
-    onUserJoined: (userId, userName, userRole) => {
-      console.log(`${userName} (${userRole}) joined the chat`);
-    },
-    onUserLeft: (userId, userName) => {
-      console.log(`${userName} left the chat`);
-    },
-    onTyping: (userId, userName, isTyping) => {
-      setTypingUsers(prev => {
-        if (isTyping) {
-          return prev.includes(userName) ? prev : [...prev, userName];
-        } else {
-          return prev.filter(name => name !== userName);
-        }
-      });
-      
-      // Auto-remove typing indicator after 5 seconds
-      if (isTyping) {
-        setTimeout(() => {
-          setTypingUsers(prev => prev.filter(name => name !== userName));
-        }, 5000);
+    onStatusChange: (status: string) => {
+      // Trigger refresh when ticket status changes
+      if (onMessagesUpdate) {
+        onMessagesUpdate();
       }
     },
+    enabled: true,
   });
 
   // Update messages when initialMessages change
@@ -130,6 +104,9 @@ export default function SimpleChat({
       
       setMessageContent("");
       textareaRef.current?.focus();
+      
+      // Real-time notification is handled automatically by the server
+      // No need to manually notify here as tRPC will broadcast the message
     } catch (error) {
       toast.error("Failed to send message. Please try again.");
     } finally {
@@ -303,8 +280,30 @@ export default function SimpleChat({
             </div>
             
             <div className="flex justify-between items-center">
-              <div className="text-xs text-gray-500">
-                {isSupportUser ? "You are replying as Support" : "Chatting with Support Team"}
+              <div className="flex items-center gap-3">
+                <div className="text-xs text-gray-500">
+                  {isSupportUser ? "You are replying as Support" : "Chatting with Support Team"}
+                </div>
+                <div className={`flex items-center gap-1 text-xs ${
+                  connectionState.isConnected 
+                    ? "text-green-600" 
+                    : connectionState.isConnecting 
+                      ? "text-yellow-600" 
+                      : "text-red-600"
+                }`}>
+                  {connectionState.isConnected ? (
+                    <Wifi className="h-3 w-3" />
+                  ) : (
+                    <WifiOff className="h-3 w-3" />
+                  )}
+                  <span>
+                    {connectionState.isConnected 
+                      ? "Connected" 
+                      : connectionState.isConnecting 
+                        ? "Connecting..." 
+                        : "Disconnected"}
+                  </span>
+                </div>
               </div>
               
               <Button 
