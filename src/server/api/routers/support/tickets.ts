@@ -307,6 +307,7 @@ export const ticketsRouter = router({
             messages: {
               include: {
                 sender: true,
+                attachments: true,
               },
               orderBy: { createdAt: "asc" },
             },

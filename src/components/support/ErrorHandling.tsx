@@ -1,10 +1,11 @@
 "use client";
 
-import { Component, ReactNode } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { Component, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, RefreshCw, Home, MessageCircle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { AlertTriangle, RefreshCw, Home, MessageCircle, WifiOff, Lock } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -126,6 +127,127 @@ export class SupportErrorBoundary extends Component<ErrorBoundaryProps, ErrorBou
   }
 }
 
+// Chat-specific error state component
+interface ChatErrorStateProps {
+  error?: any;
+  onRetry?: () => void;
+  title?: string;
+  description?: string;
+  className?: string;
+}
+
+export const ChatErrorState: React.FC<ChatErrorStateProps> = ({
+  error,
+  onRetry,
+  title = "Unable to load chat",
+  description,
+  className = ""
+}) => {
+  const getErrorMessage = () => {
+    if (description) return description;
+    if (error?.message) return error.message;
+    if (error?.response?.data?.message) return error.response.data.message;
+    return "There was a problem loading the chat. Please try again.";
+  };
+
+  const getErrorType = () => {
+    if (error?.response?.status === 404) return "not-found";
+    if (error?.response?.status === 403) return "permission";
+    if (error?.response?.status >= 500) return "server";
+    if (error?.code === "NETWORK_ERROR") return "network";
+    return "general";
+  };
+
+  const errorType = getErrorType();
+
+  const getErrorConfig = () => {
+    switch (errorType) {
+      case "not-found":
+        return {
+          icon: <MessageCircle className="w-8 h-8 text-yellow-600" />,
+          bgColor: "bg-yellow-100",
+          title: "Chat Not Found",
+          message: "The requested chat could not be found or may have been deleted."
+        };
+      case "permission":
+        return {
+          icon: <Lock className="w-8 h-8 text-orange-600" />,
+          bgColor: "bg-orange-100",
+          title: "Access Denied",
+          message: "You don't have permission to access this chat."
+        };
+      case "network":
+        return {
+          icon: <WifiOff className="w-8 h-8 text-red-600" />,
+          bgColor: "bg-red-100",
+          title: "Connection Error",
+          message: "Unable to connect to the server. Please check your internet connection."
+        };
+      case "server":
+        return {
+          icon: <AlertTriangle className="w-8 h-8 text-red-600" />,
+          bgColor: "bg-red-100",
+          title: "Server Error",
+          message: "The server encountered an error. Please try again later."
+        };
+      default:
+        return {
+          icon: <AlertTriangle className="w-8 h-8 text-red-600" />,
+          bgColor: "bg-red-100",
+          title: title,
+          message: getErrorMessage()
+        };
+    }
+  };
+
+  const config = getErrorConfig();
+
+  return (
+    <Card className={`h-[600px] flex flex-col ${className}`}>
+      <CardContent className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+        <div className={`w-16 h-16 ${config.bgColor} rounded-full flex items-center justify-center mb-4`}>
+          {config.icon}
+        </div>
+        
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          {config.title}
+        </h3>
+        
+        <p className="text-sm text-gray-600 mb-6 max-w-md">
+          {config.message}
+        </p>
+        
+        <div className="flex flex-col gap-2 w-full max-w-xs">
+          {onRetry && (
+            <Button onClick={onRetry} className="flex items-center justify-center space-x-2">
+              <RefreshCw className="w-4 h-4" />
+              <span>Try Again</span>
+            </Button>
+          )}
+          
+          {errorType === "not-found" && (
+            <Link href="/support" className="w-full">
+              <Button variant="outline" className="w-full">
+                <MessageCircle className="w-4 h-4 mr-2" />
+                View All Tickets
+              </Button>
+            </Link>
+          )}
+          
+          {errorType === "permission" && (
+            <Link href="/" className="w-full">
+              <Button variant="outline" className="w-full">
+                <Home className="w-4 h-4 mr-2" />
+                Go to Dashboard
+              </Button>
+            </Link>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 // Specific error components for different scenarios
 export function TicketNotFoundError({ ticketId, onRetry }: { ticketId: string; onRetry?: () => void }) {
   return (
@@ -165,7 +287,7 @@ export function ConnectionError({ onRetry }: { onRetry?: () => void }) {
     <Card className="w-full max-w-md mx-auto">
       <CardHeader className="text-center">
         <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-          <AlertTriangle className="w-6 h-6 text-red-600" />
+          <WifiOff className="w-6 h-6 text-red-600" />
         </div>
         <CardTitle>Connection Error</CardTitle>
         <CardDescription>
@@ -198,7 +320,7 @@ export function PermissionError({ message, dashboardContext }: { message?: strin
     <Card className="w-full max-w-md mx-auto">
       <CardHeader className="text-center">
         <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center">
-          <AlertTriangle className="w-6 h-6 text-orange-600" />
+          <Lock className="w-6 h-6 text-orange-600" />
         </div>
         <CardTitle>Access Denied</CardTitle>
         <CardDescription>
@@ -223,6 +345,10 @@ export function PermissionError({ message, dashboardContext }: { message?: strin
 export function useErrorHandler() {
   const handleError = (error: any, context?: string) => {
     console.error(`Error in ${context || 'component'}:`, error);
+    
+    // Show user-friendly toast notification
+    const message = error?.message || error?.response?.data?.message || 'An unexpected error occurred';
+    toast.error(message);
     
     // Log to monitoring service
     const errorData = {
@@ -286,3 +412,21 @@ export function useRetry(maxAttempts: number = 3, delay: number = 1000) {
 
   return { retry, cancel };
 }
+
+// Toast notification helpers for consistent error/success feedback
+export const showSuccessToast = (message: string) => {
+  toast.success(message);
+};
+
+export const showErrorToast = (error: any, fallbackMessage = "An error occurred") => {
+  const message = error?.message || error?.response?.data?.message || fallbackMessage;
+  toast.error(message);
+};
+
+export const showInfoToast = (message: string) => {
+  toast.info(message);
+};
+
+export const showWarningToast = (message: string) => {
+  toast.warning(message);
+};

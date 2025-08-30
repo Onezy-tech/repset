@@ -28,6 +28,8 @@ import { TicketPriority, GymRole } from "@/types/support";
 import { useUploadThing } from "@/lib/uploadthing";
 import { validateSupportFiles } from "@/lib/support/utils";
 import { SUPPORT_CONSTANTS } from "@/lib/support/constants";
+import { formatFileSize } from "@/lib/support/fileUpload";
+import { EnhancedFileUpload } from "./EnhancedFileUpload";
 
 interface TicketCreateFormProps {
   dashboardContext: "member" | "staff" | "admin";
@@ -59,6 +61,7 @@ export function TicketCreateForm({
   });
   const [newTag, setNewTag] = useState("");
   const [attachments, setAttachments] = useState<AttachmentFile[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
   const { startUpload } = useUploadThing("supportAttachments", {
@@ -72,6 +75,7 @@ export function TicketCreateForm({
         })) || [];
 
       setAttachments((prev) => [...prev, ...uploadedFiles]);
+      setSelectedFiles([]); // Clear selected files after successful upload
       setIsUploading(false);
       toast.success(`${uploadedFiles.length} file(s) uploaded successfully!`);
     },
@@ -81,7 +85,7 @@ export function TicketCreateForm({
     },
   });
 
-  const createTicket = api.tickets.create.useMutation({
+  const createTicket = api.support.tickets.create.useMutation({
     onSuccess: (response) => {
       toast.success("Support ticket created successfully!");
       if (response.success && response.data) {
@@ -132,6 +136,10 @@ export function TicketCreateForm({
     }));
   };
 
+  const handleFilesSelected = (files: File[]) => {
+    setSelectedFiles(files);
+  };
+
   const handleFileUpload = async (files: File[]) => {
     if (files.length === 0) return;
 
@@ -166,13 +174,7 @@ export function TicketCreateForm({
     setAttachments((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
-  };
+
 
   const getFileIcon = (mimeType: string) => {
     // eslint-disable-next-line jsx-a11y/alt-text
@@ -344,41 +346,32 @@ export function TicketCreateForm({
 
           <div className="space-y-2">
             <Label>Attachments (Optional)</Label>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-              <input
-                type="file"
-                multiple
-                accept=".jpg,.jpeg,.png,.gif,.pdf,.txt"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files || []);
-                  handleFileUpload(files);
-                  e.target.value = ""; // Reset input
-                }}
-                className="hidden"
-                id="file-upload"
-                disabled={isUploading}
-              />
-              <label
-                htmlFor="file-upload"
-                className={`cursor-pointer flex flex-col items-center gap-2 ${
-                  isUploading ? "opacity-50 cursor-not-allowed" : ""
-                }`}
-              >
-                <Upload className="h-8 w-8 text-gray-400" />
-                <div className="text-sm text-gray-600">
-                  {isUploading ? (
-                    "Uploading files..."
-                  ) : (
-                    <>
-                      <span className="font-medium">Click to upload</span> or
-                      drag and drop
-                      <br />
-                      Images, PDFs, or text files (max 4MB each, up to 5 files)
-                    </>
-                  )}
-                </div>
-              </label>
-            </div>
+            <EnhancedFileUpload
+              onFilesSelected={handleFilesSelected}
+              maxFiles={SUPPORT_CONSTANTS.MAX_FILES_PER_TICKET}
+              maxFileSize={4 * 1024 * 1024} // 4MB
+              allowedTypes={[
+                'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+                'application/pdf', 'text/plain'
+              ]}
+              disabled={isUploading}
+            />
+
+            {selectedFiles.length > 0 && (
+              <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                <span className="text-sm text-blue-800">
+                  {selectedFiles.length} file{selectedFiles.length > 1 ? 's' : ''} ready to upload
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleFileUpload(selectedFiles)}
+                  disabled={isUploading}
+                >
+                  {isUploading ? "Uploading..." : "Upload Files"}
+                </Button>
+              </div>
+            )}
 
             {attachments.length > 0 && (
               <div className="space-y-2">
@@ -386,7 +379,7 @@ export function TicketCreateForm({
                 {attachments.map((attachment, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between p-2 bg-gray-50 rounded-md"
+                    className="flex items-center justify-between p-2 bg-green-50 rounded-md border border-green-200"
                   >
                     <div className="flex items-center gap-2">
                       {getFileIcon(attachment.mimeType)}
@@ -394,8 +387,8 @@ export function TicketCreateForm({
                         <span className="text-sm font-medium truncate max-w-[200px]">
                           {attachment.fileName}
                         </span>
-                        <span className="text-xs text-gray-500">
-                          {formatFileSize(attachment.fileSize)}
+                        <span className="text-xs text-green-600">
+                          {formatFileSize(attachment.fileSize)} • Uploaded
                         </span>
                       </div>
                     </div>
@@ -404,7 +397,7 @@ export function TicketCreateForm({
                       variant="ghost"
                       size="sm"
                       onClick={() => removeAttachment(index)}
-                      className="h-8 w-8 p-0"
+                      className="h-8 w-8 p-0 text-red-600 hover:bg-red-50"
                     >
                       <X className="h-4 w-4" />
                     </Button>

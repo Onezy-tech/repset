@@ -113,6 +113,8 @@ export function formatDuration(minutes: number): string {
   return remainingHours > 0 ? `${days}d ${remainingHours}h` : `${days}d`;
 }
 
+
+
 /**
  * Validate file upload for support tickets
  */

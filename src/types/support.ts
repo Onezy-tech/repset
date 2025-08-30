@@ -52,6 +52,15 @@ export interface TicketSummary {
   };
 }
 
+export interface MessageAttachment {
+  id: string;
+  fileName: string;
+  fileUrl: string;
+  fileSize: number;
+  mimeType: string;
+  createdAt?: string;
+}
+
 export interface Message {
   id: string;
   content: string;
@@ -63,6 +72,7 @@ export interface Message {
   editedAt?: string;
   editedBy?: string;
   replyToId?: string;
+  attachments?: MessageAttachment[];
 }
 
 export interface TicketDetails extends TicketSummary {

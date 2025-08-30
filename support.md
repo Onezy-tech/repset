@@ -329,15 +329,17 @@ Each support page implements:
 
 ### Core Components
 
-#### `ChatInterface.tsx`
-- **Purpose**: Real-time chat interface for ticket conversations
+#### `UnifiedChatInterface.tsx`
+- **Purpose**: Unified real-time chat interface for ticket conversations across all user roles
 - **Features**: 
-  - Auto-refresh every 5 seconds
+  - Real-time messaging with WebSocket/SSE
   - Optimistic updates for better UX
-  - Message threading and reactions
-  - File upload integration
-  - Auto-scroll to new messages
-  - Read receipt tracking
+  - Role-based message styling and alignment
+  - File upload and attachment display
+  - Connection status indicators
+  - Typing indicators
+  - Message status tracking (sending, sent, failed)
+  - Consistent UI across all portals
 - **Props**: `ticketId`, `currentUser`, `dashboardContext`, `gymId`
 
 #### `TicketList.tsx`

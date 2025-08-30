@@ -29,18 +29,12 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { api } from "@/trpc/provider";
-import { TicketStatus } from "@/types/support";
-import { useRouter } from "next/navigation";
-
+import { TicketStatus, TicketPriority } from "@/types/support";
 // Import new modular components
-import { MessageList } from "@/components/support/MessageList";
-import { MessageInput } from "@/components/support/MessageInput";
-import { useOptimisticMessages } from "@/hooks/useOptimisticMessages";
-import {
-  formatTicketData,
-  getStatusColor,
-  getPriorityColor,
-} from "@/utils/supportUtils";
+import { UnifiedChatInterface } from "@/components/support/UnifiedChatInterface";
+import { formatTicketData, type Ticket } from "@/utils/supportUtils";
+import { getPriorityColor } from "@/lib/support/utils";
+import type { MessageType } from "@/types/support";
 
 interface Message {
   id: string;
@@ -49,7 +43,7 @@ interface Message {
   senderName: string;
   senderImageUrl?: string;
   createdAt: string;
-  messageType: "TEXT" | "SYSTEM" | "INTERNAL" | "ATTACHMENT";
+  messageType: MessageType;
   attachments?: any[];
 }
 
@@ -61,29 +55,11 @@ interface InternalNote {
   createdAt: string;
 }
 
-interface Ticket {
-  id: string;
-  subject: string;
-  status: "OPEN" | "PENDING" | "RESOLVED" | "CLOSED";
-  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
-  createdAt: string;
-  updatedAt: string;
-  createdBy: {
-    id: string;
-    name: string;
-    imageUrl?: string;
-    role: string;
-    email: string;
-  };
-  messages: Message[];
-  internalNotes: InternalNote[];
-}
+// Ticket type is now imported from supportUtils
 
 type Props = { ticketId: string };
 
 export default function SuperAdminTicketClient({ ticketId }: Props) {
-  const router = useRouter();
-
   // All state declarations at the top level
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [newInternalNote, setNewInternalNote] = useState("");
@@ -104,26 +80,6 @@ export default function SuperAdminTicketClient({ ticketId }: Props) {
     // In a real app, this would come from auth context
     return "superadmin-user";
   }, []);
-
-  // Use optimistic messages hook
-  const {
-    allMessages,
-    addOptimisticMessage,
-    confirmMessage,
-    failMessage,
-    updateMessages,
-  } = useOptimisticMessages(ticket?.messages || []);
-
-  const sendMessage = api.support.messages.send.useMutation({
-    onSuccess: (data) => {
-      toast.success("Message sent!");
-      // Invalidate and refetch to get updated data
-      utils.support.tickets.getById.invalidate({ ticketId });
-    },
-    onError: (e) => {
-      toast.error(e.message || "Failed to send message");
-    },
-  });
 
   const addInternalNote = api.support.superAdmin.addInternalNote.useMutation({
     onSuccess: () => {
@@ -148,54 +104,6 @@ export default function SuperAdminTicketClient({ ticketId }: Props) {
   const formattedTicket = useMemo(() => {
     return ticketData?.data ? formatTicketData(ticketData.data) : null;
   }, [ticketData?.data]);
-
-  // Event handlers with useCallback optimization
-  const handleSendMessage = useCallback(
-    async (messageData: { content: string; attachments?: any[] }) => {
-      if (!messageData.content.trim() || sendMessage.isPending) return;
-
-      // Add optimistic message
-      const tempId = addOptimisticMessage(
-        {
-          content: messageData.content,
-          attachments: messageData.attachments,
-          messageType: messageData.attachments?.length ? "ATTACHMENT" : "TEXT",
-        },
-        currentUserId,
-        "You"
-      );
-
-      try {
-        await sendMessage.mutateAsync({
-          ticketId,
-          content: messageData.content,
-          attachments: messageData.attachments,
-        });
-
-        // The success handler will invalidate queries and update the UI
-        // Remove the optimistic message since real data will come from the query
-        confirmMessage(tempId, {
-          id: tempId,
-          content: messageData.content,
-          senderId: currentUserId,
-          senderName: "You",
-          createdAt: new Date().toISOString(),
-          messageType: messageData.attachments?.length ? "ATTACHMENT" : "TEXT",
-          attachments: messageData.attachments,
-        });
-      } catch (error) {
-        failMessage(tempId);
-      }
-    },
-    [
-      sendMessage,
-      ticketId,
-      addOptimisticMessage,
-      confirmMessage,
-      failMessage,
-      currentUserId,
-    ]
-  );
 
   const handleAddInternalNote = useCallback(
     (e: React.FormEvent) => {
@@ -224,9 +132,8 @@ export default function SuperAdminTicketClient({ ticketId }: Props) {
   useEffect(() => {
     if (formattedTicket) {
       setTicket(formattedTicket);
-      updateMessages(formattedTicket.messages);
     }
-  }, [formattedTicket, updateMessages]);
+  }, [formattedTicket]);
 
   useEffect(() => {
     const t = noteTextareaRef.current;
@@ -244,9 +151,7 @@ export default function SuperAdminTicketClient({ ticketId }: Props) {
 
   // Loading state management
   const isAnyMutationPending =
-    sendMessage.isPending ||
-    addInternalNote.isPending ||
-    updateTicket.isPending;
+    addInternalNote.isPending || updateTicket.isPending;
 
   if (isLoading) {
     return (
@@ -298,7 +203,7 @@ export default function SuperAdminTicketClient({ ticketId }: Props) {
   // Safe data access with defaults
   const messageCount = ticket?.messages?.length ?? 0;
   const notesCount = ticket?.internalNotes?.length ?? 0;
-  const ticketStatus = ticket?.status ?? "OPEN";
+  const ticketStatus = ticket?.status ?? TicketStatus.OPEN;
 
   if (!ticket && !isLoading) {
     return (
@@ -316,21 +221,6 @@ export default function SuperAdminTicketClient({ ticketId }: Props) {
       </div>
     );
   }
-
-  const getStatusIcon = (status: Ticket["status"]) => {
-    switch (status) {
-      case "OPEN":
-        return <AlertCircle className="w-4 h-4" />;
-      case "PENDING":
-        return <Clock className="w-4 h-4" />;
-      case "RESOLVED":
-        return <CheckCircle className="w-4 h-4" />;
-      case "CLOSED":
-        return <XCircle className="w-4 h-4" />;
-      default:
-        return <MessageCircle className="w-4 h-4" />;
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -368,53 +258,16 @@ export default function SuperAdminTicketClient({ ticketId }: Props) {
 
             {/* Chat */}
             <TabsContent value="chat">
-              <Card className="h-[600px] flex flex-col">
-                <CardHeader className="flex-shrink-0 border-b">
-                  <CardTitle className="flex items-center justify-between">
-                    <span>Customer Conversation</span>
-                    <div className="flex items-center space-x-2">
-                      <Badge className={getStatusColor(ticketStatus)}>
-                        {getStatusIcon(ticketStatus)}
-                        <span className="ml-1">{ticketStatus}</span>
-                      </Badge>
-                      <Badge
-                        className={getPriorityColor(
-                          ticket?.priority ?? "MEDIUM"
-                        )}
-                      >
-                        {ticket?.priority ?? "MEDIUM"}
-                      </Badge>
-                    </div>
-                  </CardTitle>
-                </CardHeader>
-
-                <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
-                  {/* Messages List */}
-                  <MessageList
-                    messages={allMessages}
-                    currentUserId={currentUserId}
-                    isSupport={true}
-                  />
-
-                  {/* Message Input */}
-                  <div className="flex-shrink-0">
-                    <MessageInput
-                      onSendMessage={handleSendMessage}
-                      disabled={
-                        isAnyMutationPending || ticketStatus === "CLOSED"
-                      }
-                      placeholder="Type your response to the customer..."
-                    />
-                    {ticketStatus === "CLOSED" && (
-                      <div className="px-4 pb-2">
-                        <p className="text-sm text-gray-500">
-                          This ticket is closed. Change the status to reopen it.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+              <UnifiedChatInterface
+                ticketId={ticketId}
+                currentUser={{
+                  id: currentUserId,
+                  name: "Support Agent",
+                  email: "support@repset.com",
+                  role: "SUPERADMIN",
+                }}
+                dashboardContext="superadmin"
+              />
             </TabsContent>
 
             {/* Internal Notes */}
@@ -545,10 +398,10 @@ export default function SuperAdminTicketClient({ ticketId }: Props) {
                 </label>
                 <Badge
                   className={`${getPriorityColor(
-                    ticket?.priority ?? "MEDIUM"
+                    ticket?.priority ?? TicketPriority.MEDIUM
                   )} mt-1`}
                 >
-                  {ticket?.priority ?? "MEDIUM"}
+                  {ticket?.priority ?? TicketPriority.MEDIUM}
                 </Badge>
               </div>
             </CardContent>
