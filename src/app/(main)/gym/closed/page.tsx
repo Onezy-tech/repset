@@ -18,13 +18,12 @@ import { motion, AnimatePresence } from "framer-motion";
 
 type SearchParams = { gymId?: string; gymName?: string };
 
-export default function GymClosedPage({
+export default async function GymClosedPage({
   searchParams,
 }: {
-  // NOTE: mark as Promise and unwrap with React.use(searchParams)
   searchParams: Promise<SearchParams>;
 }) {
-  const params = React.use(searchParams);
+  const params = await searchParams;
   const gymName = params?.gymName;
 
   return (
