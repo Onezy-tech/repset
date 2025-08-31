@@ -530,7 +530,6 @@ model Ticket {
   // Relations to new models
   internalNotes TicketNote[] // Internal admin notes
   participants  TicketParticipant[] // Users involved in the ticket
-  User          User?               @relation(fields: [userId], references: [id])
   userId        String?
 
   // Indexes for performance optimization
