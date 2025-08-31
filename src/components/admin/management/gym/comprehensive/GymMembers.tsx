@@ -1,33 +1,13 @@
-/**
- * Gym members management component
- * Provides comprehensive member list with subscription status and payment tracking
- */
+'use client';
 
-import React, { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Search,
-  Filter,
-  MoreVertical,
-  Activity,
-  Clock,
-  Edit,
-  UserPlus,
-  Download,
-  Eye,
-  MessageCircle,
-  CheckCircle,
-  XCircle,
-  Users,
-  TrendingUp,
-  DollarSign,
-  AlertCircle,
-} from "lucide-react";
-import { api } from "@/trpc";
-import { toast } from "sonner";
-import { FilterState, ModalState } from "./types";
-import { staggerItem, staggerContainer } from "@/lib/motion-config";
-import { GymPlan } from "@/types/types";
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { useGymMembers, useGymMemberStats, type MemberFilters } from '@/hooks/useGymMembers';
+import StatCardSkeleton from '@/components/ui/skeletons/StatCardSkeleton';
+import MemberRowSkeleton from '@/components/ui/skeletons/MemberRowSkeleton';
+import { ErrorDisplay } from '@/components/ui/error-states';
+import MembersEmptyState from '@/components/ui/error-states/MembersEmptyState';
+import GymComponentErrorBoundaryWrapper from '@/components/ui/error-boundaries/GymComponentErrorBoundary';
 
 interface GymMembersProps {
   gymId: string;
@@ -40,642 +20,334 @@ interface Member {
     name: string | null;
     email: string;
     imageUrl: string | null;
-    createdAt: Date;
-    updatedAt: Date;
   };
-  gymId: string;
-  joinDate: Date;
-  status: string;
-  avatar: string | null;
-  lastCheckIn: Date | null;
-  totalVisits: number;
-  renewalDate: Date | null;
-  paymentStatus: string;
-  monthlyVisits: number;
-  averageSessionDuration: number;
+  joinDate: Date | string;
   plan: {
     id: string;
     name: string;
     price: number;
-    gymId: string;
-    isActive: boolean;
-    createdAt: Date;
-    updatedAt: Date;
-    benefits: string[];
   } | null;
-  subscription: {
-    id: string;
-    memberId: string;
-    planId: string;
-    status: string;
-    startDate: Date;
-    endDate: Date | null;
-    autoRenew: boolean;
-    createdAt: Date;
-    updatedAt: Date;
-  } | null;
-  createdAt: Date;
-  updatedAt: Date;
+  status: string;
+  avatar: string | null;
+  lastCheckIn: Date | string | null;
+  totalVisits: number;
+  renewalDate: Date | string | null;
+  paymentStatus: string;
 }
 
-const GymMembers: React.FC<GymMembersProps> = ({ gymId }) => {
-  const [filters, setFilters] = useState<FilterState>({
-    search: "",
-    status: [],
-    plan: [],
-    sortBy: "name",
-    sortOrder: "asc",
-  });
-  const [showFilters, setShowFilters] = useState(false);
-  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
-  const [modal, setModal] = useState<ModalState>({ isOpen: false });
+export default function GymMembers({ gymId }: GymMembersProps) {
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
 
-  // Fetch members data
-  const {
-    data: membersResponse,
-    isLoading,
-    refetch,
-  } = api.gym.members.getMembers.useQuery(
-    {
-      gymId,
-      search: filters.search || undefined,
-      status: filters.status?.length ? filters.status : undefined,
-      planIds: filters.plan?.length ? filters.plan : undefined,
-      sortBy: filters.sortBy as any,
-      sortOrder: filters.sortOrder,
-      limit: 50,
-      offset: 0,
-    },
-    {
-      enabled: !!gymId,
-      refetchOnWindowFocus: false,
-    }
-  );
-
-  // Fetch member statistics
-  const { data: statsResponse } = api.gym.members.getMemberStats.useQuery(
-    { gymId },
-    {
-      enabled: !!gymId,
-      refetchOnWindowFocus: false,
-    }
-  );
-
-  // Fetch gym plans for filter options
-  const { data: plansResponse } = api.gym.plans.getAll.useQuery(gymId, {
-    enabled: !!gymId,
-    refetchOnWindowFocus: false,
-  });
-
-  const members = membersResponse?.data?.members || [];
-  const stats = statsResponse?.data;
-  const plans = plansResponse?.plans || [];
-
-  // Filter and sort members (additional client-side filtering if needed)
-  const filteredMembers = useMemo(() => {
-    return members; // Server-side filtering is already applied
-  }, [members]);
-
-  const handleInviteMember = () => {
-    setModal({ isOpen: true, type: "invite" });
-    // TODO: Implement member invitation modal
+  const filters: MemberFilters = {
+    searchTerm,
+    filterStatus,
   };
 
-  const handleEditMember = (member: Member) => {
-    setModal({ isOpen: true, type: "edit", data: member });
-    // TODO: Implement member editing modal
-  };
+  // Fetch members data using tRPC
+  const { 
+    data: membersData, 
+    isLoading: membersLoading, 
+    error: membersError,
+    refetch: refetchMembers 
+  } = useGymMembers(gymId, filters);
 
-  const handleViewMember = (member: Member) => {
-    setModal({ isOpen: true, type: "view", data: member });
-    // TODO: Implement member details modal
-  };
+  // Fetch member statistics using tRPC
+  const { 
+    data: statsData, 
+    isLoading: statsLoading, 
+    error: statsError,
+    refetch: refetchStats
+  } = useGymMemberStats(gymId);
 
-  const handleContactMember = (member: Member) => {
-    console.log("Contact member:", member.user.email);
-    toast.info(`Contacting ${member.user.name || member.user.email}`);
-    // TODO: Implement member communication
-  };
-
-  const handleBulkAction = (action: string) => {
-    console.log(`Bulk action: ${action} for members:`, selectedMembers);
-    toast.info(`${action} action for ${selectedMembers.length} members`);
-    // TODO: Implement bulk actions
+  const members = membersData?.data?.members || [];
+  const stats = statsData?.data || {
+    totalMembers: 0,
+    activeMembers: 0,
+    expiredMembers: 0,
+    suspendedMembers: 0,
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "active":
-        return "bg-green-100 text-green-800";
-      case "expired":
-        return "bg-red-100 text-red-800";
-      case "suspended":
-        return "bg-yellow-100 text-yellow-800";
-      default:
-        return "bg-gray-100 text-gray-800";
+      case 'active': return 'bg-green-500/20 text-green-400 border-green-500/30';
+      case 'expired': return 'bg-red-500/20 text-red-400 border-red-500/30';
+      case 'suspended': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+      default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
     }
   };
 
-  const getPaymentStatusIcon = (status: string) => {
+  const getPaymentStatusColor = (status: string) => {
     switch (status) {
-      case "paid":
-        return <CheckCircle className="w-4 h-4 text-green-500" />;
-      case "pending":
-        return <Clock className="w-4 h-4 text-yellow-500" />;
-      case "failed":
-        return <XCircle className="w-4 h-4 text-red-500" />;
-      default:
-        return <AlertCircle className="w-4 h-4 text-gray-500" />;
+      case 'paid': return 'text-green-400';
+      case 'pending': return 'text-yellow-400';
+      case 'failed': return 'text-red-400';
+      default: return 'text-gray-400';
     }
   };
 
-  const getDaysUntilRenewal = (renewalDate?: Date | null) => {
-    if (!renewalDate) return null;
-    const today = new Date();
-    const renewal = new Date(renewalDate);
-    const diffTime = renewal.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+  const formatDate = (dateInput: string | Date | null) => {
+    if (!dateInput) return 'N/A';
+    const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
   };
 
-  const getInitials = (name: string | null) => {
-    if (!name) return "?";
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase();
+  const formatDateTime = (dateInput: string | Date | null) => {
+    if (!dateInput) return 'Never';
+    const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+    const now = new Date();
+    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) {
+      return 'Just now';
+    } else if (diffInHours < 24) {
+      return `${diffInHours}h ago`;
+    } else {
+      return formatDate(date);
+    }
   };
+
+  // Calculate pending payments from current members data
+  const pendingPayments = members.filter(m => m.paymentStatus === 'pending').length;
 
   return (
-    <motion.div
-      className="space-y-6"
-      variants={staggerContainer}
-      initial="initial"
-      animate="animate"
+    <GymComponentErrorBoundaryWrapper 
+      componentName="GymMembers"
+      onRetry={() => {
+        refetchMembers();
+        refetchStats();
+      }}
     >
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6"
+      >
       {/* Header */}
-      <motion.div
-        className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
-        variants={staggerItem}
-      >
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">
-            Member Management
-          </h2>
-          <p className="text-gray-600">
-            Manage your gym members, subscriptions, and communications
-          </p>
-        </div>
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => handleBulkAction("export")}
-            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-          >
-            <Download className="w-4 h-4" />
-            Export
-          </button>
-          <button
-            onClick={handleInviteMember}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            <UserPlus className="w-4 h-4" />
-            Add Member
-          </button>
+          <div className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center">
+            <i className="ri-group-line text-green-400"></i>
+          </div>
+          <div>
+            <h3 className="text-xl font-bold text-white">Members</h3>
+            <p className="text-gray-400 text-sm">{members.length} of {stats.totalMembers} members</p>
+          </div>
         </div>
-      </motion.div>
-
-      {/* Search and Filters */}
-      <motion.div
-        className="bg-white rounded-lg border border-gray-200 p-4"
-        variants={staggerItem}
-      >
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          {/* Search */}
+          <div className="relative">
             <input
               type="text"
-              placeholder="Search members by name, email, or plan..."
-              value={filters.search}
-              onChange={(e) =>
-                setFilters((prev) => ({ ...prev, search: e.target.value }))
-              }
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Search members..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full sm:w-64 px-4 py-2 pl-10 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm"
+            />
+            <i className="ri-search-line absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+          </div>
+          {/* Status Filter */}
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="px-4 py-2 pr-8 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm"
+          >
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="expired">Expired</option>
+            <option value="suspended">Suspended</option>
+          </select>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 text-sm whitespace-nowrap"
+          >
+            <i className="ri-user-add-line mr-2"></i>
+            Invite Member
+          </motion.button>
+        </div>
+      </div>
+
+      {/* Stats Overview */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {statsLoading ? (
+          <>
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+          </>
+        ) : statsError ? (
+          <div className="col-span-4">
+            <ErrorDisplay
+              title="Failed to Load Statistics"
+              error={statsError}
+              onRetry={refetchStats}
+              className="p-4"
             />
           </div>
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-          >
-            <Filter className="w-4 h-4" />
-            Filters
-          </button>
-        </div>
+        ) : (
+          <>
+            <div className="bg-gray-800/30 rounded-xl p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center">
+                  <i className="ri-user-check-line text-green-400 text-sm"></i>
+                </div>
+                <div>
+                  <div className="text-white font-bold">{stats.activeMembers}</div>
+                  <div className="text-gray-400 text-xs">Active</div>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gray-800/30 rounded-xl p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center">
+                  <i className="ri-user-unfollow-line text-red-400 text-sm"></i>
+                </div>
+                <div>
+                  <div className="text-white font-bold">{stats.expiredMembers}</div>
+                  <div className="text-gray-400 text-xs">Expired</div>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gray-800/30 rounded-xl p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center">
+                  <i className="ri-user-forbid-line text-yellow-400 text-sm"></i>
+                </div>
+                <div>
+                  <div className="text-white font-bold">{stats.suspendedMembers}</div>
+                  <div className="text-gray-400 text-xs">Suspended</div>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gray-800/30 rounded-xl p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                  <i className="ri-wallet-line text-orange-400 text-sm"></i>
+                </div>
+                <div>
+                  <div className="text-white font-bold">{pendingPayments}</div>
+                  <div className="text-gray-400 text-xs">Pending Payment</div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
 
-        <AnimatePresence>
-          {showFilters && (
+      {/* Members List */}
+      <div className="space-y-4">
+        {membersLoading ? (
+          // Show skeleton loaders while loading
+          Array.from({ length: 5 }).map((_, index) => (
+            <MemberRowSkeleton key={index} />
+          ))
+        ) : membersError ? (
+          // Show error state
+          <ErrorDisplay
+            title="Failed to Load Members"
+            error={membersError}
+            onRetry={refetchMembers}
+            showReload={true}
+          />
+        ) : members.length === 0 ? (
+          // Show empty state
+          <MembersEmptyState
+            hasFilters={searchTerm !== '' || filterStatus !== 'all'}
+            searchTerm={searchTerm}
+            filterStatus={filterStatus}
+            onClearFilters={() => {
+              setFilterStatus('all');
+              setSearchTerm('');
+            }}
+            onAddMember={() => {
+              // TODO: Implement add member functionality
+              console.log('Add member clicked');
+            }}
+          />
+        ) : (
+          // Show members list
+          members.map((member, index) => (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="mt-4 pt-4 border-t border-gray-200"
+              key={member.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+              className="bg-gray-800/30 rounded-xl p-5 border border-gray-700/50 hover:border-gray-600/50 transition-all duration-200 group"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Status
-                  </label>
-                  <select
-                    multiple
-                    value={filters.status || []}
-                    onChange={(e) =>
-                      setFilters((prev) => ({
-                        ...prev,
-                        status: Array.from(
-                          e.target.selectedOptions,
-                          (option) => option.value
-                        ),
-                      }))
-                    }
-                    className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="active">Active</option>
-                    <option value="expired">Expired</option>
-                    <option value="suspended">Suspended</option>
-                  </select>
+              <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+                {/* Member Info */}
+                <div className="flex items-center gap-4 flex-1">
+                  <img
+                    src={member.user.imageUrl || member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.user.name || 'Member')}&background=374151&color=fff`}
+                    alt={member.user.name || 'Member'}
+                    className="w-12 h-12 rounded-xl object-cover"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-3 mb-1">
+                      <h4 className="text-white font-bold">{member.user.name || 'Unknown Member'}</h4>
+                      <div className={`px-2 py-0.5 rounded-full border text-xs font-medium ${getStatusColor(member.status)}`}>
+                        {member.status}
+                      </div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-sm text-gray-400">
+                      <span className="truncate">{member.user.email}</span>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Plan
-                  </label>
-                  <select
-                    multiple
-                    value={filters.plan || []}
-                    onChange={(e) =>
-                      setFilters((prev) => ({
-                        ...prev,
-                        plan: Array.from(
-                          e.target.selectedOptions,
-                          (option) => option.value
-                        ),
-                      }))
-                    }
-                    className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500"
-                  >
-                    {plans.map((plan: GymPlan) => (
-                      <option key={plan.id} value={plan.id}>
-                        {plan.name}
-                      </option>
-                    ))}
-                  </select>
+
+                {/* Plan & Payment */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 lg:gap-6">
+                  <div className="text-center sm:text-left">
+                    <div className="text-white font-medium text-sm">{member.plan?.name || 'No Plan'}</div>
+                    <div className="text-gray-400 text-xs">Joined {formatDate(member.joinDate)}</div>
+                  </div>
+                  <div className="text-center sm:text-left">
+                    <div className="flex items-center gap-2">
+                      <i className={`ri-wallet-line ${getPaymentStatusColor(member.paymentStatus)}`}></i>
+                      <span className={`text-sm font-medium ${getPaymentStatusColor(member.paymentStatus)}`}>
+                        {member.paymentStatus}
+                      </span>
+                    </div>
+                    <div className="text-gray-400 text-xs">
+                      {member.renewalDate ? `Renews ${formatDate(member.renewalDate)}` : 'No renewal date'}
+                    </div>
+                  </div>
+                  <div className="text-center sm:text-left">
+                    <div className="text-white font-bold text-sm">{member.totalVisits}</div>
+                    <div className="text-gray-400 text-xs">Total visits</div>
+                  </div>
+                  <div className="text-center sm:text-left">
+                    <div className="text-gray-300 text-sm">
+                      {member.lastCheckIn ? formatDateTime(member.lastCheckIn) : 'Never'}
+                    </div>
+                    <div className="text-gray-400 text-xs">Last check-in</div>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Sort By
-                  </label>
-                  <select
-                    value={filters.sortBy}
-                    onChange={(e) =>
-                      setFilters((prev) => ({
-                        ...prev,
-                        sortBy: e.target.value,
-                      }))
-                    }
-                    className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="name">Name</option>
-                    <option value="joinDate">Join Date</option>
-                    <option value="lastCheckIn">Last Check-in</option>
-                    <option value="totalVisits">Total Visits</option>
-                    <option value="plan">Plan</option>
-                  </select>
+
+                {/* Actions */}
+                <div className="flex gap-2 lg:ml-4">
+                  <button className="opacity-0 group-hover:opacity-100 px-3 py-1.5 bg-gray-700/50 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 text-xs whitespace-nowrap">
+                    <i className="ri-eye-line mr-1"></i>
+                    View
+                  </button>
+                  <button className="opacity-0 group-hover:opacity-100 px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-all duration-200 text-xs whitespace-nowrap">
+                    <i className="ri-mail-line mr-1"></i>
+                    Contact
+                  </button>
                 </div>
               </div>
             </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-
-      {/* Bulk Actions */}
-      {selectedMembers.length > 0 && (
-        <motion.div
-          className="bg-blue-50 border border-blue-200 rounded-lg p-4"
-          variants={staggerItem}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-blue-800 font-medium">
-              {selectedMembers.length} member
-              {selectedMembers.length > 1 ? "s" : ""} selected
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => handleBulkAction("email")}
-                className="px-3 py-1 text-blue-700 bg-blue-100 rounded hover:bg-blue-200 transition-colors"
-              >
-                Send Email
-              </button>
-              <button
-                onClick={() => handleBulkAction("suspend")}
-                className="px-3 py-1 text-yellow-700 bg-yellow-100 rounded hover:bg-yellow-200 transition-colors"
-              >
-                Suspend
-              </button>
-              <button
-                onClick={() => handleBulkAction("export")}
-                className="px-3 py-1 text-gray-700 bg-gray-100 rounded hover:bg-gray-200 transition-colors"
-              >
-                Export
-              </button>
-            </div>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Members List */}
-      <motion.div
-        className="bg-white rounded-lg border border-gray-200 overflow-hidden"
-        variants={staggerItem}
-      >
-        {isLoading ? (
-          <div className="p-8 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-            <p className="mt-2 text-gray-600">Loading members...</p>
-          </div>
-        ) : filteredMembers.length === 0 ? (
-          <div className="p-8 text-center">
-            <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              No members found
-            </h3>
-            <p className="text-gray-600 mb-4">
-              {filters.search || filters.status?.length || filters.plan?.length
-                ? "Try adjusting your search or filters"
-                : "Get started by adding your first member"}
-            </p>
-            {!filters.search &&
-              !filters.status?.length &&
-              !filters.plan?.length && (
-                <button
-                  onClick={handleInviteMember}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  Add Member
-                </button>
-              )}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-6 py-3 text-left">
-                    <input
-                      type="checkbox"
-                      checked={
-                        selectedMembers.length === filteredMembers.length &&
-                        filteredMembers.length > 0
-                      }
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedMembers(
-                            filteredMembers.map((m: Member) => m.id)
-                          );
-                        } else {
-                          setSelectedMembers([]);
-                        }
-                      }}
-                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                    />
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Member
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Plan & Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Activity
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Payment
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Renewal
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {filteredMembers.map((member: Member, index: number) => (
-                  <motion.tr
-                    key={member.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    className="hover:bg-gray-50 transition-colors"
-                  >
-                    <td className="px-6 py-4">
-                      <input
-                        type="checkbox"
-                        checked={selectedMembers.includes(member.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedMembers((prev) => [...prev, member.id]);
-                          } else {
-                            setSelectedMembers((prev) =>
-                              prev.filter((id) => id !== member.id)
-                            );
-                          }
-                        }}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                      />
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-10 w-10">
-                          {member.user.imageUrl ? (
-                            <img
-                              className="h-10 w-10 rounded-full object-cover"
-                              src={member.user.imageUrl}
-                              alt={member.user.name || "Member"}
-                            />
-                          ) : (
-                            <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
-                              <span className="text-sm font-medium text-gray-700">
-                                {getInitials(member.user.name)}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                        <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">
-                            {member.user.name || "Unknown"}
-                          </div>
-                          <div className="text-sm text-gray-500">
-                            {member.user.email}
-                          </div>
-                          <div className="text-xs text-gray-400">
-                            Joined{" "}
-                            {new Date(member.joinDate).toLocaleDateString()}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="space-y-1">
-                        <div className="text-sm font-medium text-gray-900">
-                          {member.plan?.name || "No Plan"}
-                        </div>
-                        <span
-                          className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(
-                            member.status
-                          )}`}
-                        >
-                          {member.status}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Activity className="w-3 h-3" />
-                          {member.totalVisits} visits
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          {member.monthlyVisits}/month
-                        </div>
-                        {member.lastCheckIn && (
-                          <div className="text-xs text-gray-400">
-                            Last:{" "}
-                            {new Date(member.lastCheckIn).toLocaleDateString()}
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        {getPaymentStatusIcon(member.paymentStatus)}
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">
-                            ${member.plan?.price || 0}
-                          </div>
-                          <div className="text-xs text-gray-500 capitalize">
-                            {member.paymentStatus}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      {member.renewalDate && (
-                        <div className="text-sm">
-                          <div className="text-gray-900">
-                            {new Date(member.renewalDate).toLocaleDateString()}
-                          </div>
-                          <div
-                            className={`text-xs ${
-                              getDaysUntilRenewal(member.renewalDate)! <= 7
-                                ? "text-red-600"
-                                : getDaysUntilRenewal(member.renewalDate)! <= 30
-                                ? "text-yellow-600"
-                                : "text-gray-500"
-                            }`}
-                          >
-                            {getDaysUntilRenewal(member.renewalDate)} days
-                          </div>
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleContactMember(member)}
-                          className="p-1 text-gray-400 hover:text-blue-600 transition-colors"
-                          title="Contact Member"
-                        >
-                          <MessageCircle className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleViewMember(member)}
-                          className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleEditMember(member)}
-                          className="p-1 text-gray-400 hover:text-blue-600 transition-colors"
-                          title="Edit Member"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button className="p-1 text-gray-400 hover:text-gray-600 transition-colors">
-                          <MoreVertical className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </motion.tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          ))
         )}
+      </div>
       </motion.div>
-
-      {/* Stats Summary */}
-      <motion.div
-        className="grid grid-cols-1 md:grid-cols-4 gap-4"
-        variants={staggerItem}
-      >
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total Members</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {stats?.totalMembers || 0}
-              </p>
-            </div>
-            <Users className="w-8 h-8 text-blue-600" />
-          </div>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Active Members</p>
-              <p className="text-2xl font-bold text-green-600">
-                {stats?.activeMembers || 0}
-              </p>
-            </div>
-            <CheckCircle className="w-8 h-8 text-green-600" />
-          </div>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Monthly Revenue</p>
-              <p className="text-2xl font-bold text-blue-600">
-                ${(stats?.monthlyRevenue || 0).toLocaleString()}
-              </p>
-            </div>
-            <DollarSign className="w-8 h-8 text-blue-600" />
-          </div>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Avg. Visits/Month</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {stats?.avgVisitsPerMonth || 0}
-              </p>
-            </div>
-            <TrendingUp className="w-8 h-8 text-gray-600" />
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
+    </GymComponentErrorBoundaryWrapper>
   );
-};
-
-export default GymMembers;
+}

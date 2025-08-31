@@ -76,8 +76,8 @@ const InfoRow: React.FC<{
     <div className="flex items-center gap-2">
       {icon}
       <span className={labelCls}>{label}</span>
+      <div className={valueCls}>{value}</div>
     </div>
-    <div className={valueCls}>{value}</div>
   </div>
 );
 
@@ -147,7 +147,7 @@ const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded }) => {
 
   if (isLoading) {
     return (
-      <Card className="rounded-2xl border border-gray-800/60 bg-gray-900/60 backdrop-blur-xl">
+      <Card>
         <CardHeader className="py-5">
           <Skeleton className="h-6 w-48" />
         </CardHeader>
@@ -172,7 +172,7 @@ const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded }) => {
 
   return (
     <motion.div variants={cardVariants} initial="initial" animate="animate">
-      <Card className="rounded-2xl border border-gray-800/60 bg-gray-900 shadow-sm backdrop-blur-xl">
+      <Card>
         {/* Header */}
         <CardHeader className="flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -239,9 +239,7 @@ const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded }) => {
                   className="mt-2"
                 />
               ) : (
-                <div className="mt-1.5">
-                  <div className={valueCls}>{gym.name}</div>
-                </div>
+                <div className={valueCls}>{gym.name}</div>
               )}
             </div>
 

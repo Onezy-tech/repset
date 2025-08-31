@@ -26,6 +26,8 @@ export default function GymHeader({ gymId }: GymHeaderProps) {
 
   const gymData = gymResponse?.data;
 
+  console.log("gymData", gymData);
+
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
       case "approved":
@@ -100,9 +102,9 @@ export default function GymHeader({ gymId }: GymHeaderProps) {
     >
       {/* Cover Image */}
       <div className="relative h-48 sm:h-64 overflow-hidden">
-        {gymData.images && gymData.images.length > 0 ? (
+        {gymData.coverImageUrl ? (
           <img
-            src={gymData.images[0].url}
+            src={gymData.coverImageUrl}
             alt={gymData.name}
             className="w-full h-full object-cover object-top"
           />
@@ -164,9 +166,24 @@ export default function GymHeader({ gymId }: GymHeaderProps) {
       <div className="p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">
-              {gymData.name}
-            </h1>
+            <div className="flex items-center gap-4 mb-2">
+              {gymData.logoUrl && (
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-gray-800 border border-gray-700 flex-shrink-0">
+                  <img
+                    src={gymData.logoUrl}
+                    alt={`${gymData.name} logo`}
+                    className="w-full h-full object-contain"
+                    onError={(e) => {
+                      // Hide the logo container if image fails to load
+                      e.currentTarget.parentElement!.style.display = 'none';
+                    }}
+                  />
+                </div>
+              )}
+              <h1 className="text-2xl sm:text-3xl font-black text-white">
+                {gymData.name}
+              </h1>
+            </div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-gray-400">
               <div
                 className="flex items-center gap-2"

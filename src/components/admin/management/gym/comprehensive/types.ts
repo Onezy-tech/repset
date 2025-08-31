@@ -5,27 +5,19 @@
  */
 
 import {
+  Class,
   Gym,
   GymImage,
   GymPlan,
-  GymSubscription,
-  WorkingHour,
-  StaffProfile,
-  MemberProfile,
-  User,
-  UserRole,
-  Class,
-  Attendance,
-  Payment,
-  GymStatus,
-  SubscriptionStatus,
   GymRole,
-  ClassStatus,
-  RegistrationStatus,
-  AttendanceSource,
-  PaymentStatus,
+  GymStatus,
+  GymSubscription,
   InviteStatus,
-} from '@/types/types';
+  MemberProfile,
+  StaffProfile,
+  User,
+  WorkingHour,
+} from "@/types/types";
 
 // =====================================
 // Enhanced Gym Management Types
@@ -41,7 +33,7 @@ export interface EnhancedGym extends Gym {
   totalMembers?: number;
   activeStaff?: number;
   monthlyRevenue?: number;
-  
+
   // Related data
   images?: GymImage[];
   plans?: GymPlan[];
@@ -74,7 +66,7 @@ export interface StaffMember extends StaffProfile {
   department?: string;
   startDate?: string;
   salary?: number;
-  status: 'active' | 'inactive' | 'pending';
+  status: "active" | "inactive" | "pending";
   avatar?: string;
   certifications?: string[];
   workingHours?: string;
@@ -89,12 +81,12 @@ export interface Member extends MemberProfile {
   subscription?: GymSubscription;
   plan?: GymPlan;
   joinDate: Date;
-  status: 'active' | 'expired' | 'suspended';
+  status: "active" | "expired" | "suspended";
   avatar?: string;
   lastCheckIn?: Date;
   totalVisits: number;
   renewalDate?: Date;
-  paymentStatus: 'paid' | 'pending' | 'failed';
+  paymentStatus: "paid" | "pending" | "failed";
   monthlyVisits?: number;
   averageSessionDuration?: number;
 }
@@ -109,7 +101,7 @@ export interface GymClass extends Class {
   attendanceRate: number;
   equipment?: string[];
   recurring?: {
-    frequency: 'daily' | 'weekly' | 'monthly';
+    frequency: "daily" | "weekly" | "monthly";
     interval: number;
     endDate?: Date;
   };
@@ -140,12 +132,8 @@ export interface GymInvite {
 export interface GymAmenity {
   id: string;
   name: string;
-  category: 'Equipment' | 'Facilities' | 'Services' | 'Convenience';
-  description?: string;
+  category: "Equipment" | "Facilities" | "Services" | "Convenience";
   isAvailable: boolean;
-  maintenanceSchedule?: Date;
-  quantity?: number;
-  location?: string;
 }
 
 /**
@@ -157,7 +145,6 @@ export interface GymLocationData {
   longitude?: number;
   timezone: string;
 }
-
 
 /**
  * Analytics data structure
@@ -218,7 +205,11 @@ export interface ClassAnalytics {
   totalClasses: number;
   averageAttendance: number;
   popularClasses: { classId: string; className: string; attendance: number }[];
-  instructorPerformance: { instructorId: string; instructorName: string; rating: number }[];
+  instructorPerformance: {
+    instructorId: string;
+    instructorName: string;
+    rating: number;
+  }[];
   classUtilization: number;
   cancelationRate: number;
 }
@@ -242,17 +233,17 @@ export interface CapacityAnalytics {
 /**
  * Section navigation options
  */
-export type GymSection = 
-  | 'overview'
-  | 'info'
-  | 'gallery'
-  | 'schedule'
-  | 'staff'
-  | 'members'
-  | 'plans'
-  | 'analytics'
-  | 'classes'
-  | 'payments';
+export type GymSection =
+  | "overview"
+  | "info"
+  | "gallery"
+  | "schedule"
+  | "staff"
+  | "members"
+  | "plans"
+  | "analytics"
+  | "classes"
+  | "payments";
 
 /**
  * Filter states for various components
@@ -267,7 +258,7 @@ export interface FilterState {
     end: Date;
   };
   sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
+  sortOrder?: "asc" | "desc";
 }
 
 /**
@@ -275,7 +266,7 @@ export interface FilterState {
  */
 export interface ModalState {
   isOpen: boolean;
-  type?: 'create' | 'edit' | 'delete' | 'invite' | 'view';
+  type?: "create" | "edit" | "delete" | "invite" | "view";
   data?: any;
 }
 
@@ -356,7 +347,7 @@ export interface ClassForm {
   capacity?: number;
   equipment?: string[];
   recurring?: {
-    frequency: 'daily' | 'weekly' | 'monthly';
+    frequency: "daily" | "weekly" | "monthly";
     interval: number;
     endDate?: Date;
   };
@@ -400,15 +391,18 @@ export interface GymDetailsResponse {
 /**
  * Real-time event types for WebSocket updates
  */
-export type GymEvent = 
-  | { type: 'member_checkin'; data: { memberId: string; timestamp: Date } }
-  | { type: 'member_checkout'; data: { memberId: string; timestamp: Date } }
-  | { type: 'class_started'; data: { classId: string; timestamp: Date } }
-  | { type: 'class_ended'; data: { classId: string; timestamp: Date } }
-  | { type: 'staff_update'; data: { staffId: string; status: string } }
-  | { type: 'payment_received'; data: { paymentId: string; amount: number } }
-  | { type: 'invite_accepted'; data: { inviteId: string; userId: string } }
-  | { type: 'capacity_alert'; data: { currentOccupancy: number; maxCapacity: number } };
+export type GymEvent =
+  | { type: "member_checkin"; data: { memberId: string; timestamp: Date } }
+  | { type: "member_checkout"; data: { memberId: string; timestamp: Date } }
+  | { type: "class_started"; data: { classId: string; timestamp: Date } }
+  | { type: "class_ended"; data: { classId: string; timestamp: Date } }
+  | { type: "staff_update"; data: { staffId: string; status: string } }
+  | { type: "payment_received"; data: { paymentId: string; amount: number } }
+  | { type: "invite_accepted"; data: { inviteId: string; userId: string } }
+  | {
+      type: "capacity_alert";
+      data: { currentOccupancy: number; maxCapacity: number };
+    };
 
 // =====================================
 // Utility Types
@@ -417,33 +411,33 @@ export type GymEvent =
 /**
  * Quick action types for context menus
  */
-export type QuickActionType = 
-  | 'edit_gym'
-  | 'invite_staff'
-  | 'invite_member'
-  | 'create_class'
-  | 'view_analytics'
-  | 'export_data'
-  | 'manage_plans'
-  | 'send_announcement'
-  | 'backup_data'
-  | 'gym_settings';
+export type QuickActionType =
+  | "edit_gym"
+  | "invite_staff"
+  | "invite_member"
+  | "create_class"
+  | "view_analytics"
+  | "export_data"
+  | "manage_plans"
+  | "send_announcement"
+  | "backup_data"
+  | "gym_settings";
 
 /**
  * Export format options
  */
-export type ExportFormat = 'pdf' | 'csv' | 'excel' | 'json';
+export type ExportFormat = "pdf" | "csv" | "excel" | "json";
 
 /**
  * Notification types for the gym management system
  */
-export type NotificationType = 
-  | 'info'
-  | 'success'
-  | 'warning'
-  | 'error'
-  | 'member_activity'
-  | 'payment_alert'
-  | 'capacity_warning'
-  | 'staff_update'
-  | 'system_maintenance';
+export type NotificationType =
+  | "info"
+  | "success"
+  | "warning"
+  | "error"
+  | "member_activity"
+  | "payment_alert"
+  | "capacity_warning"
+  | "staff_update"
+  | "system_maintenance";

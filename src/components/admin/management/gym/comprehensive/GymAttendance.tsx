@@ -22,14 +22,20 @@ export default function GymAttendance({
 
   // Always call hooks in the same order - use fallback data when not available
   const data = resp?.success ? resp.data : null;
-  
+
   const maxHour = useMemo(
-    () => data?.hourlyData ? Math.max(1, ...data.hourlyData.map((d) => d.count)) : 1,
+    () =>
+      data?.hourlyData
+        ? Math.max(1, ...data.hourlyData.map((d) => d.count))
+        : 1,
     [data?.hourlyData]
   );
-  
+
   const maxWeek = useMemo(
-    () => data?.weeklyStats ? Math.max(1, ...data.weeklyStats.map((d) => d.count)) : 1,
+    () =>
+      data?.weeklyStats
+        ? Math.max(1, ...data.weeklyStats.map((d) => d.count))
+        : 1,
     [data?.weeklyStats]
   );
 
@@ -38,7 +44,7 @@ export default function GymAttendance({
     if (!data?.weeklyStats) {
       return { W: 140, H: 36, d: "0,36" };
     }
-    
+
     const W = 140;
     const H = 36;
     const n = data.weeklyStats.length || 1;
@@ -84,7 +90,7 @@ export default function GymAttendance({
             <i className="ri-user-check-line text-cyan-400" />
           </div>
           <div className="min-w-0">
-            <h3 className="truncate text-base font-semibold text-white">
+            <h3 className="text-xl truncate font-semibold text-white">
               Attendance
             </h3>
             <div className="flex items-center gap-2">

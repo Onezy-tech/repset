@@ -66,7 +66,7 @@ export default function GymInvites({ gymId }: GymInvitesProps) {
     sortOrder: "desc",
   });
 
-  console.log("inviteData", invitesResponse)
+  console.log("inviteData", invitesResponse);
 
   const resendMutation = api.gym.invites.resend.useMutation({
     onSuccess: (data) => {
@@ -482,11 +482,6 @@ export default function GymInvites({ gymId }: GymInvitesProps) {
                             <span className="truncate">{invite.phone}</span>
                           )}
                           <span className="hidden sm:inline">•</span>
-                          <span className="truncate">
-                            {invite.type === "staff"
-                              ? invite.role || "Role N/A"
-                              : invite.plan || "Plan N/A"}
-                          </span>
                         </div>
                       </div>
                     </div>

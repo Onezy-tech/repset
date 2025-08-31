@@ -24,9 +24,11 @@ import {
   GymImageGallery,
   GymInvites,
   GymLocation,
+  GymMembers,
   GymPayments,
   GymPlans,
   GymQuickActions,
+  GymStaff,
   GymSwitcher,
   GymWorkingHours,
 } from "./comprehensive";
@@ -66,8 +68,6 @@ function GymsPageInner() {
     { enabled: Boolean(selectedGymId) }
   );
   const gym = gymResp?.data;
-
-
 
   // Default selection
   useEffect(() => {
@@ -147,7 +147,7 @@ function GymsPageInner() {
         transition={{ duration: 0.4, delay: 0.05 }}
         className="rounded-xl border border-gray-800/50 bg-gray-900 p-2 backdrop-blur-xl"
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="flex justify-between gap-2">
           {sections.map((s) => (
             <motion.button
               key={s.id}
@@ -190,43 +190,21 @@ function GymsPageInner() {
         )}
 
         {activeSection === "info" && (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <GymDetailsCard gym={gym} />
-            <GymAmenities gymId={selectedGymId} />
-          </div>
+          <GymBasicInfo gymId={selectedGymId} expanded />
         )}
-
         {activeSection === "gallery" && (
-          <div>
-            {gym.images?.length ? (
-              <GymImageGallery gymId={selectedGymId} />
-            ) : (
-              <p className="text-sm text-gray-400">No images uploaded yet.</p>
-            )}
-          </div>
+          <GymImageGallery gymId={selectedGymId} />
         )}
-
-        {activeSection === "schedule" && <GymWorkingHours gymId={selectedGymId} />}
-
-        {activeSection === "staff" && (
-          <div className="space-y-6">
-            <GymAdmins creator={gym.creator} admins={gym.admins} />
-            <GymTrainers userRoles={gym.userRoles ?? []} />
-          </div>
+        {activeSection === "schedule" && (
+          <GymWorkingHours gymId={selectedGymId} expanded />
         )}
-
+        {activeSection === "staff" && <GymStaff gymId={selectedGymId} />}
         {activeSection === "plans" && <GymPlans gymId={selectedGymId} />}
-
-        {activeSection === "members" && (
-          <GymMembersOverview
-          gymId={selectedGymId}
-            userRoles={gym.userRoles ?? []}
-            totalCount={gym._count?.userRoles ?? 0}
-          />
-        )}
+        {activeSection === "members" && <GymMembers gymId={selectedGymId} />}
 
         {activeSection === "analytics" && (
-          <div className="grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-2">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8">
+            <GymAttendance gymId={selectedGymId} expanded />
             <GymPayments gymId={selectedGymId} />
             <div className="xl:col-span-2">
               <GymClasses gymId={selectedGymId} />

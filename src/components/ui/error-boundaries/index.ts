@@ -1,0 +1,2 @@
+export { default as GymErrorBoundary, GymErrorBoundary as GymErrorBoundaryClass } from './GymErrorBoundary';
+export { default as GymComponentErrorBoundary, GymComponentErrorBoundary as GymComponentErrorBoundaryClass } from './GymComponentErrorBoundary';

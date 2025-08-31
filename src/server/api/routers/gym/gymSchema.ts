@@ -73,7 +73,19 @@ export const updateGymInput = idInput.merge(
     longitude: z.number().min(-180).max(180).optional(),
     timezone: z.string().optional(),
     workingHours: z.array(workingHoursSchema).optional(),
+    amenities: z.array(
+      z.union([
+        z.string(), // Legacy format: simple strings
+        z.object({  // New format: simplified amenity objects
+          name: z.string(),
+          category: z.string().optional(),
+          isAvailable: z.boolean().optional(),
+        })
+      ])
+    ).optional(),
     status: z.nativeEnum(GymStatus).optional(),
+    logoUrl: z.string().url("Invalid logo URL").optional(),
+    coverImageUrl: z.string().url("Invalid cover image URL").optional(),
   })
 );
 

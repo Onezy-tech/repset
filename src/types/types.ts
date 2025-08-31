@@ -383,6 +383,8 @@ export interface GymRaw {
   longitude?: number;
   timezone: string;
   description?: string;
+  logoUrl?: string; // Gym logo URL from UploadThing
+  coverImageUrl?: string; // Cover image URL from UploadThing
   workingHours?: WorkingHour[] | string;
   amenitiesJson?: string | null; // Raw JSON string from database
   status: GymStatus;
@@ -409,6 +411,8 @@ export interface Gym {
   longitude?: number;
   timezone: string;
   description?: string;
+  logoUrl?: string; // Gym logo URL from UploadThing
+  coverImageUrl?: string; // Cover image URL from UploadThing
   workingHours?: WorkingHour[] | string; // Can be JSON string or array for backwards compatibility
   amenities: string[]; // Parsed amenities array for API responses
   status: GymStatus;
