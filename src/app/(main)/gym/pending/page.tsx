@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, Suspense } from "react";
+
+// Force dynamic rendering to prevent static generation issues with Clerk
+export const dynamic = "force-dynamic";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
