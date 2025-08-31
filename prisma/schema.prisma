@@ -32,27 +32,14 @@ model User {
   userRoles          UserRole[] // Gym-specific roles
   notifications      Notification[] // User notifications
   payments           Payment[] // Payments made by user
-  createdMessages    Message[] // Messages sent by user
   classRegistrations ClassRegistration[] // Class bookings
   attendances        Attendance[] // Attendance records
-
-  // Relations for ticket management
-  createdTickets    Ticket[] @relation("TicketCreator") // Tickets created by user
-  assignedTickets   Ticket[] @relation("TicketAssignee") // Tickets assigned to user
-  assignedByTickets Ticket[] @relation("TicketAssigner") // Tickets assigned by user
-  deletedTickets    Ticket[] @relation("TicketDeleter") // Tickets deleted by user
 
   // Relations for member invites
   memberInvites MemberInvite[] // Member invites that created this user
 
-  // Relations for support system
-  ticketNotes        TicketNote[] // Internal notes authored by user
-  ticketParticipants TicketParticipant[] // Tickets user is participating in
-  messageReactions   MessageReaction[] // Message reactions by user
-  presence           UserPresence? // User's online presence status
-  
   // Relations for new simplified support system
-  supportTicketsCreated SupportTicket[] @relation("SupportTicketCreator") // Support tickets created by user
+  supportTicketsCreated SupportTicket[]  @relation("SupportTicketCreator") // Support tickets created by user
   supportMessagesSent   SupportMessage[] @relation("SupportMessageSender") // Support messages sent by user
 
   // Indexes for performance optimization
@@ -386,7 +373,7 @@ model Gym {
   Attendance           Attendance[] // Attendance records at this gym
   MemberInvite         MemberInvite[]
   StaffInvite          StaffInvite[]
-  supportTickets       SupportTicket[] @relation("GymSupportTickets") // Support tickets for this gym
+  supportTickets       SupportTicket[]       @relation("GymSupportTickets") // Support tickets for this gym
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -495,53 +482,6 @@ enum PaymentStatus {
   REFUNDED // Payment refunded to customer
 }
 
-// Support ticket for platform-level assistance
-model Ticket {
-  id                         String       @id @default(cuid()) // Unique identifier
-  ticketNumber               String       @unique @db.VarChar(20) // Human-readable ticket reference number
-  subject                    String       @db.VarChar(200) // Ticket subject line
-  description                String // Initial ticket description
-  status                     TicketStatus @default(OPEN) // Current ticket status
-  createdByUserId            String // User who created the ticket
-  createdByUser              User         @relation("TicketCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
-  assignedToSuperAdminUserId String? // Super admin assigned to handle this ticket
-  assignedToSuperAdminUser   User?        @relation("TicketAssignee", fields: [assignedToSuperAdminUserId], references: [id], onDelete: SetNull)
-  assignedByUserId           String? // User who assigned this ticket
-  assignedByUser             User?        @relation("TicketAssigner", fields: [assignedByUserId], references: [id], onDelete: SetNull)
-  assignedAt                 DateTime? // When ticket was assigned
-  messages                   Message[] // Conversation thread
-  deletedAt                  DateTime? // Soft delete timestamp (if deleted)
-  deletedByUserId            String? // User who deleted this ticket
-  deletedByUser              User?        @relation("TicketDeleter", fields: [deletedByUserId], references: [id], onDelete: SetNull)
-  createdAt                  DateTime     @default(now()) // When ticket was created
-  updatedAt                  DateTime     @updatedAt // Last update time
-
-  // New fields for chat support and role-based isolation
-  priority          TicketPriority @default(MEDIUM) // Ticket priority level
-  category          String?        @db.VarChar(100) // Ticket category for organization
-  tags              String[] // Array of tags for categorization
-  lastMessageAt     DateTime? // Timestamp of last message
-  responseTime      Int? // Average response time in minutes
-  resolutionTime    Int? // Time to resolution in minutes
-  satisfactionScore Int? // User satisfaction rating (1-5)
-  originatingRole   GymRole        @default(MEMBER) // Role context where ticket was created
-  dashboardContext  String         @default("member") // Dashbard area identifier for isolation
-
-  // Relations to new models
-  internalNotes TicketNote[] // Internal admin notes
-  participants  TicketParticipant[] // Users involved in the ticket
-  userId        String?
-
-  // Indexes for performance optimization
-  @@index([status]) // Optimize filtering by status
-  @@index([createdByUserId]) // Optimize filtering by creator
-  @@index([createdAt]) // Optimize sorting by creation date
-  @@index([priority, status]) // Optimize filtering by priority and status
-  @@index([lastMessageAt]) // Optimize sorting by last message
-  @@index([category]) // Optimize filtering by category
-  @@index([originatingRole, dashboardContext]) // Optimize role-based filtering
-}
-
 model MemberInvite {
   id                      String       @id @default(cuid())
   gymId                   String // Which gym they're being invited to
@@ -606,133 +546,6 @@ enum InviteStatus {
   EXPIRED // Invite expired without action
 }
 
-// Possible support ticket statuses
-enum TicketStatus {
-  OPEN // New ticket awaiting response
-  PENDING // Awaiting more information from user
-  RESOLVED // Solution provided
-  CLOSED // Ticket completed and no longer active
-}
-
-// Message within a support ticket conversation
-model Message {
-  id        String   @id @default(cuid()) // Unique identifier
-  ticketId  String // Associated ticket
-  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  senderId  String // User who sent this message
-  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  content   String // Message content
-  isDeleted Boolean  @default(false) // Soft delete flag
-  createdAt DateTime @default(now()) // When message was sent
-  updatedAt DateTime @updatedAt // Last update time
-
-  // New fields for enhanced chat features
-  messageType MessageType @default(TEXT) // Type of message (text, system, internal, attachment)
-  editedAt    DateTime? // When message was last edited
-  editedBy    String? // User who edited the message
-  replyToId   String? // For threaded conversations
-  replyTo     Message?    @relation("MessageReplies", fields: [replyToId], references: [id])
-  replies     Message[]   @relation("MessageReplies")
-
-  // Relations to new models
-  attachments MessageAttachment[] // File attachments
-  reactions   MessageReaction[] // Emoji reactions
-
-  // Indexes for performance optimization
-  @@index([ticketId, createdAt]) // Optimize message retrieval by ticket
-  @@index([replyToId]) // Optimize threaded conversation queries
-}
-
-// New priority levels for tickets
-enum TicketPriority {
-  LOW
-  MEDIUM
-  HIGH
-  URGENT
-}
-
-// Participant roles in ticket conversations - using actual gym roles
-enum ParticipantRole {
-  MEMBER // Member user
-  STAFF // Staff user
-  ADMIN // Admin user  
-  SUPPORT // Super admin providing support
-}
-
-// Message types for enhanced chat features
-enum MessageType {
-  TEXT
-  SYSTEM // System-generated messages (status changes, etc.)
-  INTERNAL // Internal admin notes
-  ATTACHMENT
-}
-
-// Internal notes visible only to admins
-model TicketNote {
-  id        String   @id @default(cuid())
-  ticketId  String
-  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  authorId  String
-  author    User     @relation(fields: [authorId], references: [id])
-  content   String   @db.Text
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([ticketId])
-}
-
-// Track all participants in a ticket conversation
-model TicketParticipant {
-  id         String          @id @default(cuid())
-  ticketId   String
-  ticket     Ticket          @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  userId     String
-  user       User            @relation(fields: [userId], references: [id])
-  role       ParticipantRole
-  joinedAt   DateTime        @default(now())
-  lastSeenAt DateTime?
-  leftAt     DateTime?       // When participant left the conversation (null = still active)
-
-  @@unique([ticketId, userId])
-  @@index([ticketId])
-}
-
-// File attachments in messages
-model MessageAttachment {
-  id        String   @id @default(cuid())
-  messageId String
-  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
-  fileName  String
-  fileUrl   String
-  fileSize  Int
-  mimeType  String
-  createdAt DateTime @default(now())
-}
-
-// Message reactions (like, helpful, etc.)
-model MessageReaction {
-  id        String   @id @default(cuid())
-  messageId String
-  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  emoji     String   @db.VarChar(10)
-  createdAt DateTime @default(now())
-
-  @@unique([messageId, userId, emoji])
-}
-
-// Real-time presence tracking
-model UserPresence {
-  id         String   @id @default(cuid())
-  userId     String   @unique
-  user       User     @relation(fields: [userId], references: [id])
-  isOnline   Boolean  @default(false)
-  lastSeen   DateTime @default(now())
-  currentUrl String? // Current page/ticket they're viewing
-  updatedAt  DateTime @updatedAt
-}
-
 // =============================================================================
 // SIMPLIFIED SUPPORT SYSTEM MODELS
 // =============================================================================
@@ -741,28 +554,28 @@ model UserPresence {
 
 // Simple support ticket
 model SupportTicket {
-  id            String                 @id @default(cuid())
-  ticketNumber  String                 @unique @db.VarChar(20)
-  subject       String                 @db.VarChar(200)
-  description   String                 @db.Text
-  status        SimpleSupportStatus    @default(OPEN)
-  priority      SimpleSupportPriority  @default(MEDIUM)
-  
+  id           String                @id @default(cuid())
+  ticketNumber String                @unique @db.VarChar(20)
+  subject      String                @db.VarChar(200)
+  description  String                @db.Text
+  status       SimpleSupportStatus   @default(OPEN)
+  priority     SimpleSupportPriority @default(MEDIUM)
+
   // User who created the ticket
   createdByUserId String
   createdByUser   User   @relation("SupportTicketCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
-  
+
   // Gym context
   gymId String?
-  gym   Gym?   @relation("GymSupportTickets", fields: [gymId], references: [id], onDelete: SetNull)
-  
+  gym   Gym?    @relation("GymSupportTickets", fields: [gymId], references: [id], onDelete: SetNull)
+
   // Chat messages
   messages SupportMessage[]
-  
+
   // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   @@index([status])
   @@index([createdByUserId])
   @@index([gymId])
@@ -771,32 +584,32 @@ model SupportTicket {
 
 // Simple message for ticket chat
 model SupportMessage {
-  id       String @id @default(cuid())
-  content  String @db.Text
-  
+  id      String @id @default(cuid())
+  content String @db.Text
+
   // Ticket association
   ticketId String
   ticket   SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  
+
   // Message sender
   senderId String
   sender   User   @relation("SupportMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-  
+
   // Message type
   messageType SimpleSupportMessageType @default(USER)
-  
+
   // Timestamp
   createdAt DateTime @default(now())
-  
+
   @@index([ticketId, createdAt])
 }
 
 // Simple ticket status
 enum SimpleSupportStatus {
-  OPEN      // New ticket
-  PENDING   // Waiting for user response
-  RESOLVED  // Fixed by support
-  CLOSED    // Completed
+  OPEN // New ticket
+  PENDING // Waiting for user response
+  RESOLVED // Fixed by support
+  CLOSED // Completed
 }
 
 // Simple priority levels
@@ -809,8 +622,8 @@ enum SimpleSupportPriority {
 
 // Simple message types
 enum SimpleSupportMessageType {
-  USER    // Regular chat message
-  SYSTEM  // Status change notification
+  USER // Regular chat message
+  SYSTEM // Status change notification
 }
 
 // Exercise difficulty levels

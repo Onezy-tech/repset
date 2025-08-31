@@ -147,7 +147,7 @@ export default function StaffSupportPage() {
       <TicketList
         tickets={tickets}
         isLoading={isLoading}
-        userRole="user"
+        userRole="staff"
       />
 
       {/* Empty State */}

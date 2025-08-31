@@ -89,7 +89,7 @@ export default function SuperAdminTicketDetailPage() {
       onSendMessage={handleSendMessage}
       onUpdateTicketStatus={handleUpdateTicketStatus}
       onRefreshTicket={refetch}
-      backUrl="/superadmin/simple-support"
+      backUrl="/superadmin/support"
     />
   );
 }

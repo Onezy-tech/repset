@@ -147,7 +147,7 @@ export default function MemberSupportPage() {
       <TicketList
         tickets={tickets}
         isLoading={isLoading}
-        userRole="user"
+        userRole="member"
       />
 
       {/* Empty State */}
