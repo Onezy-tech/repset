@@ -2,6 +2,9 @@
 "use client";
 
 import * as React from "react";
+
+// Force dynamic rendering to avoid static generation issues with Clerk
+export const dynamic = "force-dynamic";
 import {
   Building,
   XCircle,
