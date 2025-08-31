@@ -2,7 +2,7 @@
  * Inference helpers for input types
  */
 import { AppRouter } from "@/server/api/root";
-import { TicketNote, TicketParticipant, TicketPriority } from "@prisma/client";
+// Removed unused imports: TicketNote, TicketParticipant, TicketPriority (replaced by simplified support system)
 import { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 
 /**
@@ -511,51 +511,6 @@ export interface Payment {
   updatedAt: Date;
 }
 
-// =====================================
-// Support Ticket Types
-// =====================================
-
-/**
- * Support ticket for platform-level assistance
- */
-export interface Ticket {
-  id: string;
-  ticketNumber: string;
-  subject: string;
-  description: string;
-  status: TicketStatus;
-  createdByUserId: string;
-  assignedToSuperAdminUserId?: string;
-  assignedByUserId?: string;
-  assignedAt?: Date;
-  deletedAt?: Date;
-  deletedByUserId?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  userId?: string;
-  priority: TicketPriority;
-  category?: string;
-  tags: string[];
-  lastMessageAt?: Date;
-  responseTime?: number;
-  resolutionTime?: number;
-  satisfactionScore?: number;
-  originatingRole: GymRole;
-  dashboardContext: string;
-}
-
-/**
- * Message within a support ticket conversation
- */
-export interface Message {
-  id: string;
-  ticketId: string;
-  senderId: string;
-  content: string;
-  isDeleted: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
 
 // =====================================
 // Exercise & Fitness Types
@@ -918,19 +873,7 @@ export interface ClassWithDetails extends Class {
   registrations?: ClassRegistration[];
 }
 
-/**
- * Ticket with messages and related users
- */
-export interface TicketWithDetails extends Ticket {
-  createdByUser?: User;
-  assignedToSuperAdminUser?: User;
-  assignedByUser?: User;
-  deletedByUser?: User;
-  User?: User;
-  messages?: Message[];
-  internalNotes?: TicketNote[];
-  participants?: TicketParticipant[];
-}
+
 
 // =====================================
 // API Response Types
