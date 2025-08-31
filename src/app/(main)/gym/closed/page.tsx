@@ -15,16 +15,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSearchParams } from "next/navigation";
 
-type SearchParams = { gymId?: string; gymName?: string };
-
-export default async function GymClosedPage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>;
-}) {
-  const params = await searchParams;
-  const gymName = params?.gymName;
+export default function GymClosedPage() {
+  const searchParams = useSearchParams();
+  const gymName = searchParams.get("gymName");
 
   return (
     <main
