@@ -51,8 +51,11 @@ function perDay(price?: number, days?: number) {
   return `₹${v % 1 === 0 ? v.toFixed(0) : v.toFixed(2)}/day`;
 }
 function getPointers(plan: GymPlan): string[] {
-  const json = (plan as any).descriptionJson as string[] | undefined;
-  if (Array.isArray(json) && json.length) return json.filter(Boolean);
+  // Use the benefits field
+  const benefits = (plan as any).benefits as string[] | undefined;
+  if (Array.isArray(benefits) && benefits.length) return benefits.filter(Boolean);
+  
+  // Fallback: parse description text
   const txt = (plan as any).description as string | undefined;
   if (!txt) return [];
   return txt
@@ -85,13 +88,13 @@ export default function PlanDetailsPage() {
   const router = useRouter();
   const utils = api.useContext();
 
-  const { data, isLoading, error } = api.gym.getPlans.getById.useQuery({
+  const { data, isLoading, error } = api.gym.plans.getById.useQuery({
     id: planId,
   });
 
   const updatePlan = api.gym.gymPlan.updatePlan.useMutation({
     onSuccess: async () => {
-      await utils.gym.getPlans.getById.invalidate({ id: planId });
+      await utils.gym.plans.getById.invalidate({ id: planId });
       toast.success("Plan updated successfully");
       setIsEditing(false);
       router.push(`/${id}/admin/management/plans`);
@@ -175,7 +178,7 @@ export default function PlanDetailsPage() {
 
   const onSave = () => {
     const trimmedName = name.trim();
-    const descriptionArray = pointers.map((p) => p.text.trim()).filter(Boolean);
+    const benefits = pointers.map((p) => p.text.trim()).filter(Boolean);
 
     if (!trimmedName) return toast.error("Name is required");
     if (!Number.isFinite(price) || price <= 0)
@@ -189,7 +192,7 @@ export default function PlanDetailsPage() {
       name: trimmedName,
       price: Math.max(0, Math.floor(price)),
       durationDays: Math.max(0, Math.floor(durationDays)),
-      descriptionJson: descriptionArray.length ? descriptionArray : undefined,
+      benefits: benefits.length ? benefits : [],
     } as any);
   };
 

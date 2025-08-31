@@ -4,7 +4,7 @@
 
 /* 5. Your theme tokens (optional grouping) */
 @theme {
-  --color-background: #2c2c2c;
+  --color-background: #030712;
   --color-foreground: #f4f4f4;
 
   --color-card: #1a1a1a;
@@ -181,26 +181,103 @@
   /* Firefox */
 }
 
-/* Custom scrollbar styles for chat area */
+/* Custom scrollbar styles */
 .scrollbar-thin::-webkit-scrollbar {
   width: 6px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-track {
-  background: #f3f4f6;
+  background: transparent;
+}
+
+.scrollbar-track-gray-800::-webkit-scrollbar-track {
+  background: #1f2937;
   border-radius: 3px;
 }
 
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+.scrollbar-thumb-gray-600::-webkit-scrollbar-thumb {
+  background: #4b5563;
   border-radius: 3px;
 }
 
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+.scrollbar-thumb-gray-600::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
 }
 
+/* Firefox scrollbar */
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: #d1d5db #f3f4f6;
+}
+
+.scrollbar-track-gray-800.scrollbar-thumb-gray-600 {
+  scrollbar-color: #4b5563 #1f2937;
+}
+
+/* Modal responsive improvements */
+@media (max-width: 640px) {
+  .modal-container {
+    margin: 0.5rem;
+    border-radius: 0.75rem;
+  }
+}
+
+/* Enhanced animations */
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-up {
+  animation: slideInUp 0.3s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.3s ease-out;
+}
+
+.animate-fade-in-scale {
+  animation: fadeInScale 0.2s ease-out;
+}
+
+/* Touch improvements for mobile */
+@media (hover: none) and (pointer: coarse) {
+  .hover\:scale-105:hover {
+    transform: none;
+  }
+  
+  .hover\:bg-gray-700:hover {
+    background-color: rgb(55 65 81);
+  }
+  
+  .hover\:text-white:hover {
+    color: rgb(255 255 255);
+  }
 }

@@ -383,6 +383,8 @@ export interface GymRaw {
   longitude?: number;
   timezone: string;
   description?: string;
+  logoUrl?: string; // Gym logo URL from UploadThing
+  coverImageUrl?: string; // Cover image URL from UploadThing
   workingHours?: WorkingHour[] | string;
   amenitiesJson?: string | null; // Raw JSON string from database
   status: GymStatus;
@@ -409,6 +411,8 @@ export interface Gym {
   longitude?: number;
   timezone: string;
   description?: string;
+  logoUrl?: string; // Gym logo URL from UploadThing
+  coverImageUrl?: string; // Cover image URL from UploadThing
   workingHours?: WorkingHour[] | string; // Can be JSON string or array for backwards compatibility
   amenities: string[]; // Parsed amenities array for API responses
   status: GymStatus;
@@ -429,6 +433,15 @@ export interface GymAmenity {
 }
 
 /**
+ * Types of gym images
+ */
+export enum GymImageType {
+  LOGO = 'LOGO',
+  COVER = 'COVER',
+  GALLERY = 'GALLERY'
+}
+
+/**
  * Images of the gym for the gallery
  */
 export interface GymImage {
@@ -437,6 +450,9 @@ export interface GymImage {
   url: string;
   caption?: string;
   order: number;
+  imageType: GymImageType;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 /**
@@ -446,7 +462,8 @@ export interface GymPlan {
   id: string;
   gymId: string;
   name: string;
-  descriptionJson?: string[];
+  description?: string;
+  benefits: string[];
   price: number;
   durationDays: number;
   createdAt: Date;

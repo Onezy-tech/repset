@@ -28,8 +28,11 @@ function perDay(price?: number, days?: number) {
   return `₹${v % 1 === 0 ? v.toFixed(0) : v.toFixed(2)}/day`;
 }
 function getPointers(plan: GymPlan): string[] {
-  const json = (plan as any).descriptionJson as string[] | undefined;
-  if (Array.isArray(json) && json.length) return json.filter(Boolean);
+  // Use the benefits field
+  const benefits = (plan as any).benefits as string[] | undefined;
+  if (Array.isArray(benefits) && benefits.length) return benefits.filter(Boolean);
+  
+  // Fallback: parse description text
   const txt = (plan as any).description as string | undefined;
   if (!txt) return [];
   return txt
@@ -52,7 +55,7 @@ export default function PlansPage() {
     data: plansData,
     isLoading,
     error,
-  } = api.gym.getPlans.getAll.useQuery(id);
+  } = api.gym.plans.getAll.useQuery(id);
   const goCreate = () => router.push(`/${id}/admin/management/plans/add`);
 
   if (isLoading) {

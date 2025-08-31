@@ -22,7 +22,11 @@ export async function findGymById(ctx: { prisma: any }, id: string) {
       },
       _count: {
         select: {
-          userRoles: true,
+          userRoles: {
+            where: {
+              role: "MEMBER",
+            },
+          },
           classes: true,
           routines: true,
         },
@@ -39,7 +43,9 @@ export async function findGymById(ctx: { prisma: any }, id: string) {
 
   // Parse amenitiesJson into amenities array and remove amenitiesJson from response
   const { amenitiesJson, ...gymWithoutAmenitiesJson } = gym;
-  const amenities = parseAmenitiesJson(amenitiesJson as string | string[] | null);
+  const amenities = parseAmenitiesJson(
+    amenitiesJson as string | string[] | null
+  );
 
   return {
     ...gymWithoutAmenitiesJson,

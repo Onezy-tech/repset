@@ -20,8 +20,39 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 5 * 1000, // 5 seconds
-            refetchOnWindowFocus: false,
+            // Optimized cache configuration
+            staleTime: 2 * 60 * 1000, // 2 minutes - data is fresh for 2 minutes
+            cacheTime: 10 * 60 * 1000, // 10 minutes - keep in cache for 10 minutes
+            
+            // Performance optimizations
+            refetchOnWindowFocus: true, // Refetch when window regains focus
+            refetchOnReconnect: true, // Refetch when network reconnects
+            refetchOnMount: true, // Refetch when component mounts
+            
+            // Retry configuration
+            retry: (failureCount, error: any) => {
+              // Don't retry on 4xx errors (client errors)
+              const httpStatus = error?.data?.httpStatus;
+              if (httpStatus && httpStatus >= 400 && httpStatus < 500) {
+                return false;
+              }
+              // Retry up to 3 times for other errors
+              return failureCount < 3;
+            },
+            retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+            
+            // Background refetching
+            refetchInterval: false, // Disable automatic polling by default
+            refetchIntervalInBackground: false,
+            
+            // Suspense and error boundaries
+            suspense: false,
+            useErrorBoundary: false,
+          },
+          mutations: {
+            // Mutation defaults
+            retry: 1,
+            retryDelay: 1000,
           },
         },
       })

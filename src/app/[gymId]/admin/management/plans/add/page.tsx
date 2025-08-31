@@ -73,14 +73,14 @@ export default function AddPlanPage() {
     e.preventDefault();
     if (!validate()) return;
 
-    const descriptionArray = pointers.map((p) => p.text.trim()).filter(Boolean);
+    const benefits = pointers.map((p) => p.text.trim()).filter(Boolean);
 
     mutate({
       gymId,
       name: name.trim(),
       price: Number(price),
       durationDays: Number(duration),
-      descriptionJson: descriptionArray,
+      benefits: benefits,
     });
   };
 

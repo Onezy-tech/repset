@@ -5,18 +5,27 @@
 /**
  * Input type for amenities JSON - can be a JSON string, array, null, or undefined
  */
-export type AmenitiesJsonInput = string | string[] | null | undefined;
+export type AmenitiesJsonInput = string | (string | AmenityObject)[] | null | undefined;
 
 /**
- * Output type for parsed amenities - always a string array
+ * Amenity object structure for enhanced amenities
  */
-export type ParsedAmenities = string[];
+export interface AmenityObject {
+  name: string;
+  category?: string;
+  isAvailable?: boolean;
+}
 
 /**
- * Safely parses amenities JSON data into a string array
+ * Output type for parsed amenities - can be strings or objects
+ */
+export type ParsedAmenities = (string | AmenityObject)[];
+
+/**
+ * Safely parses amenities JSON data into an array of strings or objects
  * 
  * @param amenitiesJson - The JSON data to parse, can be string, array, null or undefined
- * @returns Array of amenity strings, empty array if parsing fails or input is invalid
+ * @returns Array of amenity strings or objects, empty array if parsing fails or input is invalid
  */
 export function parseAmenitiesJson(amenitiesJson: AmenitiesJsonInput): ParsedAmenities {
   // Handle null or undefined input
@@ -26,15 +35,18 @@ export function parseAmenitiesJson(amenitiesJson: AmenitiesJsonInput): ParsedAme
 
   // If it's already an array, validate and return it
   if (Array.isArray(amenitiesJson)) {
-    // Filter to ensure all items are strings and remove any non-string values
-    const stringAmenities = amenitiesJson.filter((item): item is string => {
+    // Filter to ensure all items are valid (strings or objects with name property)
+    const validAmenities = amenitiesJson.filter((item): item is string | AmenityObject => {
       if (typeof item === 'string') {
         return true;
       }
-      console.warn('Non-string amenity found and filtered out:', item);
+      if (typeof item === 'object' && item !== null && 'name' in item && typeof item.name === 'string') {
+        return true;
+      }
+      console.warn('Invalid amenity found and filtered out:', item);
       return false;
     });
-    return stringAmenities;
+    return validAmenities;
   }
 
   // Handle empty string
@@ -54,16 +66,19 @@ export function parseAmenitiesJson(amenitiesJson: AmenitiesJsonInput): ParsedAme
         return [];
       }
 
-      // Filter to ensure all items are strings and remove any non-string values
-      const stringAmenities = parsed.filter((item): item is string => {
+      // Filter to ensure all items are valid (strings or objects with name property)
+      const validAmenities = parsed.filter((item): item is string | AmenityObject => {
         if (typeof item === 'string') {
           return true;
         }
-        console.warn('Non-string amenity found and filtered out:', item);
+        if (typeof item === 'object' && item !== null && 'name' in item && typeof item.name === 'string') {
+          return true;
+        }
+        console.warn('Invalid amenity found and filtered out:', item);
         return false;
       });
 
-      return stringAmenities;
+      return validAmenities;
     } catch (error) {
       // Log the error for debugging but don't throw - graceful fallback
       console.warn('Failed to parse amenities JSON, returning empty array:', {
@@ -83,5 +98,15 @@ export function parseAmenitiesJson(amenitiesJson: AmenitiesJsonInput): ParsedAme
  * Type guard to check if a value is a valid amenities array
  */
 export function isValidAmenitiesArray(value: unknown): value is ParsedAmenities {
-  return Array.isArray(value) && value.every(item => typeof item === 'string');
+  return Array.isArray(value) && value.every(item => 
+    typeof item === 'string' || 
+    (typeof item === 'object' && item !== null && 'name' in item && typeof (item as any).name === 'string')
+  );
+}
+
+/**
+ * Type guard to check if an amenity is an object
+ */
+export function isAmenityObject(amenity: string | AmenityObject): amenity is AmenityObject {
+  return typeof amenity === 'object' && amenity !== null && 'name' in amenity;
 }

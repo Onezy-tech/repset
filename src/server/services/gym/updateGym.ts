@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { updateGymInput } from "@/server/api/routers/gym/gymSchema";
 import { formatWorkingHoursForStorage } from "@/lib/working-hours-utils";
+import { deleteFileByUrl } from "../uploadthing/fileCleanup";
 
 export async function updateGym(
   ctx: { prisma: any; user: { id: string } },
@@ -46,8 +47,37 @@ export async function updateGym(
     formattedData.workingHours = formatWorkingHoursForStorage(updateData.workingHours);
   }
 
-  return prisma.gym.update({
+  // Format amenities as JSON if provided
+  if (updateData.amenities !== undefined) {
+    // Store amenities as JSON, supporting both string and object formats
+    formattedData.amenitiesJson = updateData.amenities;
+    // Remove the amenities field since we're storing it as amenitiesJson
+    delete formattedData.amenities;
+  }
+
+  // Handle image cleanup for logo and cover image updates
+  const imagesToCleanup: string[] = [];
+  
+  if (updateData.logoUrl !== undefined && gym.logoUrl && updateData.logoUrl !== gym.logoUrl) {
+    imagesToCleanup.push(gym.logoUrl);
+  }
+  
+  if (updateData.coverImageUrl !== undefined && gym.coverImageUrl && updateData.coverImageUrl !== gym.coverImageUrl) {
+    imagesToCleanup.push(gym.coverImageUrl);
+  }
+
+  // Update the gym
+  const updatedGym = await prisma.gym.update({
     where: { id },
     data: formattedData,
   });
+
+  // Clean up old images asynchronously (don't wait for completion)
+  if (imagesToCleanup.length > 0) {
+    Promise.all(imagesToCleanup.map(url => deleteFileByUrl(url)))
+      .then(() => console.log('Old gym images cleaned up successfully'))
+      .catch(error => console.error('Error cleaning up old gym images:', error));
+  }
+
+  return updatedGym;
 }

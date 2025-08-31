@@ -11,18 +11,18 @@ export default async function GymLayout({
   params: Promise<{ gymId: string }>;
 }) {
   const { gymId } = await params;
- 
+
   return (
     <GymAccessGuard gymId={gymId}>
       <div className="flex min-w-screen max-h-screen overflow-hidden bg-gray-50">
-        <div className="flex-1" >
+        <div className="flex-1">
           <AutoSidebar />
         </div>
 
         <div className="w-full h-screen flex flex-col overflow-auto scrollbar-hide">
           <AutoHeader />
 
-          <main className="p-4">{children}</main>
+          <main className="p-4 bg-gray-950">{children}</main>
         </div>
       </div>
     </GymAccessGuard>

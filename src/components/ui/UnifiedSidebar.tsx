@@ -62,12 +62,16 @@ interface Group {
 }
 
 interface UnifiedSidebarProps {
-  role: 'superadmin' | 'admin' | 'staff' | 'member';
+  role: "superadmin" | "admin" | "staff" | "member";
   gymId?: string;
   userId?: string;
 }
 
-export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarProps) {
+export default function UnifiedSidebar({
+  role,
+  gymId,
+  userId,
+}: UnifiedSidebarProps) {
   const pathname = usePathname();
   const sidebarRef = useRef<HTMLElement>(null);
 
@@ -102,161 +106,354 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
   // Build navigation based on role
   const groups: Group[] = useMemo(() => {
     switch (role) {
-      case 'superadmin':
+      case "superadmin":
         return [
           {
             label: "Core",
             items: [
-              { href: "/superadmin", label: "Dashboard", icon: LayoutDashboard },
-              { href: "/superadmin/analytics", label: "Platform Analytics", icon: LineChart },
+              {
+                href: "/superadmin",
+                label: "Dashboard",
+                icon: LayoutDashboard,
+              },
+              {
+                href: "/superadmin/analytics",
+                label: "Platform Analytics",
+                icon: LineChart,
+              },
             ],
           },
           {
             label: "Management",
             items: [
-              { href: "/superadmin/users", label: "User Management", icon: Users },
-              { href: "/superadmin/gyms", label: "Gym Management", icon: Building2 },
-              { href: "/superadmin/admins", label: "Admin Management", icon: UserCog },
+              {
+                href: "/superadmin/users",
+                label: "User Management",
+                icon: Users,
+              },
+              {
+                href: "/superadmin/gyms",
+                label: "Gym Management",
+                icon: Building2,
+              },
+              {
+                href: "/superadmin/admins",
+                label: "Admin Management",
+                icon: UserCog,
+              },
             ],
           },
           {
             label: "Support",
             items: [
-              { href: "/superadmin/support", label: "Support Dashboard", icon: Headphones },
+              {
+                href: "/superadmin/support",
+                label: "Support Dashboard",
+                icon: Headphones,
+              },
             ],
           },
           {
             label: "System",
             items: [
-              { href: "/superadmin/settings", label: "System Settings", icon: Settings },
-              { href: "/superadmin/logs", label: "Platform Logs", icon: FileText },
-              { href: "/superadmin/security", label: "Security Center", icon: Shield },
-              { href: "/superadmin/features", label: "Feature Flags", icon: Flag, badge: "Beta" },
-              { href: "/superadmin/health", label: "System Health", icon: HeartPulse },
+              {
+                href: "/superadmin/settings",
+                label: "System Settings",
+                icon: Settings,
+              },
+              {
+                href: "/superadmin/logs",
+                label: "Platform Logs",
+                icon: FileText,
+              },
+              {
+                href: "/superadmin/security",
+                label: "Security Center",
+                icon: Shield,
+              },
+              {
+                href: "/superadmin/features",
+                label: "Feature Flags",
+                icon: Flag,
+                badge: "Beta",
+              },
+              {
+                href: "/superadmin/health",
+                label: "System Health",
+                icon: HeartPulse,
+              },
             ],
           },
         ];
 
-      case 'admin':
+      case "admin":
         return [
           {
             label: "General",
             items: [
-              { href: `/${gymId}/admin/dashboard`, label: "Dashboard", icon: LayoutDashboard },
+              {
+                href: `/${gymId}/admin/dashboard`,
+                label: "Dashboard",
+                icon: LayoutDashboard,
+              },
             ],
           },
           {
             label: "Management",
             items: [
-              { href: `/${gymId}/admin/management/gyms`, label: "Gyms", icon: Building },
-              { href: `/${gymId}/admin/management/members`, label: "Members", icon: UserIcon },
-              { href: `/${gymId}/admin/management/staff`, label: "Staff", icon: Users },
-              { href: `/${gymId}/admin/management/classes`, label: "Classes", icon: Calendar },
-              { href: `/${gymId}/admin/management/equipment`, label: "Equipment", icon: Coffee },
-              { href: `/${gymId}/admin/management/plans`, label: "Plans", icon: Briefcase },
+              {
+                href: `/${gymId}/admin/management/gyms`,
+                label: "Gyms",
+                icon: Building,
+              },
+              {
+                href: `/${gymId}/admin/management/members`,
+                label: "Members",
+                icon: UserIcon,
+              },
+              {
+                href: `/${gymId}/admin/management/staff`,
+                label: "Staff",
+                icon: Users,
+              },
+              {
+                href: `/${gymId}/admin/management/classes`,
+                label: "Classes",
+                icon: Calendar,
+              },
+              {
+                href: `/${gymId}/admin/management/equipment`,
+                label: "Equipment",
+                icon: Coffee,
+              },
+              {
+                href: `/${gymId}/admin/management/plans`,
+                label: "Plans",
+                icon: Briefcase,
+              },
             ],
           },
           {
             label: "Invites",
             items: [
-              { href: `/${gymId}/admin/invites/members`, label: "Member Invites", icon: Users },
-              { href: `/${gymId}/admin/invites/staff`, label: "Staff Invites", icon: UserIcon },
+              {
+                href: `/${gymId}/admin/invites/members`,
+                label: "Member Invites",
+                icon: Users,
+              },
+              {
+                href: `/${gymId}/admin/invites/staff`,
+                label: "Staff Invites",
+                icon: UserIcon,
+              },
             ],
           },
           {
             label: "Plans & Tracking",
             items: [
-              { href: `/${gymId}/admin/tracking/workouts`, label: "Workout Plans", icon: Dumbbell },
-              { href: `/${gymId}/admin/tracking/diets`, label: "Diet Plans", icon: Coffee },
-              { href: `/${gymId}/admin/tracking/attendance`, label: "Attendance", icon: CheckSquare },
+              {
+                href: `/${gymId}/admin/tracking/workouts`,
+                label: "Workout Plans",
+                icon: Dumbbell,
+              },
+              {
+                href: `/${gymId}/admin/tracking/diets`,
+                label: "Diet Plans",
+                icon: Coffee,
+              },
+              {
+                href: `/${gymId}/admin/tracking/attendance`,
+                label: "Attendance",
+                icon: CheckSquare,
+              },
             ],
           },
           {
             label: "Transactions",
             items: [
-              { href: `/${gymId}/admin/transactions/payments`, label: "Payments", icon: CreditCard },
+              {
+                href: `/${gymId}/admin/transactions/payments`,
+                label: "Payments",
+                icon: CreditCard,
+              },
             ],
           },
           {
             label: "Analytics",
             items: [
-              { href: `/${gymId}/admin/reports/analytics`, label: "Analytics", icon: BarChart2 },
+              {
+                href: `/${gymId}/admin/reports/analytics`,
+                label: "Analytics",
+                icon: BarChart2,
+              },
             ],
           },
           {
             label: "Support",
             items: [
-              { href: `/${gymId}/admin/support`, label: "Support Dashboard", icon: Headphones },
-              { href: `/${gymId}/admin/support/new`, label: "Create Ticket", icon: Plus },
+              {
+                href: `/${gymId}/admin/support`,
+                label: "Support Dashboard",
+                icon: Headphones,
+              },
+              {
+                href: `/${gymId}/admin/support/new`,
+                label: "Create Ticket",
+                icon: Plus,
+              },
             ],
           },
         ];
 
-      case 'staff':
+      case "staff":
         return [
           {
             label: "General",
             items: [
-              { href: `/${gymId}/staff/dashboard`, label: "Dashboard", icon: LayoutDashboard },
+              {
+                href: `/${gymId}/staff/dashboard`,
+                label: "Dashboard",
+                icon: LayoutDashboard,
+              },
             ],
           },
           {
             label: "Daily Operations",
             items: [
-              { href: `/${gymId}/staff/members`, label: "Members", icon: Users },
-              { href: `/${gymId}/staff/classes`, label: "Classes", icon: CalendarIcon },
-              { href: `/${gymId}/staff/attendance`, label: "Attendance", icon: CheckSquare },
-              { href: `/${gymId}/staff/equipment`, label: "Equipment", icon: Coffee },
+              {
+                href: `/${gymId}/staff/members`,
+                label: "Members",
+                icon: Users,
+              },
+              {
+                href: `/${gymId}/staff/classes`,
+                label: "Classes",
+                icon: CalendarIcon,
+              },
+              {
+                href: `/${gymId}/staff/attendance`,
+                label: "Attendance",
+                icon: CheckSquare,
+              },
+              {
+                href: `/${gymId}/staff/equipment`,
+                label: "Equipment",
+                icon: Coffee,
+              },
             ],
           },
           {
             label: "Training",
             items: [
-              { href: `/${gymId}/staff/workouts`, label: "Workout Plans", icon: Dumbbell },
-              { href: `/${gymId}/staff/diets`, label: "Diet Plans", icon: Heart },
+              {
+                href: `/${gymId}/staff/workouts`,
+                label: "Workout Plans",
+                icon: Dumbbell,
+              },
+              {
+                href: `/${gymId}/staff/diets`,
+                label: "Diet Plans",
+                icon: Heart,
+              },
             ],
           },
           {
             label: "Support",
             items: [
-              { href: `/${gymId}/staff/support`, label: "Support Dashboard", icon: Headphones },
-              { href: `/${gymId}/staff/support/new`, label: "Create Ticket", icon: Plus },
-              { href: `/${gymId}/staff/schedule`, label: "My Schedule", icon: Clock },
+              {
+                href: `/${gymId}/staff/support`,
+                label: "Support Dashboard",
+                icon: Headphones,
+              },
+              {
+                href: `/${gymId}/staff/support/new`,
+                label: "Create Ticket",
+                icon: Plus,
+              },
+              {
+                href: `/${gymId}/staff/schedule`,
+                label: "My Schedule",
+                icon: Clock,
+              },
             ],
           },
         ];
 
-      case 'member':
+      case "member":
         return [
           {
             label: "My Fitness",
             items: [
-              { href: `/${gymId}/member/me/dashboard`, label: "Dashboard", icon: LayoutDashboard },
-              { href: `/${gymId}/member/me/workouts`, label: "My Workouts", icon: Dumbbell },
-              { href: `/${gymId}/member/me/nutrition`, label: "Nutrition", icon: Heart },
-              { href: `/${gymId}/member/me/progress`, label: "Progress", icon: TrendingUp },
+              {
+                href: `/${gymId}/member/me/dashboard`,
+                label: "Dashboard",
+                icon: LayoutDashboard,
+              },
+              {
+                href: `/${gymId}/member/me/workouts`,
+                label: "My Workouts",
+                icon: Dumbbell,
+              },
+              {
+                href: `/${gymId}/member/me/nutrition`,
+                label: "Nutrition",
+                icon: Heart,
+              },
+              {
+                href: `/${gymId}/member/me/progress`,
+                label: "Progress",
+                icon: TrendingUp,
+              },
             ],
           },
           {
             label: "Gym Activities",
             items: [
-              { href: `/${gymId}/member/me/classes`, label: "Classes", icon: CalendarIcon },
-              { href: `/${gymId}/member/me/attendance`, label: "My Attendance", icon: CheckSquare },
-              { href: `/${gymId}/member/me/trainers`, label: "Trainers", icon: Users },
+              {
+                href: `/${gymId}/member/me/classes`,
+                label: "Classes",
+                icon: CalendarIcon,
+              },
+              {
+                href: `/${gymId}/member/me/attendance`,
+                label: "My Attendance",
+                icon: CheckSquare,
+              },
+              {
+                href: `/${gymId}/member/me/trainers`,
+                label: "Trainers",
+                icon: Users,
+              },
             ],
           },
           {
             label: "Account",
             items: [
-              { href: `/${gymId}/member/me/membership`, label: "Membership", icon: CreditCard },
-              { href: `/${gymId}/member/me/profile`, label: "Profile", icon: Users },
+              {
+                href: `/${gymId}/member/me/membership`,
+                label: "Membership",
+                icon: CreditCard,
+              },
+              {
+                href: `/${gymId}/member/me/profile`,
+                label: "Profile",
+                icon: Users,
+              },
             ],
           },
           {
             label: "Support",
             items: [
-              { href: `/${gymId}/member/support`, label: "Support Dashboard", icon: Headphones },
-              { href: `/${gymId}/member/support/new`, label: "Create Ticket", icon: Plus },
+              {
+                href: `/${gymId}/member/support`,
+                label: "Support Dashboard",
+                icon: Headphones,
+              },
+              {
+                href: `/${gymId}/member/support/new`,
+                label: "Create Ticket",
+                icon: Plus,
+              },
             ],
           },
         ];
@@ -293,22 +490,22 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
   // Get role-specific branding
   const getRoleBranding = () => {
     switch (role) {
-      case 'superadmin':
+      case "superadmin":
         return {
           title: "Super Admin Panel",
           subtitle: "Platform Control Center",
         };
-      case 'admin':
+      case "admin":
         return {
           title: "Admin Panel",
           subtitle: "Gym Management",
         };
-      case 'staff':
+      case "staff":
         return {
           title: "Staff Panel",
           subtitle: "Daily Operations",
         };
-      case 'member':
+      case "member":
         return {
           title: "Member Portal",
           subtitle: "Your Fitness Journey",
@@ -334,7 +531,9 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
           borderColor: "var(--border)",
         }}
       >
-        <h2 className="text-lg font-bold text-muted-foreground">{branding.title}</h2>
+        <h2 className="text-lg font-bold text-muted-foreground">
+          {branding.title}
+        </h2>
         <button
           onClick={() => setMobileOpen(true)}
           className="p-2 rounded-md"
@@ -361,7 +560,7 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
       <aside
         ref={sidebarRef}
         className={cn(
-          "relative z-40 h-screen border-r bg-background text-foreground",
+          "relative z-40 h-screen border-r bg-gray-900 text-foreground",
           "flex flex-col shadow-sm",
           width
         )}
@@ -369,13 +568,7 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
       >
         <SignedIn>
           {/* Top branding & controls */}
-          <div
-            className="sticky top-0 z-30 flex items-center justify-between gap-2 p-3 border-b"
-            style={{
-              backgroundColor: "var(--card)",
-              borderColor: "var(--border)",
-            }}
-          >
+          <div className="sticky top-0 z-30 flex items-center justify-between gap-2 p-3 border-b">
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex items-center justify-center">
                 <UserButton
@@ -412,7 +605,7 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
 
           {/* Navigation */}
           <TooltipProvider delayDuration={80}>
-            {role === 'superadmin' ? (
+            {role === "superadmin" ? (
               // SuperAdmin style navigation
               <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                 <nav className="p-2">
@@ -458,7 +651,10 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
                               <span className="flex min-w-0 flex-1 items-center justify-between">
                                 <span className="truncate">{item.label}</span>
                                 {item.badge && (
-                                  <Badge variant="secondary" className="ml-2 shrink-0">
+                                  <Badge
+                                    variant="secondary"
+                                    className="ml-2 shrink-0"
+                                  >
                                     {item.badge}
                                   </Badge>
                                 )}
@@ -471,7 +667,9 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
                           <li key={item.href}>
                             {collapsed ? (
                               <Tooltip>
-                                <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
+                                <TooltipTrigger asChild>
+                                  {linkEl}
+                                </TooltipTrigger>
                                 <TooltipContent side="right">
                                   {item.label}
                                 </TooltipContent>
@@ -564,7 +762,10 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
                                 </span>
                               )}
                               {!collapsed && item.badge && (
-                                <Badge variant="secondary" className="ml-2 shrink-0">
+                                <Badge
+                                  variant="secondary"
+                                  className="ml-2 shrink-0"
+                                >
                                   {item.badge}
                                 </Badge>
                               )}
@@ -591,7 +792,7 @@ export default function UnifiedSidebar({ role, gymId, userId }: UnifiedSidebarPr
           </TooltipProvider>
 
           {/* Footer for SuperAdmin */}
-          {role === 'superadmin' && (
+          {role === "superadmin" && (
             <>
               <Separator />
               <div className="sticky bottom-0 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">

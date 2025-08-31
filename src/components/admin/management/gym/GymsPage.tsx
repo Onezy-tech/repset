@@ -1,37 +1,56 @@
 // src/app/gym/page.tsx
 "use client";
+
 import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import Link from "next/link";
+
 import InlineLoader from "@/components/ui/InlineLoader";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ErrorDisplay } from "./ErrorDisplay";
-import { GymHeader } from "./GymHeader";
-import { GymQuickStats } from "./GymQuickStats";
-import { GymQuickActions } from "./GymQuickActions";
-import { GymDetailsCard } from "./GymDetailsCard";
-import { GymWorkingHours } from "./GymWorkingHours";
-import { GymAmenities } from "./GymAmenities";
-import { GymPlans } from "./GymPlans";
-import { GymGallery } from "./GymGallery";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { isOpenNow } from "@/lib/time-utils";
+
+// Reuse existing content cards
+
+// New admin-shell UI from the second snippet
+
 import { api } from "@/trpc";
-import { GymRole } from "@/types/types";
-import { GymStatus } from "@prisma/client";
+import {
+  GymAmenities,
+  GymAttendance,
+  GymBasicInfo,
+  GymClasses,
+  GymHeader,
+  GymImageGallery,
+  GymInvites,
+  GymLocation,
+  GymMembers,
+  GymPayments,
+  GymPlans,
+  GymQuickActions,
+  GymStaff,
+  GymSwitcher,
+  GymWorkingHours,
+} from "./comprehensive";
+import { GymDetailsCard } from "./GymDetailsCard";
 import { GymAdmins } from "./GymAdmins";
 import { GymTrainers } from "./GymTrainers";
 import { GymMembersOverview } from "./GymMembersOverview";
-import { GymClasses } from "./GymClasses";
-import { ContactSupport } from "./ContactSupport";
 
-const WrappedGymsPage: React.FC = () => (
-  <ErrorBoundary>
-    <GymsPage />
-  </ErrorBoundary>
-);
+const sections = [
+  { id: "overview", label: "Overview", icon: "ri-dashboard-line" },
+  { id: "info", label: "Basic Info", icon: "ri-information-line" },
+  { id: "gallery", label: "Gallery", icon: "ri-image-line" },
+  { id: "schedule", label: "Schedule", icon: "ri-calendar-line" },
+  { id: "staff", label: "Staff", icon: "ri-team-line" },
+  { id: "plans", label: "Plans", icon: "ri-vip-crown-line" },
+  { id: "members", label: "Members", icon: "ri-group-line" },
+  { id: "analytics", label: "Analytics", icon: "ri-bar-chart-line" },
+];
 
-const GymsPage: React.FC = () => {
+function GymsPageInner() {
   const [selectedGymId, setSelectedGymId] = useState<string>();
-  const [mounted, setMounted] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("overview");
 
   const {
     data: myGymsResp,
@@ -50,16 +69,9 @@ const GymsPage: React.FC = () => {
   );
   const gym = gymResp?.data;
 
-  const members =
-    gym?.userRoles?.filter((userRole: any) => userRole.role === "MEMBER") ?? [];
-  const staff =
-    gym?.userRoles?.filter((userRole: any) => userRole.role === "STAFF") ?? [];
-  const admins =
-    gym?.userRoles?.filter((userRole: any) => userRole.role === "ADMIN") ?? [];
-
+  // Default selection
   useEffect(() => {
     if (gyms.length && !selectedGymId) setSelectedGymId(gyms[0].id);
-    setMounted(true);
   }, [gyms, selectedGymId]);
 
   if (loadingGyms) return <InlineLoader />;
@@ -73,18 +85,18 @@ const GymsPage: React.FC = () => {
   }
   if (!gyms.length) {
     return (
-      <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg p-12 text-center">
-        <p className="text-gray-600 mb-6">You have no gyms yet.</p>
+      <div className="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 p-12 text-center">
+        <p className="mb-6 text-gray-600">You have no gyms yet.</p>
         <Link
           href="/gym/register"
-          className="bg-red-600 text-white px-6 py-2 rounded-lg"
+          className="rounded-lg bg-red-600 px-6 py-2 text-white"
         >
           Create Your First Gym
         </Link>
       </div>
     );
   }
-  if (loadingGym) return <InlineLoader />;
+  if (loadingGym || !selectedGymId) return <InlineLoader />;
   if (errGym || !gym) {
     return (
       <ErrorDisplay
@@ -94,96 +106,122 @@ const GymsPage: React.FC = () => {
     );
   }
 
+  // Map your gyms into the switcher’s expected shape (fallbacks are safe)
+  const switcherGyms = gyms.map((g: any) => ({
+    id: g.id,
+    name: g.name,
+    thumbnail: g.images?.[0]?.url || "/placeholder-gym.jpg",
+    status: g.status,
+    location: g.address || "Location not set",
+    memberCount: g._count?.userRoles || 0,
+    isCurrentlyOpen: isOpenNow(g.workingHours),
+  }));
+
   return (
-    <div
-      className={`min-h-screen transition-opacity duration-500 ${
-        mounted ? "opacity-100" : "opacity-0"
-      }`}
-    >
-      <div className="p-6 space-y-8 mx-auto">
-        <GymHeader
-          gyms={gyms}
-          selectedGym={gym}
-          selectedGymId={selectedGymId}
-          setSelectedGymId={setSelectedGymId}
-        />
-
-        <div className="grid lg:grid-cols-4 gap-8 mt-8">
-          {/* Main Content */}
-          <div className="lg:col-span-3">
-            <Tabs defaultValue="overview">
-              <TabsList className="grid grid-cols-4 w-full">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="management">Management</TabsTrigger>
-                <TabsTrigger value="members">Members</TabsTrigger>
-                <TabsTrigger value="activity">Activity</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="overview" className="space-y-6 mt-6">
-                <div className="grid gap-6 lg:grid-cols-2">
-                  <GymDetailsCard gym={gym} />
-                  <GymPlans plans={gym.GymPlan ?? []} />
-                </div>
-                <div className="space-y-6">
-                  <GymAmenities amenities={gym.amenities ?? []} />
-                  <GymWorkingHours workingHours={gym.workingHours ?? []} />
-                  {gym.images?.length > 0 && (
-                    <GymGallery
-                      images={gym.images.map(
-                        ({
-                          id,
-                          url,
-                          caption,
-                        }: {
-                          id: string;
-                          url: string;
-                          caption?: string;
-                        }) => ({
-                          id,
-                          url,
-                          caption: caption ?? undefined,
-                        })
-                      )}
-                    />
-                  )}
-                </div>
-              </TabsContent>
-
-              <TabsContent value="management" className="space-y-6 mt-6">
-                <GymAdmins creator={gym.creator} admins={gym.admins} />
-                <GymTrainers userRoles={gym.userRoles ?? []} />
-              </TabsContent>
-
-              <TabsContent value="members" className="space-y-6 mt-6">
-                <GymMembersOverview
-                  gymId={gym.id}
-                  userRoles={gym.userRoles ?? []}
-                  totalCount={gym._count.userRoles}
-                />
-              </TabsContent>
-
-              <TabsContent value="activity" className="space-y-6 mt-6">
-                <GymClasses classes={gym.classes} />
-              </TabsContent>
-            </Tabs>
-          </div>
-          {/* Sidebar */}
-          <div className="lg:col-span-1 space-y-6">
-            <GymQuickStats
-              members={members.length}
-              activeMembers={members.length}
-              staff={staff.length}
-              admins={admins.length}
-              classes={gym._count?.classes ?? 0}
-              plans={gym.GymPlan?.length ?? 0}
-            />
-            <GymQuickActions gymId={gym.id} />
-            <ContactSupport />
-          </div>
+    <div className="space-y-6 sm:space-y-8">
+      {/* Top bar with gym switcher + quick actions */}
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center"
+      >
+        <div className="flex items-center gap-4">
+          <GymSwitcher
+            switcherGyms={switcherGyms}
+            selectedGymId={selectedGymId}
+            onGymChange={setSelectedGymId}
+          />
+          <div className="hidden h-8 w-px bg-gray-700 sm:block" />
+          <GymQuickActions gymId={selectedGymId} />
         </div>
-      </div>
+      </motion.div>
+
+      {/* Branded admin header for the selected gym */}
+      <GymHeader gymId={selectedGymId} />
+
+      {/* Section navigation */}
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.05 }}
+        className="rounded-xl border border-gray-800/50 bg-gray-900 p-2 backdrop-blur-xl"
+      >
+        <div className="flex justify-between gap-2">
+          {sections.map((s) => (
+            <motion.button
+              key={s.id}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => setActiveSection(s.id)}
+              className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                activeSection === s.id
+                  ? "border border-red-500/30 bg-red-500/20 text-red-400"
+                  : "text-gray-400 hover:bg-gray-800/50 hover:text-white"
+              }`}
+            >
+              <i className={`${s.icon} text-sm`} />
+              {s.label}
+            </motion.button>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Dynamic content */}
+      <motion.div
+        key={activeSection}
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+      >
+        {activeSection === "overview" && (
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8">
+            <div className="xl:col-span-2 space-y-6">
+              <GymBasicInfo gymId={selectedGymId} />
+              <GymWorkingHours gymId={selectedGymId} />
+              <GymAmenities gymId={selectedGymId} />
+            </div>
+            <div className="xl:col-span-1 space-y-6">
+              <GymLocation gymId={selectedGymId} />
+              <GymAttendance gymId={selectedGymId} />
+              <GymInvites gymId={selectedGymId} />
+            </div>
+          </div>
+        )}
+
+        {activeSection === "info" && (
+          <GymBasicInfo gymId={selectedGymId} expanded />
+        )}
+        {activeSection === "gallery" && (
+          <GymImageGallery gymId={selectedGymId} />
+        )}
+        {activeSection === "schedule" && (
+          <GymWorkingHours gymId={selectedGymId} expanded />
+        )}
+        {activeSection === "staff" && <GymStaff gymId={selectedGymId} />}
+        {activeSection === "plans" && <GymPlans gymId={selectedGymId} />}
+        {activeSection === "members" && <GymMembers gymId={selectedGymId} />}
+
+        {activeSection === "analytics" && (
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8">
+            <GymAttendance gymId={selectedGymId} expanded />
+            <GymPayments gymId={selectedGymId} />
+            <div className="xl:col-span-2">
+              <GymClasses gymId={selectedGymId} />
+            </div>
+          </div>
+        )}
+      </motion.div>
     </div>
   );
-};
+}
 
-export default WrappedGymsPage;
+function GymsPage() {
+  return (
+    <ErrorBoundary>
+      <GymsPageInner />
+    </ErrorBoundary>
+  );
+}
+
+export default GymsPage;

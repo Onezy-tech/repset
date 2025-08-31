@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { api } from "@/trpc/provider";
+import type { AmenityObject } from "@/server/utils/amenities-parser";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -453,13 +454,15 @@ export default function SuperAdminGymDetailsPage() {
               <CardContent>
                 <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
                   {gym.gym.amenities.map(
-                    (amenity: string, index: number) => (
+                    (amenity: string | AmenityObject, index: number) => (
                       <div
                         key={`amenity-${index}`}
                         className="flex items-center gap-2 p-2 bg-muted/50 rounded-lg"
                       >
                         <Star className="h-4 w-4 text-yellow-500" />
-                        <span className="text-sm">{amenity}</span>
+                        <span className="text-sm">
+                          {typeof amenity === 'string' ? amenity : amenity.name}
+                        </span>
                       </div>
                     )
                   )}

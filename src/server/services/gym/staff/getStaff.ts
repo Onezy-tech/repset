@@ -1,3 +1,230 @@
-export async function getStaff(staffId: string) {
-  // Implementation here
+import { ServiceContext } from "@/types/service";
+import { withServiceErrorHandling } from "@/server/utils/errorHandling";
+import { GymRole } from "@prisma/client";
+
+export interface GetStaffOptions {
+  search?: string;
+  status?: string[];
+  roles?: GymRole[];
+  sortBy?: "name" | "role" | "startDate" | "salary";
+  sortOrder?: "asc" | "desc";
+  limit?: number;
+  offset?: number;
+}
+
+export async function getStaff(
+  ctx: ServiceContext,
+  gymId: string,
+  options: GetStaffOptions = {}
+) {
+  return withServiceErrorHandling(
+    async () => {
+      const {
+        search,
+        status,
+        roles,
+        sortBy = "name",
+        sortOrder = "asc",
+        limit = 50,
+        offset = 0,
+      } = options;
+
+      // Build where clause for UserRole (staff assignments)
+      const whereClause: any = {
+        gymId: gymId,
+        role: {
+          in: [GymRole.ADMIN, GymRole.STAFF], // Only get admin and staff roles, not members
+        },
+      };
+
+      // Add role filter
+      if (roles && roles.length > 0) {
+        whereClause.role = {
+          in: roles,
+        };
+      }
+
+      // Get user roles (staff assignments) with user and staff profile data
+      let userRoles = await ctx.prisma.userRole.findMany({
+        where: whereClause,
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              imageUrl: true,
+              createdAt: true,
+              updatedAt: true,
+              staffProfile: {
+                include: {
+                  roleAssignments: {
+                    include: {
+                      roleDefinition: true,
+                    },
+                    where: {
+                      roleDefinition: {
+                        gymId: gymId,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        skip: offset,
+        take: limit,
+      });
+
+      // Add search filter (client-side for now, could be moved to database)
+      if (search) {
+        userRoles = userRoles.filter(
+          (userRole) =>
+            userRole.user.name?.toLowerCase().includes(search.toLowerCase()) ||
+            userRole.user.email.toLowerCase().includes(search.toLowerCase()) ||
+            userRole.user.staffProfile?.roleAssignments.some((assignment) =>
+              assignment.roleDefinition.name
+                .toLowerCase()
+                .includes(search.toLowerCase())
+            )
+        );
+      }
+
+      // Get staff invites for pending status
+      const staffInvites = await ctx.prisma.staffInvite.findMany({
+        where: {
+          gymId: gymId,
+          inviteStatus: "PENDING",
+        },
+      });
+
+      // Transform data to match the expected format
+      const staffMembers = userRoles.map((userRole) => {
+        const staffProfile = userRole.user.staffProfile;
+        const roleAssignment = staffProfile?.roleAssignments[0]; // Get primary role assignment
+        const roleDefinition = roleAssignment?.roleDefinition;
+
+        // Determine status - for now, all existing staff are active
+        // In a real implementation, you might have a status field
+        const status = "active";
+
+        return {
+          id: userRole.user.id,
+          user: {
+            id: userRole.user.id,
+            name: userRole.user.name,
+            email: userRole.user.email,
+            imageUrl: userRole.user.imageUrl,
+            createdAt: userRole.user.createdAt,
+            updatedAt: userRole.user.updatedAt,
+          },
+          gymId: gymId,
+          role: userRole.role,
+          roleDefinition: roleDefinition?.name || userRole.role,
+          department: roleDefinition?.description || "General",
+          startDate: roleAssignment?.assignedAt || userRole.createdAt,
+          salary: null, // TODO: Add salary field to schema if needed
+          status: status,
+          avatar: userRole.user.imageUrl,
+          certifications: [], // TODO: Add certifications if needed
+          workingHours: "Mon-Fri 9:00-17:00", // TODO: Add working hours if needed
+          lastActive: new Date(), // TODO: Track last active time
+          createdAt: userRole.createdAt,
+          updatedAt: userRole.user.updatedAt,
+        };
+      });
+
+      // Add pending staff invites
+      const pendingStaff = staffInvites.map((invite) => ({
+        id: invite.id,
+        user: {
+          id: invite.id,
+          name: invite.name,
+          email: invite.email,
+          imageUrl: null,
+          createdAt: invite.createdAt,
+          updatedAt: invite.updatedAt,
+        },
+        gymId: gymId,
+        role: invite.role,
+        roleDefinition: invite.role,
+        department: "General",
+        startDate: invite.startDate || invite.createdAt,
+        salary: invite.salary,
+        status: "pending",
+        avatar: null,
+        certifications: [],
+        workingHours: "TBD",
+        lastActive: null,
+        createdAt: invite.createdAt,
+        updatedAt: invite.updatedAt,
+      }));
+
+      // Combine active staff and pending invites
+      const allStaff = [...staffMembers, ...pendingStaff];
+
+      // Apply status filter
+      const filteredStaff =
+        status && status.length > 0
+          ? allStaff.filter((staff) => status.includes(staff.status))
+          : allStaff;
+
+      // Sort staff
+      filteredStaff.sort((a, b) => {
+        let aValue: any, bValue: any;
+
+        switch (sortBy) {
+          case "name":
+            aValue = a.user.name || "";
+            bValue = b.user.name || "";
+            break;
+          case "role":
+            aValue = a.roleDefinition || a.role;
+            bValue = b.roleDefinition || b.role;
+            break;
+          case "startDate":
+            aValue = new Date(a.startDate);
+            bValue = new Date(b.startDate);
+            break;
+          case "salary":
+            aValue = a.salary || 0;
+            bValue = b.salary || 0;
+            break;
+          default:
+            aValue = a.user.name || "";
+            bValue = b.user.name || "";
+        }
+
+        if (sortOrder === "desc") {
+          return aValue < bValue ? 1 : -1;
+        }
+        return aValue > bValue ? 1 : -1;
+      });
+
+      // Get total count for pagination
+      const totalCount = await ctx.prisma.userRole.count({
+        where: {
+          gymId: gymId,
+          role: {
+            in: [GymRole.ADMIN, GymRole.STAFF],
+          },
+        },
+      });
+
+      return {
+        staff: filteredStaff,
+        pagination: {
+          total: totalCount + staffInvites.length,
+          limit,
+          offset,
+          hasMore: offset + limit < totalCount + staffInvites.length,
+        },
+      };
+    },
+    {
+      operationName: "getStaff",
+      userId: ctx.user.id,
+    }
+  );
 }

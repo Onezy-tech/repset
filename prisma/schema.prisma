@@ -423,16 +423,17 @@ enum GymImageType {
 
 // Membership plan offered by a gym
 model GymPlan {
-  id              String            @id @default(cuid()) // Unique identifier
-  gymId           String // Associated gym
-  gym             Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  name            String            @db.VarChar(100) // Plan name (e.g., "Monthly", "Annual")
-  descriptionJson Json // Plan description and benefits
-  price           Float // Cost of the plan
-  durationDays    Int // Duration in days
-  subscriptions   GymSubscription[] // Active subscriptions to this plan
-  createdAt       DateTime          @default(now()) // When plan was created
-  updatedAt       DateTime          @updatedAt // Last update time
+  id            String            @id @default(cuid()) // Unique identifier
+  gymId         String // Associated gym
+  gym           Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name          String            @db.VarChar(100) // Plan name (e.g., "Monthly", "Annual")
+  description   String?           @db.Text // Plan description
+  benefits      String[] // Array of plan benefits
+  price         Float // Cost of the plan
+  durationDays  Int // Duration in days
+  subscriptions GymSubscription[] // Active subscriptions to this plan
+  createdAt     DateTime          @default(now()) // When plan was created
+  updatedAt     DateTime          @updatedAt // Last update time
 
   @@unique([gymId, name]) // Prevent duplicate plan names within a gym
 }
@@ -529,6 +530,7 @@ model Ticket {
   // Relations to new models
   internalNotes TicketNote[] // Internal admin notes
   participants  TicketParticipant[] // Users involved in the ticket
+  userId        String?
 
   // Indexes for performance optimization
   @@index([status]) // Optimize filtering by status

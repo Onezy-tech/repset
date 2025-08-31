@@ -117,7 +117,9 @@ export async function getInvitationDetails(data: GetInvitationDetailsData) {
                 planDuration: (invite as any).createdSubscription.plan
                   ?.durationDays,
                 planDescription: (invite as any).createdSubscription.plan
-                  ?.descriptionJson,
+                  ?.description,
+                planBenefits: (invite as any).createdSubscription.plan
+                  ?.benefits,
                 startDate: (invite as any).createdSubscription.startDate,
                 endDate: (invite as any).createdSubscription.currentPeriodEnd,
                 status: (invite as any).createdSubscription.status,

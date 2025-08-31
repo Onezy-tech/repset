@@ -73,7 +73,19 @@ export const updateGymInput = idInput.merge(
     longitude: z.number().min(-180).max(180).optional(),
     timezone: z.string().optional(),
     workingHours: z.array(workingHoursSchema).optional(),
+    amenities: z.array(
+      z.union([
+        z.string(), // Legacy format: simple strings
+        z.object({  // New format: simplified amenity objects
+          name: z.string(),
+          category: z.string().optional(),
+          isAvailable: z.boolean().optional(),
+        })
+      ])
+    ).optional(),
     status: z.nativeEnum(GymStatus).optional(),
+    logoUrl: z.string().url("Invalid logo URL").optional(),
+    coverImageUrl: z.string().url("Invalid cover image URL").optional(),
   })
 );
 
@@ -82,7 +94,8 @@ export const GymPlanInput = z.object({
   name: z.string().min(1).max(100),
   price: z.number().min(0),
   durationDays: z.number().min(1),
-  descriptionJson: z.array(z.string()).optional(),
+  description: z.string().optional(),
+  benefits: z.array(z.string()).optional(),
   gymId: z.string(),
 });
 
@@ -102,7 +115,9 @@ export const createMemberInviteInput = z.object({
     currency: z.string().regex(/^[A-Z]{3}$/, "Currency must be a valid 3-letter ISO code (e.g., USD, INR)"),
     paymentMethod: z.string().min(1, "Payment method is required"),
     transactionId: z.string().min(5, "Transaction ID must be at least 5 characters long"),
-    paymentDate: z.date().max(new Date(), "Payment date cannot be in the future"),
+    paymentDate: z.date().refine((date) => date <= new Date(), {
+      message: "Payment date cannot be in the future",
+    }),
     metadata: z.record(z.any()).optional(),
   }).optional(),
   

@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback, Suspense } from "react";
+import { useState, useEffect, useCallback, useMemo, Suspense } from "react";
+
+// Force dynamic rendering to prevent static generation issues with Clerk
+export const dynamic = "force-dynamic";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -35,7 +38,7 @@ interface ToastState {
   message: string;
 }
 
-function GymPendingContent() {
+function GymPendingPageContent() {
   const searchParams = useSearchParams();
   const gymId = searchParams.get("gymId") || "";
 
@@ -49,21 +52,24 @@ function GymPendingContent() {
   });
 
   // tRPC queries and mutations
+  // Use useMemo to stabilize the query options
+  const queryOptions = useMemo(
+    () => ({
+      enabled: !!gymId,
+      refetchInterval:
+        gymData?.hasActiveSubscription && gymData?.status !== "ACTIVE"
+          ? 30000
+          : (false as const),
+    }),
+    [gymId, gymData?.hasActiveSubscription, gymData?.status]
+  );
+
   const {
     data: gymStatusData,
     isLoading,
     error,
     refetch,
-  } = api.gym.status.getStatus.useQuery(
-    { gymId },
-    {
-      enabled: !!gymId,
-      refetchInterval:
-        gymData?.hasActiveSubscription && gymData?.status !== "ACTIVE"
-          ? 30000
-          : false,
-    }
-  );
+  } = api.gym.status.getStatus.useQuery({ gymId }, queryOptions);
 
   const { data: platformPlans } = api.platform.plan.getAll.useQuery();
   const { data: mySubscription } = api.platform.subscription.getMy.useQuery();
@@ -77,22 +83,24 @@ function GymPendingContent() {
   useEffect(() => {
     if (gymStatusData?.success && gymStatusData.data) {
       setGymData(gymStatusData.data);
-
-      // Set default selected plan if none selected
-      if (
-        !selectedPlan &&
-        platformPlans?.success &&
-        platformPlans.data &&
-        platformPlans.data.length > 0
-      ) {
-        // Find professional plan or default to first plan
-        const professionalPlan = platformPlans.data.find(
-          (p: any) => p.name.toLowerCase() === "professional"
-        );
-        setSelectedPlan(professionalPlan?.id || platformPlans.data[0].id);
-      }
     }
-  }, [gymStatusData, platformPlans, selectedPlan]);
+  }, [gymStatusData]);
+
+  // Set default selected plan - separate useEffect to avoid dependency issues
+  useEffect(() => {
+    if (
+      !selectedPlan &&
+      platformPlans?.success &&
+      platformPlans.data &&
+      platformPlans.data.length > 0
+    ) {
+      // Find professional plan or default to first plan
+      const professionalPlan = platformPlans.data.find(
+        (p: any) => p.name.toLowerCase() === "professional"
+      );
+      setSelectedPlan(professionalPlan?.id || platformPlans.data[0].id);
+    }
+  }, [platformPlans, selectedPlan]);
 
   // Handle status changes and show notifications
   useEffect(() => {
@@ -190,7 +198,7 @@ function GymPendingContent() {
         "Still having connection issues. Please try again."
       );
     }
-  }, [refetch]);
+  }, [refetch, showToastMessage]);
 
   const getStatusBadgeColor = (status: GymData["status"]) => {
     switch (status) {
@@ -282,7 +290,7 @@ function GymPendingContent() {
           exit={{ opacity: 0, y: -50 }}
           className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg border ${
             showToast.type === "success"
-              ? "bg-green-500/20 text-green-400 border-green-500/30"
+              ? "bg-green-500/20 text-green-400 border-green-500/30 backdrop:blur-2xl "
               : showToast.type === "error"
               ? "bg-red-500/20 text-red-400 border-red-500/30"
               : "bg-blue-500/20 text-blue-400 border-blue-500/30"
@@ -324,7 +332,7 @@ function GymPendingContent() {
               <i className="ri-error-warning-line text-amber-400 text-xl"></i>
             </div>
             <h1 className="text-3xl md:text-4xl font-bold">
-              Your gym is pending verification
+              Your gym is {`${gymData.status}`}
             </h1>
             <button
               onClick={() => refetch()}
@@ -335,10 +343,9 @@ function GymPendingContent() {
             </button>
           </div>
           <p className="text-gray-400 text-lg mb-6 max-w-2xl mx-auto">
-            {!gymData.hasActiveSubscription 
+            {!gymData.hasActiveSubscription
               ? "Complete your subscription to proceed with gym approval. Our team will review your gym once payment is confirmed."
-              : "Your subscription is active! Our team is reviewing your gym and will notify you once approved."
-            }
+              : "Your subscription is active! Our team is reviewing your gym and will notify you once approved."}
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <div
@@ -380,14 +387,18 @@ function GymPendingContent() {
                     Required
                   </div>
                 </div>
-                
+
                 <div className="mb-6 p-4 bg-amber-900/20 border border-amber-700/30 rounded-lg">
                   <div className="flex items-center gap-3 text-amber-400">
                     <i className="ri-information-line text-lg"></i>
                     <div>
-                      <p className="font-medium">Payment Required for Approval</p>
+                      <p className="font-medium">
+                        Payment Required for Approval
+                      </p>
                       <p className="text-sm text-amber-300/80">
-                        Your gym has been registered successfully! To proceed with the approval process, please select a subscription plan and complete payment.
+                        Your gym has been registered successfully! To proceed
+                        with the approval process, please select a subscription
+                        plan and complete payment.
                       </p>
                     </div>
                   </div>
@@ -594,7 +605,9 @@ function GymPendingContent() {
 
               <Link
                 href={
-                  gymData.status === "ACTIVE" ? `/${gymData.id}/admin/dashboard` : "#"
+                  gymData.status === "ACTIVE"
+                    ? `/${gymData.id}/admin/dashboard`
+                    : "#"
                 }
               >
                 <button
@@ -788,15 +801,17 @@ function GymPendingContent() {
 
 export default function GymPendingPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-400">Loading gym information...</p>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-12 h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-gray-400">Loading gym information...</p>
+          </div>
         </div>
-      </div>
-    }>
-      <GymPendingContent />
+      }
+    >
+      <GymPendingPageContent />
     </Suspense>
   );
 }
