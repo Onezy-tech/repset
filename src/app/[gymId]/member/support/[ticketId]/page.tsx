@@ -1,72 +1,80 @@
 "use client";
 
+import { useParams, useRouter } from "next/navigation";
+import { api } from "@/lib/api";
+import { toast } from "sonner";
+import TicketDetailsPage from "@/components/simple-support/TicketDetailsPage";
+import { SendMessageInput, UpdateTicketStatusInput } from "@/types/simple-support";
 import { useUser } from "@clerk/nextjs";
-import { redirect } from "next/navigation";
-import { Suspense } from "react";
-import { useParams } from "next/navigation";
-import ChatInterface from "@/components/support/ChatInterface";
-import SupportErrorBoundary from "@/components/support/SupportErrorBoundary";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
 
-// Loading component for the member ticket chat page
-function MemberTicketChatSkeleton() {
-  return (
-    <div className="flex flex-col h-[calc(100vh-4rem)]">
-      <div className="border-b bg-white px-6 py-4">
-        <div className="h-6 bg-gray-200 rounded w-48 mb-2 animate-pulse"></div>
-        <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
-      </div>
-      
-      <div className="flex-1 p-6 space-y-4">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className={`flex ${i % 2 === 0 ? 'justify-end' : 'justify-start'}`}>
-            <div className="max-w-xs lg:max-w-md">
-              <div className="h-4 bg-gray-200 rounded w-24 mb-2 animate-pulse"></div>
-              <div className="h-16 bg-gray-200 rounded-lg animate-pulse"></div>
-            </div>
-          </div>
-        ))}
-      </div>
-      
-      <div className="border-t bg-white p-4">
-        <div className="h-10 bg-gray-200 rounded animate-pulse"></div>
-      </div>
-    </div>
-  );
-}
-
-// Main member ticket chat page content
-function MemberTicketChatContent() {
-  const { user, isLoaded } = useUser();
+export default function MemberTicketDetailPage() {
   const params = useParams();
-  const gymId = params.gymId as string;
+  const router = useRouter();
+  const { user } = useUser();
   const ticketId = params.ticketId as string;
+  const gymId = params.gymId as string;
 
-  if (!isLoaded) {
-    return <MemberTicketChatSkeleton />;
-  }
-
-  if (!user) {
-    redirect("/sign-in");
-  }
-
-  return (
-    <div className="h-[calc(100vh-4rem)]">
-      <ChatInterface 
-        ticketId={ticketId}
-        currentUser={user}
-        dashboardContext="member"
-        gymId={gymId}
-      />
-    </div>
+  // Fetch ticket details
+  const {
+    data: ticketData,
+    isLoading,
+    refetch
+  } = api.simpleSupport.tickets.getById.useQuery(
+    { ticketId },
+    { enabled: !!ticketId }
   );
-}
 
-export default function MemberTicketChatPage() {
+  // Send message mutation
+  const sendMessageMutation = api.simpleSupport.messages.send.useMutation({
+    onSuccess: () => {
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to send message");
+    },
+  });
+
+  const handleSendMessage = async (messageData: SendMessageInput) => {
+    await sendMessageMutation.mutateAsync(messageData);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <Card>
+          <CardContent className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin" />
+            <span className="ml-2">Loading ticket details...</span>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!ticketData?.ticket || !user) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <Card>
+          <CardContent className="text-center py-12">
+            <p className="text-gray-500">Ticket not found or access denied.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
-    <SupportErrorBoundary>
-      <Suspense fallback={<MemberTicketChatSkeleton />}>
-        <MemberTicketChatContent />
-      </Suspense>
-    </SupportErrorBoundary>
+    <TicketDetailsPage
+      ticket={ticketData.ticket}
+      currentUserId={ticketData.currentUserId}
+      currentUserName={user.fullName || user.firstName || 'Member'}
+      currentUserRole="MEMBER"
+      isSupportUser={false} // Members can't change ticket status, only super admins can
+      onSendMessage={handleSendMessage}
+      onRefreshTicket={refetch}
+      backUrl={`/${gymId}/member/support`}
+    />
   );
 }

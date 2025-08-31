@@ -1,5 +1,5 @@
 // src/server/routers/createPlanRouter.ts
-import { protectedProcedure, router } from "@/server/trpc";
+import { protectedProcedure, router } from "../../../trpc";
 import { GymPlanInput } from "../gymSchema";
 import { ApiResponse } from "@/types/types";
 import z from "zod";

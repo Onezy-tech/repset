@@ -32,7 +32,6 @@ model User {
   userRoles          UserRole[] // Gym-specific roles
   notifications      Notification[] // User notifications
   payments           Payment[] // Payments made by user
-  tickets            Ticket[] // Tickets owned by user
   createdMessages    Message[] // Messages sent by user
   classRegistrations ClassRegistration[] // Class bookings
   attendances        Attendance[] // Attendance records
@@ -51,6 +50,10 @@ model User {
   ticketParticipants TicketParticipant[] // Tickets user is participating in
   messageReactions   MessageReaction[] // Message reactions by user
   presence           UserPresence? // User's online presence status
+  
+  // Relations for new simplified support system
+  supportTicketsCreated SupportTicket[] @relation("SupportTicketCreator") // Support tickets created by user
+  supportMessagesSent   SupportMessage[] @relation("SupportMessageSender") // Support messages sent by user
 
   // Indexes for performance optimization
   @@index([email]) // Optimize email lookups
@@ -383,6 +386,7 @@ model Gym {
   Attendance           Attendance[] // Attendance records at this gym
   MemberInvite         MemberInvite[]
   StaffInvite          StaffInvite[]
+  supportTickets       SupportTicket[] @relation("GymSupportTickets") // Support tickets for this gym
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -525,7 +529,6 @@ model Ticket {
   // Relations to new models
   internalNotes TicketNote[] // Internal admin notes
   participants  TicketParticipant[] // Users involved in the ticket
-  User          User[]
 
   // Indexes for performance optimization
   @@index([status]) // Optimize filtering by status
@@ -686,6 +689,7 @@ model TicketParticipant {
   role       ParticipantRole
   joinedAt   DateTime        @default(now())
   lastSeenAt DateTime?
+  leftAt     DateTime?       // When participant left the conversation (null = still active)
 
   @@unique([ticketId, userId])
   @@index([ticketId])
@@ -725,6 +729,86 @@ model UserPresence {
   lastSeen   DateTime @default(now())
   currentUrl String? // Current page/ticket they're viewing
   updatedAt  DateTime @updatedAt
+}
+
+// =============================================================================
+// SIMPLIFIED SUPPORT SYSTEM MODELS
+// =============================================================================
+// These new models replace the complex Ticket/Message models above
+// They provide a clean, simple support system with real-time chat
+
+// Simple support ticket
+model SupportTicket {
+  id            String                 @id @default(cuid())
+  ticketNumber  String                 @unique @db.VarChar(20)
+  subject       String                 @db.VarChar(200)
+  description   String                 @db.Text
+  status        SimpleSupportStatus    @default(OPEN)
+  priority      SimpleSupportPriority  @default(MEDIUM)
+  
+  // User who created the ticket
+  createdByUserId String
+  createdByUser   User   @relation("SupportTicketCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
+  
+  // Gym context
+  gymId String?
+  gym   Gym?   @relation("GymSupportTickets", fields: [gymId], references: [id], onDelete: SetNull)
+  
+  // Chat messages
+  messages SupportMessage[]
+  
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([status])
+  @@index([createdByUserId])
+  @@index([gymId])
+  @@index([createdAt])
+}
+
+// Simple message for ticket chat
+model SupportMessage {
+  id       String @id @default(cuid())
+  content  String @db.Text
+  
+  // Ticket association
+  ticketId String
+  ticket   SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  
+  // Message sender
+  senderId String
+  sender   User   @relation("SupportMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  
+  // Message type
+  messageType SimpleSupportMessageType @default(USER)
+  
+  // Timestamp
+  createdAt DateTime @default(now())
+  
+  @@index([ticketId, createdAt])
+}
+
+// Simple ticket status
+enum SimpleSupportStatus {
+  OPEN      // New ticket
+  PENDING   // Waiting for user response
+  RESOLVED  // Fixed by support
+  CLOSED    // Completed
+}
+
+// Simple priority levels
+enum SimpleSupportPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+// Simple message types
+enum SimpleSupportMessageType {
+  USER    // Regular chat message
+  SYSTEM  // Status change notification
 }
 
 // Exercise difficulty levels

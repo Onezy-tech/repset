@@ -3,7 +3,7 @@
 import { superAdminGymsRouter } from "./gyms";
 import { superAdminUsersRouter } from "./users";
 import { superAdminAnalyticsRouter } from "./analytics";
-import { router } from "@/server/trpc";
+import { router } from "../../trpc";
 
 export const superAdminRouter = router({
   gyms: superAdminGymsRouter,

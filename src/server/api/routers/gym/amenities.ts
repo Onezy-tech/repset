@@ -1,6 +1,6 @@
 // src/server/routers/gym/amenities.ts
 import { findAmenities } from "@/server/services/gym";
-import { router, protectedProcedure } from "../../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { ApiResponse } from "@/types/types";
 
 export const amenitiesRouter = router({

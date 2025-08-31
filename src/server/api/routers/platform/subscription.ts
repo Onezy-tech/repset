@@ -1,4 +1,4 @@
-import { router, protectedProcedure } from "../../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import {
   createPlatformSubscription,
   getPlatformSubscriptionByAdminId,

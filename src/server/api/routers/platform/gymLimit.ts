@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { router, protectedProcedure } from "@/server/trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { checkGymLimit } from "@/server/services/platform/subscriptionService";
 import { ApiResponse } from "@/types/types";
 import { withServerErrorHandling } from "@/lib/errors";

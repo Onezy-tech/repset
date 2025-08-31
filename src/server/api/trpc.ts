@@ -4,7 +4,7 @@
  */
 
 export { 
-  router as createTRPCRouter,
+  router as router,
   protectedProcedure,
   publicProcedure,
   authProcedure,

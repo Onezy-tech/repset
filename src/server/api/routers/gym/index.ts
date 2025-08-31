@@ -1,5 +1,5 @@
 // src/server/routers/gym/index.ts
-import { router } from "../../../trpc";
+import { router } from "../../trpc";
 import { createGymRouter } from "./createGym";
 import { getGymsRouter } from "./getGyms";
 import { getByIdRouter } from "./getGymById";

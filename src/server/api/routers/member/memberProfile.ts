@@ -1,4 +1,4 @@
-import { router, protectedProcedure } from "../../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { updateMemberProfileInput } from "./memberProfileSchema";
 import {

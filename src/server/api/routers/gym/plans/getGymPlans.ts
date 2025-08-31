@@ -1,5 +1,5 @@
 import { findGymPlanById, findGymPlans } from "@/server/services/gym/plan";
-import { protectedProcedure, router } from "@/server/trpc";
+import { protectedProcedure, router } from "../../../trpc";
 import z from "zod";
 
 export const getGymPlansRouter = router({

@@ -1,4 +1,4 @@
-import { router, publicProcedure } from "../../../trpc";
+import { router, publicProcedure } from "../../trpc";
 import { getPlatformPlans, getPlatformPlanById } from "@/server/services/platform/planService";
 import { z } from "zod";
 import { ApiResponse } from "@/types/types";
