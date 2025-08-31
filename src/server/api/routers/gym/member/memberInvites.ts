@@ -1,5 +1,5 @@
 // src/server/api/routers/gym/memberInvites.ts
-import { router, protectedProcedure } from "@/server/trpc";
+import { router, protectedProcedure } from "../../../trpc";
 import {
   createMemberInviteInput,
   getMemberInvitesInput,

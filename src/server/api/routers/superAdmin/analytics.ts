@@ -9,7 +9,7 @@ import {
   getUserGrowthAnalytics,
   getRecentActivities,
 } from "@/server/services/superAdmin/analytics/platformAnalytics";
-import { protectedProcedure, router } from "@/server/trpc";
+import { protectedProcedure, router } from "../../trpc";
 
 // Input schemas
 const getRevenueAnalyticsSchema = z.object({

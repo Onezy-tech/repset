@@ -1,5 +1,5 @@
 // server/routers/google.ts
-import { publicProcedure, router } from "@/server/trpc"; // adjust import as per your setup
+import { publicProcedure, router } from "@/server/api/trpc";
 import { z } from "zod";
 
 export const googleRouter = router({

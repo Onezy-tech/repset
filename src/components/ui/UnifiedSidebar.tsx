@@ -45,7 +45,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 
 type IconComponent = React.ComponentType<{ className?: string }>;
@@ -608,7 +607,7 @@ export default function UnifiedSidebar({
           <TooltipProvider delayDuration={80}>
             {role === "superadmin" ? (
               // SuperAdmin style navigation
-              <ScrollArea className="flex-1">
+              <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                 <nav className="p-2">
                   <ul className="space-y-1">
                     {groups.flatMap((group) =>
@@ -684,7 +683,7 @@ export default function UnifiedSidebar({
                     )}
                   </ul>
                 </nav>
-              </ScrollArea>
+              </div>
             ) : (
               // Admin/Staff/Member style navigation with groups
               <nav

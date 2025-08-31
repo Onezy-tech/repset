@@ -98,6 +98,36 @@ export const ourFileRouter = {
         url: file.url
       };
     }),
+
+  // Support ticket attachments endpoint
+  supportAttachments: f({ 
+    image: { maxFileSize: "4MB", maxFileCount: 5 },
+    pdf: { maxFileSize: "4MB", maxFileCount: 3 },
+    text: { maxFileSize: "1MB", maxFileCount: 2 }
+  })
+    .middleware(async ({ req }) => {
+      const { userId } = await auth();
+      
+      if (!userId) {
+        throw new UploadThingError("Unauthorized - Please sign in to upload support attachments");
+      }
+      
+      return { userId };
+    })
+    .onUploadComplete(async ({ metadata, file }) => {
+      console.log("Support attachment upload complete for userId:", metadata.userId);
+      console.log("File URL:", file.url);
+      console.log("File name:", file.name);
+      console.log("File size:", file.size);
+      
+      return { 
+        uploadedBy: metadata.userId,
+        url: file.url,
+        name: file.name,
+        size: file.size,
+        type: file.type
+      };
+    }),
 } satisfies FileRouter;
  
 export type OurFileRouter = typeof ourFileRouter;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { router, publicProcedure, protectedProcedure } from "../../../trpc";
+import { router, publicProcedure, protectedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { getOrCreateAdminProfile } from "@/server/services/user/getOrCreateAdminProfile";
 

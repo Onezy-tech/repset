@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { inviteMonitoringService } from "@/server/services/monitoring/inviteMonitoring";
 import { alertingSystem } from "@/server/services/monitoring/alertingSystem";
 import { metricsTracker } from "@/server/services/monitoring/metricsTracker";
@@ -18,7 +18,7 @@ const alertThresholdsSchema = z.object({
   slowAcceptanceTime: z.number().min(1).optional(),
 });
 
-export const monitoringRouter = createTRPCRouter({
+export const monitoringRouter = router({
   /**
    * Get comprehensive invite metrics
    */

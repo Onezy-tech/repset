@@ -1,5 +1,5 @@
 // src/server/api/routers/email/index.ts
-import { router, publicProcedure } from "../../../trpc";
+import { router, publicProcedure } from "../../trpc";
 import { contactRouter } from "./contact";
 import { invitationsRouter } from "./invitations";
 import { adminEmailRouter } from "./admin";

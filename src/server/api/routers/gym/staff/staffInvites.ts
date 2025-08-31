@@ -1,4 +1,4 @@
-import { protectedProcedure, router } from "@/server/trpc";
+import { protectedProcedure, router } from "../../../trpc";
 import {
   createStaffInviteInput,
   deleteStaffInviteInput,

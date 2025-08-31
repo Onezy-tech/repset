@@ -1,4 +1,4 @@
-import { router } from "../../../trpc";
+import { router } from "../../trpc";
 import { subscriptionRouter } from "./subscription";
 import { planRouter } from "./plan";
 import { gymLimitRouter } from "./gymLimit";

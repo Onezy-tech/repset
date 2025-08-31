@@ -1,5 +1,5 @@
 // src/server/api/routers/superAdmin/users.ts
-import { protectedProcedure, router } from "@/server/trpc";
+import { protectedProcedure, router } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { verifySuperAdminAccess } from "@/lib/superAdminAuth";

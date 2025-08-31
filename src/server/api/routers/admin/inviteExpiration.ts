@@ -1,5 +1,5 @@
 // src/server/api/routers/admin/inviteExpiration.ts
-import { router, protectedProcedure } from "@/server/trpc";
+import { router, protectedProcedure } from "../../trpc";
 import { z } from "zod";
 import { inviteExpirationJob } from "@/server/services/scheduled/inviteExpirationJob";
 import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
@@ -11,7 +11,7 @@ export const inviteExpirationRouter = router({
     .mutation(async ({ ctx }) => {
       return await withServiceErrorHandling(
         async () => {
-          if (!ctx.user) {
+      if (!ctx.user) {
             throw new AuthenticationError("User not authenticated", {
               requestId: ctx.requestId,
               context: { operation: "runInviteExpirationJob" }

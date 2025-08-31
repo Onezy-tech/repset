@@ -1,5 +1,5 @@
 // src/server/api/routers/email/admin.ts
-import { router, protectedProcedure } from "../../../trpc";
+import { router, protectedProcedure } from "../../trpc";
 import {
   bulkNotificationInput,
   scheduledTasksInput,
