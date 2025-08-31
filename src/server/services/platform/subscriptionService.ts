@@ -1,5 +1,10 @@
 import { TRPCError } from "@trpc/server";
-import { PrismaClient, SubscriptionStatus, PaymentStatus, PlanScope } from "@prisma/client";
+import {
+  PrismaClient,
+  SubscriptionStatus,
+  PaymentStatus,
+  PlanScope,
+} from "@prisma/client";
 import { Decimal } from "@prisma/client/runtime/library";
 
 export interface CreatePlatformSubscriptionInput {
@@ -20,7 +25,7 @@ export interface PlatformSubscriptionWithPlan {
     id: string;
     name: string;
     description: string | null;
-    price: Decimal;
+    price: number;
     duration: number;
     gymLimit: number;
     createdAt: Date;
@@ -42,7 +47,10 @@ export async function createPlatformSubscription(
     include: { plan: true },
   });
 
-  if (existingSubscription && existingSubscription.status === SubscriptionStatus.ACTIVE) {
+  if (
+    existingSubscription &&
+    existingSubscription.status === SubscriptionStatus.ACTIVE
+  ) {
     throw new TRPCError({
       code: "CONFLICT",
       message: "Admin already has an active platform subscription",
@@ -62,7 +70,9 @@ export async function createPlatformSubscription(
   }
 
   const startDate = new Date();
-  const currentPeriodEnd = new Date(startDate.getTime() + plan.duration * 24 * 60 * 60 * 1000);
+  const currentPeriodEnd = new Date(
+    startDate.getTime() + plan.duration * 24 * 60 * 60 * 1000
+  );
 
   const subscription = await prisma.platformSubscription.create({
     data: {
@@ -146,7 +156,11 @@ export async function activatePlatformSubscription(
   if (gymLimit !== -1 && currentGymCount > gymLimit) {
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: `You have ${currentGymCount} gym${currentGymCount === 1 ? '' : 's'} but your ${subscriptionWithAdmin.plan.name} plan only allows ${gymLimit}. Please upgrade to a higher plan or delete some gyms.`,
+      message: `You have ${currentGymCount} gym${
+        currentGymCount === 1 ? "" : "s"
+      } but your ${
+        subscriptionWithAdmin.plan.name
+      } plan only allows ${gymLimit}. Please upgrade to a higher plan or delete some gyms.`,
     });
   }
 
@@ -220,7 +234,12 @@ export async function updatePaymentStatus(
 export async function checkGymLimit(
   ctx: { prisma: PrismaClient },
   adminProfileId: string
-): Promise<{ canCreateGym: boolean; currentCount: number; limit: number; planName: string }> {
+): Promise<{
+  canCreateGym: boolean;
+  currentCount: number;
+  limit: number;
+  planName: string;
+}> {
   const { prisma } = ctx;
 
   // Get admin's current subscription
@@ -234,7 +253,8 @@ export async function checkGymLimit(
   if (!subscription || subscription.status !== SubscriptionStatus.ACTIVE) {
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: "No active platform subscription found. Please subscribe to a plan to create gyms.",
+      message:
+        "No active platform subscription found. Please subscribe to a plan to create gyms.",
     });
   }
 
