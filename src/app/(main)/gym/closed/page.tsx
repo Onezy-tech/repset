@@ -2,9 +2,12 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
 
 // Force dynamic rendering to avoid static generation issues with Clerk
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const revalidate = 0;
 import {
   Building,
   XCircle,
@@ -20,7 +23,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 
-export default function GymClosedPage() {
+function GymClosedContent() {
   const searchParams = useSearchParams();
   const gymName = searchParams.get("gymName");
 
@@ -211,5 +214,22 @@ export default function GymClosedPage() {
         }
       `}</style>
     </main>
+  );
+}
+
+export default function GymClosedPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-dvh flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading...</p>
+          </div>
+        </div>
+      }
+    >
+      <GymClosedContent />
+    </Suspense>
   );
 }
