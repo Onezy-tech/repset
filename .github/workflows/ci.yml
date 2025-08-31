@@ -117,15 +117,17 @@ jobs:
         run: npm run build
         env:
           NODE_ENV: production
-          # Required for build-time rendering
-          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_dummy_key_for_build
-          CLERK_SECRET_KEY: sk_test_dummy_key_for_build
+          # Required for build-time rendering - using properly formatted Clerk test keys
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuZXhhbXBsZS5jb20k
+          CLERK_SECRET_KEY: sk_test_Y2xlcmsuZXhhbXBsZS5jb20k
           DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
           # Other required env vars for build
-          NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: dummy_key
-          UPLOADTHING_SECRET: dummy_secret
+          NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: AIzaSyDummy_Key_For_Build_Only
+          UPLOADTHING_SECRET: sk_live_dummy_secret_for_build
           SMTP_HOST: smtp.gmail.com
           SMTP_PORT: 587
           SMTP_USER: dummy@example.com
           SMTP_PASS: dummy_pass
           FROM_EMAIL: dummy@example.com
+          # Disable static optimization for problematic pages
+          NEXT_DISABLE_STATIC_OPTIMIZATION: true
