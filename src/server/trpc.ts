@@ -55,23 +55,71 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
             authData.userId
           );
 
-          // Auto-create user if they don't exist in database
-          dbUser = await prisma.user.create({
-            data: {
-              clerkId: authData.userId,
+          const email = clerkUser.emailAddresses[0]?.emailAddress;
+          
+          // Check if user exists by email with temporary clerkId (from invitation)
+          if (email) {
+            const existingUserByEmail = await prisma.user.findUnique({
+              where: { email },
+              select: { id: true, clerkId: true, platformRoles: true },
+            });
+
+            if (existingUserByEmail && existingUserByEmail.clerkId?.startsWith('temp_')) {
+              // Update the temporary clerkId with the real one
+              console.log(`Found user with temporary clerkId, updating: ${existingUserByEmail.clerkId} -> ${authData.userId}`);
+              dbUser = await prisma.user.update({
+                where: { id: existingUserByEmail.id },
+                data: {
+                  clerkId: authData.userId,
+                  name: clerkUser.firstName && clerkUser.lastName
+                    ? `${clerkUser.firstName} ${clerkUser.lastName}`
+                    : clerkUser.username,
+                  phone: clerkUser.phoneNumbers[0]?.phoneNumber || null,
+                  imageUrl: clerkUser.imageUrl || null,
+                },
+                select: { id: true, clerkId: true, platformRoles: true },
+              });
+              console.log(`Successfully updated user with temporary clerkId: ${dbUser.id}`);
+            } else if (existingUserByEmail && existingUserByEmail.clerkId && !existingUserByEmail.clerkId.startsWith('temp_')) {
+              // User exists with different real clerkId - this is a conflict
+              console.warn(`Email conflict in tRPC context: User with email ${email} already exists with different clerkId: ${existingUserByEmail.clerkId}`);
+              // Don't create a new user, just continue without user context
+            } else {
+              // No existing user by email, create new one
+              dbUser = await prisma.user.create({
+                data: {
+                  clerkId: authData.userId,
+                  email: email || `user-${authData.userId}@placeholder.com`,
+                  name:
+                    clerkUser.firstName && clerkUser.lastName
+                      ? `${clerkUser.firstName} ${clerkUser.lastName}`
+                      : clerkUser.username || null,
+                  phone: clerkUser.phoneNumbers[0]?.phoneNumber || null,
+                  imageUrl: clerkUser.imageUrl || null,
+                },
+                select: { id: true, clerkId: true, platformRoles: true },
+              });
+              console.log(`Successfully created new user with id: ${dbUser.id}`);
+            }
+          } else {
+            // No email available, create user with placeholder email
+            dbUser = await prisma.user.create({
+              data: {
+                clerkId: authData.userId,
               email:
                 clerkUser.emailAddresses[0]?.emailAddress ||
                 `user-${authData.userId}@placeholder.com`,
-              name:
-                clerkUser.firstName && clerkUser.lastName
-                  ? `${clerkUser.firstName} ${clerkUser.lastName}`
-                  : clerkUser.username || null,
-              phone: clerkUser.phoneNumbers[0]?.phoneNumber || null,
-              imageUrl: clerkUser.imageUrl || null,
-            },
-            select: { id: true, clerkId: true, platformRoles: true },
-          });
-          console.log(`Successfully created user with id: ${dbUser.id}`);
+                name:
+                  clerkUser.firstName && clerkUser.lastName
+                    ? `${clerkUser.firstName} ${clerkUser.lastName}`
+                    : clerkUser.username || null,
+                phone: clerkUser.phoneNumbers[0]?.phoneNumber || null,
+                imageUrl: clerkUser.imageUrl || null,
+              },
+              select: { id: true, clerkId: true, platformRoles: true },
+            });
+            console.log(`Successfully created new user with placeholder email: ${dbUser.id}`);
+          }
         } catch (error) {
           // Log the error with context but don't fail the request
           const normalizedError = normalizeError(error, {

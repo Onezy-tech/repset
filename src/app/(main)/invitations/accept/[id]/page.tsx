@@ -78,10 +78,21 @@ export default function InvitationAcceptPage() {
         toast.error(result.message || "Failed to accept invitation");
       }
     },
-    onError: (error) =>
-      toast.error(
-        error.message || "Failed to accept invitation. Please try again."
-      ),
+    onError: (error) => {
+      if (error.message?.includes("already been accepted")) {
+        toast.error("This invitation has already been accepted");
+        // Refresh the page to show the "already accepted" state
+        refetch();
+      } else if (error.message?.includes("expired")) {
+        toast.error("This invitation has expired");
+        refetch();
+      } else if (error.message?.includes("cancelled")) {
+        toast.error("This invitation has been cancelled");
+        refetch();
+      } else {
+        toast.error(error.message || "Failed to accept invitation. Please try again.");
+      }
+    },
   });
 
   // Don't auto-redirect to sign-in, let users see invitation details first
@@ -157,21 +168,67 @@ export default function InvitationAcceptPage() {
           </CardContent>
         ) : isNotFound ? (
           <CardContent className="p-8 text-center">
-            <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">Invitation Not Found</h2>
-            <p className="text-muted-foreground mb-6">
-              {invitationData?.message ||
-                "This invitation may have expired, been withdrawn, or is no longer valid."}
-            </p>
-            <div className="flex justify-center gap-3">
-              <Button onClick={() => refetch()}>
-                <Loader2 className="h-4 w-4 mr-2" />
-                Try again
-              </Button>
-              <Button variant="outline" onClick={() => router.push("/")}>
-                Return Home
-              </Button>
-            </div>
+            {detailsError?.message?.includes("already been accepted") ? (
+              <>
+                <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto mb-4" />
+                <h2 className="text-xl font-semibold mb-2">Invitation Already Accepted</h2>
+                <p className="text-muted-foreground mb-6">
+                  This invitation has already been accepted. If you're the invited user, you should already have access to the gym.
+                </p>
+                <div className="flex justify-center gap-3">
+                  <Button onClick={() => router.push("/")}>
+                    Go to Dashboard
+                  </Button>
+                  <Button variant="outline" onClick={() => router.push("/")}>
+                    Return Home
+                  </Button>
+                </div>
+              </>
+            ) : detailsError?.message?.includes("expired") ? (
+              <>
+                <XCircle className="h-12 w-12 text-orange-500 mx-auto mb-4" />
+                <h2 className="text-xl font-semibold mb-2">Invitation Expired</h2>
+                <p className="text-muted-foreground mb-6">
+                  This invitation has expired. Please contact the gym administrator for a new invitation.
+                </p>
+                <div className="flex justify-center gap-3">
+                  <Button variant="outline" onClick={() => router.push("/")}>
+                    Return Home
+                  </Button>
+                </div>
+              </>
+            ) : detailsError?.message?.includes("cancelled") ? (
+              <>
+                <XCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+                <h2 className="text-xl font-semibold mb-2">Invitation Cancelled</h2>
+                <p className="text-muted-foreground mb-6">
+                  This invitation has been cancelled by the gym administrator.
+                </p>
+                <div className="flex justify-center gap-3">
+                  <Button variant="outline" onClick={() => router.push("/")}>
+                    Return Home
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
+                <h2 className="text-xl font-semibold mb-2">Invitation Not Found</h2>
+                <p className="text-muted-foreground mb-6">
+                  {detailsError?.message || invitationData?.message ||
+                    "This invitation may have expired, been withdrawn, or is no longer valid."}
+                </p>
+                <div className="flex justify-center gap-3">
+                  <Button onClick={() => refetch()}>
+                    <Loader2 className="h-4 w-4 mr-2" />
+                    Try again
+                  </Button>
+                  <Button variant="outline" onClick={() => router.push("/")}>
+                    Return Home
+                  </Button>
+                </div>
+              </>
+            )}
           </CardContent>
         ) : (
           <>

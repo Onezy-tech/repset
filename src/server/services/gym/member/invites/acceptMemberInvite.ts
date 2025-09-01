@@ -47,12 +47,29 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
   const isPrePopulatedInvite = !!invite.createdUser;
   let targetUser = invite.createdUser;
 
+  console.log(`Processing invite acceptance: inviteId=${inviteId}, clerkUserId=${clerkUserId}, isPrePopulated=${isPrePopulatedInvite}`);
+  if (targetUser) {
+    console.log(`Target user: id=${targetUser.id}, clerkId=${targetUser.clerkId}, email=${targetUser.email}`);
+  }
+
   if (isPrePopulatedInvite) {
-    // For pre-populated invites, validate the pre-created user has temporary Clerk ID
-    if (!targetUser || !isTempClerkId(targetUser.clerkId)) {
+    // For pre-populated invites, validate the pre-created user exists
+    if (!targetUser) {
       throw new Error(
-        "Invalid pre-populated invite: user record not found or already linked"
+        "Invalid pre-populated invite: user record not found"
       );
+    }
+
+    // Check if the user already has the real Clerk ID (from webhook processing)
+    const hasRealClerkId = !isTempClerkId(targetUser.clerkId);
+    
+    if (hasRealClerkId) {
+      // User already has real Clerk ID - verify it matches the authenticated user
+      if (targetUser.clerkId !== clerkUserId) {
+        throw new Error(
+          "This invitation is linked to a different user account"
+        );
+      }
     }
 
     // Verify invitation email matches pre-created user email
@@ -77,28 +94,33 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
     }
   }
 
-  // For pre-populated invites, validate the Clerk ID update
+  // For pre-populated invites, validate the Clerk ID update (if needed)
   if (isPrePopulatedInvite) {
-    // Get all existing Clerk IDs to check for conflicts
-    const existingUsers = await prisma.user.findMany({
-      where: {
-        id: { not: targetUser.id }, // Exclude the current user
-      },
-      select: { clerkId: true },
-    });
+    const hasRealClerkId = !isTempClerkId(targetUser.clerkId);
+    
+    if (!hasRealClerkId) {
+      // User still has temporary Clerk ID - validate the update
+      const existingUsers = await prisma.user.findMany({
+        where: {
+          id: { not: targetUser.id }, // Exclude the current user
+        },
+        select: { clerkId: true },
+      });
 
-    const existingClerkIds = new Set(existingUsers.map((u) => u.clerkId));
+      const existingClerkIds = new Set(existingUsers.map((u) => u.clerkId));
 
-    // Validate the Clerk ID update
-    const validation = validateClerkIdUpdate(
-      targetUser.clerkId,
-      clerkUserId,
-      existingClerkIds
-    );
+      // Validate the Clerk ID update
+      const validation = validateClerkIdUpdate(
+        targetUser.clerkId,
+        clerkUserId,
+        existingClerkIds
+      );
 
-    if (!validation.isValid) {
-      throw new Error(`Clerk ID update validation failed: ${validation.error}`);
+      if (!validation.isValid) {
+        throw new Error(`Clerk ID update validation failed: ${validation.error}`);
+      }
     }
+    // If user already has real Clerk ID, no validation needed (already done above)
   } else {
     // For traditional invites, validate that the real Clerk ID is not already in use
     const existingUserWithClerkId = await prisma.user.findUnique({
@@ -123,11 +145,17 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
   // Process invitation acceptance in transaction
   const result = await prisma.$transaction(async (tx) => {
     if (isPrePopulatedInvite) {
-      // For pre-populated invites: Update User record with real Clerk ID
-      await tx.user.update({
-        where: { id: targetUser!.id },
-        data: { clerkId: clerkUserId },
-      });
+      // For pre-populated invites: Update User record with real Clerk ID (if still temporary)
+      const hasRealClerkId = !isTempClerkId(targetUser!.clerkId);
+      
+      if (!hasRealClerkId) {
+        // User still has temporary Clerk ID - update it
+        await tx.user.update({
+          where: { id: targetUser!.id },
+          data: { clerkId: clerkUserId },
+        });
+      }
+      // If user already has real Clerk ID, skip the update
 
       // Verify UserRole is properly configured for gym access
       const userRole = await tx.userRole.upsert({
