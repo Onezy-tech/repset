@@ -173,15 +173,38 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
       }
 
       if (existingUserByEmail && existingUserByEmail.clerkId) {
-        // User exists by email but has a different clerkId - this is a conflict
-        console.warn(`Email conflict: User with email ${email} already exists with different clerkId: ${existingUserByEmail.clerkId}`);
-        throw new ValidationError("Email already associated with different Clerk account", {
-          context: { 
-            existingClerkId: existingUserByEmail.clerkId, 
-            newClerkId: clerkId, 
-            email 
-          }
-        });
+        // Check if the existing clerkId is a temporary one (starts with "temp_")
+        if (existingUserByEmail.clerkId.startsWith('temp_')) {
+          // This is a temporary clerkId from invitation - update it with the real one
+          console.log(`Found user with temporary clerkId, updating to real clerkId: ${existingUserByEmail.clerkId} -> ${clerkId}`);
+          const result = await prisma.user.update({
+            where: { id: existingUserByEmail.id },
+            data: { 
+              clerkId,
+              name: name || existingUserByEmail.name, // Keep existing name if new name is null
+              imageUrl: imageUrl || existingUserByEmail.imageUrl,
+              platformRoles: existingUserByEmail.platformRoles || "USER" // Keep existing role or default to USER
+            }
+          });
+          
+          console.info(`✅ Updated temporary clerkId to real clerkId: ${clerkId}, Database ID: ${result.id}`);
+          return { 
+            success: true, 
+            type: `${eventType}_updated_temp_clerk_id`, 
+            userId: result.id,
+            message: "Updated temporary clerkId to real Clerk account"
+          };
+        } else {
+          // User exists by email but has a different real clerkId - this is a conflict
+          console.warn(`Email conflict: User with email ${email} already exists with different clerkId: ${existingUserByEmail.clerkId}`);
+          throw new ValidationError("Email already associated with different Clerk account", {
+            context: { 
+              existingClerkId: existingUserByEmail.clerkId, 
+              newClerkId: clerkId, 
+              email 
+            }
+          });
+        }
       }
 
       // No existing user found - create new user
