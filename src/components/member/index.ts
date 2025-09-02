@@ -14,6 +14,10 @@ export { PaymentsSection } from './PaymentsSection';
 export { QuickActions } from './QuickActions';
 export { SupportSection } from './SupportSection';
 
+// Export sidebar components
+export { MemberStats } from './MemberStats';
+export { Achievements } from './Achievements';
+
 // Export modal components
 export { AddMeasurementModal } from './modals/AddMeasurementModal';
 export { AddWorkoutModal } from './modals/AddWorkoutModal';
