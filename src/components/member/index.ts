@@ -11,6 +11,7 @@ export { TodayGlance } from './TodayGlance';
 export { ProgressSection } from './ProgressSection';
 export { ClassesSchedule } from './ClassesSchedule';
 export { PaymentsSection } from './PaymentsSection';
+export { QuickActions } from './QuickActions';
 
 // Export modal components
 export { AddMeasurementModal } from './modals/AddMeasurementModal';

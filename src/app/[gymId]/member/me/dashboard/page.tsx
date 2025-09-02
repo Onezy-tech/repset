@@ -3,6 +3,7 @@
 import React from "react";
 import { SubscriptionCard } from "@/components/member/SubscriptionCard";
 import { ProgressSection, TodayGlance, ClassesSchedule, PaymentsSection } from "@/components/member";
+import QuickActions from "@/components/superadmin/dashboard/QuickActions";
 
 interface MemberDashboardPageProps {
   params: { gymId: string };
@@ -37,6 +38,9 @@ export default function MemberDashboardPage({
         </div>
         <div className="max-w-4xl">
           <PaymentsSection gymId={gymId} />
+        </div>
+        <div className="max-w-4xl">
+          <QuickActions/>
         </div>
       </div>
     </div>
