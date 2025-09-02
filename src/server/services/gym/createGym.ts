@@ -154,7 +154,6 @@ export async function createGym(
     try {
       const emailService = getEmailNotificationService();
       await emailService.sendGymRegistrationNotification(newGym.id);
-      console.log("Gym registration notification sent");
     } catch (error) {
       console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
