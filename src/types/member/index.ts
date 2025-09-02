@@ -4,4 +4,5 @@ export * from './payments';
 export * from './profile';
 export * from './progress';
 export * from './subscription';
+export * from './support';
 export * from './today';

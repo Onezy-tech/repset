@@ -12,9 +12,12 @@ export { ProgressSection } from './ProgressSection';
 export { ClassesSchedule } from './ClassesSchedule';
 export { PaymentsSection } from './PaymentsSection';
 export { QuickActions } from './QuickActions';
+export { SupportSection } from './SupportSection';
 
 // Export modal components
 export { AddMeasurementModal } from './modals/AddMeasurementModal';
 export { AddWorkoutModal } from './modals/AddWorkoutModal';
 export { AddDietModal } from './modals/AddDietModal';
 export { WorkoutRoutineModal } from './modals/WorkoutRoutineModal';
+export { CreateTicketModal } from './modals/CreateTicketModal';
+export { LiveChatModal } from './modals/LiveChatModal';
