@@ -2,43 +2,47 @@
 
 ## Overview
 
-The responsive member dashboard will be built as a comprehensive fitness portal that adapts seamlessly across all device sizes. The design emphasizes mobile-first responsive principles, modular component architecture, and rich micro interactions to create an engaging user experience. The dashboard will integrate with existing TRPC routes and maintain consistency with the current design system while introducing enhanced responsiveness and interactivity.
+The responsive member dashboard will be rebuilt as a pixel-perfect implementation matching the provided design mockups, featuring a modern dark theme with glassmorphism effects. The design emphasizes modular client-side components that can be used directly in the dashboard page, comprehensive Framer Motion animations, and interactive data visualization using Recharts. The dashboard will replace old code with new modular components while maintaining TRPC integration for data fetching.
 
 ## Architecture
 
 ### Component Hierarchy
 
 ```
-MemberDashboardPage
-├── MemberLayout (responsive wrapper)
-│   ├── MemberHeader (responsive header with mobile optimizations)
-│   └── Dashboard Content Grid
+MemberDashboardPage ('use client')
+├── MemberLayout (responsive wrapper with UnifiedSidebar)
+│   ├── MemberHeader (with search, quick check-in, notifications, profile)
+│   └── Dashboard Content Grid (grid-cols-1 xl:grid-cols-12)
 │       ├── Primary Content Column (xl:col-span-8)
-│       │   ├── SubscriptionCard
-│       │   ├── TodayGlance
-│       │   ├── ProgressSection
-│       │   ├── ClassesSchedule
-│       │   └── PaymentsSection
+│       │   ├── SubscriptionCard (client component)
+│       │   ├── TodayGlance (client component)
+│       │   ├── ProgressSection (client component with modals)
+│       │   │   ├── AddMeasurementModal
+│       │   │   ├── AddWorkoutModal
+│       │   │   ├── AddDietModal
+│       │   │   └── WorkoutRoutineModal
+│       │   ├── ClassesSchedule (client component)
+│       │   └── PaymentsSection (client component)
 │       └── Secondary Content Column (xl:col-span-4)
-│           ├── QuickActions
-│           ├── SupportSection
-│           ├── MemberStats
-│           └── Achievements
+│           ├── QuickActions (client component with measurement modal)
+│           ├── SupportSection (client component with modals)
+│           ├── MemberStats (inline component)
+│           └── Achievements (inline component)
 ```
 
 ### Responsive Breakpoints
 
-- **Mobile**: `< 768px` - Single column layout, collapsed sidebar, touch-optimized interactions
-- **Tablet**: `768px - 1024px` - Adaptive two-column layout, condensed sidebar
-- **Desktop**: `> 1024px` - Full multi-column layout, expanded sidebar
-- **Large Desktop**: `> 1440px` - Enhanced spacing and larger content areas
+- **Mobile**: `< 768px` - Single column layout (grid-cols-1), collapsed UnifiedSidebar, space-y-6
+- **Tablet**: `768px - 1024px` - Responsive grid with sm:space-y-8, gap-6 sm:gap-8
+- **Desktop**: `> 1024px` - 12-column grid (xl:grid-cols-12) with xl:col-span-8/4 split
+- **Component Level**: Individual components use responsive classes (md:grid-cols-2, lg:grid-cols-3)
 
 ### Layout Strategy
 
-- **CSS Grid**: Primary layout system for responsive dashboard grid
-- **Flexbox**: Component-level layouts and alignment
-- **Container Queries**: Component-specific responsive behavior
-- **Dynamic Units**: `rem`, `em`, `vw`, `vh`, `clamp()` for fluid scaling
+- **CSS Grid**: Primary layout using Tailwind grid classes (grid-cols-1 xl:grid-cols-12)
+- **Flexbox**: Component-level layouts with flex, items-center, justify-between
+- **Spacing System**: Consistent spacing using space-y-6 sm:space-y-8, gap-6 sm:gap-8
+- **Glassmorphism**: bg-gray-900/50 backdrop-blur-sm border border-gray-800 for card styling
 
 ## Components and Interfaces
 
@@ -66,6 +70,23 @@ interface GymSubscription {
   };
 }
 
+interface SubscriptionCardProps {
+  subscription: GymSubscription | null;
+}
+
+interface WorkoutRoutineItem {
+  id: string;
+  exerciseName: string;
+  sets: number;
+  reps: string;
+  restSeconds: number;
+  weight?: number;
+  notes?: string;
+  completed: boolean;
+  targetMuscles: string[];
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+}
+
 interface WorkoutRoutine {
   id: string;
   name: string;
@@ -75,9 +96,14 @@ interface WorkoutRoutine {
   description: string;
   duration: number;
   category: string;
-  completedItems: number;
-  lastWorkout: string;
-  exercises: string[];
+  createdBy: string;
+  lastModified: string;
+}
+
+interface WorkoutRoutineModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  routineId: string;
 }
 
 interface ClassItem {
@@ -85,7 +111,7 @@ interface ClassItem {
   title: string;
   instructor: {
     name: string;
-    avatar: string;
+    avatar: string; // Generated using readdy.ai API
   };
   time: string;
   date: string;
@@ -96,20 +122,57 @@ interface ClassItem {
   status: 'ACTIVE' | 'FULL' | 'CANCELLED';
   registered: boolean;
   difficulty: 'Low' | 'Medium' | 'High';
-  category: string;
+  category: 'Cardio' | 'Strength' | 'Flexibility';
+}
+
+interface TodayData {
+  attendance: {
+    lastCheckIn: string;
+    nextCheckOut: string | null;
+    weekStreak: number;
+  };
+  classes: ClassItem[];
+  notifications: Array<{
+    id: string;
+    type: 'CLASS_REMINDER' | 'PAYMENT_SUCCESS' | 'ACHIEVEMENT';
+    title: string;
+    time: string;
+    read: boolean;
+  }>;
 }
 
 interface PaymentTransaction {
   id: string;
   amount: number;
   currency: string;
-  status: 'CAPTURED' | 'PENDING' | 'FAILED' | 'REFUNDED';
+  status: 'CAPTURED' | 'PENDING' | 'AUTHORIZED' | 'FAILED' | 'REFUNDED';
   provider: string;
   providerId: string;
   date: string;
   planName: string;
   receiptUrl: string;
   description: string;
+}
+
+interface MeasurementData {
+  date: string;
+  weight: number;
+  bodyFat: number;
+}
+
+interface DietPlan {
+  id: string;
+  name: string;
+  category: 'MUSCLE_GAIN' | 'WEIGHT_LOSS' | 'MAINTENANCE';
+  targetCalories: number;
+  consumedCalories: number;
+  mealsToday: number;
+  totalMeals: number;
+  meals: Array<{
+    name: string;
+    completed: boolean;
+    calories: number;
+  }>;
 }
 
 interface SupportTicket {
@@ -121,204 +184,189 @@ interface SupportTicket {
   lastMessage: string;
   messageCount: number;
 }
+
+interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+interface AddMeasurementModalProps extends ModalProps {}
+interface AddWorkoutModalProps extends ModalProps {}
+interface AddDietModalProps extends ModalProps {}
 ```
 
 ### Component Specifications
 
 #### 1. MemberLayout
-- **Purpose**: Responsive wrapper with sidebar and header integration
-- **Responsive Behavior**: 
-  - Mobile: Full-width with collapsed sidebar
-  - Tablet: Adaptive margins and padding
-  - Desktop: Fixed sidebar with content area
-- **Micro Interactions**: Smooth layout transitions on breakpoint changes
+- **Purpose**: Responsive wrapper with UnifiedSidebar integration
+- **Styling**: Uses existing MemberLayout component with proper responsive behavior
+- **Header Integration**: MemberHeader with search, quick check-in, notifications, and profile dropdown
+- **Sidebar**: UnifiedSidebar that collapses on mobile with hamburger menu
 
 #### 2. SubscriptionCard
-- **Purpose**: Display subscription status and details
-- **Responsive Features**:
-  - Mobile: Stacked layout for subscription info
-  - Tablet: Two-column grid for dates
-  - Desktop: Three-column grid with enhanced spacing
-- **Micro Interactions**:
-  - Animated progress bar for subscription period
-  - Hover effects on action buttons
-  - Status badge color transitions
+- **Purpose**: Display subscription status with glassmorphism styling
+- **Styling**: bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800
+- **Header Section**: Gradient background (from-red-600/20 to-red-800/20) with crown icon
+- **Content Layout**: 3-column grid for dates, animated progress bar, 2-column feature grid
+- **Actions**: Four action buttons (Renew, Details, History, Cancel) with proper spacing
+- **Empty State**: Centered layout with crown icon and "View Plans" CTA for no subscription
 
 #### 3. TodayGlance
-- **Purpose**: Quick overview of daily activities
-- **Responsive Layout**:
-  - Mobile: Single column cards
-  - Tablet: Two-column grid
-  - Desktop: Three-column grid
-- **Micro Interactions**:
-  - Card hover animations with subtle lift
-  - Notification badge pulse animation
-  - Smooth transitions between states
+- **Purpose**: Three-card overview of daily activities
+- **Layout**: grid-cols-1 lg:grid-cols-3 with gradient background cards
+- **Attendance Card**: Blue gradient with check-in time, week streak with fire icon, "Check Out" button
+- **Classes Card**: Purple gradient with upcoming classes, instructor names, registration status
+- **Notifications Card**: Green gradient with type-specific icons, unread count badge, "View All" button
+- **Date Header**: Current date display (e.g., "Tuesday, Sep 2")
 
 #### 4. ProgressSection
-- **Purpose**: Tabbed interface for tracking progress
-- **Responsive Charts**:
-  - Mobile: Simplified chart views with touch interactions
-  - Tablet: Medium-sized charts with hover tooltips
-  - Desktop: Full-featured charts with detailed tooltips
-- **Micro Interactions**:
-  - Tab switching animations
-  - Chart data point hover effects
-  - Progress bar animations with easing
+- **Purpose**: Tabbed interface with Recharts integration and comprehensive modals
+- **Tab Navigation**: Three tabs (Measurements, Workouts, Diet Plans) with icons and active states
+- **Measurements Tab**: LineChart for weight, AreaChart for body fat, 4-column quick stats grid
+- **Workouts Tab**: Routine cards with status badges, progress bars, exercise tags, "View" and "Continue" buttons
+- **Diet Tab**: Diet plan cards with category badges, calorie progress, meal completion checkboxes
+- **Modals**: AddMeasurementModal, AddWorkoutModal, AddDietModal, WorkoutRoutineModal with comprehensive forms
 
 #### 5. ClassesSchedule
-- **Purpose**: Class booking and schedule management
-- **Responsive Views**:
-  - Mobile: List view with touch-friendly buttons
-  - Tablet: Enhanced list with instructor avatars
-  - Desktop: Full list with calendar view option
-- **Micro Interactions**:
-  - Registration button state animations
-  - Capacity bar fill animations
-  - Instructor avatar hover effects
+- **Purpose**: Class booking with instructor avatars and capacity indicators
+- **View Toggle**: List/Calendar toggle buttons with icons
+- **Class Cards**: Instructor avatars (readdy.ai generated), difficulty/category badges, capacity progress bars
+- **Registration Actions**: Register/Cancel/Join Waitlist buttons with appropriate states
+- **Quick Stats**: 4-column grid showing Available Today, Registered, This Week, Total Attended
+- **Calendar View**: Placeholder with "coming soon" message and fallback to list view
 
 #### 6. PaymentsSection
-- **Purpose**: Payment history and transaction management
-- **Responsive Table**:
-  - Mobile: Card-based layout for transactions
-  - Tablet: Condensed table with horizontal scroll
-  - Desktop: Full table with all columns visible
-- **Micro Interactions**:
-  - Status indicator animations
-  - Row hover effects
-  - Action button feedback
+- **Purpose**: Payment history with summary cards and filterable table
+- **Summary Cards**: 3-card grid showing Total Paid, Pending, Total Transactions with gradient backgrounds
+- **Status Filter**: Dropdown to filter by ALL, CAPTURED, PENDING, FAILED, REFUNDED
+- **Payment Table**: Responsive table with Date, Description, Amount, Status, Actions columns
+- **Status Badges**: Color-coded badges with icons (check, time, close, refund)
+- **Quick Actions**: Make Payment, Payment Methods, Download All Receipts buttons
 
 #### 7. QuickActions
-- **Purpose**: Fast access to common member actions
-- **Responsive Grid**:
-  - Mobile: Two-column grid with larger touch targets
-  - Tablet: Three-column grid
-  - Desktop: Single column with enhanced spacing
-- **Micro Interactions**:
-  - Button press animations with scale effect
-  - Icon rotation on hover
-  - Success feedback animations
+- **Purpose**: Sidebar with gradient action buttons and integrated measurement modal
+- **Action Buttons**: Gradient backgrounds with icons, titles, descriptions, and arrow indicators
+- **Button Categories**: Record Measurement, View Routine, View Diet, Register for Class, Download Invoice, Update Profile, Contact Support
+- **Today's Activity**: 2-column grid showing workout time and calories burned
+- **Motivation Quote**: Daily quote with heart pulse icon in gradient card
+- **Measurement Modal**: Dropdown for type selection, value input with units, informational text
 
 #### 8. SupportSection
-- **Purpose**: Help and support ticket management
-- **Responsive Modals**:
-  - Mobile: Full-screen modals
-  - Tablet: Centered modals with backdrop
-  - Desktop: Positioned modals with animations
-- **Micro Interactions**:
-  - Modal entrance/exit animations
-  - Form validation feedback
-  - Live chat status indicators
+- **Purpose**: Comprehensive support with multiple contact methods and ticket management
+- **Contact Options**: 3-card grid (Live Chat, Call Support, Email Us) with gradient backgrounds
+- **Recent Tickets**: Ticket cards with status/priority badges, creation dates, message counts
+- **FAQ Section**: Expandable question cards with arrow indicators
+- **Create Ticket Modal**: Form with subject, priority dropdown, description textarea, character count
+- **Live Chat Modal**: Chat interface with online status, message input, send button
 
 ## Data Models
 
 ### TRPC Integration Points
 
 ```typescript
-// Subscription data
+// Subscription data for SubscriptionCard
 const subscription = trpc.member.subscription.useQuery({ gymId });
 
-// Today's activities
+// Today's activities for TodayGlance
 const todayData = trpc.member.today.useQuery({ gymId });
 
-// Progress tracking
+// Progress tracking for ProgressSection
 const measurements = trpc.member.measurements.useQuery({ gymId });
 const workouts = trpc.member.workouts.useQuery({ gymId });
 const dietPlans = trpc.member.diet.useQuery({ gymId });
 
-// Classes and schedule
+// Classes and schedule for ClassesSchedule
 const classes = trpc.member.classes.useQuery({ gymId });
 
-// Payment history
+// Payment history for PaymentsSection
 const payments = trpc.member.payments.useQuery({ gymId });
 
-// Support tickets
+// Support tickets for SupportSection
 const tickets = trpc.member.support.useQuery({ gymId });
+
+// Member stats and achievements (inline components)
+const memberStats = trpc.member.stats.useQuery({ gymId });
+const achievements = trpc.member.achievements.useQuery({ gymId });
 ```
 
 ### State Management
 
-- **Local State**: Component-specific UI state (modals, tabs, forms)
-- **Server State**: TRPC queries with React Query caching
-- **Form State**: React Hook Form for complex forms
-- **Animation State**: Framer Motion variants and controls
+- **Local State**: useState for modals (showAddMeasurementModal, showWorkoutModal, etc.), active tabs, form data
+- **Server State**: TRPC queries with React Query caching for all data fetching
+- **Form State**: Local useState for form data in modals (AddMeasurementModal, AddWorkoutModal, AddDietModal)
+- **Animation State**: Framer Motion variants (containerVariants, itemVariants) and AnimatePresence for modals
 
 ## Error Handling
 
-### Error Boundaries
-- Component-level error boundaries for graceful degradation
-- Fallback UI components for failed data loads
-- Retry mechanisms for failed TRPC queries
+### Error States
+- Empty states for no subscription (SubscriptionCard with crown icon and "View Plans" CTA)
+- No data states for empty lists (e.g., "No payments found" in PaymentsSection)
+- Calendar view placeholder ("Interactive calendar coming soon")
+- Failed payment retry buttons in PaymentsSection
 
 ### Loading States
-- Skeleton loaders for initial data loading
-- Progressive loading for large datasets
-- Optimistic updates for user actions
+- Motion.div animations with staggered loading (delay: index * 0.1)
+- Skeleton loaders can be added for initial data loading
+- Form submission states with disabled buttons during processing
 
 ### Validation
-- Client-side form validation with real-time feedback
-- Server-side validation through TRPC procedures
-- Type-safe validation using Zod schemas
+- Form validation in modals with required fields and proper input types
+- Character count limits (e.g., 500 characters for descriptions)
+- Real-time validation feedback with focus:ring-2 focus:ring-red-500 styling
 
 ## Testing Strategy
 
-### Unit Testing
-- Component testing with React Testing Library
-- Hook testing for custom hooks
-- Utility function testing
+### Component Testing
+- Test each client component (SubscriptionCard, TodayGlance, ProgressSection, etc.) with React Testing Library
+- Test modal interactions (opening/closing, form submissions)
+- Test responsive behavior across breakpoints
+- Test animation states and Framer Motion interactions
 
 ### Integration Testing
-- TRPC route testing with mock data
-- Component integration with data fetching
-- Responsive behavior testing across breakpoints
+- Test TRPC integration with mock data for each component
+- Test component interactions (e.g., opening modals from ProgressSection)
+- Test form submissions and data handling in modals
 
-### E2E Testing
-- Critical user flows (subscription management, class booking)
-- Cross-device testing for responsive behavior
-- Accessibility testing with screen readers
-
-### Performance Testing
-- Bundle size analysis
-- Runtime performance profiling
-- Mobile performance optimization
+### Visual Testing
+- Pixel-perfect comparison with provided design mockups
+- Cross-browser testing for glassmorphism effects and backdrop-blur
+- Mobile responsiveness testing for touch interactions
 
 ## Accessibility Considerations
 
-### WCAG Compliance
-- Semantic HTML structure
-- Proper ARIA labels and roles
-- Keyboard navigation support
-- Screen reader compatibility
+### Keyboard Navigation
+- All interactive elements (buttons, modals, forms) accessible via keyboard
+- Proper tab order and focus management
+- Modal focus trapping with proper close button handling
 
-### Responsive Accessibility
-- Touch target sizes (minimum 44px)
-- Readable text sizes across devices
-- Sufficient color contrast ratios
-- Focus management in modals
+### Screen Reader Support
+- Semantic HTML structure with proper headings (h2, h3, h4)
+- ARIA labels for icons and interactive elements
+- Status announcements for form submissions and state changes
 
-### Motion Accessibility
-- Respect for `prefers-reduced-motion`
-- Optional animation controls
-- Non-essential motion can be disabled
+### Visual Accessibility
+- Sufficient color contrast with dark theme (white text on dark backgrounds)
+- Color-coded elements also have text/icon indicators (status badges with icons)
+- Touch target sizes appropriate for mobile interactions
 
 ## Performance Optimizations
 
-### Code Splitting
-- Route-based code splitting
-- Component lazy loading
-- Dynamic imports for heavy components
+### Component Optimization
+- Client components ('use client') only where needed for interactivity
+- Modular component design for better tree shaking
+- Efficient re-renders with proper key props and memo usage
 
-### Image Optimization
-- Next.js Image component usage
-- Responsive image sizes
-- WebP format with fallbacks
+### Animation Performance
+- Framer Motion optimizations with transform and opacity animations
+- Staggered animations with reasonable delays (0.1s intervals)
+- AnimatePresence for efficient modal mounting/unmounting
 
-### Caching Strategy
-- TRPC query caching
-- Static asset caching
-- Service worker for offline support
+### Data Fetching
+- TRPC query caching and background refetching
+- Optimistic updates for user actions
+- Efficient data structures matching component needs
 
-### Bundle Optimization
-- Tree shaking for unused code
-- Webpack bundle analysis
-- Critical CSS inlining
+### Bundle Size
+- Recharts for charts (tree-shakeable)
+- Framer Motion for animations (optimized bundle)
+- Tailwind CSS for styling (purged unused classes)

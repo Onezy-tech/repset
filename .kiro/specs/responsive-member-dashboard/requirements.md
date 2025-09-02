@@ -2,145 +2,151 @@
 
 ## Introduction
 
-This feature involves rebuilding the members dashboard with a focus on responsive design, modular components, and improved user experience. The dashboard will provide members with comprehensive access to their fitness journey, including workouts, nutrition, progress tracking, class schedules, payments, and support features. The implementation will prioritize mobile-first responsive design with dynamic units that adjust automatically across all device sizes.
+This feature involves rebuilding the member dashboard to be pixel-perfect with the provided design mockups, focusing on responsive design, modular client-side components, and improved user experience. The dashboard will provide members with comprehensive access to their fitness journey through a modern dark-themed interface with glassmorphism effects, interactive charts, and smooth animations. The implementation will prioritize mobile-first responsive design with modular client components that can be used directly in the dashboard page.
 
 ## Requirements
 
 ### Requirement 1
 
-**User Story:** As a gym member, I want a responsive dashboard that works seamlessly on all devices, so that I can access my fitness information anywhere.
+**User Story:** As a gym member, I want a responsive dashboard with a modern dark theme and glassmorphism effects that works seamlessly on all devices, so that I can access my fitness information anywhere with an engaging visual experience.
 
 #### Acceptance Criteria
 
-1. WHEN a member accesses the dashboard on mobile devices THEN the layout SHALL adapt to screen sizes below 768px with appropriate touch targets
-2. WHEN a member accesses the dashboard on tablet devices THEN the layout SHALL optimize for screen sizes between 768px and 1024px
-3. WHEN a member accesses the dashboard on desktop devices THEN the layout SHALL utilize screen sizes above 1024px effectively
-4. WHEN the UnifiedSidebar is displayed on mobile THEN it SHALL collapse into a hamburger menu with overlay functionality
-5. WHEN responsive units are used THEN they SHALL adjust dynamically using rem, em, vw, vh, and CSS Grid/Flexbox
-6. WHEN the dashboard loads THEN all components SHALL maintain proper aspect ratios and readability across devices
+1. WHEN a member accesses the dashboard THEN it SHALL use a dark theme with gray-900/50 backgrounds and glassmorphism effects with backdrop-blur
+2. WHEN the dashboard loads on mobile devices THEN the layout SHALL adapt to screen sizes below 768px with appropriate touch targets and stacked grid layout
+3. WHEN the dashboard loads on tablet devices THEN the layout SHALL optimize for screen sizes between 768px and 1024px with responsive grid columns
+4. WHEN the dashboard loads on desktop devices THEN it SHALL use a 12-column grid system with xl:col-span-8 for main content and xl:col-span-4 for sidebar
+5. WHEN the UnifiedSidebar is displayed on mobile THEN it SHALL collapse into a hamburger menu with overlay functionality
+6. WHEN responsive spacing is applied THEN it SHALL use space-y-6 sm:space-y-8 and gap-6 sm:gap-8 for consistent spacing across devices
 
 ### Requirement 2
 
-**User Story:** As a gym member, I want to view my subscription details and status, so that I can track my membership and billing information.
+**User Story:** As a gym member, I want to view my subscription details in a visually appealing card with status indicators and progress tracking, so that I can easily understand my membership status and take appropriate actions.
 
 #### Acceptance Criteria
 
-1. WHEN a member has an active subscription THEN the system SHALL display subscription plan name, price, duration, and status
-2. WHEN a member's subscription period is ending THEN the system SHALL show days remaining with visual progress indicator
-3. WHEN a member has no active subscription THEN the system SHALL display a call-to-action to view available plans
-4. WHEN subscription features are listed THEN they SHALL be displayed in an organized, scannable format
-5. WHEN subscription actions are available THEN buttons SHALL be provided for renewal, plan details, payment history, and cancellation
+1. WHEN a member has an active subscription THEN the SubscriptionCard SHALL display plan name, price with large typography, gym name, and status badge with appropriate colors
+2. WHEN subscription dates are shown THEN they SHALL be displayed in a 3-column grid showing Started, Current Period Ends, and Next Billing dates
+3. WHEN subscription progress is displayed THEN it SHALL show an animated progress bar with days remaining and percentage completion
+4. WHEN subscription features are listed THEN they SHALL be displayed in a 2-column grid with checkmark icons and clear typography
+5. WHEN subscription actions are available THEN buttons SHALL be provided for Renew Plan, Plan Details, Payment History, and Cancel Subscription with appropriate styling
+6. WHEN a member has no active subscription THEN the system SHALL display a centered empty state with crown icon and "View Plans" call-to-action
 
 ### Requirement 3
 
-**User Story:** As a gym member, I want to see today's fitness activities at a glance, so that I can quickly understand my daily schedule and progress.
+**User Story:** As a gym member, I want to see today's fitness activities in three distinct cards showing attendance, classes, and notifications, so that I can quickly understand my daily schedule and take immediate actions.
 
 #### Acceptance Criteria
 
-1. WHEN the today's glance section loads THEN it SHALL display attendance status, upcoming classes, and recent notifications
-2. WHEN attendance information is shown THEN it SHALL include last check-in time and current week streak
-3. WHEN upcoming classes are displayed THEN they SHALL show class name, instructor, time, and registration status
-4. WHEN notifications are present THEN they SHALL be categorized by type with appropriate icons and read/unread status
-5. WHEN quick actions are available THEN they SHALL provide one-click access to check-out, class registration, and notification management
+1. WHEN the TodayGlance component loads THEN it SHALL display three cards in a responsive grid: Attendance, Upcoming Classes, and Notifications
+2. WHEN the attendance card is shown THEN it SHALL display last check-in time, week streak with fire icon, and a "Check Out" button with QR scan icon
+3. WHEN upcoming classes are displayed THEN they SHALL show class title, instructor name, time, registration status badges, and capacity with action buttons
+4. WHEN notifications are present THEN they SHALL show type-specific icons (time, check, trophy), titles, timestamps, and unread indicators with red dots
+5. WHEN notification count is displayed THEN it SHALL show unread count in a red badge next to the notification icon
+6. WHEN the date header is shown THEN it SHALL display the current date in a readable format (e.g., "Tuesday, Sep 2")
 
 ### Requirement 4
 
-**User Story:** As a gym member, I want to track my fitness progress across measurements, workouts, and diet plans, so that I can monitor my fitness journey effectively.
+**User Story:** As a gym member, I want to track my fitness progress through interactive charts and detailed tracking across measurements, workouts, and diet plans with comprehensive modal interfaces for data entry.
 
 #### Acceptance Criteria
 
-1. WHEN the progress section loads THEN it SHALL provide tabbed navigation between measurements, workouts, and diet plans
-2. WHEN measurement data is displayed THEN it SHALL show interactive charts for weight and body fat percentage with historical data
-3. WHEN workout routines are shown THEN they SHALL display progress status, completion percentage, and exercise details
-4. WHEN diet plans are presented THEN they SHALL show daily calorie targets, consumed calories, and meal completion status
-5. WHEN add buttons are clicked THEN appropriate modals SHALL open for adding measurements, workouts, or diet plans
-6. WHEN progress charts are rendered THEN they SHALL be responsive and maintain readability on all screen sizes
+1. WHEN the ProgressSection loads THEN it SHALL provide tabbed navigation with icons (ruler, dumbbell, restaurant) and dynamic "Add" buttons that change based on active tab
+2. WHEN measurement data is displayed THEN it SHALL show Recharts LineChart for weight and AreaChart for body fat with responsive containers and custom styling
+3. WHEN measurement quick stats are shown THEN they SHALL display current weight, weight lost, body fat %, and BMR in a 4-column grid
+4. WHEN workout routines are displayed THEN they SHALL show status badges, version numbers, progress bars, completion percentages, and exercise tags
+5. WHEN diet plans are presented THEN they SHALL show category badges, calorie progress, meal completion status, and interactive meal checkboxes
+6. WHEN add modals are opened THEN they SHALL provide comprehensive forms with validation, dynamic fields, and proper form handling for measurements, workouts, and diet plans
 
 ### Requirement 5
 
-**User Story:** As a gym member, I want to view and manage my class schedule, so that I can register for classes and track my attendance.
+**User Story:** As a gym member, I want to view and manage my class schedule with instructor photos, capacity indicators, and difficulty badges, so that I can make informed decisions about class registration.
 
 #### Acceptance Criteria
 
-1. WHEN the classes section loads THEN it SHALL provide both list and calendar view options
-2. WHEN classes are displayed in list view THEN each class SHALL show instructor photo, name, time, capacity, and registration status
-3. WHEN class capacity is shown THEN it SHALL include visual progress bar and percentage full indicator
-4. WHEN registration actions are available THEN buttons SHALL be provided for registration, cancellation, and viewing details
-5. WHEN classes are full THEN the system SHALL offer waitlist functionality
-6. WHEN class difficulty and category are displayed THEN they SHALL use color-coded badges for easy identification
+1. WHEN the ClassesSchedule component loads THEN it SHALL provide toggle buttons for List and Calendar views with appropriate icons
+2. WHEN classes are displayed in list view THEN each class SHALL show instructor avatar images, class titles, difficulty badges, category badges, and time information
+3. WHEN class capacity is shown THEN it SHALL display current/max numbers, visual progress bars with gradient colors, and percentage full indicators
+4. WHEN registration status is displayed THEN it SHALL show "Registered" badges for enrolled classes and appropriate action buttons (Register/Cancel/Join Waitlist)
+5. WHEN classes are full THEN the system SHALL show "Full" status and offer "Join Waitlist" functionality with disabled styling
+6. WHEN quick stats are shown THEN they SHALL display Available Today, Registered, This Week, and Total Attended in a 4-column grid
 
 ### Requirement 6
 
-**User Story:** As a gym member, I want to view my payment history and manage billing, so that I can track my financial transactions with the gym.
+**User Story:** As a gym member, I want to view my payment history in a comprehensive table with summary cards and filtering options, so that I can track my financial transactions and manage billing effectively.
 
 #### Acceptance Criteria
 
-1. WHEN the payments section loads THEN it SHALL display a filterable table of payment transactions
-2. WHEN payment status is shown THEN it SHALL use color-coded indicators for captured, pending, failed, and refunded payments
-3. WHEN payment summary is displayed THEN it SHALL show total paid, pending amounts, and transaction count
-4. WHEN payment actions are available THEN buttons SHALL be provided for downloading receipts, viewing details, and retrying failed payments
-5. WHEN export functionality is used THEN the system SHALL allow downloading payment history in standard formats
+1. WHEN the PaymentsSection loads THEN it SHALL display summary cards showing Total Paid, Pending amounts, and Total Transactions with appropriate icons and gradient backgrounds
+2. WHEN payment status is shown THEN it SHALL use color-coded badges with icons (check, time, close, refund) for CAPTURED, PENDING, FAILED, and REFUNDED payments
+3. WHEN the payments table is displayed THEN it SHALL show Date, Description, Amount, Status, and Actions columns with proper formatting and provider information
+4. WHEN payment filtering is used THEN it SHALL provide a dropdown to filter by ALL, CAPTURED, PENDING, FAILED, and REFUNDED statuses
+5. WHEN payment actions are available THEN it SHALL provide icon buttons for download receipt, view details, and retry failed payments
+6. WHEN quick actions are shown THEN it SHALL display buttons for Make Payment, Payment Methods, and Download All Receipts
 
 ### Requirement 7
 
-**User Story:** As a gym member, I want access to support features and help resources, so that I can get assistance when needed.
+**User Story:** As a gym member, I want access to comprehensive support features including live chat, ticket management, and FAQ resources with interactive modals, so that I can get assistance efficiently.
 
 #### Acceptance Criteria
 
-1. WHEN the support section loads THEN it SHALL provide multiple contact options including live chat, phone, and email
-2. WHEN support tickets are displayed THEN they SHALL show status, priority, creation date, and message count
-3. WHEN creating a new ticket THEN a modal SHALL open with form fields for subject, priority, and description
-4. WHEN FAQ section is shown THEN it SHALL display expandable common questions and answers
-5. WHEN live chat is initiated THEN a real-time chat interface SHALL open with online status indicator
+1. WHEN the SupportSection loads THEN it SHALL provide three contact option cards (Live Chat, Call Support, Email Us) with gradient backgrounds and hover effects
+2. WHEN support tickets are displayed THEN they SHALL show title, status badges, priority badges, creation dates, and message counts with proper color coding
+3. WHEN creating a new ticket THEN a modal SHALL open with form fields for subject, priority dropdown, description textarea, and character count
+4. WHEN FAQ section is shown THEN it SHALL display expandable question cards with arrow indicators for common questions
+5. WHEN live chat is initiated THEN a modal SHALL open with chat interface, online status indicator, message input, and send button
+6. WHEN ticket statuses are displayed THEN they SHALL use color-coded badges for OPEN (red), IN_PROGRESS (yellow), and RESOLVED (green)
 
 ### Requirement 8
 
-**User Story:** As a gym member, I want quick access to common actions, so that I can efficiently perform frequent tasks.
+**User Story:** As a gym member, I want quick access to common actions through an interactive sidebar with gradient-styled buttons and integrated measurement recording, so that I can efficiently perform frequent tasks.
 
 #### Acceptance Criteria
 
-1. WHEN the quick actions panel loads THEN it SHALL display categorized action buttons with icons and descriptions
-2. WHEN measurement recording is selected THEN a modal SHALL open with form fields for different measurement types
-3. WHEN routine or diet viewing is selected THEN the system SHALL navigate to appropriate detailed views
-4. WHEN today's activity stats are shown THEN they SHALL display workout time and calories burned
-5. WHEN motivational content is displayed THEN it SHALL show daily quotes or fitness tips
+1. WHEN the QuickActions component loads THEN it SHALL display action buttons with gradient backgrounds, icons, titles, descriptions, and arrow indicators
+2. WHEN measurement recording is selected THEN a modal SHALL open with dropdown for measurement type (Weight, Body Fat %, Muscle Mass %), value input, and proper validation
+3. WHEN action buttons are hovered THEN they SHALL provide scale and visual feedback animations using Framer Motion
+4. WHEN today's activity stats are shown THEN they SHALL display workout time (2h 15m) and calories burned (420) in a 2-column grid
+5. WHEN motivational content is displayed THEN it SHALL show daily quotes with heart pulse icon and proper styling in a gradient card
+6. WHEN measurement modal is used THEN it SHALL provide measurement type selection, unit display, and informational text about recording
 
 ### Requirement 9
 
-**User Story:** As a gym member, I want to see member statistics and achievements, so that I can track my overall gym engagement and milestones.
+**User Story:** As a gym member, I want to see member statistics and achievements in dedicated cards with proper styling and color-coded achievement badges, so that I can track my overall gym engagement and celebrate milestones.
 
 #### Acceptance Criteria
 
-1. WHEN member stats are displayed THEN they SHALL show membership duration, total workouts, classes attended, and current streak
-2. WHEN achievements are shown THEN they SHALL display recent accomplishments with appropriate icons and descriptions
-3. WHEN achievement categories are used THEN they SHALL be color-coded for different types of milestones
-4. WHEN favorite activities are tracked THEN the system SHALL identify and display most frequently attended classes
+1. WHEN member stats are displayed THEN they SHALL show Member Since, Total Workouts, Classes Attended, Current Streak, and Favorite Class in a structured card format
+2. WHEN achievements are shown THEN they SHALL display achievement cards with gradient backgrounds, appropriate icons (trophy, medal, star), titles, and completion dates
+3. WHEN achievement categories are used THEN they SHALL be color-coded with yellow for streaks, purple for goals, and green for milestones
+4. WHEN current streak is displayed THEN it SHALL be highlighted in red color (text-red-400) to emphasize the active streak
+5. WHEN achievement cards are rendered THEN they SHALL use proper spacing, border styling, and icon positioning for visual hierarchy
 
 ### Requirement 10
 
-**User Story:** As a gym member, I want micro interactions throughout the interface, so that the dashboard feels responsive and provides immediate feedback for my actions.
+**User Story:** As a gym member, I want comprehensive micro interactions using Framer Motion throughout the interface, so that the dashboard feels responsive and provides immediate feedback for my actions.
 
 #### Acceptance Criteria
 
-1. WHEN buttons are hovered THEN they SHALL provide visual feedback with scale, color, or shadow transitions
-2. WHEN cards are interacted with THEN they SHALL have subtle hover effects and smooth state transitions
-3. WHEN forms are filled THEN input fields SHALL provide real-time validation feedback with animations
-4. WHEN data is loading THEN skeleton loaders or progress indicators SHALL provide visual feedback
-5. WHEN actions are completed THEN success animations or confirmations SHALL be displayed
-6. WHEN navigation occurs THEN smooth page transitions SHALL be implemented using Framer Motion
-7. WHEN modals open/close THEN they SHALL use entrance and exit animations with backdrop blur effects
-8. WHEN progress bars update THEN they SHALL animate smoothly to new values with easing functions
+1. WHEN the dashboard loads THEN it SHALL use staggered animations with containerVariants and itemVariants for smooth entrance effects
+2. WHEN buttons are hovered THEN they SHALL provide whileHover scale (1.02-1.05) and whileTap scale (0.95-0.98) animations
+3. WHEN cards are interacted with THEN they SHALL have hover:bg-opacity transitions and smooth state changes
+4. WHEN modals open/close THEN they SHALL use AnimatePresence with initial/animate/exit props and backdrop blur effects
+5. WHEN progress bars update THEN they SHALL animate smoothly using motion.div with duration and delay properties
+6. WHEN form inputs are focused THEN they SHALL provide focus:ring-2 focus:ring-red-500 visual feedback
+7. WHEN list items are rendered THEN they SHALL use staggered animations with index-based delays (delay: index * 0.1)
+8. WHEN action buttons are clicked THEN they SHALL provide immediate visual feedback with transition-colors and hover states
 
 ### Requirement 11
 
-**User Story:** As a developer, I want modular and reusable components, so that the codebase is maintainable and follows best practices.
+**User Story:** As a developer, I want modular client-side components with proper TypeScript interfaces and consistent styling, so that the codebase is maintainable and components can be used directly in the dashboard page.
 
 #### Acceptance Criteria
 
-1. WHEN components are created THEN they SHALL be modular with clear separation of concerns
-2. WHEN TypeScript interfaces are defined THEN they SHALL provide proper type safety for all data structures
-3. WHEN styling is implemented THEN it SHALL use Tailwind CSS with consistent design tokens
-4. WHEN animations are added THEN they SHALL use Framer Motion for smooth transitions and interactions
-5. WHEN TRPC routes are integrated THEN they SHALL be used for all data fetching with proper error handling
-6. WHEN folder structure is organized THEN it SHALL follow Next.js best practices with clear component hierarchy
-7. WHEN micro interactions are implemented THEN they SHALL be consistent across all components with reusable animation variants
+1. WHEN components are created THEN they SHALL be client components with 'use client' directive and modular design for direct usage in dashboard
+2. WHEN TypeScript interfaces are defined THEN they SHALL provide proper type safety for subscription data, workout routines, and modal props
+3. WHEN styling is implemented THEN it SHALL use consistent Tailwind classes (bg-gray-900/50, backdrop-blur-sm, border-gray-800) across all components
+4. WHEN animations are added THEN they SHALL use Framer Motion with consistent variants (containerVariants, itemVariants) and AnimatePresence for modals
+5. WHEN component structure is organized THEN it SHALL follow the pattern: SubscriptionCard, TodayGlance, ProgressSection, ClassesSchedule, PaymentsSection, SupportSection, QuickActions
+6. WHEN modal components are implemented THEN they SHALL be separate components (AddMeasurementModal, AddWorkoutModal, AddDietModal, WorkoutRoutineModal) with proper props interfaces
+7. WHEN old code is removed THEN it SHALL be replaced with new modular components that match the provided design pixel-perfectly

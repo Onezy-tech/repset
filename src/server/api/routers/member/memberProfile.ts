@@ -7,12 +7,15 @@ import {
   getMemberProfileWithStats,
 } from "@/server/services/member/memberProfileService";
 import { checkProfileCompletion } from "@/server/services/member/profileCompletionService";
+import { memberSubscriptionRouter } from "./subscription";
 import { ApiResponse } from "@/types/types";
 
 /**
  * Member profile related API endpoints
  */
 export const memberProfileRouter = router({
+  // Subscription endpoints
+  subscription: memberSubscriptionRouter,
   /**
    * Get current member profile
    */

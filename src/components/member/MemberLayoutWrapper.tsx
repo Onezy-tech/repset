@@ -3,6 +3,7 @@
 import React from "react";
 import { useParams } from "next/navigation";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
+import { MemberLayout } from "./MemberLayout";
 
 interface MemberLayoutWrapperProps {
   children: React.ReactNode;
@@ -40,5 +41,10 @@ export function MemberLayoutWrapper({ children }: MemberLayoutWrapperProps) {
     );
   }
 
-  return <>{children}</>;
+  // Wrap children with responsive MemberLayout
+  return (
+    <MemberLayout>
+      {children}
+    </MemberLayout>
+  );
 }

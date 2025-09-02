@@ -21,7 +21,7 @@ export default async function GymLayout({
         {/* Main content area */}
         <div className="flex-1 flex flex-col min-w-0 h-full">
           <AutoHeader />
-          <main className="flex-1 overflow-auto p-4 bg-gray-950">
+          <main className="flex-1 overflow-auto bg-gray-950">
             {children}
           </main>
         </div>
