@@ -1,14 +1,15 @@
 // Export all member layout components
-export { MemberLayout, MemberSection, MemberGrid, MemberCard } from './MemberLayout';
-export { MemberLayoutWrapper } from './MemberLayoutWrapper';
-export { MemberLayoutTest } from './MemberLayoutTest';
+
 
 // Export subscription components
-export { SubscriptionCard } from './SubscriptionCard';
+import SubscriptionCard from './SubscriptionCard';
+export { SubscriptionCard };
 
 // Export dashboard components
-export { TodayGlance } from './TodayGlance';
-export { ProgressSection } from './ProgressSection';
+import TodayGlance from './TodayGlance';
+export { TodayGlance };
+import ProgressSection from './ProgressSection';
+export { ProgressSection };
 export { ClassesSchedule } from './ClassesSchedule';
 export { PaymentsSection } from './PaymentsSection';
 export { QuickActions } from './QuickActions';

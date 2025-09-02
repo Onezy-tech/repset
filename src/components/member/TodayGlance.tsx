@@ -1,401 +1,240 @@
-"use client";
+'use client';
 
-import React from "react";
-import { motion } from "framer-motion";
-import { 
-  Clock, 
-  Flame, 
-  QrCode, 
-  Calendar, 
-  Bell, 
-  CheckCircle, 
-  Trophy,
-  Users,
-  MapPin
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { TodayGlanceProps, TodayData, ClassItem, NotificationItem } from "@/types/member/today";
+import { motion } from 'framer-motion';
 
-/**
- * Format time display
- */
-const formatTime = (timeString: string) => {
-  return new Date(timeString).toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-};
+interface TodayData {
+  workoutDone: boolean;
+  planProgress: number;
+  calories: number;
+  water: number;
+  nextClass?: {
+    name: string;
+    time: string;
+    trainer: string;
+  };
+  streak: number;
+}
 
-/**
- * Format current date display
- */
-const formatCurrentDate = () => {
-  return new Date().toLocaleDateString("en-IN", {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
-  });
-};
+interface TodayGlanceProps {
+  data: TodayData | null;
+  isLoading?: boolean;
+}
 
-/**
- * Get difficulty badge color
- */
-const getDifficultyColor = (difficulty: string) => {
-  switch (difficulty) {
-    case 'Low':
-      return 'bg-green-500/20 text-green-400 border-green-500/30';
-    case 'Medium':
-      return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-    case 'High':
-      return 'bg-red-500/20 text-red-400 border-red-500/30';
-    default:
-      return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
-  }
-};
+const StatsCard = ({ 
+  icon, 
+  label, 
+  value, 
+  unit, 
+  color = 'red',
+  delay = 0
+}: {
+  icon: string;
+  label: string;
+  value: string | number;
+  unit?: string;
+  color?: 'red' | 'blue' | 'green' | 'yellow';
+  delay?: number;
+}) => {
+  const colorClasses = {
+    red: 'text-red-400 bg-red-400/10',
+    blue: 'text-blue-400 bg-blue-400/10',
+    green: 'text-green-400 bg-green-400/10',
+    yellow: 'text-yellow-400 bg-yellow-400/10'
+  };
 
-/**
- * Get category badge color
- */
-const getCategoryColor = (category: string) => {
-  switch (category) {
-    case 'Cardio':
-      return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-    case 'Strength':
-      return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
-    case 'Flexibility':
-      return 'bg-pink-500/20 text-pink-400 border-pink-500/30';
-    default:
-      return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
-  }
-};
-
-/**
- * Get notification icon based on type
- */
-const getNotificationIcon = (type: string) => {
-  switch (type) {
-    case 'CLASS_REMINDER':
-      return <Clock className="h-4 w-4" />;
-    case 'PAYMENT_SUCCESS':
-      return <CheckCircle className="h-4 w-4" />;
-    case 'ACHIEVEMENT':
-      return <Trophy className="h-4 w-4" />;
-    default:
-      return <Bell className="h-4 w-4" />;
-  }
-};
-
-/**
- * Attendance Card Component
- */
-const AttendanceCard: React.FC<{ data: TodayData['attendance'] }> = ({ data }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.3, delay: 0.1 }}
-    className="bg-gradient-to-br from-blue-600/20 to-blue-800/20 backdrop-blur-sm border border-blue-500/30 rounded-xl p-6"
-  >
-    <div className="flex items-center justify-between mb-4">
-      <h3 className="text-lg font-semibold text-white">Attendance</h3>
-      <Clock className="h-5 w-5 text-blue-400" />
-    </div>
-    
-    <div className="space-y-4">
-      <div>
-        <p className="text-blue-200 text-sm mb-1">Last Check-in</p>
-        <p className="text-white font-medium">{formatTime(data.lastCheckIn)}</p>
-      </div>
-      
-      <div className="flex items-center gap-2">
-        <Flame className="h-5 w-5 text-orange-400" />
-        <span className="text-white font-medium">{data.weekStreak} day streak</span>
-      </div>
-      
-      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-        <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-          <QrCode className="h-4 w-4 mr-2" />
-          Check Out
-        </Button>
-      </motion.div>
-    </div>
-  </motion.div>
-);
-
-/**
- * Upcoming Classes Card Component
- */
-const UpcomingClassesCard: React.FC<{ classes: ClassItem[] }> = ({ classes }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.3, delay: 0.2 }}
-    className="bg-gradient-to-br from-purple-600/20 to-purple-800/20 backdrop-blur-sm border border-purple-500/30 rounded-xl p-6"
-  >
-    <div className="flex items-center justify-between mb-4">
-      <h3 className="text-lg font-semibold text-white">Upcoming Classes</h3>
-      <Calendar className="h-5 w-5 text-purple-400" />
-    </div>
-    
-    <div className="space-y-3">
-      {classes.length > 0 ? (
-        classes.slice(0, 2).map((classItem, index) => (
-          <motion.div
-            key={classItem.id}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3, delay: 0.1 * index }}
-            className="bg-gray-800/30 rounded-lg p-4 border border-gray-700"
-          >
-            <div className="flex items-start justify-between mb-2">
-              <div>
-                <h4 className="text-white font-medium text-sm">{classItem.title}</h4>
-                <p className="text-purple-200 text-xs">{classItem.instructor.name}</p>
-              </div>
-              <div className="flex gap-1">
-                <Badge className={cn("text-xs", getDifficultyColor(classItem.difficulty))}>
-                  {classItem.difficulty}
-                </Badge>
-                <Badge className={cn("text-xs", getCategoryColor(classItem.category))}>
-                  {classItem.category}
-                </Badge>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-gray-300">
-                <Clock className="h-3 w-3" />
-                <span>{formatTime(classItem.time)}</span>
-                <Users className="h-3 w-3 ml-2" />
-                <span>{classItem.capacity.current}/{classItem.capacity.max}</span>
-              </div>
-              
-              {classItem.registered ? (
-                <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">
-                  Registered
-                </Badge>
-              ) : (
-                <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white text-xs px-3 py-1">
-                  Register
-                </Button>
-              )}
-            </div>
-          </motion.div>
-        ))
-      ) : (
-        <div className="text-center py-4">
-          <Calendar className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-          <p className="text-gray-400 text-sm">No upcoming classes today</p>
-        </div>
-      )}
-    </div>
-  </motion.div>
-);
-
-/**
- * Notifications Card Component
- */
-const NotificationsCard: React.FC<{ notifications: NotificationItem[] }> = ({ notifications }) => {
-  const unreadCount = notifications.filter(n => !n.read).length;
-  
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.3 }}
-      className="bg-gradient-to-br from-green-600/20 to-green-800/20 backdrop-blur-sm border border-green-500/30 rounded-xl p-6"
+      transition={{ delay }}
+      className="bg-gray-800/50 p-4 rounded-lg border border-gray-700"
     >
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold text-white">Notifications</h3>
-          {unreadCount > 0 && (
-            <Badge className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-              {unreadCount}
-            </Badge>
-          )}
+      <div className="flex items-center space-x-3">
+        <div className={`p-2 rounded-lg ${colorClasses[color]}`}>
+          <i className={`${icon} text-lg`}></i>
         </div>
-        <Bell className="h-5 w-5 text-green-400" />
-      </div>
-      
-      <div className="space-y-3">
-        {notifications.length > 0 ? (
-          notifications.slice(0, 3).map((notification, index) => (
-            <motion.div
-              key={notification.id}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 * index }}
-              className={cn(
-                "bg-gray-800/30 rounded-lg p-3 border border-gray-700 flex items-start gap-3",
-                !notification.read && "border-green-500/50"
-              )}
-            >
-              <div className="text-green-400 mt-0.5">
-                {getNotificationIcon(notification.type)}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-white text-sm font-medium truncate">
-                  {notification.title}
-                </p>
-                <p className="text-gray-400 text-xs">{notification.time}</p>
-              </div>
-              {!notification.read && (
-                <div className="w-2 h-2 bg-red-500 rounded-full flex-shrink-0 mt-2"></div>
-              )}
-            </motion.div>
-          ))
-        ) : (
-          <div className="text-center py-4">
-            <Bell className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-            <p className="text-gray-400 text-sm">No new notifications</p>
-          </div>
-        )}
-        
-        {notifications.length > 3 && (
-          <Button variant="ghost" className="w-full text-green-400 hover:bg-green-800/20 text-sm">
-            View All ({notifications.length})
-          </Button>
-        )}
+        <div>
+          <p className="text-gray-400 text-xs">{label}</p>
+          <p className="text-white font-semibold">
+            {value} {unit && <span className="text-gray-400 text-sm">{unit}</span>}
+          </p>
+        </div>
       </div>
     </motion.div>
   );
 };
 
-/**
- * Loading state component
- */
-const LoadingState = () => (
-  <div className="space-y-6">
-    {/* Date Header Skeleton */}
-    <div className="h-8 bg-gray-700 rounded w-48 animate-pulse"></div>
-    
-    {/* Cards Grid Skeleton */}
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {[1, 2, 3].map((i) => (
-        <div key={i} className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6 animate-pulse">
-          <div className="space-y-4">
-            <div className="h-6 bg-gray-700 rounded w-1/2"></div>
-            <div className="space-y-2">
-              <div className="h-4 bg-gray-700 rounded w-3/4"></div>
-              <div className="h-4 bg-gray-700 rounded w-1/2"></div>
-            </div>
-            <div className="h-10 bg-gray-700 rounded"></div>
+export default function TodayGlance({ data, isLoading = false }: TodayGlanceProps) {
+  if (isLoading) {
+    return (
+      <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-6 bg-gray-700 rounded w-1/3"></div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-20 bg-gray-700 rounded"></div>
+            ))}
           </div>
+          <div className="h-24 bg-gray-700 rounded"></div>
         </div>
-      ))}
-    </div>
-  </div>
-);
-
-/**
- * TodayGlance component with three gradient cards
- */
-export const TodayGlance: React.FC<TodayGlanceProps> = ({
-  data,
-  isLoading = false,
-  className,
-  gymId,
-}) => {
-  // TODO: Add TRPC hook integration when gymId is provided
-  // const hookData = gymId ? useMemberToday(gymId) : { data: undefined, isLoading: false };
-  // const todayData = data ?? hookData.data;
-  // const loading = isLoading || hookData.isLoading;
-  
-  const todayData = data;
-  const loading = isLoading;
-
-  // Show loading state
-  if (loading) {
-    return <LoadingState />;
+      </div>
+    );
   }
 
-  // Mock data for development (remove when TRPC is integrated)
-  const mockData: TodayData = todayData || {
-    attendance: {
-      lastCheckIn: new Date().toISOString(),
-      nextCheckOut: null,
-      weekStreak: 5,
-    },
-    classes: [
-      {
-        id: "1",
-        title: "Morning Yoga",
-        instructor: {
-          name: "Sarah Johnson",
-          avatar: "https://api.readdy.ai/avatar/sarah-johnson",
-        },
-        time: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(), // 2 hours from now
-        date: new Date().toISOString(),
-        capacity: { current: 12, max: 20 },
-        status: "ACTIVE",
-        registered: true,
-        difficulty: "Low",
-        category: "Flexibility",
-      },
-      {
-        id: "2",
-        title: "HIIT Training",
-        instructor: {
-          name: "Mike Chen",
-          avatar: "https://api.readdy.ai/avatar/mike-chen",
-        },
-        time: new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString(), // 4 hours from now
-        date: new Date().toISOString(),
-        capacity: { current: 18, max: 20 },
-        status: "ACTIVE",
-        registered: false,
-        difficulty: "High",
-        category: "Cardio",
-      },
-    ],
-    notifications: [
-      {
-        id: "1",
-        type: "CLASS_REMINDER",
-        title: "Morning Yoga starts in 30 minutes",
-        time: "30 min ago",
-        read: false,
-      },
-      {
-        id: "2",
-        type: "ACHIEVEMENT",
-        title: "Congratulations! 5-day streak achieved",
-        time: "2 hours ago",
-        read: false,
-      },
-      {
-        id: "3",
-        type: "PAYMENT_SUCCESS",
-        title: "Monthly subscription renewed successfully",
-        time: "1 day ago",
-        read: true,
-      },
-    ],
-  };
+  if (!data) {
+    return (
+      <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6">
+        <div className="text-center py-8">
+          <i className="ri-calendar-todo-line text-gray-600 text-4xl mb-4"></i>
+          <h3 className="text-lg font-semibold text-gray-400 mb-2">No Data Available</h3>
+          <p className="text-gray-500">Start tracking your daily activities</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={cn("w-full", className)}>
-      {/* Date Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="mb-6"
-      >
-        <h2 className="text-2xl font-bold text-white">{formatCurrentDate()}</h2>
-        <p className="text-gray-400 text-sm">Here's what's happening today</p>
-      </motion.div>
+    <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800">
+      {/* Header */}
+      <div className="border-b border-gray-800 p-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <i className="ri-calendar-todo-line text-red-400 text-2xl"></i>
+            <div>
+              <h2 className="text-xl font-bold text-white">Today at a Glance</h2>
+              <p className="text-sm text-gray-400">Your daily fitness summary</p>
+            </div>
+          </div>
+          {data.streak > 0 && (
+            <div className="flex items-center space-x-2 px-3 py-1 bg-red-600/10 rounded-lg">
+              <i className="ri-fire-line text-red-400"></i>
+              <span className="text-red-400 font-semibold">{data.streak} day streak</span>
+            </div>
+          )}
+        </div>
+      </div>
 
-      {/* Three Gradient Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <AttendanceCard data={mockData.attendance} />
-        <UpcomingClassesCard classes={mockData.classes} />
-        <NotificationsCard notifications={mockData.notifications} />
+      {/* Content */}
+      <div className="p-6 space-y-6">
+        {/* Quick Stats Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatsCard
+            icon="ri-checkbox-circle-line"
+            label="Workout Status"
+            value={data.workoutDone ? "Completed" : "Pending"}
+            color={data.workoutDone ? "green" : "yellow"}
+            delay={0.1}
+          />
+          <StatsCard
+            icon="ri-progress-4-line"
+            label="Plan Progress"
+            value={data.planProgress}
+            unit="%"
+            color="blue"
+            delay={0.2}
+          />
+          <StatsCard
+            icon="ri-fire-line"
+            label="Calories Burned"
+            value={data.calories}
+            unit="kcal"
+            color="red"
+            delay={0.3}
+          />
+          <StatsCard
+            icon="ri-drop-line"
+            label="Water Intake"
+            value={data.water}
+            unit="L"
+            color="blue"
+            delay={0.4}
+          />
+        </div>
+
+        {/* Next Class Section */}
+        {data.nextClass && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="bg-gradient-to-r from-red-600/10 to-red-800/10 p-4 rounded-lg border border-red-800/20"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <div className="p-3 bg-red-600/20 rounded-lg">
+                  <i className="ri-time-line text-red-400 text-xl"></i>
+                </div>
+                <div>
+                  <h4 className="text-white font-semibold">Next Class</h4>
+                  <p className="text-red-400 font-semibold">{data.nextClass.name}</p>
+                  <p className="text-gray-400 text-sm">
+                    {data.nextClass.time} • {data.nextClass.trainer}
+                  </p>
+                </div>
+              </div>
+              <button className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors text-sm font-medium">
+                Join Now
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Workout Status */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="bg-gray-800/50 p-4 rounded-lg border border-gray-700"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className={`p-3 rounded-lg ${data.workoutDone ? 'bg-green-600/20' : 'bg-yellow-600/20'}`}>
+                <i className={`${data.workoutDone ? 'ri-medal-line' : 'ri-alarm-line'} text-xl ${data.workoutDone ? 'text-green-400' : 'text-yellow-400'}`}></i>
+              </div>
+              <div>
+                <h4 className="text-white font-semibold">
+                  {data.workoutDone ? 'Great job! Workout completed' : 'Time to work out!'}
+                </h4>
+                <p className="text-gray-400 text-sm">
+                  {data.workoutDone 
+                    ? 'You\'ve completed your daily workout routine' 
+                    : 'Don\'t forget to complete your workout today'
+                  }
+                </p>
+              </div>
+            </div>
+            {!data.workoutDone && (
+              <button className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors text-sm font-medium">
+                Start Workout
+              </button>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Plan Progress Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7 }}
+          className="space-y-3"
+        >
+          <div className="flex justify-between items-center">
+            <h4 className="text-white font-semibold">Today's Plan Progress</h4>
+            <span className="text-red-400 font-semibold">{data.planProgress}%</span>
+          </div>
+          <div className="w-full bg-gray-800 rounded-full h-3">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${data.planProgress}%` }}
+              transition={{ duration: 1, delay: 0.8 }}
+              className="bg-gradient-to-r from-red-600 to-red-500 h-3 rounded-full"
+            ></motion.div>
+          </div>
+          <p className="text-gray-400 text-sm">
+            Keep going! You're doing great today.
+          </p>
+        </motion.div>
       </div>
     </div>
   );
-};
-
-export default TodayGlance;
+}

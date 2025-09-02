@@ -6,7 +6,6 @@ import {
   verifyUserGymAccess,
   getUserByClerkId,
 } from "@/lib/auth";
-import { MemberLayoutWrapper } from "@/components/member/MemberLayoutWrapper";
 
 interface UserGymLayoutProps {
   children: React.ReactNode;
@@ -54,8 +53,8 @@ export default async function UserGymLayout({
 
   // If all security checks pass, render the children with profile completion check
   return (
-    <MemberLayoutWrapper>
+    <>
       {children}
-    </MemberLayoutWrapper>
+    </>
   );
 }
