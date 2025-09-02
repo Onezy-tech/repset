@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Loader2, Plus, Wifi, WifiOff, Monitor, Smartphone, Server } from "lucide-react";
+import { Loader2, Plus, Wifi, WifiOff, Monitor, Smartphone, Server, RefreshCw, Copy, Trash2 } from "lucide-react";
+import { api } from "@/trpc/provider";
 
 interface BridgeDevice {
   id: string;
@@ -31,7 +32,42 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   const [loading, setLoading] = useState(true);
   const [pairing, setPairing] = useState(false);
   const [pairDialogOpen, setPairDialogOpen] = useState(false);
-  const [pairCode, setPairCode] = useState("");
+
+  // tRPC hooks for pair code management
+  const { data: pairCodeData, isLoading: pairCodeLoading, refetch: refetchPairCode } = api.gym.pairCode.getPairCode.useQuery(
+    { gymId },
+    { enabled: !!gymId }
+  );
+
+  const generatePairCodeMutation = api.gym.pairCode.generatePairCode.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message);
+      refetchPairCode();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to generate pair code");
+    },
+  });
+
+  const regeneratePairCodeMutation = api.gym.pairCode.regeneratePairCode.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message);
+      refetchPairCode();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to regenerate pair code");
+    },
+  });
+
+  const clearPairCodeMutation = api.gym.pairCode.clearPairCode.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message);
+      refetchPairCode();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to clear pair code");
+    },
+  });
 
   useEffect(() => {
     loadDevices();
@@ -53,10 +89,24 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
     }
   };
 
-  const generatePairCode = () => {
-    // Generate a simple pair code (in production, this should be more secure)
-    return gymId; // Using gymId as pair code for simplicity
+  const handleGeneratePairCode = () => {
+    generatePairCodeMutation.mutate({ gymId });
   };
+
+  const handleRegeneratePairCode = () => {
+    regeneratePairCodeMutation.mutate({ gymId });
+  };
+
+  const handleClearPairCode = () => {
+    clearPairCodeMutation.mutate({ gymId });
+  };
+
+  const handleCopyPairCode = (pairCode: string) => {
+    navigator.clipboard.writeText(pairCode);
+    toast.success("Pair code copied to clipboard");
+  };
+
+  const currentPairCode = pairCodeData?.data?.pairCode;
 
   const getPlatformIcon = (platform: string) => {
     switch (platform.toLowerCase()) {
@@ -117,38 +167,93 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
               <DialogHeader>
                 <DialogTitle>Pair New Bridge Device</DialogTitle>
                 <DialogDescription>
-                  Use this pair code to connect a new bridge device to this gym.
+                  Generate and use a secure pair code to connect a new bridge device to this gym.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
-                <div>
-                  <Label htmlFor="pairCode">Pair Code</Label>
-                  <div className="flex items-center space-x-2">
-                    <Input
-                      id="pairCode"
-                      value={generatePairCode()}
-                      readOnly
-                      className="font-mono bg-gray-50"
-                    />
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        navigator.clipboard.writeText(generatePairCode());
-                        toast.success("Pair code copied to clipboard");
-                      }}
-                    >
-                      Copy
-                    </Button>
+                {pairCodeLoading ? (
+                  <div className="flex items-center justify-center py-4">
+                    <Loader2 className="h-6 w-6 animate-spin" />
                   </div>
-                </div>
-                <div className="bg-blue-50 p-4 rounded-lg">
-                  <h4 className="font-medium text-blue-900 mb-2">Setup Instructions:</h4>
-                  <ol className="text-sm text-blue-800 space-y-1">
-                    <li>1. Download and install the Repset Bridge on the local computer</li>
-                    <li>2. Run the bridge with: <code className="bg-blue-100 px-1 rounded">./gym-door-bridge pair --code {generatePairCode()}</code></li>
-                    <li>3. The bridge will connect and appear in the list below</li>
-                  </ol>
-                </div>
+                ) : (
+                  <div>
+                    <Label htmlFor="pairCode">Pair Code</Label>
+                    {currentPairCode ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <Input
+                            id="pairCode"
+                            value={currentPairCode}
+                            readOnly
+                            className="font-mono bg-gray-50 text-lg tracking-wider"
+                          />
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleCopyPairCode(currentPairCode)}
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleRegeneratePairCode}
+                            disabled={regeneratePairCodeMutation.isPending}
+                          >
+                            {regeneratePairCodeMutation.isPending ? (
+                              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                            ) : (
+                              <RefreshCw className="h-4 w-4 mr-2" />
+                            )}
+                            Regenerate
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleClearPairCode}
+                            disabled={clearPairCodeMutation.isPending}
+                          >
+                            {clearPairCodeMutation.isPending ? (
+                              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                            ) : (
+                              <Trash2 className="h-4 w-4 mr-2" />
+                            )}
+                            Clear
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="text-sm text-gray-500 mb-2">
+                          No pair code generated. Click the button below to generate one.
+                        </div>
+                        <Button
+                          onClick={handleGeneratePairCode}
+                          disabled={generatePairCodeMutation.isPending}
+                        >
+                          {generatePairCodeMutation.isPending ? (
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          ) : (
+                            <Plus className="h-4 w-4 mr-2" />
+                          )}
+                          Generate Pair Code
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {currentPairCode && (
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <h4 className="font-medium text-blue-900 mb-2">Setup Instructions:</h4>
+                    <ol className="text-sm text-blue-800 space-y-1">
+                      <li>1. Download and install the Repset Bridge on the local computer</li>
+                      <li>2. Run the bridge with: <code className="bg-blue-100 px-1 rounded">./gym-door-bridge pair --code {currentPairCode}</code></li>
+                      <li>3. The bridge will connect and appear in the list below</li>
+                    </ol>
+                  </div>
+                )}
               </div>
             </DialogContent>
           </Dialog>
