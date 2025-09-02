@@ -12,7 +12,6 @@
 
 - [x] 2. Create SubscriptionCard client component with glassmorphism styling
 
-
   - Create 'use client' component with SubscriptionCardProps interface
   - Implement glassmorphism styling (bg-gray-900/50 backdrop-blur-sm border border-gray-800)
   - Add gradient header section (from-red-600/20 to-red-800/20) with crown icon
@@ -24,14 +23,6 @@
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
 - [x] 3. Build TodayGlance client component with three gradient cards
-
-
-
-
-
-
-
-
 
   - Create 'use client' component with grid-cols-1 lg:grid-cols-3 layout
   - Build Attendance card with blue gradient background and check-in time display
@@ -46,11 +37,6 @@
 
 - [x] 4. Create ProgressSection client component with tabbed interface and Recharts
 
-
-
-
-
-
   - Create 'use client' component with three tabs (Measurements, Workouts, Diet Plans)
   - Build tab navigation with icons (ruler, dumbbell, restaurant) and active states
   - Implement dynamic "Add" button that changes based on active tab
@@ -63,7 +49,8 @@
   - Add motion.div animations with key-based transitions between tabs
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
 
-- [ ] 5. Build ClassesSchedule client component with instructor avatars and capacity indicators
+- [x] 5. Build ClassesSchedule client component with instructor avatars and capacity indicators
+
 
   - Create 'use client' component with List/Calendar view toggle buttons
   - Implement class cards with instructor avatars using readdy.ai generated images

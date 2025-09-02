@@ -9,6 +9,7 @@ export { SubscriptionCard } from './SubscriptionCard';
 // Export dashboard components
 export { TodayGlance } from './TodayGlance';
 export { ProgressSection } from './ProgressSection';
+export { ClassesSchedule } from './ClassesSchedule';
 
 // Export modal components
 export { AddMeasurementModal } from './modals/AddMeasurementModal';

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { SubscriptionCard } from "@/components/member/SubscriptionCard";
-import { ProgressSection, TodayGlance } from "@/components/member";
+import { ProgressSection, TodayGlance, ClassesSchedule } from "@/components/member";
 
 interface MemberDashboardPageProps {
   params: { gymId: string };
@@ -30,6 +30,11 @@ export default function MemberDashboardPage({
           <TodayGlance gymId={gymId} />
         </div>
         <ProgressSection/>
+        
+        {/* Test ClassesSchedule component */}
+        <div className="max-w-4xl">
+          <ClassesSchedule gymId={gymId} />
+        </div>
       </div>
     </div>
   );
