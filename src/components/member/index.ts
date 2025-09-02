@@ -8,3 +8,10 @@ export { SubscriptionCard } from './SubscriptionCard';
 
 // Export dashboard components
 export { TodayGlance } from './TodayGlance';
+export { ProgressSection } from './ProgressSection';
+
+// Export modal components
+export { AddMeasurementModal } from './modals/AddMeasurementModal';
+export { AddWorkoutModal } from './modals/AddWorkoutModal';
+export { AddDietModal } from './modals/AddDietModal';
+export { WorkoutRoutineModal } from './modals/WorkoutRoutineModal';
