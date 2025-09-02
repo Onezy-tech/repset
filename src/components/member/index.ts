@@ -10,6 +10,7 @@ export { SubscriptionCard } from './SubscriptionCard';
 export { TodayGlance } from './TodayGlance';
 export { ProgressSection } from './ProgressSection';
 export { ClassesSchedule } from './ClassesSchedule';
+export { PaymentsSection } from './PaymentsSection';
 
 // Export modal components
 export { AddMeasurementModal } from './modals/AddMeasurementModal';
