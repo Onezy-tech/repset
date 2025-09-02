@@ -136,7 +136,7 @@ const GymProfilePage: React.FC<GymProfilePageProps> = ({ initialGymId }) => {
   const switcherGyms = gyms.map((g: any) => ({
     id: g.id,
     name: g.name,
-    thumbnail: g.images?.[0]?.url || "/placeholder-gym.jpg",
+    thumbnail: g.logoUrl,
     status: g.status,
     location: g.address || "Location not set",
     memberCount: g._count?.userRoles || 0,

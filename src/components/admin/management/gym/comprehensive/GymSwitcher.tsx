@@ -93,11 +93,11 @@ export default function GymSwitcher({
       >
         <div className="relative">
           <img
-            src={selected?.thumbnail || "/placeholder-gym.jpg"}
+            src={selected?.thumbnail || ""}
             alt={selected?.name || "Gym"}
             className="h-9 w-9 rounded-lg object-cover"
             onError={(e) =>
-              ((e.target as HTMLImageElement).src = "/placeholder-gym.jpg")
+              ((e.target as HTMLImageElement).src = "")
             }
           />
         </div>
@@ -180,12 +180,12 @@ export default function GymSwitcher({
                     >
                       <div className="relative">
                         <img
-                          src={g.thumbnail || "/placeholder-gym.jpg"}
+                          src={g.thumbnail || ""}
                           alt={g.name}
                           className="h-8 w-8 rounded-md object-cover"
                           onError={(e) =>
                             ((e.target as HTMLImageElement).src =
-                              "/placeholder-gym.jpg")
+                              "")
                           }
                         />
                         <span

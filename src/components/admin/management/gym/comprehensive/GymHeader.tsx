@@ -26,8 +26,6 @@ export default function GymHeader({ gymId }: GymHeaderProps) {
 
   const gymData = gymResponse?.data;
 
-  console.log("gymData", gymData);
-
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
       case "approved":

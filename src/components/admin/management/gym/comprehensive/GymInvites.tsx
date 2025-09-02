@@ -66,8 +66,6 @@ export default function GymInvites({ gymId }: GymInvitesProps) {
     sortOrder: "desc",
   });
 
-  console.log("inviteData", invitesResponse);
-
   const resendMutation = api.gym.invites.resend.useMutation({
     onSuccess: (data) => {
       toast.success(data.message);
