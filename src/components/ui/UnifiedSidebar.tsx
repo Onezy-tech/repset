@@ -17,7 +17,6 @@ import {
   BarChart2,
   Headphones,
   Briefcase,
-  Settings2,
   Plus,
   ChevronRight,
   ChevronDown,
@@ -34,9 +33,10 @@ import {
   Clock,
   Calendar as CalendarIcon,
   Heart,
-  MapPin,
+  X,
 } from "lucide-react";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
+import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -78,30 +78,116 @@ export default function UnifiedSidebar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [collapsed, setCollapsed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   // Persist collapsed state based on role
   const storageKey = `${role}_sidebar_collapsed`;
 
+  // Responsive breakpoint detection
   useEffect(() => {
-    const saved = localStorage.getItem(storageKey);
-    if (saved !== null) setCollapsed(saved === "1");
-  }, [storageKey]);
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Close mobile sidebar on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // Persist collapsed state based on role (desktop only)
+  useEffect(() => {
+    if (!isMobile) {
+      const saved = localStorage.getItem(storageKey);
+      if (saved !== null) setCollapsed(saved === "1");
+    }
+  }, [storageKey, isMobile]);
 
   useEffect(() => {
-    localStorage.setItem(storageKey, collapsed ? "1" : "0");
-  }, [collapsed, storageKey]);
+    if (!isMobile) {
+      localStorage.setItem(storageKey, collapsed ? "1" : "0");
+    }
+  }, [collapsed, storageKey, isMobile]);
 
-  // Keyboard shortcut: Cmd/Ctrl + B
+  // Keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
+      // Cmd/Ctrl + B to toggle sidebar (desktop only)
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b" && !isMobile) {
         e.preventDefault();
         setCollapsed((c) => !c);
+      }
+      // Escape to close mobile sidebar
+      if (e.key === "Escape" && mobileOpen) {
+        e.preventDefault();
+        setMobileOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [isMobile, mobileOpen]);
+
+  // Prevent body scroll when mobile sidebar is open
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [mobileOpen]);
+
+  // Touch gesture handling for mobile swipe-to-close
+  useEffect(() => {
+    if (!isMobile || !mobileOpen) return;
+
+    let startX = 0;
+    let currentX = 0;
+    let isDragging = false;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      startX = e.touches[0].clientX;
+      isDragging = true;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (!isDragging) return;
+      currentX = e.touches[0].clientX;
+      const deltaX = currentX - startX;
+      
+      // Only allow swipe from left edge to close
+      if (deltaX < -50 && startX < 100) {
+        setMobileOpen(false);
+        isDragging = false;
+      }
+    };
+
+    const handleTouchEnd = () => {
+      isDragging = false;
+    };
+
+    const sidebar = sidebarRef.current;
+    if (sidebar) {
+      sidebar.addEventListener('touchstart', handleTouchStart, { passive: true });
+      sidebar.addEventListener('touchmove', handleTouchMove, { passive: true });
+      sidebar.addEventListener('touchend', handleTouchEnd, { passive: true });
+    }
+
+    return () => {
+      if (sidebar) {
+        sidebar.removeEventListener('touchstart', handleTouchStart);
+        sidebar.removeEventListener('touchmove', handleTouchMove);
+        sidebar.removeEventListener('touchend', handleTouchEnd);
+      }
+    };
+  }, [isMobile, mobileOpen]);
 
   // Build navigation based on role
   const groups: Group[] = useMemo(() => {
@@ -475,6 +561,19 @@ export default function UnifiedSidebar({
 
   const isActive = (href: string) => pathname.startsWith(href);
 
+  // Focus management for accessibility
+  const focusFirstMenuItem = () => {
+    const firstMenuItem = sidebarRef.current?.querySelector('a[href]') as HTMLAnchorElement;
+    firstMenuItem?.focus();
+  };
+
+  // Handle mobile sidebar open with focus management
+  const handleMobileOpen = () => {
+    setMobileOpen(true);
+    // Focus first menu item after animation completes
+    setTimeout(focusFirstMenuItem, 300);
+  };
+
   // Scroll the active link into view
   useEffect(() => {
     const container = sidebarRef.current;
@@ -522,55 +621,86 @@ export default function UnifiedSidebar({
 
   return (
     <>
-      {/* Mobile top bar */}
-      <div
-        className="md:hidden flex items-center justify-between p-4 border-b"
-        style={{
-          backgroundColor: "var(--card)",
-          color: "var(--card-foreground)",
-          borderColor: "var(--border)",
-        }}
+      {/* Mobile hamburger button - positioned absolutely for overlay */}
+      <motion.button
+        onClick={handleMobileOpen}
+        className="fixed top-4 left-4 z-50 p-3 rounded-lg bg-background/90 backdrop-blur-sm border shadow-lg md:hidden touch-manipulation"
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        aria-label="Open navigation menu"
+        aria-expanded={mobileOpen}
       >
-        <h2 className="text-lg font-bold text-muted-foreground">
-          {branding.title}
-        </h2>
-        <button
-          onClick={() => setMobileOpen(true)}
-          className="p-2 rounded-md"
-          style={{ backgroundColor: "transparent", color: "var(--foreground)" }}
-          aria-label="Open sidebar"
-        >
-          <Menu className="w-6 h-6" />
-        </button>
-      </div>
+        <Menu className="w-5 h-5" />
+      </motion.button>
 
-      {/* Backdrop on mobile */}
-      <div
-        className={cn(
-          "fixed inset-0 z-40 transition-opacity md:hidden",
-          mobileOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
+      {/* Mobile backdrop */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
         )}
-        style={{ backgroundColor: "rgba(0,0,0,0.35)" }}
-        onClick={() => setMobileOpen(false)}
-      />
+      </AnimatePresence>
 
       {/* Sidebar */}
-      <aside
+      <motion.aside
         ref={sidebarRef}
+        initial={false}
+        animate={
+          isMobile
+            ? {
+                x: mobileOpen ? 0 : "-100%",
+              }
+            : {
+                width: collapsed ? "76px" : "256px",
+              }
+        }
+        transition={{
+          type: "spring",
+          damping: 25,
+          stiffness: 200,
+          duration: 0.3,
+        }}
         className={cn(
-          "relative z-40 h-screen border-r bg-gray-900 text-foreground",
-          "flex flex-col shadow-sm",
-          width
+          "flex flex-col bg-background border-r",
+          // Mobile: Fixed overlay sidebar
+          isMobile
+            ? "fixed top-0 left-0 z-50 h-full w-80 shadow-2xl"
+            : // Desktop: Responsive width with smooth transitions
+              "relative z-40 h-full shadow-sm"
         )}
-        aria-label={`${branding.title} Sidebar`}
+        aria-label={`${branding.title} Navigation`}
+        role="navigation"
+        aria-hidden={isMobile && !mobileOpen}
       >
         <SignedIn>
           {/* Top branding & controls */}
-          <div className="sticky top-0 z-30 flex items-center justify-between gap-2 p-3 border-b">
+          <motion.div 
+            className="sticky top-0 z-30 flex items-center justify-between gap-2 p-3 border-b bg-background/95 backdrop-blur-sm"
+            layout
+          >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex items-center justify-center">
+              {/* Mobile close button */}
+              <motion.button
+                onClick={() => setMobileOpen(false)}
+                className="p-1 rounded-md hover:bg-muted md:hidden"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                aria-label="Close sidebar"
+              >
+                <X className="w-4 h-4" />
+              </motion.button>
+
+              <motion.div 
+                className="flex items-center justify-center"
+                whileHover={{ scale: 1.05 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              >
                 <UserButton
                   appearance={{
                     elements: {
@@ -578,40 +708,55 @@ export default function UnifiedSidebar({
                     },
                   }}
                 />
-              </div>
-              {!collapsed && (
-                <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-muted-foreground">
-                    {branding.title}
-                  </h3>
-                  <p className="text-xs opacity-70">{branding.subtitle}</p>
-                </div>
-              )}
+              </motion.div>
+              
+              <AnimatePresence mode="wait">
+                {!collapsed && (
+                  <motion.div 
+                    className="min-w-0"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <h3 className="text-sm font-bold text-foreground">
+                      {branding.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">{branding.subtitle}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
-            {/* Collapse toggle (desktop) */}
-            <button
+            {/* Collapse toggle (desktop only) */}
+            <motion.button
               onClick={() => setCollapsed((c) => !c)}
-              className="rounded-md p-2 ml-7"
+              className="hidden md:flex rounded-md p-2 hover:bg-muted transition-colors"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              {collapsed ? (
+              <motion.div
+                animate={{ rotate: collapsed ? 0 : 180 }}
+                transition={{ duration: 0.2 }}
+              >
                 <ChevronRight className="w-4 h-4" />
-              ) : (
-                <ChevronLeft className="w-4 h-4" />
-              )}
-            </button>
-          </div>
+              </motion.div>
+            </motion.button>
+          </motion.div>
 
           {/* Navigation */}
           <TooltipProvider delayDuration={80}>
             {role === "superadmin" ? (
               // SuperAdmin style navigation
-              <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+              <motion.div 
+                className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"
+                layout
+              >
                 <nav className="p-2">
-                  <ul className="space-y-1">
-                    {groups.flatMap((group) =>
-                      group.items.map((item) => {
+                  <motion.ul className="space-y-1" layout>
+                    {groups.flatMap((group, groupIndex) =>
+                      group.items.map((item, itemIndex) => {
                         const Icon = item.icon;
                         const isActiveItem =
                           pathname === item.href ||
@@ -619,48 +764,70 @@ export default function UnifiedSidebar({
                             pathname?.startsWith(item.href));
 
                         const linkEl = (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            className={cn(
-                              "group relative flex items-center gap-3 rounded-lg px-2 py-2 text-sm",
-                              "transition-colors outline-none ring-0 focus-visible:ring-2 focus-visible:ring-primary/40",
-                              isActiveItem
-                                ? "bg-primary/10 text-foreground ring-1 ring-primary/20"
-                                : "text-muted-foreground hover:bg-muted"
-                            )}
-                            aria-current={isActiveItem ? "page" : undefined}
+                          <motion.div
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ 
+                              delay: (groupIndex * group.items.length + itemIndex) * 0.05,
+                              duration: 0.3 
+                            }}
+                            whileHover={{ x: 4 }}
+                            whileTap={{ scale: 0.98 }}
                           >
-                            {/* Active left accent bar */}
-                            <span
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={() => setMobileOpen(false)}
                               className={cn(
-                                "absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r",
-                                isActiveItem ? "bg-primary" : "bg-transparent"
-                              )}
-                            />
-                            <Icon
-                              className={cn(
-                                "h-5 w-5 shrink-0",
+                                "group relative flex items-center gap-3 rounded-lg px-2 text-sm",
+                                "transition-all duration-200 outline-none ring-0 focus-visible:ring-2 focus-visible:ring-primary/40",
+                                "touch-manipulation", // Improve touch responsiveness
+                                isMobile ? "py-3 min-h-[44px]" : "py-2", // Larger touch targets on mobile
                                 isActiveItem
-                                  ? "text-primary"
-                                  : "text-muted-foreground group-hover:text-foreground"
+                                  ? "bg-primary/10 text-foreground ring-1 ring-primary/20 shadow-sm"
+                                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
                               )}
-                              aria-hidden="true"
-                            />
-                            {!collapsed && (
-                              <span className="flex min-w-0 flex-1 items-center justify-between">
-                                <span className="truncate">{item.label}</span>
-                                {item.badge && (
-                                  <Badge
-                                    variant="secondary"
-                                    className="ml-2 shrink-0"
-                                  >
-                                    {item.badge}
-                                  </Badge>
+                              aria-current={isActiveItem ? "page" : undefined}
+                            >
+                              {/* Active left accent bar */}
+                              <motion.span
+                                className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-primary"
+                                initial={{ height: 0 }}
+                                animate={{ height: isActiveItem ? 24 : 0 }}
+                                transition={{ duration: 0.2 }}
+                              />
+                              <Icon
+                                className={cn(
+                                  "h-5 w-5 shrink-0 transition-colors",
+                                  isActiveItem
+                                    ? "text-primary"
+                                    : "text-muted-foreground group-hover:text-foreground"
                                 )}
-                              </span>
-                            )}
-                          </Link>
+                                aria-hidden="true"
+                              />
+                              <AnimatePresence mode="wait">
+                                {!collapsed && (
+                                  <motion.span 
+                                    className="flex min-w-0 flex-1 items-center justify-between"
+                                    initial={{ opacity: 0, width: 0 }}
+                                    animate={{ opacity: 1, width: "auto" }}
+                                    exit={{ opacity: 0, width: 0 }}
+                                    transition={{ duration: 0.2 }}
+                                  >
+                                    <span className="truncate">{item.label}</span>
+                                    {item.badge && (
+                                      <Badge
+                                        variant="secondary"
+                                        className="ml-2 shrink-0"
+                                      >
+                                        {item.badge}
+                                      </Badge>
+                                    )}
+                                  </motion.span>
+                                )}
+                              </AnimatePresence>
+                            </Link>
+                          </motion.div>
                         );
 
                         return (
@@ -681,113 +848,163 @@ export default function UnifiedSidebar({
                         );
                       })
                     )}
-                  </ul>
+                  </motion.ul>
                 </nav>
-              </div>
+              </motion.div>
             ) : (
               // Admin/Staff/Member style navigation with groups
-              <nav
+              <motion.nav
                 className={cn(
-                  "p-3 space-y-4 max-h-screen overflow-y-auto scrollbar-hide",
+                  "flex-1 p-3 space-y-4 overflow-y-auto scrollbar-hide",
                   collapsed && "px-2"
                 )}
+                layout
               >
-                {groups.map((group) => (
-                  <div key={group.label}>
+                {groups.map((group, groupIndex) => (
+                  <motion.div 
+                    key={group.label}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: groupIndex * 0.1, duration: 0.3 }}
+                  >
                     {/* Group header (hidden in collapsed mode) */}
-                    {!collapsed && (
-                      <button
-                        onClick={() => toggleGroup(group.label)}
-                        className="flex items-center w-full px-3 py-2 text-xs font-semibold rounded-lg"
-                        style={{ color: "var(--foreground)" }}
-                        aria-expanded={!!expanded[group.label]}
-                      >
-                        {expanded[group.label] ? (
-                          <ChevronDown className="w-4 h-4 mr-2" />
-                        ) : (
-                          <ChevronRight className="w-4 h-4 mr-2" />
-                        )}
-                        {group.label}
-                      </button>
-                    )}
+                    <AnimatePresence>
+                      {!collapsed && (
+                        <motion.button
+                          onClick={() => toggleGroup(group.label)}
+                          className="flex items-center w-full px-3 py-2 text-xs font-semibold rounded-lg hover:bg-muted transition-colors"
+                          aria-expanded={!!expanded[group.label]}
+                          whileHover={{ x: 2 }}
+                          whileTap={{ scale: 0.98 }}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -10 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <motion.div
+                            animate={{ rotate: expanded[group.label] ? 90 : 0 }}
+                            transition={{ duration: 0.2 }}
+                          >
+                            <ChevronRight className="w-4 h-4 mr-2" />
+                          </motion.div>
+                          {group.label}
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
 
                     {/* Items */}
-                    {(collapsed || expanded[group.label]) && (
-                      <div
-                        className={cn(
-                          !collapsed && "mt-2",
-                          !collapsed ? "pl-6 space-y-1" : "space-y-2"
-                        )}
-                      >
-                        {group.items.map((item) => {
-                          const Icon = item.icon;
-                          const active = isActive(item.href);
+                    <AnimatePresence>
+                      {(collapsed || expanded[group.label]) && (
+                        <motion.div
+                          className={cn(
+                            !collapsed && "mt-2",
+                            !collapsed ? "pl-6 space-y-1" : "space-y-2"
+                          )}
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.3 }}
+                        >
+                          {group.items.map((item, itemIndex) => {
+                            const Icon = item.icon;
+                            const active = isActive(item.href);
 
-                          const link = (
-                            <Link
-                              key={item.href}
-                              href={item.href}
-                              onClick={() => setMobileOpen(false)}
-                              data-active={active ? "true" : undefined}
-                              className={cn(
-                                "group relative flex items-center rounded-lg transition-colors",
-                                collapsed ? "justify-center p-2" : "px-3 py-2"
-                              )}
-                              style={{
-                                color: active
-                                  ? "var(--primary)"
-                                  : "var(--foreground)",
-                                backgroundColor: active
-                                  ? "color-mix(in srgb, var(--primary) 12%, transparent)"
-                                  : "transparent",
-                                borderRight: active
-                                  ? "3px solid var(--primary)"
-                                  : undefined,
-                              }}
-                            >
-                              {/* active indicator (left bar) */}
-                              {active && !collapsed && (
-                                <span
-                                  className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r"
-                                  style={{ backgroundColor: "var(--primary)" }}
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <Icon
-                                className={cn("w-5 h-5", !collapsed && "mr-3")}
-                              />
-                              {!collapsed && (
-                                <span className="font-medium truncate">
-                                  {item.label}
-                                </span>
-                              )}
-                              {!collapsed && item.badge && (
-                                <Badge
-                                  variant="secondary"
-                                  className="ml-2 shrink-0"
+                            const link = (
+                              <motion.div
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ 
+                                  delay: itemIndex * 0.05,
+                                  duration: 0.2 
+                                }}
+                                whileHover={{ 
+                                  x: collapsed ? 0 : 4,
+                                  scale: collapsed ? 1.05 : 1
+                                }}
+                                whileTap={{ scale: 0.98 }}
+                              >
+                                <Link
+                                  key={item.href}
+                                  href={item.href}
+                                  onClick={() => setMobileOpen(false)}
+                                  data-active={active ? "true" : undefined}
+                                  className={cn(
+                                    "group relative flex items-center rounded-lg transition-all duration-200",
+                                    "focus-visible:ring-2 focus-visible:ring-primary/40 outline-none",
+                                    "touch-manipulation", // Improve touch responsiveness
+                                    collapsed ? "justify-center p-2" : "px-3 py-3", // Larger touch targets
+                                    isMobile && "min-h-[44px]", // Ensure minimum touch target size
+                                    active
+                                      ? "bg-primary/10 text-primary shadow-sm"
+                                      : "text-foreground hover:bg-muted hover:text-foreground"
+                                  )}
                                 >
-                                  {item.badge}
-                                </Badge>
-                              )}
-                            </Link>
-                          );
+                                  {/* Active indicator (left bar) */}
+                                  <motion.span
+                                    className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-primary"
+                                    initial={{ height: 0 }}
+                                    animate={{ height: active && !collapsed ? 20 : 0 }}
+                                    transition={{ duration: 0.2 }}
+                                    aria-hidden="true"
+                                  />
+                                  <Icon
+                                    className={cn(
+                                      "w-5 h-5 transition-colors",
+                                      !collapsed && "mr-3",
+                                      active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                                    )}
+                                  />
+                                  <AnimatePresence mode="wait">
+                                    {!collapsed && (
+                                      <motion.span 
+                                        className="font-medium truncate flex-1"
+                                        initial={{ opacity: 0, width: 0 }}
+                                        animate={{ opacity: 1, width: "auto" }}
+                                        exit={{ opacity: 0, width: 0 }}
+                                        transition={{ duration: 0.2 }}
+                                      >
+                                        {item.label}
+                                      </motion.span>
+                                    )}
+                                  </AnimatePresence>
+                                  <AnimatePresence>
+                                    {!collapsed && item.badge && (
+                                      <motion.div
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.8 }}
+                                        transition={{ duration: 0.2 }}
+                                      >
+                                        <Badge
+                                          variant="secondary"
+                                          className="ml-2 shrink-0"
+                                        >
+                                          {item.badge}
+                                        </Badge>
+                                      </motion.div>
+                                    )}
+                                  </AnimatePresence>
+                                </Link>
+                              </motion.div>
+                            );
 
-                          return collapsed ? (
-                            <Tooltip key={item.href}>
-                              <TooltipTrigger asChild>{link}</TooltipTrigger>
-                              <TooltipContent side="right">
-                                {item.label}
-                              </TooltipContent>
-                            </Tooltip>
-                          ) : (
-                            <div key={item.href}>{link}</div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
+                            return collapsed ? (
+                              <Tooltip key={item.href}>
+                                <TooltipTrigger asChild>{link}</TooltipTrigger>
+                                <TooltipContent side="right">
+                                  {item.label}
+                                </TooltipContent>
+                              </Tooltip>
+                            ) : (
+                              <div key={item.href}>{link}</div>
+                            );
+                          })}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
                 ))}
-              </nav>
+              </motion.nav>
             )}
           </TooltipProvider>
 
@@ -795,28 +1012,42 @@ export default function UnifiedSidebar({
           {role === "superadmin" && (
             <>
               <Separator />
-              <div className="sticky bottom-0 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+              <motion.div 
+                className="sticky bottom-0 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+                layout
+              >
                 <div className="px-3 py-3">
                   <div className="flex items-center gap-2">
-                    <span className="relative inline-flex h-2.5 w-2.5">
+                    <motion.span 
+                      className="relative inline-flex h-2.5 w-2.5"
+                      whileHover={{ scale: 1.2 }}
+                    >
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500/60" />
                       <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
-                    </span>
-                    {!collapsed ? (
-                      <div className="min-w-0">
-                        <p className="text-xs font-medium leading-none">
-                          System Operational
-                        </p>
-                        <p className="mt-1 text-[11px] text-muted-foreground">
-                          All services running smoothly
-                        </p>
-                      </div>
-                    ) : (
-                      <span className="sr-only">System Operational</span>
-                    )}
+                    </motion.span>
+                    <AnimatePresence mode="wait">
+                      {!collapsed ? (
+                        <motion.div 
+                          className="min-w-0"
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -10 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <p className="text-xs font-medium leading-none">
+                            System Operational
+                          </p>
+                          <p className="mt-1 text-[11px] text-muted-foreground">
+                            All services running smoothly
+                          </p>
+                        </motion.div>
+                      ) : (
+                        <span className="sr-only">System Operational</span>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </>
           )}
         </SignedIn>
@@ -836,7 +1067,7 @@ export default function UnifiedSidebar({
             </SignInButton>
           </div>
         </SignedOut>
-      </aside>
+      </motion.aside>
     </>
   );
 }

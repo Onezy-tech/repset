@@ -1,0 +1,73 @@
+/* Responsive Sidebar Styles */
+:root {
+  --sidebar-width-collapsed: 76px;
+  --sidebar-width-expanded: 256px;
+  --sidebar-width-mobile: 280px;
+  --sidebar-transition-duration: 0.3s;
+  --sidebar-transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Layout height management */
+.layout-container {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.main-content {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Smooth transitions for sidebar width changes */
+.sidebar-transition {
+  transition: width var(--sidebar-transition-duration) var(--sidebar-transition-easing);
+}
+
+/* Mobile-specific touch improvements */
+@media (max-width: 767px) {
+  .sidebar-mobile-overlay {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  
+  /* Ensure touch targets are at least 44px */
+  .sidebar-nav-item {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
+
+/* Desktop-specific hover effects */
+@media (min-width: 768px) {
+  .sidebar-nav-item:hover {
+    transform: translateX(2px);
+  }
+  
+  .sidebar-collapse-btn:hover {
+    background-color: hsl(var(--muted));
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-transition,
+  .sidebar-nav-item {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .sidebar-nav-item[data-active="true"] {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+}
+
+/* Focus visible improvements */
+.sidebar-nav-item:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}

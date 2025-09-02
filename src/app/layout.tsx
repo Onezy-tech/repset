@@ -25,13 +25,15 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased">
+      <body className="antialiased h-full">
         <ClerkProvider>
           <TRPCProvider>
             <ErrorBoundary>
               <ServiceWorkerCleanup />
               <Loader />
-              {children}
+              <div className="h-full">
+                {children}
+              </div>
               <Toaster richColors position="top-right" />
             </ErrorBoundary>
           </TRPCProvider>
