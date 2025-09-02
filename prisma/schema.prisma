@@ -347,6 +347,7 @@ model Gym {
   phone                String? // Contact phone (optional)
   email                String? // Contact email (optional)
   website              String? // Website URL (optional)
+  pairCode             String?               @unique // Unique code for bridge device pairing
   latitude             Float? // Geographic coordinates for mapping
   longitude            Float? // Geographic coordinates for mapping
   timezone             String // Local timezone for scheduling
@@ -374,6 +375,7 @@ model Gym {
   MemberInvite         MemberInvite[]
   StaffInvite          StaffInvite[]
   supportTickets       SupportTicket[]       @relation("GymSupportTickets") // Support tickets for this gym
+  bridgeDevices        BridgeDevice[] // Bridge devices associated with this gym
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -955,10 +957,31 @@ model Attendance {
   updatedAt         DateTime           @updatedAt // Last update time
   staffProfileId    String? // Staff who recorded this (if manual)
   StaffProfile      StaffProfile?      @relation(fields: [staffProfileId], references: [id])
+  bridgeDeviceId    String? // Bridge device that recorded this (if applicable)
+  bridgeDevice      BridgeDevice?      @relation(fields: [bridgeDeviceId], references: [id])
 
   // Indexes for performance optimization
   @@index([userId, checkInAt]) // Optimize member attendance history
   @@index([gymId, checkInAt]) // Optimize gym attendance reports
   @@index([classId, userId]) // Optimize class attendance lookup
   @@index([staffProfileId]) // Optimize staff-recorded attendance
+  @@index([bridgeDeviceId]) // Optimize bridge device attendance lookup
+}
+
+
+model BridgeDevice {
+  id        String   @id @default(cuid())
+  deviceId  String   @unique
+  deviceKey String
+  hostname  String
+  platform  String
+  version   String
+  tier      String
+  status    String   @default("PAIRED")
+  gymId     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  gym    Gym         @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  events Attendance[]
 }
