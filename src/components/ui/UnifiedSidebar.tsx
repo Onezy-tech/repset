@@ -47,6 +47,8 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 
+import logo from "@/assets/Logo_No_Bg.png";
+
 type IconComponent = React.ComponentType<{ className?: string }>;
 
 interface NavItem {
@@ -621,17 +623,25 @@ export default function UnifiedSidebar({
 
   return (
     <>
-      {/* Mobile hamburger button - positioned absolutely for overlay */}
-      <motion.button
-        onClick={handleMobileOpen}
-        className="fixed top-4 left-4 z-50 p-3 rounded-lg bg-background/90 backdrop-blur-sm border shadow-lg md:hidden touch-manipulation"
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        aria-label="Open navigation menu"
-        aria-expanded={mobileOpen}
-      >
-        <Menu className="w-5 h-5" />
-      </motion.button>
+      {/* Mobile hamburger button - floating style to avoid header overlap */}
+      <AnimatePresence>
+        {!mobileOpen && (
+          <motion.button
+            onClick={handleMobileOpen}
+            className="fixed bottom-6 left-6 z-50 p-4 rounded-full bg-red-600 backdrop-blur-sm border border-red-500 shadow-xl md:hidden touch-manipulation"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            initial={{ scale: 0, rotate: -180 }}
+            animate={{ scale: 1, rotate: 0 }}
+            exit={{ scale: 0, rotate: 180 }}
+            transition={{ duration: 0.3, type: "spring" }}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            <Menu className="w-6 h-6 text-white" />
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       {/* Mobile backdrop */}
       <AnimatePresence>
@@ -667,7 +677,7 @@ export default function UnifiedSidebar({
           duration: 0.3,
         }}
         className={cn(
-          "flex flex-col bg-background border-r",
+          "flex flex-col bg-gray-900/95 backdrop-blur-xl border-r border-gray-800 transition-all duration-300",
           // Mobile: Fixed overlay sidebar
           isMobile
             ? "fixed top-0 left-0 z-50 h-full w-80 shadow-2xl"
@@ -681,34 +691,43 @@ export default function UnifiedSidebar({
         <SignedIn>
           {/* Top branding & controls */}
           <motion.div 
-            className="sticky top-0 z-30 flex items-center justify-between gap-2 p-3 border-b bg-background/95 backdrop-blur-sm"
+            className={cn(
+              "sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm",
+              collapsed ? "p-3" : "p-6"
+            )}
             layout
           >
             <div className="flex items-center gap-3 min-w-0">
               {/* Mobile close button */}
               <motion.button
                 onClick={() => setMobileOpen(false)}
-                className="p-1 rounded-md hover:bg-muted md:hidden"
+                className="p-1 rounded-md hover:bg-gray-800 md:hidden"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 aria-label="Close sidebar"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 text-gray-400" />
               </motion.button>
 
-              <motion.div 
-                className="flex items-center justify-center"
-                whileHover={{ scale: 1.05 }}
-                transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              >
-                <UserButton
-                  appearance={{
-                    elements: {
-                      avatarBox: collapsed ? "w-8 h-8" : "w-10 h-10",
-                    },
-                  }}
-                />
-              </motion.div>
+              {/* Logo - only show when not collapsed */}
+              {!collapsed && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="bg-white rounded-lg flex items-center justify-center border border-gray-700 transition-all duration-200 w-8 h-8">
+                      <img 
+                        src={logo as unknown as string} 
+                        alt="Repset Logo" 
+                        className="w-6 h-6 object-contain" 
+                      />
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    Repset {role === "superadmin" ? "Super Admin" : 
+                             role === "admin" ? "Admin" :
+                             role === "staff" ? "Staff" : "Member"}
+                  </TooltipContent>
+                </Tooltip>
+              )}
               
               <AnimatePresence mode="wait">
                 {!collapsed && (
@@ -719,41 +738,97 @@ export default function UnifiedSidebar({
                     exit={{ opacity: 0, x: -10 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <h3 className="text-sm font-bold text-foreground">
-                      {branding.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">{branding.subtitle}</p>
+                    <div className="text-white font-bold text-lg font-['Pacifico']">Repset</div>
+                    <div className="text-red-400 text-xs font-medium uppercase tracking-wide">
+                      {role === "superadmin" ? "Super Admin" : 
+                       role === "admin" ? "Admin" :
+                       role === "staff" ? "Staff" : "Member"}
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
 
             {/* Collapse toggle (desktop only) */}
-            <motion.button
-              onClick={() => setCollapsed((c) => !c)}
-              className="hidden md:flex rounded-md p-2 hover:bg-muted transition-colors"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              <motion.div
-                animate={{ rotate: collapsed ? 0 : 180 }}
-                transition={{ duration: 0.2 }}
-              >
-                <ChevronRight className="w-4 h-4" />
-              </motion.div>
-            </motion.button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <motion.button
+                  onClick={() => setCollapsed((c) => !c)}
+                  className={cn(
+                    "hidden md:flex rounded-md p-2 hover:bg-gray-800 transition-colors",
+                    collapsed && "mx-auto"
+                  )}
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                >
+                  <motion.div
+                    animate={{ rotate: collapsed ? 0 : 180 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <ChevronRight className="w-4 h-4 text-gray-400" />
+                  </motion.div>
+                </motion.button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              </TooltipContent>
+            </Tooltip>
           </motion.div>
+
+          {/* Member Info Card - only for member role */}
+          {role === "member" && !collapsed && (
+            <motion.div 
+              className="p-6 border-b border-gray-800"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <div className="flex items-center space-x-3 mb-4">
+                <div className="relative">
+                  <motion.div 
+                    className="flex items-center justify-center"
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                  >
+                    <UserButton
+                      appearance={{
+                        elements: {
+                          avatarBox: "w-12 h-12 ring-2 ring-red-600/20",
+                        },
+                      }}
+                    />
+                  </motion.div>
+                  <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-gray-900"></div>
+                </div>
+                <div className="flex-1">
+                  <div className="text-white font-semibold text-sm">
+                    {userId ? "Member" : "Guest User"}
+                  </div>
+                  <div className="text-gray-400 text-xs">member@example.com</div>
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <div className="px-2 py-1 rounded-full text-xs font-medium bg-red-600/20 text-red-400">
+                    Premium
+                  </div>
+                </div>
+                <div className="text-gray-400 text-xs">Elite Fitness Center</div>
+              </div>
+            </motion.div>
+          )}
 
           {/* Navigation */}
           <TooltipProvider delayDuration={80}>
             {role === "superadmin" ? (
               // SuperAdmin style navigation
               <motion.div 
-                className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"
+                className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800"
                 layout
               >
-                <nav className="p-2">
+                <nav className="p-6">
                   <motion.ul className="space-y-1" layout>
                     {groups.flatMap((group, groupIndex) =>
                       group.items.map((item, itemIndex) => {
@@ -780,18 +855,18 @@ export default function UnifiedSidebar({
                               onClick={() => setMobileOpen(false)}
                               className={cn(
                                 "group relative flex items-center justify-between rounded-lg px-3 text-sm",
-                                "transition-all duration-200 outline-none ring-0 focus-visible:ring-2 focus-visible:ring-primary/40",
+                                "transition-all duration-200 outline-none ring-0 focus-visible:ring-2 focus-visible:ring-red-400/40",
                                 "touch-manipulation", // Improve touch responsiveness
                                 isMobile ? "py-3 min-h-[44px]" : "py-2.5", // Better alignment and touch targets
                                 isActiveItem
-                                  ? "bg-primary/10 text-foreground ring-1 ring-primary/20 shadow-sm"
-                                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                                  ? "bg-red-600/20 text-red-400 ring-1 ring-red-600/20 shadow-sm"
+                                  : "text-gray-300 hover:bg-gray-800 hover:text-white"
                               )}
                               aria-current={isActiveItem ? "page" : undefined}
                             >
                               {/* Active left accent bar */}
                               <motion.span
-                                className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-primary"
+                                className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-red-600"
                                 initial={{ height: 0 }}
                                 animate={{ height: isActiveItem ? 20 : 0 }}
                                 transition={{ duration: 0.2 }}
@@ -800,10 +875,7 @@ export default function UnifiedSidebar({
                               {/* Left side: Icon and Text */}
                               <div className="flex items-center">
                                 <Icon
-                                  className={cn(
-                                    "w-5 h-5 transition-colors shrink-0 mr-3",
-                                    isActiveItem ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                                  )}
+                                  className="w-5 h-5 transition-colors shrink-0 mr-3"
                                 />
                                 <span className="font-medium text-sm">{item.label}</span>
                               </div>
@@ -846,8 +918,8 @@ export default function UnifiedSidebar({
               // Admin/Staff/Member style navigation with groups
               <motion.nav
                 className={cn(
-                  "flex-1 p-3 space-y-3 overflow-y-auto scrollbar-hide",
-                  collapsed && "px-2 space-y-2"
+                  "flex-1 space-y-6 overflow-y-auto scrollbar-hide",
+                  collapsed ? "px-2 py-3 space-y-2" : "p-6 space-y-6"
                 )}
                 layout
               >
@@ -861,26 +933,9 @@ export default function UnifiedSidebar({
                     {/* Group header (hidden in collapsed mode) */}
                     <AnimatePresence>
                       {!collapsed && (
-                        <motion.button
-                          onClick={() => toggleGroup(group.label)}
-                          className="flex items-center w-full px-3 py-2 text-xs font-semibold rounded-lg hover:bg-muted transition-colors mb-1"
-                          aria-expanded={!!expanded[group.label]}
-                          whileHover={{ x: 2 }}
-                          whileTap={{ scale: 0.98 }}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -10 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          <motion.div
-                            animate={{ rotate: expanded[group.label] ? 90 : 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="flex items-center justify-center w-4 h-4 mr-2"
-                          >
-                            <ChevronRight className="w-3 h-3" />
-                          </motion.div>
-                          <span className="text-muted-foreground uppercase tracking-wider">{group.label}</span>
-                        </motion.button>
+                        <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wide mb-3">
+                          {group.label}
+                        </h3>
                       )}
                     </AnimatePresence>
 
@@ -921,24 +976,34 @@ export default function UnifiedSidebar({
                                   onClick={() => setMobileOpen(false)}
                                   data-active={active ? "true" : undefined}
                                   className={cn(
-                                    "group relative flex items-center justify-between rounded-lg transition-all duration-200",
+                                    "group relative flex items-center justify-between rounded-lg transition-colors",
                                     "focus-visible:ring-2 focus-visible:ring-primary/40 outline-none",
                                     "touch-manipulation", // Improve touch responsiveness
-                                    collapsed ? "justify-center p-2" : "px-3 py-2.5", // Better padding for alignment
+                                    collapsed ? "justify-center p-3 mx-auto w-12 h-12" : "px-3 py-2", // Better padding for alignment
                                     isMobile && "min-h-[44px]", // Ensure minimum touch target size
                                     active
-                                      ? "bg-primary/10 text-primary shadow-sm"
-                                      : "text-foreground hover:bg-muted hover:text-foreground"
+                                      ? "bg-red-600/20 text-red-400 border border-red-600/30"
+                                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
                                   )}
                                 >
-                                  {/* Active indicator (left bar) */}
-                                  <motion.span
-                                    className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-primary"
-                                    initial={{ height: 0 }}
-                                    animate={{ height: active && !collapsed ? 20 : 0 }}
-                                    transition={{ duration: 0.2 }}
-                                    aria-hidden="true"
-                                  />
+                                  {/* Active indicator (left bar or dot for collapsed) */}
+                                  {!collapsed ? (
+                                    <motion.span
+                                      className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-red-600"
+                                      initial={{ height: 0 }}
+                                      animate={{ height: active ? 20 : 0 }}
+                                      transition={{ duration: 0.2 }}
+                                      aria-hidden="true"
+                                    />
+                                  ) : active ? (
+                                    <motion.span
+                                      className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-600"
+                                      initial={{ scale: 0 }}
+                                      animate={{ scale: 1 }}
+                                      transition={{ duration: 0.2 }}
+                                      aria-hidden="true"
+                                    />
+                                  ) : null}
                                   
                                   {/* Left side: Icon and Text */}
                                   <div className={cn(
@@ -947,9 +1012,9 @@ export default function UnifiedSidebar({
                                   )}>
                                     <Icon
                                       className={cn(
-                                        "w-5 h-5 transition-colors shrink-0",
-                                        !collapsed && "mr-3",
-                                        active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                                        "transition-colors shrink-0",
+                                        collapsed ? "w-6 h-6" : "w-5 h-5",
+                                        !collapsed && "mr-3"
                                       )}
                                     />
                                     <AnimatePresence mode="wait">
@@ -1010,12 +1075,34 @@ export default function UnifiedSidebar({
             )}
           </TooltipProvider>
 
+          {/* Motivational Quote for Member */}
+          {role === "member" && !collapsed && (
+            <motion.div 
+              className="p-6 border-t border-gray-800"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.2 }}
+            >
+              <div className="bg-gradient-to-r from-red-600/10 to-red-800/10 border border-red-600/20 rounded-lg p-4">
+                <div className="flex items-start space-x-3">
+                  <span className="text-red-400 text-lg">"</span>
+                  <div className="flex-1">
+                    <p className="text-gray-300 text-xs leading-relaxed italic">
+                      Your only competition is who you were yesterday.
+                    </p>
+                    <div className="text-red-400 text-xs font-medium mt-2">Daily Motivation</div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
           {/* Footer for SuperAdmin */}
           {role === "superadmin" && (
             <>
-              <Separator />
+              <Separator className="border-gray-800" />
               <motion.div 
-                className="sticky bottom-0 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+                className="sticky bottom-0 border-t border-gray-800 bg-gray-900/80 backdrop-blur supports-[backdrop-filter]:bg-gray-900/60"
                 layout
               >
                 <div className="px-3 py-3">
@@ -1036,10 +1123,10 @@ export default function UnifiedSidebar({
                           exit={{ opacity: 0, x: -10 }}
                           transition={{ duration: 0.2 }}
                         >
-                          <p className="text-xs font-medium leading-none">
+                          <p className="text-xs font-medium leading-none text-white">
                             System Operational
                           </p>
-                          <p className="mt-1 text-[11px] text-muted-foreground">
+                          <p className="mt-1 text-[11px] text-gray-400">
                             All services running smoothly
                           </p>
                         </motion.div>
@@ -1058,11 +1145,7 @@ export default function UnifiedSidebar({
           <div className="flex items-center justify-center h-full p-4">
             <SignInButton>
               <button
-                className="px-4 py-2 rounded-lg"
-                style={{
-                  backgroundColor: "var(--primary)",
-                  color: "var(--primary-foreground)",
-                }}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors"
               >
                 Sign in to access
               </button>
