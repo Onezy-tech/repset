@@ -17,6 +17,7 @@ import { gymStatusRouter } from "./status";
 import { gymPaymentsRouter } from "./payments/gymPayments";
 import { attendanceStatsRouter } from "./attendance/attendanceStats";
 import { invitesRouter } from "./invites";
+import { gymPairCodeRouter } from "./pairCode";
 
 export const gymRouter = router({
   create: createGymRouter,
@@ -36,6 +37,7 @@ export const gymRouter = router({
   status: gymStatusRouter,
   payments: gymPaymentsRouter,
   attendanceStats: attendanceStatsRouter,
+  pairCode: gymPairCodeRouter,
 });
 
 

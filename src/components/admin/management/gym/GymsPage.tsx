@@ -36,6 +36,8 @@ import { GymDetailsCard } from "./GymDetailsCard";
 import { GymAdmins } from "./GymAdmins";
 import { GymTrainers } from "./GymTrainers";
 import { GymMembersOverview } from "./GymMembersOverview";
+import BridgeManagement from "@/components/gym/BridgeManagement";
+import { useParams } from "next/navigation";
 
 const sections = [
   { id: "overview", label: "Overview", icon: "ri-dashboard-line" },
@@ -49,8 +51,11 @@ const sections = [
 ];
 
 function GymsPageInner() {
+  const params = useParams();
+  const gymIdFromParams = params?.gymId;
   const [selectedGymId, setSelectedGymId] = useState<string>();
   const [activeSection, setActiveSection] = useState<string>("overview");
+
 
   const {
     data: myGymsResp,
@@ -71,8 +76,12 @@ function GymsPageInner() {
 
   // Default selection
   useEffect(() => {
-    if (gyms.length && !selectedGymId) setSelectedGymId(gyms[0].id);
-  }, [gyms, selectedGymId]);
+    if (gymIdFromParams) {
+      // Convert possible array to string
+      const gymId = Array.isArray(gymIdFromParams) ? gymIdFromParams[0] : gymIdFromParams;
+      setSelectedGymId(gymId);
+    }
+  }, []);
 
   if (loadingGyms) return <InlineLoader />;
   if (errGyms || !myGymsResp?.success) {
@@ -110,7 +119,7 @@ function GymsPageInner() {
   const switcherGyms = gyms.map((g: any) => ({
     id: g.id,
     name: g.name,
-    thumbnail: g.images?.[0]?.url || "/placeholder-gym.jpg",
+    thumbnail: g.logoUrl || undefined,
     status: g.status,
     location: g.address || "Location not set",
     memberCount: g._count?.userRoles || 0,
@@ -177,6 +186,7 @@ function GymsPageInner() {
         {activeSection === "overview" && (
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8">
             <div className="xl:col-span-2 space-y-6">
+              <BridgeManagement gymId={selectedGymId} />
               <GymBasicInfo gymId={selectedGymId} />
               <GymWorkingHours gymId={selectedGymId} />
               <GymAmenities gymId={selectedGymId} />

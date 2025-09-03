@@ -5,7 +5,18 @@ import { GymStatus } from "@prisma/client";
 import { createGymInput } from "@/server/api/routers/gym/gymSchema";
 import { getEmailNotificationService } from "../email/emailNotificationService";
 import { formatWorkingHoursForStorage } from "@/lib/working-hours-utils";
-import { checkGymLimit } from "../platform/subscriptionService";
+import { randomBytes } from "crypto";
+
+/**
+ * Generate a secure random pair code for gym bridge device pairing
+ */
+function generateSecurePairCode(): string {
+  // Generate a secure random code with 12 characters (6 bytes = 12 hex chars)
+  const randomCode = randomBytes(6).toString('hex').toUpperCase();
+  
+  // Format as XXX-XXX-XXX for better readability
+  return `${randomCode.slice(0, 4)}-${randomCode.slice(4, 8)}-${randomCode.slice(8, 12)}`;
+}
 
 export async function createGym(
   ctx: { prisma: any; user: { id: string } },
@@ -77,6 +88,9 @@ export async function createGym(
       ? amenities
       : null;
 
+    // Generate initial pair code for the gym
+    const pairCode = generateSecurePairCode();
+
     const newGym = await tx.gym.create({
       data: {
         ...gymData,
@@ -87,6 +101,7 @@ export async function createGym(
         coverImageUrl: coverImageUrl || null,
         status: GymStatus.PENDING_APPROVAL,
         creatorId: adminProfile.id,
+        pairCode,
       },
     });
 
@@ -139,7 +154,6 @@ export async function createGym(
     try {
       const emailService = getEmailNotificationService();
       await emailService.sendGymRegistrationNotification(newGym.id);
-      console.log("Gym registration notification sent");
     } catch (error) {
       console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
