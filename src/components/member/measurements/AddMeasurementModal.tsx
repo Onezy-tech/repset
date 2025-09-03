@@ -3,8 +3,36 @@
 
 import { useState } from 'react';
 
-export default function AddMeasurementModal({ onClose }) {
-  const [formData, setFormData] = useState({
+interface MeasurementField {
+  key: keyof FormData;
+  label: string;
+  unit: string;
+  icon: string;
+  required: boolean;
+}
+
+interface FormData {
+  date: string;
+  weight: string;
+  bodyFat: string;
+  muscleMass: string;
+  chest: string;
+  waist: string;
+  hips: string;
+  bicep: string;
+  thigh: string;
+  neck: string;
+  forearm: string;
+  calf: string;
+  notes: string;
+}
+
+interface AddMeasurementModalProps {
+  onClose: () => void;
+}
+
+export default function AddMeasurementModal({ onClose }: AddMeasurementModalProps) {
+  const [formData, setFormData] = useState<FormData>({
     date: new Date().toISOString().split('T')[0],
     weight: '',
     bodyFat: '',
@@ -22,7 +50,7 @@ export default function AddMeasurementModal({ onClose }) {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const measurementFields = [
+  const measurementFields: MeasurementField[] = [
     { key: 'weight', label: 'Weight', unit: 'kg', icon: 'ri-scales-3-line', required: true },
     { key: 'bodyFat', label: 'Body Fat', unit: '%', icon: 'ri-pie-chart-line', required: false },
     { key: 'muscleMass', label: 'Muscle Mass', unit: 'kg', icon: 'ri-body-scan-line', required: false },
@@ -36,14 +64,14 @@ export default function AddMeasurementModal({ onClose }) {
     { key: 'calf', label: 'Calf', unit: 'cm', icon: 'ri-walk-line', required: false }
   ];
 
-  const handleInputChange = (key, value) => {
+  const handleInputChange = (key: keyof FormData, value: string) => {
     setFormData(prev => ({
       ...prev,
       [key]: value
     }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     

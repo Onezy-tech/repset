@@ -1,8 +1,21 @@
 
 'use client';
 
+interface MeasurementGoal {
+  id: string;
+  title: string;
+  current: number;
+  target: number;
+  unit: string;
+  progress: number;
+  deadline: string;
+  icon: string;
+  color: string;
+  status: 'on-track' | 'ahead' | 'behind' | 'achieved';
+}
+
 export default function MeasurementGoals() {
-  const goals = [
+  const goals: MeasurementGoal[] = [
     {
       id: 'target-weight',
       title: 'Target Weight',
@@ -37,13 +50,13 @@ export default function MeasurementGoals() {
       deadline: '2024-05-01',
       icon: 'ri-body-scan-line',
       color: 'from-green-500 to-green-600',
-      status: 'excellent'
+      status: 'achieved'
     }
   ];
 
-  const getStatusColor = (status) => {
+  const getStatusColor = (status: MeasurementGoal['status']) => {
     switch (status) {
-      case 'excellent': return 'text-green-400';
+      case 'achieved': return 'text-green-400';
       case 'ahead': return 'text-blue-400';
       case 'on-track': return 'text-yellow-400';
       case 'behind': return 'text-red-400';
@@ -51,9 +64,9 @@ export default function MeasurementGoals() {
     }
   };
 
-  const getStatusIcon = (status) => {
+  const getStatusIcon = (status: MeasurementGoal['status']) => {
     switch (status) {
-      case 'excellent': return 'ri-star-line';
+      case 'achieved': return 'ri-star-line';
       case 'ahead': return 'ri-rocket-line';
       case 'on-track': return 'ri-time-line';
       case 'behind': return 'ri-alarm-warning-line';
@@ -61,10 +74,10 @@ export default function MeasurementGoals() {
     }
   };
 
-  const getDaysRemaining = (deadline) => {
+  const getDaysRemaining = (deadline: string) => {
     const today = new Date();
     const deadlineDate = new Date(deadline);
-    const diffTime = deadlineDate - today;
+    const diffTime = deadlineDate.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
   };

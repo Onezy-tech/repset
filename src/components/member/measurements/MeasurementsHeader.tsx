@@ -3,7 +3,11 @@
 
 import { useState } from 'react';
 
-export default function MeasurementsHeader({ onAddMeasurement }) {
+interface MeasurementsHeaderProps {
+  onAddMeasurement: () => void;
+}
+
+export default function MeasurementsHeader({ onAddMeasurement }: MeasurementsHeaderProps) {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleRefresh = () => {

@@ -3,11 +3,28 @@
 
 import { useState } from 'react';
 
-export default function MeasurementHistory() {
-  const [sortBy, setSortBy] = useState('date');
-  const [sortDirection, setSortDirection] = useState('desc');
+interface Measurement {
+  id: number;
+  date: string;
+  weight: number;
+  bodyFat: number;
+  muscleMass: number;
+  chest: number;
+  waist: number;
+  hips: number;
+  bicep: number;
+  thigh: number;
+  notes?: string;
+}
 
-  const measurements = [
+type SortField = 'date' | 'weight' | 'bodyFat' | 'muscleMass';
+type SortDirection = 'asc' | 'desc';
+
+export default function MeasurementHistory() {
+  const [sortBy, setSortBy] = useState<SortField>('date');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+
+  const measurements: Measurement[] = [
     {
       id: 1,
       date: '2024-01-15',
@@ -62,7 +79,7 @@ export default function MeasurementHistory() {
     }
   ];
 
-  const handleSort = (field) => {
+  const handleSort = (field: SortField) => {
     if (sortBy === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
     } else {
@@ -71,7 +88,7 @@ export default function MeasurementHistory() {
     }
   };
 
-  const getTrendIcon = (current, previous) => {
+  const getTrendIcon = (current: number, previous?: number) => {
     if (!previous) return null;
     if (current > previous) return 'ri-arrow-up-line text-green-400';
     if (current < previous) return 'ri-arrow-down-line text-red-400';
