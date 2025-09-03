@@ -6,7 +6,6 @@ import {
   verifyUserGymAccess,
   getUserByClerkId,
 } from "@/lib/auth";
-import { MemberLayoutWrapper } from "@/components/member/MemberLayoutWrapper";
 
 interface UserGymLayoutProps {
   children: React.ReactNode;
@@ -54,20 +53,8 @@ export default async function UserGymLayout({
 
   // If all security checks pass, render the children with profile completion check
   return (
-    <MemberLayoutWrapper>
-      <div className="h-screen flex">
-        {/* Sidebar - fixed width, full height */}
-
-        {/* Main content area - with left margin for sidebar */}
-        <div className="flex-1 flex flex-col h-full">
-          {/* Header - fixed height */}
-
-          {/* Scrollable content */}
-          <main className="flex-1 bg-gray-50 p-4">
-            {children}
-          </main>
-        </div>
-      </div>
-    </MemberLayoutWrapper>
+    <>
+      {children}
+    </>
   );
 }

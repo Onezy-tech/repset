@@ -46,15 +46,14 @@ export default async function StaffLayout({
   }
 
   return (
-    <div className="flex min-w-screen max-h-screen overflow-hidden bg-gray-50">
-      <div className="flex-1" >
-        <AutoSidebar />
-      </div>
+    <div className="flex h-screen overflow-hidden bg-gray-50">
+      <AutoSidebar />
 
-      <div className="w-full h-screen flex flex-col overflow-auto scrollbar-hide">
+      <div className="flex-1 flex flex-col min-w-0 h-full">
         <AutoHeader />
-
-        <main className="p-4">{children}</main>
+        <main className="flex-1 overflow-auto p-4">
+          {children}
+        </main>
       </div>
     </div>
   );

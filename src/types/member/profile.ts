@@ -1,19 +1,13 @@
 /* -------------------- Profile Types -------------------- */
 
+import { GymSubscription } from './subscription';
+
 export type NotificationPrefs = {
   email: boolean;
   sms: boolean;
   push: boolean;
   classReminders: boolean;
   workoutReminders: boolean;
-};
-
-export type GymSubscription = {
-  status: 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'SUSPENDED' | string;
-  plan?: {
-    name?: string;
-  };
-  // Add other fields as needed
 };
 
 export type Profile = {

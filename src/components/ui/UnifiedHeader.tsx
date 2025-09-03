@@ -272,12 +272,12 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="relative"
+                    className="relative hover:bg-gray-800"
                     aria-label="Notifications"
                   >
-                    <Bell className="h-5 w-5 text-foreground/85 hover:text-foreground" />
+                    <Bell className="h-5 w-5 text-gray-300 hover:text-white" />
                     {notifications.length > 0 && (
-                      <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none text-primary-foreground">
+                      <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none text-white">
                         {notifications.length}
                       </span>
                     )}
@@ -287,26 +287,25 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
               <TooltipContent>Notifications</TooltipContent>
             </Tooltip>
 
-            <PopoverContent className="w-80 p-0" align="end">
-              <div className="px-3 py-2">
-                <p className="text-sm font-medium">Notifications</p>
-                <p className="text-xs text-foreground/70">
+            <PopoverContent className="w-80 p-0 bg-gray-800 border-gray-700" align="end">
+              <div className="px-3 py-2 border-b border-gray-700">
+                <p className="text-sm font-medium text-white">Notifications</p>
+                <p className="text-xs text-gray-400">
                   {role === 'superadmin' ? 'Latest platform activity' : 'Latest activity'}
                 </p>
               </div>
-              <Separator />
               <ul className="max-h-64 space-y-1 overflow-auto p-2">
                 {notifications.map((n) => (
                   <li
                     key={n.id}
-                    className="rounded-md p-2 hover:bg-muted/80"
+                    className="rounded-md p-2 hover:bg-gray-700"
                   >
-                    <p className="text-sm font-medium">{n.title}</p>
-                    <p className="text-xs text-foreground/70">{n.desc}</p>
+                    <p className="text-sm font-medium text-white">{n.title}</p>
+                    <p className="text-xs text-gray-400">{n.desc}</p>
                   </li>
                 ))}
                 {notifications.length === 0 && (
-                  <li className="p-3 text-center text-xs text-foreground/70">
+                  <li className="p-3 text-center text-xs text-gray-400">
                     You're all caught up.
                   </li>
                 )}
@@ -325,7 +324,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
           {
             icon: MessageSquareText,
             label: "Tickets",
-            action: () => router.push("/superadmin/tickets"),
+            action: () => router.push("/superadmin/support"),
             mobile: false,
           },
           {
@@ -383,7 +382,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
       <header
         className={cn(
           "sticky top-0 w-full border-b z-10",
-          "bg-gray-900 text-foreground"
+          "bg-gray-900/95 backdrop-blur-xl border-gray-800 text-white"
         )}
       >
         <div className="mx-auto px-3 sm:px-6">
@@ -393,31 +392,31 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
               <Link href={branding.logoHref} className="group flex items-center gap-3">
                 <div
                   className={cn(
-                    "relative overflow-hidden rounded-md transition-transform duration-200 group-hover:scale-105",
-                    role === 'superadmin' 
-                      ? "h-12 w-12 bg-foreground ring-1 ring-border" 
-                      : "h-9 w-9 bg-white border border-border"
+                    "relative overflow-hidden rounded-lg transition-transform duration-200 group-hover:scale-105",
+                    "h-10 w-10 bg-white border border-gray-700"
                   )}
                 >
-                  <img src={logo as unknown as string} alt="Repset Logo" className="absolute inset-0 h-full w-full object-contain" />
+                  <img 
+                    src={logo as unknown as string} 
+                    alt="Repset Logo" 
+                    className="absolute inset-0 h-full w-full object-contain p-1" 
+                  />
+                </div>
+                <div className="hidden sm:block">
+                  <div className="text-white font-bold text-lg font-['Pacifico']">Repset</div>
+                  <div className="text-xs text-gray-400 font-medium uppercase tracking-wide">
+                    {role === 'superadmin' ? 'Super Admin' : 
+                     role === 'admin' ? 'Admin' :
+                     role === 'staff' ? 'Staff' : 'Member'}
+                  </div>
                 </div>
               </Link>
 
+              {/* Separator */}
               <Separator
                 orientation="vertical"
-                className="hidden h-6 sm:inline-flex"
+                className="hidden h-6 md:inline-flex border-gray-700"
               />
-
-              <div className="hidden min-w-0 items-center gap-2 sm:flex">
-                <span className="truncate text-sm font-medium">
-                  {branding.title}
-                </span>
-                {role !== 'superadmin' && (
-                  <span className="truncate text-xs text-muted-foreground">
-                    {branding.context}
-                  </span>
-                )}
-              </div>
             </div>
 
             {/* Center: Command trigger (desktop) */}
@@ -428,14 +427,12 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                 aria-label="Open command palette"
                 className={cn(
                   "group w-full justify-start gap-2",
-                  role === 'superadmin'
-                    ? "bg-card/60 text-foreground/85 ring-1 ring-inset ring-border hover:bg-card hover:text-foreground"
-                    : "bg-card/60 text-foreground border-border"
+                  "bg-gray-800/60 text-gray-300 border-gray-700 hover:bg-gray-800 hover:text-white hover:border-gray-600"
                 )}
               >
-                <Search className="h-4 w-4 text-foreground/90 group-hover:text-foreground" />
+                <Search className="h-4 w-4 text-gray-400 group-hover:text-white" />
                 <span className="text-sm">Search or jump to…</span>
-                <span className="ml-auto inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] border-border/70">
+                <span className="ml-auto inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] border-gray-600 text-gray-400">
                   <CommandIcon className="h-3.5 w-3.5" /> K
                 </span>
               </Button>
@@ -450,11 +447,11 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="md:hidden"
+                      className="md:hidden hover:bg-gray-800"
                       onClick={() => setOpenCmd(true)}
                       aria-label="Search"
                     >
-                      <Search className="h-5 w-5 text-foreground/85 hover:text-foreground" />
+                      <Search className="h-5 w-5 text-gray-300 hover:text-white" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Search</TooltipContent>
@@ -480,11 +477,11 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="relative"
+                              className="relative hover:bg-gray-800"
                             >
-                              <action.icon className="h-5 w-5 text-foreground/85 hover:text-foreground" />
+                              <action.icon className="h-5 w-5 text-gray-300 hover:text-white" />
                               {action.badge && (
-                                <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none text-primary-foreground">
+                                <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none text-white">
                                   {action.badge}
                                 </span>
                               )}
@@ -496,11 +493,11 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                             size="icon"
                             onClick={action.action}
                             aria-label={action.label}
-                            className="relative"
+                            className="relative hover:bg-gray-800"
                           >
-                            <action.icon className="h-5 w-5 text-foreground/85 hover:text-foreground" />
+                            <action.icon className="h-5 w-5 text-gray-300 hover:text-white" />
                             {action.badge && (
-                              <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none text-primary-foreground">
+                              <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none text-white">
                                 {action.badge}
                               </span>
                             )}
@@ -515,7 +512,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
 
               <Separator
                 orientation="vertical"
-                className="mx-1 hidden h-6 sm:inline-flex"
+                className="mx-1 hidden h-6 sm:inline-flex border-gray-700"
               />
 
               {/* Auth */}
@@ -523,10 +520,10 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                 {role === 'superadmin' && (
                   <div className="hidden items-center gap-3 sm:flex">
                     <div className="min-w-0 text-right">
-                      <p className="truncate text-sm font-medium">
+                      <p className="truncate text-sm font-medium text-white">
                         {user?.fullName || "—"}
                       </p>
-                      <p className="truncate text-[11px] text-foreground/70">
+                      <p className="truncate text-[11px] text-gray-400">
                         {user?.primaryEmailAddress?.emailAddress}
                       </p>
                     </div>
@@ -557,7 +554,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
 
               <SignedOut>
                 <SignInButton mode="modal">
-                  <Button className="px-3" aria-label="Sign in">
+                  <Button className="px-3 bg-red-600 text-white hover:bg-red-700" aria-label="Sign in">
                     Sign In
                   </Button>
                 </SignInButton>

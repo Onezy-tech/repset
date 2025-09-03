@@ -25,20 +25,12 @@ export default async function SuperAdminLayout({
     redirect("/"); // Redirect to home if not superadmin
   }
   return (
-    <div className="h-screen w-full flex">
-      {/* Sidebar - fixed width, full height */}
-
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <AutoSidebar />
 
-      {/* Main content area - with left margin for sidebar */}
-      <div className="flex-1  flex flex-col h-full">
-        {/* Header - fixed height */}
-        <div className="h-16 sticky top-0 z-20 bg-gray-50 border-b border-gray-200">
-          <AutoHeader />
-        </div>
-
-        {/* Scrollable content */}
-        <main className="flex-1 overflow-y-auto bg-gray-50 p-4">
+      <div className="flex-1 flex flex-col min-w-0 h-full">
+        <AutoHeader />
+        <main className="flex-1 overflow-auto p-4">
           {children}
         </main>
       </div>
