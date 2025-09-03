@@ -1,447 +1,325 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  MessageCircle,
-  Phone,
-  Mail,
-  Ticket,
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  AlertCircle,
-  CheckCircle,
-  Plus,
-  HelpCircle,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import {
-  SupportSectionProps,
-  mockTickets,
-  mockFAQs,
-  FAQItem,
-} from "@/types/member/support";
-import {
-  SimpleSupportStatus,
-  SimpleSupportPriority,
-} from "@/types/simple-support";
-import { CreateTicketModal } from "./modals/CreateTicketModal";
-import { LiveChatModal } from "./modals/LiveChatModal";
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-/**
- * Get status badge configuration
- */
-const getStatusConfig = (status: SimpleSupportStatus) => {
-  switch (status) {
-    case "OPEN":
-      return {
-        icon: AlertCircle,
-        color: "text-red-400 bg-red-400/10 border-red-400/20",
-        label: "Open",
-      };
-    case "PENDING":
-      return {
-        icon: Clock,
-        color: "text-yellow-400 bg-yellow-400/10 border-yellow-400/20",
-        label: "In Progress",
-      };
-    case "RESOLVED":
-      return {
-        icon: CheckCircle,
-        color: "text-green-400 bg-green-400/10 border-green-400/20",
-        label: "Resolved",
-      };
-    default:
-      return {
-        icon: Clock,
-        color: "text-gray-400 bg-gray-400/10 border-gray-400/20",
-        label: "Unknown",
-      };
-  }
-};
+export default function SupportSection() {
+  const [showCreateTicket, setShowCreateTicket] = useState(false);
+  const [showLiveChat, setShowLiveChat] = useState(false);
 
-/**
- * Get priority badge configuration
- */
-const getPriorityConfig = (priority: SimpleSupportPriority) => {
-  switch (priority) {
-    case "HIGH":
-      return {
-        color: "text-red-400 bg-red-400/10 border-red-400/20",
-        label: "High",
-      };
-    case "MEDIUM":
-      return {
-        color: "text-yellow-400 bg-yellow-400/10 border-yellow-400/20",
-        label: "Medium",
-      };
-    case "LOW":
-      return {
-        color: "text-green-400 bg-green-400/10 border-green-400/20",
-        label: "Low",
-      };
-    default:
-      return {
-        color: "text-gray-400 bg-gray-400/10 border-gray-400/20",
-        label: "Unknown",
-      };
-  }
-};
+  const tickets = [
+    {
+      id: '1',
+      title: 'Equipment malfunction in weight room',
+      status: 'OPEN',
+      priority: 'HIGH',
+      createdAt: '2024-02-05',
+      lastMessage: 'We will send a technician today',
+      messageCount: 3
+    },
+    {
+      id: '2',
+      title: 'Question about membership benefits',
+      status: 'RESOLVED',
+      priority: 'MEDIUM',
+      createdAt: '2024-02-01',
+      lastMessage: 'Glad we could help!',
+      messageCount: 5
+    },
+    {
+      id: '3',
+      title: 'Class booking issue',
+      status: 'IN_PROGRESS',
+      priority: 'LOW',
+      createdAt: '2024-01-28',
+      lastMessage: 'Checking with our system admin',
+      messageCount: 2
+    }
+  ];
 
-/**
- * Status Badge Component
- */
-const StatusBadge: React.FC<{ status: SimpleSupportStatus }> = ({ status }) => {
-  const config = getStatusConfig(status);
-  const Icon = config.icon;
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'OPEN':
+        return 'text-red-400 bg-red-400/10';
+      case 'IN_PROGRESS':
+        return 'text-yellow-400 bg-yellow-400/10';
+      case 'RESOLVED':
+        return 'text-green-400 bg-green-400/10';
+      default:
+        return 'text-gray-400 bg-gray-400/10';
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'HIGH':
+        return 'text-red-400 bg-red-400/10';
+      case 'MEDIUM':
+        return 'text-yellow-400 bg-yellow-400/10';
+      case 'LOW':
+        return 'text-green-400 bg-green-400/10';
+      default:
+        return 'text-gray-400 bg-gray-400/10';
+    }
+  };
 
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border",
-        config.color
-      )}
-    >
-      <Icon className="h-3 w-3" />
-      {config.label}
-    </span>
-  );
-};
-
-/**
- * Priority Badge Component
- */
-const PriorityBadge: React.FC<{ priority: SimpleSupportPriority }> = ({
-  priority,
-}) => {
-  const config = getPriorityConfig(priority);
-
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border",
-        config.color
-      )}
-    >
-      {config.label}
-    </span>
-  );
-};
-
-/**
- * Contact Option Card Component
- */
-const ContactCard: React.FC<{
-  title: string;
-  description: string;
-  icon: React.ComponentType<{ className?: string }>;
-  gradient: string;
-  onClick: () => void;
-  delay: number;
-}> = ({ title, description, icon: Icon, gradient, onClick, delay }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.3, delay }}
-    whileHover={{ scale: 1.02 }}
-    whileTap={{ scale: 0.98 }}
-    onClick={onClick}
-    className={cn(
-      "bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6 cursor-pointer",
-      "relative overflow-hidden hover:border-gray-700 transition-colors"
-    )}
-  >
-    <div className={cn("absolute inset-0 opacity-10", gradient)} />
-    <div className="relative z-10">
-      <Icon className="h-8 w-8 text-white mb-4" />
-      <h4 className="text-lg font-semibold text-white mb-2">{title}</h4>
-      <p className="text-gray-400 text-sm">{description}</p>
-    </div>
-  </motion.div>
-);
-
-/**
- * FAQ Item Component
- */
-const FAQItemComponent: React.FC<{
-  faq: FAQItem;
-  isExpanded: boolean;
-  onToggle: () => void;
-  delay: number;
-}> = ({ faq, isExpanded, onToggle, delay }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 10 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.2, delay }}
-    className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl overflow-hidden"
-  >
-    <button
-      onClick={onToggle}
-      className="w-full p-4 text-left flex items-center justify-between hover:bg-gray-800/30 transition-colors"
-    >
-      <span className="text-white font-medium">{faq.question}</span>
-      <motion.div
-        animate={{ rotate: isExpanded ? 90 : 0 }}
-        transition={{ duration: 0.2 }}
-      >
-        <ChevronRight className="h-4 w-4 text-gray-400" />
-      </motion.div>
-    </button>
-    <AnimatePresence>
-      {isExpanded && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="border-t border-gray-800"
+    <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold text-white">Support Center</h2>
+        <button 
+          onClick={() => setShowCreateTicket(true)}
+          className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm rounded-lg transition-colors"
         >
-          <div className="p-4 text-gray-300 text-sm">{faq.answer}</div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  </motion.div>
-);
+          <i className="ri-add-line mr-2"></i>
+          New Ticket
+        </button>
+      </div>
 
-/**
- * Format date display
- */
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-};
+      {/* Quick Support Options */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <button 
+          onClick={() => setShowLiveChat(true)}
+          className="flex items-center space-x-3 p-4 bg-gradient-to-br from-blue-600/10 to-blue-800/10 border border-blue-600/20 rounded-lg hover:bg-blue-600/20 transition-colors group"
+        >
+          <div className="w-10 h-10 bg-blue-600/20 rounded-lg flex items-center justify-center group-hover:bg-blue-600/30 transition-colors">
+            <i className="ri-chat-3-line text-blue-400 text-lg"></i>
+          </div>
+          <div className="text-left">
+            <div className="text-white font-medium text-sm">Live Chat</div>
+            <div className="text-blue-400 text-xs">Get instant help</div>
+          </div>
+        </button>
 
-/**
- * SupportSection component with comprehensive support features
- */
-export const SupportSection: React.FC<SupportSectionProps> = ({
-  tickets = mockTickets,
-  isLoading = false,
-  className,
-}) => {
-  const [showCreateTicketModal, setShowCreateTicketModal] = useState(false);
-  const [showLiveChatModal, setShowLiveChatModal] = useState(false);
-  const [expandedFAQ, setExpandedFAQ] = useState<string | null>(null);
+        <button className="flex items-center space-x-3 p-4 bg-gradient-to-br from-green-600/10 to-green-800/10 border border-green-600/20 rounded-lg hover:bg-green-600/20 transition-colors group">
+          <div className="w-10 h-10 bg-green-600/20 rounded-lg flex items-center justify-center group-hover:bg-green-600/30 transition-colors">
+            <i className="ri-phone-line text-green-400 text-lg"></i>
+          </div>
+          <div className="text-left">
+            <div className="text-white font-medium text-sm">Call Support</div>
+            <div className="text-green-400 text-xs">+1 (555) 123-4567</div>
+          </div>
+        </button>
 
-  // Show loading state
-  if (isLoading) {
-    return (
-      <div className={cn("space-y-6", className)}>
-        {/* Contact Cards Loading */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6 animate-pulse"
+        <button className="flex items-center space-x-3 p-4 bg-gradient-to-br from-purple-600/10 to-purple-800/10 border border-purple-600/20 rounded-lg hover:bg-purple-600/20 transition-colors group">
+          <div className="w-10 h-10 bg-purple-600/20 rounded-lg flex items-center justify-center group-hover:bg-purple-600/30 transition-colors">
+            <i className="ri-mail-line text-purple-400 text-lg"></i>
+          </div>
+          <div className="text-left">
+            <div className="text-white font-medium text-sm">Email Us</div>
+            <div className="text-purple-400 text-xs">support@repset.com</div>
+          </div>
+        </button>
+      </div>
+
+      {/* Recent Tickets */}
+      <div className="mb-6">
+        <h3 className="text-white font-semibold mb-4">Recent Tickets</h3>
+        <div className="space-y-3">
+          {tickets.map((ticket) => (
+            <motion.div
+              key={ticket.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-gray-800/30 rounded-lg p-4 hover:bg-gray-800/50 transition-colors cursor-pointer"
             >
-              <div className="space-y-4">
-                <div className="h-8 w-8 bg-gray-700 rounded"></div>
-                <div className="space-y-2">
-                  <div className="h-5 bg-gray-700 rounded w-24"></div>
-                  <div className="h-4 bg-gray-700 rounded w-32"></div>
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex-1">
+                  <h4 className="text-white font-medium text-sm mb-1">{ticket.title}</h4>
+                  <p className="text-gray-400 text-xs">{ticket.lastMessage}</p>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(ticket.status)}`}>
+                    {ticket.status.replace('_', ' ')}
+                  </div>
+                  <div className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(ticket.priority)}`}>
+                    {ticket.priority}
+                  </div>
                 </div>
               </div>
-            </div>
+              <div className="flex items-center justify-between text-xs text-gray-500">
+                <span>Created: {new Date(ticket.createdAt).toLocaleDateString()}</span>
+                <div className="flex items-center space-x-1">
+                  <i className="ri-message-line"></i>
+                  <span>{ticket.messageCount} messages</span>
+                </div>
+              </div>
+            </motion.div>
           ))}
         </div>
+      </div>
 
-        {/* Tickets Loading */}
-        <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6">
-          <div className="space-y-4">
-            <div className="h-6 bg-gray-700 rounded w-48"></div>
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-20 bg-gray-700 rounded"></div>
-              ))}
-            </div>
+      {/* FAQ Section */}
+      <div className="border-t border-gray-800 pt-6">
+        <h3 className="text-white font-semibold mb-4">Frequently Asked Questions</h3>
+        <div className="space-y-3">
+          <div className="bg-gray-800/30 rounded-lg p-3">
+            <button className="w-full flex items-center justify-between text-left">
+              <span className="text-white text-sm font-medium">How do I cancel my membership?</span>
+              <i className="ri-arrow-right-s-line text-gray-400"></i>
+            </button>
+          </div>
+          <div className="bg-gray-800/30 rounded-lg p-3">
+            <button className="w-full flex items-center justify-between text-left">
+              <span className="text-white text-sm font-medium">Can I freeze my membership temporarily?</span>
+              <i className="ri-arrow-right-s-line text-gray-400"></i>
+            </button>
+          </div>
+          <div className="bg-gray-800/30 rounded-lg p-3">
+            <button className="w-full flex items-center justify-between text-left">
+              <span className="text-white text-sm font-medium">How do I book a personal training session?</span>
+              <i className="ri-arrow-right-s-line text-gray-400"></i>
+            </button>
           </div>
         </div>
       </div>
-    );
-  }
 
-  return (
-    <>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className={cn("space-y-6", className)}
-      >
-        {/* Contact Options */}
-        <div>
-          <h3 className="text-xl font-semibold text-white mb-4">Get Support</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ContactCard
-              title="Live Chat"
-              description="Chat with our support team in real-time"
-              icon={MessageCircle}
-              gradient="bg-gradient-to-br from-green-600 to-green-800"
-              onClick={() => setShowLiveChatModal(true)}
-              delay={0}
-            />
-            <ContactCard
-              title="Call Support"
-              description="Speak directly with our support team"
-              icon={Phone}
-              gradient="bg-gradient-to-br from-blue-600 to-blue-800"
-              onClick={() => window.open("tel:+1234567890")}
-              delay={0.1}
-            />
-            <ContactCard
-              title="Email Us"
-              description="Send us an email and we'll get back to you"
-              icon={Mail}
-              gradient="bg-gradient-to-br from-purple-600 to-purple-800"
-              onClick={() => window.open("mailto:support@gym.com")}
-              delay={0.2}
-            />
-          </div>
-        </div>
-
-        {/* Recent Tickets */}
-        <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl overflow-hidden">
-          <div className="p-6 border-b border-gray-800">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-xl font-semibold text-white mb-1">
-                  Recent Tickets
-                </h3>
-                <p className="text-gray-400 text-sm">
-                  Track your support requests
-                </p>
-              </div>
-              <motion.div
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button
-                  onClick={() => setShowCreateTicketModal(true)}
-                  className="bg-red-600 hover:bg-red-700 text-white"
+      {/* Create Ticket Modal */}
+      <AnimatePresence>
+        {showCreateTicket && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => setShowCreateTicket(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-gray-900 border border-gray-800 rounded-xl p-6 w-full max-w-md"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-white font-bold text-lg">Create Support Ticket</h3>
+                <button
+                  onClick={() => setShowCreateTicket(false)}
+                  className="text-gray-400 hover:text-white transition-colors"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Ticket
-                </Button>
-              </motion.div>
-            </div>
-          </div>
+                  <i className="ri-close-line text-xl"></i>
+                </button>
+              </div>
 
-          <div className="p-6">
-            {tickets.length === 0 ? (
-              <div className="text-center py-8">
-                <Ticket className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h4 className="text-lg font-medium text-white mb-2">
-                  No tickets yet
-                </h4>
-                <p className="text-gray-400 mb-4">
-                  You haven't created any support tickets
-                </p>
-                <Button
-                  onClick={() => setShowCreateTicketModal(true)}
-                  className="bg-red-600 hover:bg-red-700 text-white"
+              <form className="space-y-4">
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">Subject</label>
+                  <input
+                    type="text"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:border-red-600 focus:outline-none"
+                    placeholder="Brief description of your issue"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">Priority</label>
+                  <select className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:border-red-600 focus:outline-none pr-8">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">Description</label>
+                  <textarea
+                    rows={4}
+                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:border-red-600 focus:outline-none resize-none"
+                    placeholder="Please provide detailed information about your issue..."
+                    maxLength={500}
+                  ></textarea>
+                  <div className="text-right text-xs text-gray-500 mt-1">0/500 characters</div>
+                </div>
+
+                <div className="flex space-x-3 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateTicket(false)}
+                    className="flex-1 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+                  >
+                    Create Ticket
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Live Chat Modal */}
+      <AnimatePresence>
+        {showLiveChat && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => setShowLiveChat(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-gray-900 border border-gray-800 rounded-xl w-full max-w-md h-96 flex flex-col"
+            >
+              <div className="flex items-center justify-between p-4 border-b border-gray-800">
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                    <i className="ri-customer-service-line text-white text-sm"></i>
+                  </div>
+                  <div>
+                    <h3 className="text-white font-medium text-sm">Live Support</h3>
+                    <div className="flex items-center space-x-1">
+                      <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                      <span className="text-green-400 text-xs">Online</span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowLiveChat(false)}
+                  className="text-gray-400 hover:text-white transition-colors"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Your First Ticket
-                </Button>
+                  <i className="ri-close-line text-xl"></i>
+                </button>
               </div>
-            ) : (
-              <div className="space-y-4">
-                <AnimatePresence>
-                  {tickets.map((ticket, index) => (
-                    <motion.div
-                      key={ticket.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2, delay: index * 0.05 }}
-                      className="bg-gray-800/50 border border-gray-700 rounded-lg p-4 hover:bg-gray-800/70 transition-colors"
-                    >
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="text-white font-medium">
-                              {ticket.subject}
-                            </h4>
-                            <span className="text-gray-400 text-sm">
-                              #{ticket.ticketNumber}
-                            </span>
-                          </div>
-                          <p className="text-gray-400 text-sm line-clamp-2">
-                            {ticket.description}
-                          </p>
-                        </div>
-                        <div className="flex flex-col gap-2 ml-4">
-                          <StatusBadge status={ticket.status} />
-                          <PriorityBadge priority={ticket.priority} />
-                        </div>
-                      </div>
 
-                      <div className="flex items-center justify-between text-sm text-gray-400">
-                        <div className="flex items-center gap-4">
-                          <span>Created {formatDate(ticket.createdAt)}</span>
-                          <span>{ticket.messageCount} messages</span>
-                        </div>
-                        {ticket.lastMessageAt && (
-                          <span>
-                            Last message {formatDate(ticket.lastMessageAt)}
-                          </span>
-                        )}
-                      </div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
+              <div className="flex-1 p-4 overflow-y-auto">
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-2">
+                    <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                      <i className="ri-customer-service-line text-white text-xs"></i>
+                    </div>
+                    <div className="bg-gray-800 rounded-lg p-3 max-w-xs">
+                      <p className="text-white text-sm">Hello! How can I help you today?</p>
+                      <span className="text-gray-500 text-xs">Just now</span>
+                    </div>
+                  </div>
+                </div>
               </div>
-            )}
-          </div>
-        </div>
 
-        {/* FAQ Section */}
-        <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl overflow-hidden">
-          <div className="p-6 border-b border-gray-800">
-            <div className="flex items-center gap-3">
-              <HelpCircle className="h-5 w-5 text-blue-400" />
-              <div>
-                <h3 className="text-xl font-semibold text-white">
-                  Frequently Asked Questions
-                </h3>
-                <p className="text-gray-400 text-sm">
-                  Find quick answers to common questions
-                </p>
+              <div className="p-4 border-t border-gray-800">
+                <div className="flex space-x-2">
+                  <input
+                    type="text"
+                    placeholder="Type your message..."
+                    className="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:border-blue-600 focus:outline-none"
+                  />
+                  <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                    <i className="ri-send-plane-line"></i>
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
-
-          <div className="p-6 space-y-3">
-            {mockFAQs.map((faq, index) => (
-              <FAQItemComponent
-                key={faq.id}
-                faq={faq}
-                isExpanded={expandedFAQ === faq.id}
-                onToggle={() =>
-                  setExpandedFAQ(expandedFAQ === faq.id ? null : faq.id)
-                }
-                delay={index * 0.05}
-              />
-            ))}
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Modals */}
-      <CreateTicketModal
-        isOpen={showCreateTicketModal}
-        onClose={() => setShowCreateTicketModal(false)}
-      />
-      <LiveChatModal
-        isOpen={showLiveChatModal}
-        onClose={() => setShowLiveChatModal(false)}
-      />
-    </>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
-};
-
-export default SupportSection;
+}

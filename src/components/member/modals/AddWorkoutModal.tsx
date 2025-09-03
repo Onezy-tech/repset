@@ -1,354 +1,382 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Dumbbell, Clock, Target, Plus, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { AddWorkoutModalProps } from "@/types/member/progress";
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-interface WorkoutFormData {
-  title: string;
-  type: string;
-  difficulty: 'Beginner' | 'Intermediate' | 'Advanced' | '';
-  duration: string;
-  description: string;
-  targetMuscles: string[];
-  exercises: Array<{
-    id: string;
-    name: string;
-    sets: string;
-    reps: string;
-    rest: string;
-  }>;
+interface AddWorkoutModalProps {
+  isOpen: boolean;
+  onClose: () => void;
 }
 
-const workoutTypes = [
-  'Strength Training',
-  'Cardio',
-  'HIIT',
-  'Flexibility',
-  'Powerlifting',
-  'Bodybuilding',
-  'Functional',
-];
-
-const muscleGroups = [
-  'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Glutes', 'Calves'
-];
-
-export const AddWorkoutModal: React.FC<AddWorkoutModalProps> = ({
-  isOpen,
-  onClose,
-}) => {
-  const [formData, setFormData] = useState<WorkoutFormData>({
+export default function AddWorkoutModal({ isOpen, onClose }: AddWorkoutModalProps) {
+  const [formData, setFormData] = useState({
     title: '',
     type: '',
-    difficulty: '',
-    duration: '',
+    difficulty: 'INTERMEDIATE',
+    estimatedDuration: '',
     description: '',
-    targetMuscles: [],
-    exercises: [{ id: '1', name: '', sets: '', reps: '', rest: '' }],
+    targetMuscles: [] as string[],
+    weeklySchedule: [] as string[],
+    exercises: [] as Array<{
+      name: string;
+      sets: string;
+      reps: string;
+      weight: string;
+      restTime: string;
+    }>
   });
+
+  const workoutTypes = [
+    'Push Day', 'Pull Day', 'Legs', 'Cardio', 'Full Body', 'Upper Body', 'Lower Body', 'Custom'
+  ];
+
+  const muscleGroups = [
+    'Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Glutes', 'Core', 'Calves'
+  ];
+
+  const weekDays = [
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'
+  ];
+
+  const difficultyLevels = [
+    { value: 'BEGINNER', label: 'Beginner', color: 'text-green-400' },
+    { value: 'INTERMEDIATE', label: 'Intermediate', color: 'text-yellow-400' },
+    { value: 'ADVANCED', label: 'Advanced', color: 'text-red-400' }
+  ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement TRPC mutation for adding workout
-    console.log('Adding workout:', formData);
+    console.log('Workout data:', formData);
     onClose();
-    // Reset form
-    setFormData({
-      title: '',
-      type: '',
-      difficulty: '',
-      duration: '',
-      description: '',
-      targetMuscles: [],
-      exercises: [{ id: '1', name: '', sets: '', reps: '', rest: '' }],
-    });
   };
 
-  const addExercise = () => {
-    setFormData({
-      ...formData,
-      exercises: [
-        ...formData.exercises,
-        { id: Date.now().toString(), name: '', sets: '', reps: '', rest: '' }
-      ]
-    });
-  };
-
-  const removeExercise = (id: string) => {
-    setFormData({
-      ...formData,
-      exercises: formData.exercises.filter(ex => ex.id !== id)
-    });
-  };
-
-  const updateExercise = (id: string, field: string, value: string) => {
-    setFormData({
-      ...formData,
-      exercises: formData.exercises.map(ex =>
-        ex.id === id ? { ...ex, [field]: value } : ex
-      )
-    });
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
   };
 
   const toggleMuscleGroup = (muscle: string) => {
-    setFormData({
-      ...formData,
-      targetMuscles: formData.targetMuscles.includes(muscle)
-        ? formData.targetMuscles.filter(m => m !== muscle)
-        : [...formData.targetMuscles, muscle]
-    });
+    setFormData(prev => ({
+      ...prev,
+      targetMuscles: prev.targetMuscles.includes(muscle)
+        ? prev.targetMuscles.filter(m => m !== muscle)
+        : [...prev.targetMuscles, muscle]
+    }));
+  };
+
+  const toggleWeekDay = (day: string) => {
+    setFormData(prev => ({
+      ...prev,
+      weeklySchedule: prev.weeklySchedule.includes(day)
+        ? prev.weeklySchedule.filter(d => d !== day)
+        : [...prev.weeklySchedule, day]
+    }));
+  };
+
+  const addExercise = () => {
+    setFormData(prev => ({
+      ...prev,
+      exercises: [...prev.exercises, {
+        name: '',
+        sets: '',
+        reps: '',
+        weight: '',
+        restTime: ''
+      }]
+    }));
+  };
+
+  const removeExercise = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      exercises: prev.exercises.filter((_, i) => i !== index)
+    }));
+  };
+
+  const updateExercise = (index: number, field: string, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      exercises: prev.exercises.map((exercise, i) => 
+        i === index ? { ...exercise, [field]: value } : exercise
+      )
+    }));
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <>
-          {/* Backdrop */}
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
-            onClick={onClose}
-          />
-
-          {/* Modal */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            className="bg-gray-900 rounded-xl border border-gray-800 p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto"
           >
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              {/* Header */}
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <Dumbbell className="h-5 w-5 text-red-400" />
-                  <h3 className="text-lg font-semibold text-white">Create Workout Routine</h3>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onClose}
-                  className="text-gray-400 hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-white">Create New Workout</h2>
+              <button
+                onClick={onClose}
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                <i className="ri-close-line text-xl"></i>
+              </button>
+            </div>
 
-              {/* Form */}
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Basic Info */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="title" className="text-gray-300">Workout Title</Label>
-                    <Input
-                      id="title"
-                      value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className="bg-gray-800 border-gray-700 text-white focus:ring-2 focus:ring-red-500"
-                      placeholder="e.g., Push Day - Upper Body"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-gray-300">Workout Type</Label>
-                    <Select
-                      value={formData.type}
-                      onValueChange={(value) => setFormData({ ...formData, type: value })}
-                    >
-                      <SelectTrigger className="bg-gray-800 border-gray-700 text-white focus:ring-2 focus:ring-red-500">
-                        <SelectValue placeholder="Select type" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-gray-800 border-gray-700">
-                        {workoutTypes.map((type) => (
-                          <SelectItem key={type} value={type} className="text-white hover:bg-gray-700">
-                            {type}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-gray-300">Difficulty</Label>
-                    <Select
-                      value={formData.difficulty}
-                      onValueChange={(value) => setFormData({ ...formData, difficulty: value as any })}
-                    >
-                      <SelectTrigger className="bg-gray-800 border-gray-700 text-white focus:ring-2 focus:ring-red-500">
-                        <SelectValue placeholder="Select difficulty" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-gray-800 border-gray-700">
-                        <SelectItem value="Beginner" className="text-white hover:bg-gray-700">Beginner</SelectItem>
-                        <SelectItem value="Intermediate" className="text-white hover:bg-gray-700">Intermediate</SelectItem>
-                        <SelectItem value="Advanced" className="text-white hover:bg-gray-700">Advanced</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="duration" className="text-gray-300 flex items-center gap-1">
-                      <Clock className="h-4 w-4" />
-                      Duration (minutes)
-                    </Label>
-                    <Input
-                      id="duration"
-                      type="number"
-                      value={formData.duration}
-                      onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                      className="bg-gray-800 border-gray-700 text-white focus:ring-2 focus:ring-red-500"
-                      placeholder="60"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Description */}
-                <div className="space-y-2">
-                  <Label htmlFor="description" className="text-gray-300">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="bg-gray-800 border-gray-700 text-white focus:ring-2 focus:ring-red-500"
-                    placeholder="Describe your workout routine..."
-                    rows={3}
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Basic Info */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Workout Title *
+                  </label>
+                  <input
+                    type="text"
+                    name="title"
+                    value={formData.title}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    placeholder="Push Day Workout"
+                    required
                   />
                 </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Workout Type *
+                  </label>
+                  <select
+                    name="type"
+                    value={formData.type}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent pr-8"
+                    required
+                  >
+                    <option value="">Select workout type</option>
+                    {workoutTypes.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
 
-                {/* Target Muscle Groups */}
-                <div className="space-y-2">
-                  <Label className="text-gray-300 flex items-center gap-1">
-                    <Target className="h-4 w-4" />
-                    Target Muscle Groups
-                  </Label>
-                  <div className="flex flex-wrap gap-2">
-                    {muscleGroups.map((muscle) => (
-                      <Badge
-                        key={muscle}
-                        variant={formData.targetMuscles.includes(muscle) ? "default" : "outline"}
-                        className={`cursor-pointer transition-colors ${
-                          formData.targetMuscles.includes(muscle)
-                            ? "bg-red-600 text-white hover:bg-red-700"
-                            : "border-gray-600 text-gray-300 hover:bg-gray-800"
+              {/* Difficulty and Duration */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Difficulty Level
+                  </label>
+                  <div className="flex space-x-2">
+                    {difficultyLevels.map(level => (
+                      <button
+                        key={level.value}
+                        type="button"
+                        onClick={() => setFormData(prev => ({ ...prev, difficulty: level.value }))}
+                        className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                          formData.difficulty === level.value
+                            ? 'bg-red-600 text-white'
+                            : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
                         }`}
-                        onClick={() => toggleMuscleGroup(muscle)}
                       >
-                        {muscle}
-                      </Badge>
+                        {level.label}
+                      </button>
                     ))}
                   </div>
                 </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Estimated Duration (minutes)
+                  </label>
+                  <input
+                    type="number"
+                    name="estimatedDuration"
+                    value={formData.estimatedDuration}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    placeholder="60"
+                    min="15"
+                    max="180"
+                  />
+                </div>
+              </div>
 
-                {/* Exercises */}
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-gray-300">Exercises</Label>
-                    <Button
+              {/* Weekly Schedule */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-3">
+                  Weekly Schedule (Select days)
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {weekDays.map(day => (
+                    <button
+                      key={day}
                       type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={addExercise}
-                      className="border-gray-600 text-gray-300 hover:bg-gray-800"
+                      onClick={() => toggleWeekDay(day)}
+                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        formData.weeklySchedule.includes(day)
+                          ? 'bg-red-600 text-white'
+                          : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                      }`}
                     >
-                      <Plus className="h-4 w-4 mr-1" />
-                      Add Exercise
-                    </Button>
-                  </div>
+                      {day.substring(0, 3)}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                  <div className="space-y-3">
-                    {formData.exercises.map((exercise, index) => (
-                      <div key={exercise.id} className="bg-gray-800/30 rounded-lg p-4 border border-gray-700">
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="text-gray-300 font-medium">Exercise {index + 1}</span>
-                          {formData.exercises.length > 1 && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeExercise(exercise.id)}
-                              className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          )}
+              {/* Target Muscle Groups */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-3">
+                  Target Muscle Groups
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {muscleGroups.map(muscle => (
+                    <button
+                      key={muscle}
+                      type="button"
+                      onClick={() => toggleMuscleGroup(muscle)}
+                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        formData.targetMuscles.includes(muscle)
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                      }`}
+                    >
+                      {muscle}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Exercises */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <label className="block text-sm font-medium text-gray-300">
+                    Exercises
+                  </label>
+                  <button
+                    type="button"
+                    onClick={addExercise}
+                    className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-sm rounded-lg transition-colors"
+                  >
+                    <i className="ri-add-line mr-1"></i>
+                    Add Exercise
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  {formData.exercises.map((exercise, index) => (
+                    <div key={index} className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-white font-medium">Exercise #{index + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeExercise(index)}
+                          className="text-red-400 hover:text-red-300 transition-colors"
+                        >
+                          <i className="ri-delete-bin-line"></i>
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div className="lg:col-span-2">
+                          <input
+                            type="text"
+                            placeholder="Exercise name"
+                            value={exercise.name}
+                            onChange={(e) => updateExercise(index, 'name', e.target.value)}
+                            className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
+                          />
                         </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                          <div className="md:col-span-2">
-                            <Input
-                              value={exercise.name}
-                              onChange={(e) => updateExercise(exercise.id, 'name', e.target.value)}
-                              className="bg-gray-800 border-gray-700 text-white focus:ring-2 focus:ring-red-500"
-                              placeholder="Exercise name"
-                              required
-                            />
-                          </div>
-                          <Input
-                            value={exercise.sets}
-                            onChange={(e) => updateExercise(exercise.id, 'sets', e.target.value)}
-                            className="bg-gray-800 border-gray-700 text-white focus:ring-2 focus:ring-red-500"
+                        <div>
+                          <input
+                            type="text"
                             placeholder="Sets"
-                            required
-                          />
-                          <Input
-                            value={exercise.reps}
-                            onChange={(e) => updateExercise(exercise.id, 'reps', e.target.value)}
-                            className="bg-gray-800 border-gray-700 text-white focus:ring-2 focus:ring-red-500"
-                            placeholder="Reps"
-                            required
+                            value={exercise.sets}
+                            onChange={(e) => updateExercise(index, 'sets', e.target.value)}
+                            className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
                           />
                         </div>
-
-                        <div className="mt-3">
-                          <Input
-                            value={exercise.rest}
-                            onChange={(e) => updateExercise(exercise.id, 'rest', e.target.value)}
-                            className="bg-gray-800 border-gray-700 text-white focus:ring-2 focus:ring-red-500"
-                            placeholder="Rest time (seconds)"
+                        <div>
+                          <input
+                            type="text"
+                            placeholder="Reps"
+                            value={exercise.reps}
+                            onChange={(e) => updateExercise(index, 'reps', e.target.value)}
+                            className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
+                          />
+                        </div>
+                        <div>
+                          <input
+                            type="text"
+                            placeholder="Weight"
+                            value={exercise.weight}
+                            onChange={(e) => updateExercise(index, 'weight', e.target.value)}
+                            className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
                           />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
 
-                {/* Action Buttons */}
-                <div className="flex gap-3 pt-4">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={onClose}
-                    className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-800"
-                  >
-                    Cancel
-                  </Button>
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="flex-1">
-                    <Button
-                      type="submit"
-                      className="w-full bg-red-600 hover:bg-red-700 text-white"
-                      disabled={!formData.title || !formData.type || !formData.difficulty}
-                    >
-                      Create Workout
-                    </Button>
-                  </motion.div>
+                      <div className="mt-3">
+                        <input
+                          type="text"
+                          placeholder="Rest time (e.g., 60s, 2min)"
+                          value={exercise.restTime}
+                          onChange={(e) => updateExercise(index, 'restTime', e.target.value)}
+                          className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
+                        />
+                      </div>
+                    </div>
+                  ))}
+
+                  {formData.exercises.length === 0 && (
+                    <div className="text-center py-8 text-gray-400">
+                      <i className="ri-dumbbell-line text-3xl mb-2"></i>
+                      <p>No exercises added yet. Click "Add Exercise" to get started.</p>
+                    </div>
+                  )}
                 </div>
-              </form>
-            </div>
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Description (Optional)
+                </label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  rows={3}
+                  className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+                  placeholder="Describe your workout routine, tips, or notes..."
+                  maxLength={500}
+                />
+                <div className="text-xs text-gray-400 mt-1">
+                  {formData.description.length}/500 characters
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex justify-end space-x-3 pt-4 border-t border-gray-800">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 text-gray-300 hover:text-white transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+                >
+                  Create Workout
+                </button>
+              </div>
+            </form>
           </motion.div>
-        </>
+        </div>
       )}
     </AnimatePresence>
   );
-};
+}

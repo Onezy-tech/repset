@@ -779,10 +779,10 @@ export default function UnifiedSidebar({
                               href={item.href}
                               onClick={() => setMobileOpen(false)}
                               className={cn(
-                                "group relative flex items-center gap-3 rounded-lg px-2 text-sm",
+                                "group relative flex items-center justify-between rounded-lg px-3 text-sm",
                                 "transition-all duration-200 outline-none ring-0 focus-visible:ring-2 focus-visible:ring-primary/40",
                                 "touch-manipulation", // Improve touch responsiveness
-                                isMobile ? "py-3 min-h-[44px]" : "py-2", // Larger touch targets on mobile
+                                isMobile ? "py-3 min-h-[44px]" : "py-2.5", // Better alignment and touch targets
                                 isActiveItem
                                   ? "bg-primary/10 text-foreground ring-1 ring-primary/20 shadow-sm"
                                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -793,39 +793,30 @@ export default function UnifiedSidebar({
                               <motion.span
                                 className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-primary"
                                 initial={{ height: 0 }}
-                                animate={{ height: isActiveItem ? 24 : 0 }}
+                                animate={{ height: isActiveItem ? 20 : 0 }}
                                 transition={{ duration: 0.2 }}
                               />
-                              <Icon
-                                className={cn(
-                                  "h-5 w-5 shrink-0 transition-colors",
-                                  isActiveItem
-                                    ? "text-primary"
-                                    : "text-muted-foreground group-hover:text-foreground"
-                                )}
-                                aria-hidden="true"
-                              />
-                              <AnimatePresence mode="wait">
-                                {!collapsed && (
-                                  <motion.span 
-                                    className="flex min-w-0 flex-1 items-center justify-between"
-                                    initial={{ opacity: 0, width: 0 }}
-                                    animate={{ opacity: 1, width: "auto" }}
-                                    exit={{ opacity: 0, width: 0 }}
-                                    transition={{ duration: 0.2 }}
-                                  >
-                                    <span className="truncate">{item.label}</span>
-                                    {item.badge && (
-                                      <Badge
-                                        variant="secondary"
-                                        className="ml-2 shrink-0"
-                                      >
-                                        {item.badge}
-                                      </Badge>
-                                    )}
-                                  </motion.span>
-                                )}
-                              </AnimatePresence>
+                              
+                              {/* Left side: Icon and Text */}
+                              <div className="flex items-center">
+                                <Icon
+                                  className={cn(
+                                    "w-5 h-5 transition-colors shrink-0 mr-3",
+                                    isActiveItem ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                                  )}
+                                />
+                                <span className="font-medium text-sm">{item.label}</span>
+                              </div>
+                              
+                              {/* Right side: Badge */}
+                              {item.badge && (
+                                <Badge
+                                  variant="secondary"
+                                  className="shrink-0 text-xs ml-auto"
+                                >
+                                  {item.badge}
+                                </Badge>
+                              )}
                             </Link>
                           </motion.div>
                         );
@@ -855,8 +846,8 @@ export default function UnifiedSidebar({
               // Admin/Staff/Member style navigation with groups
               <motion.nav
                 className={cn(
-                  "flex-1 p-3 space-y-4 overflow-y-auto scrollbar-hide",
-                  collapsed && "px-2"
+                  "flex-1 p-3 space-y-3 overflow-y-auto scrollbar-hide",
+                  collapsed && "px-2 space-y-2"
                 )}
                 layout
               >
@@ -872,7 +863,7 @@ export default function UnifiedSidebar({
                       {!collapsed && (
                         <motion.button
                           onClick={() => toggleGroup(group.label)}
-                          className="flex items-center w-full px-3 py-2 text-xs font-semibold rounded-lg hover:bg-muted transition-colors"
+                          className="flex items-center w-full px-3 py-2 text-xs font-semibold rounded-lg hover:bg-muted transition-colors mb-1"
                           aria-expanded={!!expanded[group.label]}
                           whileHover={{ x: 2 }}
                           whileTap={{ scale: 0.98 }}
@@ -884,10 +875,11 @@ export default function UnifiedSidebar({
                           <motion.div
                             animate={{ rotate: expanded[group.label] ? 90 : 0 }}
                             transition={{ duration: 0.2 }}
+                            className="flex items-center justify-center w-4 h-4 mr-2"
                           >
-                            <ChevronRight className="w-4 h-4 mr-2" />
+                            <ChevronRight className="w-3 h-3" />
                           </motion.div>
-                          {group.label}
+                          <span className="text-muted-foreground uppercase tracking-wider">{group.label}</span>
                         </motion.button>
                       )}
                     </AnimatePresence>
@@ -897,8 +889,8 @@ export default function UnifiedSidebar({
                       {(collapsed || expanded[group.label]) && (
                         <motion.div
                           className={cn(
-                            !collapsed && "mt-2",
-                            !collapsed ? "pl-6 space-y-1" : "space-y-2"
+                            !collapsed && "mt-1",
+                            !collapsed ? "pl-0 space-y-1" : "space-y-1"
                           )}
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
@@ -929,10 +921,10 @@ export default function UnifiedSidebar({
                                   onClick={() => setMobileOpen(false)}
                                   data-active={active ? "true" : undefined}
                                   className={cn(
-                                    "group relative flex items-center rounded-lg transition-all duration-200",
+                                    "group relative flex items-center justify-between rounded-lg transition-all duration-200",
                                     "focus-visible:ring-2 focus-visible:ring-primary/40 outline-none",
                                     "touch-manipulation", // Improve touch responsiveness
-                                    collapsed ? "justify-center p-2" : "px-3 py-3", // Larger touch targets
+                                    collapsed ? "justify-center p-2" : "px-3 py-2.5", // Better padding for alignment
                                     isMobile && "min-h-[44px]", // Ensure minimum touch target size
                                     active
                                       ? "bg-primary/10 text-primary shadow-sm"
@@ -947,26 +939,35 @@ export default function UnifiedSidebar({
                                     transition={{ duration: 0.2 }}
                                     aria-hidden="true"
                                   />
-                                  <Icon
-                                    className={cn(
-                                      "w-5 h-5 transition-colors",
-                                      !collapsed && "mr-3",
-                                      active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                                    )}
-                                  />
-                                  <AnimatePresence mode="wait">
-                                    {!collapsed && (
-                                      <motion.span 
-                                        className="font-medium truncate flex-1"
-                                        initial={{ opacity: 0, width: 0 }}
-                                        animate={{ opacity: 1, width: "auto" }}
-                                        exit={{ opacity: 0, width: 0 }}
-                                        transition={{ duration: 0.2 }}
-                                      >
-                                        {item.label}
-                                      </motion.span>
-                                    )}
-                                  </AnimatePresence>
+                                  
+                                  {/* Left side: Icon and Text */}
+                                  <div className={cn(
+                                    "flex items-center",
+                                    collapsed ? "justify-center w-full" : "flex-1"
+                                  )}>
+                                    <Icon
+                                      className={cn(
+                                        "w-5 h-5 transition-colors shrink-0",
+                                        !collapsed && "mr-3",
+                                        active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                                      )}
+                                    />
+                                    <AnimatePresence mode="wait">
+                                      {!collapsed && (
+                                        <motion.span 
+                                          className="font-medium truncate text-sm"
+                                          initial={{ opacity: 0, width: 0 }}
+                                          animate={{ opacity: 1, width: "auto" }}
+                                          exit={{ opacity: 0, width: 0 }}
+                                          transition={{ duration: 0.2 }}
+                                        >
+                                          {item.label}
+                                        </motion.span>
+                                      )}
+                                    </AnimatePresence>
+                                  </div>
+                                  
+                                  {/* Right side: Badge */}
                                   <AnimatePresence>
                                     {!collapsed && item.badge && (
                                       <motion.div
@@ -974,10 +975,11 @@ export default function UnifiedSidebar({
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.8 }}
                                         transition={{ duration: 0.2 }}
+                                        className="ml-auto"
                                       >
                                         <Badge
                                           variant="secondary"
-                                          className="ml-2 shrink-0"
+                                          className="shrink-0 text-xs"
                                         >
                                           {item.badge}
                                         </Badge>

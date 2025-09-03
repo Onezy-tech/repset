@@ -1,3 +1,4 @@
+
 'use client';
 
 import { motion } from 'framer-motion';
@@ -25,26 +26,9 @@ interface GymSubscription {
 
 interface SubscriptionCardProps {
   subscription: GymSubscription | null;
-  isLoading?: boolean;
 }
 
-export default function SubscriptionCard({ subscription, isLoading = false }: SubscriptionCardProps) {
-  if (isLoading) {
-    return (
-      <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6 animate-pulse">
-        <div className="space-y-4">
-          <div className="h-6 bg-gray-700 rounded w-1/3"></div>
-          <div className="h-4 bg-gray-700 rounded w-1/2"></div>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="h-16 bg-gray-700 rounded"></div>
-            <div className="h-16 bg-gray-700 rounded"></div>
-            <div className="h-16 bg-gray-700 rounded"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+export default function SubscriptionCard({ subscription }: SubscriptionCardProps) {
   if (!subscription) {
     return (
       <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6">
