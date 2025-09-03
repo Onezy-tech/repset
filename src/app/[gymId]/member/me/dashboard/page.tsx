@@ -2,15 +2,14 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import MemberLayout from '../../../../../components/member/MemberLayout';
-import MemberHeader from '../../../../../components/member/MemberHeader';
-import SubscriptionCard from '../../../../../components/member/SubscriptionCard';
-import TodayGlance from '../../../../../components/member/TodayGlance';
-import ProgressSection from '../../../../../components/member/ProgressSection';
-import  ClassesSchedule  from '../../../../../components/member/ClassesSchedule';
-import PaymentsSection from '../../../../../components/member/PaymentsSection';
-import SupportSection from '../../../../../components/member/SupportSection';
-import QuickActions from '../../../../../components/member/QuickActions';
+import MemberLayout from '@/components/member/MemberLayout';
+import SubscriptionCard from '@/components/member/SubscriptionCard';
+import TodayGlance from '@/components/member/TodayGlance';
+import ProgressSection from '@/components/member/ProgressSection';
+import  ClassesSchedule  from '@/components/member/ClassesSchedule';
+import PaymentsSection from '@/components/member/PaymentsSection';
+import SupportSection from '@/components/member/SupportSection';
+import QuickActions from '@/components/member/QuickActions';
 
 export default function MemberDashboardPage() {
   const containerVariants = {
