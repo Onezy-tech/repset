@@ -34,6 +34,7 @@ import {
   Calendar as CalendarIcon,
   Heart,
   X,
+  Scale,
 } from "lucide-react";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import { motion, AnimatePresence } from "framer-motion";
@@ -477,16 +478,7 @@ export default function UnifiedSidebar({
                 label: "Dashboard",
                 icon: LayoutDashboard,
               },
-              {
-                href: `/${gymId}/member/me/workouts`,
-                label: "My Workouts",
-                icon: Dumbbell,
-              },
-              {
-                href: `/${gymId}/member/me/nutrition`,
-                label: "Nutrition",
-                icon: Heart,
-              },
+
               {
                 href: `/${gymId}/member/me/progress`,
                 label: "Progress",
@@ -501,6 +493,21 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/member/me/classes`,
                 label: "Classes",
                 icon: CalendarIcon,
+              },
+                            {
+                href: `/${gymId}/member/me/workouts`,
+                label: "My Workouts",
+                icon: Dumbbell,
+              },
+              {
+                href: `/${gymId}/member/me/measurements`,
+                label: "Measurements",
+                icon: Scale,
+              },
+              {
+                href: `/${gymId}/member/me/nutrition`,
+                label: "Nutrition",
+                icon: Heart,
               },
               {
                 href: `/${gymId}/member/me/attendance`,
