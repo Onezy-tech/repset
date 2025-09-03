@@ -11,11 +11,7 @@
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
-    "check-uploadthing": "node scripts/check-uploadthing.js",
-    "test": "vitest",
-    "test:run": "vitest run",
-    "test:ui": "vitest --ui",
-    "test:coverage": "vitest run --coverage"
+    "check-uploadthing": "node scripts/check-uploadthing.js"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.25.5",
@@ -86,8 +82,7 @@
     "@types/react-window": "^1.8.8",
     "@vitejs/plugin-react": "^5.0.2",
     "jsdom": "^26.1.0",
-    "prisma": "^6.14.0",
-    "vitest": "^3.2.4"
+    "prisma": "^6.14.0"
   },
   "overrides": {
     "@types/react": "18.3.5",
