@@ -1,8 +1,20 @@
 
 'use client';
 
+interface NutritionGoal {
+  id: string;
+  title: string;
+  current: number;
+  target: number;
+  unit: string;
+  progress: number;
+  icon: string;
+  color: string;
+  status: 'on-track' | 'excellent' | 'warning' | 'behind';
+}
+
 export default function NutritionGoals() {
-  const goals = [
+  const goals: NutritionGoal[] = [
     {
       id: 'weight-loss',
       title: 'Weight Loss',
@@ -34,24 +46,26 @@ export default function NutritionGoals() {
       progress: 85,
       icon: 'ri-restaurant-2-line',
       color: 'from-green-500 to-green-600',
-      status: 'good'
+      status: 'excellent'
     }
   ];
 
-  const getStatusColor = (status) => {
+  const getStatusColor = (status: NutritionGoal['status']) => {
     switch (status) {
       case 'excellent': return 'text-green-400';
-      case 'good': return 'text-blue-400';
+      case 'warning': return 'text-blue-400';
       case 'on-track': return 'text-yellow-400';
+      case 'behind': return 'text-red-400';
       default: return 'text-gray-400';
     }
   };
 
-  const getStatusIcon = (status) => {
+  const getStatusIcon = (status: NutritionGoal['status']) => {
     switch (status) {
       case 'excellent': return 'ri-star-line';
-      case 'good': return 'ri-thumb-up-line';
+      case 'warning': return 'ri-thumb-up-line';
       case 'on-track': return 'ri-time-line';
+      case 'behind': return 'ri-alert-line';
       default: return 'ri-question-line';
     }
   };

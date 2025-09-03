@@ -1,8 +1,16 @@
 
 'use client';
 
+interface CompositionData {
+  label: string;
+  value: number;
+  percentage: number;
+  color: string;
+  icon: string;
+}
+
 export default function BodyComposition() {
-  const compositionData = [
+  const compositionData: CompositionData[] = [
     { label: 'Muscle Mass', value: 63.4, percentage: 84.3, color: 'from-green-500 to-green-600', icon: 'ri-body-scan-line' },
     { label: 'Body Fat', value: 11.9, percentage: 15.8, color: 'from-red-500 to-red-600', icon: 'ri-pie-chart-line' },
     { label: 'Bone Mass', value: 3.2, percentage: 4.3, color: 'from-gray-500 to-gray-600', icon: 'ri-bone-line' },

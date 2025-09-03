@@ -1,7 +1,19 @@
 'use client';
 
+interface Achievement {
+  id: number;
+  title: string;
+  description: string;
+  icon: string;
+  color: string;
+  earned: boolean;
+  date?: string;
+  progress?: number;
+  total?: number;
+}
+
 export default function Achievements() {
-  const achievements = [
+  const achievements: Achievement[] = [
     {
       id: 1,
       title: 'First Workout',
@@ -90,9 +102,11 @@ export default function Achievements() {
                   <div className="flex-1">
                     <h4 className="text-white font-semibold">{achievement.title}</h4>
                     <p className="text-gray-400 text-sm">{achievement.description}</p>
-                    <p className="text-gray-500 text-xs mt-1">
-                      Earned on {new Date(achievement.date).toLocaleDateString()}
-                    </p>
+                    {achievement.date && (
+                      <p className="text-gray-500 text-xs mt-1">
+                        Earned on {new Date(achievement.date).toLocaleDateString()}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

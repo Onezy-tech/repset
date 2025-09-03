@@ -1,8 +1,19 @@
 
 'use client';
 
+interface BodyStat {
+  id: string;
+  label: string;
+  current: number;
+  previous: number;
+  unit: string;
+  icon: string;
+  color: string;
+  trend: 'up' | 'down' | 'stable';
+}
+
 export default function BodyStatsOverview() {
-  const bodyStats = [
+  const bodyStats: BodyStat[] = [
     {
       id: 'weight',
       label: 'Weight',
@@ -45,15 +56,15 @@ export default function BodyStatsOverview() {
     }
   ];
 
-  const getTrendIcon = (trend) => {
+  const getTrendIcon = (trend: BodyStat['trend']) => {
     return trend === 'up' ? 'ri-arrow-up-line' : 'ri-arrow-down-line';
   };
 
-  const getTrendColor = (trend) => {
+  const getTrendColor = (trend: BodyStat['trend']) => {
     return trend === 'up' ? 'text-green-400' : 'text-red-400';
   };
 
-  const calculateChange = (current, previous) => {
+  const calculateChange = (current: number, previous: number) => {
     const change = Math.abs(current - previous);
     return change.toFixed(1);
   };

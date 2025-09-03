@@ -4,10 +4,24 @@
 import { useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 
-export default function ProgressCharts() {
-  const [activeChart, setActiveChart] = useState('weight');
+interface ChartDataPoint {
+  date: string;
+  value: number;
+  target: number;
+}
 
-  const chartData = {
+interface ChartOption {
+  id: string;
+  label: string;
+  color: string;
+  icon: string;
+  unit: string;
+}
+
+export default function ProgressCharts() {
+  const [activeChart, setActiveChart] = useState<string>('weight');
+
+  const chartData: Record<string, ChartDataPoint[]> = {
     weight: [
       { date: 'Jan', value: 78.5, target: 75 },
       { date: 'Feb', value: 77.8, target: 75 },
@@ -34,13 +48,17 @@ export default function ProgressCharts() {
     ]
   };
 
-  const chartOptions = [
+  const chartOptions: ChartOption[] = [
     { id: 'weight', label: 'Weight', color: '#3b82f6', icon: 'ri-scales-3-line', unit: 'kg' },
     { id: 'bodyFat', label: 'Body Fat', color: '#ef4444', icon: 'ri-pie-chart-line', unit: '%' },
     { id: 'muscle', label: 'Muscle Mass', color: '#10b981', icon: 'ri-body-scan-line', unit: 'kg' }
   ];
 
   const currentOption = chartOptions.find(opt => opt.id === activeChart);
+
+  if (!currentOption) {
+    return null;
+  }
 
   return (
     <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">

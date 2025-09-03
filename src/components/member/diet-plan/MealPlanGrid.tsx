@@ -3,11 +3,31 @@
 
 import { useState } from 'react';
 
-export default function MealPlanGrid() {
-  const [selectedMeal, setSelectedMeal] = useState(null);
-  const [completedMeals, setCompletedMeals] = useState(new Set(['breakfast-item-1']));
+interface MealItem {
+  id: string;
+  name: string;
+  calories: number;
+  protein: string;
+  image: string;
+}
 
-  const meals = [
+interface Meal {
+  id: string;
+  name: string;
+  time: string;
+  calories: number;
+  icon: string;
+  color: string;
+  items: MealItem[];
+}
+
+export default function MealPlanGrid() {
+  const [selectedMeal, setSelectedMeal] = useState<string | null>(null);
+  const [completedMeals, setCompletedMeals] = useState(new Set<string>());
+  const [expandedMeals, setExpandedMeals] = useState(new Set<string>());
+
+  // Mock data for demonstration
+  const meals: Meal[] = [
     {
       id: 'breakfast',
       name: 'Breakfast',
@@ -58,7 +78,7 @@ export default function MealPlanGrid() {
     }
   ];
 
-  const toggleMealComplete = (itemId) => {
+  const toggleMealComplete = (itemId: string) => {
     setCompletedMeals(prev => {
       const newSet = new Set(prev);
       if (newSet.has(itemId)) {
