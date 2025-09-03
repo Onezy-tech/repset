@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import MemberSidebar from './MemberSidebar';
-import MemberTopBar from './MemberTopBar';
+import { useParams } from 'next/navigation';
+
 
 interface MemberLayoutProps {
   children: React.ReactNode;
@@ -11,14 +11,15 @@ interface MemberLayoutProps {
 
 export default function MemberLayout({ children }: MemberLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { gymId } = useParams<{ gymId: string }>();
 
   return (
     <div className="min-h-screen bg-black">
       {/* Sidebar */}
       
       {/* Main Content */}
-      <div>
-        {/* Top Bar */}
+      <div className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : ''}`}>
+
         
         {/* Page Content */}
         <main className="px-4 py-6">
@@ -31,17 +32,6 @@ export default function MemberLayout({ children }: MemberLayoutProps) {
           </motion.div>
         </main>
       </div>
-      
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
     </div>
   );
 }

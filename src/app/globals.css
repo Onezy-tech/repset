@@ -5,6 +5,9 @@
 /* Import responsive sidebar styles */
 @import "../styles/sidebar.css";
 
+/* Import remixicon styles from CDN */
+@import url('https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css');
+
 /* Fix viewport height and scrolling issues */
 html, body {
   height: 100%;
