@@ -14,15 +14,16 @@ export default async function GymLayout({
 
   return (
     <GymAccessGuard gymId={gymId}>
-      <div className="flex min-w-screen max-h-screen overflow-hidden bg-gray-50">
-        <div className="flex-1">
-          <AutoSidebar />
-        </div>
+      <div className="flex h-screen overflow-hidden bg-gray-50">
+        {/* Sidebar - responsive positioning */}
+        <AutoSidebar />
 
-        <div className="w-full h-screen flex flex-col overflow-auto scrollbar-hide">
+        {/* Main content area */}
+        <div className="flex-1 flex flex-col min-w-0 h-full">
           <AutoHeader />
-
-          <main className="p-4 bg-gray-950">{children}</main>
+          <main className="flex-1 overflow-auto bg-gray-950">
+            {children}
+          </main>
         </div>
       </div>
     </GymAccessGuard>

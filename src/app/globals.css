@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Import responsive sidebar styles */
+@import "../styles/sidebar.css";
+
+/* Import remixicon styles from CDN */
+@import url('https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css');
+
+/* Fix viewport height and scrolling issues */
+html, body {
+  height: 100%;
+}
+
+#__next {
+  height: 100%;
+}
+
 /* 5. Your theme tokens (optional grouping) */
 @theme {
   --color-background: #030712;
@@ -272,11 +287,11 @@
   .hover\:scale-105:hover {
     transform: none;
   }
-  
+
   .hover\:bg-gray-700:hover {
     background-color: rgb(55 65 81);
   }
-  
+
   .hover\:text-white:hover {
     color: rgb(255 255 255);
   }

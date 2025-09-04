@@ -9,12 +9,12 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col h-screen w-full">
+    <div className="flex flex-col h-full w-full">
       {/* Fixed header */}
       <Header />
 
       {/* Scrollable main content */}
-      <main className="mt-[8vh]">{children}</main>
+      <main className="flex-1 overflow-auto mt-[8vh]">{children}</main>
     </div>
   );
 }
