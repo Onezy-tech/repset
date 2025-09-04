@@ -10,6 +10,8 @@ COPY prisma ./prisma
 
 # Install everything & generate
 RUN npm ci
+# Force rebuild sharp for the current platform
+RUN npm rebuild sharp
 RUN npx prisma generate
 
 # ── Stage 1: Build your app ──
