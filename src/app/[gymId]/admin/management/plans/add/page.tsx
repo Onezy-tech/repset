@@ -1,30 +1,30 @@
 // app/admin/[id]/management/plans/add/page.tsx
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { api } from "@/trpc";
-import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { api } from "@/trpc";
 import {
-  Loader2,
-  ChevronLeft,
-  IndianRupee,
-  CalendarClock,
-  BadgeCheck,
-  List,
-  Plus,
-  Trash2,
-  ArrowUp,
-  ArrowDown,
-  Edit2,
-  Save,
-  X,
-  CheckCircle2,
+    ArrowDown,
+    ArrowUp,
+    BadgeCheck,
+    CalendarClock,
+    CheckCircle2,
+    ChevronLeft,
+    Edit2,
+    IndianRupee,
+    List,
+    Loader2,
+    Plus,
+    Save,
+    Trash2,
+    X,
 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import React, { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 type Pointer = { id: string; text: string };
 
@@ -76,7 +76,7 @@ export default function AddPlanPage() {
     const benefits = pointers.map((p) => p.text.trim()).filter(Boolean);
 
     mutate({
-      gymId,
+      gymId: gymId || "",
       name: name.trim(),
       price: Number(price),
       durationDays: Number(duration),
@@ -110,7 +110,9 @@ export default function AddPlanPage() {
       const next = [...prev];
       const swapWith = dir === "up" ? idx - 1 : idx + 1;
       if (swapWith < 0 || swapWith >= next.length) return prev;
-      [next[idx], next[swapWith]] = [next[swapWith], next[idx]];
+      const temp = next[idx];
+      next[idx] = next[swapWith]!;
+      next[swapWith] = temp!;
       return next;
     });
 

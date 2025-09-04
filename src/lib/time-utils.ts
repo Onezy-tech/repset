@@ -51,7 +51,7 @@ type DaySchedule = {
   function toMinutes(t?: string): number | null {
     if (!t) return null;
     const [hh, mm] = t.split(":").map(Number);
-    if (!Number.isFinite(hh) || !Number.isFinite(mm)) return null;
+    if (hh === undefined || mm === undefined || !Number.isFinite(hh) || !Number.isFinite(mm)) return null;
     return hh * 60 + mm;
   }
   // --- end helpers -----------------------------------------

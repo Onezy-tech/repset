@@ -243,6 +243,8 @@ export class UploadSpeedCalculator {
     const latest = this.samples[this.samples.length - 1];
     const earliest = this.samples[0];
     
+    if (!latest || !earliest) return 0;
+    
     const timeDiff = (latest.time - earliest.time) / 1000; // seconds
     const bytesDiff = latest.bytes - earliest.bytes;
     

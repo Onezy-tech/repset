@@ -61,5 +61,5 @@ export const formatTimeline = (timeline: string | null): string => {
 export const formatDate = (date: string | Date | null): string => {
   if (!date) return "";
   const dateObj = typeof date === "string" ? new Date(date) : date;
-  return dateObj.toISOString().split("T")[0]; // Returns YYYY-MM-DD format
+  return dateObj.toISOString().split("T")[0] || ""; // Returns YYYY-MM-DD format
 };

@@ -1,8 +1,8 @@
 // app/admin/page.tsx   ← server component
 import { prisma } from "@/db";
 import {
-  getAdminProfileFromClerkId,
-  getServerAuthSession,
+    getAdminProfileFromClerkId,
+    getServerAuthSession,
 } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
@@ -22,7 +22,7 @@ export default async function AdminPage() {
   });
 
   if (gyms.length > 0) {
-    redirect(`/${gyms[0].id}/admin/dashboard`);
+    redirect(`/${gyms[0]?.id}/admin/dashboard`);
   } else {
     redirect("/gym/register");
   }

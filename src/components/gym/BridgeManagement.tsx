@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { toast } from "sonner";
-import { Loader2, Plus, Wifi, WifiOff, Monitor, Smartphone, Server, RefreshCw, Copy, Trash2, Fingerprint } from "lucide-react";
 import { api } from "@/trpc/provider";
+import { Copy, Fingerprint, Loader2, Monitor, Plus, RefreshCw, Server, Smartphone, Trash2, Wifi, WifiOff } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import FingerprintManagement from "./FingerprintManagement";
 
 interface BridgeDevice {
@@ -42,7 +42,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
 
   const generatePairCodeMutation = api.gym.pairCode.generatePairCode.useMutation({
     onSuccess: (data) => {
-      toast.success(data.message);
+      toast.success("Pair code generated successfully");
       refetchPairCode();
     },
     onError: (error) => {
@@ -52,7 +52,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
 
   const regeneratePairCodeMutation = api.gym.pairCode.regeneratePairCode.useMutation({
     onSuccess: (data) => {
-      toast.success(data.message);
+      toast.success("Pair code regenerated successfully");
       refetchPairCode();
     },
     onError: (error) => {
@@ -62,7 +62,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
 
   const clearPairCodeMutation = api.gym.pairCode.clearPairCode.useMutation({
     onSuccess: (data) => {
-      toast.success(data.message);
+      toast.success("Pair code cleared successfully");
       refetchPairCode();
     },
     onError: (error) => {
@@ -107,7 +107,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
     toast.success("Pair code copied to clipboard");
   };
 
-  const currentPairCode = pairCodeData?.data?.pairCode;
+  const currentPairCode = (pairCodeData as any)?.data?.pairCode;
 
   const getPlatformIcon = (platform: string) => {
     switch (platform.toLowerCase()) {

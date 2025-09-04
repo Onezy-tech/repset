@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 
 interface UploadImageInputProps {
   onFileSelect: (file: File) => void;
@@ -25,6 +24,7 @@ export default function UploadImageInput({
     if (!files || files.length === 0) return;
     
     const file = files[0];
+    if (!file) return;
     
     // Check file type
     if (!file.type.startsWith('image/')) {

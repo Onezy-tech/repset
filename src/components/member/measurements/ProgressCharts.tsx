@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
+import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 interface ChartDataPoint {
   date: string;
@@ -142,19 +142,19 @@ export default function ProgressCharts() {
         <div className="bg-gray-900/50 rounded-lg p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
           <div className="text-xs text-gray-400 mb-1">Current</div>
           <div className="text-lg font-bold text-white">
-            {chartData[activeChart][chartData[activeChart].length - 1].value} {currentOption.unit}
+            {chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value} {currentOption?.unit}
           </div>
         </div>
         <div className="bg-gray-900/50 rounded-lg p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
           <div className="text-xs text-gray-400 mb-1">Target</div>
           <div className="text-lg font-bold text-white">
-            {chartData[activeChart][0].target} {currentOption.unit}
+            {chartData[activeChart]?.[0]?.target} {currentOption?.unit}
           </div>
         </div>
         <div className="bg-gray-900/50 rounded-lg p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
           <div className="text-xs text-gray-400 mb-1">Progress</div>
           <div className="text-lg font-bold text-green-400">
-            {Math.abs(chartData[activeChart][chartData[activeChart].length - 1].value - chartData[activeChart][0].value).toFixed(1)} {currentOption.unit}
+            {Math.abs((chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value || 0) - (chartData[activeChart]?.[0]?.value || 0)).toFixed(1)} {currentOption?.unit}
           </div>
         </div>
       </div>

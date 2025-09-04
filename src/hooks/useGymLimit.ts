@@ -8,19 +8,21 @@ export function useGymLimit() {
     refetch
   } = api.platform.gymLimit.checkLimit.useQuery();
 
+  const data = (gymLimitInfo as any)?.data;
+  
   return {
-    gymLimitInfo: gymLimitInfo?.data,
+    gymLimitInfo,
     isLoading,
     error,
     refetch,
-    canCreateGym: gymLimitInfo?.data?.canCreateGym ?? false,
-    currentCount: gymLimitInfo?.data?.currentCount ?? 0,
-    limit: gymLimitInfo?.data?.limit ?? 0,
-    planName: gymLimitInfo?.data?.planName ?? '',
-    isUnlimited: gymLimitInfo?.data?.limit === -1,
-    isAtLimit: gymLimitInfo?.data ? !gymLimitInfo.data.canCreateGym : false,
-    isNearLimit: gymLimitInfo?.data 
-      ? gymLimitInfo.data.limit !== -1 && gymLimitInfo.data.currentCount >= gymLimitInfo.data.limit * 0.8
+    canCreateGym: data?.canCreateGym ?? false,
+    currentCount: data?.currentCount ?? 0,
+    limit: data?.limit ?? 0,
+    planName: data?.planName ?? '',
+    isUnlimited: data?.limit === -1,
+    isAtLimit: data ? !data.canCreateGym : false,
+    isNearLimit: data 
+      ? data.limit !== -1 && data.currentCount >= data.limit * 0.8
       : false,
   };
 }

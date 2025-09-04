@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/db";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 const checkinSchema = z.object({
@@ -273,6 +273,14 @@ export async function POST(request: NextRequest) {
           externalUserId: validatedData.externalUserId,
         },
       });
+    } else {
+      return NextResponse.json(
+        {
+          error: "Invalid event type",
+          message: "Event type must be either ENTRY or EXIT",
+        },
+        { status: 400 }
+      );
     }
   } catch (error) {
     console.error("Error processing check-in:", error);

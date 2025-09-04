@@ -2,92 +2,227 @@
  * Custom error types for the application
  */
 
-export class AppError extends Error {
+export enum ErrorCode {
+  VALIDATION_ERROR = 'VALIDATION_ERROR',
+  INVALID_INPUT = 'INVALID_INPUT',
+  UNAUTHORIZED = 'UNAUTHORIZED',
+  FORBIDDEN = 'FORBIDDEN',
+  NOT_FOUND = 'NOT_FOUND',
+  CONFLICT = 'CONFLICT',
+  RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED',
+  DATABASE_ERROR = 'DATABASE_ERROR',
+  EXTERNAL_SERVICE_ERROR = 'EXTERNAL_SERVICE_ERROR',
+  CONNECTION_ERROR = 'CONNECTION_ERROR',
+  TIMEOUT = 'TIMEOUT',
+  INTERNAL_ERROR = 'INTERNAL_ERROR',
+  UNKNOWN_ERROR = 'UNKNOWN_ERROR'
+}
+
+export enum ErrorSeverity {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+  CRITICAL = 'CRITICAL'
+}
+
+export interface AppError extends Error {
+  readonly code: ErrorCode;
+  readonly userMessage?: string;
+  readonly severity: ErrorSeverity;
+  readonly context?: Record<string, any>;
+  readonly cause?: Error;
+  readonly timestamp: Date;
+  readonly requestId?: string;
+  readonly userId?: string;
+  readonly gymId?: string;
+}
+
+export class BaseAppError extends Error implements AppError {
   public readonly statusCode: number;
   public readonly isOperational: boolean;
-  public readonly code?: string;
+  public readonly code: ErrorCode;
+  public readonly userMessage?: string;
+  public readonly severity: ErrorSeverity;
+  public readonly context?: Record<string, any>;
+  public readonly cause?: Error;
+  public readonly timestamp: Date;
+  public readonly requestId?: string;
+  public readonly userId?: string | undefined;
+  public readonly gymId?: string | undefined;
 
   constructor(
     message: string,
+    code: ErrorCode,
     statusCode = 500,
     isOperational = true,
-    code?: string
+    options: {
+      userMessage?: string;
+      severity?: ErrorSeverity;
+      context?: Record<string, any>;
+      cause?: Error;
+      requestId?: string;
+      userId?: string;
+      gymId?: string;
+    } = {}
   ) {
     super(message);
+    this.name = this.constructor.name;
     this.statusCode = statusCode;
     this.isOperational = isOperational;
     this.code = code;
+    this.userMessage = options.userMessage;
+    this.severity = options.severity || ErrorSeverity.MEDIUM;
+    this.context = options.context;
+    this.cause = options.cause;
+    this.timestamp = new Date();
+    this.requestId = options.requestId;
+    this.userId = options.userId ?? undefined;
+    this.gymId = options.gymId ?? undefined;
 
     Error.captureStackTrace(this, this.constructor);
   }
 }
 
-export class ValidationError extends AppError {
-  constructor(message: string, field?: string) {
-    super(message, 400, true, 'VALIDATION_ERROR');
-    this.name = 'ValidationError';
+export class ValidationError extends BaseAppError {
+  constructor(
+    message: string,
+    options: {
+      userMessage?: string;
+      context?: Record<string, any>;
+      requestId?: string;
+      userId?: string;
+    } = {}
+  ) {
+    super(message, ErrorCode.VALIDATION_ERROR, 400, true, {
+      ...options,
+      severity: ErrorSeverity.LOW,
+    });
   }
 }
 
-export class AuthenticationError extends AppError {
-  constructor(message = 'Authentication required') {
-    super(message, 401, true, 'AUTHENTICATION_ERROR');
-    this.name = 'AuthenticationError';
+export class AuthenticationError extends BaseAppError {
+  constructor(
+    message = 'Authentication required',
+    options: {
+      userMessage?: string;
+      context?: Record<string, any>;
+      requestId?: string;
+    } = {}
+  ) {
+    super(message, ErrorCode.UNAUTHORIZED, 401, true, {
+      ...options,
+      severity: ErrorSeverity.HIGH,
+    });
   }
 }
 
-export class AuthorizationError extends AppError {
-  constructor(message = 'Insufficient permissions') {
-    super(message, 403, true, 'AUTHORIZATION_ERROR');
-    this.name = 'AuthorizationError';
+export class AuthorizationError extends BaseAppError {
+  constructor(
+    message = 'Insufficient permissions',
+    options: {
+      userMessage?: string;
+      context?: Record<string, any>;
+      requestId?: string;
+      userId?: string;
+      gymId?: string;
+    } = {}
+  ) {
+    super(message, ErrorCode.FORBIDDEN, 403, true, {
+      ...options,
+      severity: ErrorSeverity.HIGH,
+    });
   }
 }
 
-export class NotFoundError extends AppError {
-  constructor(resource = 'Resource') {
-    super(`${resource} not found`, 404, true, 'NOT_FOUND_ERROR');
-    this.name = 'NotFoundError';
+export class NotFoundError extends BaseAppError {
+  constructor(
+    resource = 'Resource',
+    options: {
+      userMessage?: string;
+      context?: Record<string, any>;
+      requestId?: string;
+      userId?: string;
+      gymId?: string;
+    } = {}
+  ) {
+    super(`${resource} not found`, ErrorCode.NOT_FOUND, 404, true, {
+      ...options,
+      severity: ErrorSeverity.LOW,
+    });
   }
 }
 
-export class ConflictError extends AppError {
-  constructor(message: string) {
-    super(message, 409, true, 'CONFLICT_ERROR');
-    this.name = 'ConflictError';
+export class ConflictError extends BaseAppError {
+  constructor(
+    message: string,
+    options: {
+      userMessage?: string;
+      context?: Record<string, any>;
+      requestId?: string;
+      userId?: string;
+      gymId?: string;
+    } = {}
+  ) {
+    super(message, ErrorCode.CONFLICT, 409, true, {
+      ...options,
+      severity: ErrorSeverity.MEDIUM,
+    });
   }
 }
 
-export class RateLimitError extends AppError {
-  constructor(message = 'Too many requests') {
-    super(message, 429, true, 'RATE_LIMIT_ERROR');
-    this.name = 'RateLimitError';
+export class RateLimitError extends BaseAppError {
+  constructor(
+    message = 'Too many requests',
+    options: {
+      requestId?: string;
+      userId?: string;
+    } = {}
+  ) {
+    super(message, ErrorCode.RATE_LIMIT_EXCEEDED, 429, true, {
+      ...options,
+      severity: ErrorSeverity.MEDIUM,
+      userMessage: "Too many requests. Please wait before trying again.",
+    });
   }
 }
 
-export class DatabaseError extends AppError {
-  constructor(message = 'Database operation failed') {
-    super(message, 500, true, 'DATABASE_ERROR');
-    this.name = 'DatabaseError';
+export class DatabaseError extends BaseAppError {
+  constructor(
+    message = 'Database operation failed',
+    options: {
+      cause?: Error;
+      context?: Record<string, any>;
+      requestId?: string;
+      userId?: string;
+      gymId?: string;
+    } = {}
+  ) {
+    super(message, ErrorCode.DATABASE_ERROR, 500, true, {
+      ...options,
+      severity: ErrorSeverity.HIGH,
+      userMessage: "A database error occurred. Please try again later.",
+    });
   }
 }
 
-export class ExternalServiceError extends AppError {
-  constructor(service: string, message?: string) {
-    super(message || `${service} service unavailable`, 503, true, 'EXTERNAL_SERVICE_ERROR');
-    this.name = 'ExternalServiceError';
+export class ExternalServiceError extends BaseAppError {
+  constructor(
+    service: string,
+    message?: string,
+    options: {
+      cause?: Error;
+      context?: Record<string, any>;
+      requestId?: string;
+      userId?: string;
+    } = {}
+  ) {
+    super(message || `${service} service unavailable`, ErrorCode.EXTERNAL_SERVICE_ERROR, 503, true, {
+      ...options,
+      severity: ErrorSeverity.MEDIUM,
+      userMessage: `${service} is temporarily unavailable. Please try again later.`,
+    });
   }
 }
-
-export type ErrorCode = 
-  | 'VALIDATION_ERROR'
-  | 'AUTHENTICATION_ERROR'
-  | 'AUTHORIZATION_ERROR'
-  | 'NOT_FOUND_ERROR'
-  | 'CONFLICT_ERROR'
-  | 'RATE_LIMIT_ERROR'
-  | 'DATABASE_ERROR'
-  | 'EXTERNAL_SERVICE_ERROR'
-  | 'UNKNOWN_ERROR';
 
 export interface ErrorResponse {
   success: false;
@@ -99,3 +234,28 @@ export interface ErrorResponse {
     path?: string;
   };
 }
+
+export interface ErrorContext {
+  requestId?: string;
+  path?: string;
+  operation?: string;
+  userId?: string;
+  gymId?: string;
+  [key: string]: any;
+}
+
+export const ERROR_MESSAGES: Record<ErrorCode, string> = {
+  [ErrorCode.VALIDATION_ERROR]: 'Please check your input and try again.',
+  [ErrorCode.INVALID_INPUT]: 'Invalid input provided.',
+  [ErrorCode.UNAUTHORIZED]: 'You need to be logged in to perform this action.',
+  [ErrorCode.FORBIDDEN]: 'You do not have permission to perform this action.',
+  [ErrorCode.NOT_FOUND]: 'The requested resource was not found.',
+  [ErrorCode.CONFLICT]: 'This action conflicts with existing data.',
+  [ErrorCode.RATE_LIMIT_EXCEEDED]: 'Too many requests. Please wait before trying again.',
+  [ErrorCode.DATABASE_ERROR]: 'A database error occurred. Please try again later.',
+  [ErrorCode.EXTERNAL_SERVICE_ERROR]: 'External service is temporarily unavailable.',
+  [ErrorCode.CONNECTION_ERROR]: 'Connection error. Please check your internet connection.',
+  [ErrorCode.TIMEOUT]: 'Request timed out. Please try again.',
+  [ErrorCode.INTERNAL_ERROR]: 'An internal error occurred. Please try again later.',
+  [ErrorCode.UNKNOWN_ERROR]: 'An unknown error occurred. Please try again later.'
+};

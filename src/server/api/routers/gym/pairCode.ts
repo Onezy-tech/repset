@@ -1,14 +1,14 @@
-import { router, protectedProcedure } from "../../trpc";
-import { z } from "zod";
-import { TRPCError } from "@trpc/server";
-import { ApiResponse } from "@/types/types";
 import { withServerErrorHandling } from "@/lib/errors";
 import {
-  generateGymPairCode,
-  getGymPairCode,
-  regenerateGymPairCode,
-  clearGymPairCode,
+    clearGymPairCode,
+    generateGymPairCode,
+    getGymPairCode,
+    regenerateGymPairCode,
 } from "@/server/services/gym/generatePairCode";
+import { ApiResponse } from "@/types/types";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { protectedProcedure, router } from "../../trpc";
 
 // Input schemas
 const gymIdInput = z.object({
@@ -38,10 +38,6 @@ export const gymPairCodeRouter = router({
           data: { pairCode },
           message: pairCode ? "Pair code retrieved successfully" : "No pair code set for this gym",
         } as ApiResponse<{ pairCode: string | null }>;
-      }, {
-        requestId: ctx.requestId,
-        userId: ctx.user?.id,
-        path: "gym.pairCode.getPairCode",
       });
     }),
 
@@ -67,10 +63,6 @@ export const gymPairCodeRouter = router({
           data: { pairCode },
           message: "Pair code generated successfully",
         } as ApiResponse<{ pairCode: string }>;
-      }, {
-        requestId: ctx.requestId,
-        userId: ctx.user?.id,
-        path: "gym.pairCode.generatePairCode",
       });
     }),
 
@@ -96,10 +88,6 @@ export const gymPairCodeRouter = router({
           data: { pairCode },
           message: "Pair code regenerated successfully. Old pair code is now invalid.",
         } as ApiResponse<{ pairCode: string }>;
-      }, {
-        requestId: ctx.requestId,
-        userId: ctx.user?.id,
-        path: "gym.pairCode.regeneratePairCode",
       });
     }),
 
@@ -125,10 +113,6 @@ export const gymPairCodeRouter = router({
           data: null,
           message: "Pair code cleared successfully. Bridge pairing is now disabled.",
         } as ApiResponse<null>;
-      }, {
-        requestId: ctx.requestId,
-        userId: ctx.user?.id,
-        path: "gym.pairCode.clearPairCode",
       });
     }),
 });

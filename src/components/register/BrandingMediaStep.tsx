@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useUploadThing } from "@/lib/uploadthing";
-import { toast } from "sonner";
 import DragDropUpload from "@/components/ui/drag-drop-upload";
+import { useUploadThing } from "@/lib/uploadthing";
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface BrandingMediaStepProps {
   data: {
@@ -55,7 +55,7 @@ export default function BrandingMediaStep({
 
   const startEditingCaption = (index: number) => {
     setEditingCaption(index);
-    setCaptionText(data.galleryImages[index].caption);
+    setCaptionText(data.galleryImages[index]?.caption || "");
   };
 
   const saveCaption = () => {
@@ -67,7 +67,12 @@ export default function BrandingMediaStep({
   };
 
   // File validation helper
-  const validateFile = (file: File, maxSize: number, type: string) => {
+  const validateFile = (file: File | undefined, maxSize: number, type: string) => {
+    if (!file) {
+      toast.error(`${type} file is required`);
+      return false;
+    }
+
     if (!file.type.startsWith("image/")) {
       toast.error(`${type} must be an image file`);
       return false;
@@ -85,7 +90,7 @@ export default function BrandingMediaStep({
   const handleLogoUpload = async (files: File[]) => {
     if (files.length > 0) {
       const file = files[0];
-      if (validateFile(file, 4, "Logo")) {
+      if (file && validateFile(file, 4, "Logo")) {
         setUploadingLogo(true);
         toast.info("Uploading logo...");
 
@@ -110,7 +115,7 @@ export default function BrandingMediaStep({
   const handleCoverUpload = async (files: File[]) => {
     if (files.length > 0) {
       const file = files[0];
-      if (validateFile(file, 8, "Cover image")) {
+      if (file && validateFile(file, 8, "Cover image")) {
         setUploadingCover(true);
         toast.info("Uploading cover image...");
 

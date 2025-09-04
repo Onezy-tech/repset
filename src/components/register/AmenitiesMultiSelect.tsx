@@ -1,7 +1,7 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface AmenitiesMultiSelectProps {
   selectedAmenities: string[];
@@ -48,7 +48,7 @@ export default function AmenitiesMultiSelect({
     if (!acc[amenity.category]) {
       acc[amenity.category] = [];
     }
-    acc[amenity.category].push(amenity);
+    acc[amenity.category]!.push(amenity);
     return acc;
   }, {} as Record<string, typeof availableAmenities>);
 

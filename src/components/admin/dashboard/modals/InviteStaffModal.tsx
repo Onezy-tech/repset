@@ -1,6 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 
 interface InviteStaffModalProps {
   isOpen: boolean;
@@ -30,7 +30,7 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
     gymId: '',
     role: 'STAFF',
     roleDefinitionId: '',
-    startDate: new Date().toISOString().split('T')[0],
+    startDate: new Date().toISOString().split('T')[0] || "",
     salary: 0,
     includeEmploymentDetails: false
   });
@@ -67,7 +67,7 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
         gymId: '',
         role: 'STAFF',
         roleDefinitionId: '',
-        startDate: new Date().toISOString().split('T')[0],
+        startDate: new Date().toISOString().split('T')[0] || "",
         salary: 0,
         includeEmploymentDetails: false
       });
@@ -193,7 +193,7 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                     ))}
                   </div>
                   <div className="mt-2 sm:mt-3 text-center">
-                    <h3 className="text-white font-semibold text-sm sm:text-base">{steps[currentStep].title}</h3>
+                    <h3 className="text-white font-semibold text-sm sm:text-base">{steps[currentStep]?.title}</h3>
                   </div>
                 </div>
 

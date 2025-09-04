@@ -238,7 +238,7 @@ export class MetricsTracker {
     }
 
     const summary = {
-      date: date.toISOString().split('T')[0],
+      date: date.toISOString().split('T')[0] || "",
       invitesSent: metrics.totalInvitesSent,
       invitesAccepted: metrics.totalInvitesAccepted,
       invitesExpired: metrics.totalInvitesExpired,

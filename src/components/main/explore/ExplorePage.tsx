@@ -1,18 +1,18 @@
 "use client";
-import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import {
+    ChevronDown,
+    DollarSign,
+    Grid2x2,
+    Map as MapIcon,
+    MapPin,
+    Search,
+    SlidersHorizontal,
+    Star,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  MapPin,
-  Star,
-  ChevronDown,
-  SlidersHorizontal,
-  Search,
-  Grid2x2,
-  Map as MapIcon,
-  DollarSign,
-} from "lucide-react";
+import React, { useEffect, useState } from "react";
 import Footer from "../home/Footer";
 
 // Mock data for gyms
@@ -168,7 +168,7 @@ export default function ExplorePage() {
     }
 
     // Price range filter
-    if (gym.price < priceRange[0] || gym.price > priceRange[1]) {
+    if (gym.price < (priceRange[0] ?? 0) || gym.price > (priceRange[1] ?? Infinity)) {
       return false;
     }
 
@@ -530,7 +530,7 @@ export default function ExplorePage() {
                   type="range"
                   value={priceRange[0]}
                   onChange={(e) =>
-                    setPriceRange([parseInt(e.target.value), priceRange[1]])
+                    setPriceRange([parseInt(e.target.value), priceRange[1] ?? 200])
                   }
                 />
                 <span className="text-sm">-</span>
@@ -541,7 +541,7 @@ export default function ExplorePage() {
                   type="range"
                   value={priceRange[1]}
                   onChange={(e) =>
-                    setPriceRange([priceRange[0], parseInt(e.target.value)])
+                    setPriceRange([priceRange[0] ?? 0, parseInt(e.target.value)])
                   }
                 />
                 <span className="text-sm whitespace-nowrap">

@@ -49,7 +49,7 @@ export default function StrengthProgress() {
   ];
 
   const currentExercise = strengthData.find(ex => ex.id === selectedExercise) || strengthData[0];
-  const maxProgress = Math.max(...currentExercise.progress);
+  const maxProgress = currentExercise ? Math.max(...currentExercise.progress) : 0;
 
   return (
     <div className="bg-gray-800/40 backdrop-blur-xl border border-gray-700/50 rounded-2xl p-6">
@@ -102,21 +102,21 @@ export default function StrengthProgress() {
       <div className="bg-gray-900/50 rounded-xl p-4">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-lg font-semibold text-white">{currentExercise.name}</h3>
+            <h3 className="text-lg font-semibold text-white">{currentExercise?.name}</h3>
             <p className="text-gray-400 text-sm">1RM Progress - Last 7 Sessions</p>
           </div>
           <div className="text-right">
             <div className="text-2xl font-bold text-white">
-              {currentExercise.current}{currentExercise.unit}
+              {currentExercise?.current}{currentExercise?.unit}
             </div>
             <div className="text-green-500 text-sm">
-              +{parseInt(currentExercise.current) - parseInt(currentExercise.previous)}{currentExercise.unit} ({currentExercise.reps} reps)
+              +{currentExercise ? parseInt(currentExercise.current) - parseInt(currentExercise.previous) : 0}{currentExercise?.unit} ({currentExercise?.reps} reps)
             </div>
           </div>
         </div>
 
         <div className="space-y-2">
-          {currentExercise.progress.map((weight, index) => (
+          {currentExercise?.progress.map((weight, index) => (
             <div key={index} className="flex items-center gap-3">
               <div className="w-12 text-gray-400 text-sm">S{index + 1}</div>
               <div className="flex-1 bg-gray-700/30 rounded-full h-6 relative overflow-hidden">
@@ -126,12 +126,12 @@ export default function StrengthProgress() {
                 />
                 <div className="absolute inset-0 flex items-center px-3">
                   <span className="text-white text-sm font-medium">
-                    {weight}{currentExercise.unit}
+                    {weight}{currentExercise?.unit}
                   </span>
                 </div>
               </div>
             </div>
-          ))}
+          )) || []}
         </div>
       </div>
     </div>

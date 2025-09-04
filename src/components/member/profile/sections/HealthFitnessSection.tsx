@@ -1,10 +1,10 @@
-import React from "react";
-import { HeartPulse } from "lucide-react";
-import { Profile } from "@/types/member/profile";
-import { Section } from "../ui/Section";
-import { Label, Input, Textarea } from "../ui/FormControls";
-import { Chip } from "../ui/Chip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Profile } from "@/types/member/profile";
+import { HeartPulse } from "lucide-react";
+import React from "react";
+import { Chip } from "../ui/Chip";
+import { Input, Label, Textarea } from "../ui/FormControls";
+import { Section } from "../ui/Section";
 
 const RequiredLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Label>
@@ -123,7 +123,7 @@ const parseMeasurement = (measurement: string) => {
   
   // Extract numeric value and unit from strings like "170.18 cm" or "67 kg"
   const match = measurement.match(/^([\d.]*)\s*(.*)$/);
-  if (match) {
+  if (match && match[2]) {
     return { value: match[1], unit: match[2].trim() };
   }
   
@@ -149,7 +149,7 @@ export const HealthFitnessSection: React.FC<HealthFitnessSectionProps> = ({
 
   // Handle unit change with conversion
   const handleHeightUnitChange = (newUnit: string) => {
-    const currentValue = parseFloat(heightData.value);
+    const currentValue = heightData.value ? parseFloat(heightData.value) : NaN;
     const currentUnit = heightData.unit || "cm";
     
     // If there's no value or it's empty, just change the unit without conversion
@@ -168,7 +168,7 @@ export const HealthFitnessSection: React.FC<HealthFitnessSectionProps> = ({
   };
 
   const handleWeightUnitChange = (newUnit: string) => {
-    const currentValue = parseFloat(weightData.value);
+    const currentValue = weightData.value ? parseFloat(weightData.value) : NaN;
     const currentUnit = weightData.unit || "kg";
     
     // If there's no value or it's empty, just change the unit without conversion

@@ -1,10 +1,10 @@
 // src/server/routers/gym/createGym.ts
-import { TRPCError } from "@trpc/server";
-import { createGym } from "@/server/services/gym";
-import { router, protectedProcedure } from "../../trpc";
-import { createGymInput } from "./gymSchema";
-import { ApiResponse } from "@/types/types";
 import { AuthenticationError, withServerErrorHandling } from "@/lib/errors";
+import { createGym } from "@/server/services/gym";
+import { ApiResponse } from "@/types/types";
+import { TRPCError } from "@trpc/server";
+import { protectedProcedure, router } from "../../trpc";
+import { createGymInput } from "./gymSchema";
 
 export const createGymRouter = router({
   createGym: protectedProcedure
@@ -23,10 +23,7 @@ export const createGymRouter = router({
         console.log("User context:", { userId: ctx.user?.id });
         
         if (!ctx.user) {
-          throw new AuthenticationError("User not authenticated", {
-            requestId: ctx.requestId,
-            context: { operation: "createGym" }
-          });
+          throw new AuthenticationError("User not authenticated");
         }
         
         // Additional validation
@@ -60,10 +57,6 @@ export const createGymRouter = router({
           data: gym,
           message: "Gym registered successfully! Your gym is now pending approval.",
         } as ApiResponse<typeof gym>;
-      }, {
-        requestId: ctx.requestId,
-        userId: ctx.user?.id,
-        path: "gym.create.createGym",
       });
     }),
 });

@@ -1,11 +1,11 @@
 // src/app/gym/GymWorkingHours.tsx
 "use client";
 
-import React from "react";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
-import { Clock } from "lucide-react";
-import { WorkingHour } from "@/types/types";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { parseWorkingHours, sortWorkingHours } from "@/lib/working-hours-utils";
+import { WorkingHour } from "@/types/types";
+import { Clock } from "lucide-react";
+import React from "react";
 
 type Props = {
   workingHours: WorkingHour[] | string | null;
@@ -21,7 +21,7 @@ export const GymWorkingHours: React.FC<Props> = ({ workingHours }) => {
   const formatTime = (time: string) => {
     const [h, m] = time.split(":");
     const dt = new Date();
-    dt.setHours(+h, +m);
+    dt.setHours(+(h || "0"), +(m || "0"));
     return dt.toLocaleTimeString("en-US", {
       hour: "2-digit",
       minute: "2-digit",

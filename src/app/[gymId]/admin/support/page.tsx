@@ -1,15 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { useParams } from "next/navigation";
-import Link from "next/link";
+import TicketList from "@/components/simple-support/TicketList";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api";
-import TicketList from "@/components/simple-support/TicketList";
 import { SimpleSupportStatus } from "@/types/simple-support";
+import { Plus, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useState } from "react";
 
 export default function AdminSupportPage() {
   const params = useParams();
@@ -145,7 +145,7 @@ export default function AdminSupportPage() {
 
       {/* Tickets List */}
       <TicketList
-        tickets={tickets}
+        tickets={tickets as any}
         isLoading={isLoading}
         userRole="admin"
       />

@@ -1,52 +1,50 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import Link from "next/link";
-import { useState, useMemo, useEffect, useRef } from "react";
-import {
-  Menu,
-  LayoutDashboard,
-  Building,
-  User as UserIcon,
-  Users,
-  Calendar,
-  Dumbbell,
-  Coffee,
-  CheckSquare,
-  CreditCard,
-  BarChart2,
-  Headphones,
-  Briefcase,
-  Plus,
-  ChevronRight,
-  ChevronDown,
-  ChevronLeft,
-  LineChart,
-  Building2,
-  Shield,
-  Settings,
-  FileText,
-  Flag,
-  HeartPulse,
-  UserCog,
-  TrendingUp,
-  Clock,
-  Calendar as CalendarIcon,
-  Heart,
-  X,
-  Scale,
-} from "lucide-react";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
-import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+    BarChart2,
+    Briefcase,
+    Building,
+    Building2,
+    Calendar,
+    Calendar as CalendarIcon,
+    CheckSquare,
+    ChevronRight,
+    Clock,
+    Coffee,
+    CreditCard,
+    Dumbbell,
+    FileText,
+    Flag,
+    Headphones,
+    Heart,
+    HeartPulse,
+    LayoutDashboard,
+    LineChart,
+    Menu,
+    Plus,
+    Scale,
+    Settings,
+    Shield,
+    TrendingUp,
+    UserCog,
+    User as UserIcon,
+    Users,
+    X
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import logo from "@/assets/Logo_No_Bg.png";
 
@@ -156,13 +154,13 @@ export default function UnifiedSidebar({
     let isDragging = false;
 
     const handleTouchStart = (e: TouchEvent) => {
-      startX = e.touches[0].clientX;
+      startX = e.touches[0]?.clientX || 0;
       isDragging = true;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
       if (!isDragging) return;
-      currentX = e.touches[0].clientX;
+      currentX = e.touches[0]?.clientX || 0;
       const deltaX = currentX - startX;
       
       // Only allow swipe from left edge to close

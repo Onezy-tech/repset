@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface MemoryStats {
   messageCount: number;
@@ -277,6 +277,8 @@ export const useMemoryManagement = (
         }
       };
     }
+    // Return undefined explicitly when auto cleanup is disabled
+    return undefined;
   }, [enableAutoCleanup, cleanupInterval, shouldCleanup, performCleanup]);
 
   // Cleanup on unmount

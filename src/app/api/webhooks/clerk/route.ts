@@ -1,14 +1,12 @@
-import { Webhook } from "svix";
-import { NextRequest } from "next/server";
 import { prisma } from "@/db";
-import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
-import { 
-  withWebhookErrorHandling,
-  ValidationError,
-  ExternalServiceError,
-  DatabaseError,
-  NotFoundError
+import {
+    DatabaseError,
+    ExternalServiceError,
+    ValidationError,
+    withWebhookErrorHandling
 } from "@/lib/errors";
+import { NextRequest } from "next/server";
+import { Webhook } from "svix";
 
 // Configure the route segment to handle raw body
 export const runtime = "nodejs";
@@ -208,6 +206,12 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
       }
 
       // No existing user found - create new user
+      if (!email) {
+        throw new ValidationError("Cannot create user without email address", {
+          context: { clerkId, eventType }
+        });
+      }
+      
       console.log('Creating new user with Clerk data');
       console.log('Prisma create data:', JSON.stringify({
         clerkId, 

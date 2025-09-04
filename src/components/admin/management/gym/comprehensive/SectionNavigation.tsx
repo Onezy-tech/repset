@@ -3,25 +3,25 @@
  * Provides tab-based navigation system with URL synchronization and responsive design
  */
 
-import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
 
-import { GymSection } from "./types";
 import {
-  ChartBarIcon,
-  ClockIcon,
-  CreditCardIcon,
-  DumbbellIcon,
-  GalleryHorizontal,
-  HomeIcon,
-  IndianRupeeIcon,
-  Info,
-  Menu,
-  User2Icon,
-  UsersIcon,
-  X,
+    ChartBarIcon,
+    ClockIcon,
+    CreditCardIcon,
+    DumbbellIcon,
+    GalleryHorizontal,
+    HomeIcon,
+    IndianRupeeIcon,
+    Info,
+    Menu,
+    User2Icon,
+    UsersIcon,
+    X,
 } from "lucide-react";
+import { GymSection } from "./types";
 
 interface SectionNavigationProps {
   activeSection: GymSection;
@@ -149,6 +149,8 @@ const SectionNavigation: React.FC<SectionNavigationProps> = ({
       document.addEventListener("click", handleClickOutside);
       return () => document.removeEventListener("click", handleClickOutside);
     }
+    
+    return undefined;
   }, [isMobileMenuOpen]);
 
   return (

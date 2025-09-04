@@ -23,7 +23,7 @@ export default function Loader() {
     let textIndex = 0;
     const textInterval = setInterval(() => {
       if (textIndex < textStages.length - 1) {
-        setLoadingText(textStages[textIndex]);
+        setLoadingText(textStages[textIndex] || "Loading...");
         textIndex++;
       }
     }, 400);

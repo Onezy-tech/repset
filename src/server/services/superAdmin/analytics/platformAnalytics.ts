@@ -154,6 +154,7 @@ export async function getRevenueAnalytics(days: number = 30): Promise<RevenueDat
     // Group by date
     const revenueByDate = payments.reduce((acc, payment) => {
       const date = payment.createdAt.toISOString().split('T')[0];
+      if (!date) return acc;
       if (!acc[date]) {
         acc[date] = { amount: 0, count: 0 };
       }
@@ -216,6 +217,7 @@ export async function getUserGrowthAnalytics(days: number = 30): Promise<UserGro
     
     users.forEach(user => {
       const date = user.createdAt.toISOString().split('T')[0];
+      if (!date) return;
       if (!dataByDate[date]) {
         dataByDate[date] = { users: 0, gyms: 0 };
       }
@@ -224,6 +226,7 @@ export async function getUserGrowthAnalytics(days: number = 30): Promise<UserGro
     
     gyms.forEach(gym => {
       const date = gym.createdAt.toISOString().split('T')[0];
+      if (!date) return;
       if (!dataByDate[date]) {
         dataByDate[date] = { users: 0, gyms: 0 };
       }

@@ -2,20 +2,19 @@
  * Enhanced tRPC setup with centralized error handling
  */
 
-import { initTRPC, TRPCError } from "@trpc/server";
-import { ZodError } from "zod";
-import superjson from "superjson";
 import { prisma } from "@/db";
-import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
-import { auth } from "@clerk/nextjs/server";
-import { 
-  normalizeError, 
-  logError, 
-  generateRequestId,
-  type ErrorContext 
+import {
+    generateRequestId,
+    logError,
+    normalizeError
 } from "@/lib/errors/error-handler";
-import { BaseError } from "@/lib/errors/error-classes";
-import { requireApprovedGym, checkUserGymPermission } from "@/lib/gym-security";
+import { ErrorContext } from "@/lib/errors/error-types";
+import { checkUserGymPermission, requireApprovedGym } from "@/lib/gym-security";
+import { auth } from "@clerk/nextjs/server";
+import { TRPCError, initTRPC } from "@trpc/server";
+import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
+import superjson from "superjson";
+import { ZodError } from "zod";
 
 export interface Context {
   auth: {

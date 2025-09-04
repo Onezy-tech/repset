@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { useMemo, useState } from "react";
 
 interface WorkingHoursStepProps {
   data: {
@@ -119,12 +119,18 @@ export default function WorkingHoursStep({
 
   const setAllOpenState = (isOpen: boolean) => {
     const next = { ...data };
-    days.forEach((d) => (next[d.key] = { ...next[d.key], isOpen }));
+    days.forEach((d) => (next[d.key] = { 
+      ...next[d.key], 
+      isOpen,
+      openTime: next[d.key]?.openTime || "09:00",
+      closeTime: next[d.key]?.closeTime || "17:00"
+    }));
     onChange(next);
   };
 
   const formatTime = (time: string) => {
     const [h, m] = time.split(":").map(Number);
+    if (h === undefined || m === undefined) return time;
     const ampm = h >= 12 ? "PM" : "AM";
     const displayH = (h % 12 || 12).toString();
     const padM = String(m).padStart(2, "0");
@@ -149,6 +155,7 @@ export default function WorkingHoursStep({
       if (!d?.isOpen) return;
       const [oh, om] = d.openTime.split(":").map(Number);
       const [ch, cm] = d.closeTime.split(":").map(Number);
+      if (oh === undefined || om === undefined || ch === undefined || cm === undefined) return;
       const start = oh * 60 + om;
       const end = ch * 60 + cm;
       if (end > start) {
@@ -158,7 +165,7 @@ export default function WorkingHoursStep({
     });
     const avg = open ? Math.round(minutes / open) : 0;
     return { weeklyMinutes: minutes, avgDailyMinutes: avg, openDays: open };
-  }, [data]);
+  }, [data, days]);
 
   const minutesToText = (min: number) => {
     const h = Math.floor(min / 60),
@@ -297,8 +304,8 @@ export default function WorkingHoursStep({
                     <option key={d.key} value={d.key} className="bg-gray-900">
                       {d.label}{" "}
                       {data[d.key]?.isOpen
-                        ? `(${formatTime(data[d.key].openTime)} - ${formatTime(
-                            data[d.key].closeTime
+                        ? `(${formatTime(data[d.key]?.openTime || "09:00")} - ${formatTime(
+                            data[d.key]?.closeTime || "17:00"
                           )})`
                         : "(Closed)"}
                     </option>
@@ -468,8 +475,8 @@ export default function WorkingHoursStep({
                     </div>
                     {data[d.key]?.isOpen ? (
                       <div className="text-[12px] text-gray-300 mt-0.5">
-                        {formatTime(data[d.key].openTime)} –{" "}
-                        {formatTime(data[d.key].closeTime)}
+                        {formatTime(data[d.key]?.openTime || "09:00")} –{" "}
+                        {formatTime(data[d.key]?.closeTime || "17:00")}
                       </div>
                     ) : (
                       <div className="text-[12px] text-red-400 mt-0.5">

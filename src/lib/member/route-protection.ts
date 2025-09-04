@@ -47,5 +47,5 @@ export function getProfileRedirectUrl(gymId?: string): string {
  */
 export function extractGymIdFromPath(pathname: string): string | null {
   const gymIdMatch = pathname.match(/^\/([^\/]+)\/member/);
-  return gymIdMatch ? gymIdMatch[1] : null;
+  return gymIdMatch ? gymIdMatch[1] || null : null;
 }

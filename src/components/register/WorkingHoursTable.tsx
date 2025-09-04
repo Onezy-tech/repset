@@ -45,6 +45,7 @@ export default function WorkingHoursTable({
   const formatTime = (time: string) => {
     if (!time) return '';
     const [hours, minutes] = time.split(':');
+    if (!hours || !minutes) return time;
     const hour = parseInt(hours);
     const ampm = hour >= 12 ? 'PM' : 'AM';
     const displayHour = hour % 12 || 12;

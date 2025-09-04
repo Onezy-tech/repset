@@ -2,15 +2,13 @@
  * Enhanced API route wrapper with centralized error handling
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { 
-  normalizeError, 
-  logError, 
-  createErrorResponse, 
-  generateRequestId,
-  type ErrorContext 
+import {
+    generateRequestId,
+    logError,
+    normalizeError
 } from "@/lib/errors/error-handler";
-import { BaseError } from "@/lib/errors/error-classes";
+import { BaseAppError, ErrorContext } from "@/lib/errors/error-types";
+import { NextRequest, NextResponse } from "next/server";
 
 export interface ApiContext {
   req: NextRequest;
@@ -95,10 +93,18 @@ export function withApiErrorHandling<T>(
       logError(normalizedError);
 
       // Create safe error response
-      const errorResponse = createErrorResponse(normalizedError);
+      const errorResponse = {
+        success: false as const,
+        error: {
+          code: normalizedError.code,
+          message: normalizedError.userMessage || normalizedError.message,
+          timestamp: normalizedError.timestamp.toISOString(),
+          path: req.nextUrl.pathname,
+        },
+      };
 
       // Map error codes to HTTP status codes
-      const statusCode = getHttpStatusFromError(normalizedError);
+      const statusCode = getHttpStatusFromError(normalizedError as BaseAppError);
 
       return NextResponse.json(errorResponse, { status: statusCode });
     }
@@ -108,11 +114,9 @@ export function withApiErrorHandling<T>(
 /**
  * Maps error codes to appropriate HTTP status codes
  */
-function getHttpStatusFromError(error: BaseError): number {
+function getHttpStatusFromError(error: BaseAppError): number {
   switch (error.code) {
     case 'UNAUTHORIZED':
-    case 'INVALID_TOKEN':
-    case 'SESSION_EXPIRED':
       return 401;
     
     case 'FORBIDDEN':
@@ -122,30 +126,21 @@ function getHttpStatusFromError(error: BaseError): number {
       return 404;
     
     case 'CONFLICT':
-    case 'ALREADY_EXISTS':
       return 409;
     
     case 'VALIDATION_ERROR':
-    case 'INVALID_INPUT':
-    case 'MISSING_REQUIRED_FIELD':
       return 400;
     
     case 'RATE_LIMIT_EXCEEDED':
       return 429;
     
     case 'EXTERNAL_SERVICE_ERROR':
-    case 'EMAIL_SERVICE_ERROR':
       return 502;
     
     case 'TIMEOUT':
       return 504;
     
-    case 'MAINTENANCE_MODE':
-      return 503;
-    
     case 'DATABASE_ERROR':
-    case 'CONNECTION_ERROR':
-    case 'INTERNAL_ERROR':
     default:
       return 500;
   }
@@ -192,11 +187,8 @@ export function withRateLimit(
       const current = rateLimitStore.get(ip) || { count: 0, resetTime: now + windowMs };
       
       if (current.count >= requests) {
-        const { RateLimitError } = await import("@/lib/errors/error-classes");
-        throw new RateLimitError(requests, windowMs, {
-          requestId: context.requestId,
-          userId: context.userId,
-        });
+        const { RateLimitError } = await import("@/lib/errors/error-types");
+        throw new RateLimitError(`Rate limit exceeded: ${requests} requests per ${windowMs}ms`);
       }
       
       // Update count

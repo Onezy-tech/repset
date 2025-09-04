@@ -12,7 +12,7 @@ export const transformApiDataToFormData = (apiData: any): Profile => {
     lastName: profile.lastName || "",
     email: user.email || "",
     phone: user.phone || "",
-    dateOfBirth: profile.dateOfBirth ? new Date(profile.dateOfBirth).toISOString().split('T')[0] : "",
+    dateOfBirth: profile.dateOfBirth ? new Date(profile.dateOfBirth).toISOString().split('T')[0] || "" : "",
     gender: profile.gender || "MALE",
     address: profile.address || "",
     emergencyContact: profile.emergencyContact || "",
@@ -105,8 +105,7 @@ export const getDisplayName = (profile: Profile, fallbackName?: string) => {
 };
 
 // Profile completion functions moved to separate file to avoid import issues
-export { 
-  isProfileComplete, 
-  getMissingRequiredFields, 
-  getFieldDisplayName
+export {
+    getFieldDisplayName, getMissingRequiredFields, isProfileComplete
 } from "./profile-completion";
+
