@@ -41,6 +41,9 @@ model User {
   // Relations for new simplified support system
   supportTicketsCreated SupportTicket[]  @relation("SupportTicketCreator") // Support tickets created by user
   supportMessagesSent   SupportMessage[] @relation("SupportMessageSender") // Support messages sent by user
+  
+  // Biometric relations
+  fingerprintEnrollments FingerprintEnrollment[] // User's enrolled fingerprints
 
   // Indexes for performance optimization
   @@index([email]) // Optimize email lookups
@@ -376,6 +379,7 @@ model Gym {
   StaffInvite          StaffInvite[]
   supportTickets       SupportTicket[]       @relation("GymSupportTickets") // Support tickets for this gym
   bridgeDevices        BridgeDevice[] // Bridge devices associated with this gym
+  fingerprintEnrollments FingerprintEnrollment[] // Fingerprint enrollments for this gym
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -982,6 +986,35 @@ model BridgeDevice {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  gym    Gym         @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  events Attendance[]
+  gym                 Gym                  @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  events              Attendance[]
+  fingerprintEnrollments FingerprintEnrollment[]
+}
+
+// Model to store fingerprint templates and associate them with users
+model FingerprintEnrollment {
+  id               String   @id @default(cuid())
+  userId           String   // User who owns this fingerprint
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymId            String   // Gym where this fingerprint is enrolled
+  gym              Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  bridgeDeviceId   String   // Device that enrolled this fingerprint
+  bridgeDevice     BridgeDevice @relation(fields: [bridgeDeviceId], references: [id], onDelete: Cascade)
+  
+  // Fingerprint data
+  externalUserId   String   // Hardware-specific user ID (from fingerprint device)
+  fingerprintTemplate String? // Encrypted fingerprint template (optional, for backup)
+  fingerIndex      Int      // Which finger (0-9, left thumb to right pinky)
+  quality          Int?     // Enrollment quality score (0-100)
+  
+  // Metadata
+  enrolledAt       DateTime @default(now())
+  lastUsedAt       DateTime?
+  isActive         Boolean  @default(true)
+  enrolledBy       String?  // Staff member who helped with enrollment
+  
+  // Ensure unique fingerprint per device per gym
+  @@unique([externalUserId, bridgeDeviceId])
+  @@index([userId, gymId])
+  @@index([externalUserId])
 }

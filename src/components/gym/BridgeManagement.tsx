@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Loader2, Plus, Wifi, WifiOff, Monitor, Smartphone, Server, RefreshCw, Copy, Trash2 } from "lucide-react";
+import { Loader2, Plus, Wifi, WifiOff, Monitor, Smartphone, Server, RefreshCw, Copy, Trash2, Fingerprint } from "lucide-react";
 import { api } from "@/trpc/provider";
+import FingerprintManagement from "./FingerprintManagement";
 
 interface BridgeDevice {
   id: string;
@@ -30,8 +31,8 @@ interface BridgeManagementProps {
 export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   const [devices, setDevices] = useState<BridgeDevice[]>([]);
   const [loading, setLoading] = useState(true);
-  const [pairing, setPairing] = useState(false);
   const [pairDialogOpen, setPairDialogOpen] = useState(false);
+  const [showFingerprintManagement, setShowFingerprintManagement] = useState(false);
 
   // tRPC hooks for pair code management
   const { data: pairCodeData, isLoading: pairCodeLoading, refetch: refetchPairCode } = api.gym.pairCode.getPairCode.useQuery(
@@ -147,15 +148,16 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle>Bridge Devices</CardTitle>
-            <CardDescription>
-              Hardware access control bridges for door systems, fingerprint readers, and RFID
-            </CardDescription>
-          </div>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Bridge Devices</CardTitle>
+              <CardDescription>
+                Hardware access control bridges for door systems, fingerprint readers, and RFID
+              </CardDescription>
+            </div>
           <Dialog open={pairDialogOpen} onOpenChange={setPairDialogOpen}>
             <DialogTrigger asChild>
               <Button>
@@ -289,6 +291,15 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                     </div>
                     <div className="flex items-center space-x-2">
                       {getStatusBadge(device.status)}
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => setShowFingerprintManagement(true)}
+                        disabled={device.status !== 'PAIRED'}
+                      >
+                        <Fingerprint className="h-3 w-3 mr-1" />
+                        Fingerprints
+                      </Button>
                       <Button variant="outline" size="sm">
                         Manage
                       </Button>
@@ -301,5 +312,19 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
         )}
       </CardContent>
     </Card>
+
+    {/* Fingerprint Management Section */}
+    {showFingerprintManagement && devices.length > 0 && (
+      <FingerprintManagement 
+        gymId={gymId} 
+        bridgeDevices={devices.map(device => ({
+          id: device.deviceId,
+          deviceId: device.deviceId,
+          hostname: device.hostname,
+          status: device.status
+        }))} 
+      />
+    )}
+  </div>
   );
 }

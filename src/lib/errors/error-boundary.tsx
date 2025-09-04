@@ -1,116 +1,131 @@
-/**
- * React Error Boundary for graceful error handling in components
- */
-"use client";
-import React, { Component, ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+'use client';
 
-interface ErrorBoundaryState {
-  hasError: boolean;
-  error?: Error;
-  errorId?: string;
-}
+import { Button } from '@/components/ui/button';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
 
-interface ErrorBoundaryProps {
+interface Props {
   children: ReactNode;
   fallback?: ReactNode;
-  onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
+  onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
 
-export class ErrorBoundary extends Component<
-  ErrorBoundaryProps,
-  ErrorBoundaryState
-> {
-  constructor(props: ErrorBoundaryProps) {
+interface State {
+  hasError: boolean;
+  error?: Error;
+  errorInfo?: ErrorInfo;
+}
+
+export class ErrorBoundary extends Component<Props, State> {
+  constructor(props: Props) {
     super(props);
     this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+  static getDerivedStateFromError(error: Error): State {
     return {
       hasError: true,
       error,
-      errorId: `error_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     };
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    // Log error with context
-    console.error("React Error Boundary caught an error:", {
-      error: error.message,
-      stack: error.stack,
-      componentStack: errorInfo.componentStack,
-      errorId: this.state.errorId,
-      timestamp: new Date().toISOString(),
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    this.setState({
+      error,
+      errorInfo,
     });
+
+    // Log error to console in development
+    if (process.env.NODE_ENV === 'development') {
+      console.error('ErrorBoundary caught an error:', error, errorInfo);
+    }
 
     // Call custom error handler if provided
     this.props.onError?.(error, errorInfo);
 
-    // In production, send to monitoring service
-    if (process.env.NODE_ENV === "production") {
-      // Send to error monitoring service
-    }
+    // In production, you might want to log to an error reporting service
+    // Example: Sentry.captureException(error, { contexts: { react: errorInfo } });
   }
 
-  handleRetry = () => {
-    this.setState({ hasError: false, error: undefined, errorId: undefined });
+  handleReset = () => {
+    this.setState({ hasError: false, error: undefined, errorInfo: undefined });
+  };
+
+  handleReload = () => {
+    window.location.reload();
   };
 
   render() {
     if (this.state.hasError) {
+      // Custom fallback UI
       if (this.props.fallback) {
         return this.props.fallback;
       }
 
+      // Default error UI
       return (
-        <div className="flex items-center justify-center min-h-[400px] p-4">
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <div className="flex justify-center mb-4">
-                <AlertTriangle className="h-12 w-12 text-red-500" />
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <div className="max-w-md w-full mx-4">
+            <div className="bg-card border border-border rounded-lg p-6 shadow-lg">
+              <div className="flex items-center justify-center w-12 h-12 mx-auto bg-destructive/10 rounded-full mb-4">
+                <AlertTriangle className="w-6 h-6 text-destructive" />
               </div>
-              <CardTitle className="text-xl">Something went wrong</CardTitle>
-              <CardDescription>
-                We're sorry, but something unexpected happened. Please try
-                again.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Button
-                onClick={this.handleRetry}
-                className="w-full"
-                variant="outline"
-              >
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Try Again
-              </Button>
+              
+              <h1 className="text-xl font-semibold text-center mb-2">
+                Something went wrong
+              </h1>
+              
+              <p className="text-muted-foreground text-center mb-6">
+                We apologize for the inconvenience. An unexpected error has occurred.
+              </p>
 
-              {process.env.NODE_ENV === "development" && this.state.error && (
-                <details className="text-sm">
-                  <summary className="cursor-pointer font-medium text-gray-600">
-                    Error Details (Development Only)
-                  </summary>
-                  <pre className="mt-2 p-2 bg-gray-100 rounded text-xs overflow-auto">
+              {process.env.NODE_ENV === 'development' && this.state.error && (
+                <div className="mb-6 p-4 bg-muted rounded-md">
+                  <h3 className="font-medium text-sm mb-2">Error Details:</h3>
+                  <pre className="text-xs text-muted-foreground overflow-auto">
                     {this.state.error.message}
-                    {"\n\n"}
-                    {this.state.error.stack}
                   </pre>
-                  <p className="text-xs text-gray-500 mt-2">
-                    Error ID: {this.state.errorId}
-                  </p>
-                </details>
+                  {this.state.errorInfo && (
+                    <details className="mt-2">
+                      <summary className="text-xs cursor-pointer">Stack Trace</summary>
+                      <pre className="text-xs text-muted-foreground mt-2 overflow-auto">
+                        {this.state.errorInfo.componentStack}
+                      </pre>
+                    </details>
+                  )}
+                </div>
               )}
-            </CardContent>
-          </Card>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  onClick={this.handleReset}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Try Again
+                </Button>
+                <Button
+                  onClick={this.handleReload}
+                  className="flex-1"
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Reload Page
+                </Button>
+              </div>
+
+              <div className="mt-4 text-center">
+                <p className="text-xs text-muted-foreground">
+                  If this problem persists, please{' '}
+                  <a
+                    href="mailto:support@repset.com"
+                    className="text-primary hover:underline"
+                  >
+                    contact support
+                  </a>
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       );
     }
@@ -120,33 +135,32 @@ export class ErrorBoundary extends Component<
 }
 
 /**
- * Hook-based error boundary for functional components
+ * Hook to handle errors in functional components
  */
-export const useErrorHandler = () => {
-  const handleError = React.useCallback(
-    (error: Error, context?: Record<string, any>) => {
-      const errorId = `error_${Date.now()}_${Math.random()
-        .toString(36)
-        .substr(2, 9)}`;
+export function useErrorHandler() {
+  return (error: Error, errorInfo?: ErrorInfo) => {
+    console.error('Error caught by useErrorHandler:', error, errorInfo);
+    
+    // In production, log to error reporting service
+    // Example: Sentry.captureException(error, { contexts: { react: errorInfo } });
+  };
+}
 
-      console.error("Application error:", {
-        error: error.message,
-        stack: error.stack,
-        context,
-        errorId,
-        timestamp: new Date().toISOString(),
-      });
-
-      // In production, send to monitoring service
-      if (process.env.NODE_ENV === "production") {
-        // Send to error monitoring service
-      }
-
-      // You can throw this to trigger the nearest error boundary
-      throw error;
-    },
-    []
+/**
+ * Higher-order component to wrap components with error boundary
+ */
+export function withErrorBoundary<P extends object>(
+  Component: React.ComponentType<P>,
+  fallback?: ReactNode,
+  onError?: (error: Error, errorInfo: ErrorInfo) => void
+) {
+  const WrappedComponent = (props: P) => (
+    <ErrorBoundary fallback={fallback} onError={onError}>
+      <Component {...props} />
+    </ErrorBoundary>
   );
 
-  return { handleError };
-};
+  WrappedComponent.displayName = `withErrorBoundary(${Component.displayName || Component.name})`;
+
+  return WrappedComponent;
+}

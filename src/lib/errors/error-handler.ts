@@ -1,337 +1,223 @@
-/**
- * Centralized error handling utilities and sanitization
- */
-
-import { ZodError } from "zod";
-import { Prisma } from "@prisma/client";
-import { TRPCError } from "@trpc/server";
-import { 
-  ErrorCode, 
-  ErrorSeverity, 
-  ERROR_MESSAGES, 
-  SENSITIVE_PATTERNS, 
-  ErrorResponse 
-} from "./error-types";
-import { BaseError } from "./error-classes";
-
-export interface ErrorContext {
-  requestId?: string;
-  userId?: string;
-  gymId?: string;
-  path?: string;
-  method?: string;
-  userAgent?: string;
-  ip?: string;
-}
+import { Prisma } from '@prisma/client';
+import { TRPCError } from '@trpc/server';
+import { NextResponse } from 'next/server';
+import { AppError, ErrorCode, ErrorResponse } from './error-types';
 
 /**
- * Sanitizes error messages by removing sensitive information
+ * Handles errors and returns appropriate responses
  */
-export function sanitizeErrorMessage(message: string): string {
-  let sanitized = message;
-  
-  // Remove sensitive patterns
-  SENSITIVE_PATTERNS.forEach(pattern => {
-    sanitized = sanitized.replace(pattern, "[REDACTED]");
-  });
-  
-  // Remove file paths that might contain sensitive info
-  sanitized = sanitized.replace(/\/[^\s]+/g, "[PATH]");
-  
-  // Remove potential secrets in URLs
-  sanitized = sanitized.replace(/([?&])(key|token|secret|password)=[^&\s]+/gi, "$1$2=[REDACTED]");
-  
-  return sanitized;
-}
-
-/**
- * Generates a unique request ID for error tracking
- */
-export function generateRequestId(): string {
-  return `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-}
-
-/**
- * Converts various error types to our standardized BaseError
- */
-export function normalizeError(
-  error: unknown, 
-  context?: ErrorContext
-): BaseError {
-  const requestId = context?.requestId || generateRequestId();
-  
-  // Already our custom error
-  if (error instanceof BaseError) {
-    return error;
+export class ErrorHandler {
+  /**
+   * Handles API route errors
+   */
+  static handleApiError(error: unknown, path?: string): NextResponse<ErrorResponse> {
+    const errorResponse = this.createErrorResponse(error, path);
+    return NextResponse.json(errorResponse, { status: errorResponse.error.code === 'VALIDATION_ERROR' ? 400 : 500 });
   }
-  
-  // Zod validation errors
-  if (error instanceof ZodError) {
-    const fieldErrors = error.errors.map(err => 
-      `${err.path.join('.')}: ${err.message}`
-    ).join(', ');
-    
-    return new BaseError(
-      ErrorCode.VALIDATION_ERROR,
-      `Validation failed: ${fieldErrors}`,
-      {
-        severity: ErrorSeverity.LOW,
-        userMessage: "Please check your input and try again.",
-        context: { 
-          validationErrors: error.errors,
-          ...context 
-        },
-        requestId,
-      }
-    );
-  }
-  
-  // Prisma database errors
-  if (error && typeof error === 'object' && 'code' in error && 'meta' in error) {
-    // Check if it's a Prisma error by duck typing instead of instanceof
-    if (error.constructor?.name === 'PrismaClientKnownRequestError') {
-      return handlePrismaError(error as Prisma.PrismaClientKnownRequestError, context, requestId);
+
+  /**
+   * Handles tRPC errors
+   */
+  static handleTRPCError(error: unknown): TRPCError {
+    if (error instanceof TRPCError) {
+      return error;
     }
-  }
-  
-  // tRPC errors
-  if (error instanceof TRPCError) {
-    return handleTRPCError(error, context, requestId);
-  }
-  
-  // Standard JavaScript errors
-  if (error instanceof Error) {
-    return new BaseError(
-      ErrorCode.INTERNAL_ERROR,
-      sanitizeErrorMessage(error.message),
-      {
-        severity: ErrorSeverity.HIGH,
-        userMessage: ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR],
+
+    if (error instanceof AppError) {
+      return new TRPCError({
+        code: this.mapStatusCodeToTRPCCode(error.statusCode),
+        message: error.message,
         cause: error,
-        context,
-        requestId,
-      }
-    );
-  }
-  
-  // Unknown error types
-  return new BaseError(
-    ErrorCode.INTERNAL_ERROR,
-    "An unknown error occurred",
-    {
-      severity: ErrorSeverity.HIGH,
-      userMessage: ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR],
-      context: { originalError: String(error), ...context },
-      requestId,
+      });
     }
-  );
-}
 
-/**
- * Handles Prisma-specific database errors
- */
-function handlePrismaError(
-  error: Prisma.PrismaClientKnownRequestError,
-  context?: ErrorContext,
-  requestId?: string
-): BaseError {
-  switch (error.code) {
-    case 'P2002': // Unique constraint violation
-      return new BaseError(
-        ErrorCode.CONFLICT,
-        `Duplicate entry for field: ${error.meta?.target}`,
-        {
-          severity: ErrorSeverity.MEDIUM,
-          userMessage: "A record with this information already exists.",
-          context: { 
-            prismaCode: error.code, 
-            target: error.meta?.target,
-            ...context 
-          },
-          cause: error,
-          requestId,
-        }
-      );
-      
-    case 'P2025': // Record not found
-      return new BaseError(
-        ErrorCode.NOT_FOUND,
-        "The requested record was not found",
-        {
-          severity: ErrorSeverity.LOW,
-          userMessage: ERROR_MESSAGES[ErrorCode.NOT_FOUND],
-          context: { 
-            prismaCode: error.code,
-            ...context 
-          },
-          cause: error,
-          requestId,
-        }
-      );
-      
-    case 'P2003': // Foreign key constraint violation
-      return new BaseError(
-        ErrorCode.VALIDATION_ERROR,
-        "Invalid reference to related record",
-        {
-          severity: ErrorSeverity.MEDIUM,
-          userMessage: "The referenced record does not exist.",
-          context: { 
-            prismaCode: error.code,
-            field: error.meta?.field_name,
-            ...context 
-          },
-          cause: error,
-          requestId,
-        }
-      );
-      
-    default:
-      return new BaseError(
-        ErrorCode.DATABASE_ERROR,
-        `Database error: ${sanitizeErrorMessage(error.message)}`,
-        {
-          severity: ErrorSeverity.HIGH,
-          userMessage: ERROR_MESSAGES[ErrorCode.DATABASE_ERROR],
-          context: { 
-            prismaCode: error.code,
-            ...context 
-          },
-          cause: error,
-          requestId,
-        }
-      );
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      return this.handlePrismaError(error);
+    }
+
+    // Unknown error
+    console.error('Unknown error:', error);
+    return new TRPCError({
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'An unexpected error occurred',
+    });
   }
-}
 
-/**
- * Handles tRPC-specific errors
- */
-function handleTRPCError(
-  error: TRPCError,
-  context?: ErrorContext,
-  requestId?: string
-): BaseError {
-  const codeMap: Record<string, ErrorCode> = {
-    'UNAUTHORIZED': ErrorCode.UNAUTHORIZED,
-    'FORBIDDEN': ErrorCode.FORBIDDEN,
-    'NOT_FOUND': ErrorCode.NOT_FOUND,
-    'CONFLICT': ErrorCode.CONFLICT,
-    'BAD_REQUEST': ErrorCode.VALIDATION_ERROR,
-    'INTERNAL_SERVER_ERROR': ErrorCode.INTERNAL_ERROR,
-    'TIMEOUT': ErrorCode.TIMEOUT,
-  };
-  
-  const errorCode = codeMap[error.code] || ErrorCode.INTERNAL_ERROR;
-  const severity = error.code === 'INTERNAL_SERVER_ERROR' ? 
-    ErrorSeverity.HIGH : ErrorSeverity.MEDIUM;
-  
-  return new BaseError(
-    errorCode,
-    sanitizeErrorMessage(error.message),
-    {
-      severity,
-      userMessage: ERROR_MESSAGES[errorCode] || error.message,
-      context: { 
-        trpcCode: error.code,
-        ...context 
+  /**
+   * Creates a standardized error response
+   */
+  private static createErrorResponse(error: unknown, path?: string): ErrorResponse {
+    if (error instanceof AppError) {
+      return {
+        success: false,
+        error: {
+          code: (error.code as ErrorCode) || 'UNKNOWN_ERROR',
+          message: error.message,
+          timestamp: new Date().toISOString(),
+          path,
+        },
+      };
+    }
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const { code, message } = this.parsePrismaError(error);
+      return {
+        success: false,
+        error: {
+          code,
+          message,
+          timestamp: new Date().toISOString(),
+          path,
+        },
+      };
+    }
+
+    // Unknown error
+    console.error('Unknown error:', error);
+    return {
+      success: false,
+      error: {
+        code: 'UNKNOWN_ERROR',
+        message: 'An unexpected error occurred',
+        timestamp: new Date().toISOString(),
+        path,
       },
-      cause: error,
-      requestId,
+    };
+  }
+
+  /**
+   * Maps HTTP status codes to tRPC error codes
+   */
+  private static mapStatusCodeToTRPCCode(statusCode: number): TRPCError['code'] {
+    switch (statusCode) {
+      case 400:
+        return 'BAD_REQUEST';
+      case 401:
+        return 'UNAUTHORIZED';
+      case 403:
+        return 'FORBIDDEN';
+      case 404:
+        return 'NOT_FOUND';
+      case 409:
+        return 'CONFLICT';
+      case 429:
+        return 'TOO_MANY_REQUESTS';
+      default:
+        return 'INTERNAL_SERVER_ERROR';
     }
-  );
-}
+  }
 
-/**
- * Creates a safe error response for API endpoints
- */
-export function createErrorResponse(error: BaseError): ErrorResponse {
-  return {
-    success: false,
-    error: {
-      code: error.code,
-      message: error.userMessage || ERROR_MESSAGES[error.code] || "An error occurred",
-      timestamp: error.timestamp.toISOString(),
-      requestId: error.requestId,
-    },
-    ...(process.env.NODE_ENV === 'development' && {
-      details: {
-        originalMessage: error.message,
-        stack: error.stack,
-        context: error.context,
+  /**
+   * Handles Prisma-specific errors
+   */
+  private static handlePrismaError(error: Prisma.PrismaClientKnownRequestError): TRPCError {
+    const { code, message } = this.parsePrismaError(error);
+    
+    switch (code) {
+      case 'VALIDATION_ERROR':
+        return new TRPCError({ code: 'BAD_REQUEST', message });
+      case 'NOT_FOUND_ERROR':
+        return new TRPCError({ code: 'NOT_FOUND', message });
+      case 'CONFLICT_ERROR':
+        return new TRPCError({ code: 'CONFLICT', message });
+      default:
+        return new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message });
+    }
+  }
+
+  /**
+   * Parses Prisma errors into standardized format
+   */
+  private static parsePrismaError(error: Prisma.PrismaClientKnownRequestError): {
+    code: ErrorCode;
+    message: string;
+  } {
+    switch (error.code) {
+      case 'P2002':
+        return {
+          code: 'CONFLICT_ERROR',
+          message: 'A record with this information already exists',
+        };
+      case 'P2025':
+        return {
+          code: 'NOT_FOUND_ERROR',
+          message: 'Record not found',
+        };
+      case 'P2003':
+        return {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid reference to related record',
+        };
+      case 'P2004':
+        return {
+          code: 'VALIDATION_ERROR',
+          message: 'A constraint failed on the database',
+        };
+      default:
+        return {
+          code: 'DATABASE_ERROR',
+          message: 'Database operation failed',
+        };
+    }
+  }
+
+  /**
+   * Logs errors with appropriate level
+   */
+  static logError(error: unknown, context?: string): void {
+    const timestamp = new Date().toISOString();
+    const contextStr = context ? `[${context}] ` : '';
+
+    if (error instanceof AppError) {
+      if (error.isOperational) {
+        console.warn(`${timestamp} ${contextStr}Operational Error:`, {
+          message: error.message,
+          code: error.code,
+          statusCode: error.statusCode,
+          stack: error.stack,
+        });
+      } else {
+        console.error(`${timestamp} ${contextStr}Programming Error:`, {
+          message: error.message,
+          code: error.code,
+          statusCode: error.statusCode,
+          stack: error.stack,
+        });
       }
-    })
-  };
-}
-
-/**
- * Logs errors with appropriate level and structured data
- */
-export function logError(error: BaseError): void {
-  const logData = {
-    code: error.code,
-    message: error.message,
-    userMessage: error.userMessage,
-    severity: error.severity,
-    requestId: error.requestId,
-    userId: error.userId,
-    gymId: error.gymId,
-    context: error.context,
-    timestamp: error.timestamp.toISOString(),
-    stack: error.stack,
-  };
-  
-  // Log with appropriate level based on severity
-  switch (error.severity) {
-    case ErrorSeverity.CRITICAL:
-      console.error("🚨 CRITICAL ERROR:", logData);
-      break;
-    case ErrorSeverity.HIGH:
-      console.error("🔴 HIGH SEVERITY ERROR:", logData);
-      break;
-    case ErrorSeverity.MEDIUM:
-      console.warn("🟡 MEDIUM SEVERITY ERROR:", logData);
-      break;
-    case ErrorSeverity.LOW:
-      console.info("🔵 LOW SEVERITY ERROR:", logData);
-      break;
-  }
-  
-  // In production, you might want to send critical errors to monitoring service
-  if (error.severity === ErrorSeverity.CRITICAL && process.env.NODE_ENV === 'production') {
-    // Send to monitoring service (Sentry, DataDog, etc.)
-    // await sendToMonitoringService(logData);
+    } else {
+      console.error(`${timestamp} ${contextStr}Unknown Error:`, error);
+    }
   }
 }
 
 /**
- * Async wrapper that catches and normalizes errors
+ * Utility function to safely execute async operations
  */
-export async function withErrorHandling<T>(
+export async function safeAsync<T>(
   operation: () => Promise<T>,
-  context?: ErrorContext
-): Promise<T> {
+  context?: string
+): Promise<[T | null, Error | null]> {
   try {
-    return await operation();
+    const result = await operation();
+    return [result, null];
   } catch (error) {
-    const normalizedError = normalizeError(error, context);
-    logError(normalizedError);
-    throw normalizedError;
+    ErrorHandler.logError(error, context);
+    return [null, error instanceof Error ? error : new Error('Unknown error')];
   }
 }
 
 /**
- * Sync wrapper that catches and normalizes errors
+ * Utility function to safely execute sync operations
  */
-export function withErrorHandlingSync<T>(
+export function safeSync<T>(
   operation: () => T,
-  context?: ErrorContext
-): T {
+  context?: string
+): [T | null, Error | null] {
   try {
-    return operation();
+    const result = operation();
+    return [result, null];
   } catch (error) {
-    const normalizedError = normalizeError(error, context);
-    logError(normalizedError);
-    throw normalizedError;
+    ErrorHandler.logError(error, context);
+    return [null, error instanceof Error ? error : new Error('Unknown error')];
   }
 }
