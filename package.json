@@ -1,17 +1,43 @@
 {
   "name": "repset",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
+  "description": "A modern, full-stack gym management platform built with Next.js 14",
+  "author": "MAnishSingh13275",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MAnishSingh13275/repset.git"
+  },
+  "keywords": [
+    "gym-management",
+    "fitness",
+    "nextjs",
+    "typescript",
+    "prisma",
+    "trpc",
+    "clerk-auth"
+  ],
   "scripts": {
-    "dev": "next dev -H 0.0.0.0",
-    "dev:local": "next dev",
+    "dev": "next dev",
+    "dev:host": "next dev -H 0.0.0.0",
     "dev:turbo": "next dev --turbopack",
     "build": "prisma generate && next build",
-    "vercel-build": "prisma generate && prisma db push && next build",
+    "build:analyze": "ANALYZE=true npm run build",
     "start": "next start",
     "lint": "next lint",
+    "lint:fix": "next lint --fix",
+    "type-check": "tsc --noEmit",
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,json,md}\"",
     "postinstall": "prisma generate",
-    "check-uploadthing": "node scripts/check-uploadthing.js"
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "db:seed": "tsx prisma/seed.ts",
+    "clean": "rm -rf .next node_modules/.cache",
+    "vercel-build": "prisma generate && prisma db push && next build"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.25.5",
