@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect } from "react";
 
 export interface ToastProps {
@@ -28,6 +28,8 @@ export default function Toast({
 
       return () => clearTimeout(timer);
     }
+    // Return undefined explicitly when duration is 0 or negative
+    return undefined;
   }, [id, duration, onClose]);
 
   const getToastStyles = () => {

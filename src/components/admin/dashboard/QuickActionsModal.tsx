@@ -1,9 +1,9 @@
 "use client";
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import CreatePlanModal from "./modals/CreatePlanModal";
 import InviteMemberModal from "./modals/InviteMemberModal";
 import InviteStaffModal from "./modals/InviteStaffModal";
-import CreatePlanModal from "./modals/CreatePlanModal";
 
 interface QuickActionsModalProps {
   isOpen: boolean;
@@ -55,7 +55,7 @@ export default function QuickActionsModal({
         !showKeyboardShortcuts
       ) {
         const actionIndex = parseInt(event.key) - 1;
-        if (actionIndex < quickActions.length) {
+        if (actionIndex < quickActions.length && quickActions[actionIndex]) {
           handleActionClick(quickActions[actionIndex].id);
         }
       }

@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { NextResponse } from 'next/server';
-import { AppError, ErrorCode, ErrorResponse } from './error-types';
+import { AppError, BaseAppError, ErrorCode, ErrorContext, ErrorResponse } from './error-types';
 
 /**
  * Handles errors and returns appropriate responses
@@ -23,7 +23,7 @@ export class ErrorHandler {
       return error;
     }
 
-    if (error instanceof AppError) {
+    if (error instanceof BaseAppError) {
       return new TRPCError({
         code: this.mapStatusCodeToTRPCCode(error.statusCode),
         message: error.message,
@@ -47,11 +47,11 @@ export class ErrorHandler {
    * Creates a standardized error response
    */
   private static createErrorResponse(error: unknown, path?: string): ErrorResponse {
-    if (error instanceof AppError) {
+    if (error instanceof BaseAppError) {
       return {
         success: false,
         error: {
-          code: (error.code as ErrorCode) || 'UNKNOWN_ERROR',
+          code: error.code || ErrorCode.UNKNOWN_ERROR,
           message: error.message,
           timestamp: new Date().toISOString(),
           path,
@@ -77,7 +77,7 @@ export class ErrorHandler {
     return {
       success: false,
       error: {
-        code: 'UNKNOWN_ERROR',
+        code: ErrorCode.UNKNOWN_ERROR,
         message: 'An unexpected error occurred',
         timestamp: new Date().toISOString(),
         path,
@@ -114,11 +114,11 @@ export class ErrorHandler {
     const { code, message } = this.parsePrismaError(error);
     
     switch (code) {
-      case 'VALIDATION_ERROR':
+      case ErrorCode.VALIDATION_ERROR:
         return new TRPCError({ code: 'BAD_REQUEST', message });
-      case 'NOT_FOUND_ERROR':
+      case ErrorCode.NOT_FOUND:
         return new TRPCError({ code: 'NOT_FOUND', message });
-      case 'CONFLICT_ERROR':
+      case ErrorCode.CONFLICT:
         return new TRPCError({ code: 'CONFLICT', message });
       default:
         return new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message });
@@ -135,27 +135,27 @@ export class ErrorHandler {
     switch (error.code) {
       case 'P2002':
         return {
-          code: 'CONFLICT_ERROR',
+          code: ErrorCode.CONFLICT,
           message: 'A record with this information already exists',
         };
       case 'P2025':
         return {
-          code: 'NOT_FOUND_ERROR',
+          code: ErrorCode.NOT_FOUND,
           message: 'Record not found',
         };
       case 'P2003':
         return {
-          code: 'VALIDATION_ERROR',
+          code: ErrorCode.VALIDATION_ERROR,
           message: 'Invalid reference to related record',
         };
       case 'P2004':
         return {
-          code: 'VALIDATION_ERROR',
+          code: ErrorCode.VALIDATION_ERROR,
           message: 'A constraint failed on the database',
         };
       default:
         return {
-          code: 'DATABASE_ERROR',
+          code: ErrorCode.DATABASE_ERROR,
           message: 'Database operation failed',
         };
     }
@@ -168,7 +168,7 @@ export class ErrorHandler {
     const timestamp = new Date().toISOString();
     const contextStr = context ? `[${context}] ` : '';
 
-    if (error instanceof AppError) {
+    if (error instanceof BaseAppError) {
       if (error.isOperational) {
         console.warn(`${timestamp} ${contextStr}Operational Error:`, {
           message: error.message,
@@ -221,3 +221,81 @@ export function safeSync<T>(
     return [null, error instanceof Error ? error : new Error('Unknown error')];
   }
 }
+
+/**
+ * Generate a unique request ID
+ */
+export function generateRequestId(): string {
+  return `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+}
+
+/**
+ * Normalize error to a standard format
+ */
+export function normalizeError(error: unknown, context?: ErrorContext): AppError {
+  if (error instanceof BaseAppError) {
+    // Add context properties to existing AppError
+    if (context) {
+      (error as any).requestId = context.requestId;
+      (error as any).context = { ...error.context, ...context };
+      (error as any).userMessage = error.userMessage || error.message;
+    }
+    return error;
+  }
+  
+  if (error instanceof Error) {
+    const appError = new BaseAppError(error.message, ErrorCode.UNKNOWN_ERROR, 500, true, {
+      requestId: context?.requestId,
+      context,
+      userMessage: error.message,
+    });
+    return appError;
+  }
+  
+  const appError = new BaseAppError('An unknown error occurred', ErrorCode.UNKNOWN_ERROR, 500, true, {
+    requestId: context?.requestId,
+    context,
+    userMessage: 'An unknown error occurred',
+  });
+  return appError;
+}
+
+/**
+ * Log error with context
+ */
+export function logError(error: unknown, context?: string): void {
+  ErrorHandler.logError(error, context);
+}
+
+/**
+ * Higher-order function for server error handling
+ */
+export function withServerErrorHandling<T extends any[], R>(
+  fn: (...args: T) => Promise<R>
+) {
+  return async (...args: T): Promise<R> => {
+    try {
+      return await fn(...args);
+    } catch (error) {
+      logError(error, 'ServerHandler');
+      throw ErrorHandler.handleTRPCError(error);
+    }
+  };
+}
+
+/**
+ * Higher-order function for webhook error handling
+ */
+export function withWebhookErrorHandling<T extends any[], R>(
+  fn: (...args: T) => Promise<R>
+) {
+  return async (...args: T): Promise<R> => {
+    try {
+      return await fn(...args);
+    } catch (error) {
+      logError(error, 'WebhookHandler');
+      throw normalizeError(error);
+    }
+  };
+}
+

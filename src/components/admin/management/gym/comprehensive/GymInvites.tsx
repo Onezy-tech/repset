@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useCallback, useMemo, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
-import { api } from "@/trpc";
-import { toast } from "sonner";
 import InviteMemberModal from "@/components/admin/dashboard/modals/InviteMemberModal";
+import { api } from "@/trpc";
+import { motion } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
 type Invite = {
   id: string;
@@ -46,7 +46,7 @@ export default function GymInvites({ gymId }: GymInvitesProps) {
     const el = containerRef.current;
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
-      setCompact(entry.contentRect.width < 420);
+      setCompact((entry?.contentRect?.width || 0) < 420);
     });
     ro.observe(el);
     return () => ro.disconnect();

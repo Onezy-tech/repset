@@ -1,23 +1,22 @@
 // app/admin/[id]/management/plans/page.tsx
 "use client";
 
-import React from "react";
+import Loader from "@/components/ui/Loader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { api } from "@/trpc";
+import { GymPlan } from "@/types/types";
 import {
-  PlusCircle,
-  FilePlus,
-  CheckCircle2,
-  ScrollText,
-  Clock3,
-  IndianRupee,
+    CheckCircle2,
+    Clock3,
+    FilePlus,
+    IndianRupee,
+    PlusCircle,
+    ScrollText,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { api } from "@/trpc";
-import Loader from "@/components/ui/Loader";
-import { GymPlan } from "@/types/types";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 
 function inr(n: number) {
   return `₹${Number.isFinite(n) ? n.toFixed(0) : "—"}`;
@@ -55,7 +54,9 @@ export default function PlansPage() {
     data: plansData,
     isLoading,
     error,
-  } = api.gym.plans.getAll.useQuery(id);
+  } = api.gym.plans.getAll.useQuery(id || "", {
+    enabled: !!id,
+  });
   const goCreate = () => router.push(`/${id}/admin/management/plans/add`);
 
   if (isLoading) {

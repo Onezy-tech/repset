@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { api } from "@/trpc";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { api } from "@/trpc";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 // TypeScript interfaces
 interface VerificationStep {
@@ -94,7 +94,7 @@ export default function GymPendingClient() {
       const professionalPlan = platformPlans.data.find(
         (p: any) => p.name.toLowerCase() === "professional"
       );
-      setSelectedPlan(professionalPlan?.id || platformPlans.data[0].id);
+      setSelectedPlan(professionalPlan?.id || platformPlans.data[0]?.id || "");
     }
   }, [platformPlans, selectedPlan]);
 
@@ -230,6 +230,7 @@ export default function GymPendingClient() {
       }, 5000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [showToast.show]);
 
   // Loading state

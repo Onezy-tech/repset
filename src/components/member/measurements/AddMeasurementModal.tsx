@@ -33,7 +33,7 @@ interface AddMeasurementModalProps {
 
 export default function AddMeasurementModal({ onClose }: AddMeasurementModalProps) {
   const [formData, setFormData] = useState<FormData>({
-    date: new Date().toISOString().split('T')[0],
+    date: new Date().toISOString().split('T')[0] || "",
     weight: '',
     bodyFat: '',
     muscleMass: '',

@@ -1,18 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { toast } from "sonner";
-import BasicInfoStep from "./BasicInfoStep";
-import ContactLocationStep from "./ContactLocationStep";
-import WorkingHoursStep from "./WorkingHoursStep";
-import AmenitiesStep from "./AmenitiesStep";
-import BrandingMediaStep from "./BrandingMediaStep";
-import PoliciesComplianceStep from "./PoliciesComplianceStep";
-import ReviewSubmitStep from "./ReviewSubmitStep";
-import RegisterGymLayout from "./RegisterGymLayout";
 import { api } from "@/trpc";
+import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import AmenitiesStep from "./AmenitiesStep";
+import BasicInfoStep from "./BasicInfoStep";
+import BrandingMediaStep from "./BrandingMediaStep";
+import ContactLocationStep from "./ContactLocationStep";
+import PoliciesComplianceStep from "./PoliciesComplianceStep";
+import RegisterGymLayout from "./RegisterGymLayout";
+import ReviewSubmitStep from "./ReviewSubmitStep";
+import WorkingHoursStep from "./WorkingHoursStep";
 
 // -----------------
 // 1) UI State model
@@ -112,7 +112,7 @@ function mapToCreateGymInput(g: GymData) {
     workingHours: Object.entries(g.workingHours)
       .filter(([, v]) => v.isOpen)
       .map(([day, v]) => ({
-        day: day[0].toUpperCase() + day.slice(1), // Monday, Tuesday, ...
+        day: day[0]?.toUpperCase() + day.slice(1), // Monday, Tuesday, ...
         open: v.openTime,
         close: v.closeTime,
         isOpen: true,
@@ -240,7 +240,7 @@ export function GymRegistrationForm() {
       setSubmitted(true);
       // Redirect to pending page with gym ID
       setTimeout(() => {
-        router.push(`/gym/pending?gymId=${result.data.id}`);
+        router.push(`/gym/pending?gymId=${(result as any)?.data?.id}`);
       }, 2000);
     },
     onError: (error) => {
@@ -394,8 +394,7 @@ export function GymRegistrationForm() {
                       Step {step + 1} of {steps.length}
                     </span>
                     <p className="text-gray-400 text-sm">
-                      {steps[step].charAt(0).toUpperCase() +
-                        steps[step].slice(1)}{" "}
+                      {steps[step] ? steps[step].charAt(0).toUpperCase() + steps[step].slice(1) : ""}{" "}
                       Information
                     </p>
                   </div>

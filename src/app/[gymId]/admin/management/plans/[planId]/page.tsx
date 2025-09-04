@@ -1,42 +1,41 @@
 // app/admin/[id]/management/plans/[planId]/page.tsx
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { api } from "@/trpc";
+import { Button } from "@/components/ui/button";
 import {
-  Loader2,
-  ArrowLeft,
-  Edit2,
-  Trash2,
-  Check,
-  X,
-  IndianRupee,
-  CalendarClock,
-  Info,
-  Clock,
-  CheckCircle2,
-  Plus,
-  ArrowUp,
-  ArrowDown,
-  Save,
-  PencilLine,
-  ScrollText,
-} from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardAction,
+    Card,
+    CardAction,
+    CardContent,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
+import { api } from "@/trpc";
 import type { GymPlan } from "@/types/types";
+import {
+    ArrowDown,
+    ArrowLeft,
+    ArrowUp,
+    CalendarClock,
+    Check,
+    CheckCircle2,
+    Clock,
+    Edit2,
+    IndianRupee,
+    Info,
+    Loader2,
+    PencilLine,
+    Plus,
+    Save,
+    ScrollText,
+    Trash2,
+    X,
+} from "lucide-react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 type Pointer = { id: string; text: string };
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -89,12 +88,14 @@ export default function PlanDetailsPage() {
   const utils = api.useContext();
 
   const { data, isLoading, error } = api.gym.plans.getById.useQuery({
-    id: planId,
+    id: planId || "",
+  }, {
+    enabled: !!planId,
   });
 
   const updatePlan = api.gym.gymPlan.updatePlan.useMutation({
     onSuccess: async () => {
-      await utils.gym.plans.getById.invalidate({ id: planId });
+      await utils.gym.plans.getById.invalidate({ id: planId || "" });
       toast.success("Plan updated successfully");
       setIsEditing(false);
       router.push(`/${id}/admin/management/plans`);
@@ -164,7 +165,9 @@ export default function PlanDetailsPage() {
       const j = dir === "up" ? idx - 1 : idx + 1;
       if (j < 0 || j >= prev.length) return prev;
       const next = [...prev];
-      [next[idx], next[j]] = [next[j], next[idx]];
+      const temp = next[idx];
+      next[idx] = next[j]!;
+      next[j] = temp!;
       return next;
     });
   const saveEdit = (pid: string, value: string) => {
@@ -194,6 +197,8 @@ export default function PlanDetailsPage() {
       durationDays: Math.max(0, Math.floor(durationDays)),
       benefits: benefits.length ? benefits : [],
     } as any);
+    
+    return;
   };
 
   const onDelete = () => {
@@ -213,7 +218,7 @@ export default function PlanDetailsPage() {
           <Button
             variant="destructive"
             size="sm"
-            onClick={() => deletePlan.mutate({ id: planId })}
+            onClick={() => deletePlan.mutate({ id: planId || "" })}
             disabled={deletePlan.isLoading}
             className="bg-red-600 hover:bg-red-500"
           >
@@ -231,7 +236,7 @@ export default function PlanDetailsPage() {
   };
 
   if (isLoading) return <LoaderOverlay />;
-  if (error || !data?.plan) return <ErrorOverlay msg={error?.message} />;
+  if (error || !data?.plan) return <ErrorOverlay msg={error?.message || "Failed to load plan"} />;
 
   const isBusy = updatePlan.isLoading || deletePlan.isLoading;
 

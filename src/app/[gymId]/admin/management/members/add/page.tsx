@@ -1,42 +1,41 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { api } from "@/trpc";
 import InlineLoader from "@/components/ui/InlineLoader";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
+import { Textarea } from "@/components/ui/textarea";
+import { api } from "@/trpc";
 import { Gym, GymPlan, GymRole } from "@/types/types";
-import {
-  ChevronLeft,
-  UserPlus,
-  Phone,
-  Mail,
-  User2,
-  Shield,
-  BadgeDollarSign,
-  BadgeIndianRupeeIcon,
-  CreditCard,
-  Calendar,
-  MapPin,
-  Users,
-  AlertCircle,
-} from "lucide-react";
 import { format } from "date-fns";
+import {
+    AlertCircle,
+    BadgeDollarSign,
+    BadgeIndianRupeeIcon,
+    Calendar,
+    ChevronLeft,
+    CreditCard,
+    Mail,
+    MapPin,
+    Phone,
+    Shield,
+    User2,
+    UserPlus,
+    Users,
+} from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 export default function AddMemberPage() {
   const [gym, setGym] = useState<Gym | null>(null);
@@ -481,7 +480,7 @@ export default function AddMemberPage() {
                       Plan
                     </label>
                     <Select
-                      value={planId}
+                      value={planId || ""}
                       onValueChange={(val) => setPlanId(val)}
                       disabled={isBlocked || plans.length === 0}
                     >

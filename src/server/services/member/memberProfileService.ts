@@ -1,6 +1,6 @@
-import { TRPCError } from "@trpc/server";
 import { prisma } from "@/db";
 import type { UpdateMemberProfileInput } from "@/server/api/routers/member/memberProfileSchema";
+import { TRPCError } from "@trpc/server";
 import { getHeightAndWeight, saveHeightAndWeight } from "./measurementService";
 
 interface ServiceContext {
@@ -130,7 +130,7 @@ export async function updateMemberProfile(
       console.log("Processing height input:", height);
       // Parse height string (e.g., "170 cm", "5'6\"", "170")
       const heightMatch = height.match(/(\d+(?:\.\d+)?)\s*(cm|m|ft|in|'|")?/i);
-      if (heightMatch) {
+      if (heightMatch && heightMatch[1]) {
         const value = parseFloat(heightMatch[1]);
         console.log("Parsed height value:", value);
 
@@ -172,7 +172,7 @@ export async function updateMemberProfile(
       console.log("Processing weight input:", weight);
       // Parse weight string (e.g., "70 kg", "154 lbs", "70")
       const weightMatch = weight.match(/(\d+(?:\.\d+)?)\s*(kg|lbs|lb)?/i);
-      if (weightMatch) {
+      if (weightMatch && weightMatch[1]) {
         const value = parseFloat(weightMatch[1]);
         console.log("Parsed weight value:", value);
 

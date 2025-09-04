@@ -1,8 +1,8 @@
 "use client";
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/trpc/provider";
 import { useUser } from "@clerk/nextjs";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 interface InviteMemberModalProps {
@@ -69,7 +69,7 @@ export default function InviteMemberModal({
     phone: "",
     gymId: "",
     planId: "",
-    startDate: new Date().toISOString().split("T")[0],
+    startDate: new Date().toISOString().split("T")[0] || "",
     collectPaymentNow: false,
     paymentAmount: 0,
     currency: "INR",
@@ -131,7 +131,7 @@ export default function InviteMemberModal({
         phone: "",
         gymId: "",
         planId: "",
-        startDate: new Date().toISOString().split("T")[0],
+        startDate: new Date().toISOString().split("T")[0] || "",
         collectPaymentNow: false,
         paymentAmount: 0,
         currency: "INR",
@@ -415,7 +415,7 @@ export default function InviteMemberModal({
                   </div>
                   <div className="mt-2 sm:mt-3 text-center">
                     <h3 className="text-white font-semibold text-sm sm:text-base">
-                      {steps[currentStep].title}
+                      {steps[currentStep]?.title}
                     </h3>
                   </div>
                 </div>

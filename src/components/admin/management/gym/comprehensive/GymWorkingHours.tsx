@@ -5,30 +5,30 @@
  * Implement schedule editing with conflict detection
  */
 
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { api } from '@/trpc';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { toast } from 'sonner';
-import { 
-  Clock, 
-  Edit3, 
-  Save, 
-  X, 
-  CheckCircle, 
-  XCircle,
-  Coffee,
-  Calendar,
-  Timer,
-  Activity
-} from 'lucide-react';
 import { cardVariants, fadeVariants, staggerContainer, staggerItem } from '@/lib/motion-config';
+import { api } from '@/trpc';
 import { WorkingHour, WorkingHourInput } from '@/types/types';
+import { motion } from 'framer-motion';
+import {
+    Activity,
+    Calendar,
+    CheckCircle,
+    Clock,
+    Coffee,
+    Edit3,
+    Save,
+    Timer,
+    X,
+    XCircle
+} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 interface GymWorkingHoursProps {
   gymId: string;
@@ -132,7 +132,7 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
 
   const getCurrentDayStatus = () => {
     const today = DAYS[currentTime.getDay() === 0 ? 6 : currentTime.getDay() - 1]; // Adjust for Sunday = 0
-    const todayHours = workingHours[today.key];
+    const todayHours = today?.key ? workingHours[today.key] : null;
     
     if (!todayHours?.isOpen) {
       return { status: 'closed', message: 'Closed today' };
@@ -163,7 +163,7 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
   const formatTime = (time: string) => {
     if (!time) return '';
     const [hours, minutes] = time.split(':');
-    const hour = parseInt(hours);
+    const hour = parseInt(hours || "0");
     const ampm = hour >= 12 ? 'PM' : 'AM';
     const displayHour = hour % 12 || 12;
     return `${displayHour}:${minutes} ${ampm}`;
@@ -173,6 +173,9 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
     setWorkingHours(prev => ({
       ...prev,
       [day]: {
+        isOpen: prev[day]?.isOpen ?? false,
+        openTime: prev[day]?.openTime ?? "09:00",
+        closeTime: prev[day]?.closeTime ?? "17:00",
         ...prev[day],
         [field]: value
       }

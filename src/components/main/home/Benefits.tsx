@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { useRef, useState } from "react";
 
 export default function Benefits() {
   const ref = useRef(null);
@@ -157,16 +157,16 @@ export default function Benefits() {
               className="mb-6 sm:mb-8"
             >
               <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-3 sm:mb-4">
-                {benefits[activeTab].title}
+                {benefits[activeTab]?.title}
                 <span className="text-red-500 block text-xl sm:text-2xl font-medium mt-2">
-                  {benefits[activeTab].subtitle}
+                  {benefits[activeTab]?.subtitle}
                 </span>
               </h3>
             </motion.div>
 
             {/* Features List */}
             <div className="space-y-3 sm:space-y-4 mb-8 sm:mb-6">
-              {benefits[activeTab].features.map((feature, index) => (
+              {benefits[activeTab]?.features?.map((feature, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, x: -20 }}
@@ -189,7 +189,7 @@ export default function Benefits() {
               transition={{ delay: 0.5 }}
               className="grid grid-cols-3 gap-3 sm:gap-6"
             >
-              {Object.entries(benefits[activeTab].stats).map(
+              {Object.entries(benefits[activeTab]?.stats || {}).map(
                 ([key, value], index) => (
                   <div
                     key={index}
@@ -216,8 +216,8 @@ export default function Benefits() {
           >
             <div className="relative overflow-hidden rounded-2xl group">
               <img
-                src={benefits[activeTab].image}
-                alt={benefits[activeTab].title}
+                src={benefits[activeTab]?.image}
+                alt={benefits[activeTab]?.title}
                 className="w-full h-80 sm:h-96 lg:h-[500px] object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-gray-900/60 via-transparent to-transparent"></div>
@@ -227,7 +227,7 @@ export default function Benefits() {
               <div className="absolute top-4 sm:top-6 right-4 sm:right-6">
                 <div className="w-12 sm:w-16 h-12 sm:h-16 bg-gray-900/80 backdrop-blur-sm border border-red-500/30 rounded-xl flex items-center justify-center">
                   <i
-                    className={`${benefits[activeTab].icon} text-xl sm:text-2xl text-red-400`}
+                    className={`${benefits[activeTab]?.icon} text-xl sm:text-2xl text-red-400`}
                   ></i>
                 </div>
               </div>

@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { processFilesForUpload, uploadWithRetry } from "@/lib/upload-utils";
 import { useUploadThing } from "@/lib/uploadthing";
 import { Camera, Loader2 } from "lucide-react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { processFilesForUpload, uploadWithRetry } from "@/lib/upload-utils";
 
 interface ProfileImageUploadProps {
   currentImageUrl?: string;
@@ -75,6 +75,7 @@ export function ProfileImageUpload({
       }
 
       const processedFile = processedFiles[0];
+      if (!processedFile) return;
 
       // Create optimized preview
       const reader = new FileReader();

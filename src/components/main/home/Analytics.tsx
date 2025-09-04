@@ -1,18 +1,18 @@
 "use client";
 
-import { useRef, useEffect, FC, ReactElement } from "react";
-import Image from "next/image";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useInView,
-  animate,
-  useMotionValue,
-  MotionValue,
-} from "framer-motion";
-import { CheckCircle, Users, BarChart, CalendarCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+    MotionValue,
+    animate,
+    motion,
+    useInView,
+    useMotionValue,
+    useScroll,
+    useTransform,
+} from "framer-motion";
+import { BarChart, CalendarCheck, CheckCircle, Users } from "lucide-react";
+import Image from "next/image";
+import { FC, ReactElement, useEffect, useRef } from "react";
 
 // --- TYPE DEFINITIONS ---
 
@@ -96,6 +96,7 @@ const AnimatedCounter: FC<{ to: number; prefix?: string; suffix?: string }> = ({
       });
       return () => controls.stop();
     }
+    return undefined;
   }, [isInView, count, to]);
 
   return <motion.span ref={ref}>{rounded}</motion.span>;

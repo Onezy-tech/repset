@@ -1,8 +1,8 @@
 import {
-  getServerAuthSession,
-  getUserByClerkId,
-  checkForPendingInvitations,
-  getUserProfilesAndRoles,
+    checkForPendingInvitations,
+    getServerAuthSession,
+    getUserByClerkId,
+    getUserProfilesAndRoles,
 } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/superAdminAuth";
 import { redirect } from "next/navigation";
@@ -36,8 +36,6 @@ const page = async (props: Props) => {
     redirect("/sign-in");
   }
 
-  console.log("User with roles:", userWithRoles);
-
   // Priority 1: Admin Profile - Check for gym admin access
   if (userWithRoles.adminProfile) {
     const { createdGyms, managedGyms } = userWithRoles.adminProfile;
@@ -50,11 +48,10 @@ const page = async (props: Props) => {
       ),
     ];
 
-    console.log("All admin gyms:", allAdminGyms);
 
     if (allAdminGyms.length > 0) {
       // Redirect to the most recently created/managed gym's admin dashboard
-      redirect(`/${allAdminGyms[0].id}/admin/dashboard`);
+      redirect(`/${allAdminGyms[0]?.id}/admin/dashboard`);
     } else {
       // Admin exists but has no gyms, redirect to gym registration
       redirect("/gym/register");
@@ -69,8 +66,10 @@ const page = async (props: Props) => {
       );
 
     if (activeSubscriptions.length > 0) {
-      const gymId = activeSubscriptions[0].plan.gym!.id;
-      redirect(`/${gymId}/member/me/dashboard`);
+      const gymId = activeSubscriptions[0]?.plan.gym?.id;
+      if (gymId) {
+        redirect(`/${gymId}/member/me/dashboard`);
+      }
     }
   }
 
@@ -84,8 +83,10 @@ const page = async (props: Props) => {
       );
 
     if (activeRoleAssignments.length > 0) {
-      const gymId = activeRoleAssignments[0].roleDefinition.gym!.id;
-      redirect(`/${gymId}/staff/dashboard`);
+      const gymId = activeRoleAssignments[0]?.roleDefinition.gym?.id;
+      if (gymId) {
+        redirect(`/${gymId}/staff/dashboard`);
+      }
     }
   }
 
@@ -97,10 +98,11 @@ const page = async (props: Props) => {
 
     if (activeUserRoles.length > 0) {
       const role = activeUserRoles[0];
-      const gymId = role.gym!.id;
+      const gymId = role?.gym?.id;
 
-      // Redirect based on role type
-      switch (role.role) {
+      if (role && gymId) {
+        // Redirect based on role type
+        switch (role.role) {
         case "ADMIN":
           redirect(`/${gymId}/admin/dashboard`);
         case "STAFF":
@@ -109,6 +111,7 @@ const page = async (props: Props) => {
           redirect(`/${gymId}/member/me/dashboard`);
         default:
           redirect(`/${gymId}/member/me/dashboard`);
+        }
       }
     }
   }

@@ -189,16 +189,18 @@ export async function getMembers(
           activeSubscription.payments.length > 0
         ) {
           const lastPayment = activeSubscription.payments[0];
-          switch (lastPayment.status) {
-            case "CAPTURED":
-              paymentStatus = "paid";
-              break;
-            case "PENDING":
-            case "AUTHORIZED":
-              paymentStatus = "pending";
-              break;
-            default:
-              paymentStatus = "failed";
+          if (lastPayment) {
+            switch (lastPayment.status) {
+              case "CAPTURED":
+                paymentStatus = "paid";
+                break;
+              case "PENDING":
+              case "AUTHORIZED":
+                paymentStatus = "pending";
+                break;
+              default:
+                paymentStatus = "failed";
+            }
           }
         }
 
