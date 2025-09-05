@@ -2,22 +2,32 @@
 'use client';
 
 import MemberLayout from '@/components/member/MemberLayout';
-import BillingHistory from '@/components/member/subscription/BillingHistory';
 import CurrentPlan from '@/components/member/subscription/CurrentPlan';
-import PaymentMethods from '@/components/member/subscription/PaymentMethods';
 import PlanComparison from '@/components/member/subscription/PlanComparison';
-import ReferralProgram from '@/components/member/subscription/ReferralProgram';
 import SubscriptionHeader from '@/components/member/subscription/SubscriptionHeader';
-import UsageStats from '@/components/member/subscription/UsageStats';
-import { useSearchParams } from 'next/navigation';
+import { useSubscription } from '@/hooks/useSubscription';
+import { motion } from 'framer-motion';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 export default function SubscriptionPage() {
+  const params = useParams();
+  const gymId = params.gymId as string;
   const searchParams = useSearchParams();
   const billingRef = useRef<HTMLDivElement>(null);
   
   const action = searchParams.get('action');
   const section = searchParams.get('section');
+
+  // Get subscription data using tRPC
+  const {
+    subscription,
+    isLoading,
+    error,
+    refetch,
+    subscriptionProgress,
+    subscriptionActions
+  } = useSubscription(gymId);
 
   useEffect(() => {
     // Handle different actions from subscription card navigation
@@ -51,32 +61,66 @@ export default function SubscriptionPage() {
       });
     }
   }, [action, section]);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.5 }
+    }
+  };
+
   return (
     <MemberLayout>
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-900 to-gray-950">
-        <div className="space-y-8 p-6">
-          <SubscriptionHeader />
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="space-y-8 p-6"
+        >
+          <motion.div variants={itemVariants}>
+            <SubscriptionHeader 
+              subscription={subscription}
+              isLoading={isLoading}
+              error={error}
+              subscriptionProgress={subscriptionProgress}
+            />
+          </motion.div>
           
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
-              <div id="current-plan">
-                <CurrentPlan />
-              </div>
-              <div ref={billingRef} id="billing-history">
-                <BillingHistory />
-              </div>
-              <div id="plan-comparison">
-                <PlanComparison />
-              </div>
-            </div>
+          <div className="lg:col-span-2 space-y-6">
+            <motion.div variants={itemVariants} id="current-plan">
+              <CurrentPlan 
+                subscription={subscription}
+                isLoading={isLoading}
+                error={error}
+                subscriptionProgress={subscriptionProgress}
+                subscriptionActions={subscriptionActions}
+                onRefetch={refetch}
+                gymId={gymId}
+              />
+            </motion.div>
             
-            <div className="space-y-6">
-              <PaymentMethods />
-              <UsageStats />
-              <ReferralProgram />
-            </div>
+            <motion.div variants={itemVariants} id="plan-comparison">
+              <PlanComparison 
+                currentSubscription={subscription}
+                isLoading={isLoading}
+                gymId={gymId}
+              />
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </MemberLayout>
   );
