@@ -1,14 +1,14 @@
-import { router } from "./trpc";
-import { simpleSupportRouter } from "./routers/simple-support";
-import { gymRouter } from "./routers/gym";
-import { platformRouter } from "./routers/platform";
-import { userRouter } from "./routers/user/user";
-import { memberProfileRouter } from "./routers/member/memberProfile";
-import { superAdminRouter } from "./routers/superAdmin";
 import { adminRouter } from "./routers/admin";
 import { emailRouter } from "./routers/email";
 import { googleRouter } from "./routers/google";
+import { gymRouter } from "./routers/gym";
+import { memberProfileRouter } from "./routers/member/memberProfile";
 
+import { platformRouter } from "./routers/platform";
+import { simpleSupportRouter } from "./routers/simple-support";
+import { superAdminRouter } from "./routers/superAdmin";
+import { userRouter } from "./routers/user/user";
+import { router } from "./trpc";
 /**
  * This is the primary router for your server.
  *

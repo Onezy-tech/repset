@@ -1,11 +1,10 @@
 import { api } from "@/trpc/provider";
-import { GymSubscription } from "@/types/member/subscription";
 
 /**
  * Hook for fetching member's subscription for a specific gym
  */
 export const useMemberSubscription = (gymId: string) => {
-  const query = api.memberProfile.subscription.getSubscription.useQuery(
+  const query = api.memberProfile.subscription.getCurrentSubscription.useQuery(
     { gymId },
     {
       enabled: !!gymId,
@@ -17,7 +16,7 @@ export const useMemberSubscription = (gymId: string) => {
   );
 
   return {
-    subscription: query.data?.data as GymSubscription | null | undefined,
+    subscription: query.data?.data as GymSubscriptionWithDetails | null | undefined,
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error,
@@ -40,7 +39,7 @@ export const useAllMemberSubscriptions = () => {
   );
 
   return {
-    subscriptions: query.data?.data as GymSubscription[] | undefined,
+    subscriptions: query.data?.data as GymSubscriptionWithDetails[] | undefined,
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error,

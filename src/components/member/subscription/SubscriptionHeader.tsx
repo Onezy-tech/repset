@@ -1,9 +1,103 @@
 'use client';
 
+import type { GymSubscriptionWithDetails, SubscriptionProgress, SubscriptionStatus } from '@/types/subscription';
 import { useState } from 'react';
 
-export default function SubscriptionHeader() {
+interface SubscriptionHeaderProps {
+  subscription: GymSubscriptionWithDetails | null;
+  isLoading: boolean;
+  error: string | null;
+  subscriptionProgress?: SubscriptionProgress;
+}
+
+export default function SubscriptionHeader({ 
+  subscription, 
+  isLoading, 
+  error, 
+  subscriptionProgress 
+}: SubscriptionHeaderProps) {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+
+  const formatDate = (date: Date | null) => {
+    if (!date) return 'N/A';
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
+
+  const getStatusColor = (status: SubscriptionStatus) => {
+    switch (status) {
+      case 'ACTIVE':
+        return 'bg-green-500';
+      case 'INACTIVE':
+        return 'bg-yellow-500';
+      case 'EXPIRED':
+        return 'bg-red-500';
+      case 'CANCELLED':
+        return 'bg-gray-500';
+      default:
+        return 'bg-gray-500';
+    }
+  };
+
+  const getStatusTextColor = (status: SubscriptionStatus) => {
+    switch (status) {
+      case 'ACTIVE':
+        return 'text-green-500';
+      case 'INACTIVE':
+        return 'text-yellow-500';
+      case 'EXPIRED':
+        return 'text-red-500';
+      case 'CANCELLED':
+        return 'text-gray-500';
+      default:
+        return 'text-gray-500';
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="bg-gray-800/50 backdrop-blur-xl rounded-2xl p-8 border border-gray-700/50">
+        <div className="animate-pulse">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div>
+              <div className="h-8 bg-gray-700 rounded w-64 mb-2"></div>
+              <div className="h-4 bg-gray-700 rounded w-80"></div>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="text-right">
+                <div className="h-4 bg-gray-700 rounded w-20 mb-1"></div>
+                <div className="h-6 bg-gray-700 rounded w-24"></div>
+              </div>
+              <div className="h-12 bg-gray-700 rounded w-32"></div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-8">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="bg-gray-700/30 rounded-xl p-4">
+                <div className="h-4 bg-gray-700 rounded w-16 mb-2"></div>
+                <div className="h-5 bg-gray-700 rounded w-20"></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-gray-800/50 backdrop-blur-xl rounded-2xl p-8 border border-gray-700/50">
+        <div className="text-center py-8">
+          <i className="ri-error-warning-line text-red-400 text-4xl mb-4"></i>
+          <h3 className="text-lg font-semibold text-red-400 mb-2">Failed to Load Subscription</h3>
+          <p className="text-gray-400">{error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -12,20 +106,30 @@ export default function SubscriptionHeader() {
           <div>
             <h1 className="text-3xl font-bold text-white mb-2">Membership & Billing</h1>
             <p className="text-gray-400">Manage your membership plan and billing information</p>
+            {subscription && subscriptionProgress?.isNearExpiry && (
+              <div className="mt-2 flex items-center gap-2 text-yellow-400">
+                <i className="ri-alarm-warning-line animate-pulse"></i>
+                <span className="text-sm font-medium">
+                  Expires in {subscriptionProgress.daysRemaining} day{subscriptionProgress.daysRemaining !== 1 ? 's' : ''}
+                </span>
+              </div>
+            )}
           </div>
           
           <div className="flex items-center gap-4">
-            <div className="text-right">
-              <p className="text-sm text-gray-400">Current Plan</p>
-              <p className="text-xl font-bold text-red-500">Premium Plus</p>
-            </div>
+            {subscription && (
+              <div className="text-right">
+                <p className="text-sm text-gray-400">Current Plan</p>
+                <p className="text-xl font-bold text-red-500">{subscription.plan.name}</p>
+              </div>
+            )}
             
             <button 
               onClick={() => setShowUpgradeModal(true)}
               className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 rounded-xl text-white font-semibold hover:scale-105 transition-all duration-300 whitespace-nowrap"
             >
               <i className="ri-vip-crown-line"></i>
-              Upgrade Plan
+              {subscription ? 'Upgrade Plan' : 'Choose Plan'}
             </button>
           </div>
         </div>
@@ -33,21 +137,29 @@ export default function SubscriptionHeader() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-8">
           <div className="bg-gray-700/30 rounded-xl p-4">
             <p className="text-sm text-gray-400">Next Billing</p>
-            <p className="text-lg font-semibold text-white">Jan 15, 2024</p>
+            <p className="text-lg font-semibold text-white">
+              {subscription ? formatDate(subscription.nextBillingAt) : 'N/A'}
+            </p>
           </div>
           <div className="bg-gray-700/30 rounded-xl p-4">
             <p className="text-sm text-gray-400">Monthly Cost</p>
-            <p className="text-lg font-semibold text-white">$49.99</p>
+            <p className="text-lg font-semibold text-white">
+              {subscription ? `$${subscription.plan.price}` : 'N/A'}
+            </p>
           </div>
           <div className="bg-gray-700/30 rounded-xl p-4">
             <p className="text-sm text-gray-400">Member Since</p>
-            <p className="text-lg font-semibold text-white">Mar 2023</p>
+            <p className="text-lg font-semibold text-white">
+              {subscription ? formatDate(subscription.startDate) : 'N/A'}
+            </p>
           </div>
           <div className="bg-gray-700/30 rounded-xl p-4">
             <p className="text-sm text-gray-400">Status</p>
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <p className="text-lg font-semibold text-green-500">Active</p>
+              <div className={`w-2 h-2 rounded-full ${subscription ? getStatusColor(subscription.status) : 'bg-gray-500'}`}></div>
+              <p className={`text-lg font-semibold ${subscription ? getStatusTextColor(subscription.status) : 'text-gray-500'}`}>
+                {subscription ? subscription.status : 'No Plan'}
+              </p>
             </div>
           </div>
         </div>

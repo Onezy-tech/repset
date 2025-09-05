@@ -1,7 +1,5 @@
-import { dark } from "@clerk/themes";
 
 export const clerkAppearance = {
-  baseTheme: dark,
   variables: {
     colorPrimary: "#b4322c",
     colorBackground: "#111827", // gray-900
