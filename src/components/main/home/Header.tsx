@@ -184,7 +184,20 @@ export default function Header() {
                 >
                   Dashboard
                 </Link>
-                <UserButton />
+                <UserButton 
+                  appearance={{
+                    elements: {
+                      userButton: "transform-none",
+                      userButtonTrigger: "transform-none",
+                      avatarBox: "w-10 h-10 transform-none",
+                      userButtonPopover: "z-[9999]",
+                      userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl max-w-[240px] w-[240px] transform-none",
+                      userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800 px-3 py-2.5 text-sm w-full text-left rounded flex items-center gap-2",
+                      userButtonPopoverActionButtonText: "text-gray-300 hover:text-white text-sm",
+                      userButtonPopoverFooter: "bg-gray-800 border-t border-gray-700 px-3 py-2 text-xs",
+                    }
+                  }}
+                />
               </>
             )}
           </div>
@@ -259,7 +272,20 @@ export default function Header() {
                     Dashboard
                   </Link>
                   <div className="py-2">
-                    <UserButton />
+                    <UserButton 
+                      appearance={{
+                        elements: {
+                          userButton: "transform-none",
+                          userButtonTrigger: "transform-none",
+                          avatarBox: "w-8 h-8 transform-none",
+                          userButtonPopover: "z-[9999]",
+                          userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl max-w-[280px] transform-none",
+                          userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800 px-3 py-2 text-sm w-full text-left rounded",
+                          userButtonPopoverActionButtonText: "text-gray-300 hover:text-white",
+                          userButtonPopoverFooter: "bg-gray-800 border-t border-gray-700 px-2 py-2",
+                        }
+                      }}
+                    />
                   </div>
                 </>
               )}

@@ -3,44 +3,44 @@
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BarChart2,
-  Briefcase,
-  Building,
-  Building2,
-  Calendar,
-  Calendar as CalendarIcon,
-  CheckSquare,
-  ChevronRight,
-  Clock,
-  Coffee,
-  CreditCard,
-  Dumbbell,
-  FileText,
-  Flag,
-  Headphones,
-  Heart,
-  HeartPulse,
-  LayoutDashboard,
-  LineChart,
-  Menu,
-  Plus,
-  Scale,
-  Settings,
-  Shield,
-  TrendingUp,
-  UserCog,
-  User as UserIcon,
-  Users,
-  X
+    BarChart2,
+    Briefcase,
+    Building,
+    Building2,
+    Calendar,
+    Calendar as CalendarIcon,
+    CheckSquare,
+    ChevronRight,
+    Clock,
+    Coffee,
+    CreditCard,
+    Dumbbell,
+    FileText,
+    Flag,
+    Headphones,
+    Heart,
+    HeartPulse,
+    LayoutDashboard,
+    LineChart,
+    Menu,
+    Plus,
+    Scale,
+    Settings,
+    Shield,
+    TrendingUp,
+    UserCog,
+    User as UserIcon,
+    Users,
+    X
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -803,6 +803,8 @@ export default function UnifiedSidebar({
                       appearance={{
                         elements: {
                           avatarBox: "w-12 h-12 ring-2 ring-red-600/20",
+                          userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
+                          userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
                         },
                       }}
                     />
