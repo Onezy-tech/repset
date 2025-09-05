@@ -2,40 +2,40 @@
 
 import { cn } from "@/lib/utils";
 import {
-  SignInButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
-  useUser,
+    SignInButton,
+    SignedIn,
+    SignedOut,
+    UserButton,
+    useUser,
 } from "@clerk/nextjs";
 import {
-  BarChart2,
-  Bell,
-  Briefcase,
-  Building2,
-  Calendar,
-  Calendar as CalendarIcon,
-  CheckSquare,
-  Clock,
-  Coffee,
-  Command as CommandIcon,
-  CreditCard,
-  Dumbbell,
-  FileText,
-  Flag,
-  Headphones,
-  Heart,
-  HeartPulse,
-  LayoutDashboard,
-  LineChart,
-  MessageSquareText,
-  Search,
-  Settings,
-  Settings2,
-  Shield,
-  TrendingUp,
-  UserCog,
-  Users
+    BarChart2,
+    Bell,
+    Briefcase,
+    Building2,
+    Calendar,
+    Calendar as CalendarIcon,
+    CheckSquare,
+    Clock,
+    Coffee,
+    Command as CommandIcon,
+    CreditCard,
+    Dumbbell,
+    FileText,
+    Flag,
+    Headphones,
+    Heart,
+    HeartPulse,
+    LayoutDashboard,
+    LineChart,
+    MessageSquareText,
+    Search,
+    Settings,
+    Settings2,
+    Shield,
+    TrendingUp,
+    UserCog,
+    Users
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -44,26 +44,26 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  Command as CommandRoot,
-  CommandSeparator,
+    CommandDialog,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+    Command as CommandRoot,
+    CommandSeparator,
 } from "@/components/ui/command";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
 } from "@/components/ui/tooltip";
 
 const logo = "/Logo_No_Bg.png";
@@ -528,7 +528,13 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                       </p>
                     </div>
                     <UserButton
-                      appearance={{ elements: { avatarBox: "w-8 h-8" } }}
+                      appearance={{ 
+                        elements: { 
+                          avatarBox: "w-8 h-8",
+                          userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
+                          userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
+                        } 
+                      }}
                     />
                   </div>
                 )}
@@ -538,6 +544,8 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                     appearance={{
                       elements: {
                         avatarBox: "w-10 h-10",
+                        userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
+                        userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
                       },
                     }}
                   />
@@ -546,7 +554,13 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                 {role === 'superadmin' && (
                   <div className="sm:hidden">
                     <UserButton
-                      appearance={{ elements: { avatarBox: "w-8 h-8" } }}
+                      appearance={{ 
+                        elements: { 
+                          avatarBox: "w-8 h-8",
+                          userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
+                          userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
+                        } 
+                      }}
                     />
                   </div>
                 )}
