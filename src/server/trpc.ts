@@ -10,6 +10,7 @@ import {
 } from "@/lib/errors/error-handler";
 import { ErrorContext } from "@/lib/errors/error-types";
 import { checkUserGymPermission, requireApprovedGym } from "@/lib/gym-security";
+import { logger } from "@/lib/logger";
 import { auth } from "@clerk/nextjs/server";
 import { TRPCError, initTRPC } from "@trpc/server";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";

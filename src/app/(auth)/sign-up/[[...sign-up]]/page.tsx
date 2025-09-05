@@ -1,5 +1,6 @@
 'use client';
 
+import ClerkErrorBoundary from '@/components/ClerkErrorBoundary';
 import { Card, CardContent } from '@/components/ui/card';
 import { clerkSignUpAppearance } from '@/lib/clerk-config';
 import { SignUp } from '@clerk/nextjs';

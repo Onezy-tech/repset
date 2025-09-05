@@ -1,5 +1,7 @@
+import { dark } from "@clerk/themes";
+
 export const clerkAppearance = {
-  baseTheme: "dark",
+  baseTheme: dark,
   variables: {
     colorPrimary: "#b4322c",
     colorBackground: "#1a1a1a",
@@ -76,13 +78,13 @@ export const clerkAppearance = {
     identityPreviewEditButton: "text-primary hover:text-primary/80",
   },
   layout: {
-    socialButtonsPlacement: "bottom",
-    socialButtonsVariant: "blockButton",
+    socialButtonsPlacement: "bottom" as const,
+    socialButtonsVariant: "blockButton" as const,
     showOptionalFields: true,
   },
 };
 
-export const clerkSignInAppearance: Appearance = {
+export const clerkSignInAppearance = {
   ...clerkAppearance,
   elements: {
     ...clerkAppearance.elements,
@@ -92,7 +94,7 @@ export const clerkSignInAppearance: Appearance = {
   },
 };
 
-export const clerkSignUpAppearance: Appearance = {
+export const clerkSignUpAppearance = {
   ...clerkAppearance,
   elements: {
     ...clerkAppearance.elements,

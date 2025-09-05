@@ -39,9 +39,9 @@ class Logger {
         error: error.message,
         stack: error.stack,
       }),
-      ...(error && typeof error === 'object' && {
+      ...(error && typeof error === 'object' && error !== null && !(error instanceof Error) ? {
         errorDetails: error,
-      }),
+      } : {}),
     };
     console.error(this.formatMessage('error', message, errorContext));
   }
