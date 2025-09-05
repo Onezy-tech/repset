@@ -2,7 +2,6 @@
 
 import ClerkErrorBoundary from '@/components/ClerkErrorBoundary';
 import { Card, CardContent } from '@/components/ui/card';
-import { clerkSignUpAppearance } from '@/lib/clerk-config';
 import { SignUp } from '@clerk/nextjs';
 import { Dumbbell, Target, Trophy, Users } from 'lucide-react';
 import Link from 'next/link';
@@ -115,9 +114,8 @@ export default function SignUpPage() {
                 <div className="[&_.cl-card]:bg-transparent [&_.cl-card]:shadow-none [&_.cl-card]:border-none">
                   <ClerkErrorBoundary>
                     <SignUp 
-                      afterSignUpUrl="/dashboard"
+                      fallbackRedirectUrl="/dashboard"
                       signInUrl="/sign-in"
-                      appearance={clerkSignUpAppearance}
                     />
                   </ClerkErrorBoundary>
                 </div>

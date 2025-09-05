@@ -20,7 +20,7 @@ export const gymPairCodeRouter = router({
   getPairCode: protectedProcedure
     .input(gymIdInput)
     .query(async ({ ctx, input }) => {
-      return await withServerErrorHandling(async () => {
+      try {
         if (!ctx.user) {
           throw new TRPCError({
             code: "UNAUTHORIZED",
@@ -33,12 +33,18 @@ export const gymPairCodeRouter = router({
           input.gymId
         );
 
-        return {
+        const response = {
           success: true,
-          data: { pairCode },
+          data: { pairCode: pairCode || null },
           message: pairCode ? "Pair code retrieved successfully" : "No pair code set for this gym",
         } as ApiResponse<{ pairCode: string | null }>;
-      });
+
+        console.log("getPairCode response:", response);
+        return response;
+      } catch (error) {
+        console.error("getPairCode error:", error);
+        throw error;
+      }
     }),
 
   // Generate new pair code for a gym

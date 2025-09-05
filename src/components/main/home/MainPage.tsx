@@ -1,20 +1,18 @@
-import Loader from "@/components/ui/Loader";
 import ScrollProgress from "@/components/ui/ScrollProgress";
-import FloatingElements from "./FloatingElements";
-import Hero from "./Hero";
-import Features from "./Features";
 import Benefits from "./Benefits";
-import Pricing from "./Pricing";
-import { TestimonialsGridWithCenteredCarousel } from "./Testimonials";
 import CTA from "./CTA";
+import Features from "./Features";
+import FloatingElements from "./FloatingElements";
 import Footer from "./Footer";
+import Hero from "./Hero";
+import Pricing from "./Pricing";
 
 export default function Home() {
   return (
     <>
       <ScrollProgress />
       <FloatingElements />
-      <div className="min-h-screen">
+      <div className="relative min-h-screen">
         <Hero />
         <Features />
         <Benefits />

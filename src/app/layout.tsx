@@ -6,7 +6,6 @@ import { ErrorBoundary } from "@/lib/errors";
 import { TRPCProvider } from "@/trpc/provider";
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { clerkAppearance } from "../lib/clerk-config";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -60,7 +59,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased h-full">
-        <ClerkProvider appearance={clerkAppearance}>
+        <ClerkProvider>
           <TRPCProvider>
             <GoogleMapsProvider>
               <ErrorBoundary>
