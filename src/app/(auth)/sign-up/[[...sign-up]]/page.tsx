@@ -1,9 +1,10 @@
 'use client';
 
-import { SignUp } from '@clerk/nextjs';
 import { Card, CardContent } from '@/components/ui/card';
+import { clerkSignUpAppearance } from '@/lib/clerk-config';
+import { SignUp } from '@clerk/nextjs';
+import { Dumbbell, Target, Trophy, Users } from 'lucide-react';
 import Link from 'next/link';
-import { Dumbbell, Users, Trophy, Target } from 'lucide-react';
 
 export default function SignUpPage() {
   return (
@@ -111,35 +112,13 @@ export default function SignUpPage() {
 
                 {/* Custom styled Clerk SignUp component */}
                 <div className="[&_.cl-card]:bg-transparent [&_.cl-card]:shadow-none [&_.cl-card]:border-none">
-                  <SignUp 
-                    appearance={{
-                      elements: {
-                        formButtonPrimary: 
-                          "bg-primary hover:bg-primary/90 text-primary-foreground font-subheading font-medium",
-                        card: "bg-transparent shadow-none",
-                        headerTitle: "hidden",
-                        headerSubtitle: "hidden",
-                        socialButtonsBlockButton: 
-                          "border-border bg-card hover:bg-muted text-foreground font-body",
-                        socialButtonsBlockButtonText: "font-body",
-                        formFieldInput: 
-                          "bg-input border-border text-foreground placeholder:text-muted-foreground font-body",
-                        formFieldLabel: "text-foreground font-subheading font-medium",
-                        footerActionLink: "text-primary hover:text-primary/80",
-                        identityPreviewText: "text-foreground font-body",
-                        formButtonReset: "text-primary hover:text-primary/80 font-body",
-                        dividerLine: "bg-border",
-                        dividerText: "text-muted-foreground font-body",
-                        formFieldErrorText: "text-destructive font-body",
-                        alertClerkError: "text-destructive font-body",
-                        formFieldSuccessText: "text-success font-body",
-                        formFieldHintText: "text-muted-foreground font-body text-xs",
-                        formResendCodeLink: "text-primary hover:text-primary/80 font-body",
-                        otpCodeFieldInput: "bg-input border-border text-foreground font-body",
-                        formFieldInputShowPasswordButton: "text-muted-foreground hover:text-foreground"
-                      }
-                    }}
-                  />
+                  <ClerkErrorBoundary>
+                    <SignUp 
+                      afterSignUpUrl="/dashboard"
+                      signInUrl="/sign-in"
+                      appearance={clerkSignUpAppearance}
+                    />
+                  </ClerkErrorBoundary>
                 </div>
 
                 {/* Sign In Link */}

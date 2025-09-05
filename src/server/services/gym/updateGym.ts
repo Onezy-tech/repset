@@ -1,7 +1,7 @@
+import { formatWorkingHoursForStorage } from "@/lib/working-hours-utils";
+import { updateGymInput } from "@/server/api/routers/gym/gymSchema";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { updateGymInput } from "@/server/api/routers/gym/gymSchema";
-import { formatWorkingHoursForStorage } from "@/lib/working-hours-utils";
 import { deleteFileByUrl } from "../uploadthing/fileCleanup";
 
 export async function updateGym(
@@ -41,7 +41,7 @@ export async function updateGym(
   }
 
   // Format working hours as JSON if provided
-  let formattedData: any = { ...updateData, ...slugUpdate };
+  const formattedData: any = { ...updateData, ...slugUpdate };
   
   if (updateData.workingHours?.length) {
     formattedData.workingHours = formatWorkingHoursForStorage(updateData.workingHours);

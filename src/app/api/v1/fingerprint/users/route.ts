@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/db';
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
 // Get users available for fingerprint enrollment
@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Error getting users for fingerprint enrollment:', error);
+    logger.error('Failed to get users for fingerprint enrollment', error);
     return NextResponse.json({
       error: 'Internal server error',
       message: 'Failed to get users'
@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { query, searchType } = searchSchema.parse(body);
 
-    let whereClause: any = {
+    const whereClause: any = {
       userRoles: {
         some: {
           gymId: bridgeDevice.gymId,
@@ -221,8 +221,6 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Error searching for user:', error);
-
     if (error instanceof z.ZodError) {
       return NextResponse.json({
         error: 'Invalid request data',
@@ -230,6 +228,7 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
+    logger.error('Failed to search for user', error);
     return NextResponse.json({
       error: 'Internal server error',
       message: 'Failed to search for user'

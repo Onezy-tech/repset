@@ -296,3 +296,94 @@ html, body {
     color: rgb(255 255 255);
   }
 }
+
+/* Clerk UI Fixes */
+.cl-card {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+}
+
+.cl-formButtonPrimary {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+.cl-formButtonPrimary:hover {
+  background-color: hsl(var(--primary) / 0.9) !important;
+}
+
+.cl-formFieldInput {
+  background-color: var(--input) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
+}
+
+.cl-formFieldInput::placeholder {
+  color: var(--muted-foreground) !important;
+}
+
+.cl-formFieldLabel {
+  color: var(--foreground) !important;
+}
+
+.cl-socialButtonsBlockButton {
+  background-color: var(--muted) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
+}
+
+.cl-socialButtonsBlockButton:hover {
+  background-color: hsl(var(--muted) / 0.8) !important;
+}
+
+.cl-dividerLine {
+  background-color: var(--border) !important;
+}
+
+.cl-dividerText {
+  color: var(--muted-foreground) !important;
+}
+
+.cl-footerActionLink {
+  color: var(--primary) !important;
+}
+
+.cl-footerActionLink:hover {
+  color: hsl(var(--primary) / 0.8) !important;
+}
+
+.cl-formFieldErrorText {
+  color: var(--destructive) !important;
+}
+
+.cl-alert {
+  background-color: hsl(var(--destructive) / 0.1) !important;
+  border-color: hsl(var(--destructive) / 0.2) !important;
+  color: var(--destructive) !important;
+}
+
+/* Fix for UserButton dropdown */
+.cl-userButtonPopoverCard {
+  background-color: var(--popover) !important;
+  border-color: var(--border) !important;
+  color: var(--popover-foreground) !important;
+}
+
+.cl-userButtonPopoverActionButton {
+  color: var(--foreground) !important;
+}
+
+.cl-userButtonPopoverActionButton:hover {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+
+/* Fix modal backdrop */
+.cl-modalBackdrop {
+  background-color: rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Fix loading spinner */
+.cl-spinner {
+  color: var(--primary) !important;
+}

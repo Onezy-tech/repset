@@ -3,50 +3,51 @@
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-    BarChart2,
-    Briefcase,
-    Building,
-    Building2,
-    Calendar,
-    Calendar as CalendarIcon,
-    CheckSquare,
-    ChevronRight,
-    Clock,
-    Coffee,
-    CreditCard,
-    Dumbbell,
-    FileText,
-    Flag,
-    Headphones,
-    Heart,
-    HeartPulse,
-    LayoutDashboard,
-    LineChart,
-    Menu,
-    Plus,
-    Scale,
-    Settings,
-    Shield,
-    TrendingUp,
-    UserCog,
-    User as UserIcon,
-    Users,
-    X
+  BarChart2,
+  Briefcase,
+  Building,
+  Building2,
+  Calendar,
+  Calendar as CalendarIcon,
+  CheckSquare,
+  ChevronRight,
+  Clock,
+  Coffee,
+  CreditCard,
+  Dumbbell,
+  FileText,
+  Flag,
+  Headphones,
+  Heart,
+  HeartPulse,
+  LayoutDashboard,
+  LineChart,
+  Menu,
+  Plus,
+  Scale,
+  Settings,
+  Shield,
+  TrendingUp,
+  UserCog,
+  User as UserIcon,
+  Users,
+  X
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import logo from "@/assets/Logo_No_Bg.png";
+const logo = "/Logo_No_Bg.png";
 
 type IconComponent = React.ComponentType<{ className?: string }>;
 
@@ -554,7 +555,7 @@ export default function UnifiedSidebar({
       default:
         return [];
     }
-  }, [role, gymId, userId]);
+  }, [role, gymId]);
 
   // Initialize all groups expanded on mount
   useEffect(() => {
@@ -719,11 +720,13 @@ export default function UnifiedSidebar({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div className="bg-white rounded-lg flex items-center justify-center border border-gray-700 transition-all duration-200 w-8 h-8">
-                      <img 
-                        src={logo as unknown as string} 
-                        alt="Repset Logo" 
-                        className="w-6 h-6 object-contain" 
-                      />
+                    <Image 
+                    src={logo} 
+                    alt="Repset Logo" 
+                    width={40}
+                    height={40}
+                    priority
+                  />
                     </div>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">

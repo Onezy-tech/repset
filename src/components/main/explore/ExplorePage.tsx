@@ -1,14 +1,14 @@
 "use client";
 import { motion } from "framer-motion";
 import {
-    ChevronDown,
-    DollarSign,
-    Grid2x2,
-    Map as MapIcon,
-    MapPin,
-    Search,
-    SlidersHorizontal,
-    Star,
+  ChevronDown,
+  DollarSign,
+  Grid2x2,
+  Map as MapIcon,
+  MapPin,
+  Search,
+  SlidersHorizontal,
+  Star,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";

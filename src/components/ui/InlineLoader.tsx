@@ -1,9 +1,9 @@
 "use client";
 
-// Using native img to avoid Next image loader during build
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
-import logo from "@/assets/Logo_No_Bg.png"; // Adjust the path as necessary
+const logo = "/logo.png";
 
 export default function InlineLoader() {
   const [isVisible, setIsVisible] = useState(true);
@@ -54,13 +54,14 @@ export default function InlineLoader() {
     <div className="w-full flex flex-col items-center justify-center py-8">
       {/* Logo + brand */}
       <div className="relative mb-6 flex flex-col items-center">
-        <div className="w-[33vw] h-[33vh] relative mx-auto">
-          <img 
-            src={logo as unknown as string} 
+        <div className="w-[33vw] h-[33vh] relative mx-auto flex items-center justify-center">
+          <Image 
+            src={logo} 
             alt="Logo"
-            className="absolute inset-0 w-full h-full object-contain"
-            loading="eager"
-            decoding="async"
+            className="object-contain"
+            width={200}
+            height={200}
+            priority
           />
 
           {/* Pulsing glow */}

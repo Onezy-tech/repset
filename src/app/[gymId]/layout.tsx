@@ -1,6 +1,6 @@
-import AutoSidebar from "@/components/ui/AutoSidebar";
-import AutoHeader from "@/components/ui/AutoHeader";
 import { GymAccessGuard } from "@/components/gym/GymAccessGuard";
+import AutoHeader from "@/components/ui/AutoHeader";
+import AutoSidebar from "@/components/ui/AutoSidebar";
 import React from "react";
 
 export default async function GymLayout({
@@ -21,7 +21,7 @@ export default async function GymLayout({
         {/* Main content area */}
         <div className="flex-1 flex flex-col min-w-0 h-full">
           <AutoHeader />
-          <main className="flex-1 overflow-auto bg-gray-950">
+          <main className="flex-1 overflow-auto bg-gray-950 p-4">
             {children}
           </main>
         </div>

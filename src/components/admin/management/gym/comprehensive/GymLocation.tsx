@@ -5,22 +5,22 @@
 
 "use client";
 
-import React, { useState, useMemo, useCallback, useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import {
-  GoogleMap,
-  Marker,
-  InfoWindow,
-  useLoadScript,
-} from "@react-google-maps/api";
-import { api } from "@/trpc";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { useGoogleMaps } from "@/components/providers/GoogleMapsProvider";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { api } from "@/trpc";
+import {
+    GoogleMap,
+    InfoWindow,
+    Marker,
+} from "@react-google-maps/api";
+import { motion, useInView } from "framer-motion";
+import { useCallback, useMemo, useRef, useState } from "react";
 
-import { MapPin, Navigation, ExternalLink, Clock } from "lucide-react";
 import { cardVariants, fadeVariants } from "@/lib/motion-config";
+import { Clock, ExternalLink, MapPin, Navigation } from "lucide-react";
 import { GymLocationData } from "./types";
 
 interface GymLocationProps {
@@ -34,9 +34,7 @@ const defaultCenter = { lat: 28.6139, lng: 77.209 };
 export default function GymLocation({ gymId }: GymLocationProps) {
   const [selectedMarker, setSelectedMarker] = useState<string | null>(null);
 
-  const { isLoaded, loadError } = useLoadScript({
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
-  });
+  const { isLoaded } = useGoogleMaps();
 
   const { data: gymResponse, isLoading } = api.gym.byId.getGymById.useQuery(
     { id: gymId },
@@ -162,10 +160,6 @@ export default function GymLocation({ gymId }: GymLocationProps) {
           >
             {!inView ? (
               <div className="h-[220px] w-full bg-muted/40" />
-            ) : loadError ? (
-              <div className="h-[220px] w-full bg-muted/40 flex items-center justify-center text-muted-foreground">
-                Error loading map
-              </div>
             ) : !isLoaded ? (
               <div className="h-[220px] w-full bg-muted/40 flex items-center justify-center text-muted-foreground">
                 Loading map...

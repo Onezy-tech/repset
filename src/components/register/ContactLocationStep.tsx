@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import MapPicker from "./MapPicker";
+import { useCallback, useMemo, useState } from "react";
+import MapPickerHybrid from "./MapPickerHybrid";
 
 interface ContactLocationStepProps {
   data: {
@@ -28,8 +28,10 @@ export default function ContactLocationStep({
 }: ContactLocationStepProps) {
   const [countryQuery, setCountryQuery] = useState("");
   const [dialCode, setDialCode] = useState("+91");
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
+  const [locationSuccess, setLocationSuccess] = useState(false);
 
-  const countries = [
+  const countries = useMemo(() => [
     "India",
     "United States",
     "United Kingdom",
@@ -126,13 +128,13 @@ export default function ContactLocationStep({
     "Vietnam",
     "Yemen",
     "Zimbabwe",
-  ];
+  ], []);
 
   const filteredCountries = useMemo(() => {
     const q = countryQuery.trim().toLowerCase();
     if (!q) return countries;
     return countries.filter((c) => c.toLowerCase().includes(q));
-  }, [countryQuery]);
+  }, [countries, countryQuery]);
 
   const handleLocationSelect = (lat: number, lng: number) => {
     onChange({ latitude: lat, longitude: lng });
@@ -150,6 +152,145 @@ export default function ContactLocationStep({
     if (numbers.length <= 10)
       return `${numbers.slice(0, 5)} ${numbers.slice(5)}`;
     return `${numbers.slice(0, 5)} ${numbers.slice(5, 10)}`;
+  };
+
+  const getCurrentLocation = useCallback(async () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by this browser.");
+      return;
+    }
+
+    setIsLoadingLocation(true);
+
+    try {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 300000, // 5 minutes
+        });
+      });
+
+      const { latitude, longitude } = position.coords;
+      
+      // Update coordinates immediately
+      onChange({ latitude, longitude });
+
+      // Reverse geocode to get address using Google Maps API
+      try {
+        const response = await fetch(
+          `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
+        );
+        
+        if (!response.ok) {
+          throw new Error('Geocoding failed');
+        }
+
+        const geocodeData = await response.json();
+        
+        if (geocodeData.results && geocodeData.results.length > 0) {
+          const result = geocodeData.results[0];
+          const components = result.address_components;
+          
+          // Extract address components
+          let streetNumber = '';
+          let route = '';
+          let locality = '';
+          let administrativeAreaLevel1 = '';
+          let postalCode = '';
+          let country = '';
+          
+          components.forEach((component: any) => {
+            const types = component.types;
+            if (types.includes('street_number')) {
+              streetNumber = component.long_name;
+            } else if (types.includes('route')) {
+              route = component.long_name;
+            } else if (types.includes('locality') || types.includes('sublocality')) {
+              locality = component.long_name;
+            } else if (types.includes('administrative_area_level_1')) {
+              administrativeAreaLevel1 = component.long_name;
+            } else if (types.includes('postal_code')) {
+              postalCode = component.long_name;
+            } else if (types.includes('country')) {
+              country = component.long_name;
+            }
+          });
+          
+          const address = [streetNumber, route].filter(Boolean).join(' ');
+
+          // Update form data with geocoded address
+          onChange({
+            address: address || data.address,
+            city: locality || data.city,
+            state: administrativeAreaLevel1 || data.state,
+            postalCode: postalCode || data.postalCode,
+            country: country || data.country,
+            latitude,
+            longitude
+          });
+          
+          // Show success feedback
+          setLocationSuccess(true);
+          setTimeout(() => setLocationSuccess(false), 3000);
+        }
+      } catch (geocodeError) {
+        
+        // Still update coordinates even if geocoding fails
+        setLocationSuccess(true);
+        setTimeout(() => setLocationSuccess(false), 3000);
+      }
+    } catch (error) {
+      
+      let errorMessage = "Failed to get your location. ";
+      
+      if (error instanceof GeolocationPositionError) {
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = "Location access denied. Please enable location permissions in your browser settings and try again.";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = "Location information is unavailable. Please check your GPS/location services.";
+            break;
+          case error.TIMEOUT:
+            errorMessage = "Location request timed out. Please try again or enter your address manually.";
+            break;
+        }
+      } else {
+        errorMessage += "You can still enter your address manually below.";
+      }
+      
+      // Show a more user-friendly notification instead of alert
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-red-500/90 text-white px-4 py-3 rounded-lg shadow-lg z-50 max-w-sm';
+      notification.innerHTML = `
+        <div class="flex items-start gap-2">
+          <i class="ri-error-warning-line mt-0.5"></i>
+          <div>
+            <p class="font-medium text-sm">Location Error</p>
+            <p class="text-xs opacity-90">${errorMessage}</p>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      
+      // Remove notification after 5 seconds
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 5000);
+    } finally {
+      setIsLoadingLocation(false);
+    }
+  }, [data, onChange]);
+
+  // Clear success message when user manually edits fields
+  const handleAddressChange = (field: string, value: string) => {
+    if (locationSuccess) {
+      setLocationSuccess(false);
+    }
+    onChange({ [field]: value });
   };
 
   return (
@@ -173,10 +314,43 @@ export default function ContactLocationStep({
       <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-5 md:p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-white font-bold">Address & Location</h3>
-          <span className="text-xs text-gray-400">
-            Required <span className="text-red-400">*</span>
-          </span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={getCurrentLocation}
+              disabled={isLoadingLocation}
+              className="flex items-center gap-2 px-3 py-1.5 text-xs bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-lg text-red-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoadingLocation ? (
+                <>
+                  <i className="ri-loader-4-line animate-spin" />
+                  Getting location...
+                </>
+              ) : (
+                <>
+                  <i className="ri-map-pin-line" />
+                  Use current location
+                </>
+              )}
+            </button>
+            <span className="text-xs text-gray-400">
+              Required <span className="text-red-400">*</span>
+            </span>
+          </div>
         </div>
+
+        {/* Success notification */}
+        {locationSuccess && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="flex items-center gap-2 px-3 py-2 bg-green-500/10 border border-green-500/30 rounded-lg text-green-400 text-sm"
+          >
+            <i className="ri-check-line" />
+            Address filled from your current location
+          </motion.div>
+        )}
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Address Form - Left Side */}
@@ -193,7 +367,7 @@ export default function ContactLocationStep({
                 id="addr"
                 type="text"
                 value={data.address}
-                onChange={(e) => onChange({ address: e.target.value })}
+                onChange={(e) => handleAddressChange('address', e.target.value)}
                 placeholder="123, MG Road, Sector 15"
                 className={[
                   "mt-2 w-full px-3 py-2.5 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition",
@@ -228,7 +402,7 @@ export default function ContactLocationStep({
                   id="city"
                   type="text"
                   value={data.city}
-                  onChange={(e) => onChange({ city: e.target.value })}
+                  onChange={(e) => handleAddressChange('city', e.target.value)}
                   placeholder="Mumbai"
                   className={[
                     "mt-2 w-full px-3 py-2.5 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition",
@@ -262,7 +436,7 @@ export default function ContactLocationStep({
                   id="state"
                   type="text"
                   value={data.state}
-                  onChange={(e) => onChange({ state: e.target.value })}
+                  onChange={(e) => handleAddressChange('state', e.target.value)}
                   placeholder="Maharashtra"
                   className={[
                     "mt-2 w-full px-3 py-2.5 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition",
@@ -299,7 +473,7 @@ export default function ContactLocationStep({
                   inputMode="numeric"
                   type="text"
                   value={data.postalCode}
-                  onChange={(e) => onChange({ postalCode: e.target.value })}
+                  onChange={(e) => handleAddressChange('postalCode', e.target.value)}
                   placeholder="400001"
                   className={[
                     "mt-2 w-full px-3 py-2.5 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition",
@@ -345,7 +519,7 @@ export default function ContactLocationStep({
               <div className="mt-2 relative">
                 <select
                   value={data.country}
-                  onChange={(e) => onChange({ country: e.target.value })}
+                  onChange={(e) => handleAddressChange('country', e.target.value)}
                   className="w-full px-3 py-2.5 bg-gray-800/50 border border-gray-700 rounded-xl text-white outline-none focus:ring-2 focus:border-red-500 focus:ring-red-500/20 appearance-none pr-9"
                   aria-label="Country"
                 >
@@ -381,7 +555,7 @@ export default function ContactLocationStep({
               )}
             </div>
 
-            <MapPicker
+            <MapPickerHybrid
               latitude={data.latitude}
               longitude={data.longitude}
               onLocationSelect={handleLocationSelect}
@@ -394,6 +568,20 @@ export default function ContactLocationStep({
                 {errors.coordinates}
               </p>
             )}
+          </div>
+        </div>
+        
+        {/* Troubleshooting help */}
+        <div className="mt-4 space-y-3">
+          <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 text-sm">
+            <div className="flex items-center gap-2 text-blue-400 mb-2">
+              <i className="ri-information-line" />
+              <span className="font-medium">Address Autofill Available</span>
+            </div>
+            <p className="text-blue-200 text-xs">
+              Click the "Use current location" button above to automatically fill your address fields, 
+              even if the map doesn't display properly.
+            </p>
           </div>
         </div>
       </section>

@@ -1,51 +1,63 @@
 "use client";
 
-import Link from "next/link";
-// Using native img for static logo to avoid Next image loader
-import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 import {
+  SignInButton,
   SignedIn,
   SignedOut,
-  SignInButton,
   UserButton,
   useUser,
 } from "@clerk/nextjs";
 import {
-  Bell,
-  Settings,
-  MessageSquareText,
-  Search,
-  Command as CommandIcon,
-  ShieldCheck,
-  LayoutDashboard,
-  Building,
-  Users,
-  Calendar,
-  Dumbbell,
-  Coffee,
-  CheckSquare,
-  CreditCard,
   BarChart2,
-  Headphones,
+  Bell,
   Briefcase,
-  Settings2,
-  LineChart,
   Building2,
-  Shield,
+  Calendar,
+  Calendar as CalendarIcon,
+  CheckSquare,
+  Clock,
+  Coffee,
+  Command as CommandIcon,
+  CreditCard,
+  Dumbbell,
   FileText,
   Flag,
-  HeartPulse,
-  UserCog,
-  TrendingUp,
-  Clock,
-  Calendar as CalendarIcon,
+  Headphones,
   Heart,
+  HeartPulse,
+  LayoutDashboard,
+  LineChart,
+  MessageSquareText,
+  Search,
+  Settings,
+  Settings2,
+  Shield,
+  TrendingUp,
+  UserCog,
+  Users
 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  Command as CommandRoot,
+  CommandSeparator,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
@@ -53,23 +65,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Command as CommandRoot,
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from "@/components/ui/command";
 
-import logo from "@/assets/Logo_No_Bg.png";
+const logo = "/Logo_No_Bg.png";
 
 type UserRole = 'superadmin' | 'admin' | 'staff' | 'member';
 
@@ -396,10 +393,13 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                     "h-10 w-10 bg-white border border-gray-700"
                   )}
                 >
-                  <img 
-                    src={logo as unknown as string} 
+                  <Image 
+                    src={logo} 
                     alt="Repset Logo" 
-                    className="absolute inset-0 h-full w-full object-contain p-1" 
+                    className="absolute inset-0 object-contain p-1" 
+                    width={40}
+                    height={40}
+                    priority
                   />
                 </div>
                 <div className="hidden sm:block">

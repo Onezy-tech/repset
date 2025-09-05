@@ -1,11 +1,11 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { GymStatus } from "@prisma/client";
-import { createGymInput } from "@/server/api/routers/gym/gymSchema";
-import { getEmailNotificationService } from "../email/emailNotificationService";
 import { formatWorkingHoursForStorage } from "@/lib/working-hours-utils";
+import { createGymInput } from "@/server/api/routers/gym/gymSchema";
+import { GymStatus } from "@prisma/client";
 import { randomBytes } from "crypto";
+import { getEmailNotificationService } from "../email/emailNotificationService";
 
 /**
  * Generate a secure random pair code for gym bridge device pairing
@@ -23,6 +23,7 @@ export async function createGym(
   input: z.infer<typeof createGymInput>
 ) {
   const { prisma, user } = ctx;
+
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: "User not authenticated" });
 
   // Validate required fields
@@ -50,14 +51,18 @@ export async function createGym(
     counter++;
   }
 
+
+
   // strip out relational fields so they aren't spread into tx.gym.create
   const { amenities, images, workingHours, logoUrl, coverImageUrl, galleryImages, ...gymData } = input;
 
-  return prisma.$transaction(async (tx: any) => {
+  const result = await prisma.$transaction(async (tx: any) => {
+    
     // 1) ensure adminProfile
     let adminProfile = await tx.adminProfile.findUnique({
       where: { userId: user.id },
     });
+    
     if (!adminProfile) {
       adminProfile = await tx.adminProfile.create({
         data: { userId: user.id },
@@ -69,14 +74,6 @@ export async function createGym(
     const existingSubscription = await tx.platformSubscription.findUnique({
       where: { adminProfileId: adminProfile.id },
       include: { plan: true },
-    });
-
-    // Log subscription status for debugging
-    console.log("Admin subscription status:", {
-      adminProfileId: adminProfile.id,
-      hasSubscription: !!existingSubscription,
-      subscriptionStatus: existingSubscription?.status,
-      planName: existingSubscription?.plan?.name,
     });
 
     // 3) create the Gym with working hours and amenities as JSON
@@ -91,18 +88,19 @@ export async function createGym(
     // Generate initial pair code for the gym
     const pairCode = generateSecurePairCode();
 
+    const gymCreateData = {
+      ...gymData,
+      slug,
+      workingHours: workingHoursJson,
+      amenitiesJson: amenitiesJson,
+      logoUrl: logoUrl || null,
+      coverImageUrl: coverImageUrl || null,
+      status: GymStatus.PENDING_APPROVAL,
+      creatorId: adminProfile.id,
+      pairCode,
+    };
     const newGym = await tx.gym.create({
-      data: {
-        ...gymData,
-        slug,
-        workingHours: workingHoursJson,
-        amenitiesJson: amenitiesJson,
-        logoUrl: logoUrl || null,
-        coverImageUrl: coverImageUrl || null,
-        status: GymStatus.PENDING_APPROVAL,
-        creatorId: adminProfile.id,
-        pairCode,
-      },
+      data: gymCreateData,
     });
 
     // 4) create images rows - handle both new format and legacy format
@@ -157,8 +155,32 @@ export async function createGym(
     } catch (error) {
       console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
-    }
-
+    } 
     return newGym;
+  }, {
+    timeout: 10000, // 10 second timeout
   });
+
+  // Final verification outside transaction
+  const finalVerification = await prisma.gym.findUnique({
+    where: { id: result.id },
+    select: { 
+      id: true, 
+      name: true, 
+      slug: true, 
+      status: true,
+      createdAt: true,
+      creatorId: true 
+    }
+  });
+
+  if (!finalVerification) {
+    throw new TRPCError({ 
+      code: "INTERNAL_SERVER_ERROR", 
+      message: "Gym creation failed - not found in database" 
+    });
+  }
+
+  
+  return result;
 }
