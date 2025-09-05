@@ -4,6 +4,10 @@ import { useGoogleMaps } from "@/components/providers/GoogleMapsProvider";
 import { GoogleMap, Marker } from "@react-google-maps/api";
 import { useMemo } from "react";
 
+// Note: Google Maps Marker deprecation warning is expected here.
+// The @react-google-maps/api library needs to be updated to use AdvancedMarkerElement.
+// This is a library-level issue, not something we can fix directly.
+
 type Gym = {
   id: string;
   name: string;

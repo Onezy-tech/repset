@@ -154,7 +154,7 @@ export default function Header() {
           <div className="hidden md:flex items-center gap-4">
             {!isSignedIn ? (
               <>
-                <SignInButton mode="modal">
+                <SignInButton>
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}

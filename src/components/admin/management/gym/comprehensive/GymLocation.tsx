@@ -12,9 +12,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/trpc";
 import {
-    GoogleMap,
-    InfoWindow,
-    Marker,
+  GoogleMap,
+  InfoWindow,
+  Marker
 } from "@react-google-maps/api";
 import { motion, useInView } from "framer-motion";
 import { useCallback, useMemo, useRef, useState } from "react";

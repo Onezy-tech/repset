@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/trpc/provider";
 import { Copy, Fingerprint, Loader2, Monitor, Plus, RefreshCw, Server, Smartphone, Trash2, Wifi, WifiOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import FingerprintManagement from "./FingerprintManagement";
 
@@ -37,13 +37,23 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   // tRPC hooks for pair code management
   const { data: pairCodeData, isLoading: pairCodeLoading, refetch: refetchPairCode } = api.gym.pairCode.getPairCode.useQuery(
     { gymId },
-    { enabled: !!gymId }
+    { 
+      enabled: !!gymId,
+      retry: false,
+      refetchOnWindowFocus: false,
+      onSuccess: (data) => {
+        console.log("Pair code query success:", data);
+      },
+      onError: (error) => {
+        console.error("Failed to fetch pair code:", error);
+      }
+    }
   );
 
   const generatePairCodeMutation = api.gym.pairCode.generatePairCode.useMutation({
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast.success("Pair code generated successfully");
-      refetchPairCode();
+      void refetchPairCode();
     },
     onError: (error) => {
       toast.error(error.message || "Failed to generate pair code");
@@ -51,9 +61,9 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   });
 
   const regeneratePairCodeMutation = api.gym.pairCode.regeneratePairCode.useMutation({
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast.success("Pair code regenerated successfully");
-      refetchPairCode();
+      void refetchPairCode();
     },
     onError: (error) => {
       toast.error(error.message || "Failed to regenerate pair code");
@@ -61,20 +71,16 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   });
 
   const clearPairCodeMutation = api.gym.pairCode.clearPairCode.useMutation({
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast.success("Pair code cleared successfully");
-      refetchPairCode();
+      void refetchPairCode();
     },
     onError: (error) => {
       toast.error(error.message || "Failed to clear pair code");
     },
   });
 
-  useEffect(() => {
-    loadDevices();
-  }, [gymId]);
-
-  const loadDevices = async () => {
+  const loadDevices = useCallback(async () => {
     try {
       const response = await fetch(`/api/v1/devices?gymId=${gymId}`);
       if (response.ok) {
@@ -88,7 +94,11 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [gymId]);
+
+  useEffect(() => {
+    loadDevices();
+  }, [loadDevices]);
 
   const handleGeneratePairCode = () => {
     generatePairCodeMutation.mutate({ gymId });
@@ -107,7 +117,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
     toast.success("Pair code copied to clipboard");
   };
 
-  const currentPairCode = (pairCodeData as any)?.data?.pairCode;
+  const currentPairCode = pairCodeData?.data?.pairCode || null;
 
   const getPlatformIcon = (platform: string) => {
     switch (platform.toLowerCase()) {
