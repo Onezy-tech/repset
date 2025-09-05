@@ -1,5 +1,7 @@
 /* -------------------- Profile Types -------------------- */
 
+import type { GymSubscriptionWithDetails } from '../subscription';
+
 
 export type NotificationPrefs = {
   email: boolean;

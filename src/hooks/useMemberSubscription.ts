@@ -1,4 +1,5 @@
 import { api } from "@/trpc/provider";
+import type { GymSubscriptionWithDetails } from "@/types/subscription";
 
 /**
  * Hook for fetching member's subscription for a specific gym
