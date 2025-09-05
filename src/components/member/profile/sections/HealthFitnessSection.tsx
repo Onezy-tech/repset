@@ -1,15 +1,17 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Profile } from "@/types/member/profile";
-import { HeartPulse } from "lucide-react";
 import React from "react";
-import { Chip } from "../ui/Chip";
-import { Input, Label, Textarea } from "../ui/FormControls";
-import { Section } from "../ui/Section";
 
 const RequiredLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Label>
+  <label className="block text-sm font-medium text-gray-300 mb-2">
     {children} <span className="text-red-500">*</span>
-  </Label>
+  </label>
+);
+
+const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <label className="block text-sm font-medium text-gray-300 mb-2">
+    {children}
+  </label>
 );
 
 interface HealthFitnessSectionProps {
@@ -27,6 +29,15 @@ const goalOptions = [
   "General Health",
   "Rehabilitation",
   "Sport Performance",
+];
+
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+const workoutTimes = [
+  "Morning (6AM - 12PM)",
+  "Morning (7AM - 10AM)",
+  "Afternoon (12PM - 5PM)",
+  "Evening (5PM - 9PM)",
 ];
 
 // Unit options for measurements
@@ -187,45 +198,64 @@ export const HealthFitnessSection: React.FC<HealthFitnessSectionProps> = ({
   };
 
   return (
-    <Section title="Health & Fitness Information" icon={<HeartPulse className="h-5 w-5 text-rose-600" />}>
+    <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-lg rounded-xl p-4 sm:p-6 border border-gray-700/50 transition-all duration-300 hover:border-gray-600/70 hover:shadow-lg hover:shadow-gray-900/20">
+      <div className="flex items-center justify-between mb-4 sm:mb-6">
+        <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+          <i className={`ri-heart-pulse-line text-red-500 flex-shrink-0 transition-all duration-300 ${isEditing ? 'animate-pulse' : ''}`}></i>
+          <span>Health, Fitness & Lifestyle</span>
+        </h2>
+      </div>
+
       {/* Helper information box */}
-      <div className="mb-5 p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-        <p className="text-sm text-blue-700 dark:text-blue-300">
-          💡 <strong>Measurement Tips:</strong> Enter numeric values only and select the appropriate unit from the dropdown. 
+      <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+        <p className="text-xs sm:text-sm text-blue-300">
+          <i className="ri-lightbulb-line mr-2 flex-shrink-0"></i>
+          <strong>Measurement Tips:</strong> Enter numeric values only and select the appropriate unit from the dropdown. 
           Your measurements will be tracked over time for progress monitoring.
         </p>
       </div>
       
-      <fieldset disabled={!isEditing} className="grid md:grid-cols-2 gap-5">
+      <fieldset disabled={!isEditing} className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
         {/* Height with unit dropdown */}
         <div>
           <RequiredLabel>Height</RequiredLabel>
           <div className="flex gap-2">
-            <Input
-              placeholder="Enter height"
-              value={heightData.value}
-              onChange={(e) => updateHeight(e.target.value, heightData.unit || "cm")}
-              className={`flex-1 ${!heightData.value && isEditing ? "border-red-300 focus:border-red-500" : ""}`}
-              required
-            />
-            <Select
-              value={heightData.unit || "cm"}
-              onValueChange={handleHeightUnitChange}
-              disabled={!isEditing}
-            >
-              <SelectTrigger className="w-20">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {heightUnits.map((unit) => (
-                  <SelectItem key={unit.value} value={unit.value}>
-                    {unit.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {isEditing ? (
+              <>
+                <input
+                  type="text"
+                  placeholder="Enter height"
+                  value={heightData.value}
+                  onChange={(e) => updateHeight(e.target.value, heightData.unit || "cm")}
+                  className={`flex-1 px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02] ${!heightData.value ? "border-red-500" : ""}`}
+                  required
+                />
+                <Select
+                  value={heightData.unit || "cm"}
+                  onValueChange={handleHeightUnitChange}
+                  disabled={!isEditing}
+                >
+                  <SelectTrigger className="w-16 sm:w-20 bg-gray-700/50 border-gray-600 text-white min-h-[48px] sm:min-h-[40px] touch-manipulation">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {heightUnits.map((unit) => (
+                      <SelectItem key={unit.value} value={unit.value}>
+                        {unit.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </>
+            ) : (
+              <div className="flex gap-2 w-full">
+                <div className="flex-1 px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">
+                  {heightData.value ? `${heightData.value} ${heightData.unit || "cm"}` : "Not set"}
+                </div>
+              </div>
+            )}
           </div>
-          <p className="text-xs text-zinc-500 mt-1">
+          <p className="text-xs text-gray-400 mt-1">
             Enter in centimeters (cm), feet (ft), or inches (in)
           </p>
         </div>
@@ -234,84 +264,283 @@ export const HealthFitnessSection: React.FC<HealthFitnessSectionProps> = ({
         <div>
           <RequiredLabel>Weight</RequiredLabel>
           <div className="flex gap-2">
-            <Input
-              placeholder="Enter weight"
-              value={weightData.value}
-              onChange={(e) => updateWeight(e.target.value, weightData.unit || "kg")}
-              className={`flex-1 ${!weightData.value && isEditing ? "border-red-300 focus:border-red-500" : ""}`}
-              required
-            />
-            <Select
-              value={weightData.unit || "kg"}
-              onValueChange={handleWeightUnitChange}
-              disabled={!isEditing}
-            >
-              <SelectTrigger className="w-20">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {weightUnits.map((unit) => (
-                  <SelectItem key={unit.value} value={unit.value}>
-                    {unit.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {isEditing ? (
+              <>
+                <input
+                  type="text"
+                  placeholder="Enter weight"
+                  value={weightData.value}
+                  onChange={(e) => updateWeight(e.target.value, weightData.unit || "kg")}
+                  className={`flex-1 px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02] ${!weightData.value ? "border-red-500" : ""}`}
+                  required
+                />
+                <Select
+                  value={weightData.unit || "kg"}
+                  onValueChange={handleWeightUnitChange}
+                  disabled={!isEditing}
+                >
+                  <SelectTrigger className="w-16 sm:w-20 bg-gray-700/50 border-gray-600 text-white min-h-[48px] sm:min-h-[40px] touch-manipulation">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {weightUnits.map((unit) => (
+                      <SelectItem key={unit.value} value={unit.value}>
+                        {unit.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </>
+            ) : (
+              <div className="flex gap-2 w-full">
+                <div className="flex-1 px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">
+                  {weightData.value ? `${weightData.value} ${weightData.unit || "kg"}` : "Not set"}
+                </div>
+              </div>
+            )}
           </div>
-          <p className="text-xs text-zinc-500 mt-1">
+          <p className="text-xs text-gray-400 mt-1">
             Enter in kilograms (kg), pounds (lbs), or stone (st)
           </p>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="sm:col-span-2">
           <Label>Fitness Goals</Label>
-          <div className="flex flex-wrap gap-2">
-            {goalOptions.map((goal) => {
-              const selected = draft?.fitnessGoals?.includes(goal) || false;
-              return (
-                <Chip
-                  key={goal}
-                  selected={selected}
-                  disabled={!isEditing}
-                  onClick={() => {
-                    if (!isEditing || !draft) return;
-                    onUpdateDraft({
-                      fitnessGoals: selected
-                        ? draft.fitnessGoals.filter((x) => x !== goal)
-                        : [...draft.fitnessGoals, goal],
-                    });
-                  }}
-                >
-                  {goal}
-                </Chip>
-              );
-            })}
-          </div>
-          <p className="text-xs text-zinc-500 mt-1">
+          {isEditing ? (
+            <div className="space-y-3 sm:space-y-2">
+              {goalOptions.map((goal) => {
+                const selected = draft?.fitnessGoals?.includes(goal) || false;
+                return (
+                  <label key={goal} className="flex items-center gap-3 cursor-pointer touch-manipulation">
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => {
+                        if (!draft) return;
+                        onUpdateDraft({
+                          fitnessGoals: selected
+                            ? draft.fitnessGoals.filter((x) => x !== goal)
+                            : [...draft.fitnessGoals, goal],
+                        });
+                      }}
+                      className="w-5 h-5 sm:w-4 sm:h-4 text-red-500 bg-gray-700 border-gray-600 rounded focus:ring-red-500 touch-manipulation"
+                    />
+                    <span className="text-white text-base sm:text-sm">{goal}</span>
+                  </label>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {draft?.fitnessGoals?.length ? (
+                draft.fitnessGoals.map((goal) => (
+                  <span key={goal} className="px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-sm border border-red-500/30">
+                    {goal}
+                  </span>
+                ))
+              ) : (
+                <span className="text-gray-400 text-sm">No goals selected</span>
+              )}
+            </div>
+          )}
+          <p className="text-xs text-gray-400 mt-1">
             Select all goals that apply to your fitness journey
           </p>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="sm:col-span-2">
           <Label>Medical Conditions</Label>
-          <Textarea
-            value={draft?.medicalConditions || ""}
-            onChange={(e) =>
-              onUpdateDraft({ medicalConditions: e.target.value })
-            }
-          />
+          {isEditing ? (
+            <textarea
+              value={draft?.medicalConditions || ""}
+              onChange={(e) => onUpdateDraft({ medicalConditions: e.target.value })}
+              rows={3}
+              placeholder="Enter any medical conditions..."
+              className="w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 resize-none text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02]"
+            />
+          ) : (
+            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white min-h-[76px] text-base">
+              {draft?.medicalConditions || "No medical conditions specified"}
+            </div>
+          )}
         </div>
 
-        <div className="md:col-span-2">
+        <div className="sm:col-span-2">
           <Label>Previous Injuries</Label>
-          <Textarea
-            value={draft?.previousInjuries || ""}
-            onChange={(e) =>
-              onUpdateDraft({ previousInjuries: e.target.value })
-            }
-          />
+          {isEditing ? (
+            <textarea
+              value={draft?.previousInjuries || ""}
+              onChange={(e) => onUpdateDraft({ previousInjuries: e.target.value })}
+              rows={3}
+              placeholder="Enter any previous injuries..."
+              className="w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 resize-none text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02]"
+            />
+          ) : (
+            <div className={`px-3 py-3 sm:py-2 rounded-lg min-h-[76px] text-base ${
+              draft?.previousInjuries 
+                ? "bg-yellow-500/10 border border-yellow-500/30 text-yellow-400" 
+                : "bg-gray-700/30 text-white"
+            }`}>
+              {draft?.previousInjuries ? (
+                <>
+                  <i className="ri-alert-line mr-2 flex-shrink-0"></i>
+                  {draft.previousInjuries}
+                </>
+              ) : (
+                "No previous injuries specified"
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Lifestyle & Schedule Section */}
+        <div className="sm:col-span-2 mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-700/50">
+          <h3 className="text-base sm:text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <i className={`ri-time-line text-red-500 flex-shrink-0 transition-all duration-300 ${isEditing ? 'animate-pulse' : ''}`}></i>
+            <span>Lifestyle & Schedule</span>
+          </h3>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            <div>
+              <Label>Occupation</Label>
+              {isEditing ? (
+                <input
+                  type="text"
+                  value={draft?.occupation || ""}
+                  onChange={(e) => onUpdateDraft({ occupation: e.target.value })}
+                  placeholder="Enter your occupation"
+                  className="w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02]"
+                />
+              ) : (
+                <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">
+                  {draft?.occupation || "Not specified"}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <Label>Preferred Workout Time</Label>
+              {isEditing ? (
+                <Select
+                  value={draft?.preferredWorkoutTime || ""}
+                  onValueChange={(value) => onUpdateDraft({ preferredWorkoutTime: value })}
+                >
+                  <SelectTrigger className="bg-gray-700/50 border-gray-600 text-white min-h-[48px] sm:min-h-[40px] touch-manipulation">
+                    <SelectValue placeholder="Select time" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {workoutTimes.map((time) => (
+                      <SelectItem key={time} value={time}>{time}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">
+                  {draft?.preferredWorkoutTime || "Not specified"}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <Label>Sleep Hours</Label>
+              {isEditing ? (
+                <Select
+                  value={draft?.sleepHours || "SEVEN_TO_EIGHT"}
+                  onValueChange={(value) => onUpdateDraft({ sleepHours: value as Profile["sleepHours"] })}
+                >
+                  <SelectTrigger className="bg-gray-700/50 border-gray-600 text-white min-h-[48px] sm:min-h-[40px] touch-manipulation">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="FIVE_TO_SIX">5-6 hours</SelectItem>
+                    <SelectItem value="SIX_TO_SEVEN">6-7 hours</SelectItem>
+                    <SelectItem value="SEVEN_TO_EIGHT">7-8 hours</SelectItem>
+                    <SelectItem value="EIGHT_PLUS">8+ hours</SelectItem>
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">
+                  {draft?.sleepHours === "FIVE_TO_SIX" && "5-6 hours"}
+                  {draft?.sleepHours === "SIX_TO_SEVEN" && "6-7 hours"}
+                  {draft?.sleepHours === "SEVEN_TO_EIGHT" && "7-8 hours"}
+                  {draft?.sleepHours === "EIGHT_PLUS" && "8+ hours"}
+                  {!draft?.sleepHours && "Not specified"}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <Label>Stress Level</Label>
+              {isEditing ? (
+                <Select
+                  value={draft?.stressLevel || "MODERATE"}
+                  onValueChange={(value) => onUpdateDraft({ stressLevel: value as Profile["stressLevel"] })}
+                >
+                  <SelectTrigger className="bg-gray-700/50 border-gray-600 text-white min-h-[48px] sm:min-h-[40px] touch-manipulation">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="LOW">Low</SelectItem>
+                    <SelectItem value="MODERATE">Moderate</SelectItem>
+                    <SelectItem value="HIGH">High</SelectItem>
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">
+                  {draft?.stressLevel === "LOW" && "Low"}
+                  {draft?.stressLevel === "MODERATE" && "Moderate"}
+                  {draft?.stressLevel === "HIGH" && "High"}
+                  {!draft?.stressLevel && "Not specified"}
+                </div>
+              )}
+            </div>
+
+            <div className="sm:col-span-2">
+              <Label>Available Days</Label>
+              {isEditing ? (
+                <div className="flex flex-wrap gap-2">
+                  {days.map((day) => {
+                    const selected = draft?.availableDays?.includes(day) || false;
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => {
+                          if (!draft) return;
+                          onUpdateDraft({
+                            availableDays: selected
+                              ? draft.availableDays.filter((x) => x !== day)
+                              : [...(draft.availableDays || []), day],
+                          });
+                        }}
+                        className={`px-4 py-2 sm:px-3 sm:py-1 rounded-full text-sm border transition-all duration-300 hover:scale-105 touch-manipulation min-h-[44px] sm:min-h-[32px] flex items-center justify-center ${
+                          selected
+                            ? "bg-red-500/20 text-red-400 border-red-500/50 hover:bg-red-500/30"
+                            : "bg-gray-700/50 text-gray-300 border-gray-600 hover:border-gray-500 hover:bg-gray-700/70"
+                        }`}
+                      >
+                        {day}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {draft?.availableDays?.length ? (
+                    draft.availableDays.map((day) => (
+                      <span key={day} className="px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-sm border border-red-500/30">
+                        {day}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-gray-400 text-sm">No days selected</span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </fieldset>
-    </Section>
+    </div>
   );
 };

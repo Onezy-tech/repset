@@ -1,13 +1,13 @@
 'use client';
 
-import * as React from 'react';
+import WorkoutFilters from '@/components/member/workouts/WorkoutFilters';
+import WorkoutStats from '@/components/member/workouts/WorkoutStats';
+import { motion } from 'framer-motion';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
+import * as React from 'react';
 import { useState } from 'react';
-import WorkoutStats from '@/components/member/workouts/WorkoutStats';
-import WorkoutFilters from '@/components/member/workouts/WorkoutFilters';
 
 const API_BASE =
   process.env.NEXT_PUBLIC_EXERCISE_API_BASE ??
@@ -388,6 +388,7 @@ function ExerciseCard({ ex }: { ex: Exercise }) {
                     isImageLoaded ? 'opacity-100 blur-0' : 'opacity-0 blur-sm'
                   }`}
                   onLoad={() => setIsImageLoaded(true)}
+                  unoptimized={img.includes('.gif')}
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-gray-800/50 text-xs text-gray-400">

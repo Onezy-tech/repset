@@ -270,6 +270,17 @@ html, body {
   }
 }
 
+@keyframes fadeInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 .animate-slide-in-up {
   animation: slideInUp 0.3s ease-out;
 }
@@ -280,6 +291,10 @@ html, body {
 
 .animate-fade-in-scale {
   animation: fadeInScale 0.2s ease-out;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease-out;
 }
 
 /* Touch improvements for mobile */
