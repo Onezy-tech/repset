@@ -5,7 +5,7 @@ import { Profile, ProfileStats, SubscriptionStatus } from "@/types/member/profil
 import { Calendar, Camera, Edit3, Save, Share2, Trophy, X } from 'lucide-react';
 import { useParams } from "next/navigation";
 import React, { useState } from 'react';
-import ShareProfileModal from "../temp-profile-comp/ShareProfileModal";
+import ShareProfileModal from "../modals/ShareProfileModal";
 import { InlineLoadingSpinner } from "./ui";
 
 interface ProfileHeaderProps {
