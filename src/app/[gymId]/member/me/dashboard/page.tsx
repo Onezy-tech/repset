@@ -1,17 +1,20 @@
 
 'use client';
 
-import { motion } from 'framer-motion';
+import ClassesSchedule from '@/components/member/ClassesSchedule';
 import MemberLayout from '@/components/member/MemberLayout';
-import SubscriptionCard from '@/components/member/SubscriptionCard';
-import TodayGlance from '@/components/member/TodayGlance';
-import ProgressSection from '@/components/member/ProgressSection';
-import  ClassesSchedule  from '@/components/member/ClassesSchedule';
 import PaymentsSection from '@/components/member/PaymentsSection';
-import SupportSection from '@/components/member/SupportSection';
+import ProgressSection from '@/components/member/ProgressSection';
 import QuickActions from '@/components/member/QuickActions';
+import SubscriptionCard from '@/components/member/subscription/dashboard-card/SubscriptionCard';
+import SupportSection from '@/components/member/SupportSection';
+import TodayGlance from '@/components/member/TodayGlance';
+import { motion } from 'framer-motion';
+import { useParams } from 'next/navigation';
 
 export default function MemberDashboardPage() {
+  const params = useParams();
+  const gymId = params.gymId as string;
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -44,9 +47,9 @@ export default function MemberDashboardPage() {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-8">
           {/* Left Column - Primary Content */}
           <div className="xl:col-span-8 space-y-6 sm:space-y-8">
-            {/* Subscription Card */}
+            {/* Subscription Card - Requirements 1.1, 7.1 */}
             <motion.div variants={itemVariants}>
-              <SubscriptionCard subscription={null} />
+              <SubscriptionCard gymId={gymId} />
             </motion.div>
 
             {/* Today at a Glance */}

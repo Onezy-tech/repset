@@ -94,6 +94,5 @@
   "[markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.wordWrap": "on"
-},
-"typescript.autoClosingTags": false
+}
 }
