@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 // import Actions from "../_components/Actions";
 // TODO: If Actions is located elsewhere, update the import path accordingly
@@ -185,15 +186,18 @@ async function ExerciseDetails({ ex, gymId }: { ex: ReturnType<typeof normalize>
             <div className="border-b border-border px-4 py-3 text-sm font-semibold">
               Preview
             </div>
-            <div className="flex items-center justify-center p-4">
+            <div className="flex items-center justify-center p-4 relative">
               {ex.image ? (
-                <img
-                  src={ex.image}
-                  alt={ex.name}
-                  className="max-h-[360px] w-full object-contain"
-                  loading="lazy"
-                  decoding="async"
-                />
+                <div className="relative w-full max-h-[360px]">
+                  <Image
+                    src={ex.image}
+                    alt={ex.name}
+                    width={400}
+                    height={360}
+                    className="max-h-[360px] w-full object-contain"
+                    unoptimized={ex.image.includes('.gif')}
+                  />
+                </div>
               ) : (
                 <div className="text-sm text-muted-foreground">No preview</div>
               )}
