@@ -28,15 +28,15 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
   onUpdateDraft
 }) => {
   return (
-    <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-lg rounded-xl p-6 border border-gray-700/50">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <User2 className="h-5 w-5 text-red-500" />
-          Personal Information
+    <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-lg rounded-xl p-4 sm:p-6 border border-gray-700/50 transition-all duration-300 hover:border-gray-600/70 hover:shadow-lg hover:shadow-gray-900/20">
+      <div className="flex items-center justify-between mb-4 sm:mb-6">
+        <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+          <User2 className={`h-4 w-4 sm:h-5 sm:w-5 text-red-500 flex-shrink-0 transition-all duration-300 ${isEditing ? 'animate-pulse' : ''}`} />
+          <span>Personal Information</span>
         </h2>
       </div>
 
-      <fieldset disabled={!isEditing} className="grid md:grid-cols-2 gap-4">
+      <fieldset disabled={!isEditing} className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
         <div>
           <RequiredLabel>First Name</RequiredLabel>
           {isEditing ? (
@@ -45,10 +45,10 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
               value={draft?.firstName || ""}
               onChange={(e) => onUpdateDraft({ firstName: e.target.value })}
               required
-              className={`w-full px-3 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-colors duration-300 ${!draft?.firstName ? "border-red-300" : ""}`}
+              className={`w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02] ${!draft?.firstName ? "border-red-500" : ""}`}
             />
           ) : (
-            <div className="px-3 py-2 bg-gray-700/30 rounded-lg text-white">{draft?.firstName || profile.firstName || ""}</div>
+            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">{draft?.firstName || profile.firstName || ""}</div>
           )}
         </div>
         <div>
@@ -59,18 +59,18 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
               value={draft?.lastName || ""}
               onChange={(e) => onUpdateDraft({ lastName: e.target.value })}
               required
-              className={`w-full px-3 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-colors duration-300 ${!draft?.lastName ? "border-red-300" : ""}`}
+              className={`w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02] ${!draft?.lastName ? "border-red-500" : ""}`}
             />
           ) : (
-            <div className="px-3 py-2 bg-gray-700/30 rounded-lg text-white">{draft?.lastName || profile.lastName || ""}</div>
+            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">{draft?.lastName || profile.lastName || ""}</div>
           )}
         </div>
 
         <div>
           <Label>Email</Label>
           <div className="relative">
-            <Mail className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-            <div className="pl-9 px-3 py-2 bg-gray-700/30 rounded-lg text-white cursor-not-allowed" title="Email cannot be changed">
+            <Mail className="absolute left-3 top-3 sm:top-2.5 h-4 w-4 text-gray-400 flex-shrink-0" />
+            <div className="pl-9 px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white cursor-not-allowed text-base" title="Email cannot be changed">
               {profile.email}
             </div>
           </div>
@@ -79,16 +79,16 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
         <div>
           <RequiredLabel>Phone</RequiredLabel>
           <div className="relative">
-            <Phone className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+            <Phone className="absolute left-3 top-3 sm:top-2.5 h-4 w-4 text-gray-400 flex-shrink-0" />
             <div 
-              className={`pl-9 px-3 py-2 bg-gray-700/30 rounded-lg text-white cursor-not-allowed ${!profile.phone ? "border border-red-300" : ""}`}
+              className={`pl-9 px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white cursor-not-allowed text-base ${!profile.phone ? "border border-red-500" : ""}`}
               title="Phone number is managed through your account settings"
             >
               {profile.phone || ""}
             </div>
           </div>
           {!profile.phone && isEditing && (
-            <p className="text-sm text-red-600 mt-1">Please update your phone number in account settings</p>
+            <p className="text-sm text-red-400 mt-1">Please update your phone number in account settings</p>
           )}
         </div>
 
@@ -96,17 +96,17 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
           <RequiredLabel>Date of Birth</RequiredLabel>
           {isEditing ? (
             <div className="relative">
-              <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              <Calendar className="absolute left-3 top-3 sm:top-2.5 h-4 w-4 text-gray-400 flex-shrink-0" />
               <input
                 type="date"
                 value={draft?.dateOfBirth || ""}
                 onChange={(e) => onUpdateDraft({ dateOfBirth: e.target.value })}
                 required
-                className={`w-full pl-9 px-3 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-colors duration-300 ${!draft?.dateOfBirth ? "border-red-300" : ""}`}
+                className={`w-full pl-9 px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02] ${!draft?.dateOfBirth ? "border-red-500" : ""}`}
               />
             </div>
           ) : (
-            <div className="px-3 py-2 bg-gray-700/30 rounded-lg text-white">
+            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">
               {draft?.dateOfBirth || profile.dateOfBirth ? new Date(draft?.dateOfBirth || profile.dateOfBirth).toLocaleDateString() : ""}
             </div>
           )}
@@ -123,7 +123,7 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
                 })
               }
               required
-              className="w-full px-3 py-2 pr-8 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-colors duration-300"
+              className="w-full px-3 py-3 sm:py-2 pr-8 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02]"
             >
               <option value="">Select Gender</option>
               <option value="MALE">Male</option>
@@ -131,23 +131,23 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
               <option value="OTHER">Other</option>
             </select>
           ) : (
-            <div className="px-3 py-2 bg-gray-700/30 rounded-lg text-white">
+            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">
               {draft?.gender || profile.gender || ""}
             </div>
           )}
         </div>
 
-        <div className="md:col-span-2">
+        <div className="sm:col-span-2">
           <Label>Address</Label>
           {isEditing ? (
             <input
               type="text"
               value={draft?.address || ""}
               onChange={(e) => onUpdateDraft({ address: e.target.value })}
-              className="w-full px-3 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-colors duration-300"
+              className="w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02]"
             />
           ) : (
-            <div className="px-3 py-2 bg-gray-700/30 rounded-lg text-white">{draft?.address || profile.address || ""}</div>
+            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">{draft?.address || profile.address || ""}</div>
           )}
         </div>
 
@@ -159,10 +159,10 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
               value={draft?.emergencyContact || ""}
               onChange={(e) => onUpdateDraft({ emergencyContact: e.target.value })}
               required
-              className={`w-full px-3 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-colors duration-300 ${!draft?.emergencyContact ? "border-red-300" : ""}`}
+              className={`w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02] ${!draft?.emergencyContact ? "border-red-500" : ""}`}
             />
           ) : (
-            <div className="px-3 py-2 bg-gray-700/30 rounded-lg text-white">{draft?.emergencyContact || profile.emergencyContact || ""}</div>
+            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">{draft?.emergencyContact || profile.emergencyContact || ""}</div>
           )}
         </div>
 
@@ -174,10 +174,10 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
               value={draft?.emergencyPhone || ""}
               onChange={(e) => onUpdateDraft({ emergencyPhone: e.target.value })}
               required
-              className={`w-full px-3 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-colors duration-300 ${!draft?.emergencyPhone ? "border-red-300" : ""}`}
+              className={`w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02] ${!draft?.emergencyPhone ? "border-red-500" : ""}`}
             />
           ) : (
-            <div className="px-3 py-2 bg-gray-700/30 rounded-lg text-white">{draft?.emergencyPhone || profile.emergencyPhone || ""}</div>
+            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">{draft?.emergencyPhone || profile.emergencyPhone || ""}</div>
           )}
         </div>
       </fieldset>

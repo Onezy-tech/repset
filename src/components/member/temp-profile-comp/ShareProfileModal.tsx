@@ -1,18 +1,43 @@
 'use client';
 
+import { Profile, ProfileStats } from '@/types/member/profile';
 import { Check, Copy, Facebook, Info, Linkedin, Twitter, X } from 'lucide-react';
 import { useState } from 'react';
 
 interface ShareProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
+  profile: Profile;
+  stats: ProfileStats;
+  gymId: string;
+  userId?: string;
 }
 
-export default function ShareProfileModal({ isOpen, onClose }: ShareProfileModalProps) {
+export default function ShareProfileModal({ 
+  isOpen, 
+  onClose, 
+  profile, 
+  stats, 
+  gymId, 
+  userId 
+}: ShareProfileModalProps) {
   const [copied, setCopied] = useState(false);
   const [shareMethod, setShareMethod] = useState('link');
   
-  const profileUrl = 'https://fitnessgym.com/member/john-smith';
+  // Generate profile URL using user ID and gym ID
+  const generateProfileUrl = () => {
+    if (!userId || !gymId) {
+      // Fallback to current page URL if data is missing
+      return typeof window !== 'undefined' ? window.location.href : '';
+    }
+    
+    // Create a shareable profile URL - for now using the current structure
+    // In the future, this could be a public profile route like /profile/[userId] or /gym/[gymId]/member/[userId]
+    const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${baseUrl}/${gymId}/member/profile/${userId}`;
+  };
+  
+  const profileUrl = generateProfileUrl();
   
   const handleCopyLink = async () => {
     try {
@@ -21,11 +46,29 @@ export default function ShareProfileModal({ isOpen, onClose }: ShareProfileModal
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy: ', err);
+      // Fallback for browsers that don't support clipboard API
+      try {
+        const textArea = document.createElement('textarea');
+        textArea.value = profileUrl;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch (fallbackErr) {
+        
+      }
     }
   };
 
   const handleShare = (platform: string) => {
-    const text = 'Check out my fitness progress!';
+    const displayName = profile.firstName && profile.lastName 
+      ? `${profile.firstName} ${profile.lastName}` 
+      : 'My';
+    const checkins = stats?.checkins || 0;
+    const classes = stats?.classes || 0;
+    const text = `🏋️ Check out ${displayName === 'My' ? 'my' : displayName + "'s"} fitness progress! ${checkins} check-ins and ${classes} classes completed. Join me on my fitness journey!`;
     const url = encodeURIComponent(profileUrl);
     const encodedText = encodeURIComponent(text);
     
@@ -100,13 +143,14 @@ export default function ShareProfileModal({ isOpen, onClose }: ShareProfileModal
                   <div className="flex gap-2">
                     <input
                       type="text"
-                      value={profileUrl}
+                      value={profileUrl || 'Generating profile URL...'}
                       readOnly
                       className="flex-1 bg-gray-900/50 border border-gray-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-red-500"
                     />
                     <button
                       onClick={handleCopyLink}
-                      className="px-4 py-2 bg-red-500 hover:bg-red-600 rounded-lg text-white font-medium transition-all duration-300 hover:scale-105 whitespace-nowrap"
+                      disabled={!profileUrl}
+                      className="px-4 py-2 bg-red-500 hover:bg-red-600 rounded-lg text-white font-medium transition-all duration-300 hover:scale-105 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                     >
                       {copied ? (
                         <>
@@ -177,7 +221,14 @@ export default function ShareProfileModal({ isOpen, onClose }: ShareProfileModal
                   <h4 className="text-white font-medium mb-2">Preview Message</h4>
                   <div className="bg-gray-900/50 rounded-lg p-3 border border-gray-600">
                     <p className="text-gray-300 text-sm">
-                      🏋️ Check out my fitness progress! I've completed 156 workouts with 89% attendance and a 24-day streak. Join me on my fitness journey!
+                      {(() => {
+                        const displayName = profile.firstName && profile.lastName 
+                          ? `${profile.firstName} ${profile.lastName}` 
+                          : 'My';
+                        const checkins = stats?.checkins || 0;
+                        const classes = stats?.classes || 0;
+                        return `🏋️ Check out ${displayName === 'My' ? 'my' : displayName + "'s"} fitness progress! ${checkins} check-ins and ${classes} classes completed. Join me on my fitness journey!`;
+                      })()}
                     </p>
                   </div>
                 </div>
