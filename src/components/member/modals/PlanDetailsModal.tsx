@@ -141,12 +141,14 @@ export default function PlanDetailsModal({ isOpen, onClose, subscription }: Plan
               <div className="bg-gray-700/30 rounded-xl p-6">
                 <h3 className="text-lg font-semibold text-white mb-4">Plan Benefits</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {subscription.plan.benefits.map((benefit, index) => (
+                  {subscription.plan.benefits?.map((benefit, index) => (
                     <div key={index} className="flex items-center gap-3">
                       <i className="ri-check-line text-green-400 text-sm"></i>
                       <span className="text-gray-300">{benefit}</span>
                     </div>
-                  ))}
+                  )) || (
+                    <div className="text-gray-400">No benefits listed</div>
+                  )}
                 </div>
               </div>
 

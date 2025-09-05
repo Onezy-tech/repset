@@ -35,8 +35,7 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
   const { 
     cancelSubscription, 
     isLoading: isCancelling, 
-    error: cancelError,
-    isSuccess: cancelSuccess 
+    error: cancelError
   } = useCancelSubscription();
 
   // Navigation functions - Requirements 5.1-5.5
@@ -68,7 +67,9 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
       setShowCancelModal(false);
     } catch (error) {
       // Error is handled by the hook and displayed in the modal
-      console.error('Failed to cancel subscription:', error);
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Failed to cancel subscription:', error);
+      }
     }
   };
 
@@ -117,6 +118,19 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
           </button>
         </div>
       </div>
+    );
+  }
+
+  // Additional safety check for subscription data integrity
+  if (!subscription.plan || !subscription.gym) {
+    return (
+      <SubscriptionErrorBoundary>
+        <SubscriptionError 
+          error="Invalid subscription data" 
+          onRetry={refetch}
+          isRetrying={isLoading}
+        />
+      </SubscriptionErrorBoundary>
     );
   }
 
@@ -332,12 +346,14 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
           <div className="mb-6">
             <h4 className="text-sm font-semibold text-gray-300 mb-3">Plan Includes:</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {subscription.plan.benefits.map((benefit, index) => (
+              {subscription.plan.benefits?.map((benefit, index) => (
                 <div key={index} className="flex items-center space-x-2">
                   <i className="ri-check-line text-green-400 text-sm"></i>
                   <span className="text-sm text-gray-300">{benefit}</span>
                 </div>
-              ))}
+              )) || (
+                <div className="text-sm text-gray-400">No benefits listed</div>
+              )}
             </div>
           </div>
 

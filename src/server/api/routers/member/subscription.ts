@@ -1,6 +1,6 @@
 import {
-    getAllMemberSubscriptions,
-    getMemberSubscription,
+  getAllMemberSubscriptions,
+  getMemberSubscription,
 } from "@/server/services/member/subscriptionService";
 import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
@@ -48,7 +48,10 @@ export const memberSubscriptionRouter = router({
             : "No active subscription found",
         } as ApiResponse<typeof subscription>;
       } catch (error) {
-        console.error("Error in getCurrentSubscription:", error);
+        // Log error for debugging
+        if (process.env.NODE_ENV === 'development') {
+          console.error("Error in getCurrentSubscription:", error);
+        }
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -76,6 +79,7 @@ export const memberSubscriptionRouter = router({
 
       try {
         // Mock data for now - replace with actual database queries
+        // TODO: Use input.gymId and input.limit when implementing real queries
         const subscriptionHistory = [
           {
             id: "sub_1",
@@ -103,7 +107,10 @@ export const memberSubscriptionRouter = router({
           message: "Subscription history fetched successfully",
         } as ApiResponse<typeof subscriptionHistory>;
       } catch (error) {
-        console.error("Error in getSubscriptionHistory:", error);
+        // Log error for debugging
+        if (process.env.NODE_ENV === 'development') {
+          console.error("Error in getSubscriptionHistory:", error);
+        }
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -128,6 +135,7 @@ export const memberSubscriptionRouter = router({
 
       try {
         // Mock data for now - replace with actual database queries
+        // TODO: Use input.gymId when implementing real queries
         const availablePlans = [
           {
             id: "plan_basic",
@@ -190,7 +198,10 @@ export const memberSubscriptionRouter = router({
           message: "Available plans fetched successfully",
         } as ApiResponse<typeof availablePlans>;
       } catch (error) {
-        console.error("Error in getAvailablePlans:", error);
+        // Log error for debugging
+        if (process.env.NODE_ENV === 'development') {
+          console.error("Error in getAvailablePlans:", error);
+        }
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -235,7 +246,10 @@ export const memberSubscriptionRouter = router({
           message: "Subscription cancelled successfully",
         } as ApiResponse<typeof cancellationResult>;
       } catch (error) {
-        console.error("Error in cancelSubscription:", error);
+        // Log error for debugging
+        if (process.env.NODE_ENV === 'development') {
+          console.error("Error in cancelSubscription:", error);
+        }
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -268,7 +282,10 @@ export const memberSubscriptionRouter = router({
         message: "Subscriptions fetched successfully",
       } as ApiResponse<typeof subscriptions>;
     } catch (error) {
-      console.error("Error in getAllSubscriptions:", error);
+      // Log error for debugging
+      if (process.env.NODE_ENV === 'development') {
+        
+      }
       if (error instanceof TRPCError) throw error;
 
       throw new TRPCError({

@@ -3,7 +3,7 @@ import { emailRouter } from "./routers/email";
 import { googleRouter } from "./routers/google";
 import { gymRouter } from "./routers/gym";
 import { memberProfileRouter } from "./routers/member/memberProfile";
-import { memberSubscriptionRouter } from "./routers/memberSubscription";
+
 import { platformRouter } from "./routers/platform";
 import { simpleSupportRouter } from "./routers/simple-support";
 import { superAdminRouter } from "./routers/superAdmin";
@@ -20,7 +20,6 @@ export const appRouter = router({
   platform: platformRouter,
   user: userRouter,
   memberProfile: memberProfileRouter,
-  memberSubscription: memberSubscriptionRouter,
   superAdmin: superAdminRouter,
   admin: adminRouter,
   email: emailRouter,

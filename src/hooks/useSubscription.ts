@@ -38,7 +38,7 @@ export interface UseSubscriptionReturn {
  */
 export function useSubscription(gymId: string): UseSubscriptionReturn {
   // Main tRPC query with enhanced configuration
-  const query = api.memberSubscription.getCurrentSubscription.useQuery(
+  const query = api.memberProfile.subscription.getCurrentSubscription.useQuery(
     { gymId },
     {
       enabled: !!gymId,
@@ -217,7 +217,7 @@ export function useSubscription(gymId: string): UseSubscriptionReturn {
  * Provides access to historical subscription data
  */
 export function useSubscriptionHistory(gymId: string, limit: number = 10) {
-  const query = api.memberSubscription.getSubscriptionHistory.useQuery(
+  const query = api.memberProfile.subscription.getSubscriptionHistory.useQuery(
     { gymId, limit },
     {
       enabled: !!gymId,
@@ -241,7 +241,7 @@ export function useSubscriptionHistory(gymId: string, limit: number = 10) {
  * Requirement 5.5: Initiate cancellation flow with appropriate confirmations
  */
 export function useCancelSubscription() {
-  const mutation = api.memberSubscription.cancelSubscription.useMutation();
+  const mutation = api.memberProfile.subscription.cancelSubscription.useMutation();
 
   const cancelSubscription = useCallback(
     async (gymId: string, reason: string, feedback?: string) => {

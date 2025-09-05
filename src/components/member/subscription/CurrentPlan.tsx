@@ -145,6 +145,25 @@ export default function CurrentPlan({
     );
   }
 
+  // Additional safety check for subscription data integrity
+  if (!subscription.plan || !subscription.gym) {
+    return (
+      <div className="bg-gray-800/50 backdrop-blur-xl rounded-2xl p-6 border border-gray-700/50">
+        <div className="text-center py-8">
+          <i className="ri-error-warning-line text-red-400 text-4xl mb-4"></i>
+          <h3 className="text-lg font-semibold text-gray-400 mb-2">Invalid Subscription Data</h3>
+          <p className="text-gray-500 mb-4">There was an issue loading your subscription details</p>
+          <button 
+            onClick={onRefetch}
+            className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="bg-gray-800/50 backdrop-blur-xl rounded-2xl p-6 border border-gray-700/50">
@@ -262,12 +281,14 @@ export default function CurrentPlan({
         <div className="mb-6">
           <h3 className="font-semibold text-white mb-4">Plan Features</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {subscription.plan.benefits.map((benefit, index) => (
+            {subscription.plan.benefits?.map((benefit, index) => (
               <div key={index} className="flex items-center gap-3">
                 <i className="ri-check-line text-green-500"></i>
                 <span className="text-gray-300">{benefit}</span>
               </div>
-            ))}
+            )) || (
+              <div className="text-gray-400">No benefits listed</div>
+            )}
           </div>
         </div>
 
