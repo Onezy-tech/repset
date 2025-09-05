@@ -1,6 +1,7 @@
 /* -------------------- Profile Types -------------------- */
 
-import { GymSubscription } from './subscription';
+import type { GymSubscriptionWithDetails } from '../subscription';
+
 
 export type NotificationPrefs = {
   email: boolean;
@@ -39,7 +40,7 @@ export type Profile = {
   successMeasurement: string;
 
   notifications: NotificationPrefs;
-  gymSubscriptions?: GymSubscription[];
+  gymSubscriptions?: GymSubscriptionWithDetails[];
 };
 
 export type SubscriptionStatus = 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'SUSPENDED' | string;
