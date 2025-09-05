@@ -1,5 +1,5 @@
-import { TRPCError } from "@trpc/server";
 import { ApiResponse } from "@/types/types";
+import { TRPCError } from "@trpc/server";
 
 /**
  * Standard error handling wrapper for service operations
@@ -15,11 +15,7 @@ export async function withServiceErrorHandling<T>(
   try {
     return await operation();
   } catch (error) {
-    console.error(`Error in ${context.operationName}:`, {
-      error: error instanceof Error ? error.message : error,
-      userId: context.userId,
-      requestId: context.requestId,
-    });
+
 
     if (error instanceof TRPCError) {
       throw error;

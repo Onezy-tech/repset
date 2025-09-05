@@ -158,8 +158,8 @@ export async function getRevenueAnalytics(days: number = 30): Promise<RevenueDat
       if (!acc[date]) {
         acc[date] = { amount: 0, count: 0 };
       }
-      acc[date].amount += payment.amount;
-      acc[date].count += 1;
+      acc[date]!.amount += payment.amount;
+      acc[date]!.count += 1;
       return acc;
     }, {} as Record<string, { amount: number; count: number }>);
 
@@ -221,7 +221,7 @@ export async function getUserGrowthAnalytics(days: number = 30): Promise<UserGro
       if (!dataByDate[date]) {
         dataByDate[date] = { users: 0, gyms: 0 };
       }
-      dataByDate[date].users += 1;
+      dataByDate[date]!.users += 1;
     });
     
     gyms.forEach(gym => {
@@ -230,7 +230,7 @@ export async function getUserGrowthAnalytics(days: number = 30): Promise<UserGro
       if (!dataByDate[date]) {
         dataByDate[date] = { users: 0, gyms: 0 };
       }
-      dataByDate[date].gyms += 1;
+      dataByDate[date]!.gyms += 1;
     });
 
     return Object.entries(dataByDate).map(([date, data]) => ({
@@ -350,7 +350,7 @@ export async function getRecentActivities(limit: number = 20) {
       .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
       .slice(0, limit);
   } catch (error) {
-    console.error("Error fetching recent activities:", error);
+    
     throw new Error("Failed to fetch recent activities");
   }
 }

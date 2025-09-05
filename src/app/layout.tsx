@@ -1,11 +1,13 @@
-import type { Metadata } from "next";
-import "./globals.css";
-import { ClerkProvider } from "@clerk/nextjs";
-import { TRPCProvider } from "@/trpc/provider";
+import ServiceWorkerCleanup from "@/components/ServiceWorkerCleanup";
+import { GoogleMapsProvider } from "@/components/providers/GoogleMapsProvider";
 import Loader from "@/components/ui/Loader";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorBoundary } from "@/lib/errors";
-import ServiceWorkerCleanup from "@/components/ServiceWorkerCleanup";
+import { TRPCProvider } from "@/trpc/provider";
+import { ClerkProvider } from "@clerk/nextjs";
+import type { Metadata } from "next";
+import { clerkAppearance } from "../lib/clerk-config";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
@@ -58,16 +60,18 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased h-full">
-        <ClerkProvider>
+        <ClerkProvider appearance={clerkAppearance}>
           <TRPCProvider>
-            <ErrorBoundary>
-              <ServiceWorkerCleanup />
-              <Loader />
-              <div className="h-full">
-                {children}
-              </div>
-              <Toaster richColors position="top-right" />
-            </ErrorBoundary>
+            <GoogleMapsProvider>
+              <ErrorBoundary>
+                <ServiceWorkerCleanup />
+                <Loader />
+                <div className="h-full">
+                  {children}
+                </div>
+                <Toaster richColors position="top-right" />
+              </ErrorBoundary>
+            </GoogleMapsProvider>
           </TRPCProvider>
         </ClerkProvider>
       </body>

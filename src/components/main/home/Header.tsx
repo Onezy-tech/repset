@@ -1,11 +1,12 @@
 "use client";
 
-import { useUser, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
-import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
-import { useState, useEffect } from "react";
+import { SignInButton, SignUpButton, UserButton, useUser } from "@clerk/nextjs";
 import { motion } from "framer-motion";
-import logo from "@/assets/Logo_No_Bg.png";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+const logo = "/images/logo.png";
 
 type NavItem = {
   id: string;
@@ -36,7 +37,7 @@ export default function Header() {
     const onScroll = () => {
       setIsScrolled(window.scrollY > 20);
       const pos = window.scrollY + 100;
-      for (let { id, href } of NAV_ITEMS) {
+      for (const { id, href } of NAV_ITEMS) {
         if (!href.startsWith("#")) continue;
         const el = document.getElementById(id);
         if (el && pos >= el.offsetTop && pos < el.offsetTop + el.offsetHeight) {
@@ -124,11 +125,13 @@ export default function Header() {
               whileHover={{ scale: 1.05 }}
               className="flex items-center gap-3"
             >
-              <div className="w-8 sm:w-10 h-8 sm:h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center">
-                <img
-                  src={logo as unknown as string}
+              <div className="w-8 sm:w-10 h-8 sm:h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center relative">
+                <Image
+                  src={logo}
                   alt="Repset"
-                  className="w-5 sm:w-6 h-5 sm:h-6 object-contain filter brightness-0 invert"
+                  className="object-contain filter brightness-0 invert"
+                  width={24}
+                  height={24}
                 />
               </div>
               <span

@@ -1,7 +1,8 @@
 "use client";
 
+import { useGoogleMaps } from "@/components/providers/GoogleMapsProvider";
+import { GoogleMap, Marker } from "@react-google-maps/api";
 import { useMemo } from "react";
-import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 
 type Gym = {
   id: string;
@@ -18,9 +19,7 @@ export default function GymMap({
   gyms: Gym[];
   center: [number, number];
 }) {
-  const { isLoaded, loadError } = useLoadScript({
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
-  });
+  const { isLoaded } = useGoogleMaps();
 
   const mapContainerStyle = useMemo(
     () => ({ width: "100%", height: "100%" }),
@@ -31,8 +30,6 @@ export default function GymMap({
     [center]
   );
 
-  if (loadError)
-    return <div className="p-4 text-center">Error loading map</div>;
   if (!isLoaded) return <div className="p-4 text-center">Loading map…</div>;
 
   return (

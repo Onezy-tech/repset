@@ -232,19 +232,26 @@ export function GymRegistrationForm() {
 
   // ---- Real tRPC mutation ----
   const createGymMutation = api.gym.create.createGym.useMutation({
-    onSuccess: (result) => {
-      console.log("Gym created successfully:", result);
+    onSuccess: (gym: any) => {
+      
+      
       toast.success(
         "🎉 Gym registered successfully! Complete your subscription to proceed with approval."
       );
       setSubmitted(true);
       // Redirect to pending page with gym ID
       setTimeout(() => {
-        router.push(`/gym/pending?gymId=${(result as any)?.data?.id}`);
+        // Now gym is returned directly
+        const gymId = gym?.id;
+        if (gymId) {
+          router.push(`/gym/pending?gymId=${gymId}`);
+        } else {
+          router.push('/gym/pending');
+        }
       }, 2000);
     },
     onError: (error) => {
-      console.error("Gym creation failed:", error);
+      
       let errorMessage = "Failed to register gym. Please try again.";
 
       if (error.message.includes("UNAUTHORIZED")) {
@@ -268,10 +275,10 @@ export function GymRegistrationForm() {
     setSubmitting(true);
     try {
       const payload = mapToCreateGymInput(gymData);
-      console.log("Submitting gym registration:", payload);
+      
       await createGymMutation.mutateAsync(payload);
     } catch (error) {
-      console.error("Gym registration error:", error);
+      
       // Error handling is done in the mutation's onError callback
     } finally {
       setSubmitting(false);
@@ -394,7 +401,7 @@ export function GymRegistrationForm() {
                       Step {step + 1} of {steps.length}
                     </span>
                     <p className="text-gray-400 text-sm">
-                      {steps[step] ? steps[step].charAt(0).toUpperCase() + steps[step].slice(1) : ""}{" "}
+                      {steps[step] ? steps[step]!.charAt(0).toUpperCase() + steps[step]!.slice(1) : ""}{" "}
                       Information
                     </p>
                   </div>

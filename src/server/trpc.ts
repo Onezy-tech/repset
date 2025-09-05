@@ -45,7 +45,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
       });
 
       if (!dbUser) {
-        console.log(`Creating new user for clerkId: ${authData.userId}`);
+
         try {
           // Get additional user info from Clerk if needed
           const { clerkClient } = await import("@clerk/nextjs/server");
@@ -65,7 +65,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
 
             if (existingUserByEmail && existingUserByEmail.clerkId?.startsWith('temp_')) {
               // Update the temporary clerkId with the real one
-              console.log(`Found user with temporary clerkId, updating: ${existingUserByEmail.clerkId} -> ${authData.userId}`);
+              logger.info(`Found user with temporary clerkId, updating: ${existingUserByEmail.clerkId} -> ${authData.userId}`);
               dbUser = await prisma.user.update({
                 where: { id: existingUserByEmail.id },
                 data: {
@@ -78,10 +78,10 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
                 },
                 select: { id: true, clerkId: true, platformRoles: true },
               });
-              console.log(`Successfully updated user with temporary clerkId: ${dbUser.id}`);
+              logger.info(`Successfully updated user with temporary clerkId: ${dbUser.id}`);
             } else if (existingUserByEmail && existingUserByEmail.clerkId && !existingUserByEmail.clerkId.startsWith('temp_')) {
               // User exists with different real clerkId - this is a conflict
-              console.warn(`Email conflict in tRPC context: User with email ${email} already exists with different clerkId: ${existingUserByEmail.clerkId}`);
+              logger.warn(`Email conflict in tRPC context: User with email ${email} already exists with different clerkId: ${existingUserByEmail.clerkId}`);
               // Don't create a new user, just continue without user context
             } else {
               // No existing user by email, create new one
@@ -98,7 +98,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
                 },
                 select: { id: true, clerkId: true, platformRoles: true },
               });
-              console.log(`Successfully created new user with id: ${dbUser.id}`);
+              logger.info(`Successfully created new user with id: ${dbUser.id}`);
             }
           } else {
             // No email available, create user with placeholder email
@@ -117,7 +117,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
               },
               select: { id: true, clerkId: true, platformRoles: true },
             });
-            console.log(`Successfully created new user with placeholder email: ${dbUser.id}`);
+            logger.info(`Successfully created new user with placeholder email: ${dbUser.id}`);
           }
         } catch (error) {
           // Log the error with context but don't fail the request

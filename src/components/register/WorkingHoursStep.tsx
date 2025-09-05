@@ -22,7 +22,7 @@ export default function WorkingHoursStep({
 }: WorkingHoursStepProps) {
   const [selectedPreset, setSelectedPreset] = useState("");
 
-  const days = [
+  const days = useMemo(() => [
     { key: "monday", label: "Monday", short: "Mon" },
     { key: "tuesday", label: "Tuesday", short: "Tue" },
     { key: "wednesday", label: "Wednesday", short: "Wed" },
@@ -30,7 +30,7 @@ export default function WorkingHoursStep({
     { key: "friday", label: "Friday", short: "Fri" },
     { key: "saturday", label: "Saturday", short: "Sat" },
     { key: "sunday", label: "Sunday", short: "Sun" },
-  ];
+  ], []);
 
   const presets = [
     {
@@ -292,7 +292,7 @@ export default function WorkingHoursStep({
                       copyToAll(val);
                       // Show which day was copied
                       const dayLabel = days.find((d) => d.key === val)?.label;
-                      console.log(`Copied ${dayLabel} hours to all days`);
+                      
                     }
                     e.currentTarget.value = "";
                   }}
@@ -446,8 +446,8 @@ export default function WorkingHoursStep({
               </h4>
               {today && data[today]?.isOpen ? (
                 <p className="text-gray-200">
-                  {formatTime(data[today].openTime)} –{" "}
-                  {formatTime(data[today].closeTime)}
+                  {formatTime(data[today]?.openTime || "09:00")} –{" "}
+                  {formatTime(data[today]?.closeTime || "17:00")}
                 </p>
               ) : (
                 <p className="text-red-400">Closed</p>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useGoogleMaps } from "@/components/providers/GoogleMapsProvider";
+import { GoogleMap, Marker } from "@react-google-maps/api";
 import { motion } from "framer-motion";
-import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
+import { useCallback, useEffect, useState } from "react";
 
 interface MapPickerProps {
   latitude: number | undefined;
@@ -11,9 +12,8 @@ interface MapPickerProps {
   address?: string;
 }
 
-/** Compact thumbnail height for sidebar */
-const THUMB_HEIGHT = 200; // px - smaller for sidebar
-const MODAL_HEIGHT = 420; // px
+const THUMB_HEIGHT = 200;
+const MODAL_HEIGHT = 420;
 
 const mapOptions: google.maps.MapOptions = {
   disableDefaultUI: false,
@@ -29,8 +29,9 @@ export default function MapPicker({
   onLocationSelect,
   address,
 }: MapPickerProps) {
+  const { isLoaded, loadError } = useGoogleMaps();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [tempLat, setTempLat] = useState<number>(latitude ?? 19.076); // Mumbai default
+  const [tempLat, setTempLat] = useState<number>(latitude ?? 19.076);
   const [tempLng, setTempLng] = useState<number>(longitude ?? 72.8777);
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [geocoder, setGeocoder] = useState<google.maps.Geocoder | null>(null);
@@ -46,7 +47,6 @@ export default function MapPicker({
     setGeocoder(null);
   }, []);
 
-  // Geocode when address changes and no fixed lat/lng
   useEffect(() => {
     if (address && geocoder && latitude == undefined && longitude == undefined) {
       setIsGeocoding(true);
@@ -67,7 +67,6 @@ export default function MapPicker({
     }
   }, [address, geocoder, latitude, longitude, map]);
 
-  // Keep temp in sync when props update
   useEffect(() => {
     if (latitude != undefined && longitude != undefined) {
       setTempLat(latitude);
@@ -81,11 +80,9 @@ export default function MapPicker({
   };
 
   const handleOpenPicker = () => {
-    // When opening picker, ensure temp coordinates are set to current location if available
     if (latitude != undefined && longitude != undefined) {
       setTempLat(latitude);
       setTempLng(longitude);
-      // Center the map on the existing location when modal opens
       setTimeout(() => {
         if (map) {
           map.panTo({ lat: latitude, lng: longitude });
@@ -120,12 +117,25 @@ export default function MapPicker({
     );
   };
 
+  if (loadError) {
+    return (
+      <div className="text-center p-4 text-red-400">
+        Error loading Google Maps
+      </div>
+    );
+  }
+
+  if (!isLoaded) {
+    return (
+      <div className="text-center p-4">
+        <div className="w-7 h-7 border-2 border-red-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <p className="text-white text-sm">Loading Maps...</p>
+      </div>
+    );
+  }
+
   return (
-    <LoadScript
-      googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!}
-      libraries={["places"]}
-    >
-      {/* THUMBNAIL CARD */}
+    <>
       <div
         className={[
           "relative rounded-xl overflow-hidden border transition-all duration-300",
@@ -135,7 +145,6 @@ export default function MapPicker({
         ].join(" ")}
         style={{ height: THUMB_HEIGHT }}
       >
-        {/* Loading / empty state */}
         {!latitude || !longitude ? (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center">
@@ -145,18 +154,16 @@ export default function MapPicker({
                   <p className="text-white text-sm font-medium">
                     Finding your location…
                   </p>
-                  {address ? (
+                  {address && (
                     <p className="text-gray-400 text-xs mt-1">
                       Searching: {address}
                     </p>
-                  ) : null}
+                  )}
                 </>
               ) : (
                 <>
                   <i className="ri-map-pin-line text-3xl text-gray-400 mb-2" />
-                  <p className="text-white font-medium">
-                    Set Your Gym Location
-                  </p>
+                  <p className="text-white font-medium">Set Your Gym Location</p>
                   <p className="text-gray-400 text-xs mb-3">
                     Choose on map or use current location
                   </p>
@@ -182,7 +189,6 @@ export default function MapPicker({
           </div>
         ) : (
           <>
-            {/* Compact embedded map when we already have coords */}
             <GoogleMap
               mapContainerStyle={{ width: "100%", height: "100%" }}
               center={{ lat: latitude, lng: longitude }}
@@ -207,8 +213,6 @@ export default function MapPicker({
                 }}
               />
             </GoogleMap>
-
-            {/* Overlay actions */}
             <div className="absolute top-2 right-2 flex flex-col gap-1">
               <span className="bg-black/60 text-white px-2 py-0.5 rounded-full text-[10px] border border-white/10">
                 Confirmed
@@ -221,7 +225,6 @@ export default function MapPicker({
                 Change
               </button>
             </div>
-
             <div className="absolute bottom-2 left-2 text-[10px] text-white/90 bg-black/60 px-2 py-1 rounded">
               {latitude.toFixed(4)}, {longitude.toFixed(4)}
             </div>
@@ -229,7 +232,6 @@ export default function MapPicker({
         )}
       </div>
 
-      {/* EXPANDED MODAL */}
       {isPickerOpen && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -242,9 +244,6 @@ export default function MapPicker({
             animate={{ scale: 1, opacity: 1 }}
             className="bg-gray-900 rounded-2xl p-5 md:p-6 w-full max-w-4xl border border-gray-800"
             onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Choose your gym location on map"
           >
             <div className="flex items-center justify-between mb-3">
               <div>
@@ -258,15 +257,13 @@ export default function MapPicker({
               <button
                 onClick={() => setIsPickerOpen(false)}
                 className="text-gray-400 hover:text-white transition-colors"
-                aria-label="Close"
               >
                 <i className="ri-close-line text-xl" />
               </button>
             </div>
 
             <p className="text-gray-400 text-xs mb-3">
-              Click on the map or drag the marker. Use your current location for
-              quicker setup.
+              Click on the map or drag the marker.
             </p>
 
             <div className="rounded-xl overflow-hidden border border-gray-700">
@@ -288,60 +285,8 @@ export default function MapPicker({
                       setTempLng(e.latLng.lng());
                     }
                   }}
-                  icon={{
-                    url:
-                      "data:image/svg+xml;charset=UTF-8," +
-                      encodeURIComponent(`
-                        <svg width="34" height="34" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-                          <circle cx="20" cy="20" r="12" fill="#ef4444" stroke="#ffffff" stroke-width="3"/>
-                          <circle cx="20" cy="20" r="4" fill="#ffffff"/>
-                        </svg>
-                      `),
-                    scaledSize: new google.maps.Size(34, 34),
-                    anchor: new google.maps.Point(17, 17),
-                  }}
                 />
               </GoogleMap>
-            </div>
-
-            {/* Coordinates + actions */}
-            <div className="grid grid-cols-2 gap-3 mt-4">
-              <div>
-                <label className="block text-white text-xs font-medium mb-1">
-                  Latitude
-                </label>
-                <input
-                  type="number"
-                  step="0.0001"
-                  value={tempLat.toFixed(6)}
-                  onChange={(e) => {
-                    const val = parseFloat(e.target.value);
-                    if (!isNaN(val)) {
-                      setTempLat(val);
-                      map?.panTo({ lat: val, lng: tempLng });
-                    }
-                  }}
-                  className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm outline-none focus:border-red-500"
-                />
-              </div>
-              <div>
-                <label className="block text-white text-xs font-medium mb-1">
-                  Longitude
-                </label>
-                <input
-                  type="number"
-                  step="0.0001"
-                  value={tempLng.toFixed(6)}
-                  onChange={(e) => {
-                    const val = parseFloat(e.target.value);
-                    if (!isNaN(val)) {
-                      setTempLng(val);
-                      map?.panTo({ lat: tempLat, lng: val });
-                    }
-                  }}
-                  className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm outline-none focus:border-red-500"
-                />
-              </div>
             </div>
 
             <div className="flex flex-col md:flex-row gap-3 pt-4">
@@ -353,15 +298,14 @@ export default function MapPicker({
               </button>
               <button
                 onClick={handleConfirmLocation}
-                className="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition-colors"
               >
-                <i className="ri-check-line" />
                 Confirm Location
               </button>
             </div>
           </motion.div>
         </motion.div>
       )}
-    </LoadScript>
+    </>
   );
 }

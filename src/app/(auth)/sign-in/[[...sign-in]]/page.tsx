@@ -1,11 +1,12 @@
 // app/(auth)/sign-in/[[...index]]/page.tsx
 "use client";
 
-import { SignIn } from "@clerk/nextjs";
 import { Card, CardContent } from "@/components/ui/card";
+import { clerkSignInAppearance } from "@/lib/clerk-config";
+import { SignIn } from "@clerk/nextjs";
+import { AnimatePresence, motion } from "framer-motion";
+import { Dumbbell, Trophy, Users } from "lucide-react";
 import Link from "next/link";
-import { Dumbbell, Users, Trophy } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
 export default function SignInPage() {
   return (
@@ -132,47 +133,13 @@ export default function SignInPage() {
 
                   {/* Clerk SignIn with tuned appearance */}
                   <div className="[&_.cl-card]:bg-transparent [&_.cl-card]:shadow-none [&_.cl-card]:border-none h-[90%]">
-                    <SignIn
-                      // Optional: control redirects
-                      // afterSignInUrl="/dashboard"
-                      // signUpUrl="/sign-up"
-                      appearance={{
-                        variables: {
-                          colorPrimary: "hsl(var(--primary))",
-                          colorText: "hsl(var(--foreground))",
-                          colorBackground: "transparent",
-                          colorInputBackground: "hsl(var(--input))",
-                          colorInputText: "hsl(var(--foreground))",
-                          borderRadius: "0.75rem",
-                          fontFamily: "var(--font-sans)",
-                        },
-                        elements: {
-                          formButtonPrimary:
-                            "bg-primary hover:bg-primary/90 text-primary-foreground font-subheading font-medium h-10 rounded-lg",
-                          card: "bg-transparent shadow-none",
-                          headerTitle: "hidden",
-                          headerSubtitle: "hidden",
-                          socialButtonsBlockButton:
-                            "bg-muted hover:bg-muted/80 border-border text-foreground font-body rounded-lg h-10",
-                          socialButtonsBlockButtonText: "font-body",
-                          formFieldInput:
-                            "bg-input border-border text-foreground placeholder:text-muted-foreground font-body h-10 rounded-lg",
-                          formFieldLabel:
-                            "text-foreground font-subheading font-medium",
-                          footerActionLink:
-                            "text-primary hover:text-primary/80 focus:outline-none focus:ring-2 focus:ring-primary/40 rounded",
-                          identityPreviewText: "text-foreground font-body",
-                          formButtonReset:
-                            "text-primary hover:text-primary/80 font-body",
-                          dividerLine: "bg-border",
-                          dividerText: "text-muted-foreground font-body",
-                          formFieldErrorText: "text-destructive font-body",
-                          alertClerkError: "text-destructive font-body",
-                          formFieldSuccessText:
-                            "text-emerald-600 dark:text-emerald-400 font-body",
-                        },
-                      }}
-                    />
+                    <ClerkErrorBoundary>
+                      <SignIn
+                        afterSignInUrl="/dashboard"
+                        signUpUrl="/sign-up"
+                        appearance={clerkSignInAppearance}
+                      />
+                    </ClerkErrorBoundary>
                   </div>
 
                   <nav className="mt-6 border-t border-border/50 pt-6 text-center">

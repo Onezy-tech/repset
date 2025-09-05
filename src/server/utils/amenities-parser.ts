@@ -43,7 +43,6 @@ export function parseAmenitiesJson(amenitiesJson: AmenitiesJsonInput): ParsedAme
       if (typeof item === 'object' && item !== null && 'name' in item && typeof item.name === 'string') {
         return true;
       }
-      console.warn('Invalid amenity found and filtered out:', item);
       return false;
     });
     return validAmenities;
@@ -62,7 +61,6 @@ export function parseAmenitiesJson(amenitiesJson: AmenitiesJsonInput): ParsedAme
       
       // Ensure the parsed result is an array
       if (!Array.isArray(parsed)) {
-        console.warn('Amenities JSON is not an array, returning empty array:', parsed);
         return [];
       }
 
@@ -74,23 +72,17 @@ export function parseAmenitiesJson(amenitiesJson: AmenitiesJsonInput): ParsedAme
         if (typeof item === 'object' && item !== null && 'name' in item && typeof item.name === 'string') {
           return true;
         }
-        console.warn('Invalid amenity found and filtered out:', item);
         return false;
       });
 
       return validAmenities;
     } catch (error) {
-      // Log the error for debugging but don't throw - graceful fallback
-      console.warn('Failed to parse amenities JSON, returning empty array:', {
-        input: amenitiesJson,
-        error: error instanceof Error ? error.message : 'Unknown error'
-      });
+      // Graceful fallback
       return [];
     }
   }
 
   // Fallback for any other type
-  console.warn('Unexpected amenities input type, returning empty array:', typeof amenitiesJson);
   return [];
 }
 
