@@ -1,4 +1,5 @@
 import { prisma } from '@/db';
+import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 

@@ -1,6 +1,7 @@
 // app/(auth)/sign-in/[[...index]]/page.tsx
 "use client";
 
+import ClerkErrorBoundary from "@/components/ClerkErrorBoundary";
 import { Card, CardContent } from "@/components/ui/card";
 import { clerkSignInAppearance } from "@/lib/clerk-config";
 import { SignIn } from "@clerk/nextjs";
