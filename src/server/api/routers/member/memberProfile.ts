@@ -9,6 +9,7 @@ import {
 import { checkProfileCompletion } from "@/server/services/member/profileCompletionService";
 import { memberSubscriptionRouter } from "./subscription";
 import { memberDashboardRouter } from "./dashboard";
+import { memberMeasurementsRouter } from "./measurements";
 import { ApiResponse } from "@/types/types";
 
 /**
@@ -19,6 +20,8 @@ export const memberProfileRouter = router({
   subscription: memberSubscriptionRouter,
   // Dashboard endpoints
   dashboard: memberDashboardRouter,
+  // Measurements endpoints
+  measurements: memberMeasurementsRouter,
   /**
    * Get current member profile
    */

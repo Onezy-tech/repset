@@ -180,6 +180,7 @@ function ProfilePage() {
               draft={draft}
               isEditing={isEditing}
               onUpdateDraft={updateDraft}
+              memberProfileId={profileData?.data?.profile?.id}
             />
           </div>
 

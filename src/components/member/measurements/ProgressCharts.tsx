@@ -1,13 +1,17 @@
 
 'use client';
 
+import { useMeasurements } from '@/hooks/useMeasurements';
+import { api } from '@/lib/api';
+import { measurementsToChartData, safeValueToNumber } from '@/lib/measurement-utils';
+import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
 import { useState } from 'react';
-import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 interface ChartDataPoint {
   date: string;
   value: number;
-  target: number;
+  target?: number | undefined;
 }
 
 interface ChartOption {
@@ -19,33 +23,23 @@ interface ChartOption {
 }
 
 export default function ProgressCharts() {
+  const { data: profileData, isLoading: profileLoading } = api.memberProfile.getProfile.useQuery();
+  const memberProfileId = profileData?.data?.id;
+  
+  const { measurements, isLoading } = useMeasurements(
+    memberProfileId || '',
+    {
+      limit: 100, // Get more data for charts
+      enabled: !profileLoading && !!memberProfileId,
+    }
+  );
+  
   const [activeChart, setActiveChart] = useState<string>('weight');
 
   const chartData: Record<string, ChartDataPoint[]> = {
-    weight: [
-      { date: 'Jan', value: 78.5, target: 75 },
-      { date: 'Feb', value: 77.8, target: 75 },
-      { date: 'Mar', value: 77.2, target: 75 },
-      { date: 'Apr', value: 76.5, target: 75 },
-      { date: 'May', value: 75.8, target: 75 },
-      { date: 'Jun', value: 75.2, target: 75 }
-    ],
-    bodyFat: [
-      { date: 'Jan', value: 19.2, target: 15 },
-      { date: 'Feb', value: 18.5, target: 15 },
-      { date: 'Mar', value: 17.8, target: 15 },
-      { date: 'Apr', value: 17.2, target: 15 },
-      { date: 'May', value: 16.5, target: 15 },
-      { date: 'Jun', value: 15.8, target: 15 }
-    ],
-    muscle: [
-      { date: 'Jan', value: 59.8, target: 65 },
-      { date: 'Feb', value: 60.5, target: 65 },
-      { date: 'Mar', value: 61.2, target: 65 },
-      { date: 'Apr', value: 62.1, target: 65 },
-      { date: 'May', value: 62.8, target: 65 },
-      { date: 'Jun', value: 63.4, target: 65 }
-    ]
+    weight: measurementsToChartData(measurements, MEASUREMENT_TYPE_CODES.WEIGHT),
+    bodyFat: measurementsToChartData(measurements, MEASUREMENT_TYPE_CODES.BODY_FAT),
+    muscle: measurementsToChartData(measurements, MEASUREMENT_TYPE_CODES.MUSCLE_MASS),
   };
 
   const chartOptions: ChartOption[] = [
@@ -56,9 +50,25 @@ export default function ProgressCharts() {
 
   const currentOption = chartOptions.find(opt => opt.id === activeChart);
 
+  if (isLoading || profileLoading) {
+    return (
+      <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-semibold text-white flex items-center gap-3">
+            <i className="ri-line-chart-line text-purple-500 hover:rotate-12 transition-transform duration-300"></i>
+            Progress Charts
+          </h3>
+        </div>
+        <div className="h-80 bg-gray-700/30 rounded-lg animate-pulse"></div>
+      </div>
+    );
+  }
+
   if (!currentOption) {
     return null;
   }
+
+  const hasData = chartData[activeChart] && chartData[activeChart].length > 0;
 
   return (
     <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
@@ -87,7 +97,16 @@ export default function ProgressCharts() {
       </div>
       
       <div className="h-80">
-        <ResponsiveContainer width="100%" height="100%">
+        {!hasData ? (
+          <div className="h-full flex items-center justify-center bg-gray-800/30 rounded-lg">
+            <div className="text-center text-gray-400">
+              <i className={`${currentOption.icon} text-4xl mb-3 block`}></i>
+              <p className="font-medium mb-1">No {currentOption.label} Data</p>
+              <p className="text-sm">Start tracking your {currentOption.label.toLowerCase()} to see progress charts</p>
+            </div>
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={chartData[activeChart]}>
             <defs>
               <linearGradient id={`gradient-${activeChart}`} x1="0" y1="0" x2="0" y2="1">
@@ -126,35 +145,47 @@ export default function ProgressCharts() {
               dot={{ fill: currentOption.color, strokeWidth: 2, r: 4 }}
               activeDot={{ r: 6, stroke: currentOption.color, strokeWidth: 2 }}
             />
-            <Line
-              type="monotone"
-              dataKey="target"
-              stroke="#6B7280"
-              strokeWidth={2}
-              strokeDasharray="5 5"
-              dot={false}
-            />
           </AreaChart>
-        </ResponsiveContainer>
+          </ResponsiveContainer>
+        )}
       </div>
       
       <div className="mt-4 grid grid-cols-3 gap-4">
         <div className="bg-gray-900/50 rounded-lg p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
-          <div className="text-xs text-gray-400 mb-1">Current</div>
+          <div className="text-xs text-gray-400 mb-1">Latest</div>
           <div className="text-lg font-bold text-white">
-            {chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value} {currentOption?.unit}
+            {hasData && chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value
+              ? `${safeValueToNumber(chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value).toFixed(1)} ${currentOption.unit}`
+              : `—`
+            }
           </div>
         </div>
         <div className="bg-gray-900/50 rounded-lg p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
-          <div className="text-xs text-gray-400 mb-1">Target</div>
+          <div className="text-xs text-gray-400 mb-1">Earliest</div>
           <div className="text-lg font-bold text-white">
-            {chartData[activeChart]?.[0]?.target} {currentOption?.unit}
+            {hasData && chartData[activeChart]?.[0]?.value
+              ? `${safeValueToNumber(chartData[activeChart][0].value).toFixed(1)} ${currentOption.unit}`
+              : `—`
+            }
           </div>
         </div>
         <div className="bg-gray-900/50 rounded-lg p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
-          <div className="text-xs text-gray-400 mb-1">Progress</div>
+          <div className="text-xs text-gray-400 mb-1">Total Change</div>
           <div className="text-lg font-bold text-green-400">
-            {Math.abs((chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value || 0) - (chartData[activeChart]?.[0]?.value || 0)).toFixed(1)} {currentOption?.unit}
+            {hasData && chartData[activeChart] && chartData[activeChart].length > 1
+              ? (() => {
+                  const latestData = chartData[activeChart][chartData[activeChart].length - 1];
+                  const earliestData = chartData[activeChart][0];
+                  if (latestData && earliestData) {
+                    const latest = safeValueToNumber(latestData.value);
+                    const earliest = safeValueToNumber(earliestData.value);
+                    const change = latest - earliest;
+                    return `${change > 0 ? '+' : ''}${change.toFixed(1)} ${currentOption.unit}`;
+                  }
+                  return '—';
+                })()
+              : `—`
+            }
           </div>
         </div>
       </div>

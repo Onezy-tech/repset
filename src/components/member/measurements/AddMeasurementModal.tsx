@@ -2,14 +2,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useCreateBulkMeasurements } from '@/hooks/useMeasurements';
+import { MEASUREMENT_FIELDS, formDataToMeasurements, validateMeasurementValue } from '@/lib/measurement-utils';
+import { api } from '@/lib/api';
 
-interface MeasurementField {
-  key: keyof FormData;
-  label: string;
-  unit: string;
-  icon: string;
-  required: boolean;
-}
 
 interface FormData {
   date: string;
@@ -29,9 +25,13 @@ interface FormData {
 
 interface AddMeasurementModalProps {
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
-export default function AddMeasurementModal({ onClose }: AddMeasurementModalProps) {
+export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasurementModalProps) {
+  const { createBulkMeasurements, isLoading } = useCreateBulkMeasurements();
+  const { data: profileData } = api.memberProfile.getProfile.useQuery();
+  
   const [formData, setFormData] = useState<FormData>({
     date: new Date().toISOString().split('T')[0] || "",
     weight: '',
@@ -48,39 +48,83 @@ export default function AddMeasurementModal({ onClose }: AddMeasurementModalProp
     notes: ''
   });
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const measurementFields: MeasurementField[] = [
-    { key: 'weight', label: 'Weight', unit: 'kg', icon: 'ri-scales-3-line', required: true },
-    { key: 'bodyFat', label: 'Body Fat', unit: '%', icon: 'ri-pie-chart-line', required: false },
-    { key: 'muscleMass', label: 'Muscle Mass', unit: 'kg', icon: 'ri-body-scan-line', required: false },
-    { key: 'chest', label: 'Chest', unit: 'cm', icon: 'ri-shirt-line', required: false },
-    { key: 'waist', label: 'Waist', unit: 'cm', icon: 'ri-shirt-line', required: false },
-    { key: 'hips', label: 'Hips', unit: 'cm', icon: 'ri-shirt-line', required: false },
-    { key: 'bicep', label: 'Bicep', unit: 'cm', icon: 'ri-hand-heart-line', required: false },
-    { key: 'thigh', label: 'Thigh', unit: 'cm', icon: 'ri-walk-line', required: false },
-    { key: 'neck', label: 'Neck', unit: 'cm', icon: 'ri-user-line', required: false },
-    { key: 'forearm', label: 'Forearm', unit: 'cm', icon: 'ri-hand-heart-line', required: false },
-    { key: 'calf', label: 'Calf', unit: 'cm', icon: 'ri-walk-line', required: false }
-  ];
 
   const handleInputChange = (key: keyof FormData, value: string) => {
     setFormData(prev => ({
       ...prev,
       [key]: value
     }));
+
+    // Clear error when user starts typing
+    if (errors[key]) {
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[key];
+        return newErrors;
+      });
+    }
+
+    // Validate the field if it has a corresponding measurement field
+    const measurementField = MEASUREMENT_FIELDS.find(field => field.key === key);
+    if (measurementField && value.trim() !== '') {
+      const validation = validateMeasurementValue(value, measurementField.typeCode);
+      if (!validation.isValid) {
+        setErrors(prev => ({
+          ...prev,
+          [key]: validation.error || 'Invalid value'
+        }));
+      }
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    // Validate all fields
+    const newErrors: Record<string, string> = {};
     
-    console.log('Measurement data:', formData);
-    setIsSubmitting(false);
-    onClose();
+    MEASUREMENT_FIELDS.forEach(field => {
+      const value = formData[field.key];
+      if (field.required && (!value || value.trim() === '')) {
+        newErrors[field.key] = `${field.label} is required`;
+      } else if (value && value.trim() !== '') {
+        const validation = validateMeasurementValue(value, field.typeCode);
+        if (!validation.isValid) {
+          newErrors[field.key] = validation.error || 'Invalid value';
+        }
+      }
+    });
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    try {
+      // Get member profile ID from API data
+      const memberProfileId = profileData?.data?.id;
+      if (!memberProfileId) {
+        throw new Error('Member profile not found');
+      }
+
+      const measurements = formDataToMeasurements(formData, memberProfileId);
+      if (measurements.length === 0) {
+        throw new Error('Please enter at least one measurement');
+      }
+
+      await createBulkMeasurements({
+        memberProfileId,
+        measurements,
+        recordedAt: new Date(formData.date),
+      });
+
+      onSuccess?.();
+      onClose();
+    } catch (error) {
+      console.error('Error submitting measurements:', error);
+    }
   };
 
   return (
@@ -123,7 +167,7 @@ export default function AddMeasurementModal({ onClose }: AddMeasurementModalProp
               </div>
               
               {/* Measurement Fields */}
-              {measurementFields.map((field) => (
+              {MEASUREMENT_FIELDS.map((field) => (
                 <div key={field.key}>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
                     <i className={`${field.icon} text-purple-500 mr-2`}></i>
@@ -137,12 +181,20 @@ export default function AddMeasurementModal({ onClose }: AddMeasurementModalProp
                       onChange={(e) => handleInputChange(field.key, e.target.value)}
                       required={field.required}
                       placeholder={`Enter ${field.label.toLowerCase()}`}
-                      className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300 pr-12"
+                      className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300 pr-12 ${
+                        errors[field.key] ? 'border-red-500' : 'border-gray-700'
+                      }`}
                     />
                     <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">
                       {field.unit}
                     </span>
                   </div>
+                  {errors[field.key] && (
+                    <p className="text-red-400 text-xs mt-1 flex items-center gap-1">
+                      <i className="ri-error-warning-line"></i>
+                      {errors[field.key]}
+                    </p>
+                  )}
                 </div>
               ))}
               
@@ -173,10 +225,10 @@ export default function AddMeasurementModal({ onClose }: AddMeasurementModalProp
               
               <button
                 type="submit"
-                disabled={isSubmitting || !formData.weight}
+                disabled={isLoading || !formData.weight}
                 className="flex-1 py-3 px-6 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 rounded-lg text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 whitespace-nowrap"
               >
-                {isSubmitting ? (
+                {isLoading ? (
                   <>
                     <i className="ri-loader-line animate-spin"></i>
                     Saving...
