@@ -1,4 +1,5 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useHeightWeight, useSaveHeightWeight } from '@/hooks/useMeasurements';
 import { Profile } from "@/types/member/profile";
 import React from "react";
 
@@ -18,6 +19,7 @@ interface HealthFitnessSectionProps {
   draft: Profile | null;
   isEditing: boolean;
   onUpdateDraft: (updates: Partial<Profile>) => void;
+  memberProfileId?: string;
 }
 
 const goalOptions = [
@@ -145,17 +147,50 @@ const parseMeasurement = (measurement: string) => {
 export const HealthFitnessSection: React.FC<HealthFitnessSectionProps> = ({
   draft,
   isEditing,
-  onUpdateDraft
+  onUpdateDraft,
+  memberProfileId
 }) => {
+  // Get real measurement data from the measurement system
+  const { heightWeight, isLoading: measurementLoading } = useHeightWeight(
+    memberProfileId || '',
+    { enabled: !!memberProfileId }
+  );
+  
+  const { saveHeightWeight, isLoading: savingMeasurements } = useSaveHeightWeight();
+  
   const heightData = parseMeasurement(draft?.height || "");
   const weightData = parseMeasurement(draft?.weight || "");
 
   const updateHeight = (value: string, unit: string) => {
     onUpdateDraft({ height: combineMeasurement(value, unit) });
+    
+    // Also save to measurement system if we have a valid value and member profile ID
+    if (value && value.trim() !== '' && !isNaN(parseFloat(value)) && memberProfileId) {
+      const numValue = parseFloat(value);
+      saveHeightWeight({
+        memberProfileId,
+        height: { value: numValue, unit: unit || 'cm' }
+      }).catch(error => {
+        // Failed to save height measurement - measurement will only be saved locally in profile
+        void error; // Prevent unused variable error
+      });
+    }
   };
 
   const updateWeight = (value: string, unit: string) => {
     onUpdateDraft({ weight: combineMeasurement(value, unit) });
+    
+    // Also save to measurement system if we have a valid value and member profile ID
+    if (value && value.trim() !== '' && !isNaN(parseFloat(value)) && memberProfileId) {
+      const numValue = parseFloat(value);
+      saveHeightWeight({
+        memberProfileId,
+        weight: { value: numValue, unit: unit || 'kg' }
+      }).catch(error => {
+        // Failed to save weight measurement - measurement will only be saved locally in profile
+        void error; // Prevent unused variable error
+      });
+    }
   };
 
   // Handle unit change with conversion

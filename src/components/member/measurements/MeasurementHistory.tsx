@@ -1,83 +1,49 @@
 
 'use client';
 
+import { useDeleteMeasurement, useMeasurements } from '@/hooks/useMeasurements';
+import { api } from '@/lib/api';
+import {
+  downloadCSV,
+  exportMeasurementsToCSV,
+  formatMeasurementDate,
+  groupMeasurementsByDate
+} from '@/lib/measurement-utils';
+import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
 import { useState } from 'react';
-
-interface Measurement {
-  id: number;
-  date: string;
-  weight: number;
-  bodyFat: number;
-  muscleMass: number;
-  chest: number;
-  waist: number;
-  hips: number;
-  bicep: number;
-  thigh: number;
-  notes?: string;
-}
 
 type SortField = 'date' | 'weight' | 'bodyFat' | 'muscleMass';
 type SortDirection = 'asc' | 'desc';
 
 export default function MeasurementHistory() {
+  const { data: profileData, isLoading: profileLoading } = api.memberProfile.getProfile.useQuery();
+  const memberProfileId = profileData?.data?.id;
+  
+  const { measurements, isLoading, loadMore, hasMore } = useMeasurements(
+    memberProfileId || '',
+    {
+      limit: 50,
+      enabled: !profileLoading && !!memberProfileId,
+    }
+  );
+  
+  const { deleteMeasurement } = useDeleteMeasurement();
   const [sortBy, setSortBy] = useState<SortField>('date');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
-
-  const measurements: Measurement[] = [
-    {
-      id: 1,
-      date: '2024-01-15',
-      weight: 75.2,
-      bodyFat: 15.8,
-      muscleMass: 63.4,
-      chest: 102,
-      waist: 82,
-      hips: 98,
-      bicep: 36,
-      thigh: 58,
-      notes: 'Feeling strong after consistent training'
-    },
-    {
-      id: 2,
-      date: '2024-01-01',
-      weight: 75.8,
-      bodyFat: 16.2,
-      muscleMass: 62.8,
-      chest: 101,
-      waist: 83,
-      hips: 99,
-      bicep: 35,
-      thigh: 57,
-      notes: 'New year baseline measurements'
-    },
-    {
-      id: 3,
-      date: '2023-12-15',
-      weight: 76.5,
-      bodyFat: 17.2,
-      muscleMass: 62.1,
-      chest: 100,
-      waist: 85,
-      hips: 100,
-      bicep: 34,
-      thigh: 56,
-      notes: 'Holiday season measurements'
-    },
-    {
-      id: 4,
-      date: '2023-12-01',
-      weight: 77.2,
-      bodyFat: 17.8,
-      muscleMass: 61.5,
-      chest: 99,
-      waist: 86,
-      hips: 101,
-      bicep: 34,
-      thigh: 55,
-      notes: 'Starting winter bulk phase'
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
+  
+  // Group measurements by date
+  const groupedMeasurements = groupMeasurementsByDate(measurements);
+  
+  // Sort grouped measurements
+  const sortedGroupedMeasurements = [...groupedMeasurements].sort((a, b) => {
+    if (sortBy === 'date') {
+      const aDate = new Date(a.date).getTime();
+      const bDate = new Date(b.date).getTime();
+      return sortDirection === 'desc' ? bDate - aDate : aDate - bDate;
     }
-  ];
+    return 0;
+  });
 
   const handleSort = (field: SortField) => {
     if (sortBy === field) {
@@ -88,12 +54,44 @@ export default function MeasurementHistory() {
     }
   };
 
+  const handleExport = () => {
+    if (measurements.length === 0) return;
+    
+    const csvContent = exportMeasurementsToCSV(measurements);
+    downloadCSV(csvContent, `measurements_${new Date().toISOString().split('T')[0]}.csv`);
+  };
+
+  const handleDelete = async (measurementId: string) => {
+    try {
+      await deleteMeasurement({ measurementId });
+      setShowDeleteConfirm(null);
+    } catch (error) {
+      console.error('Failed to delete measurement:', error);
+    }
+  };
+
   const getTrendIcon = (current: number, previous?: number) => {
     if (!previous) return null;
     if (current > previous) return 'ri-arrow-up-line text-green-400';
     if (current < previous) return 'ri-arrow-down-line text-red-400';
     return 'ri-subtract-line text-gray-400';
   };
+
+  if (isLoading || profileLoading) {
+    return (
+      <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+        <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-3">
+          <i className="ri-history-line text-purple-500 hover:rotate-12 transition-transform duration-300"></i>
+          Measurement History
+        </h3>
+        <div className="animate-pulse space-y-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-16 bg-gray-700/50 rounded-lg"></div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
@@ -132,78 +130,174 @@ export default function MeasurementHistory() {
             </tr>
           </thead>
           <tbody>
-            {measurements.map((measurement, index) => {
-              const previousMeasurement = measurements[index + 1];
-              
-              return (
-                <tr 
-                  key={measurement.id}
-                  className="border-b border-gray-700/50 hover:bg-gray-900/30 transition-all duration-300"
-                >
-                  <td className="py-4 px-2">
-                    <div className="text-sm text-white font-medium">
-                      {new Date(measurement.date).toLocaleDateString()}
+            {sortedGroupedMeasurements.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="py-12 text-center text-gray-400">
+                  <div className="flex flex-col items-center gap-3">
+                    <i className="ri-database-line text-4xl"></i>
+                    <div>
+                      <p className="font-medium">No measurements found</p>
+                      <p className="text-sm">Start tracking your progress by adding your first measurement</p>
                     </div>
-                    <div className="text-xs text-gray-400">
-                      {index === 0 && (
-                        <span className="flex items-center gap-1">
-                          <i className="ri-star-line text-yellow-400 animate-pulse"></i>
-                          Latest
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              sortedGroupedMeasurements.map((entry, index) => {
+                const previousEntry = sortedGroupedMeasurements[index + 1];
+                
+                return (
+                  <tr 
+                    key={entry.date}
+                    className="border-b border-gray-700/50 hover:bg-gray-900/30 transition-all duration-300 group"
+                  >
+                    <td className="py-4 px-2">
+                      <div className="text-sm text-white font-medium">
+                        {formatMeasurementDate(entry.date)}
+                      </div>
+                      <div className="text-xs text-gray-400">
+                        {index === 0 && (
+                          <span className="flex items-center gap-1">
+                            <i className="ri-star-line text-yellow-400 animate-pulse"></i>
+                            Latest
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-4 px-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-white">
+                          {entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT] ? 
+                            `${entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.unit}` : 
+                            '—'
+                          }
                         </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-white">{measurement.weight} kg</span>
-                      {previousMeasurement && (
-                        <i className={`${getTrendIcon(measurement.weight, previousMeasurement.weight)} text-xs animate-pulse`}></i>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-white">{measurement.bodyFat}%</span>
-                      {previousMeasurement && (
-                        <i className={`${getTrendIcon(measurement.bodyFat, previousMeasurement.bodyFat)} text-xs animate-pulse`}></i>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-white">{measurement.muscleMass} kg</span>
-                      {previousMeasurement && (
-                        <i className={`${getTrendIcon(measurement.muscleMass, previousMeasurement.muscleMass)} text-xs animate-pulse`}></i>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-4 px-2">
-                    <span className="text-sm text-white">{measurement.chest} cm</span>
-                  </td>
-                  <td className="py-4 px-2">
-                    <span className="text-sm text-white">{measurement.waist} cm</span>
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="max-w-40">
-                      <span className="text-xs text-gray-400 line-clamp-2">{measurement.notes}</span>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                      </div>
+                    </td>
+                    <td className="py-4 px-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-white">
+                          {entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT] ? 
+                            `${entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.unit}` : 
+                            '—'
+                          }
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-4 px-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-white">
+                          {entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS] ? 
+                            `${entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.unit}` : 
+                            '—'
+                          }
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-4 px-2">
+                      <span className="text-sm text-white">
+                        {entry.measurements[MEASUREMENT_TYPE_CODES.CHEST] ? 
+                          `${entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.unit}` : 
+                          '—'
+                        }
+                      </span>
+                    </td>
+                    <td className="py-4 px-2">
+                      <span className="text-sm text-white">
+                        {entry.measurements[MEASUREMENT_TYPE_CODES.WAIST] ? 
+                          `${entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.unit}` : 
+                          '—'
+                        }
+                      </span>
+                    </td>
+                    <td className="py-4 px-2">
+                      <div className="flex items-center gap-2">
+                        <div className="max-w-32 flex-1">
+                          <span className="text-xs text-gray-400 line-clamp-2">{entry.notes || '—'}</span>
+                        </div>
+                        <button
+                          onClick={() => setShowDeleteConfirm(entry.date)}
+                          className="opacity-0 group-hover:opacity-100 p-1 text-red-400 hover:text-red-300 transition-all duration-200"
+                          title="Delete measurements for this date"
+                        >
+                          <i className="ri-delete-bin-line text-sm"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>
       
       <div className="mt-6 flex items-center justify-between">
         <div className="text-sm text-gray-400">
-          Showing {measurements.length} measurements
+          Showing {sortedGroupedMeasurements.length} entries ({measurements.length} total measurements)
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg text-white text-sm font-medium hover:scale-105 transition-all duration-300 whitespace-nowrap">
-          <i className="ri-download-line hover:rotate-12 transition-transform duration-300"></i>
-          Export Data
-        </button>
+        <div className="flex items-center gap-2">
+          {hasMore && (
+            <button 
+              onClick={loadMore}
+              className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white text-sm font-medium hover:scale-105 transition-all duration-300 whitespace-nowrap"
+            >
+              <i className="ri-arrow-down-line"></i>
+              Load More
+            </button>
+          )}
+          <button 
+            onClick={handleExport}
+            disabled={measurements.length === 0}
+            className="flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg text-white text-sm font-medium hover:scale-105 transition-all duration-300 whitespace-nowrap"
+          >
+            <i className="ri-download-line hover:rotate-12 transition-transform duration-300"></i>
+            Export Data
+          </button>
+        </div>
       </div>
+      
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-gray-700 rounded-xl p-6 w-full max-w-md">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 flex items-center justify-center bg-red-500/20 rounded-lg">
+                <i className="ri-alert-line text-red-400 text-xl"></i>
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-white">Delete Measurements</h3>
+                <p className="text-sm text-gray-400">{formatMeasurementDate(showDeleteConfirm)}</p>
+              </div>
+            </div>
+            
+            <p className="text-gray-300 mb-6">
+              Are you sure you want to delete all measurements for this date? This action cannot be undone.
+            </p>
+            
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowDeleteConfirm(null)}
+                className="flex-1 py-2 px-4 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-medium transition-all duration-300"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  // Find all measurements for this date and delete them
+                  const measurementsToDelete = measurements.filter(m => 
+                    m.recordedAt.toISOString().split('T')[0] === showDeleteConfirm
+                  );
+                  measurementsToDelete.forEach(m => handleDelete(m.id));
+                }}
+                className="flex-1 py-2 px-4 bg-red-600 hover:bg-red-700 rounded-lg text-white font-medium transition-all duration-300"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

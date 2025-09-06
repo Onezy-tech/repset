@@ -1,14 +1,30 @@
 'use client';
 
-import { useState } from 'react';
+import { useBodyStats, useMeasurements } from '@/hooks/useMeasurements';
+import { api } from '@/lib/api';
+import { measurementsToChartData } from '@/lib/measurement-utils';
+import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
 import { motion } from 'framer-motion';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
-import WorkoutRoutineModal from './modals/WorkoutRoutineModal';
-import AddMeasurementModal from './modals/AddMeasurementModal';
-import AddWorkoutModal from './modals/AddWorkoutModal';
+import { useState } from 'react';
+import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import AddMeasurementModal from './measurements/AddMeasurementModal';
 import AddDietModal from './modals/AddDietModal';
+import AddWorkoutModal from './modals/AddWorkoutModal';
+import WorkoutRoutineModal from './modals/WorkoutRoutineModal';
 
 export default function ProgressSection() {
+  const { data: profileData, isLoading: profileLoading } = api.memberProfile.getProfile.useQuery();
+  const memberProfileId = profileData?.data?.id;
+  
+  const { measurements } = useMeasurements(memberProfileId || '', {
+    limit: 50,
+    enabled: !profileLoading && !!memberProfileId,
+  });
+  
+  const { latest } = useBodyStats(memberProfileId || '', {
+    enabled: !profileLoading && !!memberProfileId,
+  });
+  
   const [activeTab, setActiveTab] = useState('measurements');
   const [showWorkoutModal, setShowWorkoutModal] = useState(false);
   const [showAddMeasurementModal, setShowAddMeasurementModal] = useState(false);
@@ -16,14 +32,19 @@ export default function ProgressSection() {
   const [showAddDietModal, setShowAddDietModal] = useState(false);
   const [selectedRoutineId, setSelectedRoutineId] = useState<string>('');
 
-  const measurementData = [
-    { date: 'Jan 1', weight: 75, bodyFat: 18 },
-    { date: 'Jan 8', weight: 74.5, bodyFat: 17.5 },
-    { date: 'Jan 15', weight: 74, bodyFat: 17.2 },
-    { date: 'Jan 22', weight: 73.5, bodyFat: 16.8 },
-    { date: 'Jan 29', weight: 73, bodyFat: 16.5 },
-    { date: 'Feb 5', weight: 72.5, bodyFat: 16.2 }
-  ];
+  // Convert real measurement data to chart format
+  const weightChartData = measurementsToChartData(measurements, MEASUREMENT_TYPE_CODES.WEIGHT);
+  const bodyFatChartData = measurementsToChartData(measurements, MEASUREMENT_TYPE_CODES.BODY_FAT);
+  
+  // Transform for the existing chart format
+  const measurementData = weightChartData.map((weightPoint, index) => {
+    const bodyFatPoint = bodyFatChartData[index];
+    return {
+      date: weightPoint.date,
+      weight: weightPoint.value,
+      bodyFat: bodyFatPoint?.value || 0,
+    };
+  });
 
   const workoutRoutines = [
     {
@@ -233,20 +254,40 @@ export default function ProgressSection() {
             {/* Quick Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-gray-800/30 rounded-lg p-3 text-center">
-                <div className="text-2xl font-bold text-white">73.0</div>
+                <div className="text-2xl font-bold text-white">
+                  {latest[MEASUREMENT_TYPE_CODES.WEIGHT]?.value 
+                    ? latest[MEASUREMENT_TYPE_CODES.WEIGHT]?.value?.toFixed(1) 
+                    : '—'
+                  }
+                </div>
                 <div className="text-xs text-gray-400">Current Weight (kg)</div>
               </div>
               <div className="bg-gray-800/30 rounded-lg p-3 text-center">
-                <div className="text-2xl font-bold text-green-400">-2.0</div>
-                <div className="text-xs text-gray-400">Weight Lost (kg)</div>
+                <div className="text-2xl font-bold text-green-400">
+                  {measurementData.length > 1 
+                    ? ((measurementData[measurementData.length - 1]?.weight || 0) - (measurementData[0]?.weight || 0)).toFixed(1)
+                    : '—'
+                  }
+                </div>
+                <div className="text-xs text-gray-400">Weight Change (kg)</div>
               </div>
               <div className="bg-gray-800/30 rounded-lg p-3 text-center">
-                <div className="text-2xl font-bold text-white">16.2</div>
+                <div className="text-2xl font-bold text-white">
+                  {latest[MEASUREMENT_TYPE_CODES.BODY_FAT] 
+                    ? latest[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value?.toFixed(1) 
+                    : '—'
+                  }
+                </div>
                 <div className="text-xs text-gray-400">Body Fat %</div>
               </div>
               <div className="bg-gray-800/30 rounded-lg p-3 text-center">
-                <div className="text-2xl font-bold text-blue-400">1850</div>
-                <div className="text-xs text-gray-400">BMR (calories)</div>
+                <div className="text-2xl font-bold text-blue-400">
+                  {latest[MEASUREMENT_TYPE_CODES.MUSCLE_MASS] 
+                    ? latest[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value?.toFixed(1) 
+                    : '—'
+                  }
+                </div>
+                <div className="text-xs text-gray-400">Muscle Mass (kg)</div>
               </div>
             </div>
           </div>
@@ -382,10 +423,15 @@ export default function ProgressSection() {
         routineId={selectedRoutineId}
       />
 
-      <AddMeasurementModal
-        isOpen={showAddMeasurementModal}
-        onClose={() => setShowAddMeasurementModal(false)}
-      />
+      {showAddMeasurementModal && (
+        <AddMeasurementModal
+          onClose={() => setShowAddMeasurementModal(false)}
+          onSuccess={() => {
+            // Optionally trigger a refetch or show success message
+            setShowAddMeasurementModal(false);
+          }}
+        />
+      )}
 
       <AddWorkoutModal
         isOpen={showAddWorkoutModal}
