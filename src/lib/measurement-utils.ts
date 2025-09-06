@@ -111,17 +111,37 @@ export function getMeasurementField(typeCode: string): MeasurementField | undefi
  * Safely convert measurement value to number (handles both number and Decimal types)
  */
 export function safeValueToNumber(value: any): number {
+  // Handle null, undefined, or empty values
+  if (value === null || value === undefined || value === '') {
+    return 0;
+  }
+  
+  // If already a number, return as is (but check for NaN and Infinity)
   if (typeof value === 'number') {
-    return value;
+    return isNaN(value) || !isFinite(value) ? 0 : value;
   }
+  
+  // Handle Decimal types (like Prisma Decimal)
   if (value && typeof value.toNumber === 'function') {
-    return value.toNumber();
+    const num = value.toNumber();
+    return isNaN(num) || !isFinite(num) ? 0 : num;
   }
-  if (value && typeof value === 'string') {
-    const parsed = parseFloat(value);
-    return isNaN(parsed) ? 0 : parsed;
+  
+  // Handle string values
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (trimmed === '') return 0;
+    const parsed = parseFloat(trimmed);
+    return isNaN(parsed) || !isFinite(parsed) ? 0 : parsed;
   }
-  return 0;
+  
+  // Try to convert other types to number
+  try {
+    const num = Number(value);
+    return isNaN(num) || !isFinite(num) ? 0 : num;
+  } catch {
+    return 0;
+  }
 }
 
 /**

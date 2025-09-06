@@ -150,7 +150,7 @@ export default function MeasurementGoals() {
                     <h4 className="text-sm font-medium text-white">{goal.title}</h4>
                     <div className="flex items-center gap-2 text-xs">
                       <span className="text-gray-400">
-                        {goal.current.toFixed(1)} / {goal.target.toFixed(1)} {goal.unit}
+                        {safeValueToNumber(goal.current).toFixed(1)} / {safeValueToNumber(goal.target).toFixed(1)} {goal.unit}
                       </span>
                       <div className={`flex items-center gap-1 ${getStatusColor(goal.status)}`}>
                         <i className={`${getStatusIcon(goal.status)} hover:rotate-12 transition-transform duration-300`}></i>

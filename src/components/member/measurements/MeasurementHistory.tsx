@@ -7,7 +7,8 @@ import {
   downloadCSV,
   exportMeasurementsToCSV,
   formatMeasurementDate,
-  groupMeasurementsByDate
+  groupMeasurementsByDate,
+  safeValueToNumber
 } from '@/lib/measurement-utils';
 import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
 import { useState } from 'react';
@@ -168,7 +169,7 @@ export default function MeasurementHistory() {
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-white">
                           {entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT] ? 
-                            `${entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.unit}` : 
+                            `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.unit}` : 
                             '—'
                           }
                         </span>
@@ -178,7 +179,7 @@ export default function MeasurementHistory() {
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-white">
                           {entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT] ? 
-                            `${entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.unit}` : 
+                            `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.unit}` : 
                             '—'
                           }
                         </span>
@@ -188,7 +189,7 @@ export default function MeasurementHistory() {
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-white">
                           {entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS] ? 
-                            `${entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.unit}` : 
+                            `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.unit}` : 
                             '—'
                           }
                         </span>
@@ -197,7 +198,7 @@ export default function MeasurementHistory() {
                     <td className="py-4 px-2">
                       <span className="text-sm text-white">
                         {entry.measurements[MEASUREMENT_TYPE_CODES.CHEST] ? 
-                          `${entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.unit}` : 
+                          `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.unit}` : 
                           '—'
                         }
                       </span>
@@ -205,7 +206,7 @@ export default function MeasurementHistory() {
                     <td className="py-4 px-2">
                       <span className="text-sm text-white">
                         {entry.measurements[MEASUREMENT_TYPE_CODES.WAIST] ? 
-                          `${entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.value?.toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.unit}` : 
+                          `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.unit}` : 
                           '—'
                         }
                       </span>

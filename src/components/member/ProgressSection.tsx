@@ -2,7 +2,7 @@
 
 import { useBodyStats, useMeasurements } from '@/hooks/useMeasurements';
 import { api } from '@/lib/api';
-import { measurementsToChartData } from '@/lib/measurement-utils';
+import { measurementsToChartData, safeValueToNumber } from '@/lib/measurement-utils';
 import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -256,7 +256,7 @@ export default function ProgressSection() {
               <div className="bg-gray-800/30 rounded-lg p-3 text-center">
                 <div className="text-2xl font-bold text-white">
                   {latest[MEASUREMENT_TYPE_CODES.WEIGHT]?.value 
-                    ? latest[MEASUREMENT_TYPE_CODES.WEIGHT]?.value?.toFixed(1) 
+                    ? safeValueToNumber(latest[MEASUREMENT_TYPE_CODES.WEIGHT]?.value).toFixed(1)
                     : '—'
                   }
                 </div>
@@ -273,8 +273,8 @@ export default function ProgressSection() {
               </div>
               <div className="bg-gray-800/30 rounded-lg p-3 text-center">
                 <div className="text-2xl font-bold text-white">
-                  {latest[MEASUREMENT_TYPE_CODES.BODY_FAT] 
-                    ? latest[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value?.toFixed(1) 
+                  {latest[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value 
+                    ? safeValueToNumber(latest[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value).toFixed(1)
                     : '—'
                   }
                 </div>
@@ -282,8 +282,8 @@ export default function ProgressSection() {
               </div>
               <div className="bg-gray-800/30 rounded-lg p-3 text-center">
                 <div className="text-2xl font-bold text-blue-400">
-                  {latest[MEASUREMENT_TYPE_CODES.MUSCLE_MASS] 
-                    ? latest[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value?.toFixed(1) 
+                  {latest[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value 
+                    ? safeValueToNumber(latest[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value).toFixed(1)
                     : '—'
                   }
                 </div>

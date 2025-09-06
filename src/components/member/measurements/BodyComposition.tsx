@@ -3,8 +3,8 @@
 
 import { useBodyStats } from '@/hooks/useMeasurements';
 import { api } from '@/lib/api';
+import { safeValueToNumber } from '@/lib/measurement-utils';
 import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
-import { calculateBMI, getBMICategory, safeValueToNumber } from '@/lib/measurement-utils';
 
 interface CompositionData {
   label: string;
@@ -97,7 +97,7 @@ export default function BodyComposition() {
       
       <div className="text-center mb-6">
         <div className="text-3xl font-bold text-white mb-2">
-          {totalWeight > 0 ? `${totalWeight.toFixed(1)} kg` : '— kg'}
+          {totalWeight > 0 ? `${safeValueToNumber(totalWeight).toFixed(1)} kg` : '— kg'}
         </div>
         <div className="text-sm text-gray-400">Total Body Weight</div>
       </div>
@@ -117,10 +117,10 @@ export default function BodyComposition() {
               </div>
               <div className="text-right">
                 <div className="text-sm font-bold text-white">
-                  {item.value > 0 ? `${item.value.toFixed(1)} kg` : '— kg'}
+                  {item.value > 0 ? `${safeValueToNumber(item.value).toFixed(1)} kg` : '— kg'}
                 </div>
                 <div className="text-xs text-gray-400">
-                  {item.percentage > 0 ? `${item.percentage.toFixed(1)}%` : '—%'}
+                  {item.percentage > 0 ? `${safeValueToNumber(item.percentage).toFixed(1)}%` : '—%'}
                 </div>
               </div>
             </div>

@@ -3,7 +3,7 @@
 
 import { useMeasurements } from '@/hooks/useMeasurements';
 import { api } from '@/lib/api';
-import { measurementsToChartData } from '@/lib/measurement-utils';
+import { measurementsToChartData, safeValueToNumber } from '@/lib/measurement-utils';
 import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
 import { useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -155,7 +155,7 @@ export default function ProgressCharts() {
           <div className="text-xs text-gray-400 mb-1">Latest</div>
           <div className="text-lg font-bold text-white">
             {hasData && chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value
-              ? `${chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value.toFixed(1)} ${currentOption.unit}`
+              ? `${safeValueToNumber(chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value).toFixed(1)} ${currentOption.unit}`
               : `—`
             }
           </div>
@@ -164,7 +164,7 @@ export default function ProgressCharts() {
           <div className="text-xs text-gray-400 mb-1">Earliest</div>
           <div className="text-lg font-bold text-white">
             {hasData && chartData[activeChart]?.[0]?.value
-              ? `${chartData[activeChart][0].value.toFixed(1)} ${currentOption.unit}`
+              ? `${safeValueToNumber(chartData[activeChart][0].value).toFixed(1)} ${currentOption.unit}`
               : `—`
             }
           </div>
@@ -177,8 +177,8 @@ export default function ProgressCharts() {
                   const latestData = chartData[activeChart][chartData[activeChart].length - 1];
                   const earliestData = chartData[activeChart][0];
                   if (latestData && earliestData) {
-                    const latest = latestData.value;
-                    const earliest = earliestData.value;
+                    const latest = safeValueToNumber(latestData.value);
+                    const earliest = safeValueToNumber(earliestData.value);
                     const change = latest - earliest;
                     return `${change > 0 ? '+' : ''}${change.toFixed(1)} ${currentOption.unit}`;
                   }

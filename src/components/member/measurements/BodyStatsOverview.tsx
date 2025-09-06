@@ -3,7 +3,7 @@
 
 import { useBodyStats, useMeasurementStats } from '@/hooks/useMeasurements';
 import { api } from '@/lib/api';
-import { calculateTrend, getTrendColor, getTrendIcon, formatMeasurementValue } from '@/lib/measurement-utils';
+import { safeValueToNumber } from '@/lib/measurement-utils';
 import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
 
 interface BodyStat {
@@ -91,7 +91,7 @@ export default function BodyStatsOverview() {
   };
 
   const calculateChange = (current: number, previous: number) => {
-    const change = Math.abs(current - previous);
+    const change = Math.abs(safeValueToNumber(current) - safeValueToNumber(previous));
     return change.toFixed(1);
   };
 
@@ -138,7 +138,7 @@ export default function BodyStatsOverview() {
               <div className={`flex items-center gap-1 ${getTrendColor(stat.trend)}`}>
                 <i className={`${getTrendIcon(stat.trend)} text-sm animate-pulse`}></i>
                 <span className="text-xs font-medium">
-                  {stat.change ? Math.abs(stat.change).toFixed(1) : '0.0'}{stat.unit}
+                  {stat.change ? Math.abs(safeValueToNumber(stat.change)).toFixed(1) : '0.0'}{stat.unit}
                 </span>
               </div>
             </div>
@@ -146,12 +146,12 @@ export default function BodyStatsOverview() {
             <div className="space-y-1">
               <div className="flex items-baseline gap-1">
                 <span className="text-2xl font-bold text-white">
-                  {stat.current ? stat.current.toFixed(1) : '—'}
+                  {stat.current ? safeValueToNumber(stat.current).toFixed(1) : '—'}
                 </span>
                 <span className="text-sm text-gray-400">{stat.unit}</span>
               </div>
               <div className="text-xs text-gray-400">
-                Previous: {stat.previous ? stat.previous.toFixed(1) : '—'}{stat.unit}
+                Previous: {stat.previous ? safeValueToNumber(stat.previous).toFixed(1) : '—'}{stat.unit}
               </div>
               <div className="text-xs font-medium text-gray-300">{stat.label}</div>
             </div>
