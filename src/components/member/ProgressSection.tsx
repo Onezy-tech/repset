@@ -36,15 +36,27 @@ export default function ProgressSection() {
   const weightChartData = measurementsToChartData(measurements, MEASUREMENT_TYPE_CODES.WEIGHT);
   const bodyFatChartData = measurementsToChartData(measurements, MEASUREMENT_TYPE_CODES.BODY_FAT);
   
-  // Transform for the existing chart format
-  const measurementData = weightChartData.map((weightPoint, index) => {
-    const bodyFatPoint = bodyFatChartData[index];
-    return {
-      date: weightPoint.date,
-      weight: weightPoint.value,
-      bodyFat: bodyFatPoint?.value || 0,
-    };
+  // Create a combined dataset by merging data points by date
+  const dateMap = new Map<string, { weight?: number; bodyFat?: number; }>(); 
+  
+  // Add weight data
+  weightChartData.forEach(point => {
+    dateMap.set(point.date, { ...dateMap.get(point.date), weight: point.value });
   });
+  
+  // Add body fat data
+  bodyFatChartData.forEach(point => {
+    dateMap.set(point.date, { ...dateMap.get(point.date), bodyFat: point.value });
+  });
+  
+  // Convert to array and sort by date
+  const measurementData = Array.from(dateMap.entries())
+    .map(([date, data]) => ({
+      date,
+      weight: data.weight || 0,
+      bodyFat: data.bodyFat || 0,
+    }))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   const workoutRoutines = [
     {
@@ -225,28 +237,39 @@ export default function ProgressSection() {
               <div className="bg-gray-800/30 rounded-lg p-4">
                 <h3 className="text-white font-semibold mb-4">Body Fat %</h3>
                 <div className="h-48">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={measurementData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                      <XAxis dataKey="date" stroke="#6B7280" fontSize={12} />
-                      <YAxis stroke="#6B7280" fontSize={12} />
-                      <Tooltip 
-                        contentStyle={{ 
-                          backgroundColor: '#1F2937', 
-                          border: '1px solid #374151',
-                          borderRadius: '8px',
-                          color: '#fff'
-                        }} 
-                      />
-                      <Area 
-                        type="monotone" 
-                        dataKey="bodyFat" 
-                        stroke="#8B5CF6" 
-                        fill="#8B5CF6"
-                        fillOpacity={0.2}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                  {bodyFatChartData.length === 0 ? (
+                    <div className="flex items-center justify-center h-full text-gray-400">
+                      <div className="text-center">
+                        <i className="ri-pie-chart-line text-4xl mb-2 block"></i>
+                        <p className="text-sm">No body fat data yet</p>
+                        <p className="text-xs">Add body fat measurements to see progress</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={measurementData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                        <XAxis dataKey="date" stroke="#6B7280" fontSize={12} />
+                        <YAxis stroke="#6B7280" fontSize={12} />
+                        <Tooltip 
+                          contentStyle={{ 
+                            backgroundColor: '#1F2937', 
+                            border: '1px solid #374151',
+                            borderRadius: '8px',
+                            color: '#fff'
+                          }} 
+                        />
+                        <Area 
+                          type="monotone" 
+                          dataKey="bodyFat" 
+                          stroke="#8B5CF6" 
+                          fill="#8B5CF6"
+                          fillOpacity={0.2}
+                          connectNulls={false}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
               </div>
             </div>
