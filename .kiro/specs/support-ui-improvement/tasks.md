@@ -87,14 +87,26 @@
     - Maintain all existing functionality with improved UX
     - _Requirements: 2.4, 5.1, 5.2_
 
-- [ ] 5. Update admin support pages with new UI components
-  - [ ] 5.1 Replace components in admin support list page
+- [-] 5. Update admin support pages with new UI components
+
+
+
+  - [x] 5.1 Replace components in admin support list page
+
+
     - Replace existing components with new UI components in admin support page
     - Implement KPI cards showing admin-specific metrics and statistics
     - Add advanced filtering options with real-time updates
     - _Requirements: 3.1, 3.2, 5.1_
 
-  - [ ] 5.2 Replace components in admin ticket detail page
+  - [x] 5.2 Replace components in admin ticket detail page
+
+
+
+
+
+
+
     - Update admin ticket detail page with new TicketDetailPage component
     - Add comprehensive ticket information display with modern design
     - Implement intuitive status management controls
