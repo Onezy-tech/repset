@@ -1,41 +1,49 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 export default function SupportSection() {
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [showLiveChat, setShowLiveChat] = useState(false);
 
-  const tickets = [
-    {
-      id: '1',
-      title: 'Equipment malfunction in weight room',
-      status: 'OPEN',
-      priority: 'HIGH',
-      createdAt: '2024-02-05',
-      lastMessage: 'We will send a technician today',
-      messageCount: 3
-    },
-    {
-      id: '2',
-      title: 'Question about membership benefits',
-      status: 'RESOLVED',
-      priority: 'MEDIUM',
-      createdAt: '2024-02-01',
-      lastMessage: 'Glad we could help!',
-      messageCount: 5
-    },
-    {
-      id: '3',
-      title: 'Class booking issue',
-      status: 'IN_PROGRESS',
-      priority: 'LOW',
-      createdAt: '2024-01-28',
-      lastMessage: 'Checking with our system admin',
-      messageCount: 2
-    }
-  ];
+  interface Ticket {
+    id: string;
+    title: string;
+    lastMessage: string;
+    status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
+    priority: 'HIGH' | 'MEDIUM' | 'LOW';
+    createdAt: string;
+    messageCount: number;
+  }
+
+  const tickets: Ticket[] = [{
+    id: '1',
+    title: 'Equipment malfunction in weight room',
+    status: 'OPEN',
+    priority: 'HIGH',
+    createdAt: '2024-02-05',
+    lastMessage: 'We will send a technician today',
+    messageCount: 3
+  },
+  {
+    id: '2',
+    title: 'Question about membership benefits',
+    status: 'RESOLVED',
+    priority: 'MEDIUM',
+    createdAt: '2024-02-01',
+    lastMessage: 'Glad we could help!',
+    messageCount: 5
+  },
+  {
+    id: '3',
+    title: 'Class booking issue',
+    status: 'IN_PROGRESS',
+    priority: 'LOW',
+    createdAt: '2024-01-28',
+    lastMessage: 'Checking with our system admin',
+    messageCount: 2
+  }];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -66,112 +74,75 @@ export default function SupportSection() {
   return (
     <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-white">Support Center</h2>
-        <button 
+        <h2 className="text-xl font-bold text-white">Recent Tickets</h2>
+        <button
           onClick={() => setShowCreateTicket(true)}
-          className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm rounded-lg transition-colors"
+          className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm rounded-lg transition-colors flex items-center"
         >
           <i className="ri-add-line mr-2"></i>
           New Ticket
         </button>
       </div>
 
-      {/* Quick Support Options */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <button 
-          onClick={() => setShowLiveChat(true)}
-          className="flex items-center space-x-3 p-4 bg-gradient-to-br from-blue-600/10 to-blue-800/10 border border-blue-600/20 rounded-lg hover:bg-blue-600/20 transition-colors group"
-        >
-          <div className="w-10 h-10 bg-blue-600/20 rounded-lg flex items-center justify-center group-hover:bg-blue-600/30 transition-colors">
-            <i className="ri-chat-3-line text-blue-400 text-lg"></i>
-          </div>
-          <div className="text-left">
-            <div className="text-white font-medium text-sm">Live Chat</div>
-            <div className="text-blue-400 text-xs">Get instant help</div>
-          </div>
-        </button>
 
-        <button className="flex items-center space-x-3 p-4 bg-gradient-to-br from-green-600/10 to-green-800/10 border border-green-600/20 rounded-lg hover:bg-green-600/20 transition-colors group">
-          <div className="w-10 h-10 bg-green-600/20 rounded-lg flex items-center justify-center group-hover:bg-green-600/30 transition-colors">
-            <i className="ri-phone-line text-green-400 text-lg"></i>
-          </div>
-          <div className="text-left">
-            <div className="text-white font-medium text-sm">Call Support</div>
-            <div className="text-green-400 text-xs">+1 (555) 123-4567</div>
-          </div>
-        </button>
 
-        <button className="flex items-center space-x-3 p-4 bg-gradient-to-br from-purple-600/10 to-purple-800/10 border border-purple-600/20 rounded-lg hover:bg-purple-600/20 transition-colors group">
-          <div className="w-10 h-10 bg-purple-600/20 rounded-lg flex items-center justify-center group-hover:bg-purple-600/30 transition-colors">
-            <i className="ri-mail-line text-purple-400 text-lg"></i>
-          </div>
-          <div className="text-left">
-            <div className="text-white font-medium text-sm">Email Us</div>
-            <div className="text-purple-400 text-xs">support@repset.com</div>
-          </div>
-        </button>
-      </div>
 
       {/* Recent Tickets */}
-      <div className="mb-6">
-        <h3 className="text-white font-semibold mb-4">Recent Tickets</h3>
-        <div className="space-y-3">
-          {tickets.map((ticket) => (
-            <motion.div
-              key={ticket.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-gray-800/30 rounded-lg p-4 hover:bg-gray-800/50 transition-colors cursor-pointer"
+      <div className="mt-6 pt-6 border-t border-gray-800">
+        {tickets.length > 0 ? (
+          <div className="space-y-3">
+            {tickets.map((ticket) => (
+              <motion.div
+                key={ticket.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-gray-800/30 rounded-lg p-4 hover:bg-gray-800/50 transition-colors cursor-pointer border border-gray-700/50"
+              >
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-white font-medium text-sm mb-1 truncate">{ticket.title}</h4>
+                    <p className="text-gray-400 text-xs line-clamp-2">{ticket.lastMessage}</p>
+                  </div>
+                  <div className="flex items-center space-x-2 ml-3 flex-shrink-0">
+                    <div className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(ticket.status)}`}>
+                      {ticket.status.replace('_', ' ')}
+                    </div>
+                    <div className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(ticket.priority)}`}>
+                      {ticket.priority}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-xs text-gray-500">
+                  <span>Created: {new Date(ticket.createdAt).toLocaleDateString()}</span>
+                  <div className="flex items-center space-x-1">
+                    <i className="ri-message-line"></i>
+                    <span>{ticket.messageCount} messages</span>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center py-2"
+          >
+            <div className="w-16 h-16 bg-gray-800/30 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i className="ri-ticket-line text-gray-400 text-2xl"></i>
+            </div>
+            <h4 className="text-white font-medium text-base mb-2">No Support Tickets</h4>
+            <p className="text-gray-400 text-sm mb-6 max-w-sm mx-auto">
+              You haven't created any support tickets yet. If you need help, don't hesitate to reach out!
+            </p>
+            <button
+              onClick={() => setShowCreateTicket(true)}
+              className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm rounded-lg transition-colors"
             >
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex-1">
-                  <h4 className="text-white font-medium text-sm mb-1">{ticket.title}</h4>
-                  <p className="text-gray-400 text-xs">{ticket.lastMessage}</p>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <div className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(ticket.status)}`}>
-                    {ticket.status.replace('_', ' ')}
-                  </div>
-                  <div className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(ticket.priority)}`}>
-                    {ticket.priority}
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center justify-between text-xs text-gray-500">
-                <span>Created: {new Date(ticket.createdAt).toLocaleDateString()}</span>
-                <div className="flex items-center space-x-1">
-                  <i className="ri-message-line"></i>
-                  <span>{ticket.messageCount} messages</span>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* FAQ Section */}
-      <div className="border-t border-gray-800 pt-6">
-        <h3 className="text-white font-semibold mb-4">Frequently Asked Questions</h3>
-        <div className="space-y-3">
-          <div className="bg-gray-800/30 rounded-lg p-3">
-            <button className="w-full flex items-center justify-between text-left">
-              <span className="text-white text-sm font-medium">How do I cancel my membership?</span>
-              <i className="ri-arrow-right-s-line text-gray-400"></i>
+              Create Your First Ticket
             </button>
-          </div>
-          <div className="bg-gray-800/30 rounded-lg p-3">
-            <button className="w-full flex items-center justify-between text-left">
-              <span className="text-white text-sm font-medium">Can I freeze my membership temporarily?</span>
-              <i className="ri-arrow-right-s-line text-gray-400"></i>
-            </button>
-          </div>
-          <div className="bg-gray-800/30 rounded-lg p-3">
-            <button className="w-full flex items-center justify-between text-left">
-              <span className="text-white text-sm font-medium">How do I book a personal training session?</span>
-              <i className="ri-arrow-right-s-line text-gray-400"></i>
-            </button>
-          </div>
-        </div>
+          </motion.div>
+        )}
       </div>
 
       {/* Create Ticket Modal */}
