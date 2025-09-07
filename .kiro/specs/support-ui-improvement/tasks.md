@@ -112,14 +112,23 @@
     - Implement intuitive status management controls
     - _Requirements: 3.3, 3.4, 5.1_
 
-- [ ] 6. Update super admin support pages with new UI components
-  - [ ] 6.1 Replace components in super admin support list page
+- [x] 6. Update super admin support pages with new UI components
+
+
+
+
+
+  - [x] 6.1 Replace components in super admin support list page
+
+
     - Replace existing components with new UI components in super admin support page
     - Implement comprehensive KPI cards with system-wide metrics
     - Add advanced filtering including gym-specific filters
     - _Requirements: 4.1, 4.2, 5.1_
 
-  - [ ] 6.2 Replace components in super admin ticket detail page
+  - [x] 6.2 Replace components in super admin ticket detail page
+
+
     - Update super admin ticket detail page with new TicketDetailPage component
     - Show tickets from all gyms with proper identification
     - Provide full administrative controls with modern UI
