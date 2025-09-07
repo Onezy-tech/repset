@@ -6,7 +6,6 @@ import ProgressSection from '@/components/member/ProgressSection';
 import QuickActions from '@/components/member/QuickActions';
 import SubscriptionCard from '@/components/member/subscription/dashboard-card/SubscriptionCard';
 import SupportSection from '@/components/member/SupportSection';
-import TodayGlance from '@/components/member/TodayGlance';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 
@@ -55,12 +54,6 @@ export default function MemberDashboardPage() {
             <motion.div variants={itemVariants}>
               <SubscriptionCard gymId={gymId} />
             </motion.div>
-
-            {/* Today at a Glance */}
-            <motion.div variants={itemVariants}>
-              <TodayGlance />
-            </motion.div>
-
             {/* Payments Section */}
             <motion.div variants={itemVariants}>
               <SupportSection />
