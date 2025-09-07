@@ -22,7 +22,7 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
     subscriptionProgress,
   } = useSubscription(gymId);
 
-  const router = useRouter();  
+  const router = useRouter();
 
   // Loading state - Requirement 1.2
   if (isLoading) {
@@ -37,8 +37,8 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
   if (error) {
     return (
       <SubscriptionErrorBoundary>
-        <SubscriptionError 
-          error={error} 
+        <SubscriptionError
+          error={error}
           onRetry={refetch}
           isRetrying={isLoading}
         />
@@ -66,8 +66,8 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
   if (!subscription.plan || !subscription.gym) {
     return (
       <SubscriptionErrorBoundary>
-        <SubscriptionError 
-          error="Invalid subscription data" 
+        <SubscriptionError
+          error="Invalid subscription data"
           onRetry={refetch}
           isRetrying={isLoading}
         />
@@ -121,6 +121,12 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
       <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 overflow-hidden">
         {/* Header with status-specific styling */}
         <div className={`bg-gradient-to-r ${getHeaderGradient(subscription.status)} border-b border-gray-800 p-6`}>
+          {/* Card Title */}
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold text-white mb-2">Membership</h1>
+            <p className="text-base text-gray-300">Your current subscription details</p>
+          </div>
+
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-3">
               <i className="ri-vip-crown-line text-red-400 text-2xl"></i>
@@ -129,11 +135,11 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
                 <p className="text-sm text-gray-400">{subscription.gym.name}</p>
               </div>
             </div>
-            <div className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 ${getStatusColor(subscription.status)}`}>
-              {subscription.status === 'ACTIVE' && <i className="ri-check-circle-fill text-xs"></i>}
-              {subscription.status === 'INACTIVE' && <i className="ri-pause-circle-fill text-xs"></i>}
-              {subscription.status === 'EXPIRED' && <i className="ri-close-circle-fill text-xs"></i>}
-              {subscription.status === 'CANCELLED' && <i className="ri-stop-circle-fill text-xs"></i>}
+            <div className={`px-3 py-1 rounded-full text-sm font-medium border flex items-center space-x-1 ${getStatusColor(subscription.status)}`}>
+              {subscription.status === 'ACTIVE' && <i className="ri-check-circle-fill text-sm"></i>}
+              {subscription.status === 'INACTIVE' && <i className="ri-pause-circle-fill text-sm"></i>}
+              {subscription.status === 'EXPIRED' && <i className="ri-close-circle-fill text-sm"></i>}
+              {subscription.status === 'CANCELLED' && <i className="ri-stop-circle-fill text-sm"></i>}
               <span>{subscription.status}</span>
             </div>
           </div>
@@ -142,7 +148,7 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
             <span className="text-3xl font-bold text-white">
               ${subscription.plan.price}
             </span>
-            <span className="text-gray-400">
+            <span className="text-base text-gray-400">
               / {subscription.plan.durationDays} days
             </span>
           </div>
@@ -159,7 +165,7 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
                     Subscription Expiring Soon
                   </p>
                   <p className="text-xs text-yellow-400 mt-1">
-                    Only {subscriptionProgress.daysRemaining} day{subscriptionProgress.daysRemaining !== 1 ? 's' : ''} remaining. 
+                    Only {subscriptionProgress.daysRemaining} day{subscriptionProgress.daysRemaining !== 1 ? 's' : ''} remaining.
                     Renew now to avoid service interruption.
                   </p>
                 </div>
@@ -179,7 +185,7 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
                     Subscription Expired
                   </p>
                   <p className="text-xs text-red-400 mt-1">
-                    Your subscription expired on {formatDate(subscription.currentPeriodEnd)}. 
+                    Your subscription expired on {formatDate(subscription.currentPeriodEnd)}.
                     Renew now to continue accessing gym facilities.
                   </p>
                 </div>
@@ -193,94 +199,89 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
           {/* Key Dates - Requirement 2.2 */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <div className="text-center p-3 bg-gray-800/50 rounded-lg">
-              <div className="text-xs text-gray-400 mb-1">Started</div>
-              <div className="font-semibold text-white">{formatDate(subscription.startDate)}</div>
+              <div className="text-sm text-gray-400 mb-1">Started</div>
+              <div className="text-lg font-semibold text-white">{formatDate(subscription.startDate)}</div>
             </div>
-            <div className={`text-center p-3 rounded-lg border ${
-              subscriptionProgress.isExpired 
-                ? 'bg-red-900/20 border-red-600/30' 
-                : subscriptionProgress.isNearExpiry 
-                  ? 'bg-yellow-900/20 border-yellow-600/30' 
+            <div className={`text-center p-3 rounded-lg border ${subscriptionProgress.isExpired
+                ? 'bg-red-900/20 border-red-600/30'
+                : subscriptionProgress.isNearExpiry
+                  ? 'bg-yellow-900/20 border-yellow-600/30'
                   : 'bg-gray-800/50 border-gray-700/50'
-            }`}>
-              <div className="text-xs text-gray-400 mb-1">Current Period Ends</div>
-              <div className="font-semibold text-white">{formatDate(subscription.currentPeriodEnd)}</div>
-              <div className={`text-xs mt-1 font-medium flex items-center justify-center space-x-1 ${
-                subscriptionProgress.isExpired 
-                  ? 'text-red-400' 
-                  : subscriptionProgress.isNearExpiry 
-                    ? 'text-yellow-400' 
-                    : 'text-green-400'
               }`}>
+              <div className="text-sm text-gray-400 mb-1">Current Period Ends</div>
+              <div className="text-lg font-semibold text-white">{formatDate(subscription.currentPeriodEnd)}</div>
+              <div className={`text-sm mt-1 font-medium flex items-center justify-center space-x-1 ${subscriptionProgress.isExpired
+                  ? 'text-red-400'
+                  : subscriptionProgress.isNearExpiry
+                    ? 'text-yellow-400'
+                    : 'text-green-400'
+                }`}>
                 {subscriptionProgress.isExpired && <i className="ri-close-circle-line"></i>}
                 {subscriptionProgress.isNearExpiry && !subscriptionProgress.isExpired && <i className="ri-alarm-warning-line"></i>}
                 {!subscriptionProgress.isExpired && !subscriptionProgress.isNearExpiry && <i className="ri-check-circle-line"></i>}
                 <span>
-                  {subscriptionProgress.isExpired 
-                    ? 'Expired' 
+                  {subscriptionProgress.isExpired
+                    ? 'Expired'
                     : `${subscriptionProgress.daysRemaining} day${subscriptionProgress.daysRemaining !== 1 ? 's' : ''} left`
                   }
                 </span>
               </div>
             </div>
             <div className="text-center p-3 bg-gray-800/50 rounded-lg">
-              <div className="text-xs text-gray-400 mb-1">Next Billing</div>
-                      <div className="font-semibold text-white">
-                      {subscription.currentPeriodEnd 
-                        ? formatDate(new Date(subscription.currentPeriodEnd.getTime() + 24 * 60 * 60 * 1000))
-                        : 'N/A'
-                      }
-                      </div>
-                        </div>
+              <div className="text-sm text-gray-400 mb-1">Next Billing</div>
+              <div className="text-lg font-semibold text-white">
+                {subscription.currentPeriodEnd
+                  ? formatDate(new Date(subscription.currentPeriodEnd.getTime() + 24 * 60 * 60 * 1000))
+                  : 'N/A'
+                }
+              </div>
+            </div>
           </div>
 
           {/* Progress Bar - Requirements 4.1, 4.2, 4.4 */}
           <div className="mb-6">
-            <div className="flex justify-between text-sm text-gray-400 mb-2">
+            <div className="flex justify-between text-base text-gray-400 mb-2">
               <span>Subscription Progress</span>
-              <span className={`font-medium ${
-                subscriptionProgress.isExpired
+              <span className={`font-medium ${subscriptionProgress.isExpired
                   ? 'text-red-400'
-                  : subscriptionProgress.isNearExpiry 
-                    ? 'text-yellow-400' 
+                  : subscriptionProgress.isNearExpiry
+                    ? 'text-yellow-400'
                     : 'text-green-400'
-              }`}>
+                }`}>
                 {subscriptionProgress.isExpired ? '100%' : `${Math.round(subscriptionProgress.progressPercentage)}%`}
               </span>
             </div>
             <div className="w-full bg-gray-800 rounded-full h-3 overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
-                animate={{ 
+                animate={{
                   width: subscriptionProgress.isExpired ? '100%' : `${subscriptionProgress.progressPercentage}%`
                 }}
-                transition={{ 
-                  duration: 1.2, 
+                transition={{
+                  duration: 1.2,
                   delay: 0.3,
                   ease: "easeOut"
                 }}
-                className={`h-full rounded-full relative ${
-                  subscriptionProgress.isExpired
+                className={`h-full rounded-full relative ${subscriptionProgress.isExpired
                     ? 'bg-gradient-to-r from-red-600 via-red-500 to-red-400'
-                    : subscriptionProgress.isNearExpiry 
-                      ? 'bg-gradient-to-r from-yellow-600 via-yellow-500 to-yellow-400' 
+                    : subscriptionProgress.isNearExpiry
+                      ? 'bg-gradient-to-r from-yellow-600 via-yellow-500 to-yellow-400'
                       : 'bg-gradient-to-r from-green-600 via-green-500 to-green-400'
-                }`}
+                  }`}
               >
                 {/* Progress bar shine effect */}
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
               </motion.div>
             </div>
-            <div className="flex justify-between text-xs text-gray-500 mt-1">
+            <div className="flex justify-between text-sm text-gray-500 mt-1">
               <span>Started: {formatDate(subscription.startDate)}</span>
-              <span className={`${
-                subscriptionProgress.isExpired
+              <span className={`${subscriptionProgress.isExpired
                   ? 'text-red-400 font-medium'
-                  : subscriptionProgress.isNearExpiry 
-                    ? 'text-yellow-400 font-medium' 
+                  : subscriptionProgress.isNearExpiry
+                    ? 'text-yellow-400 font-medium'
                     : 'text-gray-400'
-              }`}>
-                {subscriptionProgress.isExpired 
+                }`}>
+                {subscriptionProgress.isExpired
                   ? 'Subscription ended'
                   : `${subscriptionProgress.daysRemaining} days remaining`
                 }
@@ -290,7 +291,7 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
 
           {/* Plan Features - Requirement 2.3 */}
           <div className="mb-6">
-            <h4 className="text-sm font-semibold text-gray-300 mb-3">Plan Includes:</h4>
+            <h4 className="text-base font-semibold text-gray-300 mb-3">Plan Includes:</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {subscription.plan.benefits?.map((benefit, index) => (
                 <div key={index} className="flex items-center space-x-2">
@@ -298,8 +299,8 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
                   <span className="text-sm text-gray-300">{benefit}</span>
                 </div>
               )) || (
-                <div className="text-sm text-gray-400">No benefits listed</div>
-              )}
+                  <div className="text-sm text-gray-400">No benefits listed</div>
+                )}
             </div>
           </div>
           {/* Status-specific messages - Requirements 6.2, 6.3, 6.4 */}

@@ -108,8 +108,8 @@ export default function TodaysActivity() {
     <>
       <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white">Today's Activity</h2>
-          <i className="ri-flashlight-line text-red-400 text-lg"></i>
+          <h2 className="text-2xl font-bold text-white">Today's Activity</h2>
+          <i className="ri-flashlight-line text-red-400 text-xl"></i>
         </div>
 
         {/* Today's Stats */}
@@ -133,10 +133,10 @@ export default function TodaysActivity() {
 
                   {/* Streak number */}
                   {/* TODO: Replace with calculated streak: {calculateStreak(workoutSessions)} */}
-                  <div className="text-3xl font-black text-white mb-1 drop-shadow-lg">5</div>
+                  <div className="text-4xl font-black text-white mb-1 drop-shadow-lg">5</div>
 
                   {/* Days label */}
-                  <div className="text-sm font-bold text-orange-100 tracking-widest">DAYS STREAK</div>
+                  <div className="text-base font-bold text-orange-100 tracking-widest">DAYS STREAK</div>
 
                   {/* Sparkle effects */}
                   <div className="absolute top-2 right-2 text-yellow-300 opacity-70">
@@ -161,7 +161,7 @@ export default function TodaysActivity() {
                   </div>
                   <div>
                     {/* TODO: Replace with today's workout time: {formatDuration(todayWorkoutTime)} */}
-                    <div className="text-lg font-bold text-white">2h 15m</div>
+                    <div className="text-xl font-bold text-white">2h 15m</div>
                     <div className="text-sm text-gray-400">Workout Time</div>
                   </div>
                 </div>
@@ -179,7 +179,7 @@ export default function TodaysActivity() {
                   </div>
                   <div>
                     {/* TODO: Replace with today's calories: {todayCalories} */}
-                    <div className="text-lg font-bold text-white">420</div>
+                    <div className="text-xl font-bold text-white">420</div>
                     <div className="text-sm text-gray-400">Calories Burned</div>
                   </div>
                 </div>
@@ -197,7 +197,7 @@ export default function TodaysActivity() {
                   </div>
                   <div>
                     {/* TODO: Sum sets from all today's completed routines: {todaySets} */}
-                    <div className="text-lg font-bold text-white">24</div>
+                    <div className="text-xl font-bold text-white">24</div>
                     <div className="text-sm text-gray-400">Sets Completed</div>
                   </div>
                 </div>
@@ -215,7 +215,7 @@ export default function TodaysActivity() {
                   </div>
                   <div>
                     {/* TODO: Check for new PRs from StrengthProgress data: {latestPR ? 'NEW PR!' : 'No PR Today'} */}
-                    <div className="text-lg font-bold text-white">NEW PR!</div>
+                    <div className="text-xl font-bold text-white">NEW PR!</div>
                     {/* TODO: Show exercise and weight from strengthProgress: {latestPR.exerciseName}: {latestPR.newValue} */}
                     <div className="text-sm text-gray-400">Bench Press: 185lbs</div>
                   </div>
@@ -234,7 +234,7 @@ export default function TodaysActivity() {
                   </div>
                   <div>
                     {/* TODO: Add heart rate to useMeasurements: {latest[MEASUREMENT_TYPE_CODES.HEART_RATE]?.value || 0} BPM */}
-                    <div className="text-lg font-bold text-white">156 BPM</div>
+                    <div className="text-xl font-bold text-white">156 BPM</div>
                     <div className="text-sm text-gray-400">Avg Heart Rate</div>
                   </div>
                 </div>
@@ -252,7 +252,7 @@ export default function TodaysActivity() {
                   </div>
                   <div>
                     {/* TODO: Add hydration tracking similar to dietPlans: {hydrationData.current} / {hydrationData.target} */}
-                    <div className="text-lg font-bold text-white">6 / 8</div>
+                    <div className="text-xl font-bold text-white">6 / 8</div>
                     <div className="text-sm text-gray-400">Glasses of Water</div>
                   </div>
                 </div>
