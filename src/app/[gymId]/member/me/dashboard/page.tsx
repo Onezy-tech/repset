@@ -40,12 +40,18 @@ export default function MemberDashboardPage() {
         animate="visible"
         className="space-y-6 sm:space-y-8"
       >
+        {/* Progress Section */}
+        <motion.div variants={itemVariants}>
+          <ProgressSection />
+        </motion.div>
 
         {/* Main Dashboard Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-8">
+
           {/* Left Column - Primary Content */}
           <div className="xl:col-span-8 space-y-6 sm:space-y-8">
             {/* Subscription Card - Requirements 1.1, 7.1 */}
+
             <motion.div variants={itemVariants}>
               <SubscriptionCard gymId={gymId} />
             </motion.div>
@@ -53,11 +59,6 @@ export default function MemberDashboardPage() {
             {/* Today at a Glance */}
             <motion.div variants={itemVariants}>
               <TodayGlance />
-            </motion.div>
-
-            {/* Progress Section */}
-            <motion.div variants={itemVariants}>
-              <ProgressSection/>
             </motion.div>
 
             {/* Payments Section */}

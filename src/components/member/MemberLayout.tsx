@@ -1,8 +1,6 @@
 'use client';
 
-import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useParams } from 'next/navigation';
 
 
 interface MemberLayoutProps {
@@ -10,17 +8,10 @@ interface MemberLayoutProps {
 }
 
 export default function MemberLayout({ children }: MemberLayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { gymId } = useParams<{ gymId: string }>();
 
   return (
-    <div className="min-h-screen bg-black">
-      {/* Sidebar */}
+    <div className="min-h-screen">
       
-      {/* Main Content */}
-      <div className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : ''}`}>
-
-        
         {/* Page Content */}
         <main className="px-4 py-6">
           <motion.div
@@ -31,7 +22,6 @@ export default function MemberLayout({ children }: MemberLayoutProps) {
             {children}
           </motion.div>
         </main>
-      </div>
     </div>
   );
 }
