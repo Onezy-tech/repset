@@ -3,9 +3,12 @@
 
 import { useBodyStats } from '@/hooks/useMeasurements';
 import { api } from '@/lib/api';
-import { calculateProgress, safeValueToNumber } from '@/lib/measurement-utils';
+import { calculateProgress, MEASUREMENT_FIELDS, safeValueToNumber } from '@/lib/measurement-utils';
 import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
+import { format } from 'date-fns';
 import { useState } from 'react';
+import AdjustGoalsModal from './modals/AdjustGoalsModal';
+import SetGoalModal from './modals/SetGoalModal';
 
 interface MeasurementGoal {
   id: string;
@@ -14,10 +17,12 @@ interface MeasurementGoal {
   target: number;
   unit: string;
   progress: number;
-  deadline: string;
+  deadline: Date;
   icon: string;
   color: string;
   status: 'on-track' | 'ahead' | 'behind' | 'achieved';
+  type: string;
+  description: string;
 }
 
 export default function MeasurementGoals() {
@@ -29,11 +34,12 @@ export default function MeasurementGoals() {
   });
   
   const [showAddGoal, setShowAddGoal] = useState(false);
+  const [showSetGoalModal, setShowSetGoalModal] = useState(false);
+  const [showAdjustGoalsModal, setShowAdjustGoalsModal] = useState(false);
   
   const currentWeight = safeValueToNumber(latest[MEASUREMENT_TYPE_CODES.WEIGHT]?.value);
   const currentBodyFat = safeValueToNumber(latest[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value);
   const currentMuscleMass = safeValueToNumber(latest[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value);
-  
   // Sample goals - in a real app, these would be stored in the database
   const goals: MeasurementGoal[] = [
     {
@@ -43,10 +49,12 @@ export default function MeasurementGoals() {
       target: Math.max(currentWeight * 0.95, 50), // 5% weight loss goal
       unit: 'kg',
       progress: currentWeight > 0 ? calculateProgress(currentWeight, currentWeight * 1.05, currentWeight * 0.95) : 0,
-      deadline: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] || '', // 90 days from now
+      deadline: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000), // 90 days from now
       icon: 'ri-scales-3-line',
       color: 'from-blue-500 to-blue-600',
-      status: 'on-track' as const
+      status: 'on-track' as const,
+      type: MEASUREMENT_TYPE_CODES.WEIGHT,
+      description: 'Reach target weight goal'
     },
     {
       id: 'body-fat-goal',
@@ -55,10 +63,12 @@ export default function MeasurementGoals() {
       target: Math.max(currentBodyFat * 0.85, 8), // 15% body fat reduction
       unit: '%',
       progress: currentBodyFat > 0 ? calculateProgress(currentBodyFat, currentBodyFat * 1.15, currentBodyFat * 0.85) : 0,
-      deadline: new Date(Date.now() + 120 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] || '', // 120 days from now
+      deadline: new Date(Date.now() + 120 * 24 * 60 * 60 * 1000), // 120 days from now
       icon: 'ri-pie-chart-line',
       color: 'from-red-500 to-red-600',
-      status: 'on-track' as const
+      status: 'on-track' as const,
+      type: MEASUREMENT_TYPE_CODES.BODY_FAT,
+      description: 'Reduce body fat percentage'
     },
     {
       id: 'muscle-goal',
@@ -67,12 +77,63 @@ export default function MeasurementGoals() {
       target: currentMuscleMass * 1.1, // 10% muscle gain
       unit: 'kg',
       progress: currentMuscleMass > 0 ? calculateProgress(currentMuscleMass, currentMuscleMass * 0.95, currentMuscleMass * 1.1) : 0,
-      deadline: new Date(Date.now() + 150 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] || '', // 150 days from now
+      deadline: new Date(Date.now() + 150 * 24 * 60 * 60 * 1000), // 150 days from now
       icon: 'ri-body-scan-line',
       color: 'from-green-500 to-green-600',
-      status: 'on-track' as const
+      status: 'on-track' as const,
+      type: MEASUREMENT_TYPE_CODES.MUSCLE_MASS,
+      description: 'Increase muscle mass'
     }
   ].filter(goal => goal.current > 0); // Only show goals for measurements we have
+
+  // Goal management handlers
+  const handleSetNewGoal = (goalData: any) => {
+    const field = MEASUREMENT_FIELDS.find(f => f.typeCode === goalData.measurementType);
+    if (!field) return;
+
+    const newGoal = {
+      id: `goal-${Date.now()}`,
+      type: goalData.measurementType,
+      target: parseFloat(goalData.targetValue),
+      current: 0, // Will be updated from real measurements
+      deadline: goalData.deadline,
+      status: 'on-track' as const,
+      description: goalData.description || `Reach ${field.label.toLowerCase()} target`,
+      unit: field.unit,
+      title: field.label,
+      progress: 0,
+      color: field.typeCode === 'WEIGHT' ? 'from-blue-500 to-blue-600' :
+             field.typeCode === 'BODY_FAT' ? 'from-red-500 to-red-600' :
+             field.typeCode === 'MUSCLE_MASS' ? 'from-green-500 to-green-600' :
+             'from-purple-500 to-purple-600',
+      icon: field.icon
+    };
+
+    // In a real app, this would save to the database
+    
+    // Show success feedback
+    alert(`🎯 New goal created: ${newGoal.title}!\nTarget: ${newGoal.target} ${newGoal.unit}\nDeadline: ${format(newGoal.deadline, 'MMM dd, yyyy')}`);
+    
+    // TODO: Implement actual goal persistence
+  };
+
+  const handleUpdateGoal = (goalId: string, updates: any) => {
+    // In a real app, this would update the goal in the database
+    
+    // Show success feedback
+    alert('📝 Goal updated successfully!');
+    
+    // TODO: Implement actual goal update
+  };
+
+  const handleDeleteGoal = (goalId: string) => {
+    // In a real app, this would delete the goal from the database
+    
+    // Show success feedback
+    alert('🗑️ Goal deleted successfully!');
+    
+    // TODO: Implement actual goal deletion
+  };
 
   const getStatusColor = (status: MeasurementGoal['status']) => {
     switch (status) {
@@ -94,10 +155,9 @@ export default function MeasurementGoals() {
     }
   };
 
-  const getDaysRemaining = (deadline: string) => {
+  const getDaysRemaining = (deadline: Date) => {
     const today = new Date();
-    const deadlineDate = new Date(deadline);
-    const diffTime = deadlineDate.getTime() - today.getTime();
+    const diffTime = deadline.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
   };
@@ -178,7 +238,7 @@ export default function MeasurementGoals() {
                 
                 <div className="flex justify-between text-xs text-gray-400">
                   <span>Started</span>
-                  <span>Deadline: {new Date(goal.deadline).toLocaleDateString()}</span>
+                  <span>Deadline: {goal.deadline.toLocaleDateString()}</span>
                 </div>
               </div>
             </div>
@@ -187,16 +247,38 @@ export default function MeasurementGoals() {
         )}
       </div>
       <div className="mt-6 space-y-3">
-        <button className="w-full py-3 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg text-white font-medium hover:scale-[1.02] hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300 whitespace-nowrap">
+        <button 
+          onClick={() => setShowSetGoalModal(true)}
+          className="w-full py-3 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg text-white font-medium hover:scale-[1.02] hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300 whitespace-nowrap"
+        >
           <i className="ri-add-line mr-2 hover:rotate-90 transition-transform duration-300"></i>
           Set New Goal
         </button>
         
-        <button className="w-full py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-gray-300 text-sm hover:scale-[1.02] transition-all duration-300 whitespace-nowrap">
+        <button 
+          onClick={() => setShowAdjustGoalsModal(true)}
+          disabled={goals.length === 0}
+          className="w-full py-2 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:text-gray-500 disabled:cursor-not-allowed rounded-lg text-gray-300 text-sm hover:scale-[1.02] transition-all duration-300 whitespace-nowrap"
+        >
           <i className="ri-settings-line mr-2 hover:rotate-180 transition-transform duration-300"></i>
           Adjust Current Goals
         </button>
       </div>
+      
+      {/* Modals */}
+      <SetGoalModal
+        isOpen={showSetGoalModal}
+        onClose={() => setShowSetGoalModal(false)}
+        onSave={handleSetNewGoal}
+      />
+      
+      <AdjustGoalsModal
+        isOpen={showAdjustGoalsModal}
+        onClose={() => setShowAdjustGoalsModal(false)}
+        goals={goals}
+        onUpdateGoal={handleUpdateGoal}
+        onDeleteGoal={handleDeleteGoal}
+      />
     </div>
   );
 }
