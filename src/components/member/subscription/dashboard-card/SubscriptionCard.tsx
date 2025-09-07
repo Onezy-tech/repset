@@ -1,14 +1,10 @@
 
 'use client';
 
-import { useCancelSubscription, useSubscription } from '@/hooks/useSubscription';
+import { useSubscription } from '@/hooks/useSubscription';
 import type { SubscriptionStatus } from '@/types/subscription';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import CancelSubscriptionModal from '../../modals/CancelSubscriptionModal';
-import PlanDetailsModal from '../../modals/PlanDetailsModal';
-import GymAmenities from './GymAmenities';
 import { SubscriptionError } from './SubscriptionError';
 import { SubscriptionErrorBoundary } from './SubscriptionErrorBoundary';
 import { SubscriptionSkeleton } from './SubscriptionSkeleton';
@@ -24,64 +20,9 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
     error,
     refetch,
     subscriptionProgress,
-    subscriptionActions
   } = useSubscription(gymId);
 
-  const router = useRouter();
-  const [showPlanDetails, setShowPlanDetails] = useState(false);
-  const [showCancelModal, setShowCancelModal] = useState(false);
-  
-  // Cancel subscription functionality
-  const { 
-    cancelSubscription, 
-    isLoading: isCancelling, 
-    error: cancelError
-  } = useCancelSubscription();
-
-  // Navigation functions - Requirements 5.1-5.5
-  const handleRenewPlan = () => {
-    // Navigate to renewal/payment flow
-    router.push(`/${gymId}/member/me/membership?action=renew`);
-  };
-
-  const handleViewPaymentHistory = () => {
-    // Navigate to payment history section of membership page
-    router.push(`/${gymId}/member/me/membership?section=billing`);
-  };
-
-  const handlePlanDetails = () => {
-    // Show plan details modal
-    setShowPlanDetails(true);
-  };
-
-  const handleCancelSubscription = () => {
-    // Show cancel subscription modal
-    setShowCancelModal(true);
-  };
-
-  const handleConfirmCancel = async (reason: string, feedback?: string) => {
-    try {
-      await cancelSubscription(gymId, reason, feedback);
-      // Refresh subscription data after successful cancellation
-      refetch();
-      setShowCancelModal(false);
-    } catch (error) {
-      // Error is handled by the hook and displayed in the modal
-      if (process.env.NODE_ENV === 'development') {
-        console.error('Failed to cancel subscription:', error);
-      }
-    }
-  };
-
-  const handleReactivate = () => {
-    // Navigate to reactivation flow
-    router.push(`/${gymId}/member/me/membership?action=reactivate`);
-  };
-
-  const handleRestartMembership = () => {
-    // Navigate to new membership signup
-    router.push(`/${gymId}/member/me/membership?action=restart`);
-  };
+  const router = useRouter();  
 
   // Loading state - Requirement 1.2
   if (isLoading) {
@@ -284,8 +225,13 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
             </div>
             <div className="text-center p-3 bg-gray-800/50 rounded-lg">
               <div className="text-xs text-gray-400 mb-1">Next Billing</div>
-              <div className="font-semibold text-white">{formatDate(subscription.nextBillingAt)}</div>
-            </div>
+                      <div className="font-semibold text-white">
+                      {subscription.currentPeriodEnd 
+                        ? formatDate(new Date(subscription.currentPeriodEnd.getTime() + 24 * 60 * 60 * 1000))
+                        : 'N/A'
+                      }
+                      </div>
+                        </div>
           </div>
 
           {/* Progress Bar - Requirements 4.1, 4.2, 4.4 */}
@@ -356,92 +302,6 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
               )}
             </div>
           </div>
-
-          {/* Gym Amenities - Requirements 3.1, 3.2, 3.3 */}
-          <GymAmenities 
-            amenities={subscription.gym.amenitiesJson} 
-            isLoading={isLoading}
-          />
-
-          {/* Action Buttons - Requirements 5.1-5.5, 6.1-6.5 */}
-          <div className="flex flex-wrap gap-3">
-            {/* Renew Plan Button - Enhanced for near expiry and expired states */}
-            {subscriptionActions.canRenew && (
-              <button 
-                onClick={handleRenewPlan}
-                className={`px-4 py-2 text-white rounded-lg transition-all text-sm font-medium flex items-center ${
-                  subscription.status === 'EXPIRED' || subscriptionProgress.isNearExpiry
-                    ? 'bg-red-600 hover:bg-red-700 shadow-lg shadow-red-600/25 animate-pulse'
-                    : 'bg-red-600 hover:bg-red-700'
-                }`}
-              >
-                <i className="ri-refresh-line mr-2"></i>
-                {subscription.status === 'EXPIRED' 
-                  ? 'Renew Now' 
-                  : subscriptionProgress.isNearExpiry 
-                    ? 'Renew Early' 
-                    : 'Renew Plan'
-                }
-                {(subscription.status === 'EXPIRED' || subscriptionProgress.isNearExpiry) && (
-                  <i className="ri-fire-line ml-1 text-xs"></i>
-                )}
-              </button>
-            )}
-
-            {/* Reactivate Button for INACTIVE status */}
-            {subscriptionActions.canReactivate && (
-              <button 
-                onClick={handleReactivate}
-                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors text-sm font-medium shadow-lg shadow-green-600/25"
-              >
-                <i className="ri-play-line mr-2"></i>
-                Reactivate Subscription
-              </button>
-            )}
-
-            {/* Plan Details Button */}
-            <button 
-              onClick={handlePlanDetails}
-              className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-colors text-sm font-medium"
-            >
-              <i className="ri-file-list-line mr-2"></i>
-              Plan Details
-            </button>
-
-            {/* Payment History Button */}
-            {subscriptionActions.showPaymentHistory && (
-              <button 
-                onClick={handleViewPaymentHistory}
-                className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-colors text-sm font-medium"
-              >
-                <i className="ri-history-line mr-2"></i>
-                Payment History
-              </button>
-            )}
-
-            {/* Cancel Subscription Button - Only show if not near expiry or expired */}
-            {subscriptionActions.canCancel && !subscriptionProgress.isNearExpiry && !subscriptionProgress.isExpired && (
-              <button 
-                onClick={handleCancelSubscription}
-                className="px-4 py-2 text-red-400 hover:bg-red-600/10 rounded-lg transition-colors text-sm font-medium"
-              >
-                <i className="ri-close-circle-line mr-2"></i>
-                Cancel Subscription
-              </button>
-            )}
-
-            {/* Restart Membership for CANCELLED status */}
-            {subscription.status === 'CANCELLED' && (
-              <button 
-                onClick={handleRestartMembership}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium shadow-lg shadow-blue-600/25"
-              >
-                <i className="ri-restart-line mr-2"></i>
-                Restart Membership
-              </button>
-            )}
-          </div>
-
           {/* Status-specific messages - Requirements 6.2, 6.3, 6.4 */}
           {subscription.status === 'INACTIVE' && (
             <div className="mt-4 p-3 bg-yellow-600/10 border border-yellow-600/20 rounded-lg">
@@ -472,25 +332,6 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
           )}
         </div>
       </div>
-
-      {/* Modals */}
-      {subscription && (
-        <>
-          <PlanDetailsModal
-            isOpen={showPlanDetails}
-            onClose={() => setShowPlanDetails(false)}
-            subscription={subscription}
-          />
-          <CancelSubscriptionModal
-            isOpen={showCancelModal}
-            onClose={() => setShowCancelModal(false)}
-            subscription={subscription}
-            onConfirmCancel={handleConfirmCancel}
-            isLoading={isCancelling}
-            error={cancelError}
-          />
-        </>
-      )}
     </SubscriptionErrorBoundary>
   );
 }
