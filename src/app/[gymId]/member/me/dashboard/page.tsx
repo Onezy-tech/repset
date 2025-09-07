@@ -3,9 +3,9 @@
 
 import MemberLayout from '@/components/member/MemberLayout';
 import ProgressSection from '@/components/member/ProgressSection';
-import QuickActions from '@/components/member/QuickActions';
 import SubscriptionCard from '@/components/member/subscription/dashboard-card/SubscriptionCard';
 import SupportSection from '@/components/member/SupportSection';
+import TodaysActivity from '@/components/member/TodaysActivity';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 
@@ -61,10 +61,11 @@ export default function MemberDashboardPage() {
           </div>
 
           {/* Right Column - Secondary Content */}
+          {/* Right Column - Secondary Content */}
           <div className="xl:col-span-4 space-y-6 sm:space-y-8">
             {/* Quick Actions */}
             <motion.div variants={itemVariants}>
-              <QuickActions />
+              <TodaysActivity />
             </motion.div>
           </div>
         </div>
