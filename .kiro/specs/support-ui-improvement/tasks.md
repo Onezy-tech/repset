@@ -65,14 +65,23 @@
     - Maintain existing real-time chat functionality
     - _Requirements: 1.3, 1.4, 5.3_
 
-- [ ] 4. Update staff support pages with new UI components
-  - [ ] 4.1 Replace components in staff support list page
+- [x] 4. Update staff support pages with new UI components
+
+
+
+
+
+
+  - [x] 4.1 Replace components in staff support list page
+
     - Replace existing components with new UI components in staff support page
     - Ensure staff-specific permissions and features are preserved
     - Add enhanced filtering and search capabilities
     - _Requirements: 2.1, 2.2, 2.3_
 
-  - [ ] 4.2 Replace components in staff ticket detail page
+  - [x] 4.2 Replace components in staff ticket detail page
+
+
     - Update staff ticket detail page with new TicketDetailPage component
     - Preserve existing staff permissions and capabilities
     - Maintain all existing functionality with improved UX
