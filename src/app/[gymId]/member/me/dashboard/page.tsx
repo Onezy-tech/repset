@@ -1,9 +1,7 @@
 
 'use client';
 
-import ClassesSchedule from '@/components/member/ClassesSchedule';
 import MemberLayout from '@/components/member/MemberLayout';
-import PaymentsSection from '@/components/member/PaymentsSection';
 import ProgressSection from '@/components/member/ProgressSection';
 import QuickActions from '@/components/member/QuickActions';
 import SubscriptionCard from '@/components/member/subscription/dashboard-card/SubscriptionCard';
@@ -62,14 +60,9 @@ export default function MemberDashboardPage() {
               <ProgressSection/>
             </motion.div>
 
-            {/* Classes & Schedule */}
-            <motion.div variants={itemVariants}>
-              <ClassesSchedule />
-            </motion.div>
-
             {/* Payments Section */}
             <motion.div variants={itemVariants}>
-              <PaymentsSection />
+              <SupportSection />
             </motion.div>
           </div>
 
@@ -79,12 +72,6 @@ export default function MemberDashboardPage() {
             <motion.div variants={itemVariants}>
               <QuickActions />
             </motion.div>
-
-            {/* Support Section */}
-            <motion.div variants={itemVariants}>
-              <SupportSection />
-            </motion.div>
-
             {/* Member Stats Card */}
             <motion.div variants={itemVariants}>
               <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6">
