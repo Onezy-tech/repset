@@ -43,14 +43,23 @@
     - Maintain existing permission checks and role-based features
     - _Requirements: 5.1, 5.3, 6.4_
 
-- [ ] 3. Update member support pages with new UI components
-  - [ ] 3.1 Replace components in member support list page
+- [x] 3. Update member support pages with new UI components
+
+
+
+
+
+  - [x] 3.1 Replace components in member support list page
+
+
     - Replace existing TicketList with SupportTicketList in member support page
     - Add SupportHeader, SupportKPICards, and SupportFilters components
     - Integrate CreateTicketModal for new ticket creation
     - _Requirements: 1.1, 1.2, 5.1_
 
-  - [ ] 3.2 Replace components in member ticket detail page
+  - [x] 3.2 Replace components in member ticket detail page
+
+
     - Replace existing TicketDetailsPage with new TicketDetailPage
     - Ensure proper integration with existing tRPC endpoints
     - Maintain existing real-time chat functionality

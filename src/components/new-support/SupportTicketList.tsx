@@ -2,8 +2,11 @@
 'use client';
 
 import {
-  type SupportTicket
+  type SupportTicket,
+  SimpleSupportPriority,
+  SimpleSupportStatus
 } from '@/types/simple-support';
+import { formatDistanceToNow } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { useState } from 'react';

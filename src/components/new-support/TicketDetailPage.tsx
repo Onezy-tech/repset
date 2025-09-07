@@ -1,5 +1,7 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   SimpleSupportPriority,
   SimpleSupportStatus,
@@ -7,9 +9,7 @@ import {
   type SendMessageInput,
   type UpdateTicketStatusInput
 } from '@/types/simple-support';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@radix-ui/react-select';
 import { format, formatDistanceToNow } from 'date-fns';
-import { Badge } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';

@@ -1,8 +1,9 @@
 
 'use client';
 
-import { type CreateTicketInput } from '@/types/simple-support';
+import { type CreateTicketInput, SimpleSupportPriority } from '@/types/simple-support';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 interface CreateTicketModalProps {
   isOpen: boolean;
