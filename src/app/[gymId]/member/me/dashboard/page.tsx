@@ -4,7 +4,6 @@
 import MemberLayout from '@/components/member/MemberLayout';
 import ProgressSection from '@/components/member/ProgressSection';
 import SubscriptionCard from '@/components/member/subscription/dashboard-card/SubscriptionCard';
-import SupportSection from '@/components/member/SupportSection';
 import TodaysActivity from '@/components/member/TodaysActivity';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
@@ -53,10 +52,6 @@ export default function MemberDashboardPage() {
 
             <motion.div variants={itemVariants}>
               <SubscriptionCard gymId={gymId} />
-            </motion.div>
-            {/* Payments Section */}
-            <motion.div variants={itemVariants}>
-              <SupportSection />
             </motion.div>
           </div>
 

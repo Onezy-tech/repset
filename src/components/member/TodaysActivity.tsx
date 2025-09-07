@@ -263,20 +263,6 @@ export default function TodaysActivity() {
           </div>
         </div>
 
-        {/* Motivation Quote */}
-        <div className="mt-6 p-4 bg-gradient-to-r from-red-600/10 to-red-800/10 border border-red-600/20 rounded-lg">
-          <div className="flex items-start space-x-3">
-            <i className="ri-heart-pulse-line text-red-400 text-lg mt-1"></i>
-            <div>
-              {/* TODO: Add motivational quotes array or fetch from profile: {dailyQuote.text} */}
-              <div className="text-sm text-white font-medium mb-1">
-                "Success is what comes after you stop making excuses."
-              </div>
-              {/* TODO: Rotate categories or personalize: {dailyQuote.category} */}
-              <div className="text-xs text-gray-400">Daily Motivation</div>
-            </div>
-          </div>
-        </div>
       </div>
     </>
   );
