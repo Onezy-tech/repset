@@ -13,7 +13,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import SimpleChat from '../simple-support/SimpleChat';
+import ModernChat from './ModernChat';
 
 interface TicketDetailPageProps {
   ticket: SupportTicket;
@@ -123,18 +123,18 @@ export default function TicketDetailPage({
                 <i className="ri-customer-service-line text-2xl text-white"></i>
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-white">Support Ticket #{ticket.ticketNumber}</h1>
-                <p className="text-gray-400 text-sm">{ticket.subject}</p>
+                <h1 className="text-3xl font-bold text-white">Support Ticket #{ticket.ticketNumber}</h1>
+                <p className="text-gray-300 text-lg mt-1">{ticket.subject}</p>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Badge className={`px-3 py-1 rounded-lg border text-xs font-medium ${getPriorityColor(ticket.priority)}`}>
-              <i className="ri-flag-line mr-1"></i>
+            <Badge className={`px-4 py-2 rounded-lg border text-sm font-medium ${getPriorityColor(ticket.priority)}`}>
+              <i className="ri-flag-line mr-2"></i>
               {ticket.priority}
             </Badge>
-            <Badge className={`px-3 py-1 rounded-lg border text-xs font-medium ${getStatusColor(ticket.status)}`}>
-              <i className="ri-checkbox-circle-line mr-1"></i>
+            <Badge className={`px-4 py-2 rounded-lg border text-sm font-medium ${getStatusColor(ticket.status)}`}>
+              <i className="ri-checkbox-circle-line mr-2"></i>
               {ticket.status}
             </Badge>
           </div>
@@ -147,11 +147,11 @@ export default function TicketDetailPage({
           <div className="space-y-6">
             {/* Ticket Info */}
             <div className="bg-gray-800/30 rounded-xl p-5 border border-gray-700/30 hover:bg-gray-800/40 transition-all duration-200">
-              <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                <i className="ri-information-line text-red-400"></i>
+              <h3 className="text-white font-semibold mb-4 flex items-center gap-2 text-lg">
+                <i className="ri-information-line text-red-400 text-xl"></i>
                 Ticket Information
               </h3>
-              <div className="space-y-3 text-sm">
+              <div className="space-y-3 text-base">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-400">Number:</span>
                   <span className="text-white font-medium">#{ticket.ticketNumber}</span>
@@ -176,20 +176,20 @@ export default function TicketDetailPage({
             {/* User Details */}
             {ticket.createdByUser && (
               <div className="bg-gray-800/30 rounded-xl p-5 border border-gray-700/30 hover:bg-gray-800/40 transition-all duration-200">
-                <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <i className="ri-user-line text-red-400"></i>
+                <h3 className="text-white font-semibold mb-4 flex items-center gap-2 text-lg">
+                  <i className="ri-user-line text-red-400 text-xl"></i>
                   Created By
                 </h3>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center text-white font-semibold text-sm">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center text-white font-semibold text-base">
                       {ticket.createdByUser.name?.[0]?.toUpperCase() || ticket.createdByUser.email[0]?.toUpperCase() || 'U'}
                     </div>
                     <div>
-                      <div className="text-white font-medium">
+                      <div className="text-white font-medium text-base">
                         {ticket.createdByUser.name || 'User'}
                       </div>
-                      <div className="text-gray-400 text-sm">{ticket.createdByUser.email}</div>
+                      <div className="text-gray-400 text-base">{ticket.createdByUser.email}</div>
                     </div>
                   </div>
                 </div>
@@ -198,18 +198,18 @@ export default function TicketDetailPage({
 
             {/* Description */}
             <div className="bg-gray-800/30 rounded-xl p-5 border border-gray-700/30 hover:bg-gray-800/40 transition-all duration-200">
-              <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                <i className="ri-file-text-line text-red-400"></i>
+              <h3 className="text-white font-semibold mb-4 flex items-center gap-2 text-lg">
+                <i className="ri-file-text-line text-red-400 text-xl"></i>
                 Description
               </h3>
-              <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">{ticket.description}</p>
+              <p className="text-gray-300 text-base leading-relaxed whitespace-pre-wrap">{ticket.description}</p>
             </div>
 
             {/* Status Management Actions */}
             {canUpdateStatus() && onUpdateTicketStatus && (
               <div className="bg-gray-800/30 rounded-xl p-5 border border-gray-700/30">
-                <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <i className="ri-settings-line text-red-400"></i>
+                <h3 className="text-white font-semibold mb-4 flex items-center gap-2 text-lg">
+                  <i className="ri-settings-line text-red-400 text-xl"></i>
                   Status Management
                 </h3>
                 <div className="space-y-3">
@@ -242,21 +242,19 @@ export default function TicketDetailPage({
           </div>
         </div>
 
-        {/* Chat Interface - Integrated SimpleChat */}
-        <div className="flex-1 bg-gray-950/50 backdrop-blur-sm">
-          <div className="h-full bg-gradient-to-br from-gray-900/20 to-gray-800/20 rounded-tl-xl border-l border-gray-700/30">
-            <SimpleChat
-              ticketId={ticket.id}
-              messages={ticket.messages || []}
-              onSendMessage={onSendMessage}
-              currentUserId={currentUserId}
-              currentUserName={currentUserName}
-              currentUserRole={currentUserRole}
-              gymId={ticket.gymId || undefined}
-              isSupportUser={isSupportUser}
-              onMessagesUpdate={onRefreshTicket}
-            />
-          </div>
+        {/* Chat Interface - Modern Chat */}
+        <div className="flex-1">
+          <ModernChat
+            ticketId={ticket.id}
+            messages={ticket.messages || []}
+            onSendMessage={onSendMessage}
+            currentUserId={currentUserId}
+            currentUserName={currentUserName}
+            currentUserRole={currentUserRole}
+            gymId={ticket.gymId || undefined}
+            isSupportUser={isSupportUser}
+            onMessagesUpdate={onRefreshTicket}
+          />
         </div>
       </div>
     </div>
