@@ -311,3 +311,403 @@ html, body {
     color: rgb(255 255 255);
   }
 }
+
+/* Custom Clerk UserButton styling to ensure rounded corners */
+.cl-userButton-root,
+.cl-userButton-trigger,
+.cl-avatarBox,
+.cl-avatarImage {
+  border-radius: 0.5rem !important;
+  overflow: hidden !important;
+}
+
+.cl-userButton-root {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  transition: all 0.2s ease !important;
+}
+
+.cl-userButton-root:hover {
+  transform: scale(1.05) !important;
+}
+
+.cl-userButton-trigger {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  border-radius: 0.5rem !important;
+}
+
+.cl-avatarBox {
+ display: flex !important;
+ justify-content: center;
+
+
+}
+
+
+.cl-avatarImage {
+  border-radius: 0.5rem !important;
+  object-fit: cover !important;
+}
+
+/* Enhanced Clerk UserButton Popover styling with higher specificity */
+div[data-clerk-component="UserButton"] .cl-userButtonPopover,
+.cl-userButtonPopover {
+  z-index: 9999 !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
+.cl-userButtonPopoverCard {
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%) !important;
+  border: 1px solid #374151 !important;
+  border-radius: 12px !important;
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  min-width: 300px !important;
+  width: 300px !important;
+  color: #ffffff !important;
+  z-index: 9999 !important;
+  backdrop-filter: blur(20px) !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActions,
+.cl-userButtonPopoverActions {
+  background: transparent !important;
+  padding: 8px !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton,
+.cl-userButtonPopoverActionButton {
+  background: transparent !important;
+  color: #d1d5db !important;
+  border: none !important;
+  padding: 14px 16px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  width: 100% !important;
+  text-align: left !important;
+  margin: 0 0 4px 0 !important;
+  font-family: var(--font-body) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton::before,
+.cl-userButtonPopoverActionButton::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: -100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent) !important;
+  transition: left 0.5s !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton:hover,
+.cl-userButtonPopoverActionButton:hover {
+  background: rgba(31, 41, 55, 0.8) !important;
+  color: #ffffff !important;
+  transform: translateX(2px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton:hover::before,
+.cl-userButtonPopoverActionButton:hover::before {
+  left: 100% !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButtonIconBox,
+.cl-userButtonPopoverActionButtonIconBox {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex-shrink: 0 !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButtonIcon,
+.cl-userButtonPopoverActionButtonIcon {
+  color: #9ca3af !important;
+  width: 18px !important;
+  height: 18px !important;
+  transition: all 0.2s ease !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton:hover .cl-userButtonPopoverActionButtonIcon,
+.cl-userButtonPopoverActionButton:hover .cl-userButtonPopoverActionButtonIcon {
+  color: #ef4444 !important;
+  transform: scale(1.1) !important;
+}
+
+/* Special styling for sign out button */
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton__signOut:hover,
+.cl-userButtonPopoverActionButton__signOut:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border: 1px solid rgba(239, 68, 68, 0.2) !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton__signOut:hover .cl-userButtonPopoverActionButtonIcon,
+.cl-userButtonPopoverActionButton__signOut:hover .cl-userButtonPopoverActionButtonIcon {
+  color: #ef4444 !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverFooter,
+.cl-userButtonPopoverFooter {
+  background: rgba(17, 24, 39, 0.8) !important;
+  border-top: 1px solid rgba(55, 65, 81, 0.4) !important;
+  padding: 16px !important;
+  font-size: 11px !important;
+  color: #6b7280 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+
+/* Clerk logo and "Secured by" text styling */
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverFooter p,
+.cl-userButtonPopoverFooter p {
+  margin: 0 0 8px 0 !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverFooter a,
+.cl-userButtonPopoverFooter a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0.7 !important;
+  transition: opacity 0.2s ease !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverFooter a:hover,
+.cl-userButtonPopoverFooter a:hover {
+  opacity: 1 !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverFooter svg,
+.cl-userButtonPopoverFooter svg {
+  height: 16px !important;
+  width: auto !important;
+  color: #ef4444 !important;
+}
+
+/* Development mode badge */
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverFooter .cl-internal-gr8mll,
+.cl-userButtonPopoverFooter .cl-internal-gr8mll {
+  margin-top: 8px !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverFooter .cl-internal-1gxy013,
+.cl-userButtonPopoverFooter .cl-internal-1gxy013 {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: #ef4444 !important;
+  padding: 4px 8px !important;
+  border-radius: 4px !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  border: 1px solid rgba(239, 68, 68, 0.2) !important;
+  display: inline-block !important;
+  margin-top: 4px !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userPreview,
+.cl-userPreview {
+  background: rgba(31, 41, 55, 0.8) !important;
+  padding: 20px !important;
+  border-bottom: 1px solid rgba(55, 65, 81, 0.6) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userPreviewAvatarContainer,
+.cl-userPreviewAvatarContainer {
+  flex-shrink: 0 !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userPreviewAvatarBox,
+.cl-userPreviewAvatarBox {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 2px solid rgba(239, 68, 68, 0.3) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userPreviewAvatarImage,
+.cl-userPreviewAvatarImage {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userPreviewTextContainer,
+.cl-userPreviewTextContainer {
+  display: flex !important;
+  flex: 1 !important;
+  flex-direction: column;
+  min-width: 0 !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userPreviewMainIdentifier,
+.cl-userPreviewMainIdentifier {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  margin-bottom: 2px !important;
+  font-family: var(--font-subheading) !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userPreviewSecondaryIdentifier,
+.cl-userPreviewSecondaryIdentifier {
+  color: #9ca3af !important;
+  font-size: 13px !important;
+  opacity: 0.8 !important;
+  word-break: break-all !important;
+  font-family: var(--font-body) !important;
+}
+
+/* Additional specific overrides */
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard > div,
+.cl-userButtonPopoverCard > div {
+  background: #111827 !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard button,
+.cl-userButtonPopoverCard button {
+  color: #d1d5db !important;
+  background: transparent !important;
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard button:hover,
+.cl-userButtonPopoverCard button:hover {
+  color: #ffffff !important;
+  background: #1f2937 !important;
+}
+
+/* Force override all Clerk popover elements */
+[data-clerk-component="UserButton"] * {
+  --clerk-color-primary: #ef4444 !important;
+  --clerk-color-neutral-50: #111827 !important;
+  --clerk-color-neutral-100: #1f2937 !important;
+  --clerk-color-neutral-200: #374151 !important;
+  --clerk-color-neutral-300: #4b5563 !important;
+  --clerk-color-neutral-400: #6b7280 !important;
+  --clerk-color-neutral-500: #9ca3af !important;
+  --clerk-color-neutral-600: #d1d5db !important;
+  --clerk-color-neutral-700: #f3f4f6 !important;
+  --clerk-color-neutral-800: #ffffff !important;
+  --clerk-radius: 0.5rem !important;
+}
+
+/* Enhanced popover animations */
+@keyframes clerkPopoverSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes clerkPopoverSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+}
+
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
+.cl-userButtonPopoverCard {
+  animation: clerkPopoverSlideIn 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Enhanced main container styling */
+div[data-clerk-component="UserButton"] .cl-userButtonPopoverMain,
+.cl-userButtonPopoverMain {
+  background: transparent !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+/* Improved spacing and layout */
+div[data-clerk-component="UserButton"] .cl-userPreview .cl-userPreviewAvatarContainer,
+.cl-userPreview .cl-userPreviewAvatarContainer {
+  margin-right: 0 !important;
+}
+
+/* Better text hierarchy */
+div[data-clerk-component="UserButton"] .cl-userPreviewMainIdentifierText,
+.cl-userPreviewMainIdentifierText {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+}
+
+/* Responsive improvements */
+@media (max-width: 640px) {
+  div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
+  .cl-userButtonPopoverCard {
+    min-width: 280px !important;
+    width: 280px !important;
+    margin: 8px !important;
+  }
+  
+  div[data-clerk-component="UserButton"] .cl-userPreview,
+  .cl-userPreview {
+    padding: 16px !important;
+  }
+  
+  div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton,
+  .cl-userButtonPopoverActionButton {
+    padding: 12px 14px !important;
+  }
+}
+
+/* Ultimate fallback - target any modal/popover that appears */
+div[role="dialog"]:has([data-clerk-component="UserButton"]),
+div[data-floating-ui-portal] div:has([data-clerk-component="UserButton"]) {
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%) !important;
+  border: 1px solid #374151 !important;
+  border-radius: 12px !important;
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(20px) !important;
+}
+
+div[role="dialog"]:has([data-clerk-component="UserButton"]) *,
+div[data-floating-ui-portal] div:has([data-clerk-component="UserButton"]) * {
+  color: #d1d5db !important;
+  background: transparent !important;
+}
+
+div[role="dialog"]:has([data-clerk-component="UserButton"]) button:hover,
+div[data-floating-ui-portal] div:has([data-clerk-component="UserButton"]) button:hover {
+  background: rgba(31, 41, 55, 0.8) !important;
+  color: #ffffff !important;
+}
