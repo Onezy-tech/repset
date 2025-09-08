@@ -15,6 +15,8 @@ vi.mock('next/navigation', () => ({
   useRouter: vi.fn(),
 }));
 
+import { useRouter } from 'next/navigation';
+
 vi.mock('@/trpc/provider', () => ({
   api: {
     gym: {
@@ -108,7 +110,7 @@ describe('StreamlinedGymRegistrationForm Integration Tests', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    
+
     // Mock router
     vi.mocked(useRouter).mockReturnValue({
       push: mockPush,
@@ -260,7 +262,7 @@ describe('StreamlinedGymRegistrationForm Integration Tests', () => {
       await user.type(screen.getByLabelText(/gym name/i), validGymData.name);
       await user.type(screen.getByLabelText(/email address/i), validGymData.email);
       await user.click(screen.getByTestId('select-location'));
-      
+
       const submitButton = screen.getByRole('button', { name: /register gym/i });
       await user.click(submitButton);
 
@@ -288,7 +290,7 @@ describe('StreamlinedGymRegistrationForm Integration Tests', () => {
       await user.type(screen.getByLabelText(/gym name/i), 'Test Gym');
       await user.type(screen.getByLabelText(/email address/i), 'invalid-email');
       await user.click(screen.getByTestId('select-location'));
-      
+
       const submitButton = screen.getByRole('button', { name: /register gym/i });
       await user.click(submitButton);
 
@@ -301,7 +303,7 @@ describe('StreamlinedGymRegistrationForm Integration Tests', () => {
   describe('Location Features', () => {
     it('should handle current location detection', async () => {
       const user = userEvent.setup();
-      
+
       // Mock geolocation
       const mockGeolocation = {
         getCurrentPosition: vi.fn((success) => {
@@ -313,7 +315,7 @@ describe('StreamlinedGymRegistrationForm Integration Tests', () => {
           });
         }),
       };
-      
+
       Object.defineProperty(navigator, 'geolocation', {
         value: mockGeolocation,
         writable: true,
@@ -356,7 +358,7 @@ describe('StreamlinedGymRegistrationForm Integration Tests', () => {
     it('should handle geolocation errors gracefully', async () => {
       const user = userEvent.setup();
       const { toast } = require('sonner');
-      
+
       // Mock geolocation error
       const mockGeolocation = {
         getCurrentPosition: vi.fn((success, error) => {
@@ -366,7 +368,7 @@ describe('StreamlinedGymRegistrationForm Integration Tests', () => {
           });
         }),
       };
-      
+
       Object.defineProperty(navigator, 'geolocation', {
         value: mockGeolocation,
         writable: true,

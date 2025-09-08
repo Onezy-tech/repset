@@ -2,6 +2,7 @@
  * Tests for Gym Profile Completion Utilities
  */
 
+import { describe, expect, it } from 'vitest';
 import {
     calculateAmenitiesCompletion,
     calculateBasicInfoCompletion,

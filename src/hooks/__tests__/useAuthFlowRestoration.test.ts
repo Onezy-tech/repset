@@ -284,7 +284,7 @@ describe('useAuthFlowRestoration', () => {
 
   describe('Retry Auth Flow', () => {
     it('should retry auth flow successfully', async () => {
-      mockRetryAuthFlow.mockResolvedValue();
+      mockRetryAuthFlow.mockResolvedValue(undefined);
 
       const { result } = renderHook(() => useAuthFlowRestoration());
 

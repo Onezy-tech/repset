@@ -113,7 +113,7 @@ describe('createMinimalGym', () => {
     });
 
     it('should reject input with missing required fields', () => {
-      const invalidInput = { ...validMinimalGymInput };
+      const invalidInput: any = { ...validMinimalGymInput };
       delete invalidInput.name;
       
       const result = createMinimalGymInput.safeParse(invalidInput);
@@ -321,7 +321,7 @@ describe('createMinimalGym', () => {
 
     it('should use default timezone if not provided', async () => {
       const ctx = { prisma: mockPrisma, user: mockUser };
-      const inputWithoutTimezone = { ...validMinimalGymInput };
+      const inputWithoutTimezone: any = { ...validMinimalGymInput };
       delete inputWithoutTimezone.timezone;
       
       // Clear and setup mocks for this test

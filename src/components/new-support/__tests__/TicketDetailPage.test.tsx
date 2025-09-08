@@ -1,7 +1,6 @@
 import { SimpleSupportPriority, SimpleSupportStatus, SupportTicket } from '@/types/simple-support';
 import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, it } from 'node:test';
-import { vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import TicketDetailPage from '../TicketDetailPage';
 
 // Mock the SimpleChat component and capture all props

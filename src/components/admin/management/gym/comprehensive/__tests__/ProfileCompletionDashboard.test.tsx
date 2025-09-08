@@ -3,8 +3,7 @@
  */
 
 import { render, screen } from '@testing-library/react';
-import { beforeEach } from 'node:test';
-import { vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProfileCompletionDashboard from '../ProfileCompletionDashboard';
 
 // Mock the tRPC API
@@ -65,14 +64,14 @@ describe('ProfileCompletionDashboard', () => {
 
   it('renders the profile completion dashboard', () => {
     render(<ProfileCompletionDashboard {...mockProps} />);
-    
+
     expect(screen.getByText('Profile Completion')).toBeInTheDocument();
     expect(screen.getByText('Complete your gym profile to attract more members')).toBeInTheDocument();
   });
 
   it('displays completion sections', () => {
     render(<ProfileCompletionDashboard {...mockProps} />);
-    
+
     expect(screen.getByText('Basic Information')).toBeInTheDocument();
     expect(screen.getByText('Working Hours')).toBeInTheDocument();
     expect(screen.getByText('Amenities & Equipment')).toBeInTheDocument();
@@ -81,7 +80,7 @@ describe('ProfileCompletionDashboard', () => {
 
   it('shows overall progress', () => {
     render(<ProfileCompletionDashboard {...mockProps} />);
-    
+
     expect(screen.getByText('Overall Progress')).toBeInTheDocument();
     // Should show some completion percentage
     expect(screen.getByText(/\d+%/)).toBeInTheDocument();
@@ -89,13 +88,13 @@ describe('ProfileCompletionDashboard', () => {
 
   it('displays next recommended action when not complete', () => {
     render(<ProfileCompletionDashboard {...mockProps} />);
-    
+
     expect(screen.getByText('Recommended Next Step')).toBeInTheDocument();
   });
 
   it('calls onSectionNavigate when section is clicked', () => {
     render(<ProfileCompletionDashboard {...mockProps} />);
-    
+
     const basicInfoSection = screen.getByText('Basic Information').closest('div');
     if (basicInfoSection) {
       basicInfoSection.click();
