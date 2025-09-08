@@ -1,13 +1,13 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import TicketDetailPage from "@/components/new-support/TicketDetailPage";
+import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
-import { toast } from "sonner";
-import TicketDetailsPage from "@/components/simple-support/TicketDetailsPage";
 import { SendMessageInput, UpdateTicketStatusInput } from "@/types/simple-support";
 import { useUser } from "@clerk/nextjs";
-import { Card, CardContent } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function SuperAdminTicketDetailPage() {
   const params = useParams();
@@ -80,7 +80,7 @@ export default function SuperAdminTicketDetailPage() {
   }
 
   return (
-    <TicketDetailsPage
+    <TicketDetailPage
       ticket={ticketData.ticket}
       currentUserId={ticketData.currentUserId}
       currentUserName={user.fullName || user.firstName || 'Support'}

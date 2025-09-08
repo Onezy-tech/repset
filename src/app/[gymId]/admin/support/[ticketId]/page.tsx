@@ -1,17 +1,14 @@
 "use client";
 
-import TicketDetailsPage from "@/components/simple-support/TicketDetailsPage";
-import { Card, CardContent } from "@/components/ui/card";
+import TicketDetailPage from "@/components/new-support/TicketDetailPage";
 import { api } from "@/lib/api";
 import { SendMessageInput, UpdateTicketStatusInput } from "@/types/simple-support";
 import { useUser } from "@clerk/nextjs";
-import { Loader2 } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { toast } from "sonner";
 
 export default function AdminTicketDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const { user } = useUser();
   const ticketId = params.ticketId as string;
   const gymId = params.gymId as string;
@@ -56,37 +53,37 @@ export default function AdminTicketDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <Card>
-          <CardContent className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin" />
-            <span className="ml-2">Loading ticket details...</span>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto mb-4"></div>
+          <p className="text-white text-lg">Loading ticket details...</p>
+        </div>
       </div>
     );
   }
 
   if (!ticketData?.ticket || !user) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <Card>
-          <CardContent className="text-center py-12">
-            <p className="text-gray-500">Ticket not found or access denied.</p>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i className="ri-error-warning-line text-2xl text-white"></i>
+          </div>
+          <p className="text-white text-lg">Ticket not found or access denied.</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <TicketDetailsPage
+    <TicketDetailPage
       ticket={ticketData.ticket as any}
       currentUserId={ticketData.currentUserId}
       currentUserName={user.fullName || user.firstName || 'Admin'}
       currentUserRole="ADMIN"
-      isSupportUser={false} // Admins can't change ticket status, only super admins can
+      isSupportUser={false} // Admins have limited status management (can reopen closed tickets or mark as resolved)
       onSendMessage={handleSendMessage}
+      onUpdateTicketStatus={handleUpdateTicketStatus}
       onRefreshTicket={refetch}
       backUrl={`/${gymId}/admin/support`}
     />
