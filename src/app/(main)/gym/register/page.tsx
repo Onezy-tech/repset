@@ -1,22 +1,46 @@
-// app/(admin)/register-gym/page.tsx
-"use client";
+import OptimizedRegistrationPage from "@/components/register/OptimizedRegistrationPage";
+import { Metadata } from "next";
 
-import { GymRegistrationForm } from "@/components/register/GymRegistrationForm";
+export const metadata: Metadata = {
+  title: "Register Your Gym - Quick & Easy Setup | Repset",
+  description: "Start your gym's digital transformation in minutes. Register with just the essentials and complete your profile later. Free trial available.",
+  keywords: [
+    "gym registration",
+    "fitness center setup",
+    "gym management software",
+    "quick gym registration",
+    "gym software trial",
+    "fitness business setup"
+  ],
+  openGraph: {
+    title: "Register Your Gym - Quick & Easy Setup | Repset",
+    description: "Start your gym's digital transformation in minutes. Register with just the essentials and complete your profile later.",
+    type: "website",
+    url: "/gym/register",
+    images: [
+      {
+        url: "/images/gym-registration-og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Repset Gym Registration - Quick Setup"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Register Your Gym - Quick & Easy Setup | Repset",
+    description: "Start your gym's digital transformation in minutes. Register with just the essentials and complete your profile later.",
+    images: ["/images/gym-registration-og.jpg"]
+  },
+  robots: {
+    index: true,
+    follow: true
+  },
+  alternates: {
+    canonical: "/gym/register"
+  }
+};
 
-
-export default function RegisterGymPage() {
-  return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-gray-900/90 via-gray-900/80 to-gray-900/60 relative">
-      {/* Animated background overlay for gym feel */}
-      <div
-        className="absolute inset-0 pointer-events-none bg-[url('https://readdy.ai/api/search-image?query=Modern%20high-tech%20gym%20interior%20with%20sleek%20equipment%2C%20professional%20lighting%2C%20minimalist%20design%2C%20red%20accent%20colors%2C%20futuristic%20fitness%20technology%2C%20clean%20architectural%20lines%2C%20motivational%20atmosphere&width=1920&height=1080&seq=hero1&orientation=landscape')] bg-cover bg-center opacity-20 blur-sm"
-        aria-hidden="true"
-      />
-      
-      {/* Registration form */}
-      <div className="relative z-10 w-full">
-        <GymRegistrationForm />
-      </div>
-    </div>
-  );
+export default function StreamlinedRegisterGymPage() {
+  return <OptimizedRegistrationPage />;
 }

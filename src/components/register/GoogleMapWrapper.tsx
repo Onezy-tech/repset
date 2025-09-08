@@ -22,6 +22,7 @@ const mapOptions: google.maps.MapOptions = {
   streetViewControl: false,
   mapTypeControl: false,
   fullscreenControl: false,
+  mapId: "gym-location-map", // Required for Advanced Markers
 };
 
 export default function GoogleMapWrapper({
@@ -62,18 +63,6 @@ export default function GoogleMapWrapper({
         position={{ lat: latitude, lng: longitude }}
         draggable={draggableMarker}
         onDragEnd={onMarkerDragEnd}
-        icon={{
-          url:
-            "data:image/svg+xml;charset=UTF-8," +
-            encodeURIComponent(`
-              <svg width="28" height="28" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="16" cy="16" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
-                <circle cx="16" cy="16" r="3" fill="#ffffff"/>
-              </svg>
-            `),
-          scaledSize: new google.maps.Size(28, 28),
-          anchor: new google.maps.Point(14, 14),
-        }}
       />
     </GoogleMap>
   );

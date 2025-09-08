@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
 import Header from "@/components/main/home/Header";
+import React from "react";
 
 export default function AdminLayout({
   children,

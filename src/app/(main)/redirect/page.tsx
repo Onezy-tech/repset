@@ -1,17 +1,23 @@
 import {
-    checkForPendingInvitations,
-    getServerAuthSession,
-    getUserByClerkId,
-    getUserProfilesAndRoles,
+  checkForPendingInvitations,
+  getServerAuthSession,
+  getUserByClerkId,
+  getUserProfilesAndRoles,
 } from "@/lib/auth";
+import { extractAllUserGyms } from "@/lib/gymUtils";
 import { isSuperAdmin } from "@/lib/superAdminAuth";
 import { redirect } from "next/navigation";
 
-type Props = {};
+interface PageProps {
+  searchParams: { [key: string]: string | string[] | undefined };
+}
 
-const page = async (props: Props) => {
+const page = async ({ searchParams }: PageProps) => {
   const session = await getServerAuthSession();
   if (!session) redirect("/sign-in");
+  
+  // Check if user wants to force gym selection
+  const forceSelect = searchParams.select === "true";
 
   // Check for pending invitations before proceeding
   const pendingInviteId = await checkForPendingInvitations(session.user.id);
@@ -36,88 +42,48 @@ const page = async (props: Props) => {
     redirect("/sign-in");
   }
 
-  // Priority 1: Admin Profile - Check for gym admin access
-  if (userWithRoles.adminProfile) {
-    const { createdGyms, managedGyms } = userWithRoles.adminProfile;
+  // Extract all gyms the user has access to
+  const allGyms = extractAllUserGyms(userWithRoles);
 
-    // Combine created and managed gyms, prioritizing created gyms
-    const allAdminGyms = [
-      ...createdGyms,
-      ...managedGyms.filter(
-        (managed) => !createdGyms.some((created) => created.id === managed.id)
-      ),
-    ];
-
-
-    if (allAdminGyms.length > 0) {
-      // Redirect to the most recently created/managed gym's admin dashboard
-      redirect(`/${allAdminGyms[0]?.id}/admin/dashboard`);
-    } else {
-      // Admin exists but has no gyms, redirect to gym registration
+  // If user has no gyms, check if they have admin profile for gym registration
+  if (allGyms.length === 0) {
+    if (userWithRoles.adminProfile) {
       redirect("/gym/register");
+    } else {
+      redirect("/explore");
     }
   }
 
-  // Priority 2: Member Profile - Check for active gym memberships
-  if (userWithRoles.memberProfile) {
-    const activeSubscriptions =
-      userWithRoles.memberProfile.gymSubscriptions.filter(
-        (sub) => sub.plan.gym && sub.plan.gym.status === "ACTIVE"
-      );
-
-    if (activeSubscriptions.length > 0) {
-      const gymId = activeSubscriptions[0]?.plan.gym?.id;
-      if (gymId) {
-        redirect(`/${gymId}/member/me/dashboard`);
-      }
-    }
+  // If user has multiple gyms OR force selection is requested, redirect to gym selection page
+  if (allGyms.length > 1 || (forceSelect && allGyms.length > 0)) {
+    redirect("/gym/select");
   }
 
-  // Priority 3: Staff Profile - Check for active staff roles
-  if (userWithRoles.staffProfile) {
-    const activeRoleAssignments =
-      userWithRoles.staffProfile.roleAssignments.filter(
-        (assignment) =>
-          assignment.roleDefinition.gym &&
-          assignment.roleDefinition.gym.status === "ACTIVE"
-      );
-
-    if (activeRoleAssignments.length > 0) {
-      const gymId = activeRoleAssignments[0]?.roleDefinition.gym?.id;
-      if (gymId) {
-        redirect(`/${gymId}/staff/dashboard`);
-      }
-    }
-  }
-
-  // Priority 4: UserRoles - Check for any gym-specific roles (fallback)
-  if (userWithRoles.userRoles && userWithRoles.userRoles.length > 0) {
-    const activeUserRoles = userWithRoles.userRoles.filter(
-      (role) => role.gym && role.gym.status === "ACTIVE"
-    );
-
-    if (activeUserRoles.length > 0) {
-      const role = activeUserRoles[0];
-      const gymId = role?.gym?.id;
-
-      if (role && gymId) {
-        // Redirect based on role type
-        switch (role.role) {
+  // If user has exactly one gym, redirect to it
+  if (allGyms.length === 1) {
+    const gym = allGyms[0];
+    if (gym) {
+      let redirectUrl = "";
+      
+      switch (gym.role) {
         case "ADMIN":
-          redirect(`/${gymId}/admin/dashboard`);
+          redirectUrl = `/${gym.id}/admin/dashboard`;
+          break;
         case "STAFF":
-          redirect(`/${gymId}/staff/dashboard`);
+          redirectUrl = `/${gym.id}/staff/dashboard`;
+          break;
         case "MEMBER":
-          redirect(`/${gymId}/member/me/dashboard`);
+          redirectUrl = `/${gym.id}/member/me/dashboard`;
+          break;
         default:
-          redirect(`/${gymId}/member/me/dashboard`);
-        }
+          redirectUrl = `/${gym.id}/member/me/dashboard`;
       }
+      
+      redirect(redirectUrl);
     }
   }
 
-  // If user exists but has no active profiles or roles, redirect to explore page
-  // This could happen for new users who haven't set up any profiles yet
+  // Fallback - should not reach here
   redirect("/explore");
 };
 

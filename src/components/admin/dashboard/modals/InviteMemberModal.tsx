@@ -2,7 +2,7 @@
 import { api } from "@/trpc/provider";
 import { useUser } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 interface InviteMemberModalProps {
@@ -88,6 +88,19 @@ export default function InviteMemberModal({
       enabled: !!formData.gymId,
     });
 
+  // Check if email already exists in gym
+  const { data: existingMembers } = api.gym.members.getMembers.useQuery(
+    { 
+      gymId: formData.gymId, 
+      search: formData.email.trim(),
+      limit: 1 
+    },
+    { 
+      enabled: !!formData.gymId && !!formData.email.trim() && formData.email.includes('@'),
+      refetchOnWindowFocus: false,
+    }
+  );
+
   // Get admin profile
   const { data: adminProfile } = api.user.getAdminProfile.useQuery(undefined, {
     enabled: isOpen && !!user,
@@ -104,8 +117,17 @@ export default function InviteMemberModal({
       onSuccess?.();
     },
     onError: (error: any) => {
-      toast.error(error.message || "Failed to send invitation");
-      console.error("Failed to create invite:", error);
+      const errorMessage = error.message || "Failed to send invitation";
+      
+      if (errorMessage.includes("already has access to the gym")) {
+        toast.error("This user is already a member of this gym", {
+          description: "Check the member list or try a different email address.",
+          duration: 5000,
+        });
+      } else {
+        toast.error(errorMessage);
+      }
+      
     },
   });
 
@@ -160,32 +182,11 @@ export default function InviteMemberModal({
     }
   }, [adminProfile]);
 
-  // Handle keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!isOpen) return;
-
-      if (event.key === "Escape") {
-        handleClose();
-      } else if (event.key === "ArrowRight" && currentStep < steps.length - 1) {
-        if (validateStep(currentStep)) {
-          handleNext();
-        }
-      } else if (event.key === "ArrowLeft" && currentStep > 0) {
-        handlePrevious();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, currentStep]);
-
-  useEffect(() => {
-    const selectedPlan = gymPlans.find((plan) => plan.id === formData.planId);
-    if (selectedPlan) {
-      setFormData((prev) => ({ ...prev, paymentAmount: selectedPlan.price }));
+  const handleClose = useCallback(() => {
+    if (!isSubmitting) {
+      onClose();
     }
-  }, [formData.planId, gymPlans]);
+  }, [isSubmitting, onClose]);
 
   // Calculate final amount after discount
   const calculateFinalAmount = () => {
@@ -200,7 +201,7 @@ export default function InviteMemberModal({
     }
   };
 
-  const validateStep = (step: number): boolean => {
+  const validateStep = useCallback((step: number): boolean => {
     const newErrors: ValidationErrors = {};
 
     switch (step) {
@@ -210,6 +211,8 @@ export default function InviteMemberModal({
           newErrors.email = "Email is required";
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
           newErrors.email = "Please enter a valid email";
+        } else if (existingMembers?.data?.members && existingMembers.data.members.length > 0) {
+          newErrors.email = "This email is already associated with a member in this gym";
         }
         if (!formData.phone.trim()) {
           newErrors.phone = "Phone is required";
@@ -254,17 +257,44 @@ export default function InviteMemberModal({
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  };
+  }, [formData, existingMembers]);
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (validateStep(currentStep)) {
       setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
     }
-  };
+  }, [validateStep, currentStep, steps.length]);
 
-  const handlePrevious = () => {
+  const handlePrevious = useCallback(() => {
     setCurrentStep((prev) => Math.max(prev - 1, 0));
-  };
+  }, []);
+
+  // Handle keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!isOpen) return;
+
+      if (event.key === "Escape") {
+        handleClose();
+      } else if (event.key === "ArrowRight" && currentStep < steps.length - 1) {
+        if (validateStep(currentStep)) {
+          handleNext();
+        }
+      } else if (event.key === "ArrowLeft" && currentStep > 0) {
+        handlePrevious();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, currentStep, steps.length, handleClose, validateStep, handleNext, handlePrevious]);
+
+  useEffect(() => {
+    const selectedPlan = gymPlans.find((plan) => plan.id === formData.planId);
+    if (selectedPlan) {
+      setFormData((prev) => ({ ...prev, paymentAmount: selectedPlan.price }));
+    }
+  }, [formData.planId, gymPlans]);
 
   const handleSubmit = async () => {
     if (!validateStep(currentStep)) return;
@@ -307,15 +337,9 @@ export default function InviteMemberModal({
 
       await createInviteMutation.mutateAsync(inviteData);
     } catch (error) {
-      console.error("Failed to send invite:", error);
+      
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleClose = () => {
-    if (!isSubmitting) {
-      onClose();
     }
   };
 
@@ -479,9 +503,27 @@ export default function InviteMemberModal({
                               className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${
                                 errors.email
                                   ? "border-red-500"
+                                  : existingMembers?.data?.members && existingMembers.data.members.length > 0
+                                  ? "border-yellow-500"
                                   : "border-gray-700 focus:border-red-500"
                               }`}
                             />
+                            {existingMembers?.data?.members && existingMembers.data.members.length > 0 && (
+                              <div className="mt-2 p-3 bg-yellow-900/20 border border-yellow-600/30 rounded-lg">
+                                <div className="flex items-start gap-2">
+                                  <i className="ri-alert-line text-yellow-400 mt-0.5"></i>
+                                  <div className="flex-1">
+                                    <p className="text-yellow-400 text-sm font-medium">
+                                      User Already Exists
+                                    </p>
+                                    <p className="text-yellow-300 text-xs mt-1">
+                                      This email is already associated with a member in this gym. 
+                                      Check the member list or use a different email address.
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
                             {errors.email && (
                               <p className="text-red-400 text-sm mt-1">
                                 {errors.email}

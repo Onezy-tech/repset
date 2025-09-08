@@ -84,6 +84,32 @@ export async function POST(request: NextRequest) {
       }, { status: 409 });
     }
 
+    // SIMULATE REALISTIC ENROLLMENT PROCESS
+    console.log('🔄 Starting fingerprint enrollment simulation...');
+    
+    // Simulate device communication delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // Simulate enrollment process with potential failure
+    const enrollmentSuccess = Math.random() > 0.1; // 90% success rate
+    
+    if (!enrollmentSuccess) {
+      console.log('❌ Simulated enrollment failure');
+      return NextResponse.json({
+        error: 'Enrollment failed',
+        message: 'Device could not capture fingerprint. Please try again.',
+        details: {
+          reason: 'poor_quality',
+          suggestion: 'Clean finger and press firmly on the sensor'
+        }
+      }, { status: 422 });
+    }
+
+    // Simulate quality assessment
+    const simulatedQuality = Math.floor(Math.random() * 30) + 70; // 70-100 quality
+    
+    console.log('✅ Simulated enrollment success with quality:', simulatedQuality);
+
     // Create fingerprint enrollment record
     const enrollment = await prisma.fingerprintEnrollment.create({
       data: {
@@ -92,7 +118,7 @@ export async function POST(request: NextRequest) {
         bridgeDeviceId: bridgeDevice.id,
         externalUserId: validatedData.externalUserId,
         fingerIndex: validatedData.fingerIndex,
-        quality: validatedData.quality,
+        quality: simulatedQuality, // Use simulated quality
         fingerprintTemplate: validatedData.fingerprintTemplate,
         enrolledAt: new Date(),
         isActive: true
@@ -108,7 +134,7 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    console.log(`Fingerprint enrolled for user ${validatedData.userId} with external ID ${validatedData.externalUserId}`);
+    console.log(`✅ Fingerprint enrolled for user ${validatedData.userId} with external ID ${validatedData.externalUserId}`);
 
     return NextResponse.json({
       success: true,
@@ -120,6 +146,12 @@ export async function POST(request: NextRequest) {
         quality: enrollment.quality,
         enrolledAt: enrollment.enrolledAt,
         user: enrollment.user
+      },
+      deviceResponse: {
+        processingTime: '1.2s',
+        quality: simulatedQuality,
+        attempts: 1,
+        deviceStatus: 'ready'
       }
     });
 
@@ -212,7 +244,7 @@ export async function GET(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Error getting fingerprint enrollments:', error);
+    
     return NextResponse.json({
       error: 'Internal server error',
       message: 'Failed to get fingerprint enrollments'

@@ -1,5 +1,6 @@
 "use client";
 
+import { DuplicateUserAlert } from "@/components/ui/DuplicateUserAlert";
 import InlineLoader from "@/components/ui/InlineLoader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -114,6 +115,19 @@ export default function AddMemberPage() {
       { enabled: Boolean(gymId) }
     );
 
+  // Check if email already exists in gym
+  const { data: existingMembers } = api.gym.members.getMembers.useQuery(
+    { 
+      gymId, 
+      search: email.trim(),
+      limit: 1 
+    },
+    { 
+      enabled: !!gymId && !!email.trim() && email.includes('@'),
+      refetchOnWindowFocus: false,
+    }
+  );
+
   useEffect(() => {
     if (gymData?.success) {
       setGym(gymData.data);
@@ -127,7 +141,16 @@ export default function AddMemberPage() {
       router.push(`/${gymId}/admin/invites/members`);
     },
     onError: (err) => {
-      toast.error(`Failed: ${err.message}`);
+      const errorMessage = err.message || "Failed to send invitation";
+      
+      if (errorMessage.includes("already has access to the gym")) {
+        toast.error("User Already Has Access", {
+          description: "This user is already a member of this gym. Check the member list or use a different email address.",
+          duration: 6000,
+        });
+      } else {
+        toast.error(`Failed: ${errorMessage}`);
+      }
     },
   });
 
@@ -139,6 +162,8 @@ export default function AddMemberPage() {
     if (!email.trim()) errs.email = "Email is required.";
     else if (!/\S+@\S+\.\S+/.test(email))
       errs.email = "Please enter a valid email.";
+    else if (existingMembers?.data?.members && existingMembers.data.members.length > 0)
+      errs.email = "This email is already associated with a member in this gym.";
     if (!phone.trim()) errs.phone = "Phone is required.";
     else if (!/^\+?\d{7,15}$/.test(phone.trim()))
       errs.phone = "Use digits only, 7–15 characters (e.g. +919876543210).";
@@ -372,10 +397,24 @@ export default function AddMemberPage() {
                       placeholder="member@example.com"
                       aria-invalid={!!errors.email}
                       className={`pl-9 text-black ${
-                        errors.email ? "border-destructive" : ""
+                        errors.email 
+                          ? "border-destructive" 
+                          : existingMembers?.data?.members && existingMembers.data.members.length > 0
+                          ? "border-yellow-500"
+                          : ""
                       }`}
                     />
                   </div>
+                  {existingMembers?.data?.members && existingMembers.data.members.length > 0 && (
+                    <div className="mt-2">
+                      <DuplicateUserAlert
+                        email={email}
+                        userType="member"
+                        onViewExisting={() => router.push(`/${gymId}/admin/management/members`)}
+                        onChangeEmail={() => setEmail("")}
+                      />
+                    </div>
+                  )}
                   <p className="text-xs text-black">
                     They'll receive an invitation link at this address.
                   </p>

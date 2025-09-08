@@ -30,10 +30,19 @@ jobs:
     - name: Check for relevant changes
       id: changes
       run: |
-        if git diff --name-only ${{ github.event.before }}..${{ github.sha }} | grep -E "\.(ts|tsx|js|jsx|json)$|package.*json|prisma/" > /dev/null; then
+        # Always build on master branch pushes or if we can't determine changes
+        if [[ "${{ github.ref }}" == "refs/heads/master" ]] || [[ -z "${{ github.event.before }}" ]]; then
           echo "should-build=true" >> $GITHUB_OUTPUT
+          echo "Building: master branch or initial commit"
         else
-          echo "should-build=false" >> $GITHUB_OUTPUT
+          # Check for relevant file changes
+          if git diff --name-only ${{ github.event.before }}..${{ github.sha }} | grep -E "\.(ts|tsx|js|jsx|json)$|package.*json|prisma/|\.yml$|\.yaml$" > /dev/null; then
+            echo "should-build=true" >> $GITHUB_OUTPUT
+            echo "Building: relevant files changed"
+          else
+            echo "should-build=false" >> $GITHUB_OUTPUT
+            echo "Skipping: no relevant files changed"
+          fi
         fi
 
     - name: Set up Node.js
@@ -45,7 +54,8 @@ jobs:
 
     - name: Install dependencies
       if: steps.changes.outputs.should-build == 'true'
-      run: npm ci --prefer-offline --no-audit
+      run: |
+        npm ci --prefer-offline --no-audit || npm install --prefer-offline --no-audit
 
     - name: Cache Prisma
       if: steps.changes.outputs.should-build == 'true'
@@ -65,6 +75,12 @@ jobs:
     - name: Type-check
       if: steps.changes.outputs.should-build == 'true'
       run: npx tsc --noEmit
+      env:
+        # Required for TypeScript compilation - use valid format dummy values for CI
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuZXhhbXBsZS5jb20k
+        CLERK_SECRET_KEY: sk_test_Y2xlcmsuZXhhbXBsZS5jb20k
+        DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
+        SKIP_ENV_VALIDATION: true
 
   # Job 2: Build (only if quick checks pass)
   build:
@@ -83,7 +99,8 @@ jobs:
         cache: 'npm'
 
     - name: Install dependencies
-      run: npm ci --prefer-offline --no-audit
+      run: |
+        npm ci --prefer-offline --no-audit || npm install --prefer-offline --no-audit
 
     - name: Cache Next.js build
       uses: actions/cache@v3
@@ -105,6 +122,18 @@ jobs:
       run: npx prisma generate
 
     - name: Build project
-      run: npm run build
+      run: npm run build:ci
       env:
         NODE_ENV: production
+        # Required for Next.js build - use valid format dummy values for CI
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuZXhhbXBsZS5jb20k
+        CLERK_SECRET_KEY: sk_test_Y2xlcmsuZXhhbXBsZS5jb20k
+        CLERK_WEBHOOK_SECRET: whsec_dummy_webhook_secret_for_ci
+        DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
+        NEXTAUTH_SECRET: dummy_secret_for_ci_build_only
+        NEXTAUTH_URL: http://localhost:3000
+        NEXT_PUBLIC_APP_URL: http://localhost:3000
+        NEXT_PUBLIC_APP_NAME: Repset
+        UPLOADTHING_SECRET: sk_live_dummy_uploadthing_secret
+        UPLOADTHING_APP_ID: dummy_uploadthing_app_id
+        SKIP_ENV_VALIDATION: true

@@ -40,6 +40,8 @@ const nextConfig = {
     ignoreBuildErrors: false,
   },
 
+
+
   // ESLint configuration
   eslint: {
     ignoreDuringBuilds: true,

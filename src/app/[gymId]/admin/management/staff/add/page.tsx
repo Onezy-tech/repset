@@ -1,23 +1,24 @@
 // app/admin/[id]/management/staff/add/page.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { api } from "@/trpc";
+import { DuplicateUserAlert } from "@/components/ui/DuplicateUserAlert";
 import InlineLoader from "@/components/ui/InlineLoader";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
-import { toast } from "sonner";
+import { api } from "@/trpc";
 import { Gym, GymRole } from "@/types/types";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export default function AddStaffPage() {
   const [gym, setGym] = useState<Gym | null>(null);
@@ -53,6 +54,19 @@ export default function AddStaffPage() {
     { enabled: Boolean(gymId) }
   );
 
+  // Check if email already exists in gym (for staff, we can check members too)
+  const { data: existingMembers } = api.gym.members.getMembers.useQuery(
+    { 
+      gymId, 
+      search: email.trim(),
+      limit: 1 
+    },
+    { 
+      enabled: !!gymId && !!email.trim() && email.includes('@'),
+      refetchOnWindowFocus: false,
+    }
+  );
+
   useEffect(() => {
     if (gymData?.success) {
       setGym(gymData.data);
@@ -68,7 +82,16 @@ export default function AddStaffPage() {
     },
     onError: (err) => {
       console.error("Invite error:", err);
-      toast.error(`Failed: ${err.message}`);
+      const errorMessage = err.message || "Failed to send invitation";
+      
+      if (errorMessage.includes("already has access to the gym")) {
+        toast.error("User Already Has Access", {
+          description: "This user is already a staff member of this gym. Check the staff list or use a different email address.",
+          duration: 6000,
+        });
+      } else {
+        toast.error(`Failed: ${errorMessage}`);
+      }
     },
   });
 
@@ -78,6 +101,7 @@ export default function AddStaffPage() {
     if (!name.trim()) errs.name = "Name is required";
     if (!email.trim()) errs.email = "Email is required";
     else if (!/\S+@\S+\.\S+/.test(email)) errs.email = "Invalid email";
+    else if (existingMembers?.data?.members && existingMembers.data.members.length > 0) errs.email = "This email is already associated with a user in this gym";
     if (!phone.trim()) errs.phone = "Phone is required";
     else if (!/^\+?\d{7,15}$/.test(phone.trim())) errs.phone = "Invalid phone";
     if (!startDate) errs.startDate = "Start date is required";
@@ -114,28 +138,14 @@ export default function AddStaffPage() {
     });
 
     const isValid = validate();
-    console.log(
-      "Validation result:",
-      isValid,
-      "Admin profile:",
-      !!adminProfile
-    );
+    
 
     if (!isValid || !adminProfile) {
-      console.log("Validation failed or no admin profile");
+      
       return;
     }
 
-    console.log("Sending invite mutation with data:", {
-      gymId,
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      role,
-      startDate: startDate!.toISOString(),
-      salary: salary!,
-      invitedByAdminProfileId: adminProfile.id,
-    });
+    
 
     invite.mutate({
       gymId,
@@ -191,18 +201,22 @@ export default function AddStaffPage() {
 
   // 8) Render form
   return (
-    <div className="mx-auto">
-      <Card className="shadow-md bg-white rounded-lg">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between mb-6">
+    <div className="mx-auto max-w-4xl">
+      <Card className="shadow-xl border border-gray-800/50 bg-gradient-to-br from-gray-900/95 to-gray-800/95 backdrop-blur-xl">
+        <CardContent className="p-8">
+          <div className="flex items-center justify-between mb-8">
             <Link
               href={`/${gymId}/admin/management/staff`}
-              className="text-gray-600 hover:text-gray-800"
+              className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors duration-200 group"
             >
-              ← Back
+              <i className="ri-arrow-left-line text-lg group-hover:-translate-x-1 transition-transform duration-200"></i>
+              Back to Staff
             </Link>
-            <h1 className="text-2xl font-bold text-gray-900">Invite Staff</h1>
-            <div /> {/* spacer */}
+            <div className="text-center">
+              <h1 className="text-3xl font-bold text-white mb-1">Invite Staff Member</h1>
+              <p className="text-gray-400 text-sm">Add a new team member to your gym</p>
+            </div>
+            <div className="w-20" /> {/* spacer for balance */}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -240,8 +254,24 @@ export default function AddStaffPage() {
                   if (errors.email) setErrors((e) => ({ ...e, email: "" }));
                 }}
                 placeholder="member@example.com"
-                className={`text-black ${errors.email ? "border-red-500" : ""}`}
+                className={`text-black ${
+                  errors.email 
+                    ? "border-red-500" 
+                    : existingMembers?.data?.members && existingMembers.data.members.length > 0
+                    ? "border-yellow-500"
+                    : ""
+                }`}
               />
+              {existingMembers?.data?.members && existingMembers.data.members.length > 0 && (
+                <div className="mt-2">
+                  <DuplicateUserAlert
+                    email={email}
+                    userType="staff"
+                    onViewExisting={() => router.push(`/${gymId}/admin/management/staff`)}
+                    onChangeEmail={() => setEmail("")}
+                  />
+                </div>
+              )}
               {errors.email && (
                 <p className="mt-1 text-sm text-red-600">{errors.email}</p>
               )}
