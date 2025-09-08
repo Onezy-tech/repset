@@ -107,9 +107,9 @@ export default function TicketDetailPage({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
+    <div className="h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 flex flex-col overflow-hidden!important">
       {/* Header */}
-      <div className="bg-gray-900/50 border-b border-gray-700/50 px-8 py-6 backdrop-blur-sm">
+      <div className="bg-gray-900/50 border-b border-gray-700/50 px-8 py-6 backdrop-blur-sm flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link
@@ -141,9 +141,9 @@ export default function TicketDetailPage({
         </div>
       </div>
 
-      <div className="flex h-[calc(100vh-120px)]">
+      <div className="flex flex-1 min-h-0">
         {/* Ticket Details Panel */}
-        <div className="w-80 bg-gray-900/30 border-r border-gray-700/50 p-6 overflow-y-auto backdrop-blur-sm">
+        <div className="bg-gray-900/30 border-r border-gray-700/50 p-6 overflow-y-auto backdrop-blur-sm flex-shrink-0">
           <div className="space-y-6">
             {/* Ticket Info */}
             <div className="bg-gray-800/30 rounded-xl p-5 border border-gray-700/30 hover:bg-gray-800/40 transition-all duration-200">
@@ -243,7 +243,7 @@ export default function TicketDetailPage({
         </div>
 
         {/* Chat Interface - Modern Chat */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <ModernChat
             ticketId={ticket.id}
             messages={ticket.messages || []}

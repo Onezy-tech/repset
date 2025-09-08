@@ -135,6 +135,14 @@
     - _Requirements: 4.3, 4.4, 5.1_
 
 - [ ] 7. Implement role-specific KPI calculations
+
+
+
+
+
+
+
+
   - Create utility functions to calculate role-specific metrics for KPI cards
   - Implement member/staff personal ticket statistics
   - Add admin gym-specific metrics and team performance calculations

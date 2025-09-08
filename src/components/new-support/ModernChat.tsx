@@ -154,10 +154,10 @@ export default function ModernChat({
                                     animate={{ scale: connectionState.isConnected ? [1, 1.2, 1] : 1 }}
                                     transition={{ duration: 1.5, repeat: Infinity }}
                                     className={`w-2 h-2 rounded-full ${connectionState.isConnected
-                                            ? "bg-green-400"
-                                            : connectionState.isConnecting
-                                                ? "bg-yellow-400"
-                                                : "bg-red-400"
+                                        ? "bg-green-400"
+                                        : connectionState.isConnecting
+                                            ? "bg-yellow-400"
+                                            : "bg-red-400"
                                         }`}
                                 />
                                 <span className="text-sm text-gray-400">
@@ -225,15 +225,15 @@ export default function ModernChat({
                                     transition={{ delay: index * 0.1 }}
                                     className={`flex ${isCurrentUser ? "justify-end" : "justify-start"}`}
                                 >
-                                    <div className={`flex items-end gap-3 max-w-[80%] ${isCurrentUser ? "flex-row-reverse" : "flex-row"}`}>
+                                    <div className={`flex items-end gap-3 max-w-[60%] ${isCurrentUser ? "flex-row-reverse" : "flex-row"}`}>
                                         {/* Avatar */}
                                         <motion.div
                                             whileHover={{ scale: 1.1 }}
                                             className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm flex-shrink-0 ${isCurrentUser
-                                                    ? "bg-gradient-to-br from-red-500 to-red-600"
-                                                    : senderInfo.role === "support"
-                                                        ? "bg-gradient-to-br from-blue-500 to-blue-600"
-                                                        : "bg-gradient-to-br from-gray-600 to-gray-700"
+                                                ? "bg-gradient-to-br from-red-500 to-red-600"
+                                                : senderInfo.role === "support"
+                                                    ? "bg-gradient-to-br from-blue-500 to-blue-600"
+                                                    : "bg-gradient-to-br from-gray-600 to-gray-700"
                                                 }`}
                                         >
                                             {senderInfo.imageUrl ? (
@@ -248,22 +248,22 @@ export default function ModernChat({
                                         </motion.div>
 
                                         {/* Message Content */}
-                                        <div className={`flex flex-col ${isCurrentUser ? "items-end" : "items-start"}`}>
+                                        <div className={`flex flex-col min-w-0 ${isCurrentUser ? "items-end" : "items-start"}`}>
                                             {/* Sender Info */}
                                             <div className={`flex items-center gap-2 mb-1 ${isCurrentUser ? "flex-row-reverse" : "flex-row"}`}>
-                                                <span className="text-sm font-medium text-gray-300">
+                                                <span className="text-sm font-medium text-gray-300 truncate">
                                                     {isCurrentUser ? "You" : senderInfo.name}
                                                 </span>
                                                 {senderInfo.role === "support" && !isCurrentUser && (
                                                     <motion.span
                                                         whileHover={{ scale: 1.05 }}
-                                                        className="px-2 py-1 bg-blue-500/20 text-blue-400 text-xs font-medium rounded-full border border-blue-500/30"
+                                                        className="px-2 py-1 bg-blue-500/20 text-blue-400 text-xs font-medium rounded-full border border-blue-500/30 flex-shrink-0"
                                                     >
                                                         <i className="ri-customer-service-line mr-1"></i>
                                                         Support
                                                     </motion.span>
                                                 )}
-                                                <span className="text-xs text-gray-500">
+                                                <span className="text-xs text-gray-500 flex-shrink-0">
                                                     {formatDistanceToNow(new Date(message.createdAt), { addSuffix: true })}
                                                 </span>
                                             </div>
@@ -271,19 +271,19 @@ export default function ModernChat({
                                             {/* Message Bubble */}
                                             <motion.div
                                                 whileHover={{ scale: 1.02 }}
-                                                className={`relative p-4 rounded-2xl max-w-full ${isCurrentUser
-                                                        ? "bg-gradient-to-br from-red-500 to-red-600 text-white rounded-br-md"
-                                                        : "bg-gray-800/50 text-gray-100 rounded-bl-md border border-gray-700/50"
+                                                className={`relative p-4 rounded-2xl min-w-0 max-w-full ${isCurrentUser
+                                                    ? "bg-gradient-to-br from-red-500 to-red-600 text-white rounded-br-md"
+                                                    : "bg-gray-800/50 text-gray-100 rounded-bl-md border border-gray-700/50"
                                                     }`}
                                             >
-                                                <p className="whitespace-pre-wrap break-words text-base leading-relaxed">
+                                                <p className="whitespace-pre-wrap break-words text-base leading-relaxed overflow-wrap-anywhere">
                                                     {message.content}
                                                 </p>
 
                                                 {/* Message tail */}
                                                 <div className={`absolute bottom-0 w-4 h-4 ${isCurrentUser
-                                                        ? "right-0 bg-red-600 transform rotate-45 translate-x-2 translate-y-2"
-                                                        : "left-0 bg-gray-800/50 border-l border-b border-gray-700/50 transform rotate-45 -translate-x-2 translate-y-2"
+                                                    ? "right-0 bg-red-600 transform rotate-45 translate-x-2 translate-y-2"
+                                                    : "left-0 bg-gray-800/50 border-l border-b border-gray-700/50 transform rotate-45 -translate-x-2 translate-y-2"
                                                     }`} />
                                             </motion.div>
                                         </div>
