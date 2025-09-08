@@ -184,7 +184,7 @@ export async function updateGym(
     }
 
     // Handle Prisma errors
-    if (error.code === 'P2002') {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') {
       throw new TRPCError({
         code: "CONFLICT",
         message: "A gym with this name already exists"
