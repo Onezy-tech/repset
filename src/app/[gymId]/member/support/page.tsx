@@ -91,6 +91,7 @@ export default function MemberSupportPage() {
           tickets={tickets as any}
           loading={isLoading}
           userRole="member"
+          onNewTicket={handleNewTicket}
         />
 
         {/* Create Ticket Modal */}

@@ -100,6 +100,7 @@ export default function StaffSupportPage() {
           tickets={filteredTickets as any}
           loading={isLoading}
           userRole="staff"
+          onNewTicket={handleNewTicket}
         />
 
         {/* Create Ticket Modal */}

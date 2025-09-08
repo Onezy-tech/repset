@@ -96,6 +96,7 @@ export default function AdminSupportPage() {
           tickets={tickets as any}
           loading={isLoading}
           userRole="admin"
+          onNewTicket={handleNewTicket}
         />
 
         {/* Create Ticket Modal */}
