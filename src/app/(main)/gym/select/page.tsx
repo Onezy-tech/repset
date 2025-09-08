@@ -1,6 +1,7 @@
 import GymSelector from "@/components/gym/GymSelector";
 import { getServerAuthSession, getUserProfilesAndRoles } from "@/lib/auth";
 import { extractAllUserGyms } from "@/lib/gymUtils";
+import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 
 export default async function GymSelectPage() {
@@ -28,7 +29,7 @@ export default async function GymSelectPage() {
     const gym = allGyms[0];
     if (gym) {
       let redirectUrl = "";
-      
+
       switch (gym.role) {
         case "ADMIN":
           redirectUrl = `/${gym.id}/admin/dashboard`;
@@ -42,7 +43,7 @@ export default async function GymSelectPage() {
         default:
           redirectUrl = `/${gym.id}/member/me/dashboard`;
       }
-      
+
       redirect(redirectUrl);
     }
   }
@@ -53,7 +54,7 @@ export default async function GymSelectPage() {
     const clerkUser = await currentUser();
     userEmail = clerkUser?.emailAddresses[0]?.emailAddress || "";
   } catch (error) {
-    
+
   }
 
   return <GymSelector gyms={allGyms} userEmail={userEmail} />;
