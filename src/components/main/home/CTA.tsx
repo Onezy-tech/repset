@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import Link from "next/link";
+import { useRef } from "react";
 
 export default function CTA() {
   const ref = useRef(null);
@@ -83,20 +84,22 @@ export default function CTA() {
             transition={{ duration: 0.8, delay: 0.6 }}
             className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center mb-8 sm:mb-12 px-4"
           >
-            <motion.button
-              whileHover={{
-                scale: 1.05,
-                boxShadow: "0 20px 40px rgba(239, 68, 68, 0.4)",
-              }}
-              whileTap={{ scale: 0.95 }}
-              className="group relative bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-8 sm:px-10 py-3 sm:py-4 rounded-xl text-base sm:text-lg font-bold transition-all duration-300 shadow-xl overflow-hidden w-full sm:w-auto whitespace-nowrap"
-            >
-              <span className="relative z-10 flex items-center justify-center">
-                Start Free Trial
-                <i className="ri-arrow-right-line ml-2 group-hover:translate-x-1 transition-transform duration-200"></i>
-              </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-red-600 to-red-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            </motion.button>
+            <Link href="/gym/register">
+              <motion.div
+                whileHover={{
+                  scale: 1.05,
+                  boxShadow: "0 20px 40px rgba(239, 68, 68, 0.4)",
+                }}
+                whileTap={{ scale: 0.95 }}
+                className="group relative bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-8 sm:px-10 py-3 sm:py-4 rounded-xl text-base sm:text-lg font-bold transition-all duration-300 shadow-xl overflow-hidden w-full sm:w-auto whitespace-nowrap cursor-pointer"
+              >
+                <span className="relative z-10 flex items-center justify-center">
+                  Start Free Trial
+                  <i className="ri-arrow-right-line ml-2 group-hover:translate-x-1 transition-transform duration-200"></i>
+                </span>
+                <div className="absolute inset-0 bg-gradient-to-r from-red-600 to-red-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              </motion.div>
+            </Link>
 
             <motion.button
               whileHover={{ scale: 1.05 }}

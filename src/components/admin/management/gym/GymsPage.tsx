@@ -1,20 +1,22 @@
 // src/app/gym/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import InlineLoader from "@/components/ui/InlineLoader";
+import { isOpenNow } from "@/lib/time-utils";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ErrorDisplay } from "./ErrorDisplay";
-import { isOpenNow } from "@/lib/time-utils";
 
 // Reuse existing content cards
 
 // New admin-shell UI from the second snippet
 
+import BridgeManagement from "@/components/gym/BridgeManagement";
 import { api } from "@/trpc";
+import { useParams } from "next/navigation";
 import {
   GymAmenities,
   GymAttendance,
@@ -31,19 +33,16 @@ import {
   GymStaff,
   GymSwitcher,
   GymWorkingHours,
+  ProfileCompletionDashboard
 } from "./comprehensive";
-import { GymDetailsCard } from "./GymDetailsCard";
-import { GymAdmins } from "./GymAdmins";
-import { GymTrainers } from "./GymTrainers";
-import { GymMembersOverview } from "./GymMembersOverview";
-import BridgeManagement from "@/components/gym/BridgeManagement";
-import { useParams } from "next/navigation";
+import { Button } from "../../../ui/button";
+import { calculateOverallCompletion } from "../../../../lib/gym-completion-utils";
 
 const sections = [
   { id: "overview", label: "Overview", icon: "ri-dashboard-line" },
-  { id: "info", label: "Basic Info", icon: "ri-information-line" },
-  { id: "gallery", label: "Gallery", icon: "ri-image-line" },
-  { id: "schedule", label: "Schedule", icon: "ri-calendar-line" },
+  { id: "info", label: "Basic Info", icon: "ri-information-line", hasCompletion: true },
+  { id: "gallery", label: "Gallery", icon: "ri-image-line", hasCompletion: true },
+  { id: "schedule", label: "Schedule", icon: "ri-calendar-line", hasCompletion: true },
   { id: "staff", label: "Staff", icon: "ri-team-line" },
   { id: "plans", label: "Plans", icon: "ri-vip-crown-line" },
   { id: "members", label: "Members", icon: "ri-group-line" },
@@ -81,7 +80,7 @@ function GymsPageInner() {
       const gymId = Array.isArray(gymIdFromParams) ? gymIdFromParams[0] : gymIdFromParams;
       setSelectedGymId(gymId);
     }
-  }, []);
+  }, [gymIdFromParams]);
 
   if (loadingGyms) return <InlineLoader />;
   if (errGyms || !myGymsResp?.success) {
@@ -126,6 +125,25 @@ function GymsPageInner() {
     isCurrentlyOpen: isOpenNow(g.workingHours),
   }));
 
+  // Calculate completion data for the selected gym
+  const completionData = gym ? calculateOverallCompletion(gym) : null;
+  
+  // Map sections to their completion status
+  const getSectionCompletion = (sectionId: string) => {
+    if (!completionData) return null;
+    
+    const sectionMap: Record<string, string> = {
+      info: "Basic Information",
+      schedule: "Working Hours", 
+      gallery: "Branding"
+    };
+    
+    const sectionName = sectionMap[sectionId];
+    if (!sectionName) return null;
+    
+    return completionData.sections.find(s => s.name === sectionName);
+  };
+
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Top bar with gym switcher + quick actions */}
@@ -149,6 +167,38 @@ function GymsPageInner() {
       {/* Branded admin header for the selected gym */}
       <GymHeader gymId={selectedGymId} />
 
+      {/* Profile completion status banner */}
+      {completionData && completionData.overallPercentage < 100 && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-4"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-blue-500/20 p-2">
+                <i className="ri-information-line text-blue-400" />
+              </div>
+              <div>
+                <h3 className="font-medium text-blue-400">
+                  Complete Your Profile ({completionData.overallPercentage}%)
+                </h3>
+                <p className="text-sm text-gray-300">
+                  {completionData.totalSections - completionData.completedSections} sections remaining to maximize your gym's visibility
+                </p>
+              </div>
+            </div>
+            <Button
+              size="sm"
+              onClick={() => setActiveSection("overview")}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              View Progress
+            </Button>
+          </div>
+        </motion.div>
+      )}
+
       {/* Section navigation */}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
@@ -171,6 +221,17 @@ function GymsPageInner() {
             >
               <i className={`${s.icon} text-sm`} />
               {s.label}
+              {s.hasCompletion && (() => {
+                const completion = getSectionCompletion(s.id);
+                if (completion) {
+                  return (
+                    <div className={`ml-1 h-2 w-2 rounded-full ${
+                      completion.isCompleted ? 'bg-green-400' : 'bg-yellow-400'
+                    }`} />
+                  );
+                }
+                return null;
+              })()}
             </motion.button>
           ))}
         </div>
@@ -186,6 +247,20 @@ function GymsPageInner() {
         {activeSection === "overview" && (
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8">
             <div className="xl:col-span-2 space-y-6">
+              <ProfileCompletionDashboard 
+                gymId={selectedGymId} 
+                onSectionNavigate={(sectionId) => {
+                  // Map completion sections to actual navigation sections
+                  const sectionMap: Record<string, string> = {
+                    description: "info",
+                    hours: "schedule", 
+                    amenities: "info",
+                    branding: "gallery"
+                  };
+                  const targetSection = sectionMap[sectionId] || sectionId;
+                  setActiveSection(targetSection);
+                }}
+              />
               <BridgeManagement gymId={selectedGymId} />
               <GymBasicInfo gymId={selectedGymId} />
               <GymWorkingHours gymId={selectedGymId} />
@@ -200,13 +275,16 @@ function GymsPageInner() {
         )}
 
         {activeSection === "info" && (
-          <GymBasicInfo gymId={selectedGymId} expanded />
+          <div className="space-y-6">
+            <GymBasicInfo gymId={selectedGymId} expanded showCompletionIndicator />
+            <GymAmenities gymId={selectedGymId} showCompletionIndicator />
+          </div>
         )}
         {activeSection === "gallery" && (
-          <GymImageGallery gymId={selectedGymId} />
+          <GymImageGallery gymId={selectedGymId} showCompletionIndicator />
         )}
         {activeSection === "schedule" && (
-          <GymWorkingHours gymId={selectedGymId} expanded />
+          <GymWorkingHours gymId={selectedGymId} expanded showCompletionIndicator />
         )}
         {activeSection === "staff" && <GymStaff gymId={selectedGymId} />}
         {activeSection === "plans" && <GymPlans gymId={selectedGymId} />}

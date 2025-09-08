@@ -5,60 +5,63 @@
  * Add cover photo selection and image management features
  */
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { api } from "@/trpc";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FileUpload } from "@/components/ui/file-upload";
-import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { calculateSectionCompletion } from "@/lib/gym-completion-utils";
 import {
-  Images,
-  Grid3X3,
-  LayoutGrid,
-  Upload,
-  Edit3,
-  Trash2,
-  Star,
-  MoreVertical,
-  Eye,
-  Download,
-  Copy,
-  ChevronLeft,
-  ChevronRight,
-  X,
-} from "lucide-react";
-import {
-  cardVariants,
-  staggerContainer,
-  staggerItem,
+    cardVariants,
+    staggerContainer,
+    staggerItem,
 } from "@/lib/motion-config";
+import { api } from "@/trpc";
 import { GymImage, GymImageType } from "@/types/types";
+import { motion } from "framer-motion";
+import {
+    ChevronLeft,
+    ChevronRight,
+    Copy,
+    Download,
+    Edit3,
+    Eye,
+    Grid3X3,
+    Images,
+    LayoutGrid,
+    MoreVertical,
+    Star,
+    Trash2,
+    Upload,
+    X,
+} from "lucide-react";
+import React, { useState } from "react";
+import { toast } from "sonner";
+import SectionCompletionIndicator from "./SectionCompletionIndicator";
 
 interface GymImageGalleryProps {
   gymId: string;
+  showCompletionIndicator?: boolean;
 }
 
 type ViewMode = "grid" | "carousel";
 
-const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId }) => {
+const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletionIndicator = false }) => {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [selectedImage, setSelectedImage] = useState<GymImage | null>(null);
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
@@ -77,6 +80,9 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId }) => {
   } = api.gym.byId.getGymById.useQuery({ id: gymId }, { enabled: !!gymId });
 
   const gym = gymResponse?.data;
+  
+  // Calculate completion status for this section
+  const completionData = gym ? calculateSectionCompletion(gym, 'Branding') : null;
   const images = gym?.images || [];
 
   // Update gym mutation
@@ -272,6 +278,17 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId }) => {
             <p className="text-sm text-muted-foreground mt-1">
               Manage gym photos and visual content
             </p>
+            {showCompletionIndicator && completionData && (
+              <div className="mt-2">
+                <SectionCompletionIndicator
+                  sectionName="Branding"
+                  isCompleted={completionData.isCompleted}
+                  completionPercentage={completionData.completionPercentage}
+                  priority="medium"
+                  size="sm"
+                />
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <div className="flex items-center border rounded-lg">

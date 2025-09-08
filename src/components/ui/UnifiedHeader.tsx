@@ -42,6 +42,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import GymSwitcherWrapper from "@/components/gym/GymSwitcherWrapper";
 import { Button } from "@/components/ui/button";
 import {
     CommandDialog,
@@ -417,6 +418,11 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                 orientation="vertical"
                 className="hidden h-6 md:inline-flex border-gray-700"
               />
+
+              {/* Gym Switcher */}
+              {gymId && (
+                <GymSwitcherWrapper currentGymId={gymId} />
+              )}
             </div>
 
             {/* Center: Command trigger (desktop) */}

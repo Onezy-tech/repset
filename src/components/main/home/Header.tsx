@@ -17,7 +17,6 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { id: "home", label: "Home", href: "/" },
   { id: "features", label: "Features", href: "/features" },
-  { id: "explore", label: "Explore", href: "/explore" },
   { id: "pricing", label: "Pricing", href: "/pricing" },
   { id: "about", label: "About", href: "/about" },
   { id: "contact", label: "Contact", href: "/contact" },
@@ -69,38 +68,53 @@ export default function Header() {
       ? activeSection === id
       : isPathActive(href);
 
+    // Special styling for "Register You Gym" button
+    const isRegisterButton = id === "explore";
+
     if (href.startsWith("/")) {
       return (
         <Link
           href={href}
-          className={`relative px-1 py-0.5 font-medium transition-all duration-200 hover:scale-105 ${
-            isActive ? "text-red-400" : "text-gray-300 hover:text-red-400"
+          className={`relative font-medium transition-all duration-200 hover:scale-105 ${
+            isRegisterButton
+              ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-4 py-2 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 animate-pulse"
+              : `px-1 py-0.5 ${
+                  isActive ? "text-red-400" : "text-gray-300 hover:text-red-400"
+                }`
           }`}
           aria-current={isActive ? "page" : undefined}
         >
           {label}
-          <span
-            className={`absolute left-0 bottom-0 h-[2px] bg-red-500 transition-all ${
-              isActive ? "w-full" : "w-0"
-            }`}
-          />
+          {!isRegisterButton && (
+            <span
+              className={`absolute left-0 bottom-0 h-[2px] bg-red-500 transition-all ${
+                isActive ? "w-full" : "w-0"
+              }`}
+            />
+          )}
         </Link>
       );
     } else {
       return (
         <button
           onClick={() => handleClick(href, id)}
-          className={`relative px-1 py-0.5 font-medium transition-all duration-200 hover:scale-105 ${
-            isActive ? "text-red-400" : "text-gray-300 hover:text-red-400"
+          className={`relative font-medium transition-all duration-200 hover:scale-105 ${
+            isRegisterButton
+              ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-4 py-2 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 animate-pulse"
+              : `px-1 py-0.5 ${
+                  isActive ? "text-red-400" : "text-gray-300 hover:text-red-400"
+                }`
           }`}
           aria-current={isActive ? "page" : undefined}
         >
           {label}
-          <span
-            className={`absolute left-0 bottom-0 h-[2px] bg-red-500 transition-all ${
-              isActive ? "w-full" : "w-0"
-            }`}
-          />
+          {!isRegisterButton && (
+            <span
+              className={`absolute left-0 bottom-0 h-[2px] bg-red-500 transition-all ${
+                isActive ? "w-full" : "w-0"
+              }`}
+            />
+          )}
         </button>
       );
     }
@@ -163,7 +177,7 @@ export default function Header() {
                     Login
                   </motion.button>
                 </SignInButton>
-                <SignUpButton mode="modal">
+                <Link href="/gym/register" >
                   <motion.button
                     whileHover={{
                       scale: 1.05,
@@ -174,10 +188,22 @@ export default function Header() {
                   >
                     Free Trial
                   </motion.button>
-                </SignUpButton>
+                </Link>
               </>
             ) : (
               <>
+               <Link href="/gym/register" >
+                  <motion.button
+                    whileHover={{
+                      scale: 1.05,
+                      boxShadow: "0 10px 20px rgba(239, 68, 68, 0.3)",
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer"
+                  >
+                    Free Trial
+                  </motion.button>
+                </Link>
                 <Link
                   href="/redirect"
                   className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap"
@@ -233,13 +259,17 @@ export default function Header() {
               const isActive = href.startsWith("#")
                 ? activeSection === id
                 : isPathActive(href);
+              const isRegisterButton = id === "explore";
+              
               return (
                 <motion.button
                   key={id}
                   onClick={() => handleClick(href, id)}
                   whileTap={{ scale: 0.95 }}
                   className={`block w-full text-left px-4 py-3 rounded-lg transition-all duration-200 font-medium ${
-                    isActive
+                    isRegisterButton
+                      ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg animate-pulse"
+                      : isActive
                       ? "text-red-400 bg-gray-800/50"
                       : "text-gray-300 hover:text-red-400 hover:bg-gray-800/50"
                   }`}

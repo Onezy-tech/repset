@@ -10,6 +10,18 @@ export const workingHoursSchema = z.object({
   isOpen: z.boolean().default(true), // Whether the gym is open on this day
 });
 
+// Minimal gym creation schema for streamlined registration
+export const createMinimalGymInput = z.object({
+  name: z.string().min(1, "Gym name is required").max(100, "Gym name must be less than 100 characters"),
+  address: z.string().min(1, "Address is required"),
+  phone: z.string().min(1, "Phone number is required"),
+  email: z.string().email("Please enter a valid email address"),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  timezone: z.string().default("Asia/Kolkata"),
+});
+
+// Full gym creation schema (existing functionality)
 export const createGymInput = z.object({
   name: z.string().min(1, "Gym name is required").max(100, "Gym name must be less than 100 characters"),
   address: z.string().min(1, "Address is required"),

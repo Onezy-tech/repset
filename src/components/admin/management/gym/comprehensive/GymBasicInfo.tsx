@@ -9,41 +9,44 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { api } from "@/trpc";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "sonner";
-import {
-  Edit3,
-  Save,
-  X,
-  Phone,
-  Mail,
-  Globe,
-  MapPin,
-  Clock,
-  Building2,
-} from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { calculateSectionCompletion } from "@/lib/gym-completion-utils";
 import { cardVariants, fadeVariants } from "@/lib/motion-config";
+import { api } from "@/trpc";
+import { motion } from "framer-motion";
+import {
+    Building2,
+    Clock,
+    Edit3,
+    Globe,
+    Mail,
+    MapPin,
+    Phone,
+    Save,
+    X,
+} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
+import SectionCompletionIndicator from "./SectionCompletionIndicator";
 import { GymBasicInfoForm } from "./types";
 
 interface GymBasicInfoProps {
   gymId: string;
   expanded?: boolean;
+  showCompletionIndicator?: boolean;
 }
 
 const TIMEZONES = [
@@ -81,7 +84,7 @@ const InfoRow: React.FC<{
   </div>
 );
 
-const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded }) => {
+const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded, showCompletionIndicator = false }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<GymBasicInfoForm>({
     name: "",
@@ -145,6 +148,9 @@ const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded }) => {
     await updateGymMutation.mutateAsync({ id: gymId, ...formData });
   };
 
+  // Calculate completion status for this section
+  const completionData = gym ? calculateSectionCompletion(gym, 'Basic Information') : null;
+
   if (isLoading) {
     return (
       <Card>
@@ -183,6 +189,17 @@ const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded }) => {
             <p className="mt-1 text-sm text-muted-foreground">
               Contact details and facility information
             </p>
+            {showCompletionIndicator && completionData && (
+              <div className="mt-2">
+                <SectionCompletionIndicator
+                  sectionName="Basic Information"
+                  isCompleted={completionData.isCompleted}
+                  completionPercentage={completionData.completionPercentage}
+                  priority="high"
+                  size="sm"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2">

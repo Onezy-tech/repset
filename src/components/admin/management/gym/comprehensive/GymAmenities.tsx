@@ -6,62 +6,64 @@
  * - Smooth hover + focus states, a11y labels
  */
 
-import React, { useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { api } from "@/trpc";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
-  Dumbbell,
-  Plus,
-  Edit3,
-  Trash2,
-  Search,
-  CheckCircle,
-  XCircle,
-  MoreVertical,
-  Settings,
-  Users,
-  Zap,
-  SlidersHorizontal,
-  Tag,
-} from "lucide-react";
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import { calculateSectionCompletion } from "@/lib/gym-completion-utils";
 import {
-  cardVariants,
-  staggerContainer,
-  staggerItem,
+    cardVariants,
+    staggerContainer,
+    staggerItem,
 } from "@/lib/motion-config";
+import { api } from "@/trpc";
+import { motion } from "framer-motion";
+import {
+    CheckCircle,
+    Dumbbell,
+    Edit3,
+    MoreVertical,
+    Plus,
+    Search,
+    Settings,
+    SlidersHorizontal,
+    Tag,
+    Trash2,
+    Users,
+    XCircle,
+    Zap,
+} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { toast } from "sonner";
+import SectionCompletionIndicator from "./SectionCompletionIndicator";
 import { GymAmenity } from "./types";
 
 interface GymAmenitiesProps {
   gymId: string;
+  showCompletionIndicator?: boolean;
 }
 
 type AmenityCategory = "Equipment" | "Facilities" | "Services" | "Convenience";
@@ -192,7 +194,7 @@ const StatusBadge = ({ available }: { available: boolean }) => (
   </span>
 );
 
-const GymAmenities: React.FC<GymAmenitiesProps> = ({ gymId }) => {
+const GymAmenities: React.FC<GymAmenitiesProps> = ({ gymId, showCompletionIndicator = false }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<
     AmenityCategory | "All"
@@ -211,6 +213,11 @@ const GymAmenities: React.FC<GymAmenitiesProps> = ({ gymId }) => {
     isLoading,
     refetch,
   } = api.gym.byId.getGymById.useQuery({ id: gymId }, { enabled: !!gymId });
+
+  const gym = gymData?.data;
+  
+  // Calculate completion status for this section
+  const completionData = gym ? calculateSectionCompletion(gym, 'Amenities') : null;
 
   // Initialize amenities from gym data or use defaults
   const [amenities, setAmenities] = useState<GymAmenity[]>([]);
@@ -460,6 +467,17 @@ const GymAmenities: React.FC<GymAmenitiesProps> = ({ gymId }) => {
             <p className="mt-1 text-sm text-muted-foreground">
               Manage gym equipment, facilities, and services
             </p>
+            {showCompletionIndicator && completionData && (
+              <div className="mt-2">
+                <SectionCompletionIndicator
+                  sectionName="Amenities"
+                  isCompleted={completionData.isCompleted}
+                  completionPercentage={completionData.completionPercentage}
+                  priority="medium"
+                  size="sm"
+                />
+              </div>
+            )}
           </div>
 
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>

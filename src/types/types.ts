@@ -167,6 +167,55 @@ export enum AttendanceSource {
 }
 
 // =====================================
+// Form State Management Types
+// =====================================
+
+/**
+ * Minimal gym data required for streamlined registration
+ */
+export interface MinimalGymData {
+  name: string;
+  address: {
+    street: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+  };
+  phone: string;
+  email: string;
+  coordinates: {
+    latitude: number;
+    longitude: number;
+  };
+}
+
+/**
+ * Form data preserved in session storage during authentication
+ */
+export interface PreservedFormData {
+  formData: MinimalGymData;
+  timestamp: number;
+  returnUrl: string;
+  sessionId: string;
+}
+
+/**
+ * Form validation errors for minimal gym data
+ */
+export interface FormValidationErrors {
+  name?: string;
+  street?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
+  phone?: string;
+  email?: string;
+  coordinates?: string;
+}
+
+// =====================================
 // Core Entity Types
 // =====================================
 

@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { calculateSectionCompletion } from '@/lib/gym-completion-utils';
 import { cardVariants, fadeVariants, staggerContainer, staggerItem } from '@/lib/motion-config';
 import { api } from '@/trpc';
 import { WorkingHour, WorkingHourInput } from '@/types/types';
@@ -29,10 +30,12 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import SectionCompletionIndicator from './SectionCompletionIndicator';
 
 interface GymWorkingHoursProps {
   gymId: string;
   expanded?: boolean;
+  showCompletionIndicator?: boolean;
 }
 
 interface WorkingHoursState {
@@ -53,7 +56,7 @@ const DAYS = [
   { key: 'Sunday', label: 'Sunday', short: 'Sun' }
 ];
 
-const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = false }) => {
+const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = false, showCompletionIndicator = false }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [workingHours, setWorkingHours] = useState<WorkingHoursState>({});
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -65,6 +68,9 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
   );
 
   const gym = gymResponse?.data;
+
+  // Calculate completion status for this section
+  const completionData = gym ? calculateSectionCompletion(gym, 'Working Hours') : null;
 
   // Update gym mutation
   const updateGymMutation = api.gym.update.updateGym.useMutation({
@@ -298,6 +304,17 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
               <p className="text-sm text-muted-foreground mt-1">
                 Weekly schedule and current status
               </p>
+            )}
+            {showCompletionIndicator && completionData && (
+              <div className="mt-2">
+                <SectionCompletionIndicator
+                  sectionName="Working Hours"
+                  isCompleted={completionData.isCompleted}
+                  completionPercentage={completionData.completionPercentage}
+                  priority="high"
+                  size="sm"
+                />
+              </div>
             )}
           </div>
           <div className="flex items-center gap-2">

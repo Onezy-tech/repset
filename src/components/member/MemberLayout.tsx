@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
+import { useState } from 'react';
 
 
 interface MemberLayoutProps {
@@ -14,7 +14,7 @@ export default function MemberLayout({ children }: MemberLayoutProps) {
   const { gymId } = useParams<{ gymId: string }>();
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="relative min-h-screen bg-black">
       {/* Sidebar */}
       
       {/* Main Content */}

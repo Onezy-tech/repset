@@ -11,8 +11,8 @@ RUN mkdir -p /home/node/.cache && chown -R node:node /home/node
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 
-# Install dependencies
-RUN npm ci
+# Install dependencies (force install ignoring platform issues)
+RUN npm install --force
 
 # Copy source code
 COPY . .

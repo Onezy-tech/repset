@@ -1,23 +1,23 @@
 // src/server/routers/gym/index.ts
 import { router } from "../../trpc";
-import { createGymRouter } from "./createGym";
-import { getGymsRouter } from "./getGyms";
-import { getByIdRouter } from "./getGymById";
-import { updateGymRouter } from "./updateGym";
-import { deleteGymRouter } from "./deleteGym";
-import { myGymsRouter } from "./myGyms";
 import { amenitiesRouter } from "./amenities";
+import { attendanceStatsRouter } from "./attendance/attendanceStats";
+import { createGymRouter } from "./createGym";
+import { deleteGymRouter } from "./deleteGym";
+import { getByIdRouter } from "./getGymById";
+import { getGymsRouter } from "./getGyms";
+import { invitesRouter } from "./invites";
+import { gymMembersRouter } from "./member/gymMembers";
+import { memberInvitesRouter } from "./member/memberInvites";
+import { myGymsRouter } from "./myGyms";
+import { gymPairCodeRouter } from "./pairCode";
+import { gymPaymentsRouter } from "./payments/gymPayments";
 import { createPlanRouter } from "./plans/createPlan";
 import { getGymPlansRouter } from "./plans/getGymPlans";
-import { memberInvitesRouter } from "./member/memberInvites";
-import { gymMembersRouter } from "./member/gymMembers";
-import { staffInvitesRouter } from "./staff/staffInvites";
 import { gymStaffRouter } from "./staff/gymStaff";
+import { staffInvitesRouter } from "./staff/staffInvites";
 import { gymStatusRouter } from "./status";
-import { gymPaymentsRouter } from "./payments/gymPayments";
-import { attendanceStatsRouter } from "./attendance/attendanceStats";
-import { invitesRouter } from "./invites";
-import { gymPairCodeRouter } from "./pairCode";
+import { updateGymRouter } from "./updateGym";
 
 export const gymRouter = router({
   create: createGymRouter,
