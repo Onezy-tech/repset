@@ -177,14 +177,14 @@ export default function TodaysActivity() {
         {/* Today's Stats */}
         <div className="mt-6 pt-6 border-t border-gray-800">
           {/* Streak and Check-in Section */}
-          <div className="mb-6 flex items-center justify-center gap-4">
+          <div className="mb-6 flex items-stretch justify-center gap-4">
             {/* Streak Card */}
-            <div className="relative flex-1 max-w-[200px]">
+            <div className="relative flex-1 max-w-[200px] min-h-[180px]">
               {/* Glow effect */}
               <div className="absolute inset-0 bg-gradient-to-br from-orange-400 via-red-500 to-yellow-500 rounded-2xl blur-lg opacity-60 animate-pulse"></div>
 
               {/* Main streak card */}
-              <div className="relative bg-gradient-to-br from-orange-500 via-red-500 to-red-600 p-6 rounded-2xl shadow-2xl border border-orange-400/30">
+              <div className="relative bg-gradient-to-br from-orange-500 via-red-500 to-red-600 p-6 rounded-2xl shadow-2xl border border-orange-400/30 h-full flex items-center justify-center">
                 <div className="text-center">
                   {/* Fire icon with glow */}
                   <div className="relative mb-3">
@@ -220,7 +220,7 @@ export default function TodaysActivity() {
                 }`}></div>
 
               {/* Main check-in card */}
-              <div className={`relative p-6 rounded-2xl shadow-2xl ${todayCheckedIn
+              <div className={`relative p-6 rounded-2xl shadow-2xl h-full flex items-center justify-center ${todayCheckedIn
                 ? 'bg-gradient-to-br from-blue-500 via-cyan-500 to-cyan-600 border border-blue-400/30'
                 : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border border-gray-400/30'
                 }`}>
