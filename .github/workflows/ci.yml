@@ -1,5 +1,5 @@
 name: CI/CD pipeline
-
+# Everything works
 on:
   push:
     branches:
