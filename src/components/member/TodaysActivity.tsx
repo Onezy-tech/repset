@@ -1,22 +1,38 @@
 
 'use client';
 
+import { api } from '@/lib/api';
+import { useParams } from "next/navigation";
+import { useMemo } from 'react';
+
 // TODO: Import existing hooks from your system
 // import { useMeasurements, useBodyStats } from '@/hooks/useMeasurements';
-// import { api } from '@/lib/api';
 // import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
 // import { differenceInDays, format, isToday } from 'date-fns';
 
 /* 
  * TODO: DATA SOURCES FROM EXISTING SYSTEM
  * 
- * 1. WORKOUT STREAK:
- *    - Source: Calculate from existing ProgressSection workout data
- *    - Use: workoutRoutines array from ProgressSection.tsx (lines 59-85)
- *    - Logic: Count consecutive days with completed workouts from routine.lastWorkout
- *    - Hook: Extend existing api.memberProfile queries to include workout sessions
+ * 1. CHECK-IN STREAK:
+ *    - Source: Calculate from Attendance model (checkInAt dates)
+ *    - Logic: Count consecutive days with check-ins, excluding gym closed days
+ *    - Break streak: When user doesn't check-in on gym open days
+ *    - Hook: Create useAttendanceData hook to fetch attendance records
+ *    - API: Add memberProfile.getAttendanceStats endpoint
  * 
- * 2. WORKOUT TIME:
+ * 2. CHECK-IN STATUS:
+ *    - Source: Attendance model for today's check-in record
+ *    - Logic: Check if user has checkInAt record for today
+ *    - Display: "CHECKED IN" vs "NOT CHECKED" status
+ *    - Hook: Use existing attendance data or create useCheckInStatus
+ * 
+ * 3. SUBSCRIPTION DAYS:
+ *    - Source: GymSubscription model (startDate, currentPeriodEnd)
+ *    - Logic: Count total days in subscription period
+ *    - Count checked-in days from Attendance records within subscription period
+ *    - Hook: Extend existing subscription data or create useSubscriptionStats
+ * 
+ * 4. WORKOUT TIME:
  *    - Source: Aggregate from WorkoutProgress.tsx workoutData (lines 8-16)
  *    - Current data: workoutData.duration for today vs yesterday
  *    - Hook: Use existing workout progress data and filter by date
@@ -84,18 +100,64 @@
 
 
 export default function TodaysActivity() {
-  // TODO: Fetch data from existing hooks
+  const params = useParams();
+  const gymId = params.gymId as string;
+
+  // Fetch real-time attendance data
+  const { data: attendanceData, isLoading: attendanceLoading, error: attendanceError } = api.memberProfile.dashboard.getAttendanceStats.useQuery(
+    { gymId },
+    { enabled: !!gymId }
+  );
+
+  // TODO: Fetch other data from existing hooks
   // const { data: profileData } = api.memberProfile.getProfile.useQuery();
   // const memberProfileId = profileData?.data?.id;
   // const { measurements, latest } = useBodyStats(memberProfileId || '');
   // const { data: workoutData } = api.memberProfile.getWorkoutProgress.useQuery();
   // const { data: routineData } = api.memberProfile.getWorkoutRoutines.useQuery();
 
-  // TODO: Calculate streak from existing workout data
-  // const calculateStreak = (workoutSessions: WorkoutSession[]) => {
-  //   // Logic to count consecutive days with workouts
-  //   // Use routine.lastWorkout dates to determine streak
-  // };
+  // Extract real-time data from API response with fallbacks
+  const { todayCheckedIn, checkedInDays, totalSubscriptionDays, currentStreak } = useMemo(() => ({
+    todayCheckedIn: attendanceData?.success && attendanceData?.data?.todayCheckIn !== null,
+    checkedInDays: attendanceData?.data?.checkedInDays || 0,
+    totalSubscriptionDays: attendanceData?.data?.totalSubscriptionDays || 0,
+    currentStreak: attendanceData?.data?.currentStreak || 0,
+  }), [attendanceData]);
+
+  // Show loading state while fetching data
+  if (attendanceLoading) {
+    return (
+      <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-white">Today's Activity</h2>
+          <i className="ri-flashlight-line text-red-400 text-xl"></i>
+        </div>
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+          <span className="ml-3 text-white">Loading activity data...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state if API call fails
+  if (attendanceError) {
+    return (
+      <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-white">Today's Activity</h2>
+          <i className="ri-flashlight-line text-red-400 text-xl"></i>
+        </div>
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <i className="ri-error-warning-line text-red-400 text-4xl mb-3"></i>
+            <p className="text-white mb-2">Failed to load activity data</p>
+            <p className="text-gray-400 text-sm">Please try refreshing the page</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // TODO: Calculate today's metrics
   // const todayWorkoutTime = workoutData?.find(d => isToday(d.date))?.duration || 0;
@@ -114,9 +176,10 @@ export default function TodaysActivity() {
 
         {/* Today's Stats */}
         <div className="mt-6 pt-6 border-t border-gray-800">
-          {/* Streak Section */}
-          <div className="mb-6 flex items-center justify-center">
-            <div className="relative">
+          {/* Streak and Check-in Section */}
+          <div className="mb-6 flex items-center justify-center gap-4">
+            {/* Streak Card */}
+            <div className="relative flex-1 max-w-[200px]">
               {/* Glow effect */}
               <div className="absolute inset-0 bg-gradient-to-br from-orange-400 via-red-500 to-yellow-500 rounded-2xl blur-lg opacity-60 animate-pulse"></div>
 
@@ -132,8 +195,7 @@ export default function TodaysActivity() {
                   </div>
 
                   {/* Streak number */}
-                  {/* TODO: Replace with calculated streak: {calculateStreak(workoutSessions)} */}
-                  <div className="text-4xl font-black text-white mb-1 drop-shadow-lg">5</div>
+                  <div className="text-4xl font-black text-white mb-1 drop-shadow-lg">{currentStreak}</div>
 
                   {/* Days label */}
                   <div className="text-base font-bold text-orange-100 tracking-widest">DAYS STREAK</div>
@@ -143,6 +205,59 @@ export default function TodaysActivity() {
                     <i className="ri-sparkling-2-fill text-lg animate-pulse"></i>
                   </div>
                   <div className="absolute bottom-2 left-2 text-yellow-300 opacity-70">
+                    <i className="ri-sparkling-2-fill text-sm animate-pulse" style={{ animationDelay: '0.5s' }}></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Check-in Ticket Card */}
+            <div className="relative flex-1 max-w-[200px]">
+              {/* Glow effect */}
+              <div className={`absolute inset-0 rounded-2xl blur-lg opacity-60 animate-pulse ${todayCheckedIn
+                ? 'bg-gradient-to-br from-blue-400 via-cyan-500 to-teal-500'
+                : 'bg-gradient-to-br from-gray-400 via-gray-500 to-gray-600'
+                }`}></div>
+
+              {/* Main check-in card */}
+              <div className={`relative p-6 rounded-2xl shadow-2xl ${todayCheckedIn
+                ? 'bg-gradient-to-br from-blue-500 via-cyan-500 to-cyan-600 border border-blue-400/30'
+                : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border border-gray-400/30'
+                }`}>
+                <div className="text-center">
+                  {/* Check-in icon with glow */}
+                  <div className="relative mb-3">
+                    <i className={`text-4xl text-white drop-shadow-lg filter ${todayCheckedIn ? 'ri-calendar-check-fill' : 'ri-calendar-line'
+                      }`}></i>
+                    <div className="absolute inset-0 text-4xl">
+                      <i className={`opacity-50 ${todayCheckedIn
+                        ? 'ri-calendar-check-fill text-cyan-200'
+                        : 'ri-calendar-line text-gray-300'
+                        }`}></i>
+                    </div>
+                  </div>
+
+                  {/* Check-in status */}
+                  <div className="text-lg font-black text-white mb-1 drop-shadow-lg">
+                    {todayCheckedIn ? 'CHECKED IN' : 'NOT CHECKED'}
+                  </div>
+
+                  {/* Days count */}
+                  <div className={`text-sm font-bold tracking-wide ${todayCheckedIn ? 'text-cyan-100' : 'text-gray-300'
+                    }`}>
+                    {totalSubscriptionDays > 0
+                      ? `${checkedInDays} / ${totalSubscriptionDays} DAYS`
+                      : 'NO ACTIVE PLAN'
+                    }
+                  </div>
+
+                  {/* Sparkle effects */}
+                  <div className={`absolute top-2 right-2 opacity-70 ${todayCheckedIn ? 'text-cyan-200' : 'text-gray-300'
+                    }`}>
+                    <i className="ri-sparkling-2-fill text-lg animate-pulse"></i>
+                  </div>
+                  <div className={`absolute bottom-2 left-2 opacity-70 ${todayCheckedIn ? 'text-cyan-200' : 'text-gray-300'
+                    }`}>
                     <i className="ri-sparkling-2-fill text-sm animate-pulse" style={{ animationDelay: '0.5s' }}></i>
                   </div>
                 </div>
