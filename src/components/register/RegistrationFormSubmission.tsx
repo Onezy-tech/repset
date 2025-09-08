@@ -73,7 +73,7 @@ export default function RegistrationFormSubmission({
 
     // Generate unique submission ID for tracking
     const submissionId = `submission_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-    
+
     setSubmissionState(prev => ({
       ...prev,
       submissionId,
@@ -89,18 +89,17 @@ export default function RegistrationFormSubmission({
         retryableSubmit,
         formData
       );
-      
+
       // Success - clear any previous errors
       setSubmissionState(prev => ({
         ...prev,
         lastError: null,
         retryCount: 0,
       }));
-      
+
     } catch (error) {
-      // eslint-disable-next-line no-console
       console.error('Form submission failed:', error);
-      
+
       setSubmissionState(prev => ({
         ...prev,
         lastError: error,
@@ -200,7 +199,7 @@ export default function RegistrationFormSubmission({
           <i className="ri-information-line"></i>
           <span>You can complete additional details from your dashboard later</span>
         </div>
-        
+
         <button
           type="button"
           onClick={handleSubmit}
@@ -256,7 +255,7 @@ export default function RegistrationFormSubmission({
               Unable to complete registration
             </div>
             <div className="text-red-300/80 text-sm mb-4">
-              We've tried multiple times but couldn't complete your registration. 
+              We've tried multiple times but couldn't complete your registration.
               Your form data is safely preserved.
             </div>
             <div className="flex flex-col sm:flex-row gap-2 justify-center">

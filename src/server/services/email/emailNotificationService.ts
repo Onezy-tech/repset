@@ -1,18 +1,18 @@
 // src/server/services/email/emailNotificationService.ts
-import { getEmailService, EmailData } from '@/lib/email';
-import {
-  memberInvitationTemplate,
-  memberInviteReminderTemplate,
-  welcomeEmailTemplate,
-  gymRegistrationNotificationTemplate,
-  paymentConfirmationTemplate,
-  paymentFailedTemplate,
-  classBookingConfirmationTemplate,
-  staffRoleAssignmentTemplate,
-  contactFormTemplate,
-  subscriptionExpiryReminderTemplate,
-} from '@/lib/email-templates';
 import { prisma } from '@/db';
+import { EmailData, getEmailService } from '@/lib/email';
+import {
+    classBookingConfirmationTemplate,
+    contactFormTemplate,
+    gymRegistrationNotificationTemplate,
+    memberInvitationTemplate,
+    memberInviteReminderTemplate,
+    paymentConfirmationTemplate,
+    paymentFailedTemplate,
+    staffRoleAssignmentTemplate,
+    subscriptionExpiryReminderTemplate,
+    welcomeEmailTemplate,
+} from '@/lib/email-templates';
 
 export class EmailNotificationService {
   private emailService;
@@ -548,7 +548,7 @@ export class EmailNotificationService {
     userIds?: string[];
     userRoles?: string[];
   }): Promise<{ sent: number; failed: number }> {
-    let results = { sent: 0, failed: 0 };
+    const results = { sent: 0, failed: 0 };
 
     try {
       let users;
