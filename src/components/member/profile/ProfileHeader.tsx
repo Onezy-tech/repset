@@ -19,6 +19,8 @@ interface ProfileHeaderProps {
   onSave: () => void;
   onCancel: () => void;
   isSaving?: boolean;
+  attendanceStats?: any;
+  attendanceLoading?: boolean;
 }
 
 export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
@@ -31,7 +33,9 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   onStartEdit,
   onSave,
   onCancel,
-  isSaving = false
+  isSaving = false,
+  attendanceStats,
+  attendanceLoading = false
 }) => {
   const [showShareModal, setShowShareModal] = useState(false);
   const params = useParams();
@@ -45,7 +49,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   // Helper functions for membership display
   const getMembershipPlan = () => {
     if (!currentSubscription) return "Free Member";
-    
+
     // Show the actual plan name regardless of status
     const planName = currentSubscription.plan?.name || "Basic Plan";
     return planName;
@@ -55,7 +59,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
     if (!currentSubscription) {
       return { text: "No Subscription", className: "bg-gray-500/20 text-gray-400 border-gray-500/30" };
     }
-    
+
     switch (currentSubscription.status as SubscriptionStatus) {
       case 'ACTIVE':
         return { text: "Active Member", className: "bg-green-500/20 text-green-400 border-green-500/30" };
@@ -108,7 +112,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 {membershipStatus.text}
               </span>
             </div>
-            
+
             {/* Member Info */}
             <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-4 text-gray-400 mb-4 text-sm">
               <div className="flex items-center gap-2">
@@ -125,10 +129,52 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               </div>
             </div>
 
+            {/* Check-in Status and Streak */}
+            {attendanceLoading ? (
+              <div className="mb-4 flex items-center gap-2 text-gray-400 text-sm">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-400"></div>
+                <span>Loading activity...</span>
+              </div>
+            ) : attendanceStats ? (
+              <div className="mb-4 flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-4 text-sm">
+                {/* Check-in Status */}
+                <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${attendanceStats.todayCheckIn
+                  ? 'bg-green-500/10 text-green-400 border-green-500/30'
+                  : 'bg-gray-500/10 text-gray-400 border-gray-500/30'
+                  }`}>
+                  <i className={`text-sm ${attendanceStats.todayCheckIn
+                    ? 'ri-checkbox-circle-fill'
+                    : 'ri-checkbox-blank-circle-line'
+                    }`}></i>
+                  <span className="font-medium">
+                    {attendanceStats.todayCheckIn ? 'Checked In Today' : 'Not Checked In'}
+                  </span>
+                </div>
+
+                {/* Current Streak */}
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border bg-orange-500/10 text-orange-400 border-orange-500/30">
+                  <i className="ri-fire-fill text-sm"></i>
+                  <span className="font-medium">
+                    {attendanceStats.currentStreak} Day{attendanceStats.currentStreak !== 1 ? 's' : ''} Streak
+                  </span>
+                </div>
+
+                {/* Subscription Progress */}
+                {attendanceStats.totalSubscriptionDays > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border bg-blue-500/10 text-blue-400 border-blue-500/30">
+                    <i className="ri-calendar-check-line text-sm"></i>
+                    <span className="font-medium">
+                      {attendanceStats.checkedInDays}/{attendanceStats.totalSubscriptionDays} Days Used
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : null}
+
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
               {!isEditing ? (
-                <button 
+                <button
                   onClick={onStartEdit}
                   className="flex items-center justify-center gap-2 px-4 py-3 sm:py-2 bg-red-500 hover:bg-red-600 rounded-lg text-white font-medium hover:scale-105 transition-all duration-300 touch-manipulation min-h-[44px] sm:min-h-[40px]"
                 >
@@ -158,7 +204,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                   </button>
                 </div>
               )}
-              <button 
+              <button
                 onClick={() => setShowShareModal(true)}
                 className="flex items-center justify-center gap-2 px-4 py-3 sm:py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-medium hover:scale-105 transition-all duration-300 touch-manipulation min-h-[44px] sm:min-h-[40px]"
               >
@@ -172,7 +218,9 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           <div className="w-full lg:w-auto lg:flex-shrink-0">
             <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
               <div className="bg-gray-800/50 rounded-xl p-3 sm:p-4 border border-gray-700/50 transition-all duration-300 hover:bg-gray-800/70 hover:border-gray-600/70 hover:scale-105 cursor-pointer">
-                <div className="text-xl sm:text-2xl font-bold text-white">{stats.checkins}</div>
+                <div className="text-xl sm:text-2xl font-bold text-white">
+                  {attendanceStats?.checkedInDays ?? stats.checkins}
+                </div>
                 <div className="text-xs sm:text-sm text-gray-400">Check-ins</div>
               </div>
               <div className="bg-gray-800/50 rounded-xl p-3 sm:p-4 border border-gray-700/50 transition-all duration-300 hover:bg-gray-800/70 hover:border-gray-600/70 hover:scale-105 cursor-pointer">
@@ -180,17 +228,17 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 <div className="text-xs sm:text-sm text-gray-400">Classes</div>
               </div>
               <div className="bg-gray-800/50 rounded-xl p-3 sm:p-4 border border-gray-700/50 transition-all duration-300 hover:bg-gray-800/70 hover:border-gray-600/70 hover:scale-105 cursor-pointer">
-                <div className="text-xl sm:text-2xl font-bold text-blue-400">
-                  {Math.floor((Date.now() - stats.since.getTime()) / (1000 * 60 * 60 * 24))}
+                <div className="text-xl sm:text-2xl font-bold text-orange-400">
+                  {attendanceStats?.currentStreak ?? 0}
                 </div>
-                <div className="text-xs sm:text-sm text-gray-400">Days</div>
+                <div className="text-xs sm:text-sm text-gray-400">Streak</div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <ShareProfileModal 
+      <ShareProfileModal
         isOpen={showShareModal}
         onClose={() => setShowShareModal(false)}
         profile={profile}

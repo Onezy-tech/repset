@@ -39,6 +39,12 @@ function ProfilePage() {
     isLoading,
     error,
   } = api.memberProfile.getProfileWithStats.useQuery();
+
+  // Fetch attendance stats for check-in and streak data
+  const { data: attendanceData, isLoading: attendanceLoading } = api.memberProfile.dashboard.getAttendanceStats.useQuery(
+    { gymId },
+    { enabled: !!gymId }
+  );
   const updateProfileMutation = api.memberProfile.updateProfile.useMutation({
     onSuccess: () => {
       toast.success("Profile updated successfully!");
@@ -95,6 +101,9 @@ function ProfilePage() {
 
   const subscriptions = profileData?.data?.gymSubscriptions || [];
 
+  // Extract attendance data for check-in and streak info
+  const attendanceStats = attendanceData?.success ? attendanceData.data : null;
+
   // Event handlers
   const startEdit = () => {
     setIsEditing(true);
@@ -137,10 +146,10 @@ function ProfilePage() {
   const completionStatus = draft
     ? getProfileCompletionStatus(draft)
     : {
-        isComplete: false,
-        missingFields: [],
-        completionPercentage: 0,
-      };
+      isComplete: false,
+      missingFields: [],
+      completionPercentage: 0,
+    };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-900 to-gray-950">
@@ -157,12 +166,104 @@ function ProfilePage() {
           onSave={save}
           onCancel={cancel}
           isSaving={updateProfileMutation.isPending}
+          attendanceStats={attendanceStats}
+          attendanceLoading={attendanceLoading}
         />
 
         {/* Profile Completion Status */}
         <div className="mt-4 sm:mt-6">
           <ProfileCompletionStatus completionStatus={completionStatus} />
         </div>
+
+        {/* Activity Overview Section */}
+        {attendanceStats && (
+          <div className="mt-4 sm:mt-6">
+            <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-4 sm:p-6">
+              <div className="flex items-center justify-between mb-4 sm:mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-white">Activity Overview</h2>
+                <i className="ri-flashlight-line text-red-400 text-lg sm:text-xl"></i>
+              </div>
+
+              {/* Activity Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                {/* Check-in Status Card */}
+                <div className={`rounded-lg p-4 border transition-all duration-200 ${attendanceStats.todayCheckIn
+                    ? 'bg-green-500/10 border-green-500/30 hover:border-green-500/50'
+                    : 'bg-gray-800/30 border-gray-700/50 hover:border-gray-600/50'
+                  }`}>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${attendanceStats.todayCheckIn
+                          ? 'bg-green-500/10 border-green-500/20'
+                          : 'bg-gray-500/10 border-gray-500/20'
+                        }`}>
+                        <i className={`text-lg ${attendanceStats.todayCheckIn
+                            ? 'ri-calendar-check-fill text-green-400'
+                            : 'ri-calendar-line text-gray-400'
+                          }`}></i>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-white">
+                          {attendanceStats.todayCheckIn ? 'Checked In' : 'Not Checked'}
+                        </div>
+                        <div className="text-sm text-gray-400">Today's Status</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Current Streak Card */}
+                <div className="bg-orange-500/10 rounded-lg p-4 border border-orange-500/30 hover:border-orange-500/50 transition-all duration-200">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-orange-500/10 rounded-lg flex items-center justify-center border border-orange-500/20">
+                        <i className="ri-fire-fill text-orange-400 text-lg"></i>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-white">{attendanceStats.currentStreak}</div>
+                        <div className="text-sm text-gray-400">Day Streak</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Total Check-ins Card */}
+                <div className="bg-blue-500/10 rounded-lg p-4 border border-blue-500/30 hover:border-blue-500/50 transition-all duration-200">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center border border-blue-500/20">
+                        <i className="ri-calendar-check-line text-blue-400 text-lg"></i>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-white">{attendanceStats.checkedInDays}</div>
+                        <div className="text-sm text-gray-400">Total Check-ins</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Subscription Progress Card */}
+                {attendanceStats.totalSubscriptionDays > 0 && (
+                  <div className="bg-purple-500/10 rounded-lg p-4 border border-purple-500/30 hover:border-purple-500/50 transition-all duration-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center border border-purple-500/20">
+                          <i className="ri-progress-3-line text-purple-400 text-lg"></i>
+                        </div>
+                        <div>
+                          <div className="text-lg font-bold text-white">
+                            {Math.round(attendanceStats.subscriptionProgress)}%
+                          </div>
+                          <div className="text-sm text-gray-400">Plan Usage</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Main Grid Layout */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 mt-4 sm:mt-6">
