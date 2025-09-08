@@ -41,7 +41,7 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "clean": "rm -rf .next node_modules/.cache",
-    "vercel-build": "npm install && prisma generate && next build"
+    "vercel-build": "npm install --legacy-peer-deps && prisma generate && next build"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.25.5",

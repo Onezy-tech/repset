@@ -1,21 +1,10 @@
 {
-  "buildCommand": "npm run vercel-build",
-  "outputDirectory": ".next",
-  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "installCommand": "npm install --legacy-peer-deps",
   "framework": "nextjs",
-  "regions": ["iad1"],
   "functions": {
-    "src/app/api/**/*.ts": {
-      "maxDuration": 10
-    }
-  },
-  "env": {
-    "NODE_ENV": "production"
-  },
-  "build": {
-    "env": {
-      "NODE_ENV": "production",
-      "SKIP_ENV_VALIDATION": "true"
+    "app/api/**/*.ts": {
+      "maxDuration": 30
     }
   }
 }
