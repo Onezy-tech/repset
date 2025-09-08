@@ -1,7 +1,9 @@
-import { router, protectedProcedure } from "../../trpc";
+import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { ApiResponse } from "@/types/types";
+import { protectedProcedure, router } from "../../trpc";
+
+
 
 /**
  * Input validation schemas
@@ -439,4 +441,202 @@ export const memberDashboardRouter = router({
         });
       }
     }),
+
+  /**
+   * Get member attendance stats including check-in status and streak
+   */
+  getAttendanceStats: protectedProcedure
+    .input(getMemberDashboardInput)
+    .query(async ({ ctx, input }) => {
+      if (!ctx.user) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "Authentication required",
+        });
+      }
+
+      try {
+        const { gymId } = input;
+        const userId = ctx.user.id;
+
+        // Get attendance stats using inline function (temporary fix for import issue)
+        const attendanceStats = await getAttendanceStatsInline(ctx.prisma, userId, gymId);
+
+        return {
+          success: true,
+          data: attendanceStats,
+          message: "Attendance stats fetched successfully",
+        } as ApiResponse<typeof attendanceStats>;
+      } catch (error) {
+        console.error("Error in getAttendanceStats:", error);
+        if (error instanceof TRPCError) throw error;
+
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to fetch attendance stats",
+        });
+      }
+    }),
 });
+
+/**
+ * TEMPORARY INLINE FUNCTIONS
+ * These functions are inlined here to fix an import issue with the attendanceService.
+ * TODO: Fix the import issue and move these back to the service file.
+ */
+async function getAttendanceStatsInline(
+  prisma: any,
+  userId: string,
+  gymId: string
+) {
+  try {
+  // Get today's date range
+  const today = new Date();
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
+
+  // Check if user checked in today
+  const todayCheckIn = await prisma.attendance.findFirst({
+    where: {
+      userId,
+      gymId,
+      checkInAt: {
+        gte: startOfToday,
+        lt: endOfToday,
+      },
+    },
+    select: {
+      checkInAt: true,
+      checkOutAt: true,
+    },
+  });
+
+  // Get user's gym subscription to calculate total days
+  const subscription = await prisma.gymSubscription.findFirst({
+    where: {
+      memberProfile: {
+        userId,
+      },
+      plan: {
+        gymId,
+      },
+      status: 'ACTIVE',
+    },
+    include: {
+      plan: true,
+    },
+  });
+
+  // Calculate total subscription days and checked-in days
+  let totalSubscriptionDays = 0;
+  let checkedInDays = 0;
+
+  if (subscription) {
+    const subscriptionStart = subscription.startDate;
+    const subscriptionEnd = subscription.currentPeriodEnd || new Date();
+    const daysDiff = Math.ceil((subscriptionEnd.getTime() - subscriptionStart.getTime()) / (1000 * 60 * 60 * 24));
+    totalSubscriptionDays = Math.max(daysDiff, 0);
+
+    // Count unique days with check-ins during subscription period
+    const checkedInDaysResult = await prisma.attendance.groupBy({
+      by: ['checkInAt'],
+      where: {
+        userId,
+        gymId,
+        checkInAt: {
+          gte: subscriptionStart,
+          lte: subscriptionEnd,
+        },
+      },
+    });
+
+    // Count unique days (group by date only, not time)
+    const uniqueDays = new Set();
+    checkedInDaysResult.forEach((record: any) => {
+      const dateOnly = record.checkInAt.toISOString().split('T')[0];
+      uniqueDays.add(dateOnly);
+    });
+    checkedInDays = uniqueDays.size;
+  }
+
+  // Calculate current streak (simplified version)
+  const currentStreak = await calculateStreakInline(prisma, userId, gymId);
+
+  return {
+    todayCheckIn: todayCheckIn ? {
+      checkInTime: todayCheckIn.checkInAt,
+      checkOutTime: todayCheckIn.checkOutAt,
+      isCheckedIn: !todayCheckIn.checkOutAt,
+    } : null,
+    currentStreak,
+    totalSubscriptionDays,
+    checkedInDays,
+    subscriptionProgress: totalSubscriptionDays > 0 ? (checkedInDays / totalSubscriptionDays) * 100 : 0,
+  };
+  } catch (error) {
+    console.error("Error in getAttendanceStatsInline:", error);
+    // Return default values on error
+    return {
+      todayCheckIn: null,
+      currentStreak: 0,
+      totalSubscriptionDays: 0,
+      checkedInDays: 0,
+      subscriptionProgress: 0,
+    };
+  }
+}
+
+async function calculateStreakInline(
+  prisma: any,
+  userId: string,
+  gymId: string
+): Promise<number> {
+  try {
+    // Get all attendance records for the user at this gym, ordered by date desc
+    const attendanceRecords = await prisma.attendance.findMany({
+      where: {
+        userId,
+        gymId,
+      },
+      select: {
+        checkInAt: true,
+      },
+      orderBy: {
+        checkInAt: 'desc',
+      },
+    });
+
+    if (attendanceRecords.length === 0) {
+      return 0;
+    }
+
+    // Convert attendance records to unique dates
+    const attendanceDates = new Set<string>();
+    attendanceRecords.forEach((record: any) => {
+      const dateOnly = record.checkInAt.toISOString().split('T')[0];
+      attendanceDates.add(dateOnly!);
+    });
+
+    // Calculate streak starting from today (simplified - assume gym is always open)
+    let streak = 0;
+    const today = new Date();
+    
+    for (let i = 0; i < 30; i++) { // Check up to 30 days back
+      const checkDate = new Date(today);
+      checkDate.setDate(today.getDate() - i);
+      const dateString = checkDate.toISOString().split('T')[0];
+      
+      if (attendanceDates.has(dateString!)) {
+        streak++;
+      } else {
+        // Streak is broken
+        break;
+      }
+    }
+
+    return streak;
+  } catch (error) {
+    console.error("Error calculating attendance streak:", error);
+    return 0;
+  }
+}
