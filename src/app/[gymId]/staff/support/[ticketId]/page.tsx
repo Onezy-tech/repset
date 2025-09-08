@@ -1,17 +1,16 @@
 "use client";
 
-import TicketDetailsPage from "@/components/simple-support/TicketDetailsPage";
+import TicketDetailPage from "@/components/new-support/TicketDetailPage";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { SendMessageInput } from "@/types/simple-support";
 import { useUser } from "@clerk/nextjs";
 import { Loader2 } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { toast } from "sonner";
 
 export default function StaffTicketDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const { user } = useUser();
   const ticketId = params.ticketId as string;
   const gymId = params.gymId as string;
@@ -66,7 +65,7 @@ export default function StaffTicketDetailPage() {
   }
 
   return (
-    <TicketDetailsPage
+    <TicketDetailPage
       ticket={ticketData.ticket as any}
       currentUserId={ticketData.currentUserId}
       currentUserName={user.fullName || user.firstName || 'Staff'}

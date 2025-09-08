@@ -1,176 +1,116 @@
 "use client";
 
-import TicketList from "@/components/simple-support/TicketList";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import CreateTicketModal from "@/components/new-support/CreateTicketModal";
+import SupportFilters from "@/components/new-support/SupportFilters";
+import SupportHeader from "@/components/new-support/SupportHeader";
+import SupportKPICards from "@/components/new-support/SupportKPICards";
+import SupportTicketList from "@/components/new-support/SupportTicketList";
 import { api } from "@/lib/api";
-import { SimpleSupportStatus } from "@/types/simple-support";
-import { Plus, RefreshCw } from "lucide-react";
-import Link from "next/link";
-import { useParams } from "next/navigation";
+import { CreateTicketInput, SimpleSupportStatus } from "@/types/simple-support";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function StaffSupportPage() {
   const params = useParams();
+  const router = useRouter();
   const gymId = params.gymId as string;
-  const [statusFilter, setStatusFilter] = useState<SimpleSupportStatus | "all">("all");
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [filters, setFilters] = useState({
+    status: "ALL",
+    priority: "ALL",
+    search: "",
+    category: "ALL"
+  });
 
-  // Fetch staff's tickets
+  // Fetch staff's tickets with enhanced filtering
   const {
     data: ticketsData,
     isLoading,
     refetch,
   } = api.simpleSupport.tickets.getUserTickets.useQuery({
-    status: statusFilter === "all" ? undefined : statusFilter,
+    status: filters.status === "ALL" ? undefined : (filters.status as SimpleSupportStatus),
     limit: 20,
     offset: 0,
+  });
+
+  // Create ticket mutation
+  const createTicketMutation = api.simpleSupport.tickets.create.useMutation({
+    onSuccess: (data) => {
+      router.push(`/${gymId}/staff/support/${data.ticket.id}`);
+      setIsCreateModalOpen(false);
+    },
+    onError: (error) => {
+
+    },
   });
 
   const handleRefresh = () => {
     refetch();
   };
 
+  const handleNewTicket = () => {
+    setIsCreateModalOpen(true);
+  };
+
+  const handleCreateTicket = async (ticketData: CreateTicketInput) => {
+    await createTicketMutation.mutateAsync({
+      ...ticketData,
+      gymId,
+    });
+  };
+
   const tickets = ticketsData?.tickets || [];
-  const total = ticketsData?.total || 0;
+
+  // Filter tickets based on search and other filters
+  const filteredTickets = tickets.filter(ticket => {
+    const matchesSearch = !filters.search ||
+      ticket.subject.toLowerCase().includes(filters.search.toLowerCase()) ||
+      ticket.description.toLowerCase().includes(filters.search.toLowerCase()) ||
+      ticket.createdByUser?.name?.toLowerCase().includes(filters.search.toLowerCase()) ||
+      ticket.createdByUser?.email?.toLowerCase().includes(filters.search.toLowerCase());
+
+    const matchesPriority = filters.priority === "ALL" || ticket.priority === filters.priority;
+
+    return matchesSearch && matchesPriority;
+  });
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Support Tickets
-          </h1>
-          <p className="text-gray-600">
-            Get help from our support team
-          </p>
-        </div>
-        
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            onClick={handleRefresh}
-            disabled={isLoading}
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-          
-          <Link href={`/${gymId}/staff/support/new`}>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              New Ticket
-            </Button>
-          </Link>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <SupportHeader
+          onNewTicket={handleNewTicket}
+          onRefresh={handleRefresh}
+        />
+
+        {/* KPI Cards */}
+        <SupportKPICards
+          tickets={filteredTickets as any}
+          loading={isLoading}
+        />
+
+        {/* Filters */}
+        <SupportFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+        />
+
+        {/* Tickets List */}
+        <SupportTicketList
+          tickets={filteredTickets as any}
+          loading={isLoading}
+          userRole="staff"
+        />
+
+        {/* Create Ticket Modal */}
+        <CreateTicketModal
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          onSubmit={handleCreateTicket}
+          isLoading={createTicketMutation.isPending}
+          gymId={gymId}
+        />
       </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">
-              Total Tickets
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{total}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">
-              Open Tickets
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              {tickets.filter((t: { status: any; }) => t.status === SimpleSupportStatus.OPEN).length}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">
-              Pending Response
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-yellow-600">
-              {tickets.filter((t: { status: any; }) => t.status === SimpleSupportStatus.PENDING).length}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">
-              Resolved
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
-              {tickets.filter((t: { status: any; }) => t.status === SimpleSupportStatus.RESOLVED).length}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filters */}
-      <div className="flex items-center gap-4 mb-6">
-        <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">
-            Filter by Status:
-          </label>
-          <Select
-            value={statusFilter}
-            onValueChange={(value: SimpleSupportStatus | "all") => setStatusFilter(value)}
-          >
-            <SelectTrigger className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Tickets</SelectItem>
-              <SelectItem value={SimpleSupportStatus.OPEN}>Open</SelectItem>
-              <SelectItem value={SimpleSupportStatus.PENDING}>Pending</SelectItem>
-              <SelectItem value={SimpleSupportStatus.RESOLVED}>Resolved</SelectItem>
-              <SelectItem value={SimpleSupportStatus.CLOSED}>Closed</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      {/* Tickets List */}
-      <TicketList
-        tickets={tickets as any}
-        isLoading={isLoading}
-        userRole="staff"
-      />
-
-      {/* Empty State */}
-      {!isLoading && tickets.length === 0 && statusFilter === "all" && (
-        <Card className="mt-8">
-          <CardContent className="text-center py-12">
-            <div className="text-gray-500 mb-4">
-              <h3 className="text-lg font-semibold mb-2">
-                No support tickets yet
-              </h3>
-              <p className="mb-6">
-                Need help? Create a support ticket and our team will assist you.
-              </p>
-              <Link href={`/${gymId}/staff/support/new`}>
-                <Button>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Your First Ticket
-                </Button>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import TicketDetailsPage from "@/components/simple-support/TicketDetailsPage";
+import TicketDetailPage from "@/components/new-support/TicketDetailPage";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { SendMessageInput } from "@/types/simple-support";
@@ -66,7 +66,7 @@ export default function MemberTicketDetailPage() {
   }
 
   return (
-    <TicketDetailsPage
+    <TicketDetailPage
       ticket={ticketData.ticket as any}
       currentUserId={ticketData.currentUserId}
       currentUserName={user.fullName || user.firstName || 'Member'}
