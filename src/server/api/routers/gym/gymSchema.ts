@@ -37,7 +37,7 @@ export const createGymInput = z.object({
   timezone: z.string().default("Asia/Kolkata"),
   workingHours: z.array(workingHoursSchema).optional(),
   amenities: z.array(z.string()).optional(),
-  
+
   // Branding and media fields
   logoUrl: z.string().url("Invalid logo URL").optional(),
   coverImageUrl: z.string().url("Invalid cover image URL").optional(),
@@ -48,7 +48,7 @@ export const createGymInput = z.object({
       order: z.number().default(0),
     })
   ).max(10, "Maximum 10 gallery images allowed").optional(),
-  
+
   // Legacy images field for backward compatibility
   images: z
     .array(
@@ -96,8 +96,8 @@ export const updateGymInput = idInput.merge(
       ])
     ).optional(),
     status: z.nativeEnum(GymStatus).optional(),
-    logoUrl: z.string().url("Invalid logo URL").optional(),
-    coverImageUrl: z.string().url("Invalid cover image URL").optional(),
+    logoUrl: z.union([z.string().url("Invalid logo URL"), z.null()]).optional(),
+    coverImageUrl: z.union([z.string().url("Invalid cover image URL"), z.null()]).optional(),
   })
 );
 
@@ -120,7 +120,7 @@ export const createMemberInviteInput = z.object({
   role: z.nativeEnum(GymRole),
   planId: z.string(),
   invitedByAdminProfileId: z.string(),
-  
+
   // New payment-related fields (optional for backward compatibility)
   paymentDetails: z.object({
     amount: z.number().min(0, "Payment amount must be non-negative"),
@@ -132,11 +132,11 @@ export const createMemberInviteInput = z.object({
     }),
     metadata: z.record(z.any()).optional(),
   }).optional(),
-  
+
   // New subscription details (optional)
   subscriptionDetails: z.object({
     startDate: z.date().min(
-      new Date(Date.now() - 365 * 24 * 60 * 60 * 1000), 
+      new Date(Date.now() - 365 * 24 * 60 * 60 * 1000),
       "Subscription start date cannot be more than 1 year in the past"
     ),
     customPeriodEnd: z.date().optional(),
@@ -148,7 +148,7 @@ export const createMemberInviteInput = z.object({
   }, {
     message: "Custom period end must be after start date",
   }),
-  
+
   // Optional member profile details
   memberDetails: z.object({
     firstName: z.string().min(1, "First name cannot be empty").optional(),

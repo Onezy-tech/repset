@@ -161,7 +161,7 @@ export default function BrandingMediaStep({
           const res = await uploadGallery(validFiles);
           if (res && res.length > 0) {
             const newImages = res.map((file, index) => ({
-              url: file.url,
+              url: file.ufsUrl,
               caption: "",
               order: data.galleryImages.length + index,
             }));
@@ -250,9 +250,8 @@ export default function BrandingMediaStep({
                   Drag & drop or click to browse
                 </p>
                 <div
-                  className={`inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors ${
-                    uploadingLogo || isUploadingLogo ? "opacity-50" : ""
-                  }`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors ${uploadingLogo || isUploadingLogo ? "opacity-50" : ""
+                    }`}
                 >
                   {uploadingLogo || isUploadingLogo ? (
                     <>
@@ -327,9 +326,8 @@ export default function BrandingMediaStep({
                   Drag & drop or click to browse
                 </p>
                 <div
-                  className={`inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors ${
-                    uploadingCover || isUploadingCover ? "opacity-50" : ""
-                  }`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors ${uploadingCover || isUploadingCover ? "opacity-50" : ""
+                    }`}
                 >
                   {uploadingCover || isUploadingCover ? (
                     <>
@@ -380,9 +378,8 @@ export default function BrandingMediaStep({
               Drag & drop multiple images or click to browse
             </p>
             <div
-              className={`inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors ${
-                uploadingGallery || isUploadingGallery ? "opacity-50" : ""
-              }`}
+              className={`inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors ${uploadingGallery || isUploadingGallery ? "opacity-50" : ""
+                }`}
             >
               {uploadingGallery || isUploadingGallery ? (
                 <>
@@ -498,9 +495,8 @@ export default function BrandingMediaStep({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="text-center">
             <div
-              className={`text-2xl font-black ${
-                data.logoUrl ? "text-green-400" : "text-gray-500"
-              }`}
+              className={`text-2xl font-black ${data.logoUrl ? "text-green-400" : "text-gray-500"
+                }`}
             >
               {data.logoUrl ? "1" : "0"}
             </div>
@@ -508,9 +504,8 @@ export default function BrandingMediaStep({
           </div>
           <div className="text-center">
             <div
-              className={`text-2xl font-black ${
-                data.coverImageUrl ? "text-green-400" : "text-gray-500"
-              }`}
+              className={`text-2xl font-black ${data.coverImageUrl ? "text-green-400" : "text-gray-500"
+                }`}
             >
               {data.coverImageUrl ? "1" : "0"}
             </div>
@@ -518,11 +513,10 @@ export default function BrandingMediaStep({
           </div>
           <div className="text-center">
             <div
-              className={`text-2xl font-black ${
-                data.galleryImages.length > 0
+              className={`text-2xl font-black ${data.galleryImages.length > 0
                   ? "text-blue-400"
                   : "text-gray-500"
-              }`}
+                }`}
             >
               {data.galleryImages.length}
             </div>

@@ -120,31 +120,27 @@ export const memberInvitationTemplate = (data: {
   const content = `
     <h2>You're Invited to Join ${data.gymName}!</h2>
     <p>Hi ${data.inviteeName},</p>
-    <p><strong>${data.inviterName}</strong> has invited you to join <strong>${
-    data.gymName
-  }</strong> as a <strong>${data.role.toLowerCase()}</strong>.</p>
+    <p><strong>${data.inviterName}</strong> has invited you to join <strong>${data.gymName
+    }</strong> as a <strong>${data.role.toLowerCase()}</strong>.</p>
     
-    ${
-      data.isPrePopulated
-        ? `
+    ${data.isPrePopulated
+      ? `
     <div class="info-box" style="background-color: #e8f5e8; padding: 15px; border-radius: 5px; margin: 15px 0;">
         <h4 style="color: #2d5a2d; margin-top: 0;">🎉 Your Membership is Ready!</h4>
         <p style="margin-bottom: 5px;">Great news! Your membership has been pre-configured and is ready to use.</p>
         <p style="margin-bottom: 0;"><strong>Simply accept this invitation to start accessing the gym immediately.</strong></p>
     </div>
     `
-        : ""
+      : ""
     }
     
-    ${
-      data.planName || data.subscriptionDetails
-        ? `
+    ${data.planName || data.subscriptionDetails
+      ? `
     <div class="info-box">
         <h4>Membership Details</h4>
         ${data.planName ? `<p><strong>Plan:</strong> ${data.planName}</p>` : ""}
-        ${
-          data.subscriptionDetails
-            ? `
+        ${data.subscriptionDetails
+        ? `
         <p><strong>Status:</strong> ${data.subscriptionDetails.status}</p>
         <p><strong>Start Date:</strong> ${new Date(
           data.subscriptionDetails.startDate
@@ -153,39 +149,35 @@ export const memberInvitationTemplate = (data: {
           data.subscriptionDetails.endDate
         ).toLocaleDateString()}</p>
         `
-            : ""
-        }
+        : ""
+      }
     </div>
     `
-        : ""
+      : ""
     }
     
-    ${
-      data.paymentDetails
-        ? `
+    ${data.paymentDetails
+      ? `
     <div class="info-box">
         <h4>Payment Information</h4>
-        <p><strong>Amount Paid:</strong> ${data.paymentDetails.currency} ${
-            data.paymentDetails.amount
-          }</p>
+        <p><strong>Amount Paid:</strong> ${data.paymentDetails.currency} ${data.paymentDetails.amount
+      }</p>
         <p><strong>Payment Date:</strong> ${new Date(
-          data.paymentDetails.paymentDate
-        ).toLocaleDateString()}</p>
+        data.paymentDetails.paymentDate
+      ).toLocaleDateString()}</p>
         <p style="color: #2d5a2d;"><strong>✓ Payment Confirmed</strong></p>
     </div>
     `
-        : ""
+      : ""
     }
     
-    <p>Click the button below to accept your invitation and ${
-      data.isPrePopulated ? "start using your membership" : "get started"
+    <p>Click the button below to accept your invitation and ${data.isPrePopulated ? "start using your membership" : "get started"
     }:</p>
     <p style="text-align: center;">
         <a href="${data.acceptUrl}" class="button">Accept Invitation</a>
     </p>
     
-    <p>If you have any questions, feel free to contact ${
-      data.inviterName
+    <p>If you have any questions, feel free to contact ${data.inviterName
     } or our support team.</p>
     <p>Welcome aboard!</p>
   `;
@@ -193,23 +185,19 @@ export const memberInvitationTemplate = (data: {
   return {
     subject: `Invitation to join ${data.gymName} - RepSet`,
     html: getBaseTemplate(content, `Invitation to ${data.gymName}`),
-    text: `Hi ${data.inviteeName}, you've been invited to join ${
-      data.gymName
-    } as a ${data.role.toLowerCase()} by ${data.inviterName}. ${
-      data.isPrePopulated
+    text: `Hi ${data.inviteeName}, you've been invited to join ${data.gymName
+      } as a ${data.role.toLowerCase()} by ${data.inviterName}. ${data.isPrePopulated
         ? "Great news! Your membership has been pre-configured and is ready to use. "
         : ""
-    }${data.planName ? `Plan: ${data.planName}. ` : ""}${
-      data.subscriptionDetails
+      }${data.planName ? `Plan: ${data.planName}. ` : ""}${data.subscriptionDetails
         ? `Status: ${data.subscriptionDetails.status}. Valid until: ${new Date(
-            data.subscriptionDetails.endDate
-          ).toLocaleDateString()}. `
+          data.subscriptionDetails.endDate
+        ).toLocaleDateString()}. `
         : ""
-    }${
-      data.paymentDetails
+      }${data.paymentDetails
         ? `Payment confirmed: ${data.paymentDetails.currency} ${data.paymentDetails.amount}. `
         : ""
-    }Accept your invitation at: ${data.acceptUrl}`,
+      }Accept your invitation at: ${data.acceptUrl}`,
   };
 };
 
@@ -237,9 +225,8 @@ export const welcomeEmailTemplate = (data: {
     </ul>
     
     <p style="text-align: center;">
-        <a href="${
-          process.env.NEXTAUTH_URL
-        }/dashboard" class="button">Get Started</a>
+        <a href="${process.env.NEXTAUTH_URL
+    }/dashboard" class="button">Get Started</a>
     </p>
     
     <p>If you have any questions, our support team is here to help!</p>
@@ -307,34 +294,29 @@ export const paymentConfirmationTemplate = (data: {
         <p><strong>Plan:</strong> ${data.planName}</p>
         ${data.gymName ? `<p><strong>Gym:</strong> ${data.gymName}</p>` : ""}
         <p><strong>Transaction ID:</strong> ${data.transactionId}</p>
-        ${
-          data.nextBillingDate
-            ? `<p><strong>Next Billing Date:</strong> ${new Date(
-                data.nextBillingDate
-              ).toLocaleDateString()}</p>`
-            : ""
-        }
+        ${data.nextBillingDate
+      ? `<p><strong>Next Billing Date:</strong> ${new Date(
+        data.nextBillingDate
+      ).toLocaleDateString()}</p>`
+      : ""
+    }
     </div>
     
-    <p>You now have full access to all ${
-      data.gymName ? `${data.gymName}` : "platform"
+    <p>You now have full access to all ${data.gymName ? `${data.gymName}` : "platform"
     } features.</p>
     
     <p style="text-align: center;">
-        <a href="${
-          process.env.NEXTAUTH_URL
-        }/dashboard" class="button">Access Dashboard</a>
+        <a href="${process.env.NEXTAUTH_URL
+    }/dashboard" class="button">Access Dashboard</a>
     </p>
   `;
 
   return {
     subject: `Payment Confirmation - ${data.planName}`,
     html: getBaseTemplate(content, "Payment Confirmation"),
-    text: `Payment confirmed: ${data.currency} ${data.amount} for ${
-      data.planName
-    }${data.gymName ? ` at ${data.gymName}` : ""}. Transaction ID: ${
-      data.transactionId
-    }`,
+    text: `Payment confirmed: ${data.currency} ${data.amount} for ${data.planName
+      }${data.gymName ? ` at ${data.gymName}` : ""}. Transaction ID: ${data.transactionId
+      }`,
   };
 };
 
@@ -373,9 +355,8 @@ export const paymentFailedTemplate = (data: {
   return {
     subject: `Payment Failed - Action Required`,
     html: getBaseTemplate(content, "Payment Failed"),
-    text: `Payment failed for ${data.planName}: ${data.currency} ${
-      data.amount
-    }. ${data.reason || ""} Update payment method at: ${data.retryUrl}`,
+    text: `Payment failed for ${data.planName}: ${data.currency} ${data.amount
+      }. ${data.reason || ""} Update payment method at: ${data.retryUrl}`,
   };
 };
 
@@ -400,13 +381,12 @@ export const classBookingConfirmationTemplate = (data: {
         <p><strong>Class:</strong> ${data.className}</p>
         <p><strong>Gym:</strong> ${data.gymName}</p>
         <p><strong>Date & Time:</strong> ${new Date(
-          data.startTime
-        ).toLocaleString()} - ${new Date(data.endTime).toLocaleString()}</p>
-        ${
-          data.instructorName
-            ? `<p><strong>Instructor:</strong> ${data.instructorName}</p>`
-            : ""
-        }
+    data.startTime
+  ).toLocaleString()} - ${new Date(data.endTime).toLocaleString()}</p>
+        ${data.instructorName
+      ? `<p><strong>Instructor:</strong> ${data.instructorName}</p>`
+      : ""
+    }
         <p><strong>Location:</strong> ${data.location}</p>
     </div>
     
@@ -421,9 +401,8 @@ export const classBookingConfirmationTemplate = (data: {
     
     <p>Need to cancel? Click the button below:</p>
     <p style="text-align: center;">
-        <a href="${
-          data.cancelUrl
-        }" class="button" style="background-color: #6c757d;">Cancel Booking</a>
+        <a href="${data.cancelUrl
+    }" class="button" style="background-color: #6c757d;">Cancel Booking</a>
     </p>
     
     <p>See you in class!</p>
@@ -432,11 +411,9 @@ export const classBookingConfirmationTemplate = (data: {
   return {
     subject: `Class Booking Confirmed: ${data.className}`,
     html: getBaseTemplate(content, "Class Booking Confirmed"),
-    text: `Class booking confirmed: ${data.className} at ${
-      data.gymName
-    } on ${new Date(data.startTime).toLocaleString()}. ${
-      data.instructorName ? `Instructor: ${data.instructorName}. ` : ""
-    }Cancel at: ${data.cancelUrl}`,
+    text: `Class booking confirmed: ${data.className} at ${data.gymName
+      } on ${new Date(data.startTime).toLocaleString()}. ${data.instructorName ? `Instructor: ${data.instructorName}. ` : ""
+      }Cancel at: ${data.cancelUrl}`,
   };
 };
 
@@ -452,8 +429,7 @@ export const staffRoleAssignmentTemplate = (data: {
   const content = `
     <h2>New Role Assignment</h2>
     <p>Hi ${data.staffName},</p>
-    <p>You have been assigned a new role at <strong>${
-      data.gymName
+    <p>You have been assigned a new role at <strong>${data.gymName
     }</strong>!</p>
     
     <div class="success-box">
@@ -463,9 +439,8 @@ export const staffRoleAssignmentTemplate = (data: {
         <p><strong>Assigned by:</strong> ${data.assignerName}</p>
     </div>
     
-    ${
-      data.responsibilities && data.responsibilities.length > 0
-        ? `
+    ${data.responsibilities && data.responsibilities.length > 0
+      ? `
     <div class="info-box">
         <h4>Your Responsibilities</h4>
         <ul>
@@ -473,7 +448,7 @@ export const staffRoleAssignmentTemplate = (data: {
         </ul>
     </div>
     `
-        : ""
+      : ""
     }
     
     <p>You can now access your staff dashboard to manage your responsibilities.</p>
@@ -482,8 +457,7 @@ export const staffRoleAssignmentTemplate = (data: {
         <a href="${data.dashboardUrl}" class="button">Access Staff Dashboard</a>
     </p>
     
-    <p>If you have any questions about your new role, please contact ${
-      data.assignerName
+    <p>If you have any questions about your new role, please contact ${data.assignerName
     }.</p>
   `;
 
@@ -557,7 +531,7 @@ export const memberInviteReminderTemplate = (data: {
   daysRemaining: number;
 }): EmailTemplate => {
   const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${data.inviteId}`;
-  
+
   const content = `
     <h2>Reminder: Your Gym Invitation is Waiting! ⏰</h2>
     <p>Hi ${data.memberName},</p>
@@ -614,8 +588,8 @@ export const subscriptionExpiryReminderTemplate = (data: {
         <p><strong>Plan:</strong> ${data.planName}</p>
         ${data.gymName ? `<p><strong>Gym:</strong> ${data.gymName}</p>` : ""}
         <p><strong>Expires:</strong> ${new Date(
-          data.expiryDate
-        ).toLocaleDateString()}</p>
+    data.expiryDate
+  ).toLocaleDateString()}</p>
         <p><strong>Days Remaining:</strong> ${data.daysRemaining}</p>
     </div>
     
@@ -631,10 +605,8 @@ export const subscriptionExpiryReminderTemplate = (data: {
   return {
     subject: `Subscription Expiring in ${data.daysRemaining} days`,
     html: getBaseTemplate(content, "Subscription Expiring"),
-    text: `Your ${data.planName} subscription${
-      data.gymName ? ` for ${data.gymName}` : ""
-    } expires on ${new Date(data.expiryDate).toLocaleDateString()} (${
-      data.daysRemaining
-    } days). Renew at: ${data.renewUrl}`,
+    text: `Your ${data.planName} subscription${data.gymName ? ` for ${data.gymName}` : ""
+      } expires on ${new Date(data.expiryDate).toLocaleDateString()} (${data.daysRemaining
+      } days). Renew at: ${data.renewUrl}`,
   };
 };

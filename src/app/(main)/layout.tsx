@@ -14,7 +14,7 @@ export default function AdminLayout({
       <Header />
 
       {/* Scrollable main content */}
-      <main className="flex-1 overflow-auto mt-[8vh]">{children}</main>
+      <main className="flex-1 overflow-auto mt-[10vh]">{children}</main>
     </div>
   );
 }

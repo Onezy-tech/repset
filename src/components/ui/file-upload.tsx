@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { toast } from "sonner";
+import { UploadSpeedCalculator, processFilesForUpload, uploadWithRetry } from "@/lib/upload-utils";
 import { UploadButton, UploadDropzone, useUploadThing } from "@/lib/uploadthing";
-import { Trash2, Upload, X, Zap } from "lucide-react";
+import { Upload, X, Zap } from "lucide-react";
 import Image from "next/image";
-import { processFilesForUpload, uploadWithRetry, UploadSpeedCalculator } from "@/lib/upload-utils";
+import { useCallback, useRef, useState } from "react";
+import { toast } from "sonner";
 
 interface FileUploadProps {
   endpoint: "profileImage" | "gymLogo" | "gymCoverImage" | "gymGallery";
@@ -48,22 +48,22 @@ export function FileUpload({
   const { startUpload, isUploading: uploading } = useUploadThing(endpoint, {
     onClientUploadComplete: (res) => {
       const files = res?.map((file) => ({
-        url: file.url,
+        url: file.ufsUrl,
         uploadedBy: file.serverData?.uploadedBy || "",
       })) || [];
-      
+
       onUploadComplete?.(files);
-      
+
       setUploadedFiles((prev) => [
         ...prev,
         ...res.map((file) => ({
-          url: file.url,
+          url: file.ufsUrl,
           name: file.name,
           size: file.size,
           type: file.type,
         })),
       ]);
-      
+
       setIsUploading(false);
       setUploadProgress(0);
       setUploadSpeed("");
@@ -86,16 +86,16 @@ export function FileUpload({
     },
     onUploadProgress: (progress) => {
       setUploadProgress(progress);
-      
+
       // Update speed calculation for custom variant
       if (variant === "custom") {
         const estimatedTotalBytes = maxFiles * 2 * 1024 * 1024; // Estimate
         const uploadedBytes = (progress / 100) * estimatedTotalBytes;
         speedCalculator.current.update(uploadedBytes);
-        
+
         const speed = speedCalculator.current.getSpeed();
         const eta = speedCalculator.current.getETA(estimatedTotalBytes);
-        
+
         setUploadSpeed(speedCalculator.current.formatSpeed(speed));
         setUploadETA(speedCalculator.current.formatETA(eta));
       }
@@ -106,7 +106,7 @@ export function FileUpload({
     if (!files || files.length === 0) return;
 
     const fileArray = Array.from(files);
-    
+
     if (uploadedFiles.length + fileArray.length > maxFiles) {
       toast.error(`Maximum ${maxFiles} files allowed`);
       return;
@@ -116,7 +116,7 @@ export function FileUpload({
       // Determine file processing options based on endpoint
       const isImageEndpoint = ["profileImage", "gymLogo", "gymCoverImage", "gymGallery"].includes(endpoint);
       const maxFileSize = 8 * 1024 * 1024; // 8MB for all image endpoints
-      
+
       const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
       // Process files with compression if they are images
@@ -163,7 +163,7 @@ export function FileUpload({
           endpoint={endpoint}
           onClientUploadComplete={(res) => {
             const files = res?.map((file) => ({
-              url: file.url,
+              url: file.ufsUrl,
               uploadedBy: file.serverData?.uploadedBy || "",
             })) || [];
             onUploadComplete?.(files);
@@ -185,7 +185,7 @@ export function FileUpload({
           endpoint={endpoint}
           onClientUploadComplete={(res) => {
             const files = res?.map((file) => ({
-              url: file.url,
+              url: file.ufsUrl,
               uploadedBy: file.serverData?.uploadedBy || "",
             })) || [];
             onUploadComplete?.(files);

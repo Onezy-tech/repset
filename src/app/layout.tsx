@@ -59,7 +59,9 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased h-full">
-        <ClerkProvider>
+        <ClerkProvider appearance={{
+          cssLayerName: 'clerk',
+        }}>
           <TRPCProvider>
             <GoogleMapsProvider>
               <ErrorBoundary>

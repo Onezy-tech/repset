@@ -1,6 +1,6 @@
+import { auth } from "@clerk/nextjs/server";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
-import { auth } from "@clerk/nextjs/server";
  
 const f = createUploadthing();
  
@@ -22,13 +22,13 @@ export const ourFileRouter = {
     })
     .onUploadComplete(async ({ metadata, file }) => {
       console.log("Gym logo upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.url);
+      console.log("File URL:", file.ufsUrl);
       console.log("File name:", file.name);
       console.log("File size:", file.size);
  
       return { 
         uploadedBy: metadata.userId,
-        url: file.url,
+        url: file.ufsUrl,
         name: file.name,
         size: file.size
       };
@@ -46,11 +46,11 @@ export const ourFileRouter = {
     })
     .onUploadComplete(async ({ metadata, file }) => {
       console.log("Cover image upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.url);
+      console.log("File URL:", file.ufsUrl);
       
       return { 
         uploadedBy: metadata.userId,
-        url: file.url,
+        url: file.ufsUrl,
         name: file.name,
         size: file.size
       };
@@ -68,11 +68,11 @@ export const ourFileRouter = {
     })
     .onUploadComplete(async ({ metadata, file }) => {
       console.log("Gallery upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.url);
+      console.log("File URL:", file.ufsUrl);
       
       return { 
         uploadedBy: metadata.userId,
-        url: file.url,
+        url: file.ufsUrl,
         name: file.name,
         size: file.size
       };
@@ -91,11 +91,11 @@ export const ourFileRouter = {
     })
     .onUploadComplete(async ({ metadata, file }) => {
       console.log("Profile image upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.url);
+      console.log("File URL:", file.ufsUrl);
       
       return { 
         uploadedBy: metadata.userId,
-        url: file.url
+        url: file.ufsUrl
       };
     }),
 
@@ -116,13 +116,13 @@ export const ourFileRouter = {
     })
     .onUploadComplete(async ({ metadata, file }) => {
       console.log("Support attachment upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.url);
+      console.log("File URL:", file.ufsUrl);
       console.log("File name:", file.name);
       console.log("File size:", file.size);
       
       return { 
         uploadedBy: metadata.userId,
-        url: file.url,
+        url: file.ufsUrl,
         name: file.name,
         size: file.size,
         type: file.type

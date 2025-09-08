@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import InlineLoader from "@/components/ui/InlineLoader";
-import { isOpenNow } from "@/lib/time-utils";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ErrorDisplay } from "./ErrorDisplay";
 
@@ -17,6 +16,7 @@ import { ErrorDisplay } from "./ErrorDisplay";
 import BridgeManagement from "@/components/gym/BridgeManagement";
 import { api } from "@/trpc";
 import { useParams } from "next/navigation";
+import { calculateOverallCompletion } from "../../../../lib/gym-completion-utils";
 import {
   GymAmenities,
   GymAttendance,
@@ -29,18 +29,15 @@ import {
   GymMembers,
   GymPayments,
   GymPlans,
-  GymQuickActions,
   GymStaff,
-  GymSwitcher,
   GymWorkingHours,
   ProfileCompletionDashboard
 } from "./comprehensive";
-import { Button } from "../../../ui/button";
-import { calculateOverallCompletion } from "../../../../lib/gym-completion-utils";
 
 const sections = [
   { id: "overview", label: "Overview", icon: "ri-dashboard-line" },
   { id: "info", label: "Basic Info", icon: "ri-information-line", hasCompletion: true },
+  { id: "amenities", label: "Amenities", icon: "ri-settings-line", hasCompletion: true },
   { id: "gallery", label: "Gallery", icon: "ri-image-line", hasCompletion: true },
   { id: "schedule", label: "Schedule", icon: "ri-calendar-line", hasCompletion: true },
   { id: "staff", label: "Staff", icon: "ri-team-line" },
@@ -114,90 +111,34 @@ function GymsPageInner() {
     );
   }
 
-  // Map your gyms into the switcher’s expected shape (fallbacks are safe)
-  const switcherGyms = gyms.map((g: any) => ({
-    id: g.id,
-    name: g.name,
-    thumbnail: g.logoUrl || undefined,
-    status: g.status,
-    location: g.address || "Location not set",
-    memberCount: g._count?.userRoles || 0,
-    isCurrentlyOpen: isOpenNow(g.workingHours),
-  }));
 
   // Calculate completion data for the selected gym
   const completionData = gym ? calculateOverallCompletion(gym) : null;
-  
+
   // Map sections to their completion status
   const getSectionCompletion = (sectionId: string) => {
     if (!completionData) return null;
-    
+
     const sectionMap: Record<string, string> = {
       info: "Basic Information",
-      schedule: "Working Hours", 
-      gallery: "Branding"
+      schedule: "Working Hours",
+      gallery: "Branding",
+      amenities: "Amenities"
     };
-    
+
     const sectionName = sectionMap[sectionId];
     if (!sectionName) return null;
-    
+
     return completionData.sections.find(s => s.name === sectionName);
   };
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Top bar with gym switcher + quick actions */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center"
-      >
-        <div className="flex items-center gap-4">
-          <GymSwitcher
-            switcherGyms={switcherGyms}
-            selectedGymId={selectedGymId}
-            onGymChange={setSelectedGymId}
-          />
-          <div className="hidden h-8 w-px bg-gray-700 sm:block" />
-          <GymQuickActions gymId={selectedGymId} />
-        </div>
-      </motion.div>
 
       {/* Branded admin header for the selected gym */}
       <GymHeader gymId={selectedGymId} />
 
-      {/* Profile completion status banner */}
-      {completionData && completionData.overallPercentage < 100 && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-4"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-blue-500/20 p-2">
-                <i className="ri-information-line text-blue-400" />
-              </div>
-              <div>
-                <h3 className="font-medium text-blue-400">
-                  Complete Your Profile ({completionData.overallPercentage}%)
-                </h3>
-                <p className="text-sm text-gray-300">
-                  {completionData.totalSections - completionData.completedSections} sections remaining to maximize your gym's visibility
-                </p>
-              </div>
-            </div>
-            <Button
-              size="sm"
-              onClick={() => setActiveSection("overview")}
-              className="bg-blue-600 hover:bg-blue-700"
-            >
-              View Progress
-            </Button>
-          </div>
-        </motion.div>
-      )}
+
 
       {/* Section navigation */}
       <motion.div
@@ -213,11 +154,10 @@ function GymsPageInner() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => setActiveSection(s.id)}
-              className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-                activeSection === s.id
-                  ? "border border-red-500/30 bg-red-500/20 text-red-400"
-                  : "text-gray-400 hover:bg-gray-800/50 hover:text-white"
-              }`}
+              className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeSection === s.id
+                ? "border border-red-500/30 bg-red-500/20 text-red-400"
+                : "text-gray-400 hover:bg-gray-800/50 hover:text-white"
+                }`}
             >
               <i className={`${s.icon} text-sm`} />
               {s.label}
@@ -225,9 +165,8 @@ function GymsPageInner() {
                 const completion = getSectionCompletion(s.id);
                 if (completion) {
                   return (
-                    <div className={`ml-1 h-2 w-2 rounded-full ${
-                      completion.isCompleted ? 'bg-green-400' : 'bg-yellow-400'
-                    }`} />
+                    <div className={`ml-1 h-2 w-2 rounded-full ${completion.isCompleted ? 'bg-green-400' : 'bg-yellow-400'
+                      }`} />
                   );
                 }
                 return null;
@@ -247,20 +186,23 @@ function GymsPageInner() {
         {activeSection === "overview" && (
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8">
             <div className="xl:col-span-2 space-y-6">
-              <ProfileCompletionDashboard 
-                gymId={selectedGymId} 
-                onSectionNavigate={(sectionId) => {
-                  // Map completion sections to actual navigation sections
-                  const sectionMap: Record<string, string> = {
-                    description: "info",
-                    hours: "schedule", 
-                    amenities: "info",
-                    branding: "gallery"
-                  };
-                  const targetSection = sectionMap[sectionId] || sectionId;
-                  setActiveSection(targetSection);
-                }}
-              />
+              {/* Only show ProfileCompletionDashboard if completion is less than 100% */}
+              {completionData && completionData.overallPercentage < 100 && (
+                <ProfileCompletionDashboard
+                  gymId={selectedGymId}
+                  onSectionNavigate={(sectionId) => {
+                    // Map completion sections to actual navigation sections
+                    const sectionMap: Record<string, string> = {
+                      description: "info",
+                      hours: "schedule",
+                      amenities: "amenities",
+                      branding: "gallery"
+                    };
+                    const targetSection = sectionMap[sectionId] || sectionId;
+                    setActiveSection(targetSection);
+                  }}
+                />
+              )}
               <BridgeManagement gymId={selectedGymId} />
               <GymBasicInfo gymId={selectedGymId} />
               <GymWorkingHours gymId={selectedGymId} />
@@ -277,6 +219,10 @@ function GymsPageInner() {
         {activeSection === "info" && (
           <div className="space-y-6">
             <GymBasicInfo gymId={selectedGymId} expanded showCompletionIndicator />
+          </div>
+        )}
+        {activeSection === "amenities" && (
+          <div className="space-y-6">
             <GymAmenities gymId={selectedGymId} showCompletionIndicator />
           </div>
         )}

@@ -39,32 +39,37 @@ export function calculateBasicInfoCompletion(gym: GymData): SectionCompletion {
   ];
 
   const optionalFields = [
-    { key: 'description', label: 'Description', minLength: 50 },
+    { key: 'description', label: 'Description', minLength: 20 }, // Reduced from 50 to 20
     { key: 'website', label: 'Website' },
     { key: 'timezone', label: 'Timezone' },
   ];
 
-  const missingRequired = requiredFields.filter(field => !gym[field.key as keyof GymData]);
+  const missingRequired = requiredFields.filter(field => {
+    const value = gym[field.key as keyof GymData];
+    return !value || (typeof value === 'string' && value.trim() === '');
+  });
+
   const missingOptional = optionalFields.filter(field => {
     const value = gym[field.key as keyof GymData];
     if (field.minLength) {
-      return !value || (typeof value === 'string' && value.length < field.minLength);
+      return !value || (typeof value === 'string' && value.trim().length < field.minLength);
     }
-    return !value;
+    return !value || (typeof value === 'string' && value.trim() === '');
   });
 
   const totalFields = requiredFields.length + optionalFields.length;
   const completedFields = totalFields - missingRequired.length - missingOptional.length;
   const completionPercentage = Math.round((completedFields / totalFields) * 100);
 
-  const isCompleted = missingRequired.length === 0 && missingOptional.length <= 1;
+  // Fixed completion criteria - require all required fields AND all optional fields for 100%
+  const isCompleted = missingRequired.length === 0 && missingOptional.length === 0;
 
   const recommendations = [];
   if (missingRequired.length > 0) {
     recommendations.push(`Add required fields: ${missingRequired.map(f => f.label).join(', ')}`);
   }
   if (missingOptional.length > 0) {
-    recommendations.push(`Consider adding: ${missingOptional.map(f => f.label).join(', ')}`);
+    recommendations.push(`Consider adding: ${missingOptional.slice(0, 2).map(f => f.label).join(', ')}`);
   }
 
   return {
@@ -80,8 +85,8 @@ export function calculateBasicInfoCompletion(gym: GymData): SectionCompletion {
  */
 export function calculateWorkingHoursCompletion(gym: GymData): SectionCompletion {
   const workingHours = gym.workingHours;
-  
-  if (!workingHours || !Array.isArray(workingHours) || workingHours.length === 0) {
+
+  if (!workingHours) {
     return {
       isCompleted: false,
       completionPercentage: 0,
@@ -90,26 +95,77 @@ export function calculateWorkingHoursCompletion(gym: GymData): SectionCompletion
     };
   }
 
-  // Check if at least 5 days have hours set
-  const daysWithHours = workingHours.filter(day => 
-    day.isOpen && day.openTime && day.closeTime
-  ).length;
 
-  const completionPercentage = Math.min(100, (daysWithHours / 7) * 100);
-  const isCompleted = daysWithHours >= 5;
+
+  // Create a map of days to check if all 7 days are configured
+  const requiredDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const dayMap = new Map();
+
+  // Parse and map the working hours properly
+  let parsedHours: any[] = [];
+  if (Array.isArray(workingHours)) {
+    parsedHours = workingHours;
+  } else if (typeof workingHours === 'string') {
+    try {
+      const parsed = JSON.parse(workingHours);
+      parsedHours = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      parsedHours = [];
+    }
+  } else if (typeof workingHours === 'object' && workingHours !== null) {
+    parsedHours = Array.isArray(workingHours) ? workingHours : [workingHours];
+  }
+
+  // Map each day's configuration
+  parsedHours.forEach(dayHour => {
+    if (dayHour && dayHour.day) {
+      dayMap.set(dayHour.day, dayHour);
+    }
+  });
+
+  // Count valid days (either properly configured open days or closed days)
+  let validDaysCount = 0;
+
+  requiredDays.forEach(day => {
+    const dayConfig = dayMap.get(day);
+
+    if (dayConfig) {
+      const openTime = dayConfig.openTime || dayConfig.open;
+      const closeTime = dayConfig.closeTime || dayConfig.close;
+
+      // Valid if either closed OR has proper open/close times
+      const isValid = !dayConfig.isOpen || (
+        dayConfig.isOpen &&
+        openTime &&
+        closeTime &&
+        openTime.trim() !== '' &&
+        closeTime.trim() !== ''
+      );
+
+      if (isValid) {
+        validDaysCount++;
+      }
+    }
+  });
+
+
+
+  const isCompleted = validDaysCount === 7;
+  const completionPercentage = isCompleted ? 100 : Math.round((validDaysCount / 7) * 100);
 
   const recommendations = [];
-  if (daysWithHours < 5) {
-    recommendations.push('Set operating hours for at least 5 days of the week');
-  }
-  if (daysWithHours < 7) {
-    recommendations.push('Consider setting hours for all 7 days for better member experience');
+  const configuredDays = dayMap.size;
+
+  if (configuredDays < 7) {
+    recommendations.push(`Configure all 7 days of the week (${7 - configuredDays} days missing)`);
+  } else if (validDaysCount < 7) {
+    recommendations.push(`Fix ${7 - validDaysCount} day(s) with invalid hours or mark them as closed`);
   }
 
   return {
     isCompleted,
     completionPercentage,
-    missingFields: isCompleted ? [] : ['Complete Working Hours'],
+    missingFields: isCompleted ? [] : ['Complete Working Hours Configuration'],
     recommendations,
   };
 }
@@ -118,18 +174,39 @@ export function calculateWorkingHoursCompletion(gym: GymData): SectionCompletion
  * Calculate completion status for amenities
  */
 export function calculateAmenitiesCompletion(gym: GymData): SectionCompletion {
-  const amenities = gym.amenities || [];
-  const minAmenities = 3;
-  const recommendedAmenities = 8;
+  let amenitiesCount = 0;
 
-  const completionPercentage = Math.min(100, (amenities.length / recommendedAmenities) * 100);
-  const isCompleted = amenities.length >= minAmenities;
+  // Handle different amenities formats
+  if (gym.amenities) {
+    if (Array.isArray(gym.amenities)) {
+      amenitiesCount = gym.amenities.length;
+    }
+  } else if ((gym as any).amenitiesJson) {
+    // Handle amenitiesJson field from database
+    const amenitiesJson = (gym as any).amenitiesJson;
+    if (typeof amenitiesJson === 'string') {
+      try {
+        const parsed = JSON.parse(amenitiesJson);
+        amenitiesCount = Array.isArray(parsed) ? parsed.length : 0;
+      } catch (e) {
+        amenitiesCount = 0;
+      }
+    } else if (Array.isArray(amenitiesJson)) {
+      amenitiesCount = amenitiesJson.length;
+    }
+  }
+
+  const minAmenities = 3; // Minimum required amenities
+  const recommendedAmenities = 6; // Recommended for 100% completion
+
+  const completionPercentage = Math.min(100, Math.round((amenitiesCount / recommendedAmenities) * 100));
+  const isCompleted = amenitiesCount >= recommendedAmenities; // Require recommended amount for completion
 
   const recommendations = [];
-  if (amenities.length < minAmenities) {
+  if (amenitiesCount < minAmenities) {
     recommendations.push(`Add at least ${minAmenities} amenities to showcase your facilities`);
-  } else if (amenities.length < recommendedAmenities) {
-    recommendations.push(`Add more amenities (${recommendedAmenities} recommended) to attract members`);
+  } else if (amenitiesCount < recommendedAmenities) {
+    recommendations.push(`Add ${recommendedAmenities - amenitiesCount} more amenities for complete profile`);
   }
 
   return {
@@ -155,7 +232,7 @@ export function calculateBrandingCompletion(gym: GymData): SectionCompletion {
     { name: 'Gallery Images', completed: hasGallery, weight: 40 },
   ];
 
-  const completionPercentage = components.reduce((sum, component) => 
+  const completionPercentage = components.reduce((sum, component) =>
     sum + (component.completed ? component.weight : 0), 0
   );
 
@@ -186,9 +263,13 @@ export function calculateOverallCompletion(gym: GymData) {
     { name: 'Branding', ...calculateBrandingCompletion(gym), weight: 25 },
   ];
 
-  const overallPercentage = sections.reduce((sum, section) => 
-    sum + (section.completionPercentage * section.weight / 100), 0
-  );
+  const overallPercentage = sections.reduce((sum, section) => {
+    // If section is marked as completed, use full weight, otherwise use proportional
+    const sectionContribution = section.isCompleted
+      ? section.weight
+      : (section.completionPercentage * section.weight / 100);
+    return sum + sectionContribution;
+  }, 0);
 
   const completedSections = sections.filter(s => s.isCompleted).length;
   const totalSections = sections.length;
