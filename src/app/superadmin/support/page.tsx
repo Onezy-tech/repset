@@ -83,6 +83,7 @@ export default function SuperAdminSupportPage() {
           tickets={filteredTickets}
           loading={isLoading}
           userRole="support"
+          onNewTicket={handleNewTicket}
         />
 
         {/* Create Ticket Modal */}

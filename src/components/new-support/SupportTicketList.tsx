@@ -15,6 +15,7 @@ interface SupportTicketListProps {
   tickets: SupportTicket[];
   loading?: boolean;
   onTicketClick?: (ticket: SupportTicket) => void;
+  onNewTicket?: () => void;
   userRole: "user" | "member" | "staff" | "admin" | "support"; // user/member/staff = gym users, admin = gym admins, support = super admins
 }
 
@@ -22,6 +23,7 @@ export default function SupportTicketList({
   tickets,
   loading = false,
   onTicketClick,
+  onNewTicket,
   userRole,
 }: SupportTicketListProps) {
   const [hoveredTicket, setHoveredTicket] = useState<string | null>(null);
@@ -291,13 +293,14 @@ export default function SupportTicketList({
           </motion.div>
           <h3 className="text-lg font-medium text-white mb-2">No Support Tickets</h3>
           <p className="text-gray-400 mb-4">
-            {userRole === "user" || userRole === "member"
+            {userRole === "user" || userRole === "member" || userRole === "admin" || userRole === "staff"
               ? "You haven't created any support tickets yet."
               : "No support tickets to manage at the moment."}
           </p>
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            onClick={onNewTicket}
             className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg font-medium hover:from-red-600 hover:to-red-700 transition-all duration-200"
           >
             Create Your First Ticket

@@ -62,7 +62,7 @@ export default function MemberSupportPage() {
   const tickets = ticketsData?.tickets || [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 p-8">
+    <div className="min-h-screen p-8">
       <div className="container mx-auto max-w-7xl">
         {/* Header */}
         <SupportHeader
@@ -91,6 +91,7 @@ export default function MemberSupportPage() {
           tickets={tickets as any}
           loading={isLoading}
           userRole="member"
+          onNewTicket={handleNewTicket}
         />
 
         {/* Create Ticket Modal */}

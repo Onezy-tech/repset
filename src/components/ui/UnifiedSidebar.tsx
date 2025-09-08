@@ -3,44 +3,43 @@
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-    BarChart2,
-    Briefcase,
-    Building,
-    Building2,
-    Calendar,
-    Calendar as CalendarIcon,
-    CheckSquare,
-    ChevronRight,
-    Clock,
-    Coffee,
-    CreditCard,
-    Dumbbell,
-    FileText,
-    Flag,
-    Headphones,
-    Heart,
-    HeartPulse,
-    LayoutDashboard,
-    LineChart,
-    Menu,
-    Plus,
-    Scale,
-    Settings,
-    Shield,
-    TrendingUp,
-    UserCog,
-    User as UserIcon,
-    Users,
-    X
+  BarChart2,
+  Briefcase,
+  Building,
+  Building2,
+  Calendar,
+  Calendar as CalendarIcon,
+  CheckSquare,
+  ChevronRight,
+  Clock,
+  Coffee,
+  CreditCard,
+  Dumbbell,
+  FileText,
+  Flag,
+  Headphones,
+  Heart,
+  HeartPulse,
+  LayoutDashboard,
+  LineChart,
+  Menu,
+  Scale,
+  Settings,
+  Shield,
+  TrendingUp,
+  UserCog,
+  User as UserIcon,
+  Users,
+  X
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -90,7 +89,7 @@ export default function UnifiedSidebar({
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    
+
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
@@ -140,7 +139,7 @@ export default function UnifiedSidebar({
     } else {
       document.body.style.overflow = 'unset';
     }
-    
+
     return () => {
       document.body.style.overflow = 'unset';
     };
@@ -163,7 +162,7 @@ export default function UnifiedSidebar({
       if (!isDragging) return;
       currentX = e.touches[0]?.clientX || 0;
       const deltaX = currentX - startX;
-      
+
       // Only allow swipe from left edge to close
       if (deltaX < -50 && startX < 100) {
         setMobileOpen(false);
@@ -236,7 +235,7 @@ export default function UnifiedSidebar({
             items: [
               {
                 href: "/superadmin/support",
-                label: "Support Dashboard",
+                label: "Support",
                 icon: Headphones,
               },
             ],
@@ -381,13 +380,8 @@ export default function UnifiedSidebar({
             items: [
               {
                 href: `/${gymId}/admin/support`,
-                label: "Support Dashboard",
+                label: "Support",
                 icon: Headphones,
-              },
-              {
-                href: `/${gymId}/admin/support/new`,
-                label: "Create Ticket",
-                icon: Plus,
               },
             ],
           },
@@ -450,13 +444,8 @@ export default function UnifiedSidebar({
             items: [
               {
                 href: `/${gymId}/staff/support`,
-                label: "Support Dashboard",
+                label: "Support",
                 icon: Headphones,
-              },
-              {
-                href: `/${gymId}/staff/support/new`,
-                label: "Create Ticket",
-                icon: Plus,
               },
               {
                 href: `/${gymId}/staff/schedule`,
@@ -474,13 +463,13 @@ export default function UnifiedSidebar({
             items: [
               {
                 href: `/${gymId}/member/me/dashboard`,
-                label: "Dashboard",
+                label: "My Dashboard",
                 icon: LayoutDashboard,
               },
 
               {
                 href: `/${gymId}/member/me/progress`,
-                label: "Progress",
+                label: "My Progress",
                 icon: TrendingUp,
               },
             ],
@@ -489,34 +478,19 @@ export default function UnifiedSidebar({
             label: "Gym Activities",
             items: [
               {
-                href: `/${gymId}/member/me/classes`,
-                label: "Classes",
-                icon: CalendarIcon,
-              },
-                            {
                 href: `/${gymId}/member/me/workouts`,
                 label: "My Workouts",
                 icon: Dumbbell,
               },
               {
                 href: `/${gymId}/member/me/measurements`,
-                label: "Measurements",
+                label: "My Measurements",
                 icon: Scale,
               },
               {
                 href: `/${gymId}/member/me/nutrition`,
-                label: "Nutrition",
+                label: "My Nutrition",
                 icon: Heart,
-              },
-              {
-                href: `/${gymId}/member/me/attendance`,
-                label: "My Attendance",
-                icon: CheckSquare,
-              },
-              {
-                href: `/${gymId}/member/me/trainers`,
-                label: "Trainers",
-                icon: Users,
               },
             ],
           },
@@ -525,12 +499,12 @@ export default function UnifiedSidebar({
             items: [
               {
                 href: `/${gymId}/member/me/membership`,
-                label: "Membership",
+                label: "My Membership",
                 icon: CreditCard,
               },
               {
                 href: `/${gymId}/member/me/profile`,
-                label: "Profile",
+                label: "My Profile",
                 icon: Users,
               },
             ],
@@ -540,13 +514,8 @@ export default function UnifiedSidebar({
             items: [
               {
                 href: `/${gymId}/member/support`,
-                label: "Support Dashboard",
+                label: "My Support",
                 icon: Headphones,
-              },
-              {
-                href: `/${gymId}/member/support/new`,
-                label: "Create Ticket",
-                icon: Plus,
               },
             ],
           },
@@ -670,11 +639,11 @@ export default function UnifiedSidebar({
         animate={
           isMobile
             ? {
-                x: mobileOpen ? 0 : "-100%",
-              }
+              x: mobileOpen ? 0 : "-100%",
+            }
             : {
-                width: collapsed ? "76px" : "256px",
-              }
+              width: collapsed ? "76px" : "256px",
+            }
         }
         transition={{
           type: "spring",
@@ -688,7 +657,7 @@ export default function UnifiedSidebar({
           isMobile
             ? "fixed top-0 left-0 z-50 h-full w-80 shadow-2xl"
             : // Desktop: Responsive width with smooth transitions
-              "relative z-40 h-full shadow-sm"
+            "relative z-40 h-full shadow-sm"
         )}
         aria-label={`${branding.title} Navigation`}
         role="navigation"
@@ -696,7 +665,7 @@ export default function UnifiedSidebar({
       >
         <SignedIn>
           {/* Top branding & controls */}
-          <motion.div 
+          <motion.div
             className={cn(
               "sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm",
               collapsed ? "p-3" : "p-6"
@@ -720,26 +689,26 @@ export default function UnifiedSidebar({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div className="bg-white rounded-lg flex items-center justify-center border border-gray-700 transition-all duration-200 w-8 h-8">
-                    <Image 
-                    src={logo} 
-                    alt="Repset Logo" 
-                    width={40}
-                    height={40}
-                    priority
-                  />
+                      <Image
+                        src={logo}
+                        alt="Repset Logo"
+                        width={40}
+                        height={40}
+                        priority
+                      />
                     </div>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">
-                    Repset {role === "superadmin" ? "Super Admin" : 
-                             role === "admin" ? "Admin" :
-                             role === "staff" ? "Staff" : "Member"}
+                    Repset {role === "superadmin" ? "Super Admin" :
+                      role === "admin" ? "Admin" :
+                        role === "staff" ? "Staff" : "Member"}
                   </TooltipContent>
                 </Tooltip>
               )}
-              
+
               <AnimatePresence mode="wait">
                 {!collapsed && (
-                  <motion.div 
+                  <motion.div
                     className="min-w-0"
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -748,9 +717,9 @@ export default function UnifiedSidebar({
                   >
                     <div className="text-white font-bold text-lg font-['Pacifico']">Repset</div>
                     <div className="text-red-400 text-xs font-medium uppercase tracking-wide">
-                      {role === "superadmin" ? "Super Admin" : 
-                       role === "admin" ? "Admin" :
-                       role === "staff" ? "Staff" : "Member"}
+                      {role === "superadmin" ? "Super Admin" :
+                        role === "admin" ? "Admin" :
+                          role === "staff" ? "Staff" : "Member"}
                     </div>
                   </motion.div>
                 )}
@@ -786,7 +755,7 @@ export default function UnifiedSidebar({
 
           {/* Member Info Card - only for member role */}
           {role === "member" && !collapsed && (
-            <motion.div 
+            <motion.div
               className="p-6 border-b border-gray-800"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -794,7 +763,7 @@ export default function UnifiedSidebar({
             >
               <div className="flex items-center space-x-3 mb-4">
                 <div className="relative">
-                  <motion.div 
+                  <motion.div
                     className="flex items-center justify-center"
                     whileHover={{ scale: 1.05 }}
                     transition={{ type: "spring", stiffness: 400, damping: 17 }}
@@ -818,7 +787,7 @@ export default function UnifiedSidebar({
                   <div className="text-gray-400 text-xs">member@example.com</div>
                 </div>
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <div className="px-2 py-1 rounded-full text-xs font-medium bg-red-600/20 text-red-400">
@@ -834,7 +803,7 @@ export default function UnifiedSidebar({
           <TooltipProvider delayDuration={80}>
             {role === "superadmin" ? (
               // SuperAdmin style navigation
-              <motion.div 
+              <motion.div
                 className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800"
                 layout
               >
@@ -852,9 +821,9 @@ export default function UnifiedSidebar({
                           <motion.div
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            transition={{ 
+                            transition={{
                               delay: (groupIndex * group.items.length + itemIndex) * 0.05,
-                              duration: 0.3 
+                              duration: 0.3
                             }}
                             whileHover={{ x: 4 }}
                             whileTap={{ scale: 0.98 }}
@@ -881,7 +850,7 @@ export default function UnifiedSidebar({
                                 animate={{ height: isActiveItem ? 20 : 0 }}
                                 transition={{ duration: 0.2 }}
                               />
-                              
+
                               {/* Left side: Icon and Text */}
                               <div className="flex items-center">
                                 <Icon
@@ -889,7 +858,7 @@ export default function UnifiedSidebar({
                                 />
                                 <span className="font-medium text-sm">{item.label}</span>
                               </div>
-                              
+
                               {/* Right side: Badge */}
                               {item.badge && (
                                 <Badge
@@ -934,7 +903,7 @@ export default function UnifiedSidebar({
                 layout
               >
                 {groups.map((group, groupIndex) => (
-                  <motion.div 
+                  <motion.div
                     key={group.label}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -970,11 +939,11 @@ export default function UnifiedSidebar({
                               <motion.div
                                 initial={{ opacity: 0, x: -10 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                transition={{ 
+                                transition={{
                                   delay: itemIndex * 0.05,
-                                  duration: 0.2 
+                                  duration: 0.2
                                 }}
-                                whileHover={{ 
+                                whileHover={{
                                   x: collapsed ? 0 : 4,
                                   scale: collapsed ? 1.05 : 1
                                 }}
@@ -1014,7 +983,7 @@ export default function UnifiedSidebar({
                                       aria-hidden="true"
                                     />
                                   ) : null}
-                                  
+
                                   {/* Left side: Icon and Text */}
                                   <div className={cn(
                                     "flex items-center",
@@ -1029,7 +998,7 @@ export default function UnifiedSidebar({
                                     />
                                     <AnimatePresence mode="wait">
                                       {!collapsed && (
-                                        <motion.span 
+                                        <motion.span
                                           className="font-medium truncate text-sm"
                                           initial={{ opacity: 0, width: 0 }}
                                           animate={{ opacity: 1, width: "auto" }}
@@ -1041,7 +1010,7 @@ export default function UnifiedSidebar({
                                       )}
                                     </AnimatePresence>
                                   </div>
-                                  
+
                                   {/* Right side: Badge */}
                                   <AnimatePresence>
                                     {!collapsed && item.badge && (
@@ -1087,7 +1056,7 @@ export default function UnifiedSidebar({
 
           {/* Motivational Quote for Member */}
           {role === "member" && !collapsed && (
-            <motion.div 
+            <motion.div
               className="p-6 border-t border-gray-800"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1111,13 +1080,13 @@ export default function UnifiedSidebar({
           {role === "superadmin" && (
             <>
               <Separator className="border-gray-800" />
-              <motion.div 
+              <motion.div
                 className="sticky bottom-0 border-t border-gray-800 bg-gray-900/80 backdrop-blur supports-[backdrop-filter]:bg-gray-900/60"
                 layout
               >
                 <div className="px-3 py-3">
                   <div className="flex items-center gap-2">
-                    <motion.span 
+                    <motion.span
                       className="relative inline-flex h-2.5 w-2.5"
                       whileHover={{ scale: 1.2 }}
                     >
@@ -1126,7 +1095,7 @@ export default function UnifiedSidebar({
                     </motion.span>
                     <AnimatePresence mode="wait">
                       {!collapsed ? (
-                        <motion.div 
+                        <motion.div
                           className="min-w-0"
                           initial={{ opacity: 0, x: -10 }}
                           animate={{ opacity: 1, x: 0 }}
