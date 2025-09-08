@@ -50,11 +50,11 @@ export function ProfileCompletionStatus({ completionStatus }: ProfileCompletionS
               <div className="text-xs text-blue-300">Complete</div>
             </div>
           </div>
-          
+
           {/* Progress Bar */}
           <div className="mb-3">
             <div className="w-full bg-gray-700/50 rounded-full h-2 border border-gray-600/50">
-              <div 
+              <div
                 className="bg-gradient-to-r from-blue-500 to-blue-400 h-2 rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${completionStatus.completionPercentage}%` }}
                 role="progressbar"
@@ -69,7 +69,7 @@ export function ProfileCompletionStatus({ completionStatus }: ProfileCompletionS
           <p className="text-blue-200 text-xs sm:text-sm mb-3">
             Please fill in all required fields to access all features. Missing fields:
           </p>
-          
+
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {completionStatus.missingFields.map((field) => (
               <span

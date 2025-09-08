@@ -28,6 +28,18 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'utfs.io',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'r46ofduexq.ufs.sh',
+        port: '',
+        pathname: '/**',
+      },
     ],
     // Disable optimization for animated images
     loader: 'default',

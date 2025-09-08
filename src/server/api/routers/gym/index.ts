@@ -6,6 +6,7 @@ import { createGymRouter } from "./createGym";
 import { deleteGymRouter } from "./deleteGym";
 import { getByIdRouter } from "./getGymById";
 import { getGymsRouter } from "./getGyms";
+import { gymImagesRouter } from "./images";
 import { invitesRouter } from "./invites";
 import { gymMembersRouter } from "./member/gymMembers";
 import { memberInvitesRouter } from "./member/memberInvites";
@@ -27,6 +28,7 @@ export const gymRouter = router({
   delete: deleteGymRouter,
   my: myGymsRouter,
   amenities: amenitiesRouter,
+  images: gymImagesRouter,
   gymPlan: createPlanRouter,
   plans: getGymPlansRouter,
   memberInvites: memberInvitesRouter,

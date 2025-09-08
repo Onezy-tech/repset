@@ -14,10 +14,12 @@ interface PageProps {
 
 const page = async ({ searchParams }: PageProps) => {
   const session = await getServerAuthSession();
+
   if (!session) redirect("/sign-in");
-  
+
   // Check if user wants to force gym selection
-  const forceSelect = searchParams.select === "true";
+  const resolvedSearchParams = await searchParams;
+  const forceSelect = resolvedSearchParams.select === "true";
 
   // Check for pending invitations before proceeding
   const pendingInviteId = await checkForPendingInvitations(session.user.id);
@@ -26,6 +28,7 @@ const page = async ({ searchParams }: PageProps) => {
   }
 
   const userId = await getUserByClerkId(session.user.id);
+
   if (!userId) {
     redirect("/sign-in");
   }
@@ -64,7 +67,7 @@ const page = async ({ searchParams }: PageProps) => {
     const gym = allGyms[0];
     if (gym) {
       let redirectUrl = "";
-      
+
       switch (gym.role) {
         case "ADMIN":
           redirectUrl = `/${gym.id}/admin/dashboard`;
@@ -78,7 +81,7 @@ const page = async ({ searchParams }: PageProps) => {
         default:
           redirectUrl = `/${gym.id}/member/me/dashboard`;
       }
-      
+
       redirect(redirectUrl);
     }
   }

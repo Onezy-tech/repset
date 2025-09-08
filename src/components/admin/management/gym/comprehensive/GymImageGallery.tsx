@@ -9,17 +9,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FileUpload } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
@@ -27,28 +28,28 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { calculateSectionCompletion } from "@/lib/gym-completion-utils";
 import {
-    cardVariants,
-    staggerContainer,
-    staggerItem,
+  cardVariants,
+  staggerContainer,
+  staggerItem,
 } from "@/lib/motion-config";
 import { api } from "@/trpc";
 import { GymImage, GymImageType } from "@/types/types";
 import { motion } from "framer-motion";
 import {
-    ChevronLeft,
-    ChevronRight,
-    Copy,
-    Download,
-    Edit3,
-    Eye,
-    Grid3X3,
-    Images,
-    LayoutGrid,
-    MoreVertical,
-    Star,
-    Trash2,
-    Upload,
-    X,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
+  Edit3,
+  Eye,
+  Grid3X3,
+  Images,
+  LayoutGrid,
+  MoreVertical,
+  Star,
+  Trash2,
+  Upload,
+  X,
 } from "lucide-react";
 import React, { useState } from "react";
 import { toast } from "sonner";
@@ -80,7 +81,7 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
   } = api.gym.byId.getGymById.useQuery({ id: gymId }, { enabled: !!gymId });
 
   const gym = gymResponse?.data;
-  
+
   // Calculate completion status for this section
   const completionData = gym ? calculateSectionCompletion(gym, 'Branding') : null;
   const images = gym?.images || [];
@@ -106,15 +107,57 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
     (img: GymImage) => img.imageType === GymImageType.GALLERY
   );
 
+  // Add images mutation
+  const addImagesMutation = api.gym.images.addImages.useMutation({
+    onSuccess: () => {
+      refetch();
+      toast.success("Images added to gym successfully");
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to add images to gym");
+    },
+  });
+
   const handleUploadComplete = (
     files: { url: string; uploadedBy: string }[]
   ) => {
-    // For now, we'll just show success and refetch
-    // In a real implementation, we'd call an API to save the image records
-    toast.success(`${files.length} image(s) uploaded successfully`);
-    setIsUploadDialogOpen(false);
-    refetch();
+    if (files.length > 0) {
+      // Save the uploaded images to the gym
+      addImagesMutation.mutate({
+        gymId,
+        images: files.map((file) => ({
+          url: file.url,
+          caption: undefined, // Users can add captions later via edit
+          imageType: GymImageType.GALLERY,
+        })),
+      });
+      setIsUploadDialogOpen(false);
+    } else {
+      toast.error("No files uploaded");
+    }
   };
+
+  // Update image mutation
+  const updateImageMutation = api.gym.images.updateImage.useMutation({
+    onSuccess: () => {
+      refetch();
+      toast.success("Image updated successfully");
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to update image");
+    },
+  });
+
+  // Delete image mutation
+  const deleteImageMutation = api.gym.images.deleteImage.useMutation({
+    onSuccess: () => {
+      refetch();
+      toast.success("Image deleted successfully");
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to delete image");
+    },
+  });
 
   const handleEditImage = (image: GymImage) => {
     setEditingImage(image);
@@ -125,17 +168,22 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
   const handleSaveEdit = () => {
     if (!editingImage) return;
 
-    // In a real implementation, we'd call an API to update the image
-    toast.success("Image updated successfully");
+    updateImageMutation.mutate({
+      gymId,
+      imageId: editingImage.id,
+      caption: editCaption,
+    });
     setIsEditDialogOpen(false);
     setEditingImage(null);
-    refetch();
   };
 
   const handleDeleteImage = (image: GymImage) => {
-    // In a real implementation, we'd call an API to delete the image
-    toast.success("Image deleted successfully");
-    refetch();
+    if (confirm("Are you sure you want to delete this image?")) {
+      deleteImageMutation.mutate({
+        gymId,
+        imageId: image.id,
+      });
+    }
   };
 
   const handleSetCover = (image: GymImage) => {
@@ -182,9 +230,14 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                 console.log("Previous logo URL (for cleanup):", oldLogoUrl);
               }
             },
+            onError: (error) => {
+              toast.error(error.message || "Failed to update logo");
+            },
           }
         );
       }
+    } else {
+      toast.error("No files uploaded");
     }
   };
 
@@ -212,26 +265,49 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                 console.log("Previous cover URL (for cleanup):", oldCoverUrl);
               }
             },
+            onError: (error) => {
+              toast.error(error.message || "Failed to update cover image");
+            },
           }
         );
       }
+    } else {
+      toast.error("No files uploaded");
     }
   };
 
   const handleRemoveLogo = () => {
-    updateGymMutation.mutate({
-      id: gymId,
-      logoUrl: undefined,
-    });
-    toast.success("Logo removed successfully");
+    updateGymMutation.mutate(
+      {
+        id: gymId,
+        logoUrl: null,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Logo removed successfully");
+        },
+        onError: (error) => {
+          toast.error(error.message || "Failed to remove logo");
+        },
+      }
+    );
   };
 
   const handleRemoveCoverImage = () => {
-    updateGymMutation.mutate({
-      id: gymId,
-      coverImageUrl: undefined,
-    });
-    toast.success("Cover image removed successfully");
+    updateGymMutation.mutate(
+      {
+        id: gymId,
+        coverImageUrl: null,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Cover image removed successfully");
+        },
+        onError: (error) => {
+          toast.error(error.message || "Failed to remove cover image");
+        },
+      }
+    );
   };
 
   const nextImage = () => {
@@ -322,6 +398,9 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
               <DialogContent className="max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>Upload Gym Images</DialogTitle>
+                  <DialogDescription>
+                    Upload images to showcase your gym. You can upload up to 10 images at once.
+                  </DialogDescription>
                 </DialogHeader>
                 <FileUpload
                   endpoint="gymGallery"
@@ -356,8 +435,8 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                     {updateGymMutation.isLoading
                       ? "Updating..."
                       : gym?.logoUrl
-                      ? "Replace"
-                      : "Upload"}
+                        ? "Replace"
+                        : "Upload"}
                   </Button>
                 </div>
                 <div className="aspect-square max-w-[200px] rounded-lg overflow-hidden bg-muted border">
@@ -423,8 +502,8 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                     {updateGymMutation.isLoading
                       ? "Updating..."
                       : gym?.coverImageUrl
-                      ? "Replace"
-                      : "Upload"}
+                        ? "Replace"
+                        : "Upload"}
                   </Button>
                 </div>
                 <div className="aspect-video max-w-[300px] rounded-lg overflow-hidden bg-muted border">
@@ -488,23 +567,68 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
             </div>
             <div className="text-center p-4 bg-muted/50 rounded-lg">
               <p className="text-2xl font-bold text-blue-500">
-                {coverImages.length}
+                {gym?.coverImageUrl ? 1 : 0}
               </p>
-              <p className="text-sm text-muted-foreground">Cover Photos</p>
+              <p className="text-sm text-muted-foreground">Cover Image</p>
             </div>
             <div className="text-center p-4 bg-muted/50 rounded-lg">
               <p className="text-2xl font-bold text-green-500">
-                {logoImages.length}
+                {gym?.logoUrl ? 1 : 0}
               </p>
-              <p className="text-sm text-muted-foreground">Logo Images</p>
+              <p className="text-sm text-muted-foreground">Gym Logo</p>
             </div>
             <div className="text-center p-4 bg-muted/50 rounded-lg">
               <p className="text-2xl font-bold text-purple-500">
-                {gym?.logoUrl ? 1 : 0}
+                {images.length + (gym?.logoUrl ? 1 : 0) + (gym?.coverImageUrl ? 1 : 0)}
               </p>
-              <p className="text-sm text-muted-foreground">Current Logo</p>
+              <p className="text-sm text-muted-foreground">Total Images</p>
             </div>
           </div>
+
+          {/* Quick Actions */}
+          {images.length === 0 && !gym?.logoUrl && !gym?.coverImageUrl && (
+            <motion.div
+              variants={staggerItem}
+              className="mb-6 p-6 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 border border-blue-200 dark:border-blue-800"
+            >
+              <div className="text-center">
+                <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-full w-fit mx-auto mb-4">
+                  <Images className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">
+                  Get Started with Your Gym's Visual Identity
+                </h3>
+                <p className="text-blue-700 dark:text-blue-300 mb-4 max-w-md mx-auto">
+                  Upload your gym's logo, cover image, and gallery photos to create a compelling visual presence for your members.
+                </p>
+                <div className="flex flex-wrap gap-3 justify-center">
+                  <Button
+                    onClick={() => setIsLogoUploadDialogOpen(true)}
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    Add Logo
+                  </Button>
+                  <Button
+                    onClick={() => setIsCoverUploadDialogOpen(true)}
+                    variant="outline"
+                    className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                  >
+                    <Star className="h-4 w-4 mr-2" />
+                    Add Cover
+                  </Button>
+                  <Button
+                    onClick={() => setIsUploadDialogOpen(true)}
+                    variant="outline"
+                    className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                  >
+                    <Images className="h-4 w-4 mr-2" />
+                    Add Gallery
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          )}
 
           {/* Cover Images Section */}
           {coverImages.length > 0 && (
@@ -706,11 +830,10 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                         {galleryImages.map((_: GymImage, index: number) => (
                           <button
                             key={index}
-                            className={`w-2 h-2 rounded-full transition-colors ${
-                              index === carouselIndex
-                                ? "bg-white"
-                                : "bg-white/50"
-                            }`}
+                            className={`w-2 h-2 rounded-full transition-colors ${index === carouselIndex
+                              ? "bg-white"
+                              : "bg-white/50"
+                              }`}
                             onClick={() => setCarouselIndex(index)}
                           />
                         ))}
@@ -721,17 +844,41 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
               )}
             </div>
           ) : (
-            <div className="text-center py-12">
-              <Images className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No images yet</h3>
-              <p className="text-muted-foreground mb-4">
-                Upload some photos to showcase your gym
+            <motion.div
+              variants={staggerItem}
+              className="text-center py-12 px-6 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-600"
+            >
+              <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-full w-fit mx-auto mb-4">
+                <Images className="h-12 w-12 text-slate-400 dark:text-slate-500" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100">
+                No gallery images yet
+              </h3>
+              <p className="text-slate-600 dark:text-slate-400 mb-6 max-w-md mx-auto">
+                Showcase your gym's facilities, equipment, and atmosphere with high-quality photos.
+                Great images help attract new members!
               </p>
-              <Button onClick={() => setIsUploadDialogOpen(true)}>
-                <Upload className="h-4 w-4 mr-2" />
-                Upload First Image
-              </Button>
-            </div>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Button
+                  onClick={() => setIsUploadDialogOpen(true)}
+                  className="bg-primary hover:bg-primary/90"
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Upload Gallery Images
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setViewMode(viewMode === "grid" ? "carousel" : "grid")}
+                  className="border-slate-300 dark:border-slate-600"
+                >
+                  <LayoutGrid className="h-4 w-4 mr-2" />
+                  Switch View Mode
+                </Button>
+              </div>
+              <div className="mt-6 text-xs text-slate-500 dark:text-slate-400">
+                💡 Tip: Upload up to 10 high-quality images to complete your gallery
+              </div>
+            </motion.div>
           )}
         </CardContent>
       </Card>
@@ -753,6 +900,9 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                 <X className="h-4 w-4" />
               </Button>
             </DialogTitle>
+            <DialogDescription>
+              View and manage this gym image
+            </DialogDescription>
           </DialogHeader>
           {selectedImage && (
             <div className="space-y-4">
@@ -804,6 +954,9 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Edit Image</DialogTitle>
+            <DialogDescription>
+              Update the caption and details for this image
+            </DialogDescription>
           </DialogHeader>
           {editingImage && (
             <div className="space-y-4">
@@ -847,6 +1000,9 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
             <DialogTitle>
               {gym?.logoUrl ? "Replace Gym Logo" : "Upload Gym Logo"}
             </DialogTitle>
+            <DialogDescription>
+              Upload a logo image for your gym. This will be displayed on your gym profile and marketing materials.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             {gym?.logoUrl && (
@@ -890,6 +1046,9 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                 ? "Replace Cover Image"
                 : "Upload Cover Image"}
             </DialogTitle>
+            <DialogDescription>
+              Upload a cover image for your gym. This will be displayed as the main banner on your gym profile.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             {gym?.coverImageUrl && (

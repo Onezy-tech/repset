@@ -15,23 +15,24 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-    calculateOverallCompletion,
-    getNextRecommendedAction
+  calculateOverallCompletion,
+  getNextRecommendedAction
 } from "@/lib/gym-completion-utils";
 import { cardVariants } from "@/lib/motion-config";
 import { api } from "@/trpc";
 import { motion } from "framer-motion";
 import {
-    AlertCircle,
-    CheckCircle2,
-    ChevronRight,
-    Circle,
-    Clock,
-    FileText,
-    Image,
-    Settings,
-    Star,
-    TrendingUp
+  AlertCircle,
+  CheckCircle2,
+  ChevronRight,
+  Circle,
+  Clock,
+  FileText,
+  Image,
+  RefreshCw,
+  Settings,
+  Star,
+  TrendingUp
 } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -64,7 +65,7 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
     isLoading,
     refetch,
   } = api.gym.byId.getGymById.useQuery({ id: gymId }, { enabled: !!gymId });
-  
+
   const gym = gymResponse?.data;
 
   // Calculate completion status using utility functions
@@ -97,7 +98,7 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
         ],
       },
       'Working Hours': {
-        id: "hours",
+        id: "schedule",
         title: "Working Hours",
         description: "Set your gym's operating schedule",
         icon: <Clock className="h-5 w-5" />,
@@ -123,7 +124,7 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
         ],
       },
       'Branding': {
-        id: "branding",
+        id: "gallery",
         title: "Branding & Images",
         description: "Upload logo, cover image, and gallery photos",
         icon: <Image className="h-5 w-5" />,
@@ -137,11 +138,18 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
       },
     };
 
-    return completionData.sections.map(section => ({
-      ...sectionMap[section.name as keyof typeof sectionMap],
-      isCompleted: section.isCompleted,
-      completionPercentage: section.completionPercentage,
-    }));
+    return completionData.sections
+      .map(section => {
+        const sectionConfig = sectionMap[section.name as keyof typeof sectionMap];
+        if (!sectionConfig) return null;
+
+        return {
+          ...sectionConfig,
+          isCompleted: section.isCompleted,
+          completionPercentage: section.completionPercentage,
+        };
+      })
+      .filter(Boolean) as CompletionSection[];
   }, [completionData]);
 
   const overallCompletion = completionData?.overallPercentage || 0;
@@ -202,12 +210,24 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
                 Complete your gym profile to attract more members
               </p>
             </div>
-            <Badge 
-              variant={overallCompletion === 100 ? "default" : "secondary"}
-              className="px-3 py-1"
-            >
-              {completedSections}/{totalSections} Complete
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => refetch()}
+                disabled={isLoading}
+                className="h-8 w-8 p-0"
+                title="Refresh completion status"
+              >
+                <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+              </Button>
+              <Badge
+                variant={overallCompletion === 100 ? "default" : "secondary"}
+                className="px-3 py-1"
+              >
+                {completedSections}/{totalSections} Complete
+              </Badge>
+            </div>
           </div>
 
           {/* Progress bar */}
@@ -227,11 +247,18 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
                 Congratulations! Your gym profile is complete.
               </span>
             </div>
+          ) : overallCompletion >= 75 ? (
+            <div className="flex items-center gap-2 rounded-lg bg-yellow-500/10 p-3 text-yellow-400">
+              <AlertCircle className="h-4 w-4" />
+              <span className="text-sm">
+                Almost there! Complete {totalSections - completedSections} more section{totalSections - completedSections !== 1 ? 's' : ''} to finish your profile.
+              </span>
+            </div>
           ) : (
             <div className="flex items-center gap-2 rounded-lg bg-blue-500/10 p-3 text-blue-400">
               <AlertCircle className="h-4 w-4" />
               <span className="text-sm">
-                Complete {totalSections - completedSections} more section{totalSections - completedSections !== 1 ? 's' : ''} to maximize your gym's visibility.
+                Complete {totalSections - completedSections} more section{totalSections - completedSections !== 1 ? 's' : ''} to maximize your gym's visibility and attract more members.
               </span>
             </div>
           )}
@@ -245,21 +272,19 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
                 key={section.id}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className={`cursor-pointer rounded-xl border p-4 transition-all ${
-                  section.isCompleted
-                    ? "border-green-500/30 bg-green-500/5"
-                    : "border-gray-700/50 bg-gray-800/30 hover:border-gray-600/50"
-                }`}
+                className={`cursor-pointer rounded-xl border p-4 transition-all ${section.isCompleted
+                  ? "border-green-500/30 bg-green-500/5"
+                  : "border-gray-700/50 bg-gray-800/30 hover:border-gray-600/50"
+                  }`}
                 onClick={() => handleSectionClick(section.id)}
               >
                 {/* Section header */}
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className={`rounded-lg p-2 ${
-                      section.isCompleted 
-                        ? "bg-green-500/20 text-green-400" 
-                        : "bg-gray-700/50 text-gray-400"
-                    }`}>
+                    <div className={`rounded-lg p-2 ${section.isCompleted
+                      ? "bg-green-500/20 text-green-400"
+                      : "bg-gray-700/50 text-gray-400"
+                      }`}>
                       {section.icon}
                     </div>
                     <div>
@@ -285,8 +310,8 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
                     <span className="text-muted-foreground">Progress</span>
                     <span className="font-medium">{Math.round(section.completionPercentage)}%</span>
                   </div>
-                  <Progress 
-                    value={section.completionPercentage} 
+                  <Progress
+                    value={section.completionPercentage}
                     className="h-1.5"
                   />
                 </div>
@@ -294,15 +319,14 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
                 {/* Section metadata */}
                 <div className="flex items-center justify-between mt-3 text-xs text-muted-foreground">
                   <span>~{section.estimatedTime}</span>
-                  <Badge 
-                    variant="outline" 
-                    className={`text-xs ${
-                      section.priority === "high" 
-                        ? "border-red-500/30 text-red-400" 
-                        : section.priority === "medium"
+                  <Badge
+                    variant="outline"
+                    className={`text-xs ${section.priority === "high"
+                      ? "border-red-500/30 text-red-400"
+                      : section.priority === "medium"
                         ? "border-yellow-500/30 text-yellow-400"
                         : "border-gray-500/30 text-gray-400"
-                    }`}
+                      }`}
                   >
                     {section.priority} priority
                   </Badge>

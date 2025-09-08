@@ -10,74 +10,192 @@ export async function updateGym(
 ) {
   const { prisma, user } = ctx;
   const { id, ...updateData } = input;
-  const gym = await prisma.gym.findUnique({
-    where: { id },
-    include: { creator: true, admins: true },
-  });
-  if (!gym)
-    throw new TRPCError({ code: "NOT_FOUND", message: "Gym not found" });
 
-  const adminProfile = await prisma.adminProfile.findUnique({
-    where: { userId: user.id },
-  });
-  const isCreator = gym.creatorId === adminProfile?.id;
-  const isAdmin = gym.admins.some((a: any) => a.userId === user.id);
-  if (!isCreator && !isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+  try {
+    const gym = await prisma.gym.findUnique({
+      where: { id },
+      include: { creator: true, admins: true },
+    });
 
-  // handle slug-change
-  let slugUpdate = {};
-  if (updateData.name && updateData.name !== gym.name) {
-    const newSlug = updateData.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/-+/g, "-")
-      .replace(/^-|-$/g, "");
-    if (
-      await prisma.gym.findFirst({ where: { slug: newSlug, id: { not: id } } })
-    ) {
-      throw new TRPCError({ code: "CONFLICT" });
+    if (!gym) {
+      throw new TRPCError({ code: "NOT_FOUND", message: "Gym not found" });
     }
-    slugUpdate = { slug: newSlug };
-  }
 
-  // Format working hours as JSON if provided
-  const formattedData: any = { ...updateData, ...slugUpdate };
-  
-  if (updateData.workingHours?.length) {
-    formattedData.workingHours = formatWorkingHoursForStorage(updateData.workingHours);
-  }
+    const adminProfile = await prisma.adminProfile.findUnique({
+      where: { userId: user.id },
+    });
 
-  // Format amenities as JSON if provided
-  if (updateData.amenities !== undefined) {
-    // Store amenities as JSON, supporting both string and object formats
-    formattedData.amenitiesJson = updateData.amenities;
-    // Remove the amenities field since we're storing it as amenitiesJson
-    delete formattedData.amenities;
-  }
+    const isCreator = gym.creatorId === adminProfile?.id;
+    const isAdmin = gym.admins.some((a: any) => a.userId === user.id);
 
-  // Handle image cleanup for logo and cover image updates
-  const imagesToCleanup: string[] = [];
-  
-  if (updateData.logoUrl !== undefined && gym.logoUrl && updateData.logoUrl !== gym.logoUrl) {
-    imagesToCleanup.push(gym.logoUrl);
-  }
-  
-  if (updateData.coverImageUrl !== undefined && gym.coverImageUrl && updateData.coverImageUrl !== gym.coverImageUrl) {
-    imagesToCleanup.push(gym.coverImageUrl);
-  }
+    if (!isCreator && !isAdmin) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "You don't have permission to update this gym"
+      });
+    }
 
-  // Update the gym
-  const updatedGym = await prisma.gym.update({
-    where: { id },
-    data: formattedData,
-  });
+    // Handle slug change with better conflict resolution
+    let slugUpdate = {};
+    if (updateData.name && updateData.name.trim() !== gym.name) {
+      const baseName = updateData.name.trim();
+      let newSlug = baseName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "");
 
-  // Clean up old images asynchronously (don't wait for completion)
-  if (imagesToCleanup.length > 0) {
-    Promise.all(imagesToCleanup.map(url => deleteFileByUrl(url)))
-      .then(() => console.log('Old gym images cleaned up successfully'))
-      .catch(error => console.error('Error cleaning up old gym images:', error));
+      // Check for slug conflicts and append number if needed
+      let counter = 1;
+      let finalSlug = newSlug;
+
+      while (await prisma.gym.findFirst({
+        where: { slug: finalSlug, id: { not: id } }
+      })) {
+        finalSlug = `${newSlug}-${counter}`;
+        counter++;
+      }
+
+      slugUpdate = { slug: finalSlug };
+    }
+
+    // Format working hours as JSON if provided
+    const formattedData: any = { ...updateData, ...slugUpdate };
+
+    if (updateData.workingHours?.length) {
+      try {
+        formattedData.workingHours = formatWorkingHoursForStorage(updateData.workingHours);
+      } catch (error) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Invalid working hours format"
+        });
+      }
+    }
+
+    // Format amenities as JSON if provided with better error handling
+    if (updateData.amenities !== undefined) {
+      try {
+        // Ensure amenities is properly formatted
+        let amenitiesData = updateData.amenities;
+
+        // Validate amenities format
+        if (Array.isArray(amenitiesData)) {
+          // Filter out empty strings and validate each item
+          amenitiesData = amenitiesData
+            .filter(item => {
+              if (typeof item === 'string') {
+                return item.trim().length > 0;
+              } else if (typeof item === 'object' && item !== null) {
+                return item.name && typeof item.name === 'string' && item.name.trim().length > 0;
+              }
+              return false;
+            })
+            .map(item => {
+              if (typeof item === 'string') {
+                return item.trim();
+              }
+              return item;
+            });
+        }
+
+        formattedData.amenitiesJson = JSON.stringify(amenitiesData);
+        // Remove the amenities field since we're storing it as amenitiesJson
+        delete formattedData.amenities;
+      } catch (error) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Invalid amenities format"
+        });
+      }
+    }
+
+    // Validate email format if provided
+    if (updateData.email && updateData.email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(updateData.email.trim())) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Invalid email format"
+        });
+      }
+    }
+
+    // Validate website URL if provided
+    if (updateData.website && updateData.website.trim()) {
+      try {
+        const url = updateData.website.trim();
+        // Add protocol if missing
+        const fullUrl = url.startsWith('http') ? url : `https://${url}`;
+        new URL(fullUrl);
+        formattedData.website = fullUrl;
+      } catch (error) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Invalid website URL format"
+        });
+      }
+    }
+
+    // Handle image cleanup for logo and cover image updates
+    const imagesToCleanup: string[] = [];
+
+    // Handle logo removal or replacement
+    if (updateData.logoUrl !== undefined && gym.logoUrl) {
+      if (updateData.logoUrl === null || (updateData.logoUrl && updateData.logoUrl !== gym.logoUrl)) {
+        imagesToCleanup.push(gym.logoUrl);
+      }
+    }
+
+    // Handle cover image removal or replacement
+    if (updateData.coverImageUrl !== undefined && gym.coverImageUrl) {
+      if (updateData.coverImageUrl === null || (updateData.coverImageUrl && updateData.coverImageUrl !== gym.coverImageUrl)) {
+        imagesToCleanup.push(gym.coverImageUrl);
+      }
+    }
+
+    // Convert null values to actual null for database storage
+    if (updateData.logoUrl === null) {
+      formattedData.logoUrl = null;
+    }
+    if (updateData.coverImageUrl === null) {
+      formattedData.coverImageUrl = null;
+    }
+
+    // Update the gym
+    const updatedGym = await prisma.gym.update({
+      where: { id },
+      data: formattedData,
+    });
+
+    // Clean up old images asynchronously (don't wait for completion)
+    if (imagesToCleanup.length > 0) {
+      Promise.all(imagesToCleanup.map(url => deleteFileByUrl(url)))
+        .then(() => console.log('Old gym images cleaned up successfully'))
+        .catch(error => console.error('Error cleaning up old gym images:', error));
+    }
+
+    return updatedGym;
+
+  } catch (error) {
+    // Re-throw TRPC errors as-is
+    if (error instanceof TRPCError) {
+      throw error;
+    }
+
+    // Handle Prisma errors
+    if (error.code === 'P2002') {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "A gym with this name already exists"
+      });
+    }
+
+    // Generic error handling
+    console.error('Error updating gym:', error);
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "Failed to update gym. Please try again."
+    });
   }
-
-  return updatedGym;
 }
