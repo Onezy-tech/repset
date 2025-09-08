@@ -45,7 +45,10 @@ jobs:
 
     - name: Install dependencies
       if: steps.changes.outputs.should-build == 'true'
-      run: npm ci --prefer-offline --no-audit
+      run: |
+        npm config set target_platform linux
+        npm config set target_arch x64
+        npm ci --prefer-offline --no-audit || npm install --prefer-offline --no-audit
 
     - name: Cache Prisma
       if: steps.changes.outputs.should-build == 'true'
@@ -83,7 +86,10 @@ jobs:
         cache: 'npm'
 
     - name: Install dependencies
-      run: npm ci --prefer-offline --no-audit
+      run: |
+        npm config set target_platform linux
+        npm config set target_arch x64
+        npm ci --prefer-offline --no-audit || npm install --prefer-offline --no-audit
 
     - name: Cache Next.js build
       uses: actions/cache@v3
