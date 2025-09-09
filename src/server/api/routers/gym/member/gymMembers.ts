@@ -1,8 +1,8 @@
-import { z } from "zod";
-import { router, protectedProcedure } from "@/server/trpc";
 import { AuthenticationError } from "@/lib/errors";
 import { getMembers } from "@/server/services/gym/member/getMembers";
+import { protectedProcedure, router } from "@/server/trpc";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
+import { z } from "zod";
 
 const getMembersInput = z.object({
   gymId: z.string(),
@@ -59,6 +59,185 @@ export const gymMembersRouter = router({
       );
     }),
 
+  // Get individual member details
+  getMemberById: protectedProcedure
+    .input(z.object({
+      gymId: z.string(),
+      memberId: z.string()
+    }))
+    .query(async ({ ctx, input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              context: { operation: "getMemberById" },
+            });
+          }
+
+          const memberProfile = await ctx.prisma.memberProfile.findFirst({
+            where: {
+              id: input.memberId,
+              gymSubscriptions: {
+                some: {
+                  plan: {
+                    gymId: input.gymId,
+                  },
+                },
+              },
+            },
+            include: {
+              user: {
+                select: {
+                  id: true,
+                  name: true,
+                  email: true,
+                  phone: true,
+                  imageUrl: true,
+                  createdAt: true,
+                },
+              },
+              gymSubscriptions: {
+                where: {
+                  plan: {
+                    gymId: input.gymId,
+                  },
+                },
+                include: {
+                  plan: true,
+                  payments: {
+                    orderBy: {
+                      createdAt: "desc",
+                    },
+                    take: 5,
+                  },
+                },
+                orderBy: {
+                  createdAt: "desc",
+                },
+              },
+              measurements: {
+                include: {
+                  type: true,
+                },
+                orderBy: {
+                  recordedAt: "desc",
+                },
+                take: 20,
+              },
+            },
+          });
+
+          if (!memberProfile) {
+            throw new Error("Member not found");
+          }
+
+          // Get attendance data
+          const attendanceData = await ctx.prisma.attendance.findMany({
+            where: {
+              userId: memberProfile.user.id,
+              gymId: input.gymId,
+            },
+            orderBy: {
+              checkInAt: "desc",
+            },
+            take: 10,
+          });
+
+          const totalVisits = await ctx.prisma.attendance.count({
+            where: {
+              userId: memberProfile.user.id,
+              gymId: input.gymId,
+            },
+          });
+
+          // Get this week's attendance
+          const weekStart = new Date();
+          weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+          weekStart.setHours(0, 0, 0, 0);
+
+          const thisWeekVisits = await ctx.prisma.attendance.count({
+            where: {
+              userId: memberProfile.user.id,
+              gymId: input.gymId,
+              checkInAt: {
+                gte: weekStart,
+              },
+            },
+          });
+
+          const activeSubscription = memberProfile.gymSubscriptions.find(
+            sub => sub.status === 'ACTIVE'
+          ) || memberProfile.gymSubscriptions[0];
+
+          return {
+            success: true,
+            data: {
+              id: memberProfile.id,
+              name: memberProfile.user.name || `${memberProfile.firstName || ''} ${memberProfile.lastName || ''}`.trim(),
+              email: memberProfile.user.email,
+              phone: memberProfile.user.phone,
+              avatar: memberProfile.user.imageUrl,
+              joinDate: activeSubscription?.startDate || memberProfile.createdAt,
+              dateOfBirth: memberProfile.dateOfBirth,
+              address: memberProfile.address,
+              emergencyContact: {
+                name: memberProfile.emergencyContact,
+                phone: memberProfile.emergencyPhone,
+                relationship: 'Emergency Contact',
+              },
+              plan: activeSubscription?.plan ? {
+                id: activeSubscription.plan.id,
+                name: activeSubscription.plan.name,
+                price: activeSubscription.plan.price,
+                duration: `${activeSubscription.plan.durationDays} days`,
+              } : null,
+              subscription: activeSubscription ? {
+                status: activeSubscription.status.toLowerCase(),
+                startDate: activeSubscription.startDate,
+                currentPeriodEnd: activeSubscription.currentPeriodEnd,
+                nextBilling: activeSubscription.nextBillingAt,
+              } : null,
+              lastCheckIn: attendanceData[0]?.checkInAt || null,
+              totalVisits,
+              classesThisWeek: thisWeekVisits,
+              hasMeasurements: memberProfile.measurements.length > 0,
+              hasDietPlan: false, // TODO: Implement diet plans
+              hasRoutine: false, // TODO: Implement routines
+              tags: [], // TODO: Implement member tags
+              goals: memberProfile.fitnessGoals || [],
+              medicalNotes: memberProfile.medicalConditions || '',
+              recentAttendance: attendanceData.map(att => ({
+                date: att.checkInAt,
+                checkIn: att.checkInAt,
+                checkOut: att.checkOutAt,
+                duration: att.checkOutAt ?
+                  Math.round((att.checkOutAt.getTime() - att.checkInAt.getTime()) / (1000 * 60)) + ' min' :
+                  'Ongoing',
+              })),
+              recentPayments: activeSubscription?.payments.map(payment => ({
+                id: payment.id,
+                date: payment.createdAt,
+                amount: payment.amount,
+                status: payment.status.toLowerCase(),
+                method: 'card', // TODO: Add payment method to schema
+              })) || [],
+              measurements: memberProfile.measurements.map(measurement => ({
+                type: measurement.type.name,
+                value: measurement.value.toString(),
+                unit: measurement.unit || measurement.type.unit,
+                date: measurement.recordedAt,
+                change: '0', // TODO: Calculate change from previous measurement
+              })),
+            },
+          };
+        },
+        {
+          operationName: "getMemberById",
+          userId: ctx.user?.id,
+        }
+      );
+    }),
+
   // Get member statistics for a gym
   getMemberStats: protectedProcedure
     .input(z.object({ gymId: z.string() }))
@@ -92,9 +271,9 @@ export const gymMembersRouter = router({
           const avgVisitsPerMonth =
             totalMembers > 0
               ? Math.round(
-                  members.reduce((sum, m) => sum + (m.monthlyVisits || 0), 0) /
-                    totalMembers
-                )
+                members.reduce((sum, m) => sum + (m.monthlyVisits || 0), 0) /
+                totalMembers
+              )
               : 0;
 
           return {

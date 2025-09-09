@@ -122,9 +122,8 @@ export default function MembersList({
 
   return (
     <Card
-      className={`rounded-xl shadow-lg bg-white overflow-hidden p-0 transform transition-all duration-500 ${
-        mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-      }`}
+      className={`rounded-xl shadow-lg bg-white overflow-hidden p-0 transform transition-all duration-500 ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+        }`}
     >
       {/* Header */}
       <CardHeader className="bg-gray-800 text-white flex items-center justify-between p-4">
