@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import MemberCard from './MemberCard';
-import MemberMobileCard from './MemberMobileCard';
 import MemberTableRow from './MemberTableRow';
 
 interface Member {
@@ -523,21 +522,6 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
                     ))}
                   </tbody>
                 </table>
-              </div>
-
-              {/* Mobile Cards for Table View */}
-              <div className="lg:hidden space-y-4 p-4">
-                {filteredMembers.map((member, index) => (
-                  <MemberMobileCard
-                    key={member.id}
-                    member={member}
-                    isSelected={selectedMembers.includes(member.id)}
-                    selectedMemberId={selectedMemberId}
-                    onSelect={handleSelectMember}
-                    onMemberClick={onMemberSelect}
-                    index={index}
-                  />
-                ))}
               </div>
             </motion.div>
           )}

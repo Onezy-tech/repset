@@ -1,6 +1,5 @@
 'use client';
 
-import MemberProfile from '@/components/admin/management/members/MemberProfile';
 import MembersDirectory from '@/components/admin/management/members/MembersDirectory';
 import MembersFilters from '@/components/admin/management/members/MembersFilters';
 import { motion } from 'framer-motion';
@@ -25,7 +24,7 @@ export default function MembersPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+    <div className="min-h-screen">
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
           {/* Header */}
