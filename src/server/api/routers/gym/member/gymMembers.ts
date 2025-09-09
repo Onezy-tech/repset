@@ -122,7 +122,7 @@ export const gymMembersRouter = router({
                 orderBy: {
                   recordedAt: "desc",
                 },
-                take: 20,
+                take: 12,
               },
             },
           });
@@ -226,7 +226,6 @@ export const gymMembersRouter = router({
                 value: measurement.value.toString(),
                 unit: measurement.unit || measurement.type.unit,
                 date: measurement.recordedAt,
-                change: '0', // TODO: Calculate change from previous measurement
               })),
             },
           };

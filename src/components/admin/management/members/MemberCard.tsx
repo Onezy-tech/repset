@@ -80,8 +80,7 @@ export default function MemberCard({
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: index * 0.1 }}
             whileHover={{ scale: 1.02, y: -5 }}
-            onClick={() => onMemberClick(member.id)}
-            className={`relative bg-gradient-to-br from-gray-800/40 to-gray-900/40 backdrop-blur-xl border rounded-2xl p-6 cursor-pointer transition-all duration-300 group ${isSelected
+            className={`relative bg-gradient-to-br from-gray-800/40 to-gray-900/40 backdrop-blur-xl border rounded-2xl p-6 transition-all duration-300 group ${isSelected
                 ? 'border-red-500/50 ring-2 ring-red-500/20 shadow-xl shadow-red-500/10'
                 : 'border-gray-700/50 hover:border-gray-600/50 hover:shadow-xl hover:shadow-gray-900/20'
                 }`}
@@ -202,7 +201,10 @@ export default function MemberCard({
             {/* Action Buttons */}
             <div className="flex gap-2">
                 <button
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onMemberClick(member.id);
+                    }}
                     className="flex-1 px-3 py-2 bg-gray-800/50 hover:bg-gray-800 text-gray-300 hover:text-white rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
                 >
                     <i className="ri-eye-line mr-2"></i>

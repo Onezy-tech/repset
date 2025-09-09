@@ -78,8 +78,7 @@ export default function MemberTableRow({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            onClick={() => onMemberClick(member.id)}
-            className={`border-b border-gray-800/30 hover:bg-gray-800/20 cursor-pointer transition-all duration-200 ${selectedMemberId === member.id ? 'bg-red-500/5' : ''
+            className={`border-b border-gray-800/30 hover:bg-gray-800/20 transition-all duration-200 ${selectedMemberId === member.id ? 'bg-red-500/5' : ''
                 }`}
         >
             <td className="px-6 py-4">
@@ -133,13 +132,28 @@ export default function MemberTableRow({
             </td>
             <td className="px-6 py-4">
                 <div className="flex items-center gap-2">
-                    <button className="p-1.5 text-gray-400 hover:text-white hover:bg-gray-800 rounded transition-all duration-200">
+                    <button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onMemberClick(member.id);
+                        }}
+                        className="p-1.5 text-gray-400 hover:text-white hover:bg-gray-800 rounded transition-all duration-200"
+                        title="View Profile"
+                    >
                         <i className="ri-eye-line"></i>
                     </button>
-                    <button className="p-1.5 text-gray-400 hover:text-blue-400 hover:bg-blue-500/10 rounded transition-all duration-200">
+                    <button
+                        onClick={(e) => e.stopPropagation()}
+                        className="p-1.5 text-gray-400 hover:text-blue-400 hover:bg-blue-500/10 rounded transition-all duration-200"
+                        title="Send Message"
+                    >
                         <i className="ri-mail-line"></i>
                     </button>
-                    <button className="p-1.5 text-gray-400 hover:text-green-400 hover:bg-green-500/10 rounded transition-all duration-200">
+                    <button
+                        onClick={(e) => e.stopPropagation()}
+                        className="p-1.5 text-gray-400 hover:text-green-400 hover:bg-green-500/10 rounded transition-all duration-200"
+                        title="More Actions"
+                    >
                         <i className="ri-more-2-line"></i>
                     </button>
                 </div>

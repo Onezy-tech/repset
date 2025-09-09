@@ -61,15 +61,6 @@ export default function MembersPage() {
             </div>
           </div>
         </div>
-
-        {/* Member Profile Drawer */}
-        {selectedMemberId && (
-          <MemberProfile
-            memberId={selectedMemberId}
-            isOpen={!!selectedMemberId}
-            onClose={() => setSelectedMemberId(null)}
-          />
-        )}
       </div>
     </div>
   );

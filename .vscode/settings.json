@@ -95,5 +95,6 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.wordWrap": "on"
 },
-"typescript.autoClosingTags": false
+"typescript.autoClosingTags": false,
+"references.preferredLocation": "view"
 }

@@ -51,19 +51,16 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
       id: 'new',
       name: 'New Members',
       description: 'Joined ≤30 days',
-      count: memberStats?.data?.totalMembers ? Math.floor(memberStats.data.totalMembers * 0.15) : 0
     },
     {
       id: 'at-risk',
       name: 'At-Risk',
       description: 'Expires ≤14 days',
-      count: memberStats?.data?.expiredMembers || 0
     },
     {
       id: 'high-engagement',
       name: 'High Engagement',
       description: '≥3 check-ins/week',
-      count: memberStats?.data?.activeMembers ? Math.floor(memberStats.data.activeMembers * 0.6) : 0
     }
   ];
 
@@ -199,7 +196,6 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
               >
                 <div className="flex items-center gap-3">
                   <div className="text-center">
-                    <div className="text-lg font-bold">{segment.count}</div>
                     <div className="text-xs text-gray-400">{segment.name}</div>
                   </div>
                   <div className="text-left">

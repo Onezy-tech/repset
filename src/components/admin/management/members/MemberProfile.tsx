@@ -64,7 +64,6 @@ interface Member {
     value: string;
     unit: string;
     date: string | Date;
-    change: string;
   }>;
 }
 
@@ -168,12 +167,23 @@ export default function MemberProfile({ memberId, isOpen, onClose }: MemberProfi
 
   return (
     <AnimatePresence>
+      {/* Backdrop */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
+        onClick={onClose}
+      />
+
+      {/* Modal */}
       <motion.div
         initial={{ opacity: 0, x: 400 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 400 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="fixed top-0 right-0 h-full w-full max-w-2xl bg-gray-900/95 backdrop-blur-xl border-l border-gray-800/50 shadow-2xl z-50 overflow-hidden"
+        className="fixed top-0 right-0 h-full w-full max-w-2xl bg-gray-900/95 backdrop-blur-xl border-l border-gray-800/50 shadow-2xl z-50 flex flex-col"
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="bg-gray-800/50 border-b border-gray-700/50 p-6">
@@ -235,7 +245,7 @@ export default function MemberProfile({ memberId, isOpen, onClose }: MemberProfi
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-6" style={{ maxHeight: 'calc(100vh - 200px)' }}>
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -422,12 +432,6 @@ export default function MemberProfile({ memberId, isOpen, onClose }: MemberProfi
                         <div key={index} className="bg-gray-800/50 rounded-lg p-4">
                           <div className="flex justify-between items-start mb-2">
                             <h5 className="text-white font-medium">{measurement.type}</h5>
-                            <div className={`text-xs px-2 py-1 rounded-full ${parseFloat(measurement.change) > 0
-                              ? 'bg-green-500/20 text-green-400'
-                              : 'bg-red-500/20 text-red-400'
-                              }`}>
-                              {measurement.change > '0' ? '+' : ''}{measurement.change}
-                            </div>
                           </div>
                           <div className="text-2xl font-bold text-white mb-1">
                             {measurement.value}{measurement.unit}
