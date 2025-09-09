@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import MemberCard from './MemberCard';
 import MemberTableRow from './MemberTableRow';
+import InviteMemberModal from '@/components/admin/dashboard/modals/InviteMemberModal';
 
 interface Member {
   id: string;
@@ -34,56 +35,13 @@ interface Member {
   tags?: string[];
 }
 
-// API Member type (what we get from the server)
-interface APIMember {
-  id: string;
-  user: {
-    id: string;
-    name: string | null;
-    email: string;
-    imageUrl: string | null;
-    createdAt: Date;
-    updatedAt: Date;
-  };
-  gymId: string;
-  joinDate: Date;
-  status: string;
-  avatar: string | null;
-  lastCheckIn: Date | null;
-  totalVisits: number;
-  renewalDate: Date | null;
-  paymentStatus: string;
-  monthlyVisits: number;
-  averageSessionDuration: number;
-  plan: {
-    id: string;
-    name: string;
-    price: number;
-    gymId: string;
-    isActive: boolean;
-    createdAt: Date;
-    updatedAt: Date;
-    benefits: any;
-  } | null;
-  subscription: {
-    id: string;
-    memberId: string;
-    planId: string;
-    status: string;
-    startDate: Date;
-    endDate: Date | null;
-    autoRenew: boolean;
-    createdAt: Date;
-    updatedAt: Date;
-  } | null;
-  createdAt: Date;
-  updatedAt: Date;
-}
+
 
 interface MembersDirectoryProps {
   filters: any;
   onMemberSelect: (memberId: string) => void;
   selectedMemberId: string | null;
+  onClearFilters?: () => void;
 }
 
 // Helper function to generate member tags based on data
@@ -128,11 +86,12 @@ function generateMemberTags(apiMember: any): string[] {
   return tags;
 }
 
-export default function MembersDirectory({ filters, onMemberSelect, selectedMemberId }: MembersDirectoryProps) {
+export default function MembersDirectory({ filters, onMemberSelect, selectedMemberId, onClearFilters }: MembersDirectoryProps) {
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [sortBy, setSortBy] = useState('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [showInviteModal, setShowInviteModal] = useState(false);
   const params = useParams();
   const gymId = params.gymId as string;
 
@@ -271,8 +230,14 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
   };
 
   const clearAllFilters = () => {
-    // This would be handled by the parent component
-    console.log('Clear all filters');
+    if (onClearFilters) {
+      onClearFilters();
+    }
+  };
+
+  const handleInviteSuccess = () => {
+    // Refresh members data after successful invite
+    // The modal will handle closing itself
   };
 
   // Loading state
@@ -572,13 +537,23 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
             >
               Clear Filters
             </button>
-            <button className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200">
+            <button
+              onClick={() => setShowInviteModal(true)}
+              className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200"
+            >
               <i className="ri-user-add-line mr-2"></i>
               Invite First Member
             </button>
           </div>
         </motion.div>
       )}
+
+      {/* Invite Member Modal */}
+      <InviteMemberModal
+        isOpen={showInviteModal}
+        onClose={() => setShowInviteModal(false)}
+        onSuccess={handleInviteSuccess}
+      />
     </motion.div>
   );
 }

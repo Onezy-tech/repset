@@ -38,6 +38,19 @@ export default function MembersPage() {
     // The modal will handle closing itself
   };
 
+  const handleClearFilters = () => {
+    setFilters({
+      search: '',
+      plan: '',
+      status: '',
+      joinDateRange: { start: '', end: '' },
+      lastCheckIn: '',
+      hasMeasurements: '',
+      hasDietRoutine: '',
+      segment: ''
+    });
+  };
+
   return (
     <div className="min-h-screen">
       <div className="container mx-auto px-4 py-8">
@@ -56,14 +69,6 @@ export default function MembersPage() {
 
             {/* Quick Actions */}
             <div className="flex items-center gap-3">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 border border-blue-500/30 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
-              >
-                <i className="ri-download-line mr-2"></i>
-                Export CSV
-              </motion.button>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -187,6 +192,7 @@ export default function MembersPage() {
                 filters={filters}
                 onMemberSelect={setSelectedMemberId}
                 selectedMemberId={selectedMemberId}
+                onClearFilters={handleClearFilters}
               />
             </div>
           </div>
