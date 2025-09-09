@@ -126,11 +126,11 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
               className="px-3 py-2 pr-8 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
             >
               <option value="">All Status</option>
-              <option value="ACTIVE">Active</option>
-              <option value="EXPIRED">Expired</option>
-              <option value="PENDING">Pending</option>
-              <option value="SUSPENDED">Suspended</option>
-              <option value="CANCELLED">Cancelled</option>
+              <option value="active">Active</option>
+              <option value="expired">Expired</option>
+              <option value="pending">Pending</option>
+              <option value="suspended">Suspended</option>
+              <option value="cancelled">Cancelled</option>
             </select>
 
             <select
