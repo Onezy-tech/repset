@@ -1,0 +1,559 @@
+'use client';
+
+import { api } from '@/trpc';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useParams } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import MemberCard from './MemberCard';
+import MemberTableRow from './MemberTableRow';
+import InviteMemberModal from '@/components/admin/dashboard/modals/InviteMemberModal';
+
+interface Member {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  avatar?: string;
+  joinDate?: string | Date;
+  plan?: {
+    id: string;
+    name: string;
+    price: number;
+    duration: string;
+  };
+  subscription?: {
+    status: string;
+    currentPeriodEnd?: string | Date;
+    nextBilling?: string | Date;
+  };
+  lastCheckIn?: string | Date;
+  classesThisWeek?: number;
+  totalVisits?: number;
+  hasMeasurements?: boolean;
+  hasDietPlan?: boolean;
+  hasRoutine?: boolean;
+  tags?: string[];
+}
+
+
+
+interface MembersDirectoryProps {
+  filters: any;
+  onMemberSelect: (memberId: string) => void;
+  selectedMemberId: string | null;
+  onClearFilters?: () => void;
+}
+
+// Helper function to generate member tags based on data
+function generateMemberTags(apiMember: any): string[] {
+  const tags: string[] = [];
+
+  try {
+    // New member (joined within last 30 days)
+    if (apiMember.joinDate) {
+      const joinDate = new Date(apiMember.joinDate);
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      if (joinDate > thirtyDaysAgo) {
+        tags.push('new');
+      }
+    }
+
+    // High engagement (more than 12 visits per month)
+    if ((apiMember.monthlyVisits || 0) > 12) {
+      tags.push('high-engagement');
+    }
+
+    // At risk (subscription expires within 14 days)
+    if (apiMember.renewalDate) {
+      const renewalDate = new Date(apiMember.renewalDate);
+      const fourteenDaysFromNow = new Date();
+      fourteenDaysFromNow.setDate(fourteenDaysFromNow.getDate() + 14);
+      if (renewalDate < fourteenDaysFromNow && apiMember.status === 'active') {
+        tags.push('at-risk');
+      }
+    }
+
+    // VIP (premium plan)
+    if (apiMember.plan && apiMember.plan.price > 5000) {
+      tags.push('vip');
+    }
+  } catch (error) {
+    // Silently handle any errors in tag generation
+    console.warn('Error generating member tags:', error);
+  }
+
+  return tags;
+}
+
+export default function MembersDirectory({ filters, onMemberSelect, selectedMemberId, onClearFilters }: MembersDirectoryProps) {
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [sortBy, setSortBy] = useState('name');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const params = useParams();
+  const gymId = params.gymId as string;
+
+  // Fetch members data from API
+  const { data: membersData, isLoading, error } = api.gym.members.getMembers.useQuery(
+    {
+      gymId,
+      search: filters.search,
+      status: filters.status ? [filters.status] : undefined,
+      planIds: filters.plan ? [filters.plan] : undefined,
+      sortBy: sortBy as any,
+      sortOrder,
+      limit: 100,
+      offset: 0,
+    },
+    { enabled: !!gymId }
+  );
+
+  // Transform API data to match Member interface
+  const allMembers: Member[] = useMemo(() => {
+    if (!membersData?.data?.members) return [];
+
+    return membersData.data.members.map((apiMember: any) => ({
+      id: apiMember.id,
+      name: apiMember.user?.name || 'Unknown',
+      email: apiMember.user?.email || '',
+      phone: undefined, // Phone not available in current API response
+      avatar: apiMember.user?.imageUrl || apiMember.avatar || undefined,
+      joinDate: apiMember.joinDate,
+      plan: apiMember.plan ? {
+        id: apiMember.plan.id,
+        name: apiMember.plan.name,
+        price: apiMember.plan.price,
+        duration: '30 days', // Default duration since durationDays not available
+      } : undefined,
+      subscription: apiMember.subscription ? {
+        status: apiMember.subscription.status.toLowerCase(),
+        currentPeriodEnd: apiMember.subscription.endDate,
+        nextBilling: apiMember.subscription.endDate,
+      } : {
+        status: apiMember.status?.toLowerCase() || 'expired',
+        currentPeriodEnd: apiMember.renewalDate,
+        nextBilling: apiMember.renewalDate,
+      },
+      lastCheckIn: apiMember.lastCheckIn,
+      classesThisWeek: Math.floor((apiMember.monthlyVisits || 0) / 4), // Estimate weekly from monthly
+      totalVisits: apiMember.totalVisits || 0,
+      hasMeasurements: false, // TODO: Add measurements data
+      hasDietPlan: false, // TODO: Add diet plan data
+      hasRoutine: false, // TODO: Add routine data
+      tags: generateMemberTags(apiMember), // Generate tags based on member data
+    }));
+  }, [membersData]);
+
+  // Filter and sort members (additional client-side filtering)
+  const filteredMembers = useMemo(() => {
+    const result = allMembers.filter(member => {
+      // Additional client-side filters that aren't handled by the API
+
+      // Segment filter
+      if (filters.segment && member.tags && !member.tags.includes(filters.segment)) {
+        return false;
+      }
+
+      // Measurements filter
+      if (filters.hasMeasurements === 'yes' && !member.hasMeasurements) return false;
+      if (filters.hasMeasurements === 'no' && member.hasMeasurements) return false;
+
+      // Diet/Routine filter
+      if (filters.hasDietRoutine === 'both' && (!member.hasDietPlan || !member.hasRoutine)) return false;
+      if (filters.hasDietRoutine === 'diet' && !member.hasDietPlan) return false;
+      if (filters.hasDietRoutine === 'routine' && !member.hasRoutine) return false;
+      if (filters.hasDietRoutine === 'none' && (member.hasDietPlan || member.hasRoutine)) return false;
+
+      // Date range filter
+      if (filters.joinDateRange?.start || filters.joinDateRange?.end) {
+        const joinDate = member.joinDate ? new Date(member.joinDate) : null;
+        if (joinDate) {
+          if (filters.joinDateRange.start && joinDate < new Date(filters.joinDateRange.start)) return false;
+          if (filters.joinDateRange.end && joinDate > new Date(filters.joinDateRange.end)) return false;
+        }
+      }
+
+      // Last check-in filter
+      if (filters.lastCheckIn) {
+        const lastCheckIn = member.lastCheckIn ? new Date(member.lastCheckIn) : null;
+        const now = new Date();
+
+        switch (filters.lastCheckIn) {
+          case 'today':
+            if (!lastCheckIn || lastCheckIn.toDateString() !== now.toDateString()) return false;
+            break;
+          case 'week':
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            if (!lastCheckIn || lastCheckIn < weekAgo) return false;
+            break;
+          case 'month':
+            const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+            if (!lastCheckIn || lastCheckIn < monthAgo) return false;
+            break;
+          case 'never':
+            if (lastCheckIn) return false;
+            break;
+        }
+      }
+
+      return true;
+    });
+
+    return result;
+  }, [allMembers, filters]);
+
+  const handleSort = (column: string) => {
+    if (sortBy === column) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(column);
+      setSortOrder('asc');
+    }
+  };
+
+  const handleSelectMember = (memberId: string) => {
+    setSelectedMembers(prev =>
+      prev.includes(memberId)
+        ? prev.filter(id => id !== memberId)
+        : [...prev, memberId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedMembers.length === filteredMembers.length) {
+      setSelectedMembers([]);
+    } else {
+      setSelectedMembers(filteredMembers.map(m => m.id));
+    }
+  };
+
+  const clearAllFilters = () => {
+    if (onClearFilters) {
+      onClearFilters();
+    }
+  };
+
+  const handleInviteSuccess = () => {
+    // Refresh members data after successful invite
+    // The modal will handle closing itself
+  };
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="space-y-6"
+      >
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin w-8 h-8 border-2 border-gray-600 border-t-red-400 rounded-full"></div>
+          <span className="ml-3 text-gray-400">Loading members...</span>
+        </div>
+      </motion.div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="space-y-6"
+      >
+        <div className="text-center py-12 bg-gray-900/30 rounded-2xl border border-gray-800/50">
+          <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i className="ri-error-warning-line text-3xl text-red-400"></i>
+          </div>
+          <h3 className="text-xl font-bold text-white mb-2">Error Loading Members</h3>
+          <p className="text-gray-400 mb-6">Failed to load member data. Please try again.</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-all duration-200"
+          >
+            Retry
+          </button>
+        </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="space-y-6"
+    >
+      {/* Directory Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex items-center gap-4">
+          <h2 className="text-xl font-bold text-white">
+            {filteredMembers.length} Members
+            {selectedMembers.length > 0 && (
+              <span className="ml-2 text-red-400">({selectedMembers.length} selected)</span>
+            )}
+          </h2>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {/* View Mode Toggle */}
+          <div className="flex bg-gray-800/50 rounded-lg p-1">
+            <button
+              onClick={() => setViewMode('table')}
+              className={`px-3 py-1.5 rounded-md text-sm transition-all duration-200 whitespace-nowrap ${viewMode === 'table'
+                ? 'bg-red-500 text-white'
+                : 'text-gray-400 hover:text-white'
+                }`}
+            >
+              <i className="ri-table-line mr-2"></i>
+              Table
+            </button>
+            <button
+              onClick={() => setViewMode('cards')}
+              className={`px-3 py-1.5 rounded-md text-sm transition-all duration-200 whitespace-nowrap ${viewMode === 'cards'
+                ? 'bg-red-500 text-white'
+                : 'text-gray-400 hover:text-white'
+                }`}
+            >
+              <i className="ri-grid-line mr-2"></i>
+              Cards
+            </button>
+          </div>
+
+          {/* Sort */}
+          <select
+            value={`${sortBy}-${sortOrder}`}
+            onChange={(e) => {
+              const parts = e.target.value.split('-');
+              const field = parts[0];
+              const order = parts[1];
+
+              if (field) {
+                setSortBy(field);
+              }
+              if (order && (order === 'asc' || order === 'desc')) {
+                setSortOrder(order);
+              }
+            }}
+            className="px-3 py-2 pr-8 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
+          >
+            <option value="name-asc">Name A-Z</option>
+            <option value="name-desc">Name Z-A</option>
+            <option value="joinDate-desc">Newest First</option>
+            <option value="joinDate-asc">Oldest First</option>
+            <option value="lastCheckIn-desc">Recent Check-in</option>
+            <option value="plan-desc">Highest Plan</option>
+            <option value="status-asc">Status</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Bulk Actions */}
+      <AnimatePresence>
+        {selectedMembers.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="bg-red-500/10 border border-red-500/20 rounded-xl p-4"
+          >
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div className="flex items-center gap-3">
+                <i className="ri-checkbox-multiple-line text-red-400"></i>
+                <span className="text-white font-medium">
+                  {selectedMembers.length} member{selectedMembers.length > 1 ? 's' : ''} selected
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
+                  <i className="ri-mail-send-line mr-2"></i>
+                  Send Notification
+                </button>
+                <button className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
+                  <i className="ri-download-line mr-2"></i>
+                  Export CSV
+                </button>
+                <button className="px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
+                  <i className="ri-vip-crown-line mr-2"></i>
+                  Change Plan
+                </button>
+                <button
+                  onClick={() => setSelectedMembers([])}
+                  className="px-3 py-1.5 bg-gray-700/50 hover:bg-gray-700 text-gray-300 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                >
+                  <i className="ri-close-line mr-2"></i>
+                  Clear
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Content Container */}
+      <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl overflow-hidden">
+        <AnimatePresence mode="wait">
+          {/* Table View */}
+          {viewMode === 'table' && (
+            <motion.div
+              key="table"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-800/30 border-b border-gray-700/50">
+                    <tr>
+                      <th className="px-6 py-4 text-left">
+                        <input
+                          type="checkbox"
+                          checked={selectedMembers.length === filteredMembers.length && filteredMembers.length > 0}
+                          onChange={handleSelectAll}
+                          className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 text-red-500"
+                        />
+                      </th>
+                      <th className="px-6 py-4 text-left">
+                        <button
+                          onClick={() => handleSort('name')}
+                          className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                        >
+                          Member
+                          {sortBy === 'name' && (
+                            <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          )}
+                        </button>
+                      </th>
+                      <th className="px-6 py-4 text-left">
+                        <button
+                          onClick={() => handleSort('plan')}
+                          className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                        >
+                          Plan
+                          {sortBy === 'plan' && (
+                            <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          )}
+                        </button>
+                      </th>
+                      <th className="px-6 py-4 text-left">
+                        <button
+                          onClick={() => handleSort('status')}
+                          className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                        >
+                          Status
+                          {sortBy === 'status' && (
+                            <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          )}
+                        </button>
+                      </th>
+                      <th className="px-6 py-4 text-left">
+                        <span className="text-gray-300 font-medium text-sm">Next Billing</span>
+                      </th>
+                      <th className="px-6 py-4 text-left">
+                        <button
+                          onClick={() => handleSort('lastCheckIn')}
+                          className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                        >
+                          Last Check-in
+                          {sortBy === 'lastCheckIn' && (
+                            <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          )}
+                        </button>
+                      </th>
+                      <th className="px-6 py-4 text-left">
+                        <span className="text-gray-300 font-medium text-sm">Classes/Week</span>
+                      </th>
+                      <th className="px-6 py-4 text-left">
+                        <span className="text-gray-300 font-medium text-sm">Actions</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredMembers.map((member, index) => (
+                      <MemberTableRow
+                        key={member.id}
+                        member={member}
+                        isSelected={selectedMembers.includes(member.id)}
+                        selectedMemberId={selectedMemberId}
+                        onSelect={handleSelectMember}
+                        onMemberClick={onMemberSelect}
+                        index={index}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Cards View */}
+          {viewMode === 'cards' && (
+            <motion.div
+              key="cards"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+              className="p-6"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+                {filteredMembers.map((member, index) => (
+                  <MemberCard
+                    key={member.id}
+                    member={member}
+                    isSelected={selectedMembers.includes(member.id)}
+                    onSelect={handleSelectMember}
+                    onMemberClick={onMemberSelect}
+                    index={index}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* No Results */}
+      {filteredMembers.length === 0 && !isLoading && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center py-12 bg-gray-900/30 rounded-2xl border border-gray-800/50"
+        >
+          <div className="w-20 h-20 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i className="ri-user-search-line text-3xl text-gray-600"></i>
+          </div>
+          <h3 className="text-xl font-bold text-white mb-2">No Members Found</h3>
+          <p className="text-gray-400 mb-6">No members match your current search and filters.</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <button
+              onClick={clearAllFilters}
+              className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200"
+            >
+              Clear Filters
+            </button>
+            <button
+              onClick={() => setShowInviteModal(true)}
+              className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200"
+            >
+              <i className="ri-user-add-line mr-2"></i>
+              Invite First Member
+            </button>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Invite Member Modal */}
+      <InviteMemberModal
+        isOpen={showInviteModal}
+        onClose={() => setShowInviteModal(false)}
+        onSuccess={handleInviteSuccess}
+      />
+    </motion.div>
+  );
+}
