@@ -1,13 +1,17 @@
 'use client';
 
+import InviteMemberModal from '@/components/admin/dashboard/modals/InviteMemberModal';
+import MemberProfile from '@/components/admin/management/members/MemberProfile';
 import MembersDirectory from '@/components/admin/management/members/MembersDirectory';
 import MembersFilters from '@/components/admin/management/members/MembersFilters';
+import { api } from '@/trpc';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 
 export default function MembersPage() {
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
+  const [showInviteModal, setShowInviteModal] = useState(false);
   const params = useParams();
   const gymId = params.gymId as string;
 
@@ -22,6 +26,17 @@ export default function MembersPage() {
     hasDietRoutine: '',
     segment: ''
   });
+
+  // Fetch member stats
+  const { data: memberStats } = api.gym.members.getMemberStats.useQuery(
+    { gymId },
+    { enabled: !!gymId }
+  );
+
+  const handleInviteSuccess = () => {
+    // Refresh member stats after successful invite
+    // The modal will handle closing itself
+  };
 
   return (
     <div className="min-h-screen">
@@ -39,6 +54,122 @@ export default function MembersPage() {
               <p className="text-gray-400">Manage your gym members and subscriptions</p>
             </div>
 
+            {/* Quick Actions */}
+            <div className="flex items-center gap-3">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 border border-blue-500/30 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+              >
+                <i className="ri-download-line mr-2"></i>
+                Export CSV
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setShowInviteModal(true)}
+                className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+              >
+                <i className="ri-user-add-line mr-2"></i>
+                Invite Member
+              </motion.button>
+            </div>
+          </motion.div>
+
+          {/* Stats Cards */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+          >
+            {/* Total Members */}
+            <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center">
+                  <i className="ri-group-line text-2xl text-blue-400"></i>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-white">
+                    {memberStats?.data?.totalMembers || 0}
+                  </div>
+                  <div className="text-gray-400 text-sm">Total Members</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="text-gray-400 text-sm">
+                  <i className="ri-bar-chart-line"></i>
+                  {memberStats?.data?.activeMembers || 0} active
+                </div>
+                <div className="text-gray-500 text-sm">members</div>
+              </div>
+            </div>
+
+            {/* Active Members */}
+            <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center">
+                  <i className="ri-user-heart-line text-2xl text-green-400"></i>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-white">
+                    {memberStats?.data?.activeMembers || 0}
+                  </div>
+                  <div className="text-gray-400 text-sm">Active Members</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="text-gray-400 text-sm">
+                  <i className="ri-user-unfollow-line"></i>
+                  {memberStats?.data?.expiredMembers || 0} expired
+                </div>
+                <div className="text-gray-500 text-sm">members</div>
+              </div>
+            </div>
+
+            {/* Monthly Revenue */}
+            <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-yellow-500/20 rounded-xl flex items-center justify-center">
+                  <i className="ri-money-rupee-circle-line text-2xl text-yellow-400"></i>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-white">
+                    ₹{(memberStats?.data?.monthlyRevenue || 0).toLocaleString()}
+                  </div>
+                  <div className="text-gray-400 text-sm">Monthly Revenue</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="text-gray-400 text-sm">
+                  <i className="ri-calendar-line"></i>
+                  This month
+                </div>
+                <div className="text-gray-500 text-sm">revenue</div>
+              </div>
+            </div>
+
+            {/* Average Visits */}
+            <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center">
+                  <i className="ri-calendar-check-line text-2xl text-purple-400"></i>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-white">
+                    {memberStats?.data?.avgVisitsPerMonth || 0}
+                  </div>
+                  <div className="text-gray-400 text-sm">Avg Visits/Month</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="text-gray-400 text-sm">
+                  <i className="ri-user-location-line"></i>
+                  Per member
+                </div>
+                <div className="text-gray-500 text-sm">average</div>
+              </div>
+            </div>
           </motion.div>
 
           {/* Main Content */}
@@ -60,6 +191,22 @@ export default function MembersPage() {
             </div>
           </div>
         </div>
+
+        {/* Member Profile Drawer */}
+        {selectedMemberId && (
+          <MemberProfile
+            memberId={selectedMemberId}
+            isOpen={!!selectedMemberId}
+            onClose={() => setSelectedMemberId(null)}
+          />
+        )}
+
+        {/* Invite Member Modal */}
+        <InviteMemberModal
+          isOpen={showInviteModal}
+          onClose={() => setShowInviteModal(false)}
+          onSuccess={handleInviteSuccess}
+        />
       </div>
     </div>
   );
