@@ -304,16 +304,6 @@ export default function UnifiedSidebar({
                 icon: Users,
               },
               {
-                href: `/${gymId}/admin/management/classes`,
-                label: "Classes",
-                icon: Calendar,
-              },
-              {
-                href: `/${gymId}/admin/management/equipment`,
-                label: "Equipment",
-                icon: Coffee,
-              },
-              {
                 href: `/${gymId}/admin/management/plans`,
                 label: "Plans",
                 icon: Briefcase,
@@ -338,16 +328,6 @@ export default function UnifiedSidebar({
           {
             label: "Plans & Tracking",
             items: [
-              {
-                href: `/${gymId}/admin/tracking/workouts`,
-                label: "Workout Plans",
-                icon: Dumbbell,
-              },
-              {
-                href: `/${gymId}/admin/tracking/diets`,
-                label: "Diet Plans",
-                icon: Coffee,
-              },
               {
                 href: `/${gymId}/admin/tracking/attendance`,
                 label: "Attendance",
