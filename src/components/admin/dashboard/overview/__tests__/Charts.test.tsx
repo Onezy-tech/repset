@@ -1,6 +1,7 @@
 import { api } from '@/trpc/provider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, it } from 'node:test';
 import Charts from '../Charts';
 
 // Mock the tRPC API
@@ -49,9 +50,11 @@ const createWrapper = () => {
             },
         },
     });
-    return ({ children }: { children: React.ReactNode }) => (
+    const Wrapper = ({ children }: { children: React.ReactNode }) => (
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
+    Wrapper.displayName = 'TestWrapper';
+    return Wrapper;
 };
 
 describe('Charts Component', () => {
