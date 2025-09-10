@@ -41,7 +41,7 @@ model User {
   // Relations for new simplified support system
   supportTicketsCreated SupportTicket[]  @relation("SupportTicketCreator") // Support tickets created by user
   supportMessagesSent   SupportMessage[] @relation("SupportMessageSender") // Support messages sent by user
-  
+
   // Biometric relations
   fingerprintEnrollments FingerprintEnrollment[] // User's enrolled fingerprints
 
@@ -343,42 +343,42 @@ enum SubscriptionStatus {
 
 // Main gym entity representing a physical fitness facility
 model Gym {
-  id                   String                @id @default(cuid()) // Unique identifier
-  slug                 String                @unique // URL-friendly unique identifier
-  name                 String // Gym name
-  address              String // Physical address
-  phone                String? // Contact phone (optional)
-  email                String? // Contact email (optional)
-  website              String? // Website URL (optional)
-  pairCode             String?               @unique // Unique code for bridge device pairing
-  latitude             Float? // Geographic coordinates for mapping
-  longitude            Float? // Geographic coordinates for mapping
-  timezone             String // Local timezone for scheduling
-  description          String? // Detailed description
-  logoUrl              String? // Gym logo URL from UploadThing
-  coverImageUrl        String? // Cover image URL from UploadThing
-  workingHours         Json? // Operating hours as JSON object: [{day: string, openTime: string, closeTime: string, isOpen: boolean}]
-  amenitiesJson        Json? // Amenities as JSON array of strings
-  status               GymStatus             @default(PENDING_APPROVAL) // Current operational status
-  deletedAt            DateTime? // Soft delete timestamp (if deleted)
-  deletedByAdminId     String? // Admin who deleted this gym
-  creatorId            String // Admin who created this gym
-  creator              AdminProfile          @relation("GymCreator", fields: [creatorId], references: [id], onDelete: Cascade)
-  admins               AdminProfile[]        @relation("GymAdmins") // Admins managing this gym
-  userRoles            UserRole[] // User role assignments for this gym
-  staffRoleDefinitions StaffRoleDefinition[] // Staff role types defined for this gym
-  classes              Class[] // Classes offered at this gym
-  routines             WorkoutRoutine[] // Workout routines associated with this gym
-  images               GymImage[] // Photo gallery
-  createdAt            DateTime              @default(now()) // When gym was created
-  updatedAt            DateTime              @updatedAt // Last update time
-  GymPlan              GymPlan[] // Membership plans offered
-  Payment              Payment[] // Payments associated with this gym
-  Attendance           Attendance[] // Attendance records at this gym
-  MemberInvite         MemberInvite[]
-  StaffInvite          StaffInvite[]
-  supportTickets       SupportTicket[]       @relation("GymSupportTickets") // Support tickets for this gym
-  bridgeDevices        BridgeDevice[] // Bridge devices associated with this gym
+  id                     String                  @id @default(cuid()) // Unique identifier
+  slug                   String                  @unique // URL-friendly unique identifier
+  name                   String // Gym name
+  address                String // Physical address
+  phone                  String? // Contact phone (optional)
+  email                  String? // Contact email (optional)
+  website                String? // Website URL (optional)
+  pairCode               String?                 @unique // Unique code for bridge device pairing
+  latitude               Float? // Geographic coordinates for mapping
+  longitude              Float? // Geographic coordinates for mapping
+  timezone               String // Local timezone for scheduling
+  description            String? // Detailed description
+  logoUrl                String? // Gym logo URL from UploadThing
+  coverImageUrl          String? // Cover image URL from UploadThing
+  workingHours           Json? // Operating hours as JSON object: [{day: string, openTime: string, closeTime: string, isOpen: boolean}]
+  amenitiesJson          Json? // Amenities as JSON array of strings
+  status                 GymStatus               @default(PENDING_APPROVAL) // Current operational status
+  deletedAt              DateTime? // Soft delete timestamp (if deleted)
+  deletedByAdminId       String? // Admin who deleted this gym
+  creatorId              String // Admin who created this gym
+  creator                AdminProfile            @relation("GymCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  admins                 AdminProfile[]          @relation("GymAdmins") // Admins managing this gym
+  userRoles              UserRole[] // User role assignments for this gym
+  staffRoleDefinitions   StaffRoleDefinition[] // Staff role types defined for this gym
+  classes                Class[] // Classes offered at this gym
+  routines               WorkoutRoutine[] // Workout routines associated with this gym
+  images                 GymImage[] // Photo gallery
+  createdAt              DateTime                @default(now()) // When gym was created
+  updatedAt              DateTime                @updatedAt // Last update time
+  GymPlan                GymPlan[] // Membership plans offered
+  Payment                Payment[] // Payments associated with this gym
+  Attendance             Attendance[] // Attendance records at this gym
+  MemberInvite           MemberInvite[]
+  StaffInvite            StaffInvite[]
+  supportTickets         SupportTicket[]         @relation("GymSupportTickets") // Support tickets for this gym
+  bridgeDevices          BridgeDevice[] // Bridge devices associated with this gym
   fingerprintEnrollments FingerprintEnrollment[] // Fingerprint enrollments for this gym
 
   // Indexes for performance optimization
@@ -447,6 +447,11 @@ model GymSubscription {
   memberInvites          MemberInvite[] // Member invites that created this subscription
   createdAt              DateTime           @default(now()) // When subscription was created
   updatedAt              DateTime           @updatedAt // Last update time
+
+  // Dashboard performance indexes
+  @@index([planId, status]) // Optimize gym-scoped subscription queries by status
+  @@index([status, startDate]) // Optimize member growth calculations
+  @@index([createdAt]) // Optimize time-based queries for dashboard
 }
 
 // Payment transaction record
@@ -471,6 +476,11 @@ model Payment {
   memberInvites          MemberInvite[] // Member invites that created this payment
   createdAt              DateTime              @default(now()) // When payment was created
   updatedAt              DateTime              @updatedAt // Last update time
+
+  // Dashboard performance indexes
+  @@index([gymId, status, createdAt]) // Optimize gym revenue queries by status and time
+  @@index([status, createdAt]) // Optimize payment status and time-based queries
+  @@index([gymSubscriptionId, createdAt]) // Optimize subscription payment history
 }
 
 // Determines whether payment is for platform or gym subscription
@@ -970,8 +980,10 @@ model Attendance {
   @@index([classId, userId]) // Optimize class attendance lookup
   @@index([staffProfileId]) // Optimize staff-recorded attendance
   @@index([bridgeDeviceId]) // Optimize bridge device attendance lookup
+  // Dashboard performance indexes
+  @@index([gymId, checkInAt, userId]) // Optimize daily attendance counts and patterns
+  @@index([checkInAt]) // Optimize time-based attendance queries for charts
 }
-
 
 model BridgeDevice {
   id        String   @id @default(cuid())
@@ -986,33 +998,33 @@ model BridgeDevice {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  gym                 Gym                  @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  events              Attendance[]
+  gym                    Gym                     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  events                 Attendance[]
   fingerprintEnrollments FingerprintEnrollment[]
 }
 
 // Model to store fingerprint templates and associate them with users
 model FingerprintEnrollment {
-  id               String   @id @default(cuid())
-  userId           String   // User who owns this fingerprint
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gymId            String   // Gym where this fingerprint is enrolled
-  gym              Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  bridgeDeviceId   String   // Device that enrolled this fingerprint
-  bridgeDevice     BridgeDevice @relation(fields: [bridgeDeviceId], references: [id], onDelete: Cascade)
-  
+  id             String       @id @default(cuid())
+  userId         String // User who owns this fingerprint
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymId          String // Gym where this fingerprint is enrolled
+  gym            Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  bridgeDeviceId String // Device that enrolled this fingerprint
+  bridgeDevice   BridgeDevice @relation(fields: [bridgeDeviceId], references: [id], onDelete: Cascade)
+
   // Fingerprint data
-  externalUserId   String   // Hardware-specific user ID (from fingerprint device)
+  externalUserId      String // Hardware-specific user ID (from fingerprint device)
   fingerprintTemplate String? // Encrypted fingerprint template (optional, for backup)
-  fingerIndex      Int      // Which finger (0-9, left thumb to right pinky)
-  quality          Int?     // Enrollment quality score (0-100)
-  
+  fingerIndex         Int // Which finger (0-9, left thumb to right pinky)
+  quality             Int? // Enrollment quality score (0-100)
+
   // Metadata
-  enrolledAt       DateTime @default(now())
-  lastUsedAt       DateTime?
-  isActive         Boolean  @default(true)
-  enrolledBy       String?  // Staff member who helped with enrollment
-  
+  enrolledAt DateTime  @default(now())
+  lastUsedAt DateTime?
+  isActive   Boolean   @default(true)
+  enrolledBy String? // Staff member who helped with enrollment
+
   // Ensure unique fingerprint per device per gym
   @@unique([externalUserId, bridgeDeviceId])
   @@index([userId, gymId])

@@ -3,6 +3,7 @@ import { router } from "../../trpc";
 import { amenitiesRouter } from "./amenities";
 import { attendanceStatsRouter } from "./attendance/attendanceStats";
 import { createGymRouter } from "./createGym";
+import { adminDashboardRouter } from "./dashboard/adminDashboard";
 import { deleteGymRouter } from "./deleteGym";
 import { getByIdRouter } from "./getGymById";
 import { getGymsRouter } from "./getGyms";
@@ -40,6 +41,7 @@ export const gymRouter = router({
   payments: gymPaymentsRouter,
   attendanceStats: attendanceStatsRouter,
   pairCode: gymPairCodeRouter,
+  adminDashboard: adminDashboardRouter,
 });
 
 

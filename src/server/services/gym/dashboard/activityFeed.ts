@@ -1,0 +1,263 @@
+import { ActivityFeedInput, ActivityItem, DashboardServiceContext } from "../../../types/dashboard";
+import { ServiceContext } from "../../../types/serviceContext";
+import { createDashboardServiceContext, withDashboardErrorHandling } from "../../../utils/dashboard";
+
+/**
+ * Gets recent member registrations from GymSubscription table
+ */
+async function getRecentMemberRegistrations(
+    ctx: DashboardServiceContext,
+    limit: number
+): Promise<ActivityItem[]> {
+    const recentSubscriptions = await ctx.prisma.gymSubscription.findMany({
+        where: {
+            plan: {
+                gymId: ctx.gymId,
+            },
+        },
+        include: {
+            memberProfile: {
+                include: {
+                    user: {
+                        select: {
+                            name: true,
+                            email: true,
+                        },
+                    },
+                },
+            },
+            plan: {
+                select: {
+                    name: true,
+                },
+            },
+        },
+        orderBy: {
+            createdAt: 'desc',
+        },
+        take: limit,
+    });
+
+    return recentSubscriptions.map((subscription) => ({
+        id: `member_join_${subscription.id}`,
+        type: 'member_join' as const,
+        title: 'New Member Joined',
+        description: `${subscription.memberProfile.user.name || 'New Member'} subscribed to ${subscription.plan.name}`,
+        timestamp: subscription.createdAt,
+        metadata: {
+            subscriptionId: subscription.id,
+            memberName: subscription.memberProfile.user.name,
+            memberEmail: subscription.memberProfile.user.email,
+            planName: subscription.plan.name,
+            status: subscription.status,
+        },
+    }));
+}
+
+/**
+ * Gets recent payment transactions from Payment table
+ */
+async function getRecentPaymentTransactions(
+    ctx: DashboardServiceContext,
+    limit: number
+): Promise<ActivityItem[]> {
+    const recentPayments = await ctx.prisma.payment.findMany({
+        where: {
+            gymId: ctx.gymId,
+            status: 'CAPTURED',
+            planScope: 'GYM',
+        },
+        include: {
+            user: {
+                select: {
+                    name: true,
+                    email: true,
+                },
+            },
+            gymSubscription: {
+                include: {
+                    plan: {
+                        select: {
+                            name: true,
+                        },
+                    },
+                },
+            },
+        },
+        orderBy: {
+            createdAt: 'desc',
+        },
+        take: limit,
+    });
+
+    return recentPayments.map((payment) => ({
+        id: `payment_${payment.id}`,
+        type: 'payment' as const,
+        title: 'Payment Received',
+        description: `₹${payment.amount} payment from ${payment.user?.name || 'Member'} for ${payment.gymSubscription?.plan.name || 'subscription'}`,
+        timestamp: payment.createdAt,
+        metadata: {
+            paymentId: payment.id,
+            amount: payment.amount,
+            currency: payment.currency,
+            memberName: payment.user?.name,
+            memberEmail: payment.user?.email,
+            planName: payment.gymSubscription?.plan.name,
+            providerOrderId: payment.providerOrderId,
+        },
+    }));
+}
+
+/**
+ * Gets recent attendance check-ins from Attendance table
+ */
+async function getRecentAttendanceCheckIns(
+    ctx: DashboardServiceContext,
+    limit: number
+): Promise<ActivityItem[]> {
+    const recentAttendance = await ctx.prisma.attendance.findMany({
+        where: {
+            gymId: ctx.gymId,
+        },
+        include: {
+            user: {
+                select: {
+                    name: true,
+                    email: true,
+                },
+            },
+        },
+        orderBy: {
+            checkInAt: 'desc',
+        },
+        take: limit,
+    });
+
+    return recentAttendance.map((attendance) => ({
+        id: `attendance_${attendance.id}`,
+        type: 'class_booking' as const, // Using class_booking as the closest type for attendance
+        title: 'Member Check-in',
+        description: `${attendance.user.name || 'Member'} checked in to the gym`,
+        timestamp: attendance.checkInAt,
+        metadata: {
+            attendanceId: attendance.id,
+            memberName: attendance.user.name,
+            memberEmail: attendance.user.email,
+            checkInTime: attendance.checkInAt,
+            checkOutTime: attendance.checkOutAt,
+        },
+    }));
+}
+
+/**
+ * Classifies and sorts activities by type and timestamp
+ */
+function classifyAndSortActivities(activities: ActivityItem[]): ActivityItem[] {
+    // Sort all activities by timestamp (most recent first)
+    return activities.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+}
+
+/**
+ * Extracts metadata for activity items based on type
+ */
+function extractActivityMetadata(
+    type: ActivityItem['type'],
+    data: any
+): Record<string, any> {
+    const baseMetadata = {
+        activityType: type,
+        timestamp: data.timestamp || new Date(),
+    };
+
+    switch (type) {
+        case 'member_join':
+            return {
+                ...baseMetadata,
+                subscriptionDetails: {
+                    planName: data.planName,
+                    status: data.status,
+                    startDate: data.startDate,
+                },
+                memberInfo: {
+                    name: data.memberName,
+                    email: data.memberEmail,
+                },
+            };
+
+        case 'payment':
+            return {
+                ...baseMetadata,
+                paymentDetails: {
+                    amount: data.amount,
+                    currency: data.currency,
+                    orderId: data.providerOrderId,
+                },
+                memberInfo: {
+                    name: data.memberName,
+                    email: data.memberEmail,
+                },
+            };
+
+        case 'class_booking':
+            return {
+                ...baseMetadata,
+                attendanceDetails: {
+                    checkInTime: data.checkInTime,
+                    checkOutTime: data.checkOutTime,
+                },
+                memberInfo: {
+                    name: data.memberName,
+                    email: data.memberEmail,
+                },
+            };
+
+        default:
+            return baseMetadata;
+    }
+}
+
+/**
+ * Main function to get activity feed for a gym
+ */
+export async function getActivityFeed(
+    ctx: ServiceContext,
+    input: ActivityFeedInput
+): Promise<ActivityItem[]> {
+    return await withDashboardErrorHandling(
+        async () => {
+            // Create dashboard service context with gym validation
+            const dashboardCtx = await createDashboardServiceContext(ctx, input.gymId);
+
+            const { limit } = input;
+
+            // Calculate limit per activity type to ensure we get a good mix
+            const limitPerType = Math.ceil(limit / 3);
+
+            // Fetch all activity types in parallel for better performance
+            const [memberRegistrations, paymentTransactions, attendanceCheckIns] = await Promise.all([
+                getRecentMemberRegistrations(dashboardCtx, limitPerType),
+                getRecentPaymentTransactions(dashboardCtx, limitPerType),
+                getRecentAttendanceCheckIns(dashboardCtx, limitPerType),
+            ]);
+
+            // Combine all activities
+            const allActivities = [
+                ...memberRegistrations,
+                ...paymentTransactions,
+                ...attendanceCheckIns,
+            ];
+
+            // Classify, sort, and limit the final result
+            const sortedActivities = classifyAndSortActivities(allActivities);
+
+            // Return only the requested number of activities
+            return sortedActivities.slice(0, limit);
+        },
+        {
+            operationName: 'getActivityFeed',
+            gymId: input.gymId,
+            userId: ctx.user.id,
+            requestId: ctx.requestId,
+        }
+    );
+}

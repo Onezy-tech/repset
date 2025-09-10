@@ -5,6 +5,7 @@ import type { PrismaClient } from "@prisma/client";
  * Used across all service functions for consistency
  */
 export interface ServiceContext {
+  [x: string]: string | undefined;
   prisma: PrismaClient;
   user: {
     id: string;
