@@ -49,7 +49,7 @@ export default function AdminDashboard({ id }: { id: string }) {
             <Charts gymId={id} />
           </div>
           <div className="xl:col-span-1">
-            <ActivityFeed />
+            <ActivityFeed gymId={id} />
           </div>
         </div>
       </div>
