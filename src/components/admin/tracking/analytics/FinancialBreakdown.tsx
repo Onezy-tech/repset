@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 interface FinancialBreakdownProps {
   dateRange: string;
@@ -29,7 +29,7 @@ export default function FinancialBreakdown({ dateRange, compact = false }: Finan
 
   const cashFlowData = [
     { week: 'Week 1', inflow: 712000, outflow: 456000, net: 256000 },
-    { week: 'Week 2', week: 'Week 2', inflow: 698000, outflow: 489000, net: 209000 },
+    { week: 'Week 2', inflow: 698000, outflow: 489000, net: 209000 },
     { week: 'Week 3', inflow: 734000, outflow: 467000, net: 267000 },
     { week: 'Week 4', inflow: 703000, outflow: 587700, net: 115300 },
   ];
@@ -87,9 +87,9 @@ export default function FinancialBreakdown({ dateRange, compact = false }: Finan
                   <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
               </Pie>
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: '#1f2937', 
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#1f2937',
                   border: '1px solid #374151',
                   borderRadius: '8px',
                   color: '#fff'
@@ -148,10 +148,10 @@ export default function FinancialBreakdown({ dateRange, compact = false }: Finan
             <BarChart data={monthlyProfitData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
               <XAxis dataKey="month" stroke="#9ca3af" />
-              <YAxis stroke="#9ca3af" tickFormatter={(value) => `$${value/1000}k`} />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: '#1f2937', 
+              <YAxis stroke="#9ca3af" tickFormatter={(value) => `$${value / 1000}k`} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#1f2937',
                   border: '1px solid #374151',
                   borderRadius: '8px',
                   color: '#fff'
@@ -175,7 +175,7 @@ export default function FinancialBreakdown({ dateRange, compact = false }: Finan
           className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6"
         >
           <h3 className="text-xl font-bold text-white mb-6">Expense Breakdown</h3>
-          
+
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -192,9 +192,9 @@ export default function FinancialBreakdown({ dateRange, compact = false }: Finan
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#1f2937', 
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#1f2937',
                     border: '1px solid #374151',
                     borderRadius: '8px',
                     color: '#fff'
@@ -211,8 +211,8 @@ export default function FinancialBreakdown({ dateRange, compact = false }: Finan
               return (
                 <div key={index} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div 
-                      className="w-3 h-3 rounded-full" 
+                    <div
+                      className="w-3 h-3 rounded-full"
                       style={{ backgroundColor: expense.color }}
                     ></div>
                     <span className="text-gray-300 text-sm">{expense.category}</span>
@@ -235,16 +235,16 @@ export default function FinancialBreakdown({ dateRange, compact = false }: Finan
           className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6"
         >
           <h3 className="text-xl font-bold text-white mb-6">Weekly Cash Flow</h3>
-          
+
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={cashFlowData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
                 <XAxis dataKey="week" stroke="#9ca3af" />
-                <YAxis stroke="#9ca3af" tickFormatter={(value) => `$${value/1000}k`} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#1f2937', 
+                <YAxis stroke="#9ca3af" tickFormatter={(value) => `$${value / 1000}k`} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#1f2937',
                     border: '1px solid #374151',
                     borderRadius: '8px',
                     color: '#fff'
@@ -268,7 +268,7 @@ export default function FinancialBreakdown({ dateRange, compact = false }: Finan
         className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6"
       >
         <h3 className="text-xl font-bold text-white mb-6">Budget vs Actual Performance</h3>
-        
+
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -291,22 +291,20 @@ export default function FinancialBreakdown({ dateRange, compact = false }: Finan
                     ${item.actual.toLocaleString()}
                   </td>
                   <td className="py-4 px-4 text-right">
-                    <span className={`font-medium ${
-                      item.variance < 0 ? 'text-green-400' : 'text-red-400'
-                    }`}>
+                    <span className={`font-medium ${item.variance < 0 ? 'text-green-400' : 'text-red-400'
+                      }`}>
                       ${Math.abs(item.variance).toLocaleString()}
                     </span>
                   </td>
                   <td className="py-4 px-4 text-center">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      Math.abs(item.variance / item.budget) < 0.05 
-                        ? 'bg-green-500/10 text-green-400 border border-green-500/20' 
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${Math.abs(item.variance / item.budget) < 0.05
+                        ? 'bg-green-500/10 text-green-400 border border-green-500/20'
                         : Math.abs(item.variance / item.budget) < 0.1
-                        ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20'
-                        : 'bg-red-500/10 text-red-400 border border-red-500/20'
-                    }`}>
+                          ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20'
+                          : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                      }`}>
                       {Math.abs(item.variance / item.budget) < 0.05 ? 'On Track' :
-                       Math.abs(item.variance / item.budget) < 0.1 ? 'Minor Var' : 'Off Track'}
+                        Math.abs(item.variance / item.budget) < 0.1 ? 'Minor Var' : 'Off Track'}
                     </span>
                   </td>
                 </tr>

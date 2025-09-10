@@ -1,8 +1,8 @@
 
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface ImportStaffModalProps {
   isOpen: boolean;
@@ -35,16 +35,20 @@ export default function ImportStaffModal({ isOpen, onClose }: ImportStaffModalPr
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
-    const files = Array.from(e.dataTransfer.files);
-    if (files.length > 0 && files[0].type === 'text/csv') {
+
+    const files = Array.from(e.dataTransfer?.files ?? []);
+    if (files.length > 0 && files[0] && files[0].type === 'text/csv') {
       setSelectedFile(files[0]);
+    } else {
+      setSelectedFile(null);
     }
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setSelectedFile(e.target.files[0]);
+    } else {
+      setSelectedFile(null);
     }
   };
 
@@ -87,7 +91,7 @@ export default function ImportStaffModal({ isOpen, onClose }: ImportStaffModalPr
 Sarah Johnson,sarah@example.com,+1234567890,ADMIN,"Downtown,Northside",65000,0,2024-01-15
 Mike Rodriguez,mike@example.com,+1234567891,TRAINER,Downtown,45000,15,2024-01-15
 Emily Chen,emily@example.com,+1234567892,RECEPTION,Northside,35000,0,2024-01-15`;
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -156,15 +160,14 @@ Emily Chen,emily@example.com,+1234567892,RECEPTION,Northside,35000,0,2024-01-15`
             {/* File Upload */}
             <div className="space-y-4">
               <h3 className="text-white font-semibold">Upload CSV File</h3>
-              
+
               <div
-                className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${
-                  dragActive 
-                    ? 'border-red-500 bg-red-500/10' 
-                    : selectedFile 
+                className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${dragActive
+                    ? 'border-red-500 bg-red-500/10'
+                    : selectedFile
                       ? 'border-green-500 bg-green-500/10'
                       : 'border-gray-600 hover:border-gray-500'
-                }`}
+                  }`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
@@ -176,7 +179,7 @@ Emily Chen,emily@example.com,+1234567892,RECEPTION,Northside,35000,0,2024-01-15`
                   onChange={handleFileSelect}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
-                
+
                 {selectedFile ? (
                   <div>
                     <i className="ri-file-text-line text-4xl text-green-400 mb-4"></i>
@@ -225,7 +228,7 @@ Emily Chen,emily@example.com,+1234567892,RECEPTION,Northside,35000,0,2024-01-15`
                 className="space-y-4"
               >
                 <h3 className="text-white font-semibold">Validation Results</h3>
-                
+
                 {/* Summary */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-4">
