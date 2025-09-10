@@ -75,8 +75,18 @@ export default function Charts({ gymId }: ChartsProps) {
 
   // Format period labels based on time range
   const formatPeriodLabel = (period: string): string => {
-    // Since we're always using 30d, format as daily
     const date = new Date(period);
+
+    // For attendance chart, show day name + date for better weekly pattern visibility
+    if (activeChart === 'attendance') {
+      return date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      }); // e.g., "Mon, Jan 15"
+    }
+
+    // For other charts, show just month and day
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
@@ -93,7 +103,7 @@ export default function Charts({ gymId }: ChartsProps) {
   const chartTabs = [
     { id: 'revenue' as const, label: 'Revenue Trends', icon: 'ri-line-chart-line' },
     { id: 'members' as const, label: 'Member Growth', icon: 'ri-user-add-line' },
-    { id: 'attendance' as const, label: 'Attendance Patterns', icon: 'ri-calendar-check-line' },
+    { id: 'attendance' as const, label: 'Attendance Heatmap', icon: 'ri-calendar-check-line' },
   ];
 
 
@@ -189,11 +199,22 @@ export default function Charts({ gymId }: ChartsProps) {
           churnedMembers: membersLost, // Keep API field name for compatibility
         });
       } else {
-        // Generate realistic attendance patterns
+        // Generate realistic attendance patterns with day-of-week variations
+        const dayOfWeek = date.getDay(); // 0 = Sunday, 1 = Monday, etc.
         const baseAttendance = 45;
-        const weekendMultiplier = [0, 6].includes(date.getDay()) ? 1.3 : 1; // Higher on weekends
-        const randomVariation = 0.7 + Math.random() * 0.6; // ±30% variation
-        const attendance = Math.floor(baseAttendance * weekendMultiplier * randomVariation);
+
+        // Different patterns for different days
+        let dayMultiplier = 1;
+        if (dayOfWeek === 0) dayMultiplier = 0.6; // Sunday - lower
+        else if (dayOfWeek === 1) dayMultiplier = 1.2; // Monday - high (new week energy)
+        else if (dayOfWeek === 2) dayMultiplier = 1.0; // Tuesday - normal
+        else if (dayOfWeek === 3) dayMultiplier = 1.1; // Wednesday - slightly high
+        else if (dayOfWeek === 4) dayMultiplier = 1.0; // Thursday - normal
+        else if (dayOfWeek === 5) dayMultiplier = 1.3; // Friday - high (end of week)
+        else if (dayOfWeek === 6) dayMultiplier = 1.1; // Saturday - moderately high
+
+        const randomVariation = 0.8 + Math.random() * 0.4; // ±20% variation
+        const attendance = Math.floor(baseAttendance * dayMultiplier * randomVariation);
 
         dummyData.push({
           period: formatPeriodLabel(dateString),
@@ -258,7 +279,7 @@ export default function Charts({ gymId }: ChartsProps) {
         </div>
 
         {/* Chart Tabs */}
-        <div className="flex bg-gray-800/50 rounded-lg p-1 overflow-x-auto">
+        <div className="flex bg-gray-800/50 rounded-lg p-1 overflow-x-auto w-fit">
           {chartTabs.map((tab) => (
             <button
               key={tab.id}
@@ -313,29 +334,29 @@ export default function Charts({ gymId }: ChartsProps) {
                 className="h-full"
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={displayData}>
+                  <AreaChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
                     <defs>
                       <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                        <stop offset="0%" stopColor="#ef4444" stopOpacity={0.4} />
+                        <stop offset="100%" stopColor="#ef4444" stopOpacity={0.05} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                    <CartesianGrid strokeDasharray="1 1" stroke="#374151" strokeOpacity={0.3} />
                     <XAxis
                       dataKey="period"
                       stroke="#9ca3af"
-                      fontSize={11}
+                      fontSize={12}
                       tick={{ fill: '#9ca3af' }}
-                      interval="preserveStartEnd"
-                      angle={-45}
-                      textAnchor="end"
-                      height={60}
+                      axisLine={false}
+                      tickLine={false}
                     />
                     <YAxis
                       stroke="#9ca3af"
                       fontSize={12}
                       tick={{ fill: '#9ca3af' }}
                       width={80}
+                      axisLine={false}
+                      tickLine={false}
                       tickFormatter={(value) => {
                         if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
                         if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
@@ -347,8 +368,9 @@ export default function Charts({ gymId }: ChartsProps) {
                       contentStyle={{
                         backgroundColor: '#1f2937',
                         border: '1px solid #374151',
-                        borderRadius: '8px',
-                        color: '#fff'
+                        borderRadius: '12px',
+                        color: '#fff',
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
                       }}
                       formatter={(value: number) => [
                         formatCurrency(value),
@@ -359,8 +381,10 @@ export default function Charts({ gymId }: ChartsProps) {
                       type="monotone"
                       dataKey="revenue"
                       stroke="#ef4444"
-                      strokeWidth={3}
+                      strokeWidth={2}
                       fill="url(#revenueGradient)"
+                      dot={{ fill: '#ef4444', strokeWidth: 2, r: 4 }}
+                      activeDot={{ r: 6, stroke: '#ef4444', strokeWidth: 2, fill: '#fff' }}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -375,34 +399,45 @@ export default function Charts({ gymId }: ChartsProps) {
                 className="h-full"
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={displayData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                  <BarChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                    <CartesianGrid strokeDasharray="1 1" stroke="#374151" strokeOpacity={0.3} />
                     <XAxis
                       dataKey="period"
                       stroke="#9ca3af"
-                      fontSize={11}
+                      fontSize={12}
                       tick={{ fill: '#9ca3af' }}
-                      interval="preserveStartEnd"
-                      angle={-45}
-                      textAnchor="end"
-                      height={60}
+                      axisLine={false}
+                      tickLine={false}
                     />
                     <YAxis
                       stroke="#9ca3af"
                       fontSize={12}
                       tick={{ fill: '#9ca3af' }}
                       width={60}
+                      axisLine={false}
+                      tickLine={false}
                     />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#1f2937',
                         border: '1px solid #374151',
-                        borderRadius: '8px',
-                        color: '#fff'
+                        borderRadius: '12px',
+                        color: '#fff',
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
                       }}
                     />
-                    <Bar dataKey="newMembers" fill="#10b981" name="New Members" />
-                    <Bar dataKey="churnedMembers" fill="#ef4444" name="Members Lost" />
+                    <Bar
+                      dataKey="newMembers"
+                      fill="#10b981"
+                      name="New Members"
+                      radius={[2, 2, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="churnedMembers"
+                      fill="#ef4444"
+                      name="Members Lost"
+                      radius={[2, 2, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </motion.div>
@@ -416,40 +451,46 @@ export default function Charts({ gymId }: ChartsProps) {
                 className="h-full"
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={displayData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                  <LineChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                    <CartesianGrid strokeDasharray="1 1" stroke="#374151" strokeOpacity={0.3} />
                     <XAxis
                       dataKey="period"
                       stroke="#9ca3af"
-                      fontSize={11}
+                      fontSize={12}
                       tick={{ fill: '#9ca3af' }}
-                      interval="preserveStartEnd"
-                      angle={-45}
-                      textAnchor="end"
-                      height={60}
+                      axisLine={false}
+                      tickLine={false}
+                      interval={Math.max(1, Math.floor(displayData.length / 8))}
                     />
                     <YAxis
                       stroke="#9ca3af"
                       fontSize={12}
                       tick={{ fill: '#9ca3af' }}
                       width={60}
+                      axisLine={false}
+                      tickLine={false}
                     />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#1f2937',
                         border: '1px solid #374151',
-                        borderRadius: '8px',
-                        color: '#fff'
+                        borderRadius: '12px',
+                        color: '#fff',
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
                       }}
-                      formatter={(value: number) => [`${value}`, 'Attendance']}
+                      formatter={(value: number) => [`${value} members`, 'Daily Attendance']}
+                      labelFormatter={(label) => {
+                        const parts = label.split(', ');
+                        return parts.length > 1 ? `${parts[0]}, ${parts[1]}` : label;
+                      }}
                     />
                     <Line
                       type="monotone"
                       dataKey="attendance"
                       stroke="#3b82f6"
                       strokeWidth={3}
-                      dot={{ fill: '#3b82f6', strokeWidth: 2, r: 4 }}
-                      activeDot={{ r: 6, stroke: '#3b82f6', strokeWidth: 2 }}
+                      dot={{ fill: '#3b82f6', strokeWidth: 2, r: 5 }}
+                      activeDot={{ r: 7, stroke: '#3b82f6', strokeWidth: 2, fill: '#fff' }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
