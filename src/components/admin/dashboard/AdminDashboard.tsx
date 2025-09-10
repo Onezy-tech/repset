@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
 import { motion } from "framer-motion";
-import Charts from "./overview/Charts";
+import { useState } from "react";
 import ActivityFeed from "./overview/ActivityFeed";
-import QuickActionsModal from "./QuickActionsModal";
+import Charts from "./overview/Charts";
 import KPICards from "./overview/KPICards";
+import QuickActionsModal from "./QuickActionsModal";
 
 export default function AdminDashboard({ id }: { id: string }) {
   const [showQuickActions, setShowQuickActions] = useState(false);
@@ -41,15 +41,15 @@ export default function AdminDashboard({ id }: { id: string }) {
         </motion.div>
 
         {/* KPI Cards */}
-        <KPICards />
+        <KPICards gymId={id} />
 
         {/* Charts and Activity */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8">
           <div className="xl:col-span-2">
-            <Charts />
+            <Charts gymId={id} />
           </div>
           <div className="xl:col-span-1">
-            <ActivityFeed />
+            <ActivityFeed gymId={id} />
           </div>
         </div>
       </div>

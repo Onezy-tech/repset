@@ -34,3 +34,6 @@ export * from "./staff/invites/getStaffInvites";
 
 // Plan services
 export * from "./plan";
+
+// Dashboard services
+export * from "./dashboard";
