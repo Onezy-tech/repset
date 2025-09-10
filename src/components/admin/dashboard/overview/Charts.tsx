@@ -4,6 +4,10 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
+// TODO: REMOVE IN PRODUCTION
+// This component includes dummy data toggle functionality for development/demo purposes
+// Search for "TODO: REMOVE IN PRODUCTION" and remove all related code before deploying
+
 interface ChartsProps {
   gymId: string;
 }
@@ -12,6 +16,9 @@ export default function Charts({ gymId }: ChartsProps) {
   const [activeChart, setActiveChart] = useState<'revenue' | 'members' | 'attendance'>('revenue');
   // Fixed to 30 days only
   const timeRange = '30d';
+
+  // TODO: REMOVE IN PRODUCTION - Development toggle for dummy data visualization
+  const [useDummyData, setUseDummyData] = useState(false);
 
   // Fetch chart data using tRPC
   const {
@@ -150,20 +157,61 @@ export default function Charts({ gymId }: ChartsProps) {
     </div>
   );
 
-  // Use only real data from the API
-  const displayData = getTransformedData();
+  // TODO: REMOVE IN PRODUCTION - Dummy data generator for development/demo purposes
+  const generateDummyData = () => {
+    const dummyData = [];
+    const today = new Date();
+
+    for (let i = 29; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dateString = date.toISOString().split('T')[0]!;
+
+      if (activeChart === 'revenue') {
+        // Generate realistic revenue patterns
+        const baseRevenue = 15000;
+        const weekendMultiplier = [0, 6].includes(date.getDay()) ? 0.7 : 1; // Lower on weekends
+        const randomVariation = 0.8 + Math.random() * 0.4; // ±20% variation
+        const revenue = Math.floor(baseRevenue * weekendMultiplier * randomVariation);
+
+        dummyData.push({
+          period: formatPeriodLabel(dateString),
+          revenue: revenue,
+        });
+      } else if (activeChart === 'members') {
+        // Generate realistic member growth patterns
+        const newMembers = Math.floor(Math.random() * 5) + (i < 7 ? 2 : 0); // More recent activity
+        const membersLost = Math.floor(Math.random() * 2); // Members who left/cancelled
+
+        dummyData.push({
+          period: formatPeriodLabel(dateString),
+          newMembers: newMembers,
+          churnedMembers: membersLost, // Keep API field name for compatibility
+        });
+      } else {
+        // Generate realistic attendance patterns
+        const baseAttendance = 45;
+        const weekendMultiplier = [0, 6].includes(date.getDay()) ? 1.3 : 1; // Higher on weekends
+        const randomVariation = 0.7 + Math.random() * 0.6; // ±30% variation
+        const attendance = Math.floor(baseAttendance * weekendMultiplier * randomVariation);
+
+        dummyData.push({
+          period: formatPeriodLabel(dateString),
+          attendance: attendance,
+        });
+      }
+    }
+
+    return dummyData;
+  };
+
+  // Use real data or dummy data based on toggle
+  const realData = getTransformedData();
+  const dummyData = useDummyData ? generateDummyData() : [];
+  const displayData = useDummyData ? dummyData : realData;
   const hasData = displayData.length > 0;
 
-  // Debug logging
-  console.log('Chart Debug:', {
-    activeChart,
-    timeRange,
-    isLoading,
-    error: error?.message,
-    chartData,
-    displayData,
-    hasData
-  });
+
 
   return (
     <motion.div
@@ -180,17 +228,33 @@ export default function Charts({ gymId }: ChartsProps) {
             <p className="text-gray-400 text-sm">Performance metrics and trends (Last 30 days)</p>
           </div>
 
-          {/* Refresh Button */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleRefetch}
-            disabled={isLoading}
-            className="px-3 py-1.5 bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700/50 hover:border-gray-600/50 text-gray-300 hover:text-white rounded-lg transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <i className={`ri-refresh-line mr-1 ${isLoading ? 'animate-spin' : ''}`}></i>
-            Refresh
-          </motion.button>
+          <div className="flex gap-2">
+            {/* TODO: REMOVE IN PRODUCTION - Dummy data toggle for development */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setUseDummyData(!useDummyData)}
+              className={`px-3 py-1.5 border rounded-lg transition-all duration-200 text-sm ${useDummyData
+                ? 'bg-yellow-500/20 border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/30'
+                : 'bg-gray-800/50 hover:bg-gray-700/50 border-gray-700/50 hover:border-gray-600/50 text-gray-300 hover:text-white'
+                }`}
+            >
+              <i className="ri-test-tube-line mr-1"></i>
+              {useDummyData ? 'Using Demo Data' : 'Use Demo Data'}
+            </motion.button>
+
+            {/* Refresh Button */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleRefetch}
+              disabled={isLoading || useDummyData}
+              className="px-3 py-1.5 bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700/50 hover:border-gray-600/50 text-gray-300 hover:text-white rounded-lg transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i className={`ri-refresh-line mr-1 ${isLoading ? 'animate-spin' : ''}`}></i>
+              Refresh
+            </motion.button>
+          </div>
         </div>
 
         {/* Chart Tabs */}
@@ -214,6 +278,18 @@ export default function Charts({ gymId }: ChartsProps) {
       </div>
 
 
+
+      {/* TODO: REMOVE IN PRODUCTION - Demo data indicator */}
+      {useDummyData && (
+        <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+          <div className="flex items-center gap-2 text-yellow-400">
+            <i className="ri-test-tube-line text-sm"></i>
+            <span className="text-sm font-medium">
+              Demo Mode: Showing realistic sample data for visualization
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Chart Content */}
       <div className="h-80">
@@ -326,7 +402,7 @@ export default function Charts({ gymId }: ChartsProps) {
                       }}
                     />
                     <Bar dataKey="newMembers" fill="#10b981" name="New Members" />
-                    <Bar dataKey="churnedMembers" fill="#ef4444" name="Churned Members" />
+                    <Bar dataKey="churnedMembers" fill="#ef4444" name="Members Lost" />
                   </BarChart>
                 </ResponsiveContainer>
               </motion.div>
