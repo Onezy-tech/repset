@@ -10,7 +10,8 @@ interface ChartsProps {
 
 export default function Charts({ gymId }: ChartsProps) {
   const [activeChart, setActiveChart] = useState<'revenue' | 'members' | 'attendance'>('revenue');
-  const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d' | '1y'>('30d');
+  // Fixed to 30 days only
+  const timeRange = '30d';
 
   // Fetch chart data using tRPC
   const {
@@ -46,10 +47,7 @@ export default function Charts({ gymId }: ChartsProps) {
     setActiveChart(chartType);
   };
 
-  // Handle time range change
-  const handleTimeRangeChange = (newTimeRange: '7d' | '30d' | '90d' | '1y') => {
-    setTimeRange(newTimeRange);
-  };
+
 
   // Create a safe refetch function
   const handleRefetch = () => {
@@ -70,19 +68,9 @@ export default function Charts({ gymId }: ChartsProps) {
 
   // Format period labels based on time range
   const formatPeriodLabel = (period: string): string => {
-    if (timeRange === '7d' || timeRange === '30d') {
-      // Daily format: 2024-01-15 -> Jan 15
-      const date = new Date(period);
-      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    } else if (timeRange === '90d') {
-      // Weekly format: 2024-01-15 -> Week of Jan 15
-      const date = new Date(period);
-      return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-    } else {
-      // Monthly format: 2024-01-01 -> Jan 2024
-      const date = new Date(period);
-      return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-    }
+    // Since we're always using 30d, format as daily
+    const date = new Date(period);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
   // Transform chart data for display
@@ -101,12 +89,7 @@ export default function Charts({ gymId }: ChartsProps) {
     { id: 'attendance' as const, label: 'Attendance Patterns', icon: 'ri-calendar-check-line' },
   ];
 
-  const timeRangeOptions = [
-    { id: '7d' as const, label: '7 Days' },
-    { id: '30d' as const, label: '30 Days' },
-    { id: '90d' as const, label: '90 Days' },
-    { id: '1y' as const, label: '1 Year' },
-  ];
+
 
   // Loading state component
   const ChartLoadingState = () => (
@@ -136,19 +119,51 @@ export default function Charts({ gymId }: ChartsProps) {
     </div>
   );
 
-  // Empty state component
-  const ChartEmptyState = () => (
+  // Empty state components for each chart type
+  const RevenueEmptyState = () => (
     <div className="h-80 flex items-center justify-center">
       <div className="text-center">
-        <i className="ri-bar-chart-line text-4xl text-gray-500 mb-4"></i>
-        <p className="text-gray-300 mb-2">No data available</p>
-        <p className="text-gray-500 text-sm">No data found for the selected time period</p>
+        <i className="ri-money-dollar-circle-line text-4xl text-gray-500 mb-4"></i>
+        <p className="text-gray-300 mb-2">No revenue yet</p>
+        <p className="text-gray-500 text-sm">Start accepting payments to see revenue trends</p>
+      </div>
+    </div>
+  );
+
+  const MembersEmptyState = () => (
+    <div className="h-80 flex items-center justify-center">
+      <div className="text-center">
+        <i className="ri-user-add-line text-4xl text-gray-500 mb-4"></i>
+        <p className="text-gray-300 mb-2">No member activity yet</p>
+        <p className="text-gray-500 text-sm">Add members to see growth patterns</p>
+      </div>
+    </div>
+  );
+
+  const AttendanceEmptyState = () => (
+    <div className="h-80 flex items-center justify-center">
+      <div className="text-center">
+        <i className="ri-calendar-check-line text-4xl text-gray-500 mb-4"></i>
+        <p className="text-gray-300 mb-2">No attendance data yet</p>
+        <p className="text-gray-500 text-sm">Members need to check in to see attendance patterns</p>
       </div>
     </div>
   );
 
   // Use only real data from the API
   const displayData = getTransformedData();
+  const hasData = displayData.length > 0;
+
+  // Debug logging
+  console.log('Chart Debug:', {
+    activeChart,
+    timeRange,
+    isLoading,
+    error: error?.message,
+    chartData,
+    displayData,
+    hasData
+  });
 
   return (
     <motion.div
@@ -162,7 +177,7 @@ export default function Charts({ gymId }: ChartsProps) {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h3 className="text-xl font-bold text-white mb-1">Analytics Overview</h3>
-            <p className="text-gray-400 text-sm">Performance metrics and trends</p>
+            <p className="text-gray-400 text-sm">Performance metrics and trends (Last 30 days)</p>
           </div>
 
           {/* Refresh Button */}
@@ -178,44 +193,27 @@ export default function Charts({ gymId }: ChartsProps) {
           </motion.button>
         </div>
 
-        {/* Controls Row */}
-        <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center">
-          {/* Chart Tabs */}
-          <div className="flex bg-gray-800/50 rounded-lg p-1 w-full lg:w-auto">
-            {chartTabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => handleChartChange(tab.id)}
-                disabled={isLoading}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed flex-1 lg:flex-none justify-center lg:justify-start ${activeChart === tab.id
-                  ? 'bg-red-500 text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
-                  }`}
-              >
-                <i className={`${tab.icon} text-sm`}></i>
-                <span className="text-xs sm:text-sm">{tab.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Time Range Selector */}
-          <div className="flex bg-gray-800/50 rounded-lg p-1 w-full lg:w-auto mt-2 lg:mt-0">
-            {timeRangeOptions.map((option) => (
-              <button
-                key={option.id}
-                onClick={() => handleTimeRangeChange(option.id)}
-                disabled={isLoading}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed flex-1 lg:flex-none justify-center ${timeRange === option.id
-                  ? 'bg-blue-500 text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
-                  }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+        {/* Chart Tabs */}
+        <div className="flex bg-gray-800/50 rounded-lg p-1 overflow-x-auto">
+          {chartTabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => handleChartChange(tab.id)}
+              disabled={isLoading}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed min-w-fit ${activeChart === tab.id
+                ? 'bg-red-500 text-white shadow-lg'
+                : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                }`}
+            >
+              <i className={`${tab.icon} text-sm`}></i>
+              <span className="hidden sm:inline">{tab.label}</span>
+              <span className="sm:hidden">{tab.label.split(' ')[0]}</span>
+            </button>
+          ))}
         </div>
       </div>
+
+
 
       {/* Chart Content */}
       <div className="h-80">
@@ -223,8 +221,12 @@ export default function Charts({ gymId }: ChartsProps) {
           <ChartLoadingState />
         ) : error ? (
           <ChartErrorState />
-        ) : displayData.length === 0 ? (
-          <ChartEmptyState />
+        ) : !hasData ? (
+          <>
+            {activeChart === 'revenue' && <RevenueEmptyState />}
+            {activeChart === 'members' && <MembersEmptyState />}
+            {activeChart === 'attendance' && <AttendanceEmptyState />}
+          </>
         ) : (
           <>
             {activeChart === 'revenue' && (
@@ -246,13 +248,18 @@ export default function Charts({ gymId }: ChartsProps) {
                     <XAxis
                       dataKey="period"
                       stroke="#9ca3af"
-                      fontSize={12}
+                      fontSize={11}
                       tick={{ fill: '#9ca3af' }}
+                      interval="preserveStartEnd"
+                      angle={-45}
+                      textAnchor="end"
+                      height={60}
                     />
                     <YAxis
                       stroke="#9ca3af"
                       fontSize={12}
                       tick={{ fill: '#9ca3af' }}
+                      width={80}
                       tickFormatter={(value) => {
                         if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
                         if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
@@ -297,13 +304,18 @@ export default function Charts({ gymId }: ChartsProps) {
                     <XAxis
                       dataKey="period"
                       stroke="#9ca3af"
-                      fontSize={12}
+                      fontSize={11}
                       tick={{ fill: '#9ca3af' }}
+                      interval="preserveStartEnd"
+                      angle={-45}
+                      textAnchor="end"
+                      height={60}
                     />
                     <YAxis
                       stroke="#9ca3af"
                       fontSize={12}
                       tick={{ fill: '#9ca3af' }}
+                      width={60}
                     />
                     <Tooltip
                       contentStyle={{
@@ -333,13 +345,18 @@ export default function Charts({ gymId }: ChartsProps) {
                     <XAxis
                       dataKey="period"
                       stroke="#9ca3af"
-                      fontSize={12}
+                      fontSize={11}
                       tick={{ fill: '#9ca3af' }}
+                      interval="preserveStartEnd"
+                      angle={-45}
+                      textAnchor="end"
+                      height={60}
                     />
                     <YAxis
                       stroke="#9ca3af"
                       fontSize={12}
                       tick={{ fill: '#9ca3af' }}
+                      width={60}
                     />
                     <Tooltip
                       contentStyle={{
