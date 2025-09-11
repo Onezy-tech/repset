@@ -299,6 +299,9 @@ export async function createMemberInvite(
   // Determine if we should pre-populate (when payment details are provided)
   const shouldPrePopulate = !!paymentDetails;
 
+  // Determine if we should create subscription (when subscription details are provided)
+  const shouldCreateSubscription = !!subscriptionDetails;
+
   let memberInvite;
 
   if (shouldPrePopulate) {
@@ -497,8 +500,146 @@ export async function createMemberInvite(
       // Otherwise, provide a generic error message
       throw new Error("Failed to create pre-populated member invite. Please check your data and try again.");
     }
+  } else if (shouldCreateSubscription) {
+    // Create subscription without payment (outstanding amount flow)
+    try {
+      memberInvite = await ctx.prisma.$transaction(async (tx) => {
+        try {
+          // Get existing Clerk IDs to ensure uniqueness
+          const existingUsers = await tx.user.findMany({
+            select: { clerkId: true }
+          });
+          const existingClerkIds = new Set(existingUsers.map(u => u.clerkId));
+
+          // Generate unique temporary Clerk ID
+          const tempClerkId = generateUniqueTemporaryClerkId(existingClerkIds);
+
+          // 1. Create User record with temporary Clerk ID
+          const user = await tx.user.create({
+            data: {
+              clerkId: tempClerkId,
+              name: memberDetails?.firstName && memberDetails?.lastName
+                ? `${memberDetails.firstName} ${memberDetails.lastName}`
+                : name,
+              email,
+              phone,
+            }
+          }).catch((error) => {
+            console.error("Failed to create User record:", error);
+            throw new Error("Failed to create user record. Please try again.");
+          });
+
+          // 2. Create MemberProfile with provided details
+          const memberProfile = await tx.memberProfile.create({
+            data: {
+              userId: user.id,
+              firstName: memberDetails?.firstName,
+              lastName: memberDetails?.lastName,
+              dateOfBirth: memberDetails?.dateOfBirth,
+              gender: memberDetails?.gender,
+              address: memberDetails?.address,
+              emergencyContact: memberDetails?.emergencyContact,
+              emergencyPhone: memberDetails?.emergencyPhone,
+            }
+          }).catch((error) => {
+            console.error("Failed to create MemberProfile record:", error);
+            throw new Error("Failed to create member profile. Please try again.");
+          });
+
+          // 3. Create subscription with PENDING status and outstanding amount
+          const subscriptionStartDate = subscriptionDetails.startDate || new Date();
+          const currentPeriodEnd = subscriptionDetails.customPeriodEnd ||
+            new Date(subscriptionStartDate.getTime() + (gymPlanExists.durationDays * 24 * 60 * 60 * 1000));
+
+          const gymSubscription = await tx.gymSubscription.create({
+            data: {
+              planId,
+              memberProfileId: memberProfile.id,
+              startDate: subscriptionStartDate,
+              currentPeriodEnd,
+              status: "INACTIVE", // Set to INACTIVE since no payment collected yet
+              autoRenewal: false,
+              gracePeriodDays: 0,
+              outstandingAmount: gymPlanExists.price, // Set outstanding amount to plan price
+              totalPaid: 0, // No payment collected yet
+              lastStatusChange: new Date(),
+              statusChangedBy: adminProfile.id
+            }
+          }).catch((error) => {
+            console.error("Failed to create subscription:", error);
+            throw new Error("Failed to create gym subscription. Please try again.");
+          });
+
+          // 4. Create UserRole for gym access
+          await tx.userRole.create({
+            data: {
+              userId: user.id,
+              gymId,
+              role,
+            }
+          }).catch((error) => {
+            console.error("Failed to create UserRole record:", error);
+            throw new Error("Failed to assign gym role. Please try again.");
+          });
+
+          // 5. Create MemberInvite record with references to created records
+          const invite = await tx.memberInvite.create({
+            data: {
+              gymId,
+              name,
+              email,
+              phone,
+              role,
+              planId,
+              invitedByAdminProfileId: adminProfile.id,
+              createdUserId: user.id,
+              createdMemberProfileId: memberProfile.id,
+              createdSubscriptionId: gymSubscription.id,
+              // No createdPaymentId since no payment was collected
+            },
+            include: {
+              gym: true,
+              invitedByAdminProfile: {
+                include: {
+                  user: {
+                    select: {
+                      name: true,
+                      email: true,
+                    },
+                  },
+                },
+              },
+              createdUser: true,
+              createdMemberProfile: true,
+              createdSubscription: {
+                include: {
+                  plan: true,
+                },
+              },
+              createdPayment: true,
+            },
+          }).catch((error) => {
+            console.error("Failed to create MemberInvite record:", error);
+            throw new Error("Failed to create member invite. Please try again.");
+          });
+
+          return invite;
+        } catch (error) {
+          console.error("Transaction failed, rolling back:", error);
+          throw error; // Re-throw to trigger transaction rollback
+        }
+      });
+    } catch (error) {
+      console.error("Subscription creation transaction failed:", error);
+      // If it's already a user-friendly error, re-throw it
+      if (error instanceof Error && error.message.includes("Failed to")) {
+        throw error;
+      }
+      // Otherwise, provide a generic error message
+      throw new Error("Failed to create member invite with subscription. Please check your data and try again.");
+    }
   } else {
-    // Original flow: Just create the invite
+    // Original flow: Just create the invite (no subscription, no payment)
     memberInvite = await ctx.prisma.memberInvite.create({
       data: {
         gymId,
@@ -541,7 +682,6 @@ export async function createMemberInvite(
     const emailSent = await emailService.sendMemberInvitation({
       inviteId: memberInvite.id,
       acceptUrl,
-      isPrePopulated: shouldPrePopulate,
     });
 
     if (emailSent) {
