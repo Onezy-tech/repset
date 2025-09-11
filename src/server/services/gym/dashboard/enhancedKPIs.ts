@@ -32,6 +32,22 @@ export interface EnhancedKPIs {
         discountedPayments: number;
         discountedPaymentsPercentage: number;
     };
+    subscriptionStatusDistribution: {
+        active: number;
+        inactive: number;
+        cancelled: number;
+        expired: number;
+        total: number;
+        activePercentage: number;
+        churnRate: number;
+    };
+    subscriptionMetrics: {
+        newSubscriptionsThisMonth: number;
+        renewalsThisMonth: number;
+        cancellationsThisMonth: number;
+        averageSubscriptionValue: number;
+        monthlyRecurringRevenue: number;
+    };
 }
 
 /**
@@ -67,8 +83,11 @@ export async function getEnhancedKPIs(
                 end: prevMonthEnd
             });
 
-            // Get overall revenue comparison
-            const revenueComparison = await financialService.getRevenueComparison(gymId);
+            // Get overall revenue comparison and subscription metrics
+            const [revenueComparison, subscriptionMetrics] = await Promise.all([
+                financialService.getRevenueComparison(gymId),
+                financialService.getSubscriptionMetrics(gymId)
+            ]);
 
             // Calculate basic KPIs
             const [totalMembers, activeSubscriptions, todayAttendance] = await Promise.all([
@@ -76,6 +95,22 @@ export async function getEnhancedKPIs(
                 calculateActiveSubscriptions(dashboardCtx),
                 calculateTodayAttendance(dashboardCtx),
             ]);
+
+            // Calculate subscription status distribution
+            const subscriptionStatusDistribution = {
+                active: subscriptionMetrics.activeSubscriptions,
+                inactive: subscriptionMetrics.inactiveSubscriptions,
+                cancelled: subscriptionMetrics.cancelledSubscriptions,
+                expired: subscriptionMetrics.expiredSubscriptions,
+                total: subscriptionMetrics.totalSubscriptions,
+                activePercentage: subscriptionMetrics.totalSubscriptions > 0
+                    ? (subscriptionMetrics.activeSubscriptions / subscriptionMetrics.totalSubscriptions) * 100
+                    : 0,
+                churnRate: subscriptionMetrics.churnRate
+            };
+
+            // Calculate subscription metrics for current month
+            const currentMonthSubscriptionMetrics = await calculateCurrentMonthSubscriptionMetrics(dashboardCtx, currentMonthStart, currentMonthEnd);
 
             // Calculate revenue change
             const revenueChange = previousMonthAnalytics.actualRevenue > 0
@@ -151,6 +186,14 @@ export async function getEnhancedKPIs(
                     averagePayment: paymentStats._avg.finalAmount || paymentStats._avg.amount || 0,
                     discountedPayments: discountedPaymentsCount,
                     discountedPaymentsPercentage,
+                },
+                subscriptionStatusDistribution,
+                subscriptionMetrics: {
+                    newSubscriptionsThisMonth: currentMonthSubscriptionMetrics.newSubscriptions,
+                    renewalsThisMonth: currentMonthSubscriptionMetrics.renewals,
+                    cancellationsThisMonth: currentMonthSubscriptionMetrics.cancellations,
+                    averageSubscriptionValue: subscriptionMetrics.averageSubscriptionValue,
+                    monthlyRecurringRevenue: currentMonthAnalytics.monthlyRecurringRevenue,
                 },
             };
         },
@@ -262,5 +305,54 @@ async function calculateTodayAttendance(ctx: any) {
         value: todayCount,
         change: Math.abs(change),
         changeType: change >= 0 ? 'positive' as const : 'negative' as const,
+    };
+}
+
+async function calculateCurrentMonthSubscriptionMetrics(ctx: any, monthStart: Date, monthEnd: Date) {
+    const [newSubscriptions, renewals, cancellations] = await Promise.all([
+        // New subscriptions created this month
+        ctx.prisma.gymSubscription.count({
+            where: {
+                plan: { gymId: ctx.gymId },
+                startDate: {
+                    gte: monthStart,
+                    lte: monthEnd
+                }
+            }
+        }),
+
+        // Renewals (payments made this month for existing subscriptions)
+        ctx.prisma.payment.count({
+            where: {
+                gymId: ctx.gymId,
+                planScope: 'GYM',
+                status: 'CAPTURED',
+                createdAt: {
+                    gte: monthStart,
+                    lte: monthEnd
+                },
+                gymSubscription: {
+                    startDate: { lt: monthStart } // Subscription started before this month
+                }
+            }
+        }),
+
+        // Cancellations this month
+        ctx.prisma.gymSubscription.count({
+            where: {
+                plan: { gymId: ctx.gymId },
+                status: 'CANCELLED',
+                cancelledAt: {
+                    gte: monthStart,
+                    lte: monthEnd
+                }
+            }
+        })
+    ]);
+
+    return {
+        newSubscriptions,
+        renewals,
+        cancellations
     };
 }

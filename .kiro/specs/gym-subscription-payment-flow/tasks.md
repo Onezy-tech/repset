@@ -152,22 +152,33 @@
   - Implement responsive design for mobile and desktop viewing
   - _Requirements: 6.1, 6.2, 6.5_
 
-- [ ] 6. Integration and Enhancement Tasks
-- [ ] 6.1 Enhance Member Invite System Integration
+- [x] 6. Integration and Enhancement Tasks
+
+
+
+
+
+- [x] 6.1 Enhance Member Invite System Integration
+
+
   - Update member invite flow to use new payment recording system
   - Integrate discount application in invite payment processing
   - Ensure subscription creation uses enhanced subscription management service
   - Add proper error handling and validation for invite-based subscriptions
   - _Requirements: 2.1, 2.2, 7.4, 7.5_
 
-- [ ] 6.2 Update Dashboard Statistics Integration
+- [x] 6.2 Update Dashboard Statistics Integration
+
+
   - Integrate subscription metrics into existing gym dashboard
   - Fix revenue calculations to show actual payment amounts
   - Add subscription status distribution charts and analytics
   - Update member statistics to include subscription information
   - _Requirements: 4.1, 4.2, 7.1, 7.2, 7.3_
 
-- [ ] 6.3 Enhance Member Management System
+
+- [x] 6.3 Enhance Member Management System
+
   - Update member directory filters to include subscription status
   - Add subscription actions to member management workflows
   - Integrate payment recording into member management interface
