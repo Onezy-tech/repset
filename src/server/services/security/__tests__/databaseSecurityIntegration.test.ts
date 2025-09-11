@@ -3,7 +3,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '~/server/db';
+import { prisma as db } from '../../../db';
 import type { DatabasePermission } from '../databasePermissionValidator';
 import {
     DatabaseSecurityIntegration,
@@ -13,8 +13,8 @@ import {
 } from '../databaseSecurityIntegration';
 
 // Mock dependencies
-vi.mock('~/server/db', () => ({
-    db: {
+vi.mock('../../../db', () => ({
+    prisma: {
         $transaction: vi.fn(),
     }
 }));

@@ -170,8 +170,8 @@ export class RoleMiddlewareFactory {
                 if (!allPermissionsGranted) {
                     const failedPermissions = requiredPermissions.filter((_, index) => {
                         const result = permissionResults[index];
-                        return result.status === 'rejected' ||
-                            (result.status === 'fulfilled' && !result.value);
+                        return result && (result.status === 'rejected' ||
+                            (result.status === 'fulfilled' && !result.value));
                     });
 
                     // Log security violation

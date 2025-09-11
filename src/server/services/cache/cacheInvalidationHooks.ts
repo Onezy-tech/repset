@@ -257,8 +257,8 @@ export class CacheInvalidationHooks {
 
         for (const permission of commonPermissions) {
             const key = `user:${userId}:gym:${gymId}:permission:${permission}`;
-            // Pre-mark as warmed to indicate this should be cached when accessed
-            await this.cache.setWithTTL(key, null, 7200, true); // 2 hours warmup TTL
+            // Pre-cache permission with null value to indicate it should be checked
+            await this.cache.cacheGymPermission(userId, gymId, permission, false, 7200);
         }
     }
 
@@ -270,8 +270,8 @@ export class CacheInvalidationHooks {
 
         for (const action of ownerActions) {
             const key = `user:${userId}:resource:${resourceType}:${resourceId}:${action}`;
-            // Pre-mark as warmed for owner permissions (owners typically have full access)
-            await this.cache.setWithTTL(key, true, 3600); // 1 hour TTL for resource permissions
+            // Pre-cache resource permission for owner (owners typically have full access)
+            await this.cache.cacheResourcePermission(userId, resourceType, resourceId, action, true, 3600);
         }
     }
 

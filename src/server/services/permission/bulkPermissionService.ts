@@ -5,12 +5,11 @@
  * that optimize database queries for multiple permission checks.
  */
 
-import { prisma } from "@/db";
-import {
-    Permission,
-    SecurityErrorCode
-} from "@/server/types/permission";
-import { GymRole, PlatformRole } from "@/types/types";
+import { prisma } from "../../../db";
+import { SecurityError } from "../../../lib/errors";
+import { GymRole, PlatformRole, toPlatformRole } from "../../../types/database";
+import { Permission } from "../../../types/permissions";
+import { SecurityErrorCode } from "../../../types/security";
 
 /**
  * Bulk permission validation result
@@ -92,7 +91,7 @@ export class BulkPermissionService {
                 WHERE u.id = ANY(${userIds}::text[])
             `;
 
-            return results.map(result => ({
+            return results.map((result: any) => ({
                 userId: result.user_id,
                 resourceId: resourceId,
                 hasPermission: result.has_permission,
@@ -139,14 +138,16 @@ export class BulkPermissionService {
             });
 
             if (!user) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.AUTHENTICATION_REQUIRED,
-                    message: "User not found"
-                });
+                throw new SecurityError(
+                    "User not found",
+                    SecurityErrorCode.AUTHENTICATION_REQUIRED,
+                    { statusCode: 401 }
+                );
             }
 
             // Check if user has platform-level override
-            const hasPlatformOverride = this.checkPlatformOverride(user.platformRoles, `${resourceType}.${action}`);
+            const permission = `${resourceType}.${action}`;
+            const hasPlatformOverride = this.checkPlatformOverride(toPlatformRole(user.platformRoles), permission);
 
             if (hasPlatformOverride) {
                 // Grant access to all resources for platform admins
@@ -233,7 +234,7 @@ export class BulkPermissionService {
                 )
             `;
 
-            return results.map(result => ({
+            return results.map((result: any) => ({
                 gymId: result.gym_id,
                 hasPermission: result.has_permission,
                 userRole: result.user_role,
@@ -335,7 +336,7 @@ export class BulkPermissionService {
                 select: { platformRoles: true }
             });
 
-            if (user && this.checkPlatformOverride(user.platformRoles, `cross_gym.${operationType}`)) {
+            if (user && this.checkPlatformOverride(toPlatformRole(user.platformRoles), `cross_gym.${operationType}`)) {
                 return true;
             }
 
@@ -395,7 +396,7 @@ export class BulkPermissionService {
                 LIMIT ${limit}
             `;
 
-            return results.map(result => result.user_id);
+            return results.map((result: any) => result.user_id);
         } catch (error) {
             console.error('Failed to get users with permission:', error);
             return [];
@@ -462,7 +463,7 @@ export class BulkPermissionService {
     private async calculateEffectivePermissions(
         platformRole: PlatformRole,
         gymRoles: GymRole[],
-        gymId?: string
+        _gymId?: string // Prefixed with underscore to indicate intentionally unused
     ): Promise<Permission[]> {
         const permissions: Permission[] = [];
 
@@ -473,14 +474,21 @@ export class BulkPermissionService {
                     { id: 'platform.manage', name: 'Manage Platform', resource: 'platform', action: 'manage', scope: 'PLATFORM' },
                     { id: 'platform.view_all', name: 'View All Data', resource: 'platform', action: 'view_all', scope: 'PLATFORM' }
                 );
-            // Fall through to include admin permissions
+
             case PlatformRole.ADMIN:
                 permissions.push(
                     { id: 'gym.manage', name: 'Manage Gyms', resource: 'gym', action: 'manage', scope: 'PLATFORM' },
                     { id: 'user.manage', name: 'Manage Users', resource: 'user', action: 'manage', scope: 'PLATFORM' }
                 );
-            // Fall through to include user permissions
+
             case PlatformRole.USER:
+                permissions.push(
+                    { id: 'profile.read', name: 'Read Profile', resource: 'profile', action: 'read', scope: 'PLATFORM' },
+                    { id: 'profile.write', name: 'Write Profile', resource: 'profile', action: 'write', scope: 'PLATFORM' }
+                );
+                break;
+            default:
+                // Unknown platform role, only include basic user permissions
                 permissions.push(
                     { id: 'profile.read', name: 'Read Profile', resource: 'profile', action: 'read', scope: 'PLATFORM' },
                     { id: 'profile.write', name: 'Write Profile', resource: 'profile', action: 'write', scope: 'PLATFORM' }
@@ -498,17 +506,24 @@ export class BulkPermissionService {
                         { id: 'member.manage', name: 'Manage Members', resource: 'member', action: 'manage', scope: 'GYM' },
                         { id: 'staff.manage', name: 'Manage Staff', resource: 'staff', action: 'manage', scope: 'GYM' }
                     );
-                // Fall through to include staff permissions
+
                 case GymRole.STAFF:
                     permissions.push(
                         { id: 'class.manage', name: 'Manage Classes', resource: 'class', action: 'manage', scope: 'GYM' },
                         { id: 'attendance.manage', name: 'Manage Attendance', resource: 'attendance', action: 'manage', scope: 'GYM' }
                     );
-                // Fall through to include member permissions
+
                 case GymRole.MEMBER:
                     permissions.push(
                         { id: 'workout.read', name: 'View Workouts', resource: 'workout', action: 'read', scope: 'GYM' },
                         { id: 'workout.write', name: 'Create Workouts', resource: 'workout', action: 'write', scope: 'GYM' },
+                        { id: 'class.book', name: 'Book Classes', resource: 'class', action: 'book', scope: 'GYM' }
+                    );
+                    break;
+                default:
+                    // Unknown gym role, only include basic member permissions
+                    permissions.push(
+                        { id: 'workout.read', name: 'View Workouts', resource: 'workout', action: 'read', scope: 'GYM' },
                         { id: 'class.book', name: 'Book Classes', resource: 'class', action: 'book', scope: 'GYM' }
                     );
                     break;

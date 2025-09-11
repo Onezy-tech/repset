@@ -8,8 +8,8 @@
 
 import type { PrismaClient } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
-import { db } from "~/server/db";
-import type { PermissionContext } from "~/server/types/permission";
+import { prisma as db } from "../../../db";
+import type { PermissionContext } from "../../../types/security";
 import { DatabasePermissionValidator, type DatabasePermission } from "./databasePermissionValidator";
 import { RLSContextManager } from "./rowLevelSecurity";
 import { SecurityAuditor } from "./securityAuditor";

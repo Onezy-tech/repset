@@ -85,12 +85,12 @@ export class CacheWarmingService {
                     name: true,
                     _count: {
                         select: {
-                            members: true
+                            userRoles: true
                         }
                     }
                 },
                 orderBy: {
-                    members: {
+                    userRoles: {
                         _count: 'desc'
                     }
                 },

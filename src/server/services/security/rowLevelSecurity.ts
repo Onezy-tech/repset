@@ -6,7 +6,7 @@
  */
 
 import type { PrismaClient } from "@prisma/client";
-import { db } from "~/server/db";
+import { db } from "../../db";
 
 /**
  * Sets the current user ID in the database session for RLS policies

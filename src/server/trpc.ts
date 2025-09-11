@@ -136,7 +136,10 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
         }
       }
 
-      user = dbUser;
+      user = dbUser ? {
+        ...dbUser,
+        platformRoles: toPlatformRole(dbUser.platformRoles)
+      } : null;
     }
 
     return {

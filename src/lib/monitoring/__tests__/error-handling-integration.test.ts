@@ -4,6 +4,7 @@
  */
 
 import { render, renderHook, screen } from '@testing-library/react';
+import { error } from 'console';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWorkoutMonitoring } from '../hooks/useWorkoutMonitoring';
@@ -39,7 +40,7 @@ vi.mock('../../components/common/ErrorBoundary', () => ({
         try {
             return children;
         } catch (error) {
-            return <div>Section Error: { error.message } </div>;
+            return <div>Section Error: { (error as Error).message } </div>;
         }
     },
 }));
@@ -263,7 +264,7 @@ describe('Error Recovery Integration', () => {
                     <ErrorProneComponent shouldError={ shouldError } />
                         < /div>
                         < /div>
-                );
+            );
 };
 
 render(<TestWrapper />);
@@ -393,7 +394,7 @@ describe('Accessibility Integration', () => {
                     < p > Error: { error.message } </p>
                         < button aria - label="Retry loading content" > Retry < /button>
                             < /div>
-            );
+        );
 
     const TestErrorBoundary = ({ children }: { children: React.ReactNode }) => {
         try {

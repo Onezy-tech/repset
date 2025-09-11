@@ -30,7 +30,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
             refetchOnMount: true, // Refetch when component mounts
 
             // Retry configuration
-            retry: (failureCount, error: any) => {
+            retry: (failureCount: number, error: any) => {
               // Don't retry on client configuration errors
               if (error?.message?.includes('procedureType') || error?.message?.includes('client[')) {
                 console.error('tRPC client configuration error:', error);
@@ -48,7 +48,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
               // Retry up to 2 times for other errors (reduced from 3)
               return failureCount < 2;
             },
-            retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+            retryDelay: (attemptIndex: number) => Math.min(1000 * 2 ** attemptIndex, 30000),
 
             // Background refetching
             refetchInterval: false, // Disable automatic polling by default

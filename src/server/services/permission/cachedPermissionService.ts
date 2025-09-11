@@ -10,6 +10,13 @@ import { PermissionService } from './permissionService';
 export class CachedPermissionService extends PermissionService {
     private cache = getPermissionCache();
 
+    /**
+     * Initialize the cache connection
+     */
+    async initializeCache(): Promise<void> {
+        await this.cache.connect();
+    }
+
     // =====================================
     // Platform Permission Methods with Caching
     // =====================================
@@ -410,5 +417,5 @@ export function getCachedPermissionService(): CachedPermissionService {
 export async function initializeCachedPermissionService(): Promise<void> {
     const service = getCachedPermissionService();
     // Initialize cache connection if needed
-    await service.cache.connect();
+    await service.initializeCache();
 }

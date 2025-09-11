@@ -662,7 +662,7 @@ export const workoutRouter = router({
 
                     // Get slow queries
                     const slowQueries = await import('@/lib/monitoring').then(m =>
-                        m.performanceMonitor.getSlowQueries(1000, input.periodMs)
+                        m.performanceMonitor.getSlowQueries(input.periodMs)
                     );
 
                     // Get popular exercises

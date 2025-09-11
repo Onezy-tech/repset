@@ -3,7 +3,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '~/server/db';
+import { prisma as db } from '../../../db';
 import {
     DatabasePermissionValidator,
     createDatabasePermissionValidator,
@@ -14,8 +14,8 @@ import {
 } from '../databasePermissionValidator';
 
 // Mock the database
-vi.mock('~/server/db', () => ({
-    db: {
+vi.mock('../../../db', () => ({
+    prisma: {
         $queryRaw: vi.fn(),
         $executeRaw: vi.fn(),
     }

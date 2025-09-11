@@ -23,7 +23,7 @@ export async function withTimeout<T>(
 ): Promise<T> {
     const { timeout, retries, retryDelay } = { ...DEFAULT_TIMEOUT_CONFIG, ...config };
 
-    let lastError: Error;
+    let lastError: Error = new Error('Unknown error');
 
     for (let attempt = 0; attempt <= retries; attempt++) {
         try {

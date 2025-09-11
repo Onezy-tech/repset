@@ -1,11 +1,17 @@
-import { prisma } from "@/db";
+﻿import { prisma } from "../../../db";
+import { ErrorCode, SecurityError } from "../../../lib/errors";
+import {
+    GymRole,
+    PlatformRole,
+    checkGymRoleHierarchy,
+    checkPlatformRoleHierarchy,
+    toGymRole,
+    toPlatformRole
+} from "../../../types/database";
 import {
     PermissionService as IPermissionService,
-    Permission,
-    SecurityError,
-    SecurityErrorCode
-} from "@/server/types/permission";
-import { GymRole, PlatformRole } from "@/types/types";
+    Permission
+} from "../../../types/permissions";
 
 /**
  * Enhanced permission validation service implementing comprehensive RBAC
@@ -27,16 +33,18 @@ export class PermissionService implements IPermissionService {
             });
 
             if (!user) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.AUTHENTICATION_REQUIRED,
-                    message: "User not found",
-                    currentRole: undefined,
-                    requiredPermissions: [permission]
-                });
+                throw new SecurityError(
+                    "User not found",
+                    ErrorCode.UNAUTHORIZED,
+                    {
+                        statusCode: 401,
+                        requiredPermissions: [permission]
+                    }
+                );
             }
 
             // Check platform role hierarchy and permissions
-            const hasPermission = await this.checkPlatformRolePermission(user.platformRoles, permission);
+            const hasPermission = await this.checkPlatformRolePermission(toPlatformRole(user.platformRoles), permission);
 
             // Log the permission check
             await this.logPermissionCheck({
@@ -45,7 +53,7 @@ export class PermissionService implements IPermissionService {
                 resource: 'platform',
                 permission,
                 result: hasPermission ? 'ALLOWED' : 'DENIED',
-                platformRole: user.platformRoles
+                platformRole: toPlatformRole(user.platformRoles)
             });
 
             return hasPermission;
@@ -63,11 +71,11 @@ export class PermissionService implements IPermissionService {
                 throw error;
             }
 
-            throw new SecurityError({
-                code: SecurityErrorCode.INSUFFICIENT_PERMISSIONS,
-                message: "Permission validation failed",
-                requiredPermissions: [permission]
-            });
+            throw new SecurityError(
+                "Permission validation failed",
+                ErrorCode.FORBIDDEN,
+                { requiredPermissions: [permission] }
+            );
         }
     }
 
@@ -86,15 +94,18 @@ export class PermissionService implements IPermissionService {
             });
 
             if (!user) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.AUTHENTICATION_REQUIRED,
-                    message: "User not found",
-                    requiredRole: requiredRole
-                });
+                throw new SecurityError(
+                    "User not found",
+                    ErrorCode.UNAUTHORIZED,
+                    {
+                        statusCode: 401,
+                        requiredRole: requiredRole
+                    }
+                );
             }
 
             // Check role hierarchy
-            const hasRole = this.checkPlatformRoleHierarchy(user.platformRoles, requiredRole);
+            const hasRole = checkPlatformRoleHierarchy(toPlatformRole(user.platformRoles), requiredRole);
 
             // Log the role validation
             await this.logPermissionCheck({
@@ -102,17 +113,19 @@ export class PermissionService implements IPermissionService {
                 action: 'platform_role_validation',
                 resource: 'platform',
                 result: hasRole ? 'ALLOWED' : 'DENIED',
-                platformRole: user.platformRoles,
+                platformRole: toPlatformRole(user.platformRoles),
                 requiredRole: requiredRole
             });
 
             if (!hasRole) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.INSUFFICIENT_PERMISSIONS,
-                    message: `Insufficient platform role. Required: ${requiredRole}, Current: ${user.platformRoles}`,
-                    requiredRole: requiredRole,
-                    currentRole: user.platformRoles
-                });
+                throw new SecurityError(
+                    `Insufficient platform role. Required: ${requiredRole}, Current: ${user.platformRoles}`,
+                    ErrorCode.FORBIDDEN,
+                    {
+                        requiredRole: requiredRole,
+                        currentRole: user.platformRoles.toString()
+                    }
+                );
             }
 
             return true;
@@ -130,11 +143,11 @@ export class PermissionService implements IPermissionService {
                 throw error;
             }
 
-            throw new SecurityError({
-                code: SecurityErrorCode.INVALID_ROLE,
-                message: "Role validation failed",
-                requiredRole: requiredRole
-            });
+            throw new SecurityError(
+                "Role validation failed",
+                ErrorCode.FORBIDDEN,
+                { requiredRole: requiredRole }
+            );
         }
     }
 
@@ -154,21 +167,25 @@ export class PermissionService implements IPermissionService {
             });
 
             if (!gym) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.GYM_ACCESS_DENIED,
-                    message: `Gym ${gymId} not found`,
-                    gymId: gymId,
-                    requiredPermissions: [permission]
-                });
+                throw new SecurityError(
+                    `Gym ${gymId} not found`,
+                    ErrorCode.NOT_FOUND,
+                    {
+                        gymId: gymId,
+                        requiredPermissions: [permission]
+                    }
+                );
             }
 
             if (gym.status !== 'ACTIVE') {
-                throw new SecurityError({
-                    code: SecurityErrorCode.GYM_ACCESS_DENIED,
-                    message: `Gym ${gymId} is not active`,
-                    gymId: gymId,
-                    requiredPermissions: [permission]
-                });
+                throw new SecurityError(
+                    `Gym ${gymId} is not active`,
+                    ErrorCode.FORBIDDEN,
+                    {
+                        gymId: gymId,
+                        requiredPermissions: [permission]
+                    }
+                );
             }
 
             // Get user's role in the specific gym
@@ -193,7 +210,7 @@ export class PermissionService implements IPermissionService {
                     select: { platformRoles: true }
                 });
 
-                if (user && await this.checkPlatformOverride(user.platformRoles, permission)) {
+                if (user && await this.checkPlatformOverride(toPlatformRole(user.platformRoles), permission)) {
                     // Log platform override access
                     await this.logPermissionCheck({
                         userId,
@@ -202,24 +219,28 @@ export class PermissionService implements IPermissionService {
                         resource: 'gym',
                         permission,
                         result: 'ALLOWED',
-                        platformRole: user.platformRoles
+                        platformRole: toPlatformRole(user.platformRoles)
                     });
                     return true;
                 }
 
-                throw new SecurityError({
-                    code: SecurityErrorCode.GYM_ACCESS_DENIED,
-                    message: `No access to gym ${gymId}`,
-                    gymId: gymId,
-                    requiredPermissions: [permission]
-                });
+                throw new SecurityError(
+                    `No access to gym ${gymId}`,
+                    ErrorCode.FORBIDDEN,
+                    {
+                        gymId: gymId,
+                        requiredPermissions: [permission]
+                    }
+                );
             }
 
             // Check if user has platform-level override
-            const hasPlatformOverride = await this.checkPlatformOverride(userRole.user.platformRoles, permission);
+            const hasPlatformOverride = userRole.user?.platformRoles
+                ? await this.checkPlatformOverride(toPlatformRole(userRole.user.platformRoles), permission)
+                : false;
 
             // Check gym-specific permission
-            const hasGymPermission = await this.checkGymRolePermission(userRole.role, permission);
+            const hasGymPermission = await this.checkGymRolePermission(toGymRole(userRole.role), permission);
 
             const hasPermission = hasPlatformOverride || hasGymPermission;
 
@@ -231,18 +252,20 @@ export class PermissionService implements IPermissionService {
                 resource: 'gym',
                 permission,
                 result: hasPermission ? 'ALLOWED' : 'DENIED',
-                gymRole: userRole.role,
-                platformRole: userRole.user.platformRoles
+                gymRole: toGymRole(userRole.role),
+                platformRole: userRole.user?.platformRoles ? toPlatformRole(userRole.user.platformRoles) : undefined
             });
 
             if (!hasPermission) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.INSUFFICIENT_PERMISSIONS,
-                    message: `Insufficient permissions for ${permission} in gym ${gymId}`,
-                    gymId: gymId,
-                    requiredPermissions: [permission],
-                    currentRole: userRole.role
-                });
+                throw new SecurityError(
+                    `Insufficient permissions for ${permission} in gym ${gymId}`,
+                    ErrorCode.FORBIDDEN,
+                    {
+                        gymId: gymId,
+                        requiredPermissions: [permission],
+                        currentRole: userRole.role
+                    }
+                );
             }
 
             return true;
@@ -261,9 +284,7 @@ export class PermissionService implements IPermissionService {
                 throw error;
             }
 
-            throw new SecurityError({
-                code: SecurityErrorCode.GYM_ACCESS_DENIED,
-                message: "Gym permission validation failed",
+            throw new SecurityError("Gym permission validation failed", ErrorCode.FORBIDDEN, {
                 gymId: gymId,
                 requiredPermissions: [permission]
             });
@@ -286,21 +307,25 @@ export class PermissionService implements IPermissionService {
             });
 
             if (!gym) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.GYM_ACCESS_DENIED,
-                    message: `Gym ${gymId} not found`,
-                    gymId: gymId,
-                    requiredRole: requiredRole
-                });
+                throw new SecurityError(
+                    `Gym ${gymId} not found`,
+                    ErrorCode.NOT_FOUND,
+                    {
+                        gymId: gymId,
+                        requiredRole: requiredRole
+                    }
+                );
             }
 
             if (gym.status !== 'ACTIVE') {
-                throw new SecurityError({
-                    code: SecurityErrorCode.GYM_ACCESS_DENIED,
-                    message: `Gym ${gymId} is not active`,
-                    gymId: gymId,
-                    requiredRole: requiredRole
-                });
+                throw new SecurityError(
+                    `Gym ${gymId} is not active`,
+                    ErrorCode.FORBIDDEN,
+                    {
+                        gymId: gymId,
+                        requiredRole: requiredRole
+                    }
+                );
             }
 
             // Get user's role in the specific gym
@@ -325,7 +350,7 @@ export class PermissionService implements IPermissionService {
                     select: { platformRoles: true }
                 });
 
-                if (user && this.checkPlatformRoleHierarchy(user.platformRoles, PlatformRole.ADMIN)) {
+                if (user && checkPlatformRoleHierarchy(toPlatformRole(user.platformRoles), PlatformRole.ADMIN)) {
                     // Log platform override access
                     await this.logPermissionCheck({
                         userId,
@@ -333,25 +358,29 @@ export class PermissionService implements IPermissionService {
                         action: 'gym_role_validation_platform_override',
                         resource: 'gym',
                         result: 'ALLOWED',
-                        platformRole: user.platformRoles,
+                        platformRole: toPlatformRole(user.platformRoles),
                         requiredRole: requiredRole
                     });
                     return true;
                 }
 
-                throw new SecurityError({
-                    code: SecurityErrorCode.GYM_ACCESS_DENIED,
-                    message: `No role in gym ${gymId}`,
-                    gymId: gymId,
-                    requiredRole: requiredRole
-                });
+                throw new SecurityError(
+                    `No role in gym ${gymId}`,
+                    ErrorCode.FORBIDDEN,
+                    {
+                        gymId: gymId,
+                        requiredRole: requiredRole
+                    }
+                );
             }
 
             // Check if user has platform-level override (SUPERADMIN/ADMIN can override gym roles)
-            const hasPlatformOverride = this.checkPlatformRoleHierarchy(userRole.user.platformRoles, PlatformRole.ADMIN);
+            const hasPlatformOverride = userRole.user?.platformRoles
+                ? checkPlatformRoleHierarchy(toPlatformRole(userRole.user.platformRoles), PlatformRole.ADMIN)
+                : false;
 
             // Check gym role hierarchy
-            const hasGymRole = this.checkGymRoleHierarchy(userRole.role, requiredRole);
+            const hasGymRole = checkGymRoleHierarchy(toGymRole(userRole.role), requiredRole);
 
             const hasRole = hasPlatformOverride || hasGymRole;
 
@@ -362,19 +391,21 @@ export class PermissionService implements IPermissionService {
                 action: 'gym_role_validation',
                 resource: 'gym',
                 result: hasRole ? 'ALLOWED' : 'DENIED',
-                gymRole: userRole.role,
-                platformRole: userRole.user.platformRoles,
+                gymRole: toGymRole(userRole.role),
+                platformRole: userRole.user?.platformRoles ? toPlatformRole(userRole.user.platformRoles) : undefined,
                 requiredRole: requiredRole
             });
 
             if (!hasRole) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.INSUFFICIENT_PERMISSIONS,
-                    message: `Insufficient gym role. Required: ${requiredRole}, Current: ${userRole.role}`,
-                    gymId: gymId,
-                    requiredRole: requiredRole,
-                    currentRole: userRole.role
-                });
+                throw new SecurityError(
+                    `Insufficient gym role. Required: ${requiredRole}, Current: ${userRole.role}`,
+                    ErrorCode.FORBIDDEN,
+                    {
+                        gymId: gymId,
+                        requiredRole: requiredRole,
+                        currentRole: userRole.role
+                    }
+                );
             }
 
             return true;
@@ -393,9 +424,7 @@ export class PermissionService implements IPermissionService {
                 throw error;
             }
 
-            throw new SecurityError({
-                code: SecurityErrorCode.INVALID_ROLE,
-                message: "Gym role validation failed",
+            throw new SecurityError("Gym role validation failed", ErrorCode.FORBIDDEN, {
                 gymId: gymId,
                 requiredRole: requiredRole
             });
@@ -417,7 +446,7 @@ export class PermissionService implements IPermissionService {
                 select: { platformRoles: true }
             });
 
-            if (user && await this.checkPlatformOverride(user.platformRoles, permission)) {
+            if (user && await this.checkPlatformOverride(toPlatformRole(user.platformRoles), permission)) {
                 // Log platform override for cross-gym access
                 await this.logPermissionCheck({
                     userId,
@@ -425,7 +454,7 @@ export class PermissionService implements IPermissionService {
                     resource: 'cross_gym',
                     permission,
                     result: 'ALLOWED',
-                    platformRole: user.platformRoles
+                    platformRole: toPlatformRole(user.platformRoles)
                 });
                 return true;
             }
@@ -450,16 +479,19 @@ export class PermissionService implements IPermissionService {
             });
 
             if (!allGranted) {
-                const failedGyms = gymIds.filter((_, index) =>
-                    permissionChecks[index].status === 'rejected' ||
-                    (permissionChecks[index].status === 'fulfilled' && !permissionChecks[index].value)
-                );
-
-                throw new SecurityError({
-                    code: SecurityErrorCode.GYM_ACCESS_DENIED,
-                    message: `Cross-gym permission denied. Failed gyms: ${failedGyms.join(', ')}`,
-                    requiredPermissions: [permission]
+                const failedGyms = gymIds.filter((_, index) => {
+                    const result = permissionChecks[index];
+                    return result?.status === 'rejected' ||
+                        (result?.status === 'fulfilled' && !result.value);
                 });
+
+                throw new SecurityError(
+                    `Cross-gym permission denied. Failed gyms: ${failedGyms.join(', ')}`,
+                    ErrorCode.FORBIDDEN,
+                    {
+                        requiredPermissions: [permission]
+                    }
+                );
             }
 
             return true;
@@ -477,9 +509,7 @@ export class PermissionService implements IPermissionService {
                 throw error;
             }
 
-            throw new SecurityError({
-                code: SecurityErrorCode.GYM_ACCESS_DENIED,
-                message: "Cross-gym permission validation failed",
+            throw new SecurityError("Cross-gym permission validation failed", ErrorCode.FORBIDDEN, {
                 requiredPermissions: [permission]
             });
         }
@@ -512,15 +542,13 @@ export class PermissionService implements IPermissionService {
 
             return memberships.map(membership => ({
                 gymId: membership.gymId,
-                gymName: membership.gym.name,
-                role: membership.role,
-                isActive: membership.gym.status === 'ACTIVE'
+                gymName: membership.gym?.name || 'Unknown Gym',
+                role: toGymRole(membership.role),
+                isActive: membership.gym?.status === 'ACTIVE'
             }));
         } catch (error) {
-            throw new SecurityError({
-                code: SecurityErrorCode.AUTHENTICATION_REQUIRED,
-                message: "Failed to retrieve user gym memberships"
-            });
+            throw new SecurityError("Failed to retrieve user gym memberships"
+                , ErrorCode.UNAUTHORIZED, {});
         }
     }
 
@@ -541,23 +569,21 @@ export class PermissionService implements IPermissionService {
             });
 
             if (!user) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.AUTHENTICATION_REQUIRED,
-                    message: "User not found",
+                throw new SecurityError("User not found", ErrorCode.UNAUTHORIZED, {
                     resourceId: resourceId
                 });
             }
 
             // Check platform-level override first
             const permission = `${resourceType}.${action}`;
-            if (await this.checkPlatformOverride(user.platformRoles, permission)) {
+            if (await this.checkPlatformOverride(toPlatformRole(user.platformRoles), permission)) {
                 await this.logPermissionCheck({
                     userId,
                     action: 'resource_permission_check_platform_override',
                     resource: resourceType,
                     permission,
                     result: 'ALLOWED',
-                    platformRole: user.platformRoles
+                    platformRole: toPlatformRole(user.platformRoles)
                 });
                 return true;
             }
@@ -572,16 +598,18 @@ export class PermissionService implements IPermissionService {
                 resource: resourceType,
                 permission,
                 result: hasPermission ? 'ALLOWED' : 'DENIED',
-                platformRole: user.platformRoles
+                platformRole: toPlatformRole(user.platformRoles)
             });
 
             if (!hasPermission) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.RESOURCE_ACCESS_DENIED,
-                    message: `Access denied to ${resourceType} ${resourceId} for action ${action}`,
-                    resourceId: resourceId,
-                    requiredPermissions: [permission]
-                });
+                throw new SecurityError(
+                    `Access denied to ${resourceType} ${resourceId} for action ${action}`,
+                    ErrorCode.FORBIDDEN,
+                    {
+                        resourceId: resourceId,
+                        requiredPermissions: [permission]
+                    }
+                );
             }
 
             return true;
@@ -599,12 +627,14 @@ export class PermissionService implements IPermissionService {
                 throw error;
             }
 
-            throw new SecurityError({
-                code: SecurityErrorCode.RESOURCE_ACCESS_DENIED,
-                message: "Resource permission validation failed",
-                resourceId: resourceId,
-                requiredPermissions: [`${resourceType}.${action}`]
-            });
+            throw new SecurityError(
+                "Resource permission validation failed",
+                ErrorCode.FORBIDDEN,
+                {
+                    resourceId: resourceId,
+                    requiredPermissions: [`${resourceType}.${action}`]
+                }
+            );
         }
     }
 
@@ -625,14 +655,12 @@ export class PermissionService implements IPermissionService {
             });
 
             if (!user) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.AUTHENTICATION_REQUIRED,
-                    message: "User not found"
-                });
+                throw new SecurityError("User not found"
+                    , ErrorCode.UNAUTHORIZED, {});
             }
 
             // Add platform-level permissions
-            const platformPermissions = await this.getPlatformPermissions(user.platformRoles);
+            const platformPermissions = await this.getPlatformPermissions(toPlatformRole(user.platformRoles));
             permissions.push(...platformPermissions);
 
             // Add gym-specific permissions if gymId is provided
@@ -651,7 +679,7 @@ export class PermissionService implements IPermissionService {
                 });
 
                 for (const userRole of userRoles) {
-                    if (userRole.gym.status === 'ACTIVE') {
+                    if (userRole.gym?.status === 'ACTIVE') {
                         const gymPermissions = await this.getGymPermissions(userId, userRole.gymId);
                         permissions.push(...gymPermissions);
                     }
@@ -674,11 +702,41 @@ export class PermissionService implements IPermissionService {
                 throw error;
             }
 
-            throw new SecurityError({
-                code: SecurityErrorCode.AUTHENTICATION_REQUIRED,
-                message: "Failed to retrieve user permissions"
-            });
+            throw new SecurityError("Failed to retrieve user permissions"
+                , ErrorCode.UNAUTHORIZED, {});
         }
+    }
+
+    /**
+     * Type guard to check if a role is a valid PlatformRole
+     */
+    private isPlatformRole(role: string): role is PlatformRole {
+        return Object.values(PlatformRole).includes(role as PlatformRole);
+    }
+
+    /**
+     * Type guard to check if a role is a valid GymRole
+     */
+    private isGymRole(role: string): role is GymRole {
+        return Object.values(GymRole).includes(role as GymRole);
+    }
+
+    /**
+     * Safe property access utility to prevent undefined errors
+     */
+    private safeAccess<T, K extends keyof T>(obj: T | null | undefined, key: K): T[K] | undefined {
+        return obj?.[key];
+    }
+
+    /**
+     * Safe nested property access utility
+     */
+    private safeNestedAccess<T, K extends keyof T, L extends keyof T[K]>(
+        obj: T | null | undefined,
+        key1: K,
+        key2: L
+    ): T[K][L] | undefined {
+        return obj?.[key1]?.[key2];
     }
 
     /**
@@ -690,9 +748,8 @@ export class PermissionService implements IPermissionService {
         const hierarchy: (PlatformRole | GymRole)[] = [];
 
         // Check if it's a platform role
-        if (Object.values(PlatformRole).includes(role as PlatformRole)) {
-            const platformRole = role as PlatformRole;
-            switch (platformRole) {
+        if (this.isPlatformRole(role)) {
+            switch (role) {
                 case PlatformRole.SUPERADMIN:
                     hierarchy.push(PlatformRole.SUPERADMIN, PlatformRole.ADMIN, PlatformRole.USER);
                     break;
@@ -702,13 +759,16 @@ export class PermissionService implements IPermissionService {
                 case PlatformRole.USER:
                     hierarchy.push(PlatformRole.USER);
                     break;
+                default:
+                    // This should never happen due to type guard, but handle gracefully
+                    hierarchy.push(PlatformRole.USER);
+                    break;
             }
         }
 
         // Check if it's a gym role
-        if (Object.values(GymRole).includes(role as GymRole)) {
-            const gymRole = role as GymRole;
-            switch (gymRole) {
+        if (this.isGymRole(role)) {
+            switch (role) {
                 case GymRole.ADMIN:
                     hierarchy.push(GymRole.ADMIN, GymRole.STAFF, GymRole.MEMBER);
                     break;
@@ -716,6 +776,10 @@ export class PermissionService implements IPermissionService {
                     hierarchy.push(GymRole.STAFF, GymRole.MEMBER);
                     break;
                 case GymRole.MEMBER:
+                    hierarchy.push(GymRole.MEMBER);
+                    break;
+                default:
+                    // This should never happen due to type guard, but handle gracefully
                     hierarchy.push(GymRole.MEMBER);
                     break;
             }
@@ -845,15 +909,13 @@ export class PermissionService implements IPermissionService {
             });
 
             if (!user) {
-                throw new SecurityError({
-                    code: SecurityErrorCode.AUTHENTICATION_REQUIRED,
-                    message: "User not found"
-                });
+                throw new SecurityError("User not found"
+                    , ErrorCode.UNAUTHORIZED, {});
             }
 
             // Check if user has platform-level override
             const permission = `${resourceType}.${action}`;
-            const hasPlatformOverride = await this.checkPlatformOverride(user.platformRoles, permission);
+            const hasPlatformOverride = await this.checkPlatformOverride(toPlatformRole(user.platformRoles), permission);
 
             if (hasPlatformOverride) {
                 // Grant access to all resources for platform admins
@@ -867,7 +929,7 @@ export class PermissionService implements IPermissionService {
                     resource: resourceType,
                     permission,
                     result: 'ALLOWED',
-                    platformRole: user.platformRoles,
+                    platformRole: toPlatformRole(user.platformRoles),
                     metadata: {
                         resource_count: resourceIds.length,
                         gym_id: gymId
@@ -893,8 +955,8 @@ export class PermissionService implements IPermissionService {
                     const result = batchResults[j];
                     const resourceId = batch[j]!;
 
-                    if (result.status === 'fulfilled') {
-                        results.set(resourceId, result.value.hasPermission);
+                    if (result?.status === 'fulfilled') {
+                        results.set(resourceId, result.value?.hasPermission ?? false);
                     } else {
                         results.set(resourceId, false);
                     }
@@ -908,7 +970,7 @@ export class PermissionService implements IPermissionService {
                 resource: resourceType,
                 permission,
                 result: 'ALLOWED',
-                platformRole: user.platformRoles,
+                platformRole: toPlatformRole(user.platformRoles),
                 metadata: {
                     resource_count: resourceIds.length,
                     gym_id: gymId,
@@ -1127,7 +1189,7 @@ export class PermissionService implements IPermissionService {
             }
 
             // Owner can perform all actions
-            if (routine.memberProfile.userId === userId) {
+            if (routine?.memberProfile?.userId === userId) {
                 return true;
             }
 
@@ -1169,7 +1231,7 @@ export class PermissionService implements IPermissionService {
             });
 
             const memberGyms = await prisma.userRole.findMany({
-                where: { userId: memberProfile.userId },
+                where: { userId: memberProfile?.userId || '' },
                 select: { gymId: true }
             });
 
@@ -1220,7 +1282,7 @@ export class PermissionService implements IPermissionService {
             }
 
             // Class instructor can manage their own classes
-            if (classInfo.staffProfile?.userId === userId) {
+            if (classInfo?.staffProfile?.userId === userId) {
                 return ['read', 'update', 'manage'].includes(action.toLowerCase());
             }
 
@@ -1243,7 +1305,7 @@ export class PermissionService implements IPermissionService {
                     userId: true,
                     gymId: true,
                     staffProfileId: true,
-                    staffProfile: {
+                    StaffProfile: {
                         select: { userId: true }
                     }
                 }
@@ -1259,7 +1321,7 @@ export class PermissionService implements IPermissionService {
             }
 
             // Staff who recorded the attendance can manage it
-            if (attendance.staffProfile?.userId === userId) {
+            if (attendance?.StaffProfile?.userId === userId) {
                 return ['read', 'update', 'manage'].includes(action.toLowerCase());
             }
 
@@ -1287,7 +1349,7 @@ export class PermissionService implements IPermissionService {
         }
 
         const permission = `${resourceType}.${action}`;
-        return await this.checkPlatformOverride(user.platformRoles, permission);
+        return await this.checkPlatformOverride(toPlatformRole(user.platformRoles), permission);
     }
 
     /**
@@ -1296,41 +1358,39 @@ export class PermissionService implements IPermissionService {
     private async getPlatformPermissions(role: PlatformRole): Promise<Permission[]> {
         const permissions: Permission[] = [];
         const basePermissions = [
-            { name: 'view_profile', resource: 'platform', action: 'read' },
-            { name: 'update_profile', resource: 'platform', action: 'update' },
+            { id: `platform_${role}_view_profile`, name: 'view_profile', resource: 'platform', action: 'read', scope: 'PLATFORM' },
+            { id: `platform_${role}_update_profile`, name: 'update_profile', resource: 'platform', action: 'update', scope: 'PLATFORM' },
         ];
 
         const adminPermissions = [
-            { name: 'manage_gyms', resource: 'platform', action: 'manage' },
-            { name: 'manage_users', resource: 'platform', action: 'manage' },
-            { name: 'view_analytics', resource: 'platform', action: 'read' },
+            { id: `platform_${role}_manage_gyms`, name: 'manage_gyms', resource: 'platform', action: 'manage', scope: 'PLATFORM' },
+            { id: `platform_${role}_manage_users`, name: 'manage_users', resource: 'platform', action: 'manage', scope: 'PLATFORM' },
+            { id: `platform_${role}_view_analytics`, name: 'view_analytics', resource: 'platform', action: 'read', scope: 'PLATFORM' },
         ];
 
         const superAdminPermissions = [
-            { name: 'manage_platform', resource: 'platform', action: 'manage' },
-            { name: 'system_admin', resource: 'platform', action: 'admin' },
+            { id: `platform_${role}_manage_platform`, name: 'manage_platform', resource: 'platform', action: 'manage', scope: 'PLATFORM' },
+            { id: `platform_${role}_system_admin`, name: 'system_admin', resource: 'platform', action: 'admin', scope: 'PLATFORM' },
         ];
 
         // Add permissions based on role hierarchy
         switch (role) {
             case PlatformRole.SUPERADMIN:
                 permissions.push(...superAdminPermissions);
-            // Fall through to include admin permissions
+            // fallthrough
             case PlatformRole.ADMIN:
                 permissions.push(...adminPermissions);
-            // Fall through to include user permissions
+            // fallthrough
             case PlatformRole.USER:
+                permissions.push(...basePermissions);
+                break;
+            default:
+                // Unknown role, only include base permissions
                 permissions.push(...basePermissions);
                 break;
         }
 
-        return permissions.map((perm, index) => ({
-            id: `platform_${role}_${index}`,
-            name: perm.name,
-            resource: perm.resource,
-            action: perm.action,
-            scope: 'PLATFORM' as const
-        }));
+        return permissions;
     }
 
     /**
@@ -1354,45 +1414,43 @@ export class PermissionService implements IPermissionService {
 
             const permissions: Permission[] = [];
             const memberPermissions = [
-                { name: 'view_gym', resource: 'gym', action: 'read' },
-                { name: 'book_classes', resource: 'gym', action: 'book' },
-                { name: 'view_own_profile', resource: 'member', action: 'read' },
-                { name: 'update_own_profile', resource: 'member', action: 'update' },
+                { id: `gym_${gymId}_${userRole.role}_view_gym`, name: 'view_gym', resource: 'gym', action: 'read', scope: 'GYM' },
+                { id: `gym_${gymId}_${userRole.role}_book_classes`, name: 'book_classes', resource: 'gym', action: 'book', scope: 'GYM' },
+                { id: `gym_${gymId}_${userRole.role}_view_own_profile`, name: 'view_own_profile', resource: 'member', action: 'read', scope: 'GYM' },
+                { id: `gym_${gymId}_${userRole.role}_update_own_profile`, name: 'update_own_profile', resource: 'member', action: 'update', scope: 'GYM' },
             ];
 
             const staffPermissions = [
-                { name: 'manage_classes', resource: 'gym', action: 'manage' },
-                { name: 'manage_attendance', resource: 'gym', action: 'manage' },
-                { name: 'view_members', resource: 'member', action: 'read' },
+                { id: `gym_${gymId}_${userRole.role}_manage_classes`, name: 'manage_classes', resource: 'gym', action: 'manage', scope: 'GYM' },
+                { id: `gym_${gymId}_${userRole.role}_manage_attendance`, name: 'manage_attendance', resource: 'gym', action: 'manage', scope: 'GYM' },
+                { id: `gym_${gymId}_${userRole.role}_view_members`, name: 'view_members', resource: 'member', action: 'read', scope: 'GYM' },
             ];
 
             const adminPermissions = [
-                { name: 'manage_gym', resource: 'gym', action: 'manage' },
-                { name: 'manage_staff', resource: 'staff', action: 'manage' },
-                { name: 'manage_members', resource: 'member', action: 'manage' },
-                { name: 'view_analytics', resource: 'gym', action: 'analytics' },
+                { id: `gym_${gymId}_${userRole.role}_manage_gym`, name: 'manage_gym', resource: 'gym', action: 'manage', scope: 'GYM' },
+                { id: `gym_${gymId}_${userRole.role}_manage_staff`, name: 'manage_staff', resource: 'staff', action: 'manage', scope: 'GYM' },
+                { id: `gym_${gymId}_${userRole.role}_manage_members`, name: 'manage_members', resource: 'member', action: 'manage', scope: 'GYM' },
+                { id: `gym_${gymId}_${userRole.role}_view_analytics`, name: 'view_analytics', resource: 'gym', action: 'analytics', scope: 'GYM' },
             ];
 
             // Add permissions based on role hierarchy
-            switch (userRole.role) {
+            switch (toGymRole(userRole.role)) {
                 case GymRole.ADMIN:
                     permissions.push(...adminPermissions);
-                // Fall through to include staff permissions
+                // fallthrough
                 case GymRole.STAFF:
                     permissions.push(...staffPermissions);
-                // Fall through to include member permissions
+                // fallthrough
                 case GymRole.MEMBER:
+                    permissions.push(...memberPermissions);
+                    break;
+                default:
+                    // Unknown role, only include member permissions
                     permissions.push(...memberPermissions);
                     break;
             }
 
-            return permissions.map((perm, index) => ({
-                id: `gym_${gymId}_${userRole.role}_${index}`,
-                name: perm.name,
-                resource: perm.resource,
-                action: perm.action,
-                scope: 'GYM' as const
-            }));
+            return permissions;
         } catch (error) {
             return [];
         }
@@ -1496,31 +1554,7 @@ export class PermissionService implements IPermissionService {
         return false;
     }
 
-    /**
-     * Checks platform role hierarchy
-     */
-    private checkPlatformRoleHierarchy(userRole: PlatformRole, requiredRole: PlatformRole): boolean {
-        const roleHierarchy: Record<PlatformRole, number> = {
-            [PlatformRole.USER]: 1,
-            [PlatformRole.ADMIN]: 2,
-            [PlatformRole.SUPERADMIN]: 3,
-        };
 
-        return roleHierarchy[userRole] >= roleHierarchy[requiredRole];
-    }
-
-    /**
-     * Checks gym role hierarchy
-     */
-    private checkGymRoleHierarchy(userRole: GymRole, requiredRole: GymRole): boolean {
-        const roleHierarchy: Record<GymRole, number> = {
-            [GymRole.MEMBER]: 1,
-            [GymRole.STAFF]: 2,
-            [GymRole.ADMIN]: 3,
-        };
-
-        return roleHierarchy[userRole] >= roleHierarchy[requiredRole];
-    }
 
     /**
      * Logs a permission check event
@@ -1535,6 +1569,7 @@ export class PermissionService implements IPermissionService {
         platformRole?: PlatformRole;
         gymRole?: GymRole;
         requiredRole?: string;
+        metadata?: any;
     }): Promise<void> {
         try {
             // In a real implementation, this would write to a security audit log table
@@ -1561,6 +1596,7 @@ export class PermissionService implements IPermissionService {
         permission?: string;
         requiredRole?: string;
         error: string;
+        metadata?: any;
     }): Promise<void> {
         try {
             // In a real implementation, this would write to a security audit log table
@@ -1575,39 +1611,9 @@ export class PermissionService implements IPermissionService {
     }
 }
 
-/**
- * Custom SecurityError class for structured error handling
- */
-class SecurityError extends Error {
-    public readonly code: SecurityErrorCode;
-    public readonly requiredRole?: string;
-    public readonly requiredPermissions?: string[];
-    public readonly currentRole?: string;
-    public readonly currentPermissions?: string[];
-    public readonly gymId?: string;
-    public readonly resourceId?: string;
 
-    constructor(errorInfo: {
-        code: SecurityErrorCode;
-        message: string;
-        requiredRole?: string;
-        requiredPermissions?: string[];
-        currentRole?: string;
-        currentPermissions?: string[];
-        gymId?: string;
-        resourceId?: string;
-    }) {
-        super(errorInfo.message);
-        this.name = 'SecurityError';
-        this.code = errorInfo.code;
-        this.requiredRole = errorInfo.requiredRole;
-        this.requiredPermissions = errorInfo.requiredPermissions;
-        this.currentRole = errorInfo.currentRole;
-        this.currentPermissions = errorInfo.currentPermissions;
-        this.gymId = errorInfo.gymId;
-        this.resourceId = errorInfo.resourceId;
-    }
-}
 
 // Export singleton instance
 export const permissionService = new PermissionService();
+
+

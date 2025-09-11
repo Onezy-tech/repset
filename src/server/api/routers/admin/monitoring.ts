@@ -40,6 +40,7 @@ export const monitoringRouter = router({
           user: {
             id: ctx.user!.id,
             clerkId: ctx.user!.clerkId,
+            platformRoles: ctx.user!.platformRoles,
           },
         };
         const metrics = await inviteMonitoringService.getInviteMetrics(
@@ -104,6 +105,7 @@ export const monitoringRouter = router({
           user: {
             id: ctx.user!.id,
             clerkId: ctx.user!.clerkId,
+            platformRoles: ctx.user!.platformRoles,
           },
         };
         const result = await alertingSystem.processAlerts(serviceContext, input.gymId);
@@ -214,6 +216,7 @@ export const monitoringRouter = router({
           user: {
             id: ctx.user!.id,
             clerkId: ctx.user!.clerkId,
+            platformRoles: ctx.user!.platformRoles,
           },
         };
         const summary = await metricsTracker.generateDailySummary(serviceContext, input.date);

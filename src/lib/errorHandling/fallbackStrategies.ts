@@ -128,7 +128,7 @@ class LocalStorageFallback {
 
             return data;
         } catch (error) {
-            logger.warn('Failed to retrieve from localStorage fallback', { error });
+            logger.warn('Failed to retrieve from localStorage fallback', {}, error as Error);
             return null;
         }
     }
@@ -143,7 +143,7 @@ class LocalStorageFallback {
 
             localStorage.setItem(cacheKey, JSON.stringify(cacheData));
         } catch (error) {
-            logger.warn('Failed to store in localStorage fallback', { error });
+            logger.warn('Failed to store in localStorage fallback', {}, error as Error);
         }
     }
 
@@ -162,7 +162,7 @@ class LocalStorageFallback {
 
             return data;
         } catch (error) {
-            logger.warn('Failed to retrieve filter options from localStorage', { error });
+            logger.warn('Failed to retrieve filter options from localStorage', {}, error as Error);
             return null;
         }
     }
@@ -179,7 +179,7 @@ class LocalStorageFallback {
                 JSON.stringify(cacheData)
             );
         } catch (error) {
-            logger.warn('Failed to store filter options in localStorage', { error });
+            logger.warn('Failed to store filter options in localStorage', {}, error as Error);
         }
     }
 
@@ -223,8 +223,10 @@ export const exerciseListFallbackStrategies: FallbackStrategy<ExerciseListRespon
             }
 
             logger.info('Using localStorage fallback for exercise list', {
-                count: cachedExercises.length,
-                filters
+                metadata: {
+                    count: cachedExercises.length,
+                    filters
+                }
             });
 
             return {
@@ -290,9 +292,11 @@ export const exerciseListFallbackStrategies: FallbackStrategy<ExerciseListRespon
             const paginatedExercises = exercises.slice(startIndex, endIndex);
 
             logger.info('Using static fallback for exercise list', {
-                totalAvailable: exercises.length,
-                returned: paginatedExercises.length,
-                filters
+                metadata: {
+                    totalAvailable: exercises.length,
+                    returned: paginatedExercises.length,
+                    filters
+                }
             });
 
             return {
@@ -336,8 +340,10 @@ export const exerciseByIdFallbackStrategies: FallbackStrategy<ExternalExercise>[
             }
 
             logger.info('Using static fallback for exercise detail', {
-                exerciseId,
-                exerciseName: exercise.name
+                metadata: {
+                    exerciseId,
+                    exerciseName: exercise.name
+                }
             });
 
             return exercise;
@@ -400,7 +406,7 @@ export class FallbackDataManager {
         try {
             await LocalStorageFallback.setExercises(filters, response.exercises);
         } catch (error) {
-            logger.warn('Failed to store exercise list for fallback', { error });
+            logger.warn('Failed to store exercise list for fallback', {}, error as Error);
         }
     }
 
@@ -410,7 +416,7 @@ export class FallbackDataManager {
         try {
             await LocalStorageFallback.setFilterOptions(options);
         } catch (error) {
-            logger.warn('Failed to store filter options for fallback', { error });
+            logger.warn('Failed to store filter options for fallback', {}, error as Error);
         }
     }
 
@@ -444,7 +450,7 @@ export class FallbackDataManager {
 
             logger.info('Fallback data preloaded successfully');
         } catch (error) {
-            logger.warn('Failed to preload fallback data', { error });
+            logger.warn('Failed to preload fallback data', {}, error as Error);
         }
     }
 
@@ -478,10 +484,10 @@ export class FallbackDataManager {
             }
 
             if (clearedCount > 0) {
-                logger.info('Cleared expired fallback data', { clearedCount });
+                logger.info('Cleared expired fallback data', { metadata: { clearedCount } });
             }
         } catch (error) {
-            logger.warn('Failed to clear expired fallback data', { error });
+            logger.warn('Failed to clear expired fallback data', {}, error as Error);
         }
     }
 }

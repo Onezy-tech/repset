@@ -3,13 +3,13 @@
  * This shows how the monitoring system continues to work even when dependencies fail
  */
 
-import { useWorkoutMonitoring } from '../hooks/useWorkoutMonitoring';
 import {
     createConsoleFallbacks,
     createNoOpFallbacks,
-    createSafeMonitoringWrapper,
-    safeInitializeMonitoring
-} from '../initialization';
+    createSafeMonitoringWrapper
+} from '../fallbacks';
+import { useWorkoutMonitoring } from '../hooks/useWorkoutMonitoring';
+import { safeInitializeMonitoring } from '../initialization';
 
 /**
  * Example React component using monitoring with graceful degradation

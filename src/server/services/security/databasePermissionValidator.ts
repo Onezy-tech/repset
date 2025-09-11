@@ -7,6 +7,7 @@
  */
 
 import type { PrismaClient } from "@prisma/client";
+import { db } from "../../db";
 import { setCurrentUserForRLS } from "./rowLevelSecurity";
 
 /**

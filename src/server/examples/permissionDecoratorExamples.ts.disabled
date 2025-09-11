@@ -23,16 +23,16 @@ import { PERMISSION_PATTERNS } from "@/server/utils/permissionHelpers";
 import { GymRole, PlatformRole } from "@/types/types";
 
 // Example service class using permission decorators
-@RequiresPermissions(new PermissionService())
-export class WorkoutService {
+// @RequiresPermissions(new PermissionService())
+export class ExampleWorkoutService {
     /**
      * Example: Platform admin only method
      */
-    @RequirePlatformRole(PlatformRole.ADMIN, {
-        errorMessage: "Only platform administrators can manage system workouts"
-    })
+    // @RequirePlatformRole(PlatformRole.ADMIN, {
+    //     errorMessage: "Only platform administrators can manage system workouts"
+    // })
     async createSystemWorkout(
-        @UserId userId: string,
+        userId: string,
         workoutData: { name: string; description: string }
     ) {
         // Implementation for creating system-wide workout templates
@@ -61,9 +61,9 @@ export class WorkoutService {
         PERMISSION_PATTERNS.GYM.MANAGE_MEMBERS
     ], true) // Require ALL permissions
     async createWorkoutForMember(
-        @UserId userId: string,
-        @GymId gymId: string,
-        @ResourceId memberId: string,
+        userId: string,
+        gymId: string,
+        memberId: string,
         workoutData: any
     ) {
         // Implementation for creating workouts for gym members
@@ -340,3 +340,4 @@ export {
     SchedulingService,
     TypeSafeService, WorkoutService, businessHoursValidator
 };
+

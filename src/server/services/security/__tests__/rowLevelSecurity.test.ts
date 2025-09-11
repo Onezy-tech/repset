@@ -3,7 +3,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '~/server/db';
+import { prisma as db } from '../../../db';
 import {
     RLSContextManager,
     checkUserGymAccess,
@@ -18,8 +18,8 @@ import {
 } from '../rowLevelSecurity';
 
 // Mock the database
-vi.mock('~/server/db', () => ({
-    db: {
+vi.mock('../../../db', () => ({
+    prisma: {
         $executeRaw: vi.fn(),
         $queryRaw: vi.fn(),
     }
