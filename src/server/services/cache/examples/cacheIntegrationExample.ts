@@ -199,7 +199,7 @@ export async function deleteResource(resourceType: string, resourceId: string) {
         // await deleteResourceFromDatabase(resourceType, resourceId);
 
         // Invalidate cached permissions
-        await cacheHooks.onResourceUpdated(resourceType, resourceId);
+        await cacheHooks.onResourceUpdated(resourceType, resourceId, { permissionsChanged: true });
 
         console.log(`Resource ${resourceType}:${resourceId} deleted`);
     } catch (error) {

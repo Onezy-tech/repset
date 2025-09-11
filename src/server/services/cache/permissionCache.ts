@@ -1,6 +1,6 @@
 import { Permission } from '@/server/types/permission';
 import { GymRole, PlatformRole } from '@/types/types';
-import { createClient, RedisClientType } from 'redis';
+import { RedisClientType, createClient } from 'redis';
 
 /**
  * Redis-based permission caching system for performance optimization
@@ -493,7 +493,7 @@ export class PermissionCache {
     private parseMemoryInfo(info: string): string {
         const lines = info.split('\r\n');
         const memoryLine = lines.find(line => line.startsWith('used_memory_human:'));
-        return memoryLine ? memoryLine.split(':')[1] : 'Unknown';
+        return memoryLine ? memoryLine.split(':')[1]?.trim() || 'Unknown' : 'Unknown';
     }
 
     /**
