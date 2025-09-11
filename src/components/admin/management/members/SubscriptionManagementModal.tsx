@@ -556,7 +556,7 @@ export default function SubscriptionManagementModal({
                                         <i className="ri-money-dollar-circle-line text-green-400"></i>
                                       </div>
                                       <div>
-                                        <div className="text-white font-medium">₹{payment.amount.toLocaleString()}</div>
+                                        <div className="text-white font-medium">₹{(payment.finalAmount || payment.amount).toLocaleString()}</div>
                                         <div className="text-gray-400 text-sm">{formatDateTime(payment.createdAt)}</div>
                                       </div>
                                     </div>
@@ -968,7 +968,7 @@ export default function SubscriptionManagementModal({
                                           <i className="ri-money-dollar-circle-line text-green-400"></i>
                                         </div>
                                         <div>
-                                          <div className="text-white font-medium">₹{payment.amount.toLocaleString()}</div>
+                                          <div className="text-white font-medium">₹{(payment.finalAmount || payment.amount).toLocaleString()}</div>
                                           <div className="text-gray-400 text-sm">{formatDateTime(payment.createdAt)}</div>
                                         </div>
                                       </div>

@@ -285,9 +285,22 @@ export class PaymentProcessingService {
             });
         }
 
-        // Calculate new totals
-        const newTotalPaid = subscription.totalPaid + (payment.finalAmount || payment.amount);
-        const newOutstandingAmount = Math.max(0, subscription.outstandingAmount - (payment.finalAmount || payment.amount));
+        // Check if payment is already linked to this subscription
+        if (payment.gymSubscriptionId === subscriptionId) {
+            console.log('Payment already linked to subscription, skipping update');
+            return subscription;
+        }
+
+        // Recalculate totals from all linked payments to ensure accuracy
+        const allPayments = await this.prisma.payment.findMany({
+            where: {
+                gymSubscriptionId: subscriptionId,
+                status: 'CAPTURED'
+            }
+        });
+
+        const actualTotalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
+        const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid);
 
         // Determine if subscription should be activated
         const shouldActivate = subscription.status !== 'ACTIVE' && newOutstandingAmount === 0;
@@ -307,7 +320,7 @@ export class PaymentProcessingService {
         const updatedSubscription = await this.prisma.gymSubscription.update({
             where: { id: subscriptionId },
             data: {
-                totalPaid: newTotalPaid,
+                totalPaid: actualTotalPaid,
                 outstandingAmount: newOutstandingAmount,
                 lastPaymentDate: payment.createdAt,
                 status: shouldActivate ? 'ACTIVE' : subscription.status,
@@ -319,7 +332,6 @@ export class PaymentProcessingService {
 
         // Create audit log for payment (temporarily disabled to fix foreign key issue)
         try {
-            console.log('Creating audit log with adminProfileId:', this.adminProfileId);
             await this.createPaymentAuditLog({
                 subscriptionId,
                 action: 'PAYMENT_RECORDED',
@@ -327,14 +339,13 @@ export class PaymentProcessingService {
                     paymentId,
                     amount: payment.finalAmount || payment.amount,
                     paymentType: payment.paymentType,
-                    totalPaid: newTotalPaid,
+                    totalPaid: actualTotalPaid,
                     outstandingAmount: newOutstandingAmount,
                     newStatus: updatedSubscription.status
                 },
                 reason: `Payment recorded: ${payment.receiptNumber}`
             });
         } catch (error) {
-            console.error('Failed to create audit log, but continuing with payment:', error);
             // Don't throw the error - let the payment succeed even if audit log fails
         }
 
