@@ -39,7 +39,7 @@ export async function updateGym(
     let slugUpdate = {};
     if (updateData.name && updateData.name.trim() !== gym.name) {
       const baseName = updateData.name.trim();
-      let newSlug = baseName
+      const newSlug = baseName
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/-+/g, "-")

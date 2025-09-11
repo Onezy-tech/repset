@@ -449,6 +449,11 @@ model GymSubscription {
   memberInvites          MemberInvite[] // Member invites that created this subscription
   createdAt              DateTime           @default(now()) // When subscription was created
   updatedAt              DateTime           @updatedAt // Last update time
+
+  // Dashboard performance indexes
+  @@index([planId, status]) // Optimize gym-scoped subscription queries by status
+  @@index([status, startDate]) // Optimize member growth calculations
+  @@index([createdAt]) // Optimize time-based queries for dashboard
 }
 
 // Payment transaction record
@@ -473,6 +478,11 @@ model Payment {
   memberInvites          MemberInvite[] // Member invites that created this payment
   createdAt              DateTime              @default(now()) // When payment was created
   updatedAt              DateTime              @updatedAt // Last update time
+
+  // Dashboard performance indexes
+  @@index([gymId, status, createdAt]) // Optimize gym revenue queries by status and time
+  @@index([status, createdAt]) // Optimize payment status and time-based queries
+  @@index([gymSubscriptionId, createdAt]) // Optimize subscription payment history
 }
 
 // Determines whether payment is for platform or gym subscription
@@ -1021,6 +1031,9 @@ model Attendance {
   @@index([classId, userId]) // Optimize class attendance lookup
   @@index([staffProfileId]) // Optimize staff-recorded attendance
   @@index([bridgeDeviceId]) // Optimize bridge device attendance lookup
+  // Dashboard performance indexes
+  @@index([gymId, checkInAt, userId]) // Optimize daily attendance counts and patterns
+  @@index([checkInAt]) // Optimize time-based attendance queries for charts
 }
 
 model BridgeDevice {

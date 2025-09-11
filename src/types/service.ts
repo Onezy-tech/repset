@@ -9,6 +9,7 @@ export interface ServiceContext {
   user: {
     id: string;
     clerkId: string;
+    platformRoles: "SUPERADMIN" | "ADMIN" | "USER";
   };
 }
 

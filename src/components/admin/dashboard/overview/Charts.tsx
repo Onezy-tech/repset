@@ -1,45 +1,238 @@
 'use client';
-import { useState } from 'react';
+import { api } from '@/trpc/provider';
 import { motion } from 'framer-motion';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Area, AreaChart } from 'recharts';
+import { useState } from 'react';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-export default function Charts() {
-  const [activeChart, setActiveChart] = useState('revenue');
+// TODO: REMOVE IN PRODUCTION
+// This component includes dummy data toggle functionality for development/demo purposes
+// Search for "TODO: REMOVE IN PRODUCTION" and remove all related code before deploying
 
-  const revenueData = [
-    { month: 'Jan', revenue: 420000, target: 400000 },
-    { month: 'Feb', revenue: 380000, target: 420000 },
-    { month: 'Mar', revenue: 520000, target: 450000 },
-    { month: 'Apr', revenue: 680000, target: 500000 },
-    { month: 'May', revenue: 750000, target: 580000 },
-    { month: 'Jun', revenue: 847320, target: 620000 },
-  ];
+interface ChartsProps {
+  gymId: string;
+}
 
-  const memberGrowthData = [
-    { month: 'Jan', new: 234, churn: 45, net: 189 },
-    { month: 'Feb', new: 187, churn: 52, net: 135 },
-    { month: 'Mar', new: 289, churn: 38, net: 251 },
-    { month: 'Apr', new: 356, churn: 44, net: 312 },
-    { month: 'May', new: 412, churn: 39, net: 373 },
-    { month: 'Jun', new: 478, churn: 41, net: 437 },
-  ];
+export default function Charts({ gymId }: ChartsProps) {
+  const [activeChart, setActiveChart] = useState<'revenue' | 'members' | 'attendance'>('revenue');
+  // Fixed to 30 days only
+  const timeRange = '30d';
 
-  const attendanceData = [
-    { time: '6AM', Mon: 45, Tue: 52, Wed: 48, Thu: 61, Fri: 55, Sat: 78, Sun: 32 },
-    { time: '8AM', Mon: 78, Tue: 85, Wed: 92, Thu: 88, Fri: 95, Sat: 112, Sun: 67 },
-    { time: '10AM', Mon: 92, Tue: 88, Wed: 95, Thu: 102, Fri: 98, Sat: 125, Sun: 89 },
-    { time: '12PM', Mon: 67, Tue: 72, Wed: 68, Thu: 75, Fri: 82, Sat: 95, Sun: 78 },
-    { time: '2PM', Mon: 54, Tue: 58, Wed: 62, Thu: 59, Fri: 65, Sat: 88, Sun: 72 },
-    { time: '4PM', Mon: 89, Tue: 95, Wed: 102, Thu: 98, Fri: 108, Sat: 115, Sun: 85 },
-    { time: '6PM', Mon: 125, Tue: 132, Wed: 128, Thu: 135, Fri: 142, Sat: 98, Sun: 65 },
-    { time: '8PM', Mon: 98, Tue: 105, Wed: 102, Thu: 108, Fri: 95, Sat: 75, Sun: 45 },
-  ];
+  // TODO: REMOVE IN PRODUCTION - Development toggle for dummy data visualization
+  const [useDummyData, setUseDummyData] = useState(false);
+
+  // Fetch chart data using tRPC
+  const {
+    data: chartData,
+    isLoading,
+    error,
+    refetch,
+  } = api.gym.adminDashboard.getChartData.useQuery(
+    {
+      gymId,
+      chartType: activeChart,
+      timeRange
+    },
+    {
+      staleTime: 15 * 60 * 1000, // 15 minutes - Charts are fresh for 15 minutes
+      cacheTime: 30 * 60 * 1000, // 30 minutes - keep in cache for 30 minutes
+      refetchOnWindowFocus: false, // Don't refetch on window focus for charts
+      retry: (failureCount, error: any) => {
+        // Don't retry on 4xx errors (client errors)
+        const httpStatus = error?.data?.httpStatus;
+        if (httpStatus && httpStatus >= 400 && httpStatus < 500) {
+          return false;
+        }
+        // Retry up to 2 times for other errors
+        return failureCount < 2;
+      },
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    }
+  );
+
+  // Handle chart type change
+  const handleChartChange = (chartType: 'revenue' | 'members' | 'attendance') => {
+    setActiveChart(chartType);
+  };
+
+
+
+  // Create a safe refetch function
+  const handleRefetch = () => {
+    if (refetch) {
+      refetch();
+    }
+  };
+
+  // Format currency in INR
+  const formatCurrency = (value: number): string => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(value); // Values are already in rupees
+  };
+
+  // Format period labels based on time range
+  const formatPeriodLabel = (period: string): string => {
+    const date = new Date(period);
+
+    // For attendance chart, show day name + date for better weekly pattern visibility
+    if (activeChart === 'attendance') {
+      return date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      }); // e.g., "Mon, Jan 15"
+    }
+
+    // For other charts, show just month and day
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  };
+
+  // Transform chart data for display
+  const getTransformedData = () => {
+    if (!chartData?.data || chartData.data.length === 0) return [];
+
+    return chartData.data.map(item => ({
+      ...item,
+      period: formatPeriodLabel(item.period),
+    }));
+  };
 
   const chartTabs = [
-    { id: 'revenue', label: 'Revenue Trends', icon: 'ri-line-chart-line' },
-    { id: 'members', label: 'Member Growth', icon: 'ri-user-add-line' },
-    { id: 'attendance', label: 'Attendance Heatmap', icon: 'ri-calendar-check-line' },
+    { id: 'revenue' as const, label: 'Revenue Trends', icon: 'ri-line-chart-line' },
+    { id: 'members' as const, label: 'Member Growth', icon: 'ri-user-add-line' },
+    { id: 'attendance' as const, label: 'Attendance Heatmap', icon: 'ri-calendar-check-line' },
   ];
+
+
+
+  // Loading state component
+  const ChartLoadingState = () => (
+    <div className="h-80 flex items-center justify-center">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-2 border-gray-600 border-t-red-500 mx-auto mb-4"></div>
+        <p className="text-gray-400 text-sm">Loading chart data...</p>
+      </div>
+    </div>
+  );
+
+  // Error state component
+  const ChartErrorState = () => (
+    <div className="h-80 flex items-center justify-center">
+      <div className="text-center">
+        <i className="ri-error-warning-line text-4xl text-red-400 mb-4"></i>
+        <p className="text-gray-300 mb-2">Failed to load chart data</p>
+        <p className="text-gray-500 text-sm mb-4">{error?.message || 'An error occurred'}</p>
+        <button
+          onClick={handleRefetch}
+          className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors duration-200"
+        >
+          <i className="ri-refresh-line mr-2"></i>
+          Retry
+        </button>
+      </div>
+    </div>
+  );
+
+  // Empty state components for each chart type
+  const RevenueEmptyState = () => (
+    <div className="h-80 flex items-center justify-center">
+      <div className="text-center">
+        <i className="ri-money-dollar-circle-line text-4xl text-gray-500 mb-4"></i>
+        <p className="text-gray-300 mb-2">No revenue yet</p>
+        <p className="text-gray-500 text-sm">Start accepting payments to see revenue trends</p>
+      </div>
+    </div>
+  );
+
+  const MembersEmptyState = () => (
+    <div className="h-80 flex items-center justify-center">
+      <div className="text-center">
+        <i className="ri-user-add-line text-4xl text-gray-500 mb-4"></i>
+        <p className="text-gray-300 mb-2">No member activity yet</p>
+        <p className="text-gray-500 text-sm">Add members to see growth patterns</p>
+      </div>
+    </div>
+  );
+
+  const AttendanceEmptyState = () => (
+    <div className="h-80 flex items-center justify-center">
+      <div className="text-center">
+        <i className="ri-calendar-check-line text-4xl text-gray-500 mb-4"></i>
+        <p className="text-gray-300 mb-2">No attendance data yet</p>
+        <p className="text-gray-500 text-sm">Members need to check in to see attendance patterns</p>
+      </div>
+    </div>
+  );
+
+  // TODO: REMOVE IN PRODUCTION - Dummy data generator for development/demo purposes
+  const generateDummyData = () => {
+    const dummyData = [];
+    const today = new Date();
+
+    for (let i = 29; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dateString = date.toISOString().split('T')[0]!;
+
+      if (activeChart === 'revenue') {
+        // Generate realistic revenue patterns
+        const baseRevenue = 15000;
+        const weekendMultiplier = [0, 6].includes(date.getDay()) ? 0.7 : 1; // Lower on weekends
+        const randomVariation = 0.8 + Math.random() * 0.4; // ±20% variation
+        const revenue = Math.floor(baseRevenue * weekendMultiplier * randomVariation);
+
+        dummyData.push({
+          period: formatPeriodLabel(dateString),
+          revenue: revenue,
+        });
+      } else if (activeChart === 'members') {
+        // Generate realistic member growth patterns
+        const newMembers = Math.floor(Math.random() * 5) + (i < 7 ? 2 : 0); // More recent activity
+        const membersLost = Math.floor(Math.random() * 2); // Members who left/cancelled
+
+        dummyData.push({
+          period: formatPeriodLabel(dateString),
+          newMembers: newMembers,
+          churnedMembers: membersLost, // Keep API field name for compatibility
+        });
+      } else {
+        // Generate realistic attendance patterns with day-of-week variations
+        const dayOfWeek = date.getDay(); // 0 = Sunday, 1 = Monday, etc.
+        const baseAttendance = 45;
+
+        // Different patterns for different days
+        let dayMultiplier = 1;
+        if (dayOfWeek === 0) dayMultiplier = 0.6; // Sunday - lower
+        else if (dayOfWeek === 1) dayMultiplier = 1.2; // Monday - high (new week energy)
+        else if (dayOfWeek === 2) dayMultiplier = 1.0; // Tuesday - normal
+        else if (dayOfWeek === 3) dayMultiplier = 1.1; // Wednesday - slightly high
+        else if (dayOfWeek === 4) dayMultiplier = 1.0; // Thursday - normal
+        else if (dayOfWeek === 5) dayMultiplier = 1.3; // Friday - high (end of week)
+        else if (dayOfWeek === 6) dayMultiplier = 1.1; // Saturday - moderately high
+
+        const randomVariation = 0.8 + Math.random() * 0.4; // ±20% variation
+        const attendance = Math.floor(baseAttendance * dayMultiplier * randomVariation);
+
+        dummyData.push({
+          period: formatPeriodLabel(dateString),
+          attendance: attendance,
+        });
+      }
+    }
+
+    return dummyData;
+  };
+
+  // Use real data or dummy data based on toggle
+  const realData = getTransformedData();
+  const dummyData = useDummyData ? generateDummyData() : [];
+  const displayData = useDummyData ? dummyData : realData;
+  const hasData = displayData.length > 0;
+
+
 
   return (
     <motion.div
@@ -49,137 +242,261 @@ export default function Charts() {
       className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6"
     >
       {/* Chart Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-        <div>
-          <h3 className="text-xl font-bold text-white mb-1">Analytics Overview</h3>
-          <p className="text-gray-400 text-sm">Performance metrics and trends</p>
+      <div className="flex flex-col gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h3 className="text-xl font-bold text-white mb-1">Analytics Overview</h3>
+            <p className="text-gray-400 text-sm">Performance metrics and trends (Last 30 days)</p>
+          </div>
+
+          <div className="flex gap-2">
+            {/* TODO: REMOVE IN PRODUCTION - Dummy data toggle for development */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setUseDummyData(!useDummyData)}
+              className={`px-3 py-1.5 border rounded-lg transition-all duration-200 text-sm ${useDummyData
+                ? 'bg-yellow-500/20 border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/30'
+                : 'bg-gray-800/50 hover:bg-gray-700/50 border-gray-700/50 hover:border-gray-600/50 text-gray-300 hover:text-white'
+                }`}
+            >
+              <i className="ri-test-tube-line mr-1"></i>
+              {useDummyData ? 'Using Demo Data' : 'Use Demo Data'}
+            </motion.button>
+
+            {/* Refresh Button */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleRefetch}
+              disabled={isLoading || useDummyData}
+              className="px-3 py-1.5 bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700/50 hover:border-gray-600/50 text-gray-300 hover:text-white rounded-lg transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i className={`ri-refresh-line mr-1 ${isLoading ? 'animate-spin' : ''}`}></i>
+              Refresh
+            </motion.button>
+          </div>
         </div>
 
         {/* Chart Tabs */}
-        <div className="flex bg-gray-800/50 rounded-lg p-1">
+        <div className="flex bg-gray-800/50 rounded-lg p-1 overflow-x-auto w-fit">
           {chartTabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveChart(tab.id)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                activeChart === tab.id
-                  ? 'bg-red-500 text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
-              }`}
+              onClick={() => handleChartChange(tab.id)}
+              disabled={isLoading}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed min-w-fit ${activeChart === tab.id
+                ? 'bg-red-500 text-white shadow-lg'
+                : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                }`}
             >
               <i className={`${tab.icon} text-sm`}></i>
               <span className="hidden sm:inline">{tab.label}</span>
+              <span className="sm:hidden">{tab.label.split(' ')[0]}</span>
             </button>
           ))}
         </div>
       </div>
 
+
+
+      {/* TODO: REMOVE IN PRODUCTION - Demo data indicator */}
+      {useDummyData && (
+        <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+          <div className="flex items-center gap-2 text-yellow-400">
+            <i className="ri-test-tube-line text-sm"></i>
+            <span className="text-sm font-medium">
+              Demo Mode: Showing realistic sample data for visualization
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Chart Content */}
       <div className="h-80">
-        {activeChart === 'revenue' && (
-          <motion.div
-            key="revenue"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="h-full"
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={revenueData}>
-                <defs>
-                  <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                <XAxis dataKey="month" stroke="#9ca3af" />
-                <YAxis stroke="#9ca3af" tickFormatter={(value) => `$${value/1000}k`} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#1f2937', 
-                    border: '1px solid #374151',
-                    borderRadius: '8px',
-                    color: '#fff'
-                  }}
-                  formatter={(value: number) => [`$${value.toLocaleString()}`, 'Revenue']}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="#ef4444"
-                  strokeWidth={3}
-                  fill="url(#revenueGradient)"
-                />
-                <Line
-                  type="monotone"
-                  dataKey="target"
-                  stroke="#6b7280"
-                  strokeDasharray="5 5"
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </motion.div>
-        )}
+        {isLoading ? (
+          <ChartLoadingState />
+        ) : error ? (
+          <ChartErrorState />
+        ) : !hasData ? (
+          <>
+            {activeChart === 'revenue' && <RevenueEmptyState />}
+            {activeChart === 'members' && <MembersEmptyState />}
+            {activeChart === 'attendance' && <AttendanceEmptyState />}
+          </>
+        ) : (
+          <>
+            {activeChart === 'revenue' && (
+              <motion.div
+                key="revenue"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="h-full"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                    <defs>
+                      <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#ef4444" stopOpacity={0.4} />
+                        <stop offset="100%" stopColor="#ef4444" stopOpacity={0.05} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="1 1" stroke="#374151" strokeOpacity={0.3} />
+                    <XAxis
+                      dataKey="period"
+                      stroke="#9ca3af"
+                      fontSize={12}
+                      tick={{ fill: '#9ca3af' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      stroke="#9ca3af"
+                      fontSize={12}
+                      tick={{ fill: '#9ca3af' }}
+                      width={80}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(value) => {
+                        if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+                        if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+                        if (value >= 1000) return `₹${(value / 1000).toFixed(0)}k`;
+                        return `₹${value}`;
+                      }}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#1f2937',
+                        border: '1px solid #374151',
+                        borderRadius: '12px',
+                        color: '#fff',
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
+                      }}
+                      formatter={(value: number) => [
+                        formatCurrency(value),
+                        'Revenue'
+                      ]}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="revenue"
+                      stroke="#ef4444"
+                      strokeWidth={2}
+                      fill="url(#revenueGradient)"
+                      dot={{ fill: '#ef4444', strokeWidth: 2, r: 4 }}
+                      activeDot={{ r: 6, stroke: '#ef4444', strokeWidth: 2, fill: '#fff' }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </motion.div>
+            )}
 
-        {activeChart === 'members' && (
-          <motion.div
-            key="members"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="h-full"
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={memberGrowthData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                <XAxis dataKey="month" stroke="#9ca3af" />
-                <YAxis stroke="#9ca3af" />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#1f2937', 
-                    border: '1px solid #374151',
-                    borderRadius: '8px',
-                    color: '#fff'
-                  }}
-                />
-                <Bar dataKey="new" fill="#10b981" name="New Members" />
-                <Bar dataKey="churn" fill="#ef4444" name="Churned" />
-                <Bar dataKey="net" fill="#3b82f6" name="Net Growth" />
-              </BarChart>
-            </ResponsiveContainer>
-          </motion.div>
-        )}
+            {activeChart === 'members' && (
+              <motion.div
+                key="members"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="h-full"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                    <CartesianGrid strokeDasharray="1 1" stroke="#374151" strokeOpacity={0.3} />
+                    <XAxis
+                      dataKey="period"
+                      stroke="#9ca3af"
+                      fontSize={12}
+                      tick={{ fill: '#9ca3af' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      stroke="#9ca3af"
+                      fontSize={12}
+                      tick={{ fill: '#9ca3af' }}
+                      width={60}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#1f2937',
+                        border: '1px solid #374151',
+                        borderRadius: '12px',
+                        color: '#fff',
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
+                      }}
+                    />
+                    <Bar
+                      dataKey="newMembers"
+                      fill="#10b981"
+                      name="New Members"
+                      radius={[2, 2, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="churnedMembers"
+                      fill="#ef4444"
+                      name="Members Lost"
+                      radius={[2, 2, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </motion.div>
+            )}
 
-        {activeChart === 'attendance' && (
-          <motion.div
-            key="attendance"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="h-full"
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={attendanceData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                <XAxis dataKey="time" stroke="#9ca3af" />
-                <YAxis stroke="#9ca3af" />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#1f2937', 
-                    border: '1px solid #374151',
-                    borderRadius: '8px',
-                    color: '#fff'
-                  }}
-                />
-                <Line type="monotone" dataKey="Mon" stroke="#ef4444" strokeWidth={2} />
-                <Line type="monotone" dataKey="Tue" stroke="#f97316" strokeWidth={2} />
-                <Line type="monotone" dataKey="Wed" stroke="#eab308" strokeWidth={2} />
-                <Line type="monotone" dataKey="Thu" stroke="#22c55e" strokeWidth={2} />
-                <Line type="monotone" dataKey="Fri" stroke="#3b82f6" strokeWidth={2} />
-                <Line type="monotone" dataKey="Sat" stroke="#8b5cf6" strokeWidth={2} />
-                <Line type="monotone" dataKey="Sun" stroke="#ec4899" strokeWidth={2} />
-              </LineChart>
-            </ResponsiveContainer>
-          </motion.div>
+            {activeChart === 'attendance' && (
+              <motion.div
+                key="attendance"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="h-full"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                    <CartesianGrid strokeDasharray="1 1" stroke="#374151" strokeOpacity={0.3} />
+                    <XAxis
+                      dataKey="period"
+                      stroke="#9ca3af"
+                      fontSize={12}
+                      tick={{ fill: '#9ca3af' }}
+                      axisLine={false}
+                      tickLine={false}
+                      interval={Math.max(1, Math.floor(displayData.length / 8))}
+                    />
+                    <YAxis
+                      stroke="#9ca3af"
+                      fontSize={12}
+                      tick={{ fill: '#9ca3af' }}
+                      width={60}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#1f2937',
+                        border: '1px solid #374151',
+                        borderRadius: '12px',
+                        color: '#fff',
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
+                      }}
+                      formatter={(value: number) => [`${value} members`, 'Daily Attendance']}
+                      labelFormatter={(label) => {
+                        const parts = label.split(', ');
+                        return parts.length > 1 ? `${parts[0]}, ${parts[1]}` : label;
+                      }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="attendance"
+                      stroke="#3b82f6"
+                      strokeWidth={3}
+                      dot={{ fill: '#3b82f6', strokeWidth: 2, r: 5 }}
+                      activeDot={{ r: 7, stroke: '#3b82f6', strokeWidth: 2, fill: '#fff' }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </motion.div>
+            )}
+          </>
         )}
       </div>
     </motion.div>
