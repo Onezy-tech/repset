@@ -4,6 +4,58 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 /**
+ * Helper function to transform tRPC context to ServiceContext
+ */
+function createServiceContext(ctx: any) {
+    if (!ctx.user?.id) {
+        throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "User authentication required"
+        });
+    }
+
+    return {
+        prisma: ctx.prisma,
+        user: {
+            id: ctx.user.id,
+            clerkId: ctx.user.clerkId,
+        },
+        requestId: ctx.requestId,
+    };
+}
+
+/**
+ * Helper function to verify gym access for admin
+ */
+async function verifyGymAccess(ctx: any, gymId: string) {
+    if (!ctx.adminProfile?.id) {
+        throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Admin profile required for this operation"
+        });
+    }
+
+    const gym = await ctx.prisma.gym.findFirst({
+        where: {
+            id: gymId,
+            OR: [
+                { creatorId: ctx.adminProfile.id },
+                { admins: { some: { id: ctx.adminProfile.id } } }
+            ]
+        }
+    });
+
+    if (!gym) {
+        throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You don't have permission to access this gym"
+        });
+    }
+
+    return gym;
+}
+
+/**
  * Input validation schemas for financial analytics
  */
 const getRevenueAnalyticsSchema = z.object({
@@ -79,25 +131,10 @@ export const financialAnalyticsRouter = router({
         .input(getRevenueAnalyticsSchema)
         .query(async ({ ctx, input }) => {
             try {
-                const service = createFinancialReportingService(ctx);
+                const service = createFinancialReportingService(createServiceContext(ctx));
 
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to view analytics for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 const analytics = await service.getActualRevenueAnalytics(input.gymId, input.dateRange);
 
@@ -126,25 +163,10 @@ export const financialAnalyticsRouter = router({
         .input(getRevenueComparisonSchema)
         .query(async ({ ctx, input }) => {
             try {
-                const service = createFinancialReportingService(ctx);
+                const service = createFinancialReportingService(createServiceContext(ctx));
 
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to view revenue comparison for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 const comparison = await service.getRevenueComparison(input.gymId);
 
@@ -173,25 +195,10 @@ export const financialAnalyticsRouter = router({
         .input(getSubscriptionMetricsSchema)
         .query(async ({ ctx, input }) => {
             try {
-                const service = createFinancialReportingService(ctx);
+                const service = createFinancialReportingService(createServiceContext(ctx));
 
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to view subscription metrics for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 const metrics = await service.getSubscriptionMetrics(input.gymId);
 
@@ -220,25 +227,10 @@ export const financialAnalyticsRouter = router({
         .input(generateFinancialReportSchema)
         .mutation(async ({ ctx, input }) => {
             try {
-                const service = createFinancialReportingService(ctx);
+                const service = createFinancialReportingService(createServiceContext(ctx));
 
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to generate reports for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 const report = await service.generateFinancialReport(
                     input.gymId,
@@ -271,25 +263,10 @@ export const financialAnalyticsRouter = router({
         .input(exportPaymentDataSchema)
         .mutation(async ({ ctx, input }) => {
             try {
-                const service = createFinancialReportingService(ctx);
+                const service = createFinancialReportingService(createServiceContext(ctx));
 
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to export data for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 const exportData = await service.exportPaymentData(
                     input.gymId,
@@ -322,25 +299,10 @@ export const financialAnalyticsRouter = router({
         .input(getMemberRevenueSchema)
         .query(async ({ ctx, input }) => {
             try {
-                const service = createFinancialReportingService(ctx);
+                const service = createFinancialReportingService(createServiceContext(ctx));
 
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to view member revenue for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 // Verify member belongs to this gym
                 const memberProfile = await ctx.prisma.memberProfile.findFirst({
@@ -392,22 +354,7 @@ export const financialAnalyticsRouter = router({
         .query(async ({ ctx, input }) => {
             try {
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to view revenue trends for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 // Calculate monthly trend data
                 const trend = [];
@@ -488,22 +435,7 @@ export const financialAnalyticsRouter = router({
         .query(async ({ ctx, input }) => {
             try {
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to view payment summary for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 // Build date filter
                 const dateFilter = input.dateRange ? {

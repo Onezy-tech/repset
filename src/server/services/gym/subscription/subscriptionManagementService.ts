@@ -494,8 +494,8 @@ export class SubscriptionManagementService {
             data: {
                 subscriptionId,
                 action,
-                oldValue: oldValue ? JSON.stringify(oldValue) : null,
-                newValue: newValue ? JSON.stringify(newValue) : null,
+                oldValue: oldValue ? JSON.stringify(oldValue) : undefined,
+                newValue: newValue ? JSON.stringify(newValue) : undefined,
                 reason,
                 performedBy: this.userId
             }

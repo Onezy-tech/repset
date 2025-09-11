@@ -5,6 +5,58 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 /**
+ * Helper function to transform tRPC context to ServiceContext
+ */
+function createServiceContext(ctx: any) {
+    if (!ctx.user?.id) {
+        throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "User authentication required"
+        });
+    }
+
+    return {
+        prisma: ctx.prisma,
+        user: {
+            id: ctx.user.id,
+            clerkId: ctx.user.clerkId,
+        },
+        requestId: ctx.requestId,
+    };
+}
+
+/**
+ * Helper function to verify gym access for admin
+ */
+async function verifyGymAccess(ctx: any, gymId: string) {
+    if (!ctx.adminProfile?.id) {
+        throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Admin profile required for this operation"
+        });
+    }
+
+    const gym = await ctx.prisma.gym.findFirst({
+        where: {
+            id: gymId,
+            OR: [
+                { creatorId: ctx.adminProfile.id },
+                { admins: { some: { id: ctx.adminProfile.id } } }
+            ]
+        }
+    });
+
+    if (!gym) {
+        throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You don't have permission to access this gym"
+        });
+    }
+
+    return gym;
+}
+
+/**
  * Input validation schemas for payment management
  */
 const recordPaymentSchema = z.object({
@@ -90,25 +142,10 @@ export const paymentManagementRouter = router({
         .input(recordPaymentSchema)
         .mutation(async ({ ctx, input }) => {
             try {
-                const service = createPaymentProcessingService(ctx);
+                const service = createPaymentProcessingService(createServiceContext(ctx));
 
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to record payments for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 // Verify member belongs to this gym (has subscription or invite)
                 const memberProfile = await ctx.prisma.memberProfile.findFirst({
@@ -162,7 +199,7 @@ export const paymentManagementRouter = router({
                 const payment = await service.recordManualPayment({
                     gymId: input.gymId,
                     memberProfileId: input.memberProfileId,
-                    subscriptionId: input.subscriptionId,
+                    gymSubscriptionId: input.subscriptionId,
                     amount: input.amount,
                     paymentType: input.paymentType,
                     discount: input.discount,
@@ -195,25 +232,10 @@ export const paymentManagementRouter = router({
         .input(getPaymentHistorySchema)
         .query(async ({ ctx, input }) => {
             try {
-                const service = createPaymentProcessingService(ctx);
+                const service = createPaymentProcessingService(createServiceContext(ctx));
 
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to view payments for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 const result = await service.getPaymentHistory(
                     input.gymId,
@@ -246,7 +268,7 @@ export const paymentManagementRouter = router({
         .input(calculateDiscountSchema)
         .query(async ({ ctx, input }) => {
             try {
-                const service = createPaymentProcessingService(ctx);
+                const service = createPaymentProcessingService(createServiceContext(ctx));
 
                 const discountedAmount = await service.calculateDiscountedAmount(
                     input.amount,
@@ -287,7 +309,7 @@ export const paymentManagementRouter = router({
         .input(generateReceiptSchema)
         .query(async ({ ctx, input }) => {
             try {
-                const service = createPaymentProcessingService(ctx);
+                const service = createPaymentProcessingService(createServiceContext(ctx));
 
                 // Verify admin has access to this payment
                 const payment = await ctx.prisma.payment.findFirst({
@@ -329,22 +351,7 @@ export const paymentManagementRouter = router({
                 }
 
                 // Verify admin has access to this gym
-                const hasAccess = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!hasAccess) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to generate receipts for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 const receipt = await service.generatePaymentReceipt(input.paymentId);
 
@@ -373,25 +380,10 @@ export const paymentManagementRouter = router({
         .input(linkPaymentToSubscriptionSchema)
         .mutation(async ({ ctx, input }) => {
             try {
-                const service = createPaymentProcessingService(ctx);
+                const service = createPaymentProcessingService(createServiceContext(ctx));
 
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to manage payments for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 // Verify payment exists and belongs to this gym
                 const payment = await ctx.prisma.payment.findFirst({
@@ -514,22 +506,7 @@ export const paymentManagementRouter = router({
                 }
 
                 // Verify admin has access to this gym
-                const hasAccess = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!hasAccess) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to view payments for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 return {
                     success: true,
@@ -563,22 +540,7 @@ export const paymentManagementRouter = router({
         .query(async ({ ctx, input }) => {
             try {
                 // Verify admin has access to this gym
-                const gym = await ctx.prisma.gym.findFirst({
-                    where: {
-                        id: input.gymId,
-                        OR: [
-                            { creatorId: ctx.user.adminProfile?.id },
-                            { admins: { some: { id: ctx.user.adminProfile?.id } } }
-                        ]
-                    }
-                });
-
-                if (!gym) {
-                    throw new TRPCError({
-                        code: "FORBIDDEN",
-                        message: "You don't have permission to view payment summary for this gym"
-                    });
-                }
+                await verifyGymAccess(ctx, input.gymId);
 
                 // Build date filter
                 const dateFilter = input.dateRange ? {

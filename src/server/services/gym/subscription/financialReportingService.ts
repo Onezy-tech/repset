@@ -3,7 +3,7 @@ import { PaymentStatus, PrismaClient } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 
 // Define PaymentType locally until Prisma client is regenerated
-type PaymentType = 'CASH' | 'CARD' | 'BANK_TRANSFER' | 'UPI' | 'WALLET' | 'OTHER';
+type PaymentType = 'CASH' | 'CARD' | 'BANK_TRANSFER' | 'UPI' | 'CHEQUE' | 'ONLINE' | 'OTHER';
 
 export interface DateRange {
     start: Date;
@@ -654,12 +654,7 @@ export class FinancialReportingService {
         const completedSubscriptions = await this.prisma.gymSubscription.findMany({
             where: {
                 plan: { gymId },
-                status: { in: ['CANCELLED', 'EXPIRED'] },
-                startDate: { not: null },
-                OR: [
-                    { cancelledAt: { not: null } },
-                    { currentPeriodEnd: { not: null } }
-                ]
+                status: { in: ['CANCELLED', 'EXPIRED'] }
             }
         });
 

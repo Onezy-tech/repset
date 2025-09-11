@@ -19,6 +19,7 @@ import { getGymPlansRouter } from "./plans/getGymPlans";
 import { gymStaffRouter } from "./staff/gymStaff";
 import { staffInvitesRouter } from "./staff/staffInvites";
 import { gymStatusRouter } from "./status";
+import { financialAnalyticsRouter } from "./subscription/financialAnalytics";
 import { paymentManagementRouter } from "./subscription/paymentManagement";
 import { subscriptionManagementRouter } from "./subscription/subscriptionManagement";
 import { updateGymRouter } from "./updateGym";
