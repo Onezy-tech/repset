@@ -1,0 +1,590 @@
+import { ServiceContext } from "@/server/types/serviceContext";
+import { AuditAction, DiscountType, PaymentStatus, PaymentType, PrismaClient } from "@prisma/client";
+import { TRPCError } from "@trpc/server";
+
+export interface RecordPaymentInput {
+    gymSubscriptionId?: string;
+    memberProfileId?: string;
+    gymId: string;
+    amount: number;
+    paymentType: PaymentType;
+    discount?: DiscountInput;
+    notes?: string;
+    receiptNumber?: string;
+}
+
+export interface DiscountInput {
+    type: DiscountType;
+    value: number; // Percentage (0-100) or fixed amount
+    reason?: string;
+}
+
+export interface PaymentValidationResult {
+    isValid: boolean;
+    errors: string[];
+    calculatedAmount?: number;
+}
+
+export interface PaymentReceipt {
+    receiptNumber: string;
+    paymentId: string;
+    memberName: string;
+    gymName: string;
+    planName?: string;
+    originalAmount: number;
+    discountAmount: number;
+    finalAmount: number;
+    paymentType: PaymentType;
+    paymentDate: Date;
+    recordedBy: string;
+    notes?: string;
+}
+
+export interface PaymentFilters {
+    status?: PaymentStatus[];
+    paymentType?: PaymentType[];
+    memberProfileId?: string;
+    gymSubscriptionId?: string;
+    dateRange?: {
+        start: Date;
+        end: Date;
+    };
+    minAmount?: number;
+    maxAmount?: number;
+    search?: string;
+}
+
+export class PaymentProcessingService {
+    constructor(
+        private prisma: PrismaClient,
+        private userId: string
+    ) { }
+
+    /**
+     * Records a manual payment with discount calculation and validation
+     */
+    async recordManualPayment(input: RecordPaymentInput) {
+        // Validate input
+        const validationResult = await this.validatePaymentInput(input);
+        if (!validationResult.isValid) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: `Payment validation failed: ${validationResult.errors.join(', ')}`
+            });
+        }
+
+        // Calculate discount and final amount
+        const { discountAmount, finalAmount } = await this.calculateDiscountDetails(
+            input.amount,
+            input.discount
+        );
+
+        // Generate receipt number if not provided
+        const receiptNumber = input.receiptNumber || await this.generateReceiptNumber(input.gymId);
+
+        // Get member and subscription details
+        let memberProfile = null;
+        let gymSubscription = null;
+
+        if (input.memberProfileId) {
+            memberProfile = await this.prisma.memberProfile.findUnique({
+                where: { id: input.memberProfileId },
+                include: { user: true }
+            });
+        }
+
+        if (input.gymSubscriptionId) {
+            gymSubscription = await this.prisma.gymSubscription.findUnique({
+                where: { id: input.gymSubscriptionId },
+                include: {
+                    plan: { include: { gym: true } },
+                    memberProfile: { include: { user: true } }
+                }
+            });
+
+            // If subscription is provided, use its member profile
+            if (gymSubscription && !memberProfile) {
+                memberProfile = gymSubscription.memberProfile;
+            }
+        }
+
+        // Create payment record
+        const payment = await this.prisma.payment.create({
+            data: {
+                userId: memberProfile?.userId,
+                gymId: input.gymId,
+                gymSubscriptionId: input.gymSubscriptionId,
+                planScope: 'GYM',
+                amount: input.amount,
+                originalAmount: input.amount,
+                discountAmount,
+                discountType: input.discount?.type,
+                discountReason: input.discount?.reason,
+                finalAmount,
+                paymentType: input.paymentType,
+                isManual: true,
+                recordedByAdminId: this.userId,
+                receiptNumber,
+                notes: input.notes,
+                status: 'CAPTURED', // Manual payments are immediately captured
+                providerOrderId: `manual_${receiptNumber}`,
+                currency: 'INR'
+            },
+            include: {
+                user: true,
+                gym: true,
+                gymSubscription: {
+                    include: {
+                        plan: true,
+                        memberProfile: { include: { user: true } }
+                    }
+                },
+                recordedByAdmin: {
+                    include: { user: true }
+                }
+            }
+        });
+
+        // Link payment to subscription and update subscription status
+        if (gymSubscription) {
+            await this.linkPaymentToSubscription(payment.id, gymSubscription.id);
+        }
+
+        // Create audit log for discount if applied
+        if (input.discount && discountAmount > 0) {
+            await this.createPaymentAuditLog({
+                subscriptionId: gymSubscription?.id,
+                action: 'DISCOUNT_APPLIED',
+                newValue: {
+                    discountType: input.discount.type,
+                    discountValue: input.discount.value,
+                    discountAmount,
+                    discountReason: input.discount.reason
+                },
+                reason: `Discount applied: ${input.discount.reason || 'Manual discount'}`
+            });
+        }
+
+        return payment;
+    }
+
+    /**
+     * Calculates discounted amount based on discount type and value
+     */
+    async calculateDiscountedAmount(
+        originalAmount: number,
+        discount?: DiscountInput
+    ): Promise<number> {
+        const result = await this.calculateDiscountDetails(originalAmount, discount);
+        return result.finalAmount;
+    }
+
+    /**
+     * Calculates discount details including discount amount and final amount
+     */
+    async calculateDiscountDetails(
+        originalAmount: number,
+        discount?: DiscountInput
+    ): Promise<{ discountAmount: number; finalAmount: number }> {
+        if (!discount || discount.value <= 0) {
+            return {
+                discountAmount: 0,
+                finalAmount: originalAmount
+            };
+        }
+
+        let discountAmount = 0;
+
+        switch (discount.type) {
+            case 'PERCENTAGE':
+                if (discount.value > 100) {
+                    throw new TRPCError({
+                        code: "BAD_REQUEST",
+                        message: "Percentage discount cannot exceed 100%"
+                    });
+                }
+                discountAmount = (originalAmount * discount.value) / 100;
+                break;
+
+            case 'FIXED_AMOUNT':
+                if (discount.value > originalAmount) {
+                    throw new TRPCError({
+                        code: "BAD_REQUEST",
+                        message: "Fixed discount amount cannot exceed original amount"
+                    });
+                }
+                discountAmount = discount.value;
+                break;
+
+            default:
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "Invalid discount type"
+                });
+        }
+
+        const finalAmount = originalAmount - discountAmount;
+
+        return {
+            discountAmount: Math.round(discountAmount * 100) / 100, // Round to 2 decimal places
+            finalAmount: Math.round(finalAmount * 100) / 100
+        };
+    }
+
+    /**
+     * Links a payment to a subscription and updates subscription status
+     */
+    async linkPaymentToSubscription(paymentId: string, subscriptionId: string) {
+        const payment = await this.prisma.payment.findUnique({
+            where: { id: paymentId }
+        });
+
+        const subscription = await this.prisma.gymSubscription.findUnique({
+            where: { id: subscriptionId },
+            include: { plan: true }
+        });
+
+        if (!payment || !subscription) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Payment or subscription not found"
+            });
+        }
+
+        // Calculate new totals
+        const newTotalPaid = subscription.totalPaid + (payment.finalAmount || payment.amount);
+        const newOutstandingAmount = Math.max(0, subscription.outstandingAmount - (payment.finalAmount || payment.amount));
+
+        // Determine if subscription should be activated
+        const shouldActivate = subscription.status !== 'ACTIVE' && newOutstandingAmount === 0;
+
+        // Calculate new period end if activating or extending
+        let newPeriodEnd = subscription.currentPeriodEnd;
+        if (shouldActivate || subscription.status === 'ACTIVE') {
+            const baseDate = subscription.status === 'ACTIVE' && subscription.currentPeriodEnd
+                ? subscription.currentPeriodEnd
+                : new Date();
+
+            newPeriodEnd = new Date(baseDate);
+            newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
+        }
+
+        // Update subscription
+        const updatedSubscription = await this.prisma.gymSubscription.update({
+            where: { id: subscriptionId },
+            data: {
+                totalPaid: newTotalPaid,
+                outstandingAmount: newOutstandingAmount,
+                lastPaymentDate: payment.createdAt,
+                status: shouldActivate ? 'ACTIVE' : subscription.status,
+                currentPeriodEnd: newPeriodEnd,
+                lastStatusChange: shouldActivate ? new Date() : subscription.lastStatusChange,
+                statusChangedBy: shouldActivate ? this.userId : subscription.statusChangedBy
+            }
+        });
+
+        // Create audit log for payment
+        await this.createPaymentAuditLog({
+            subscriptionId,
+            action: 'PAYMENT_RECORDED',
+            newValue: {
+                paymentId,
+                amount: payment.finalAmount || payment.amount,
+                paymentType: payment.paymentType,
+                totalPaid: newTotalPaid,
+                outstandingAmount: newOutstandingAmount,
+                newStatus: updatedSubscription.status
+            },
+            reason: `Payment recorded: ${payment.receiptNumber}`
+        });
+
+        return updatedSubscription;
+    }
+
+    /**
+     * Validates payment input data
+     */
+    async validatePaymentInput(input: RecordPaymentInput): Promise<PaymentValidationResult> {
+        const errors: string[] = [];
+
+        // Validate amount
+        if (input.amount <= 0) {
+            errors.push("Payment amount must be positive");
+        }
+
+        // Validate gym exists
+        const gym = await this.prisma.gym.findUnique({
+            where: { id: input.gymId }
+        });
+
+        if (!gym) {
+            errors.push("Gym not found");
+        }
+
+        // Validate member profile if provided
+        if (input.memberProfileId) {
+            const memberProfile = await this.prisma.memberProfile.findUnique({
+                where: { id: input.memberProfileId }
+            });
+
+            if (!memberProfile) {
+                errors.push("Member profile not found");
+            }
+        }
+
+        // Validate subscription if provided
+        if (input.gymSubscriptionId) {
+            const subscription = await this.prisma.gymSubscription.findUnique({
+                where: { id: input.gymSubscriptionId },
+                include: { plan: true }
+            });
+
+            if (!subscription) {
+                errors.push("Gym subscription not found");
+            } else if (subscription.plan.gymId !== input.gymId) {
+                errors.push("Subscription does not belong to the specified gym");
+            }
+        }
+
+        // Validate discount
+        if (input.discount) {
+            if (input.discount.value < 0) {
+                errors.push("Discount value cannot be negative");
+            }
+
+            if (input.discount.type === 'PERCENTAGE' && input.discount.value > 100) {
+                errors.push("Percentage discount cannot exceed 100%");
+            }
+
+            if (input.discount.type === 'FIXED_AMOUNT' && input.discount.value > input.amount) {
+                errors.push("Fixed discount amount cannot exceed payment amount");
+            }
+        }
+
+        // Validate receipt number uniqueness if provided
+        if (input.receiptNumber) {
+            const existingPayment = await this.prisma.payment.findUnique({
+                where: { receiptNumber: input.receiptNumber }
+            });
+
+            if (existingPayment) {
+                errors.push("Receipt number already exists");
+            }
+        }
+
+        return {
+            isValid: errors.length === 0,
+            errors
+        };
+    }
+
+    /**
+     * Generates a unique receipt number
+     */
+    async generateReceiptNumber(gymId: string): Promise<string> {
+        const gym = await this.prisma.gym.findUnique({
+            where: { id: gymId },
+            select: { name: true }
+        });
+
+        const gymPrefix = gym?.name.substring(0, 3).toUpperCase() || 'GYM';
+        const timestamp = Date.now().toString().slice(-8);
+        const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+
+        return `${gymPrefix}-${timestamp}-${random}`;
+    }
+
+    /**
+     * Generates a payment receipt
+     */
+    async generatePaymentReceipt(paymentId: string): Promise<PaymentReceipt> {
+        const payment = await this.prisma.payment.findUnique({
+            where: { id: paymentId },
+            include: {
+                user: true,
+                gym: true,
+                gymSubscription: {
+                    include: {
+                        plan: true,
+                        memberProfile: { include: { user: true } }
+                    }
+                },
+                recordedByAdmin: {
+                    include: { user: true }
+                }
+            }
+        });
+
+        if (!payment) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Payment not found"
+            });
+        }
+
+        const memberName = payment.gymSubscription?.memberProfile.user.name ||
+            payment.user?.name ||
+            'Unknown Member';
+
+        return {
+            receiptNumber: payment.receiptNumber || 'N/A',
+            paymentId: payment.id,
+            memberName,
+            gymName: payment.gym?.name || 'Unknown Gym',
+            planName: payment.gymSubscription?.plan.name,
+            originalAmount: payment.originalAmount || payment.amount,
+            discountAmount: payment.discountAmount || 0,
+            finalAmount: payment.finalAmount || payment.amount,
+            paymentType: payment.paymentType,
+            paymentDate: payment.createdAt,
+            recordedBy: payment.recordedByAdmin?.user.name || 'System',
+            notes: payment.notes || undefined
+        };
+    }
+
+    /**
+     * Gets payment history with filtering and pagination
+     */
+    async getPaymentHistory(
+        gymId: string,
+        filters?: PaymentFilters,
+        pagination?: { page: number; limit: number }
+    ) {
+        // Build where clause
+        const where: any = {
+            gymId,
+            planScope: 'GYM'
+        };
+
+        if (filters?.status && filters.status.length > 0) {
+            where.status = { in: filters.status };
+        }
+
+        if (filters?.paymentType && filters.paymentType.length > 0) {
+            where.paymentType = { in: filters.paymentType };
+        }
+
+        if (filters?.memberProfileId) {
+            where.gymSubscription = {
+                memberProfileId: filters.memberProfileId
+            };
+        }
+
+        if (filters?.gymSubscriptionId) {
+            where.gymSubscriptionId = filters.gymSubscriptionId;
+        }
+
+        if (filters?.dateRange) {
+            where.createdAt = {
+                gte: filters.dateRange.start,
+                lte: filters.dateRange.end
+            };
+        }
+
+        if (filters?.minAmount !== undefined || filters?.maxAmount !== undefined) {
+            where.finalAmount = {};
+            if (filters.minAmount !== undefined) {
+                where.finalAmount.gte = filters.minAmount;
+            }
+            if (filters.maxAmount !== undefined) {
+                where.finalAmount.lte = filters.maxAmount;
+            }
+        }
+
+        if (filters?.search) {
+            where.OR = [
+                { receiptNumber: { contains: filters.search, mode: "insensitive" } },
+                { notes: { contains: filters.search, mode: "insensitive" } },
+                {
+                    gymSubscription: {
+                        memberProfile: {
+                            user: {
+                                OR: [
+                                    { name: { contains: filters.search, mode: "insensitive" } },
+                                    { email: { contains: filters.search, mode: "insensitive" } }
+                                ]
+                            }
+                        }
+                    }
+                }
+            ];
+        }
+
+        // Get total count
+        const totalCount = await this.prisma.payment.count({ where });
+
+        // Calculate pagination
+        const page = pagination?.page || 1;
+        const limit = pagination?.limit || 20;
+        const skip = (page - 1) * limit;
+
+        // Get payments
+        const payments = await this.prisma.payment.findMany({
+            where,
+            include: {
+                user: true,
+                gymSubscription: {
+                    include: {
+                        plan: true,
+                        memberProfile: { include: { user: true } }
+                    }
+                },
+                recordedByAdmin: {
+                    include: { user: true }
+                }
+            },
+            orderBy: { createdAt: 'desc' },
+            skip,
+            take: limit
+        });
+
+        return {
+            payments,
+            pagination: {
+                page,
+                limit,
+                total: totalCount,
+                totalPages: Math.ceil(totalCount / limit),
+                hasNext: page * limit < totalCount,
+                hasPrev: page > 1
+            }
+        };
+    }
+
+    /**
+     * Creates an audit log entry for payment-related actions
+     */
+    private async createPaymentAuditLog({
+        subscriptionId,
+        action,
+        oldValue,
+        newValue,
+        reason
+    }: {
+        subscriptionId?: string;
+        action: AuditAction;
+        oldValue?: any;
+        newValue?: any;
+        reason?: string;
+    }) {
+        if (!subscriptionId) return;
+
+        await this.prisma.subscriptionAuditLog.create({
+            data: {
+                subscriptionId,
+                action,
+                oldValue: oldValue ? JSON.stringify(oldValue) : null,
+                newValue: newValue ? JSON.stringify(newValue) : null,
+                reason,
+                performedBy: this.userId
+            }
+        });
+    }
+}
+
+/**
+ * Factory function to create payment processing service
+ */
+export function createPaymentProcessingService(ctx: ServiceContext) {
+    return new PaymentProcessingService(ctx.prisma, ctx.user.id);
+}
