@@ -83,37 +83,62 @@
   - Fix member page revenue calculation to show actual payments
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-- [ ] 4. Frontend Component Development
-- [ ] 4.1 Enhance Members Directory Component
+- [-] 4. Frontend Component Development
+
+
+
+- [x] 4.1 Enhance Members Directory Component
+
+
   - Add subscription status indicators and visual elements
   - Integrate subscription management actions in member rows
   - Add subscription-based filtering and search capabilities
   - Display payment status and next billing information
   - _Requirements: 1.1, 1.2, 7.1, 7.2_
 
-- [ ] 4.2 Create Subscription Management Modal
+- [x] 4.2 Create Subscription Management Modal
+
+
+
+
+
+
   - Build comprehensive subscription lifecycle management interface
   - Implement subscription creation, update, and cancellation flows
   - Add subscription history display and status change tracking
   - Create form validation and error handling for subscription operations
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
-- [ ] 4.3 Create Payment Recording Modal
+- [x] 4.3 Create Payment Recording Modal
+
+
+
+
+
   - Build manual payment recording interface with payment type selection
   - Implement discount application with percentage and fixed amount options
   - Add payment validation and receipt generation functionality
   - Create payment history display and search capabilities
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-- [ ] 4.4 Fix Revenue Calculation Components
+- [x] 4.4 Fix Revenue Calculation Components
+
+
+
+
+
   - Update dashboard revenue cards to use unified calculation service
   - Fix member page revenue display to show actual payment amounts
   - Add revenue comparison displays (actual vs planned)
   - Implement discount impact analytics in financial displays
   - _Requirements: 4.1, 4.2, 4.3, 4.4_
 
-- [ ] 5. Member Subscription Portal
-- [ ] 5.1 Create Member Subscription Display Component
+- [-] 5. Member Subscription Portal
+
+
+
+- [-] 5.1 Create Member Subscription Display Component
+
   - Build member-facing subscription information display
   - Show current subscription status, plan details, and expiry information
   - Display payment history with clear transaction details

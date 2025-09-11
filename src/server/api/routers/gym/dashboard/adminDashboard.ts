@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getActivityFeed, getAdminKPIs, getChartData } from "../../../../services/gym/dashboard";
 import { gymProcedure, router } from "../../../trpc";
+import { getEnhancedKPIs } from "../../../../services/gym/dashboard/enhancedKPIs";
 
 /**
  * Input validation schemas
@@ -25,6 +26,10 @@ const getActivityFeedSchema = z.object({
         .min(1, "Limit must be at least 1")
         .max(50, "Limit cannot exceed 50")
         .default(20),
+});
+
+const getEnhancedKPIsSchema = z.object({
+    gymId: z.string().min(1, "Gym ID is required"),
 });
 
 /**
@@ -98,5 +103,24 @@ export const adminDashboardRouter = router({
                 gymId: input.gymId,
                 limit: input.limit,
             });
+        }),
+
+    /**
+     * Get Enhanced KPIs endpoint
+     * Returns enhanced KPIs with revenue comparison and discount analytics
+     */
+    getEnhancedKPIs: gymProcedure
+        .input(getEnhancedKPIsSchema)
+        .query(async ({ ctx, input }) => {
+            // Map tRPC context to ServiceContext
+            const serviceCtx = {
+                prisma: ctx.prisma,
+                user: {
+                    id: ctx.user!.id,
+                    clerkId: ctx.user!.clerkId,
+                },
+                requestId: ctx.requestId,
+            };
+            return await getEnhancedKPIs(serviceCtx, input.gymId);
         }),
 });
