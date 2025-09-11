@@ -1,11 +1,10 @@
 import { prisma } from "@/db";
 import {
-  DatabaseError,
   ExternalServiceError,
   ValidationError,
   withWebhookErrorHandling
 } from "@/lib/errors";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { Webhook } from "svix";
 
 // Configure the route segment to handle raw body
@@ -31,12 +30,12 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
 
   if (!svixId || !svixTimestamp || !svixSignature) {
     throw new ValidationError("Missing svix headers", {
-      context: { 
-        headers: { 
-          svixId: !!svixId, 
-          svixTimestamp: !!svixTimestamp, 
-          svixSignature: !!svixSignature 
-        } 
+      context: {
+        headers: {
+          svixId: !!svixId,
+          svixTimestamp: !!svixTimestamp,
+          svixSignature: !!svixSignature
+        }
       }
     });
   }
@@ -67,12 +66,14 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
   // --- 3. Parse user data
   const eventType = evt.type as string;
   const user = evt.data as ClerkUser;
-  
+
   // Extract needed fields
   const clerkId = user.id;
   const emailObj = user.email_addresses?.[0];
   const email = emailObj?.email_address;
-  const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || null;
+  const name = user.first_name && user.last_name
+    ? `${user.first_name} ${user.last_name}`
+    : user.first_name || user.last_name || null;
   const imageUrl = user.image_url || null;
 
   if (!clerkId) {
@@ -91,16 +92,16 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
       if (existingUserByClerkId) {
         const result = await prisma.user.update({
           where: { clerkId },
-          data: { 
+          data: {
             email: email || existingUserByClerkId.email, // Update email if provided
             name: name || existingUserByClerkId.name, // Update name if provided
             imageUrl: imageUrl || existingUserByClerkId.imageUrl // Update image if provided
           }
         });
-        
-        return { 
-          success: true, 
-          type: `${eventType}_updated_existing`, 
+
+        return {
+          success: true,
+          type: `${eventType}_updated_existing`,
           userId: result.id,
           message: "Updated existing user with Clerk data"
         };
@@ -111,25 +112,23 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
         where: { email }
       }) : null;
 
-
       if (existingUserByEmail && !existingUserByEmail.clerkId) {
         // User exists from invitation but doesn't have clerkId - link the accounts
         const result = await prisma.user.update({
           where: { id: existingUserByEmail.id },
-          data: { 
+          data: {
             clerkId,
             name: name || existingUserByEmail.name, // Keep existing name if new name is null
             imageUrl: imageUrl || existingUserByEmail.imageUrl,
             platformRoles: existingUserByEmail.platformRoles || "USER" // Keep existing role or default to USER
           }
         });
-        
-        return { 
-          success: true, 
-          type: `${eventType}_linked_invitation`, 
+        return NextResponse.json({
+          success: true,
+          type: `${eventType}_linked_invitation`,
           userId: result.id,
           message: "Linked Clerk account to existing invitation user"
-        };
+        });
       }
 
       if (existingUserByEmail && existingUserByEmail.clerkId) {
@@ -138,95 +137,98 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
           // This is a temporary clerkId from invitation - update it with the real one
           const result = await prisma.user.update({
             where: { id: existingUserByEmail.id },
-            data: { 
+            data: {
               clerkId,
               name: name || existingUserByEmail.name, // Keep existing name if new name is null
               imageUrl: imageUrl || existingUserByEmail.imageUrl,
               platformRoles: existingUserByEmail.platformRoles || "USER" // Keep existing role or default to USER
             }
           });
-          
-          return { 
-            success: true, 
-            type: `${eventType}_updated_temp_clerk_id`, 
+          return NextResponse.json({
+            success: true,
+            type: `${eventType}_updated_temp_clerk_id`,
             userId: result.id,
             message: "Updated temporary clerkId to real Clerk account"
-          };
+          });
         } else {
           // User exists by email but has a different real clerkId - this is a conflict
-          throw new ValidationError("Email already associated with different Clerk account", {
-            context: { 
-              existingClerkId: existingUserByEmail.clerkId, 
-              newClerkId: clerkId, 
-              email 
+          return NextResponse.json({
+            success: false,
+            error: "Email already associated with different Clerk account",
+            context: {
+              existingClerkId: existingUserByEmail.clerkId,
+              newClerkId: clerkId,
+              email
             }
-          });
+          }, { status: 409 });
         }
       }
 
       // No existing user found - create new user
       if (!email) {
-        throw new ValidationError("Cannot create user without email address", {
+        return NextResponse.json({
+          success: false,
+          error: "Cannot create user without email address",
           context: { clerkId, eventType }
-        });
+        }, { status: 400 });
       }
-      
+
       const result = await prisma.user.create({
-        data: { 
-          clerkId, 
-          email, 
-          name, 
+        data: {
+          clerkId,
+          email,
+          name,
           imageUrl,
           platformRoles: "USER"
         }
       });
-      
-      return { 
-        success: true, 
-        type: `${eventType}_created_new`, 
+      return NextResponse.json({
+        success: true,
+        type: `${eventType}_created_new`,
         userId: result.id,
         message: "Created new user from Clerk data"
-      };
-    } catch (dbError: any) {
-      throw new DatabaseError("Failed to process user data", {
-        cause: dbError,
-        context: { eventType, clerkId, email, errorCode: dbError.code }
       });
+    } catch (dbError: any) {
+      return NextResponse.json({
+        success: false,
+        error: "Failed to process user data",
+        details: dbError?.message || dbError
+      }, { status: 500 });
     }
   }
-
   if (eventType === "user.deleted") {
     try {
-      const deletedUser = await prisma.user.deleteMany({ 
-        where: { clerkId } 
+      const deletedUser = await prisma.user.deleteMany({
+        where: { clerkId }
       });
-      
+
       if (deletedUser.count === 0) {
-        return { 
-          success: true, 
-          type: eventType, 
+        return NextResponse.json({
+          success: true,
+          type: eventType,
           deletedCount: 0,
           message: "User not found in database (already deleted or never registered)"
-        };
+        });
       }
-      
-      return { 
-        success: true, 
-        type: eventType, 
-        deletedCount: deletedUser.count 
-      };
-    } catch (error) {
-      throw new DatabaseError("Failed to delete user", {
-        cause: error as Error,
-        context: { eventType, clerkId }
+
+      return NextResponse.json({
+        success: true,
+        type: eventType,
+        deletedCount: deletedUser.count
       });
+    } catch (error: any) {
+      return NextResponse.json({
+        success: false,
+        error: "Failed to delete user",
+        details: error?.message || error
+      }, { status: 500 });
     }
   }
 
   // Unknown/unsupported event type
-  return { 
-    success: true, 
+  return NextResponse.json({
+    success: true,
     ignored: eventType,
     message: "Event type not handled"
-  };
+  });
 });
