@@ -4,10 +4,10 @@
  */
 
 import { GymRole, PlatformRole } from '@/types/types';
+import { getCachedPermissionService } from '../../permission/cachedPermissionService';
 import { checkCacheHealth, initializeCacheSystem } from '../cacheInitializer';
 import { cacheHooks } from '../cacheInvalidationHooks';
 import { getCacheWarmingService } from '../cacheWarmingService';
-import { getCachedPermissionService } from '../permission/cachedPermissionService';
 
 // =====================================
 // Application Startup Integration
@@ -199,7 +199,7 @@ export async function deleteResource(resourceType: string, resourceId: string) {
         // await deleteResourceFromDatabase(resourceType, resourceId);
 
         // Invalidate cached permissions
-        await cacheHooks.onResourceDeleted(resourceType, resourceId);
+        await cacheHooks.onResourceUpdated(resourceType, resourceId);
 
         console.log(`Resource ${resourceType}:${resourceId} deleted`);
     } catch (error) {
