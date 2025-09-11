@@ -338,7 +338,7 @@ export class CacheWarmingService {
                 },
                 select: {
                     gymId: true,
-                    attendees: {
+                    registrations: {
                         select: { userId: true }
                     }
                 }
@@ -349,8 +349,8 @@ export class CacheWarmingService {
                 await this.warmGymCache(classItem.gymId);
 
                 // Warm attendee permissions
-                for (const attendee of classItem.attendees) {
-                    await this.warmUserSessionCache(attendee.userId);
+                for (const registration of classItem.registrations) {
+                    await this.warmUserSessionCache(registration.userId);
                 }
             }
         } catch (error) {

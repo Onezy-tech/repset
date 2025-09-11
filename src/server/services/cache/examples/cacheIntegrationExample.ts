@@ -4,9 +4,9 @@
  */
 
 import { GymRole, PlatformRole } from '@/types/types';
-import { checkCacheHealth, initializeCacheSystem } from '../cache/cacheInitializer';
-import { cacheHooks } from '../cache/cacheInvalidationHooks';
-import { getCacheWarmingService } from '../cache/cacheWarmingService';
+import { checkCacheHealth, initializeCacheSystem } from '../cacheInitializer';
+import { cacheHooks } from '../cacheInvalidationHooks';
+import { getCacheWarmingService } from '../cacheWarmingService';
 import { getCachedPermissionService } from '../permission/cachedPermissionService';
 
 // =====================================
