@@ -438,11 +438,11 @@ export class ExerciseService {
      * Get filter options (muscles, equipment, body parts, etc.)
      */
     async getFilterOptions(userId?: string): Promise<FilterOptionsResponse> {
+        console.log('Fetching filter options', { userId });
+
+        const cacheKey = CacheKeyBuilder.filterOptions();
+
         try {
-            console.log('Fetching filter options', { userId });
-
-            const cacheKey = CacheKeyBuilder.filterOptions();
-
             // Try cache first
             const cached = await this.filterOptionsCache.get<FilterOptionsResponse>(cacheKey);
 
