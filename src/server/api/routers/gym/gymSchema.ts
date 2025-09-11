@@ -1,5 +1,5 @@
 // src/server/schemas/gymSchemas.ts
-import { GymRole, GymStatus } from "@prisma/client";
+import { GymRole, GymStatus, PaymentType } from "@prisma/client";
 import { z } from "zod";
 
 // Schema that matches the WorkingHourInput type from types.ts
@@ -125,7 +125,7 @@ export const createMemberInviteInput = z.object({
   paymentDetails: z.object({
     amount: z.number().min(0, "Payment amount must be non-negative"),
     currency: z.string().regex(/^[A-Z]{3}$/, "Currency must be a valid 3-letter ISO code (e.g., USD, INR)"),
-    paymentMethod: z.string().min(1, "Payment method is required"),
+    paymentType: z.nativeEnum(PaymentType).describe("Payment method is required"),
     transactionId: z.string().min(5, "Transaction ID must be at least 5 characters long"),
     paymentDate: z.date().refine((date) => date <= new Date(), {
       message: "Payment date cannot be in the future",

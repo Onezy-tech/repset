@@ -1,10 +1,10 @@
 import { prisma } from "@/db";
-import { InviteStatus, GymRole } from "@/types/types";
 import {
   isTempClerkId,
   validateClerkIdFormat,
   validateClerkIdUpdate,
 } from "@/lib/clerk-id-utils";
+import { GymRole, InviteStatus } from "@/types/types";
 
 interface AcceptMemberInviteData {
   inviteId: string;
@@ -62,7 +62,7 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
 
     // Check if the user already has the real Clerk ID (from webhook processing)
     const hasRealClerkId = !isTempClerkId(targetUser.clerkId);
-    
+
     if (hasRealClerkId) {
       // User already has real Clerk ID - verify it matches the authenticated user
       if (targetUser.clerkId !== clerkUserId) {
@@ -97,7 +97,7 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
   // For pre-populated invites, validate the Clerk ID update (if needed)
   if (isPrePopulatedInvite) {
     const hasRealClerkId = !isTempClerkId(targetUser.clerkId);
-    
+
     if (!hasRealClerkId) {
       // User still has temporary Clerk ID - validate the update
       const existingUsers = await prisma.user.findMany({
@@ -147,7 +147,7 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
     if (isPrePopulatedInvite) {
       // For pre-populated invites: Update User record with real Clerk ID (if still temporary)
       const hasRealClerkId = !isTempClerkId(targetUser!.clerkId);
-      
+
       if (!hasRealClerkId) {
         // User still has temporary Clerk ID - update it
         await tx.user.update({
@@ -234,14 +234,35 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
         });
 
         if (memberProfile) {
-          await tx.gymSubscription.create({
-            data: {
-              planId: invite.planId,
-              memberProfileId: memberProfile.id,
-              startDate: new Date(),
-              status: "INACTIVE", // Will activate after payment
-            },
+          // Get plan details for subscription creation
+          const plan = await tx.gymPlan.findUnique({
+            where: { id: invite.planId },
+            select: { price: true, durationDays: true }
           });
+
+          if (plan) {
+            // Calculate subscription end date
+            const startDate = new Date();
+            const currentPeriodEnd = new Date(startDate);
+            currentPeriodEnd.setDate(currentPeriodEnd.getDate() + plan.durationDays);
+
+            // Create subscription directly within the transaction
+            await tx.gymSubscription.create({
+              data: {
+                planId: invite.planId,
+                memberProfileId: memberProfile.id,
+                startDate,
+                currentPeriodEnd,
+                status: "INACTIVE", // Will activate after payment
+                autoRenewal: false,
+                gracePeriodDays: 0,
+                outstandingAmount: plan.price,
+                totalPaid: 0,
+                lastStatusChange: new Date(),
+                statusChangedBy: targetUser!.id
+              },
+            });
+          }
         }
       }
     }

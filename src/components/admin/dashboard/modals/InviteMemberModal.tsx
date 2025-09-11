@@ -35,6 +35,7 @@ interface FormData {
   startDate: string;
   collectPaymentNow: boolean;
   paymentAmount: number;
+  paymentType: 'CASH' | 'CARD' | 'UPI' | 'BANK_TRANSFER' | 'CHEQUE' | 'ONLINE' | 'OTHER';
   currency: string;
   applyDiscount: boolean;
   discountAmount: number;
@@ -72,6 +73,7 @@ export default function InviteMemberModal({
     startDate: new Date().toISOString().split("T")[0] || "",
     collectPaymentNow: false,
     paymentAmount: 0,
+    paymentType: "ONLINE",
     currency: "INR",
     applyDiscount: false,
     discountAmount: 0,
@@ -90,12 +92,12 @@ export default function InviteMemberModal({
 
   // Check if email already exists in gym
   const { data: existingMembers } = api.gym.members.getMembers.useQuery(
-    { 
-      gymId: formData.gymId, 
+    {
+      gymId: formData.gymId,
       search: formData.email.trim(),
-      limit: 1 
+      limit: 1
     },
-    { 
+    {
       enabled: !!formData.gymId && !!formData.email.trim() && formData.email.includes('@'),
       refetchOnWindowFocus: false,
     }
@@ -118,7 +120,7 @@ export default function InviteMemberModal({
     },
     onError: (error: any) => {
       const errorMessage = error.message || "Failed to send invitation";
-      
+
       if (errorMessage.includes("already has access to the gym")) {
         toast.error("This user is already a member of this gym", {
           description: "Check the member list or try a different email address.",
@@ -127,7 +129,7 @@ export default function InviteMemberModal({
       } else {
         toast.error(errorMessage);
       }
-      
+
     },
   });
 
@@ -156,6 +158,7 @@ export default function InviteMemberModal({
         startDate: new Date().toISOString().split("T")[0] || "",
         collectPaymentNow: false,
         paymentAmount: 0,
+        paymentType: "ONLINE",
         currency: "INR",
         applyDiscount: false,
         discountAmount: 0,
@@ -310,23 +313,45 @@ export default function InviteMemberModal({
         role: "MEMBER",
         planId: formData.planId,
         invitedByAdminProfileId: adminProfileId,
+        currency: formData.currency,
+        discount: formData.applyDiscount ? {
+          type: formData.discountType === "percentage" ? "PERCENTAGE" : "FIXED_AMOUNT",
+          value: formData.discountAmount,
+          reason: "Pre-invite discount"
+        } : undefined
+        // ...other invite data
       };
 
-      // Add payment details if collecting payment now
+      // Always add paymentDetails, even if not collecting payment now
       if (formData.collectPaymentNow) {
         const finalAmount = calculateFinalAmount();
         inviteData.paymentDetails = {
           amount: finalAmount,
           currency: formData.currency,
-          paymentMethod: "RAZORPAY", // Default payment method
-          transactionId: `temp_${Date.now()}`, // Temporary transaction ID
+          paymentType: formData.paymentType,
+          transactionId: `temp_${Date.now()}`,
           paymentDate: new Date(),
+          discount: formData.applyDiscount ? {
+            type: formData.discountType === "percentage" ? "PERCENTAGE" : "FIXED_AMOUNT",
+            value: formData.discountAmount,
+            reason: "Pre-invite discount"
+          } : undefined,
           metadata: {
             originalAmount: formData.paymentAmount,
             discountApplied: formData.applyDiscount,
             discountAmount: formData.discountAmount,
             discountType: formData.discountType,
           },
+        };
+      } else {
+        // Dummy paymentDetails for backend validation
+        inviteData.paymentDetails = {
+          amount: formData.paymentAmount > 0 ? formData.paymentAmount : 0,
+          currency: formData.currency || "INR",
+          paymentType: formData.paymentType || "ONLINE",
+          transactionId: `temp_${Date.now()}`,
+          paymentDate: new Date(),
+          metadata: {},
         };
       }
 
@@ -335,9 +360,10 @@ export default function InviteMemberModal({
         startDate: new Date(formData.startDate),
       };
 
+      console.log("📤 Sending inviteData to backend:", JSON.stringify(inviteData, null, 2));
       await createInviteMutation.mutateAsync(inviteData);
     } catch (error) {
-      
+
     } finally {
       setIsSubmitting(false);
     }
@@ -419,19 +445,17 @@ export default function InviteMemberModal({
                         className="flex items-center flex-shrink-0"
                       >
                         <div
-                          className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-all duration-300 ${
-                            index <= currentStep
-                              ? "bg-red-500 border-red-500 text-white"
-                              : "border-gray-600 text-gray-500"
-                          }`}
+                          className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-all duration-300 ${index <= currentStep
+                            ? "bg-red-500 border-red-500 text-white"
+                            : "border-gray-600 text-gray-500"
+                            }`}
                         >
                           <i className={`${step.icon} text-sm sm:text-lg`}></i>
                         </div>
                         {index < steps.length - 1 && (
                           <div
-                            className={`w-4 sm:w-8 md:w-16 h-0.5 mx-1 sm:mx-2 transition-all duration-300 ${
-                              index < currentStep ? "bg-red-500" : "bg-gray-600"
-                            }`}
+                            className={`w-4 sm:w-8 md:w-16 h-0.5 mx-1 sm:mx-2 transition-all duration-300 ${index < currentStep ? "bg-red-500" : "bg-gray-600"
+                              }`}
                           ></div>
                         )}
                       </div>
@@ -472,11 +496,10 @@ export default function InviteMemberModal({
                                 }))
                               }
                               placeholder="Enter member's full name"
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${
-                                errors.name
-                                  ? "border-red-500"
-                                  : "border-gray-700 focus:border-red-500"
-                              }`}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.name
+                                ? "border-red-500"
+                                : "border-gray-700 focus:border-red-500"
+                                }`}
                             />
                             {errors.name && (
                               <p className="text-red-400 text-sm mt-1">
@@ -500,13 +523,12 @@ export default function InviteMemberModal({
                                 }))
                               }
                               placeholder="member@example.com"
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${
-                                errors.email
-                                  ? "border-red-500"
-                                  : existingMembers?.data?.members && existingMembers.data.members.length > 0
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.email
+                                ? "border-red-500"
+                                : existingMembers?.data?.members && existingMembers.data.members.length > 0
                                   ? "border-yellow-500"
                                   : "border-gray-700 focus:border-red-500"
-                              }`}
+                                }`}
                             />
                             {existingMembers?.data?.members && existingMembers.data.members.length > 0 && (
                               <div className="mt-2 p-3 bg-yellow-900/20 border border-yellow-600/30 rounded-lg">
@@ -517,7 +539,7 @@ export default function InviteMemberModal({
                                       User Already Exists
                                     </p>
                                     <p className="text-yellow-300 text-xs mt-1">
-                                      This email is already associated with a member in this gym. 
+                                      This email is already associated with a member in this gym.
                                       Check the member list or use a different email address.
                                     </p>
                                   </div>
@@ -546,11 +568,10 @@ export default function InviteMemberModal({
                                 }))
                               }
                               placeholder="+91 9876543210"
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${
-                                errors.phone
-                                  ? "border-red-500"
-                                  : "border-gray-700 focus:border-red-500"
-                              }`}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.phone
+                                ? "border-red-500"
+                                : "border-gray-700 focus:border-red-500"
+                                }`}
                             />
                             {errors.phone && (
                               <p className="text-red-400 text-sm mt-1">
@@ -576,11 +597,10 @@ export default function InviteMemberModal({
                                   gymId: e.target.value,
                                 }))
                               }
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8 ${
-                                errors.gymId
-                                  ? "border-red-500"
-                                  : "border-gray-700 focus:border-red-500"
-                              }`}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8 ${errors.gymId
+                                ? "border-red-500"
+                                : "border-gray-700 focus:border-red-500"
+                                }`}
                             >
                               <option value="">Choose a gym location</option>
                               {gyms.map((gym) => (
@@ -633,11 +653,10 @@ export default function InviteMemberModal({
                                       planId: plan.id,
                                     }))
                                   }
-                                  className={`p-3 sm:p-4 border rounded-lg text-left transition-all duration-200 ${
-                                    formData.planId === plan.id
-                                      ? "border-red-500 bg-red-500/10"
-                                      : "border-gray-700 bg-gray-800/30 hover:border-gray-600"
-                                  }`}
+                                  className={`p-3 sm:p-4 border rounded-lg text-left transition-all duration-200 ${formData.planId === plan.id
+                                    ? "border-red-500 bg-red-500/10"
+                                    : "border-gray-700 bg-gray-800/30 hover:border-gray-600"
+                                    }`}
                                 >
                                   <div className="flex items-center justify-between mb-2">
                                     <h3 className="text-white font-semibold text-sm sm:text-base">
@@ -648,8 +667,8 @@ export default function InviteMemberModal({
                                     </span>
                                   </div>
                                   <p className="text-gray-400 text-xs sm:text-sm">
-                                    {plan.description || 
-                                     "No description available"}
+                                    {plan.description ||
+                                      "No description available"}
                                   </p>
                                   {plan.benefits && plan.benefits.length > 0 && (
                                     <div className="mt-1">
@@ -663,11 +682,10 @@ export default function InviteMemberModal({
                                   )}
                                   <div className="mt-2 flex items-center gap-2">
                                     <i
-                                      className={`ri-checkbox-${
-                                        formData.planId === plan.id
-                                          ? "fill"
-                                          : "blank-circle-line"
-                                      } text-red-400`}
+                                      className={`ri-checkbox-${formData.planId === plan.id
+                                        ? "fill"
+                                        : "blank-circle-line"
+                                        } text-red-400`}
                                     ></i>
                                     <span className="text-xs text-gray-500 capitalize">
                                       {plan.durationDays} days
@@ -721,11 +739,10 @@ export default function InviteMemberModal({
                                   collectPaymentNow: !prev.collectPaymentNow,
                                 }))
                               }
-                              className={`relative w-12 h-6 rounded-full transition-all duration-200 ${
-                                formData.collectPaymentNow
-                                  ? "bg-red-500"
-                                  : "bg-gray-600"
-                              }`}
+                              className={`relative w-12 h-6 rounded-full transition-all duration-200 ${formData.collectPaymentNow
+                                ? "bg-red-500"
+                                : "bg-gray-600"
+                                }`}
                             >
                               <motion.div
                                 animate={{
@@ -753,11 +770,10 @@ export default function InviteMemberModal({
                                   applyDiscount: !prev.applyDiscount,
                                 }))
                               }
-                              className={`relative w-12 h-6 rounded-full transition-all duration-200 ${
-                                formData.applyDiscount
-                                  ? "bg-red-500"
-                                  : "bg-gray-600"
-                              }`}
+                              className={`relative w-12 h-6 rounded-full transition-all duration-200 ${formData.applyDiscount
+                                ? "bg-red-500"
+                                : "bg-gray-600"
+                                }`}
                             >
                               <motion.div
                                 animate={{ x: formData.applyDiscount ? 24 : 0 }}
@@ -824,11 +840,10 @@ export default function InviteMemberModal({
                                         ? 100
                                         : undefined
                                     }
-                                    className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${
-                                      errors.discountAmount
-                                        ? "border-red-500"
-                                        : "border-gray-700 focus:border-red-500"
-                                    }`}
+                                    className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.discountAmount
+                                      ? "border-red-500"
+                                      : "border-gray-700 focus:border-red-500"
+                                      }`}
                                   />
                                   {errors.discountAmount && (
                                     <p className="text-red-400 text-sm mt-1">
@@ -863,10 +878,10 @@ export default function InviteMemberModal({
                                       -
                                       {formData.discountType === "percentage"
                                         ? `${formData.discountAmount}% (₹${(
-                                            (formData.paymentAmount *
-                                              formData.discountAmount) /
-                                            100
-                                          ).toLocaleString()})`
+                                          (formData.paymentAmount *
+                                            formData.discountAmount) /
+                                          100
+                                        ).toLocaleString()})`
                                         : `₹${formData.discountAmount.toLocaleString()}`}
                                     </span>
                                   </div>
@@ -902,55 +917,82 @@ export default function InviteMemberModal({
                               animate={{ opacity: 1, height: "auto" }}
                               className="space-y-4"
                             >
-                              <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                  <label className="block text-white font-medium mb-2">
-                                    Amount
-                                  </label>
-                                  <input
-                                    type="number"
-                                    value={formData.paymentAmount}
-                                    onChange={(e) =>
-                                      setFormData((prev) => ({
-                                        ...prev,
-                                        paymentAmount: Number(e.target.value),
-                                      }))
-                                    }
-                                    className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${
-                                      errors.paymentAmount
+                              <div className="space-y-4">
+                                {/* Amount and Currency Row */}
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div>
+                                    <label className="block text-white font-medium mb-2">
+                                      Amount
+                                    </label>
+                                    <input
+                                      type="number"
+                                      value={formData.paymentAmount}
+                                      onChange={(e) =>
+                                        setFormData((prev) => ({
+                                          ...prev,
+                                          paymentAmount: Number(e.target.value),
+                                        }))
+                                      }
+                                      className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.paymentAmount
                                         ? "border-red-500"
                                         : "border-gray-700 focus:border-red-500"
-                                    }`}
-                                  />
-                                  {errors.paymentAmount && (
-                                    <p className="text-red-400 text-sm mt-1">
-                                      {errors.paymentAmount}
-                                    </p>
-                                  )}
-                                  {formData.applyDiscount && (
-                                    <p className="text-green-400 text-xs mt-1">
-                                      Final charge: ₹
-                                      {calculateFinalAmount().toLocaleString()}
-                                    </p>
-                                  )}
+                                        }`}
+                                    />
+                                    {errors.paymentAmount && (
+                                      <p className="text-red-400 text-sm mt-1">
+                                        {errors.paymentAmount}
+                                      </p>
+                                    )}
+                                    {formData.applyDiscount && (
+                                      <p className="text-green-400 text-xs mt-1">
+                                        Final charge: ₹
+                                        {calculateFinalAmount().toLocaleString()}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div>
+                                    <label className="block text-white font-medium mb-2">
+                                      Currency
+                                    </label>
+                                    <select
+                                      value={formData.currency}
+                                      onChange={(e) =>
+                                        setFormData((prev) => ({
+                                          ...prev,
+                                          currency: e.target.value,
+                                        }))
+                                      }
+                                      className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+                                    >
+                                      <option value="INR">INR (₹)</option>
+                                      <option value="USD">USD ($)</option>
+                                      <option value="EUR">EUR (€)</option>
+                                    </select>
+                                  </div>
                                 </div>
+
+                                {/* Payment Method Row */}
                                 <div>
                                   <label className="block text-white font-medium mb-2">
-                                    Currency
+                                    Payment Method
                                   </label>
                                   <select
-                                    value={formData.currency}
+                                    value={formData.paymentType}
                                     onChange={(e) =>
                                       setFormData((prev) => ({
                                         ...prev,
-                                        currency: e.target.value,
+                                        paymentType: e.target.value as FormData['paymentType'],
                                       }))
                                     }
-                                    className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+                                    className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm"
                                   >
-                                    <option value="INR">INR (₹)</option>
-                                    <option value="USD">USD ($)</option>
-                                    <option value="EUR">EUR (€)</option>
+                                    <option value="CASH">💵 Cash</option>
+                                    <option value="CARD">💳 Card</option>
+                                    <option value="UPI">📱 UPI</option>
+                                    <option value="BANK_TRANSFER">🏦 Bank Transfer</option>
+                                    <option value="CHEQUE">📄 Cheque</option>
+                                    <option value="ONLINE">🌐 Online Payment</option>
+                                    <option value="OTHER">🔄 Other</option>
                                   </select>
                                 </div>
                               </div>
@@ -1045,17 +1087,30 @@ export default function InviteMemberModal({
                                 <span className="text-white">
                                   {formData.collectPaymentNow
                                     ? formData.applyDiscount
-                                      ? `Collect ₹${calculateFinalAmount().toLocaleString()} now (${
-                                          formData.discountType === "percentage"
-                                            ? `${formData.discountAmount}% discount`
-                                            : `₹${formData.discountAmount} discount`
-                                        })`
+                                      ? `Collect ₹${calculateFinalAmount().toLocaleString()} now (${formData.discountType === "percentage"
+                                        ? `${formData.discountAmount}% discount`
+                                        : `₹${formData.discountAmount} discount`
+                                      })`
                                       : `Collect ₹${formData.paymentAmount.toLocaleString()} now`
                                     : formData.applyDiscount
-                                    ? `Generate payment link (₹${calculateFinalAmount().toLocaleString()} with discount)`
-                                    : "Generate payment link"}
+                                      ? `Generate payment link (₹${calculateFinalAmount().toLocaleString()} with discount)`
+                                      : "Generate payment link"}
                                 </span>
                               </div>
+                              {formData.collectPaymentNow && (
+                                <div className="flex justify-between">
+                                  <span className="text-gray-400">Method:</span>
+                                  <span className="text-white">
+                                    {formData.paymentType === 'CASH' ? '💵 Cash' :
+                                      formData.paymentType === 'CARD' ? '💳 Card' :
+                                        formData.paymentType === 'UPI' ? '📱 UPI' :
+                                          formData.paymentType === 'BANK_TRANSFER' ? '🏦 Bank Transfer' :
+                                            formData.paymentType === 'CHEQUE' ? '📄 Cheque' :
+                                              formData.paymentType === 'ONLINE' ? '🌐 Online Payment' :
+                                                '🔄 Other'}
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           </div>
 

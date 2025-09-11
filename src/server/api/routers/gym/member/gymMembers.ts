@@ -264,9 +264,27 @@ export const gymMembersRouter = router({
           const activeMembers = members.filter(
             (m) => m.status === "active"
           ).length;
-          const monthlyRevenue = members
-            .filter((m) => m.status === "active")
-            .reduce((sum, m) => sum + (m.plan?.price || 0), 0);
+          // Calculate actual monthly revenue from payments (current month)
+          const currentMonth = new Date();
+          const monthStart = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
+          const monthEnd = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0, 23, 59, 59, 999);
+
+          const monthlyPayments = await ctx.prisma.payment.aggregate({
+            where: {
+              gymId: input.gymId,
+              status: 'CAPTURED',
+              planScope: 'GYM',
+              createdAt: {
+                gte: monthStart,
+                lte: monthEnd,
+              },
+            },
+            _sum: {
+              finalAmount: true,
+            },
+          });
+
+          const monthlyRevenue = monthlyPayments._sum.finalAmount || 0;
           const avgVisitsPerMonth =
             totalMembers > 0
               ? Math.round(

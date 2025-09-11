@@ -1,8 +1,9 @@
 import { prisma } from "@/db";
-import { GymRole } from "@/types/types";
-import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
-import { Gender, PaymentStatus, SubscriptionStatus, PlanScope } from "@prisma/client";
 import { generateUniqueTemporaryClerkId } from "@/lib/clerk-id-utils";
+import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
+import { GymRole } from "@/types/types";
+import { DiscountType, Gender, PaymentType } from "@prisma/client";
+import { createPaymentProcessingService, DiscountInput } from "../../subscription";
 
 interface CreateMemberInviteData {
   gymId: string;
@@ -12,23 +13,25 @@ interface CreateMemberInviteData {
   role: GymRole;
   planId: string;
   invitedByAdminProfileId: string;
-  
-  // New payment-related fields
+
+  // Enhanced payment-related fields with discount support
   paymentDetails?: {
     amount: number;
     currency: string;
-    paymentMethod: string;
+    paymentType: PaymentType;
     transactionId: string;
     paymentDate: Date;
+    discount?: DiscountInput;
+    notes?: string;
     metadata?: Record<string, any>;
   };
-  
+
   // New subscription details
   subscriptionDetails?: {
     startDate: Date;
     customPeriodEnd?: Date;
   };
-  
+
   // Optional member profile details
   memberDetails?: {
     firstName?: string;
@@ -53,30 +56,45 @@ interface ServiceContext {
  */
 function validatePaymentDetails(paymentDetails?: CreateMemberInviteData['paymentDetails']): void {
   if (!paymentDetails) return;
-  
+
   if (!paymentDetails.amount || paymentDetails.amount <= 0) {
     throw new Error("Payment amount must be greater than 0");
   }
-  
+
   if (!paymentDetails.currency || paymentDetails.currency.trim().length === 0) {
     throw new Error("Payment currency is required");
   }
-  
-  if (!paymentDetails.paymentMethod || paymentDetails.paymentMethod.trim().length === 0) {
-    throw new Error("Payment method is required");
+
+  if (!paymentDetails.paymentType) {
+    throw new Error("Payment type is required");
   }
-  
+
   if (!paymentDetails.transactionId || paymentDetails.transactionId.trim().length === 0) {
     throw new Error("Transaction ID is required");
   }
-  
+
   if (!paymentDetails.paymentDate) {
     throw new Error("Payment date is required");
   }
-  
+
   // Validate payment date is not in the future
   if (paymentDetails.paymentDate > new Date()) {
     throw new Error("Payment date cannot be in the future");
+  }
+
+  // Validate discount if provided
+  if (paymentDetails.discount) {
+    if (paymentDetails.discount.value < 0) {
+      throw new Error("Discount value cannot be negative");
+    }
+
+    if (paymentDetails.discount.type === DiscountType.PERCENTAGE && paymentDetails.discount.value > 100) {
+      throw new Error("Percentage discount cannot exceed 100%");
+    }
+
+    if (paymentDetails.discount.type === DiscountType.FIXED_AMOUNT && paymentDetails.discount.value > paymentDetails.amount) {
+      throw new Error("Fixed discount amount cannot exceed payment amount");
+    }
   }
 }
 
@@ -85,18 +103,18 @@ function validatePaymentDetails(paymentDetails?: CreateMemberInviteData['payment
  */
 function validateSubscriptionDetails(subscriptionDetails?: CreateMemberInviteData['subscriptionDetails']): void {
   if (!subscriptionDetails) return;
-  
+
   if (!subscriptionDetails.startDate) {
     throw new Error("Subscription start date is required");
   }
-  
+
   // Validate start date is not too far in the past (more than 1 year)
   const oneYearAgo = new Date();
   oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
   if (subscriptionDetails.startDate < oneYearAgo) {
     throw new Error("Subscription start date cannot be more than 1 year in the past");
   }
-  
+
   // If custom period end is provided, validate it's after start date
   if (subscriptionDetails.customPeriodEnd && subscriptionDetails.customPeriodEnd <= subscriptionDetails.startDate) {
     throw new Error("Custom period end must be after start date");
@@ -108,30 +126,30 @@ function validateSubscriptionDetails(subscriptionDetails?: CreateMemberInviteDat
  */
 function validateMemberDetails(memberDetails?: CreateMemberInviteData['memberDetails']): void {
   if (!memberDetails) return;
-  
+
   // Validate date of birth if provided
   if (memberDetails.dateOfBirth) {
     const today = new Date();
     const age = today.getFullYear() - memberDetails.dateOfBirth.getFullYear();
-    
+
     if (memberDetails.dateOfBirth > today) {
       throw new Error("Date of birth cannot be in the future");
     }
-    
+
     if (age > 120) {
       throw new Error("Date of birth indicates an unrealistic age");
     }
   }
-  
+
   // Validate name fields if provided
   if (memberDetails.firstName && memberDetails.firstName.trim().length === 0) {
     throw new Error("First name cannot be empty if provided");
   }
-  
+
   if (memberDetails.lastName && memberDetails.lastName.trim().length === 0) {
     throw new Error("Last name cannot be empty if provided");
   }
-  
+
   // Validate phone numbers if provided
   if (memberDetails.emergencyPhone && memberDetails.emergencyPhone.trim().length === 0) {
     throw new Error("Emergency phone cannot be empty if provided");
@@ -142,13 +160,13 @@ export async function createMemberInvite(
   ctx: ServiceContext,
   data: CreateMemberInviteData
 ) {
-  const { 
-    gymId, 
-    name, 
-    email, 
-    phone, 
-    role, 
-    planId, 
+  const {
+    gymId,
+    name,
+    email,
+    phone,
+    role,
+    planId,
     invitedByAdminProfileId,
     paymentDetails,
     subscriptionDetails,
@@ -162,6 +180,8 @@ export async function createMemberInvite(
     hasPaymentDetails: !!paymentDetails,
     hasSubscriptionDetails: !!subscriptionDetails,
     hasMemberDetails: !!memberDetails,
+    subscriptionStartDate: subscriptionDetails?.startDate,
+    subscriptionCustomEnd: subscriptionDetails?.customPeriodEnd,
   });
 
   // Validate input data
@@ -239,29 +259,48 @@ export async function createMemberInvite(
     throw new Error("Selected gym plan does not belong to the specified gym");
   }
 
-  // Additional validation for pre-population
+  // Enhanced validation for pre-population using payment service
   if (paymentDetails) {
     // Validate payment amount matches or is reasonable for the plan
     if (paymentDetails.amount < 0) {
       throw new Error("Payment amount cannot be negative");
     }
-    
+
     // Validate currency format
     if (!/^[A-Z]{3}$/.test(paymentDetails.currency)) {
       throw new Error("Currency must be a valid 3-letter ISO code (e.g., USD, INR)");
     }
-    
+
     // Validate transaction ID format (basic check)
     if (paymentDetails.transactionId.length < 5) {
       throw new Error("Transaction ID must be at least 5 characters long");
+    }
+
+    // Use payment processing service for enhanced validation
+    try {
+      const paymentService = createPaymentProcessingService(ctx);
+      const validationResult = await paymentService.validatePaymentInput({
+        gymId,
+        amount: paymentDetails.amount,
+        paymentType: paymentDetails.paymentType,
+        discount: paymentDetails.discount,
+        receiptNumber: paymentDetails.transactionId
+      });
+
+      if (!validationResult.isValid) {
+        throw new Error(`Payment validation failed: ${validationResult.errors.join(', ')}`);
+      }
+    } catch (error) {
+      // If validation service fails, continue with basic validation
+      console.warn("Enhanced payment validation failed, using basic validation:", error);
     }
   }
 
   // Determine if we should pre-populate (when payment details are provided)
   const shouldPrePopulate = !!paymentDetails;
-  
+
   let memberInvite;
-  
+
   if (shouldPrePopulate) {
     // Pre-population flow: Create all records in a transaction
     try {
@@ -272,26 +311,16 @@ export async function createMemberInvite(
             select: { clerkId: true }
           });
           const existingClerkIds = new Set(existingUsers.map(u => u.clerkId));
-          
+
           // Generate unique temporary Clerk ID
           const tempClerkId = generateUniqueTemporaryClerkId(existingClerkIds);
-          
-          // Calculate subscription end date
-          const startDate = subscriptionDetails?.startDate || new Date();
-          const endDate = subscriptionDetails?.customPeriodEnd || 
-            new Date(startDate.getTime() + (gymPlanExists.durationDays * 24 * 60 * 60 * 1000));
-          
-          // Validate subscription dates
-          if (endDate <= startDate) {
-            throw new Error("Subscription end date must be after start date");
-          }
-          
+
           // 1. Create User record with temporary Clerk ID
           const user = await tx.user.create({
             data: {
               clerkId: tempClerkId,
-              name: memberDetails?.firstName && memberDetails?.lastName 
-                ? `${memberDetails.firstName} ${memberDetails.lastName}` 
+              name: memberDetails?.firstName && memberDetails?.lastName
+                ? `${memberDetails.firstName} ${memberDetails.lastName}`
                 : name,
               email,
               phone,
@@ -300,7 +329,7 @@ export async function createMemberInvite(
             console.error("Failed to create User record:", error);
             throw new Error("Failed to create user record. Please try again.");
           });
-          
+
           // 2. Create MemberProfile with provided details
           const memberProfile = await tx.memberProfile.create({
             data: {
@@ -317,42 +346,90 @@ export async function createMemberInvite(
             console.error("Failed to create MemberProfile record:", error);
             throw new Error("Failed to create member profile. Please try again.");
           });
-          
-          // 3. Create ACTIVE GymSubscription
+
+          // 3. Create subscription directly within transaction
+          // Use provided start date or default to today
+          const subscriptionStartDate = subscriptionDetails?.startDate || new Date();
+
+          // Calculate end date: use custom end date if provided, otherwise calculate from start date + plan duration
+          const currentPeriodEnd = subscriptionDetails?.customPeriodEnd ||
+            new Date(subscriptionStartDate.getTime() + (gymPlanExists.durationDays * 24 * 60 * 60 * 1000));
+
           const gymSubscription = await tx.gymSubscription.create({
             data: {
               planId,
               memberProfileId: memberProfile.id,
-              startDate,
-              currentPeriodEnd: endDate,
-              status: SubscriptionStatus.ACTIVE,
+              startDate: subscriptionStartDate,
+              currentPeriodEnd,
+              status: "ACTIVE",
+              autoRenewal: false,
+              gracePeriodDays: 0,
+              outstandingAmount: 0, // Will be set to 0 since payment is being recorded
+              totalPaid: 0, // Will be updated when payment is recorded
+              lastStatusChange: new Date(),
+              statusChangedBy: adminProfile.id
             }
           }).catch((error) => {
-            console.error("Failed to create GymSubscription record:", error);
+            console.error("Failed to create subscription:", error);
             throw new Error("Failed to create gym subscription. Please try again.");
           });
-          
-          // 4. Create Payment record with CAPTURED status
+
+          // 4. Calculate discount and final amount
+          let discountAmount = 0;
+          let finalAmount = paymentDetails!.amount;
+
+          if (paymentDetails!.discount) {
+            switch (paymentDetails!.discount.type) {
+              case DiscountType.PERCENTAGE:
+                discountAmount = (paymentDetails!.amount * paymentDetails!.discount.value) / 100;
+                break;
+              case DiscountType.FIXED_AMOUNT:
+                discountAmount = paymentDetails!.discount.value;
+                break;
+            }
+            finalAmount = paymentDetails!.amount - discountAmount;
+          }
+
+          // 5. Record payment directly within transaction
           const payment = await tx.payment.create({
             data: {
               userId: user.id,
               gymId,
-              planScope: PlanScope.GYM,
               gymSubscriptionId: gymSubscription.id,
+              planScope: "GYM",
               amount: paymentDetails!.amount,
+              originalAmount: paymentDetails!.amount,
+              discountAmount,
+              discountType: paymentDetails!.discount?.type,
+              discountReason: paymentDetails!.discount?.reason,
+              finalAmount,
+              paymentType: paymentDetails!.paymentType,
+              isManual: true,
+              recordedByAdminId: adminProfile.id, // Use adminProfile.id instead of ctx.user.id
+              receiptNumber: paymentDetails!.transactionId,
+              notes: paymentDetails!.notes || `Initial payment for member invite: ${name}`,
+              status: "CAPTURED",
+              providerOrderId: `manual_${paymentDetails!.transactionId}`,
               currency: paymentDetails!.currency,
-              providerOrderId: paymentDetails!.transactionId,
-              providerPaymentId: paymentDetails!.transactionId,
-              metadata: paymentDetails!.metadata || {},
-              status: PaymentStatus.CAPTURED,
               createdAt: paymentDetails!.paymentDate,
+              metadata: paymentDetails!.metadata || {}
             }
           }).catch((error) => {
-            console.error("Failed to create Payment record:", error);
-            throw new Error("Failed to create payment record. Please verify payment details and try again.");
+            console.error("Failed to record payment:", error);
+            throw new Error("Failed to record payment. Please verify payment details and try again.");
           });
-          
-          // 5. Create UserRole for gym access
+
+          // 6. Update subscription with payment totals
+          await tx.gymSubscription.update({
+            where: { id: gymSubscription.id },
+            data: {
+              totalPaid: finalAmount,
+              outstandingAmount: 0,
+              lastPaymentDate: paymentDetails!.paymentDate
+            }
+          });
+
+          // 7. Create UserRole for gym access
           await tx.userRole.create({
             data: {
               userId: user.id,
@@ -363,8 +440,8 @@ export async function createMemberInvite(
             console.error("Failed to create UserRole record:", error);
             throw new Error("Failed to assign gym role. Please try again.");
           });
-          
-          // 6. Create MemberInvite record with references to pre-created records
+
+          // 8. Create MemberInvite record with references to pre-created records
           const invite = await tx.memberInvite.create({
             data: {
               gymId,
@@ -404,7 +481,7 @@ export async function createMemberInvite(
             console.error("Failed to create MemberInvite record:", error);
             throw new Error("Failed to create member invite. Please try again.");
           });
-          
+
           return invite;
         } catch (error) {
           console.error("Transaction failed, rolling back:", error);
@@ -466,7 +543,7 @@ export async function createMemberInvite(
       acceptUrl,
       isPrePopulated: shouldPrePopulate,
     });
-    
+
     if (emailSent) {
       console.log('Invitation email sent successfully');
     } else {

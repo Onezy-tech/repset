@@ -44,6 +44,7 @@ model User {
 
   // Biometric relations
   fingerprintEnrollments FingerprintEnrollment[] // User's enrolled fingerprints
+  SubscriptionAuditLog   SubscriptionAuditLog[]
 
   // Indexes for performance optimization
   @@index([email]) // Optimize email lookups
@@ -89,10 +90,12 @@ model AdminProfile {
   managedGyms          Gym[]                 @relation("GymAdmins") // Gyms managed by this admin
 
   sentInvites         MemberInvite[] // Member invites sent by this admin
+  recordedPayments    Payment[]             @relation("AdminRecordedPayments") // Payments recorded by this admin
   createdAt           DateTime              @default(now()) // Profile creation time
   updatedAt           DateTime              @updatedAt // Last update time
   StaffRoleAssignment StaffRoleAssignment[] // Staff roles assigned by this admin
   StaffInvite         StaffInvite[]
+  Payment             Payment[]
 }
 
 // Member user profile - represents gym members/clients
@@ -380,6 +383,7 @@ model Gym {
   supportTickets         SupportTicket[]         @relation("GymSupportTickets") // Support tickets for this gym
   bridgeDevices          BridgeDevice[] // Bridge devices associated with this gym
   fingerprintEnrollments FingerprintEnrollment[] // Fingerprint enrollments for this gym
+  PaymentMethodConfig    PaymentMethodConfig[]
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -445,13 +449,36 @@ model GymSubscription {
   status                 SubscriptionStatus // Current subscription status
   payments               Payment[]          @relation("GymSubscriptionPayments") // Payment history
   memberInvites          MemberInvite[] // Member invites that created this subscription
-  createdAt              DateTime           @default(now()) // When subscription was created
-  updatedAt              DateTime           @updatedAt // Last update time
+
+  // Enhanced subscription management fields
+  autoRenewal        Boolean   @default(false)
+  gracePeriodDays    Int       @default(0)
+  suspendedAt        DateTime?
+  suspensionReason   String?
+  cancelledAt        DateTime?
+  cancellationReason String?
+  lastStatusChange   DateTime  @default(now())
+  statusChangedBy    String?
+  statusChangeReason String?
+
+  // Payment tracking
+  totalPaid         Float     @default(0)
+  outstandingAmount Float     @default(0)
+  lastPaymentDate   DateTime?
+
+  // Audit trail
+  auditLogs SubscriptionAuditLog[]
+
+  createdAt DateTime @default(now()) // When subscription was created
+  updatedAt DateTime @updatedAt // Last update time
 
   // Dashboard performance indexes
   @@index([planId, status]) // Optimize gym-scoped subscription queries by status
   @@index([status, startDate]) // Optimize member growth calculations
   @@index([createdAt]) // Optimize time-based queries for dashboard
+  @@index([autoRenewal])
+  @@index([suspendedAt])
+  @@index([lastPaymentDate])
 }
 
 // Payment transaction record
@@ -474,13 +501,38 @@ model Payment {
   metadata               Json? // Additional payment data
   status                 PaymentStatus // Current payment status
   memberInvites          MemberInvite[] // Member invites that created this payment
-  createdAt              DateTime              @default(now()) // When payment was created
-  updatedAt              DateTime              @updatedAt // Last update time
+
+  // New fields for manual payment management
+  paymentType       PaymentType   @default(CASH)
+  discountAmount    Float?        @default(0)
+  discountType      DiscountType?
+  discountReason    String?
+  originalAmount    Float?
+  finalAmount       Float? // Amount after discount (optional for backward compatibility)
+  isManual          Boolean       @default(true)
+  recordedByAdminId String?
+  recordedByAdmin   AdminProfile? @relation("AdminRecordedPayments", fields: [recordedByAdminId], references: [id])
+  receiptNumber     String?       @unique
+  notes             String?
+
+  // Future gateway integration fields
+  gatewayProvider      String? // "razorpay", "stripe", etc.
+  gatewayTransactionId String?
+  gatewayStatus        String?
+  gatewayResponse      Json?
+
+  createdAt      DateTime      @default(now()) // When payment was created
+  updatedAt      DateTime      @updatedAt // Last update time
+  AdminProfile   AdminProfile? @relation(fields: [adminProfileId], references: [id])
+  adminProfileId String?
 
   // Dashboard performance indexes
   @@index([gymId, status, createdAt]) // Optimize gym revenue queries by status and time
   @@index([status, createdAt]) // Optimize payment status and time-based queries
   @@index([gymSubscriptionId, createdAt]) // Optimize subscription payment history
+  @@index([paymentType])
+  @@index([recordedByAdminId])
+  @@index([receiptNumber])
 }
 
 // Determines whether payment is for platform or gym subscription
@@ -496,6 +548,21 @@ enum PaymentStatus {
   CAPTURED // Payment successfully completed
   FAILED // Payment failed or declined
   REFUNDED // Payment refunded to customer
+}
+
+enum PaymentType {
+  CASH
+  BANK_TRANSFER
+  UPI
+  CARD
+  CHEQUE
+  ONLINE
+  OTHER
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
 }
 
 model MemberInvite {
@@ -560,6 +627,51 @@ enum InviteStatus {
   ACCEPTED // Invite accepted, user created
   DECLINED // Invite declined by user
   EXPIRED // Invite expired without action
+}
+
+// Subscription audit log model for tracking all subscription changes
+model SubscriptionAuditLog {
+  id              String          @id @default(cuid())
+  subscriptionId  String
+  subscription    GymSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  action          AuditAction
+  oldValue        Json?
+  newValue        Json?
+  reason          String?
+  performedBy     String
+  performedByUser User            @relation(fields: [performedBy], references: [id])
+  createdAt       DateTime        @default(now())
+
+  @@index([subscriptionId])
+  @@index([performedBy])
+  @@index([createdAt])
+}
+
+enum AuditAction {
+  CREATED
+  STATUS_CHANGED
+  EXTENDED
+  SUSPENDED
+  CANCELLED
+  PAYMENT_RECORDED
+  DISCOUNT_APPLIED
+}
+
+// Payment method configuration for gym-specific payment method setup
+model PaymentMethodConfig {
+  id          String      @id @default(cuid())
+  gymId       String
+  gym         Gym         @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  type        PaymentType
+  isEnabled   Boolean     @default(true)
+  displayName String
+  description String?
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([gymId, type])
+  @@index([gymId])
 }
 
 // =============================================================================
