@@ -528,6 +528,159 @@ export const paymentManagementRouter = router({
         }),
 
     /**
+     * Recalculate subscription status based on payments
+     * Admin only - fixes subscriptions that may be out of sync
+     */
+    recalculateSubscriptionStatus: adminProcedure
+        .input(z.object({
+            gymId: z.string().min(1, "Gym ID is required"),
+            subscriptionId: z.string().min(1, "Subscription ID is required"),
+        }))
+        .mutation(async ({ ctx, input }) => {
+            try {
+                // Verify admin has access to this gym
+                await verifyGymAccess(ctx, input.gymId);
+
+                // Verify subscription belongs to this gym
+                const subscription = await ctx.prisma.gymSubscription.findFirst({
+                    where: {
+                        id: input.subscriptionId,
+                        plan: { gymId: input.gymId }
+                    }
+                });
+
+                if (!subscription) {
+                    throw new TRPCError({
+                        code: "NOT_FOUND",
+                        message: "Subscription not found or doesn't belong to this gym"
+                    });
+                }
+
+                const service = createPaymentProcessingService(createServiceContext(ctx), ctx.adminProfile?.id);
+                const updatedSubscription = await service.recalculateSubscriptionStatus(input.subscriptionId);
+
+                return {
+                    success: true,
+                    data: updatedSubscription,
+                    message: "Subscription status recalculated successfully"
+                };
+            } catch (error) {
+                if (error instanceof TRPCError) {
+                    throw error;
+                }
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: "Failed to recalculate subscription status",
+                    cause: error
+                });
+            }
+        }),
+
+    /**
+     * Fix subscription inconsistencies for a specific subscription
+     * Admin only - recalculates and fixes subscription totals and status
+     */
+    fixSubscription: adminProcedure
+        .input(z.object({
+            gymId: z.string().min(1, "Gym ID is required"),
+            subscriptionId: z.string().min(1, "Subscription ID is required"),
+        }))
+        .mutation(async ({ ctx, input }) => {
+            try {
+                // Verify admin has access to this gym
+                await verifyGymAccess(ctx, input.gymId);
+
+                // Verify subscription belongs to this gym
+                const subscription = await ctx.prisma.gymSubscription.findFirst({
+                    where: {
+                        id: input.subscriptionId,
+                        plan: { gymId: input.gymId }
+                    }
+                });
+
+                if (!subscription) {
+                    throw new TRPCError({
+                        code: "NOT_FOUND",
+                        message: "Subscription not found or doesn't belong to this gym"
+                    });
+                }
+
+                // Import the utility function
+                const { fixSubscriptionInconsistencies } = await import("@/server/services/gym/subscription/paymentProcessingService");
+
+                await fixSubscriptionInconsistencies(
+                    ctx.prisma,
+                    input.subscriptionId,
+                    ctx.adminProfile?.id
+                );
+
+                // Get updated subscription to return
+                const updatedSubscription = await ctx.prisma.gymSubscription.findUnique({
+                    where: { id: input.subscriptionId },
+                    include: {
+                        plan: true,
+                        memberProfile: { include: { user: true } },
+                        payments: { where: { status: 'CAPTURED' } }
+                    }
+                });
+
+                return {
+                    success: true,
+                    data: updatedSubscription,
+                    message: "Subscription fixed successfully"
+                };
+            } catch (error) {
+                if (error instanceof TRPCError) {
+                    throw error;
+                }
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: "Failed to fix subscription",
+                    cause: error
+                });
+            }
+        }),
+
+    /**
+     * Fix all subscription inconsistencies for a gym
+     * Admin only - bulk fix for all subscriptions in a gym
+     */
+    fixAllGymSubscriptions: adminProcedure
+        .input(z.object({
+            gymId: z.string().min(1, "Gym ID is required"),
+        }))
+        .mutation(async ({ ctx, input }) => {
+            try {
+                // Verify admin has access to this gym
+                await verifyGymAccess(ctx, input.gymId);
+
+                // Import the utility function
+                const { fixAllGymSubscriptions } = await import("@/server/services/gym/subscription/paymentProcessingService");
+
+                const result = await fixAllGymSubscriptions(
+                    ctx.prisma,
+                    input.gymId,
+                    ctx.adminProfile?.id
+                );
+
+                return {
+                    success: true,
+                    data: result,
+                    message: `Fixed ${result.fixed} out of ${result.total} subscriptions`
+                };
+            } catch (error) {
+                if (error instanceof TRPCError) {
+                    throw error;
+                }
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: "Failed to fix gym subscriptions",
+                    cause: error
+                });
+            }
+        }),
+
+    /**
      * Get payment summary statistics for a gym
      * Admin only - returns payment analytics and summary data
      */

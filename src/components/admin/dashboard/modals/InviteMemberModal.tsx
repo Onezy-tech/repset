@@ -322,7 +322,7 @@ export default function InviteMemberModal({
         // ...other invite data
       };
 
-      // Always add paymentDetails, even if not collecting payment now
+      // Only add paymentDetails if collecting payment now
       if (formData.collectPaymentNow) {
         const finalAmount = calculateFinalAmount();
         inviteData.paymentDetails = {
@@ -343,17 +343,8 @@ export default function InviteMemberModal({
             discountType: formData.discountType,
           },
         };
-      } else {
-        // Dummy paymentDetails for backend validation
-        inviteData.paymentDetails = {
-          amount: formData.paymentAmount > 0 ? formData.paymentAmount : 0,
-          currency: formData.currency || "INR",
-          paymentType: formData.paymentType || "ONLINE",
-          transactionId: `temp_${Date.now()}`,
-          paymentDate: new Date(),
-          metadata: {},
-        };
       }
+      // When collectPaymentNow is false, don't send paymentDetails at all
 
       // Add subscription details
       inviteData.subscriptionDetails = {
