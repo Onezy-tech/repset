@@ -34,7 +34,12 @@ interface StatusChangeFormData {
   cancellationReason?: string;
 }
 
-type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view';
+interface EditOutstandingFormData {
+  outstandingAmount: number;
+  reason: string;
+}
+
+type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view' | 'editOutstanding';
 
 export default function SubscriptionManagementModal({
   isOpen,
@@ -66,6 +71,11 @@ export default function SubscriptionManagementModal({
     reason: '',
     suspensionReason: '',
     cancellationReason: ''
+  });
+
+  const [editOutstandingForm, setEditOutstandingForm] = useState<EditOutstandingFormData>({
+    outstandingAmount: 0,
+    reason: ''
   });
 
   const params = useParams();
@@ -148,6 +158,31 @@ export default function SubscriptionManagementModal({
     }
   });
 
+  const recalculateSubscriptionMutation = api.gym.subscriptionManagement.recalculateSubscriptionTotals.useMutation({
+    onSuccess: () => {
+      toast.success('Subscription totals recalculated successfully');
+      refetchSubscriptions();
+      refetchHistory();
+      onSuccess();
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Failed to recalculate subscription totals');
+    }
+  });
+
+  const updateOutstandingMutation = api.gym.subscriptionManagement.updateOutstandingAmount.useMutation({
+    onSuccess: () => {
+      toast.success('Outstanding amount updated successfully');
+      refetchSubscriptions();
+      refetchHistory();
+      onSuccess();
+      setMode('view');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Failed to update outstanding amount');
+    }
+  });
+
 
 
   // Reset form when modal opens/closes
@@ -190,6 +225,10 @@ export default function SubscriptionManagementModal({
       reason: '',
       suspensionReason: '',
       cancellationReason: ''
+    });
+    setEditOutstandingForm({
+      outstandingAmount: 0,
+      reason: ''
     });
   };
 
@@ -263,6 +302,47 @@ export default function SubscriptionManagementModal({
         subscriptionId: selectedSubscriptionId,
         extensionDays: extensionForm.extensionDays,
         reason: extensionForm.reason
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRecalculateSubscription = async () => {
+    if (!selectedSubscriptionId) {
+      toast.error('No subscription selected');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await recalculateSubscriptionMutation.mutateAsync({
+        gymId,
+        subscriptionId: selectedSubscriptionId
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleUpdateOutstanding = async () => {
+    if (!selectedSubscriptionId || !editOutstandingForm.reason) {
+      toast.error('Please provide a reason for the outstanding amount change');
+      return;
+    }
+
+    if (editOutstandingForm.outstandingAmount < 0) {
+      toast.error('Outstanding amount cannot be negative');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await updateOutstandingMutation.mutateAsync({
+        gymId,
+        subscriptionId: selectedSubscriptionId,
+        outstandingAmount: editOutstandingForm.outstandingAmount,
+        reason: editOutstandingForm.reason
       });
     } finally {
       setIsLoading(false);
@@ -526,7 +606,32 @@ export default function SubscriptionManagementModal({
 
                             {/* Payment Summary */}
                             <div className="mt-6 pt-6 border-t border-gray-700">
-                              <h4 className="text-md font-medium text-white mb-3">Payment Summary</h4>
+                              <div className="flex items-center justify-between mb-3">
+                                <h4 className="text-md font-medium text-white">Payment Summary</h4>
+                                <div className="flex gap-2">
+                                  <button
+                                    onClick={handleRecalculateSubscription}
+                                    disabled={isLoading}
+                                    className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 border border-blue-500/30 rounded-lg text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                  >
+                                    <i className="ri-refresh-line"></i>
+                                    Recalculate
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      setEditOutstandingForm({
+                                        outstandingAmount: currentSubscription.outstandingAmount,
+                                        reason: ''
+                                      });
+                                      setMode('editOutstanding');
+                                    }}
+                                    className="px-3 py-1.5 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 border border-orange-500/30 rounded-lg text-sm transition-all duration-200 flex items-center gap-2"
+                                  >
+                                    <i className="ri-edit-line"></i>
+                                    Edit Outstanding
+                                  </button>
+                                </div>
+                              </div>
                               <div className="grid grid-cols-3 gap-4">
                                 <div>
                                   <label className="text-sm text-gray-400">Total Paid</label>
@@ -990,6 +1095,120 @@ export default function SubscriptionManagementModal({
                             <p className="text-gray-400">No history available</p>
                           </div>
                         )}
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Edit Outstanding Mode */}
+                  {mode === 'editOutstanding' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-6"
+                    >
+                      <div className="bg-gray-800/30 rounded-xl p-6">
+                        <h3 className="text-lg font-bold text-white mb-6">Edit Outstanding Amount</h3>
+
+                        <div className="space-y-4">
+                          {/* Current Outstanding */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Current Outstanding Amount
+                            </label>
+                            <div className="text-red-400 font-medium text-lg">
+                              ₹{currentSubscription?.outstandingAmount.toLocaleString()}
+                            </div>
+                          </div>
+
+                          {/* New Outstanding Amount */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              New Outstanding Amount *
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={editOutstandingForm.outstandingAmount}
+                              onChange={(e) => setEditOutstandingForm(prev => ({
+                                ...prev,
+                                outstandingAmount: parseFloat(e.target.value) || 0
+                              }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
+                              placeholder="Enter new outstanding amount"
+                            />
+                          </div>
+
+                          {/* Impact Preview */}
+                          {currentSubscription && (
+                            <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                              <h4 className="text-blue-400 font-medium mb-2">Impact Preview</h4>
+                              <div className="space-y-2 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-400">Plan Price:</span>
+                                  <span className="text-white">₹{currentSubscription.plan.price.toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-400">New Outstanding:</span>
+                                  <span className="text-red-400">₹{editOutstandingForm.outstandingAmount.toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-400">New Total Paid:</span>
+                                  <span className="text-green-400">
+                                    ₹{Math.max(0, currentSubscription.plan.price - editOutstandingForm.outstandingAmount).toLocaleString()}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-400">New Status:</span>
+                                  <span className={editOutstandingForm.outstandingAmount === 0 ? "text-green-400" : "text-yellow-400"}>
+                                    {editOutstandingForm.outstandingAmount === 0 ? "ACTIVE" : "INACTIVE"}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Reason */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Reason for Change *
+                            </label>
+                            <textarea
+                              value={editOutstandingForm.reason}
+                              onChange={(e) => setEditOutstandingForm(prev => ({ ...prev, reason: e.target.value }))}
+                              rows={3}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 resize-none"
+                              placeholder="Provide a reason for changing the outstanding amount..."
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex gap-3 mt-6">
+                          <button
+                            onClick={handleUpdateOutstanding}
+                            disabled={isLoading || !editOutstandingForm.reason || editOutstandingForm.outstandingAmount < 0}
+                            className="flex-1 px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:from-gray-600 disabled:to-gray-700 text-white rounded-lg transition-all duration-200 disabled:cursor-not-allowed"
+                          >
+                            {isLoading ? (
+                              <>
+                                <div className="animate-spin w-4 h-4 border-2 border-white/30 border-t-white rounded-full mr-2 inline-block"></div>
+                                Updating...
+                              </>
+                            ) : (
+                              <>
+                                <i className="ri-save-line mr-2"></i>
+                                Update Outstanding
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={() => setMode('view')}
+                            disabled={isLoading}
+                            className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            Cancel
+                          </button>
+                        </div>
                       </div>
                     </motion.div>
                   )}

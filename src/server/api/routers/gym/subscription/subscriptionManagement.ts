@@ -562,6 +562,82 @@ export const subscriptionManagementRouter = router({
     }),
 
   /**
+   * Manually update outstanding amount for a subscription
+   * Admin only - allows manual override of outstanding amount with audit logging
+   */
+  updateOutstandingAmount: adminProcedure
+    .input(z.object({
+      gymId: z.string().min(1, "Gym ID is required"),
+      subscriptionId: z.string().min(1, "Subscription ID is required"),
+      outstandingAmount: z.number().min(0, "Outstanding amount cannot be negative"),
+      reason: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createSubscriptionManagementService(createServiceContext(ctx));
+
+        // Verify admin has access to this subscription
+        await verifyAdminSubscriptionAccess(ctx, input.subscriptionId);
+
+        const updatedSubscription = await service.updateOutstandingAmount(
+          input.subscriptionId,
+          input.outstandingAmount,
+          input.reason
+        );
+
+        return {
+          success: true,
+          data: updatedSubscription,
+          message: "Outstanding amount updated successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update outstanding amount",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Recalculate subscription totals based on actual payments
+   * Admin only - fixes inconsistencies between payments and subscription totals
+   */
+  recalculateSubscriptionTotals: adminProcedure
+    .input(z.object({
+      gymId: z.string().min(1, "Gym ID is required"),
+      subscriptionId: z.string().min(1, "Subscription ID is required"),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createSubscriptionManagementService(createServiceContext(ctx));
+
+        // Verify admin has access to this subscription
+        await verifyAdminSubscriptionAccess(ctx, input.subscriptionId);
+
+        const updatedSubscription = await service.recalculateSubscriptionTotals(input.subscriptionId);
+
+        return {
+          success: true,
+          data: updatedSubscription,
+          message: "Subscription totals recalculated successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to recalculate subscription totals",
+          cause: error
+        });
+      }
+    }),
+
+  /**
    * Get member's subscription for a specific gym
    * Gym member access - allows members to view their own subscription
    */

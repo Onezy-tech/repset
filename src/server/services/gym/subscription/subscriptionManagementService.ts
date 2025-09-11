@@ -503,6 +503,189 @@ export class SubscriptionManagementService {
     }
 
     /**
+     * Manually updates outstanding amount for a subscription
+     * Admin only - allows manual override of outstanding amount
+     */
+    async updateOutstandingAmount(subscriptionId: string, newOutstandingAmount: number, reason?: string) {
+        const subscription = await this.prisma.gymSubscription.findUnique({
+            where: { id: subscriptionId },
+            include: { plan: true }
+        });
+
+        if (!subscription) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Subscription not found"
+            });
+        }
+
+        if (newOutstandingAmount < 0) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Outstanding amount cannot be negative"
+            });
+        }
+
+        const oldValue = {
+            outstandingAmount: subscription.outstandingAmount,
+            totalPaid: subscription.totalPaid
+        };
+
+        // Calculate new total paid based on plan price and outstanding amount
+        const newTotalPaid = subscription.plan.price - newOutstandingAmount;
+
+        // Determine if status should change
+        let newStatus = subscription.status;
+        let newPeriodEnd = subscription.currentPeriodEnd;
+
+        if (newOutstandingAmount === 0 && subscription.status !== 'ACTIVE') {
+            // Fully paid - activate subscription
+            newStatus = 'ACTIVE';
+            const baseDate = new Date();
+            newPeriodEnd = new Date(baseDate);
+            newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
+        } else if (newOutstandingAmount > 0 && subscription.status === 'ACTIVE') {
+            // Has outstanding amount - set to inactive
+            newStatus = 'INACTIVE';
+        }
+
+        // Update subscription
+        const updatedSubscription = await this.prisma.gymSubscription.update({
+            where: { id: subscriptionId },
+            data: {
+                outstandingAmount: newOutstandingAmount,
+                totalPaid: Math.max(0, newTotalPaid), // Ensure totalPaid is not negative
+                status: newStatus,
+                currentPeriodEnd: newPeriodEnd,
+                lastStatusChange: newStatus !== subscription.status ? new Date() : subscription.lastStatusChange,
+                statusChangedBy: newStatus !== subscription.status ? this.userId : subscription.statusChangedBy
+            },
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        // Create audit log
+        await this.createAuditLog({
+            subscriptionId,
+            action: 'PAYMENT_RECORDED',
+            oldValue,
+            newValue: {
+                outstandingAmount: updatedSubscription.outstandingAmount,
+                totalPaid: updatedSubscription.totalPaid,
+                status: updatedSubscription.status
+            },
+            reason: reason || 'Manual outstanding amount update'
+        });
+
+        return updatedSubscription;
+    }
+
+    /**
+     * Recalculates subscription totals based on actual payments
+     * Fixes any inconsistencies between payments and subscription totals
+     */
+    async recalculateSubscriptionTotals(subscriptionId: string) {
+        return await this.prisma.$transaction(async (tx) => {
+            const subscription = await tx.gymSubscription.findUnique({
+                where: { id: subscriptionId },
+                include: { plan: true }
+            });
+
+            if (!subscription) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Subscription not found"
+                });
+            }
+
+            // Get all captured payments for this subscription
+            const allPayments = await tx.payment.findMany({
+                where: {
+                    gymSubscriptionId: subscriptionId,
+                    status: 'CAPTURED'
+                }
+            });
+
+            const actualTotalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
+            const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid);
+
+            const oldValue = {
+                totalPaid: subscription.totalPaid,
+                outstandingAmount: subscription.outstandingAmount,
+                status: subscription.status
+            };
+
+            // Determine correct status
+            let newStatus = subscription.status;
+            let newPeriodEnd = subscription.currentPeriodEnd;
+
+            if (actualTotalPaid >= subscription.plan.price) {
+                // Fully paid - should be ACTIVE
+                if (subscription.status !== 'ACTIVE') {
+                    newStatus = 'ACTIVE';
+                    const baseDate = new Date();
+                    newPeriodEnd = new Date(baseDate);
+                    newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
+                }
+            } else if (actualTotalPaid > 0) {
+                // Partially paid - should be INACTIVE
+                if (subscription.status === 'ACTIVE') {
+                    newStatus = 'INACTIVE';
+                }
+            } else {
+                // No payments - should be INACTIVE
+                newStatus = 'INACTIVE';
+            }
+
+            // Update subscription
+            const updatedSubscription = await tx.gymSubscription.update({
+                where: { id: subscriptionId },
+                data: {
+                    totalPaid: actualTotalPaid,
+                    outstandingAmount: newOutstandingAmount,
+                    status: newStatus,
+                    currentPeriodEnd: newPeriodEnd,
+                    lastStatusChange: newStatus !== subscription.status ? new Date() : subscription.lastStatusChange,
+                    statusChangedBy: newStatus !== subscription.status ? this.userId : subscription.statusChangedBy,
+                    lastPaymentDate: allPayments.length > 0 ? allPayments[allPayments.length - 1]?.createdAt : subscription.lastPaymentDate
+                },
+                include: {
+                    plan: { include: { gym: true } },
+                    memberProfile: { include: { user: true } }
+                }
+            });
+
+            // Create audit log
+            await this.createAuditLog({
+                subscriptionId,
+                action: 'PAYMENT_RECORDED',
+                oldValue,
+                newValue: {
+                    totalPaid: updatedSubscription.totalPaid,
+                    outstandingAmount: updatedSubscription.outstandingAmount,
+                    status: updatedSubscription.status
+                },
+                reason: `Recalculated from ${allPayments.length} payments totaling ₹${actualTotalPaid}`
+            });
+
+            console.log(`Subscription ${subscriptionId} recalculated:`, {
+                oldTotalPaid: subscription.totalPaid,
+                newTotalPaid: actualTotalPaid,
+                oldOutstanding: subscription.outstandingAmount,
+                newOutstanding: newOutstandingAmount,
+                oldStatus: subscription.status,
+                newStatus: updatedSubscription.status,
+                planPrice: subscription.plan.price,
+                paymentCount: allPayments.length
+            });
+
+            return updatedSubscription;
+        });
+    }
+
+    /**
      * Processes expired subscriptions (for scheduled tasks)
      */
     async processExpiredSubscriptions(gymId: string) {
