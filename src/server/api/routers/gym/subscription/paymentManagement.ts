@@ -141,8 +141,7 @@ export const paymentManagementRouter = router({
     recordPayment: adminProcedure
         .input(recordPaymentSchema)
         .mutation(async ({ ctx, input }) => {
-            console.log('PaymentManagement.recordPayment called with input:', JSON.stringify(input, null, 2));
-            console.log('Admin profile ID from context:', ctx.adminProfile?.id);
+
 
             try {
                 // Verify admin has access to this gym
@@ -151,7 +150,6 @@ export const paymentManagementRouter = router({
                 const service = createPaymentProcessingService(createServiceContext(ctx), ctx.adminProfile?.id);
 
                 // Verify member belongs to this gym (has subscription or invite)
-                console.log('Looking for member profile with ID:', input.memberProfileId);
                 const memberProfile = await ctx.prisma.memberProfile.findFirst({
                     where: {
                         id: input.memberProfileId,
@@ -175,9 +173,7 @@ export const paymentManagementRouter = router({
                     }
                 });
 
-                console.log('Found member profile:', memberProfile?.id);
                 if (!memberProfile) {
-                    console.error('Member profile not found for ID:', input.memberProfileId);
                     throw new TRPCError({
                         code: "NOT_FOUND",
                         message: "Member not found or not associated with this gym"

@@ -148,12 +148,18 @@ export default function PaymentRecordingModal({
             return;
         }
 
+        // Use provided subscriptionId or find active subscription
+        let targetSubscriptionId = subscriptionId;
+        if (!targetSubscriptionId && activeSubscription) {
+            targetSubscriptionId = activeSubscription.id;
+        }
+
         setIsLoading(true);
         try {
             await recordPaymentMutation.mutateAsync({
                 gymId,
                 memberProfileId: memberId,
-                subscriptionId: subscriptionId || undefined,
+                subscriptionId: targetSubscriptionId || undefined,
                 amount: paymentForm.amount,
                 paymentType: paymentForm.paymentType,
                 discount: paymentForm.discount,
@@ -322,6 +328,14 @@ export default function PaymentRecordingModal({
                                             <div className="text-xs text-gray-400 mb-1">Active Plan</div>
                                             <div className="text-white text-sm font-medium">{activeSubscription.plan.name}</div>
                                             <div className="text-gray-400 text-xs">₹{activeSubscription.plan.price.toLocaleString()}</div>
+                                            <div className="text-xs text-gray-400 mt-1">
+                                                Status: <span className="text-green-400">{activeSubscription.status}</span>
+                                            </div>
+                                            {activeSubscription.currentPeriodEnd && (
+                                                <div className="text-xs text-gray-400">
+                                                    Expires: {formatDate(activeSubscription.currentPeriodEnd)}
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </div>

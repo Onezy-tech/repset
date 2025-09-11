@@ -7,8 +7,8 @@ import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import MemberCard from './MemberCard';
 import MemberTableRow from './MemberTableRow';
-import SubscriptionManagementModal from './SubscriptionManagementModal';
 import PaymentRecordingModal from './PaymentRecordingModal';
+import SubscriptionManagementModal from './SubscriptionManagementModal';
 
 interface Member {
   id: string;
@@ -24,6 +24,7 @@ interface Member {
     duration: string;
   };
   subscription?: {
+    id?: string;
     status: string;
     currentPeriodEnd?: string | Date;
     nextBilling?: string | Date;
@@ -143,6 +144,7 @@ export default function MembersDirectory({
         duration: '30 days', // Default duration since durationDays not available
       } : undefined,
       subscription: apiMember.subscription ? {
+        id: apiMember.subscription.id,
         status: apiMember.subscription.status.toLowerCase(),
         currentPeriodEnd: apiMember.subscription.endDate,
         nextBilling: apiMember.subscription.endDate,
@@ -649,6 +651,11 @@ export default function MembersDirectory({
       <PaymentRecordingModal
         isOpen={showPaymentModal}
         memberId={selectedMemberForPayment}
+        subscriptionId={
+          selectedMemberForPayment
+            ? allMembers.find(m => m.id === selectedMemberForPayment)?.subscription?.id
+            : null
+        }
         onClose={handleClosePaymentModal}
         onSuccess={handlePaymentSuccess}
       />

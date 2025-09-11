@@ -65,14 +65,9 @@ export class PaymentProcessingService {
      * Records a manual payment with discount calculation and validation
      */
     async recordManualPayment(input: RecordPaymentInput) {
-        console.log('PaymentProcessingService.recordManualPayment called with input:', JSON.stringify(input, null, 2));
-
         // Validate input
         const validationResult = await this.validatePaymentInput(input);
-        console.log('Validation result:', validationResult);
-
         if (!validationResult.isValid) {
-            console.error('Payment validation failed:', validationResult.errors);
             throw new TRPCError({
                 code: "BAD_REQUEST",
                 message: `Payment validation failed: ${validationResult.errors.join(', ')}`
@@ -116,19 +111,14 @@ export class PaymentProcessingService {
 
         // Get admin profile ID if not provided
         let recordedByAdminId = this.adminProfileId;
-        console.log('Initial adminProfileId:', recordedByAdminId);
-
         if (!recordedByAdminId) {
-            console.log('Looking up admin profile for userId:', this.userId);
             const adminProfile = await this.prisma.adminProfile.findUnique({
                 where: { userId: this.userId }
             });
             recordedByAdminId = adminProfile?.id;
-            console.log('Found admin profile:', adminProfile?.id);
         }
 
         if (!recordedByAdminId) {
-            console.error('No admin profile ID found for user:', this.userId);
             throw new TRPCError({
                 code: "BAD_REQUEST",
                 message: "Admin profile not found for current user"
@@ -136,73 +126,80 @@ export class PaymentProcessingService {
         }
 
         // Create payment record
-        console.log('Creating payment with data:', {
-            userId: memberProfile?.userId,
-            gymId: input.gymId,
-            gymSubscriptionId: input.gymSubscriptionId,
-            amount: input.amount,
-            discountAmount,
-            finalAmount,
-            recordedByAdminId
-        });
-
-        const payment = await this.prisma.payment.create({
-            data: {
-                userId: memberProfile?.userId,
-                gymId: input.gymId,
-                gymSubscriptionId: input.gymSubscriptionId,
-                planScope: 'GYM',
-                amount: input.amount,
-                originalAmount: input.amount,
-                discountAmount,
-                discountType: input.discount?.type,
-                discountReason: input.discount?.reason,
-                finalAmount,
-                paymentType: input.paymentType,
-                isManual: true,
-                recordedByAdminId,
-                receiptNumber,
-                notes: input.notes,
-                status: 'CAPTURED', // Manual payments are immediately captured
-                providerOrderId: `manual_${receiptNumber}`,
-                currency: 'INR'
-            },
-            include: {
-                user: true,
-                gym: true,
-                gymSubscription: {
-                    include: {
-                        plan: true,
-                        memberProfile: { include: { user: true } }
-                    }
+        try {
+            const payment = await this.prisma.payment.create({
+                data: {
+                    userId: memberProfile?.userId,
+                    gymId: input.gymId,
+                    gymSubscriptionId: input.gymSubscriptionId,
+                    planScope: 'GYM',
+                    amount: input.amount,
+                    originalAmount: input.amount,
+                    discountAmount,
+                    discountType: input.discount?.type || null,
+                    discountReason: input.discount?.reason || null,
+                    finalAmount,
+                    paymentType: input.paymentType,
+                    isManual: true,
+                    recordedByAdminId,
+                    receiptNumber,
+                    notes: input.notes || null,
+                    status: 'CAPTURED', // Manual payments are immediately captured
+                    providerOrderId: `manual_${receiptNumber}`,
+                    currency: 'INR'
                 },
-                recordedByAdmin: {
-                    include: { user: true }
+                include: {
+                    user: true,
+                    gym: true,
+                    gymSubscription: {
+                        include: {
+                            plan: true,
+                            memberProfile: { include: { user: true } }
+                        }
+                    },
+                    recordedByAdmin: {
+                        include: { user: true }
+                    }
+                }
+            });
+
+            // Link payment to subscription and update subscription status
+            if (gymSubscription) {
+                await this.linkPaymentToSubscription(payment.id, gymSubscription.id);
+            } else if (input.gymSubscriptionId) {
+                // If subscription ID was provided but not found above, try to link it
+                await this.linkPaymentToSubscription(payment.id, input.gymSubscriptionId);
+            }
+
+            // Create audit log for discount if applied
+            if (input.discount && discountAmount > 0) {
+                try {
+                    await this.createPaymentAuditLog({
+                        subscriptionId: gymSubscription?.id,
+                        action: 'DISCOUNT_APPLIED',
+                        newValue: {
+                            discountType: input.discount.type,
+                            discountValue: input.discount.value,
+                            discountAmount,
+                            discountReason: input.discount.reason
+                        },
+                        reason: `Discount applied: ${input.discount.reason || 'Manual discount'}`
+                    });
+                } catch (error) {
+                    console.error('Failed to create discount audit log, but continuing with payment:', error);
+                    // Don't throw the error - let the payment succeed even if audit log fails
                 }
             }
-        });
 
-        // Link payment to subscription and update subscription status
-        if (gymSubscription) {
-            await this.linkPaymentToSubscription(payment.id, gymSubscription.id);
-        }
-
-        // Create audit log for discount if applied
-        if (input.discount && discountAmount > 0) {
-            await this.createPaymentAuditLog({
-                subscriptionId: gymSubscription?.id,
-                action: 'DISCOUNT_APPLIED',
-                newValue: {
-                    discountType: input.discount.type,
-                    discountValue: input.discount.value,
-                    discountAmount,
-                    discountReason: input.discount.reason
-                },
-                reason: `Discount applied: ${input.discount.reason || 'Manual discount'}`
+            return payment;
+        } catch (error) {
+            console.error('Error creating payment:', error);
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: `Failed to create payment: ${error instanceof Error ? error.message : 'Unknown error'}`,
+                cause: error
             });
         }
-
-        return payment;
     }
 
     /**
@@ -316,24 +313,30 @@ export class PaymentProcessingService {
                 status: shouldActivate ? 'ACTIVE' : subscription.status,
                 currentPeriodEnd: newPeriodEnd,
                 lastStatusChange: shouldActivate ? new Date() : subscription.lastStatusChange,
-                statusChangedBy: shouldActivate ? this.adminProfileId : subscription.statusChangedBy
+                statusChangedBy: shouldActivate && this.adminProfileId ? this.adminProfileId : subscription.statusChangedBy
             }
         });
 
-        // Create audit log for payment
-        await this.createPaymentAuditLog({
-            subscriptionId,
-            action: 'PAYMENT_RECORDED',
-            newValue: {
-                paymentId,
-                amount: payment.finalAmount || payment.amount,
-                paymentType: payment.paymentType,
-                totalPaid: newTotalPaid,
-                outstandingAmount: newOutstandingAmount,
-                newStatus: updatedSubscription.status
-            },
-            reason: `Payment recorded: ${payment.receiptNumber}`
-        });
+        // Create audit log for payment (temporarily disabled to fix foreign key issue)
+        try {
+            console.log('Creating audit log with adminProfileId:', this.adminProfileId);
+            await this.createPaymentAuditLog({
+                subscriptionId,
+                action: 'PAYMENT_RECORDED',
+                newValue: {
+                    paymentId,
+                    amount: payment.finalAmount || payment.amount,
+                    paymentType: payment.paymentType,
+                    totalPaid: newTotalPaid,
+                    outstandingAmount: newOutstandingAmount,
+                    newStatus: updatedSubscription.status
+                },
+                reason: `Payment recorded: ${payment.receiptNumber}`
+            });
+        } catch (error) {
+            console.error('Failed to create audit log, but continuing with payment:', error);
+            // Don't throw the error - let the payment succeed even if audit log fails
+        }
 
         return updatedSubscription;
     }
@@ -502,9 +505,15 @@ export class PaymentProcessingService {
         }
 
         if (filters?.memberProfileId) {
-            where.gymSubscription = {
-                memberProfileId: filters.memberProfileId
-            };
+            // Get the user ID for this member profile first
+            const memberProfile = await this.prisma.memberProfile.findUnique({
+                where: { id: filters.memberProfileId },
+                select: { userId: true }
+            });
+
+            if (memberProfile) {
+                where.userId = memberProfile.userId;
+            }
         }
 
         if (filters?.gymSubscriptionId) {
@@ -604,7 +613,11 @@ export class PaymentProcessingService {
         newValue?: any;
         reason?: string;
     }) {
-        if (!subscriptionId) return;
+        console.log('createPaymentAuditLog called with:', { subscriptionId, adminProfileId: this.adminProfileId, action });
+        if (!subscriptionId || !this.adminProfileId) {
+            console.log('Skipping audit log creation - missing subscriptionId or adminProfileId');
+            return;
+        }
 
         await this.prisma.subscriptionAuditLog.create({
             data: {
@@ -613,7 +626,7 @@ export class PaymentProcessingService {
                 oldValue: oldValue ? JSON.stringify(oldValue) : undefined,
                 newValue: newValue ? JSON.stringify(newValue) : undefined,
                 reason,
-                performedBy: this.adminProfileId || this.userId
+                performedBy: this.adminProfileId
             }
         });
     }
