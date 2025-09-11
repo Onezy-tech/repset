@@ -39,7 +39,12 @@ interface EditOutstandingFormData {
   reason: string;
 }
 
-type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view' | 'editOutstanding';
+interface UpgradeSubscriptionFormData {
+  newPlanId: string;
+  reason: string;
+}
+
+type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view' | 'editOutstanding' | 'upgrade';
 
 export default function SubscriptionManagementModal({
   isOpen,
@@ -75,6 +80,11 @@ export default function SubscriptionManagementModal({
 
   const [editOutstandingForm, setEditOutstandingForm] = useState<EditOutstandingFormData>({
     outstandingAmount: 0,
+    reason: ''
+  });
+
+  const [upgradeForm, setUpgradeForm] = useState<UpgradeSubscriptionFormData>({
+    newPlanId: '',
     reason: ''
   });
 
@@ -183,6 +193,19 @@ export default function SubscriptionManagementModal({
     }
   });
 
+  const upgradeSubscriptionMutation = api.gym.subscriptionManagement.upgradeSubscription.useMutation({
+    onSuccess: () => {
+      toast.success('Subscription plan updated successfully');
+      refetchSubscriptions();
+      refetchHistory();
+      onSuccess();
+      setMode('view');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Failed to upgrade subscription');
+    }
+  });
+
 
 
   // Reset form when modal opens/closes
@@ -228,6 +251,10 @@ export default function SubscriptionManagementModal({
     });
     setEditOutstandingForm({
       outstandingAmount: 0,
+      reason: ''
+    });
+    setUpgradeForm({
+      newPlanId: '',
       reason: ''
     });
   };
@@ -343,6 +370,25 @@ export default function SubscriptionManagementModal({
         subscriptionId: selectedSubscriptionId,
         outstandingAmount: editOutstandingForm.outstandingAmount,
         reason: editOutstandingForm.reason
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleUpgradeSubscription = async () => {
+    if (!selectedSubscriptionId || !upgradeForm.newPlanId || !upgradeForm.reason) {
+      toast.error('Please select a new plan and provide a reason');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await upgradeSubscriptionMutation.mutateAsync({
+        gymId,
+        subscriptionId: selectedSubscriptionId,
+        newPlanId: upgradeForm.newPlanId,
+        reason: upgradeForm.reason
       });
     } finally {
       setIsLoading(false);
@@ -497,6 +543,17 @@ export default function SubscriptionManagementModal({
                         <span>Extend Subscription</span>
                       </button>
                     )}
+
+                    <button
+                      onClick={() => setMode('upgrade')}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-200 ${mode === 'upgrade'
+                        ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
+                        : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
+                        }`}
+                    >
+                      <i className="ri-arrow-up-line"></i>
+                      <span>Upgrade Subscription</span>
+                    </button>
 
                     <button
                       onClick={() => setMode('history')}
@@ -1198,6 +1255,177 @@ export default function SubscriptionManagementModal({
                               <>
                                 <i className="ri-save-line mr-2"></i>
                                 Update Outstanding
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={() => setMode('view')}
+                            disabled={isLoading}
+                            className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Upgrade Subscription Mode */}
+                  {mode === 'upgrade' && currentSubscription && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-6"
+                    >
+                      <div className="bg-gray-800/30 rounded-xl p-6">
+                        <h3 className="text-lg font-bold text-white mb-6">Upgrade/Downgrade Subscription</h3>
+
+                        <div className="space-y-4">
+                          {/* Current Plan */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Current Plan
+                            </label>
+                            <div className="p-3 bg-gray-900/50 border border-gray-700 rounded-lg">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <div className="text-white font-medium">{currentSubscription.plan.name}</div>
+                                  <div className="text-gray-400 text-sm">₹{currentSubscription.plan.price.toLocaleString()} for {currentSubscription.plan.durationDays} days</div>
+                                </div>
+                                <div className="text-right">
+                                  <div className="text-gray-400 text-sm">Outstanding</div>
+                                  <div className="text-red-400 font-medium">₹{currentSubscription.outstandingAmount.toLocaleString()}</div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* New Plan Selection */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              New Plan *
+                            </label>
+                            <select
+                              value={upgradeForm.newPlanId}
+                              onChange={(e) => setUpgradeForm(prev => ({ ...prev, newPlanId: e.target.value }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
+                            >
+                              <option value="">Choose a new plan...</option>
+                              {plansData?.plans?.filter((plan: any) => plan.id !== currentSubscription.planId).map((plan: any) => (
+                                <option key={plan.id} value={plan.id}>
+                                  {plan.name} - ₹{plan.price.toLocaleString()} ({plan.durationDays} days)
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          {/* Price Difference Preview */}
+                          {upgradeForm.newPlanId && (
+                            (() => {
+                              const selectedPlan = plansData?.plans?.find((plan: any) => plan.id === upgradeForm.newPlanId);
+                              if (!selectedPlan) return null;
+
+                              const priceDifference = selectedPlan.price - currentSubscription.plan.price;
+                              const isUpgrade = priceDifference > 0;
+
+                              let newOutstanding: number;
+                              let newTotalPaid = currentSubscription.totalPaid;
+
+                              if (isUpgrade) {
+                                newOutstanding = currentSubscription.outstandingAmount + priceDifference;
+                              } else {
+                                const absoluteDifference = Math.abs(priceDifference);
+                                if (currentSubscription.outstandingAmount >= absoluteDifference) {
+                                  newOutstanding = currentSubscription.outstandingAmount - absoluteDifference;
+                                } else {
+                                  const excessAmount = absoluteDifference - currentSubscription.outstandingAmount;
+                                  newOutstanding = 0;
+                                  newTotalPaid = currentSubscription.totalPaid + excessAmount;
+                                }
+                              }
+
+                              return (
+                                <div className={`p-4 border rounded-lg ${isUpgrade ? 'bg-orange-500/10 border-orange-500/20' : 'bg-green-500/10 border-green-500/20'}`}>
+                                  <h4 className={`font-medium mb-3 ${isUpgrade ? 'text-orange-400' : 'text-green-400'}`}>
+                                    {isUpgrade ? '📈 Upgrade Preview' : '📉 Downgrade Preview'}
+                                  </h4>
+                                  <div className="space-y-2 text-sm">
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-400">Price Difference:</span>
+                                      <span className={isUpgrade ? 'text-orange-400' : 'text-green-400'}>
+                                        {isUpgrade ? '+' : ''}₹{priceDifference.toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-400">Current Outstanding:</span>
+                                      <span className="text-red-400">₹{currentSubscription.outstandingAmount.toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-400">New Outstanding:</span>
+                                      <span className="text-red-400">₹{newOutstanding.toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-400">Current Total Paid:</span>
+                                      <span className="text-green-400">₹{currentSubscription.totalPaid.toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-400">New Total Paid:</span>
+                                      <span className="text-green-400">₹{newTotalPaid.toLocaleString()}</span>
+                                    </div>
+                                    <div className="border-t border-gray-600 pt-2 mt-2">
+                                      <div className="flex justify-between">
+                                        <span className="text-gray-400">New Status:</span>
+                                        <span className={newOutstanding === 0 ? "text-green-400" : "text-yellow-400"}>
+                                          {newOutstanding === 0 ? "ACTIVE" : "INACTIVE"}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  {isUpgrade && newOutstanding > 0 && (
+                                    <div className="mt-3 p-2 bg-orange-900/20 rounded text-xs text-orange-300">
+                                      💡 Tip: Member will need to pay ₹{newOutstanding.toLocaleString()} to activate the upgraded plan
+                                    </div>
+                                  )}
+                                  {!isUpgrade && newTotalPaid > currentSubscription.totalPaid && (
+                                    <div className="mt-3 p-2 bg-green-900/20 rounded text-xs text-green-300">
+                                      💡 Tip: ₹{(newTotalPaid - currentSubscription.totalPaid).toLocaleString()} will be credited to member's account
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()
+                          )}
+
+                          {/* Reason */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Reason for Change *
+                            </label>
+                            <textarea
+                              value={upgradeForm.reason}
+                              onChange={(e) => setUpgradeForm(prev => ({ ...prev, reason: e.target.value }))}
+                              rows={3}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 resize-none"
+                              placeholder="Provide a reason for changing the subscription plan..."
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex gap-3 mt-6">
+                          <button
+                            onClick={handleUpgradeSubscription}
+                            disabled={isLoading || !upgradeForm.newPlanId || !upgradeForm.reason}
+                            className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-700 text-white rounded-lg transition-all duration-200 disabled:cursor-not-allowed"
+                          >
+                            {isLoading ? (
+                              <>
+                                <div className="animate-spin w-4 h-4 border-2 border-white/30 border-t-white rounded-full mr-2 inline-block"></div>
+                                Updating...
+                              </>
+                            ) : (
+                              <>
+                                <i className="ri-arrow-up-line mr-2"></i>
+                                Update Plan
                               </>
                             )}
                           </button>

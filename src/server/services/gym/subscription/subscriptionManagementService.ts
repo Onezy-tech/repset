@@ -569,7 +569,7 @@ export class SubscriptionManagementService {
         // Create audit log
         await this.createAuditLog({
             subscriptionId,
-            action: 'PAYMENT_RECORDED',
+            action: 'STATUS_CHANGED',
             oldValue,
             newValue: {
                 outstandingAmount: updatedSubscription.outstandingAmount,
@@ -660,7 +660,7 @@ export class SubscriptionManagementService {
             // Create audit log
             await this.createAuditLog({
                 subscriptionId,
-                action: 'PAYMENT_RECORDED',
+                action: 'STATUS_CHANGED',
                 oldValue,
                 newValue: {
                     totalPaid: updatedSubscription.totalPaid,
@@ -679,6 +679,156 @@ export class SubscriptionManagementService {
                 newStatus: updatedSubscription.status,
                 planPrice: subscription.plan.price,
                 paymentCount: allPayments.length
+            });
+
+            return updatedSubscription;
+        });
+    }
+
+    /**
+     * Upgrades/downgrades a subscription to a different plan
+     * Automatically calculates price differences and adjusts outstanding amounts
+     */
+    async upgradeSubscription(subscriptionId: string, newPlanId: string, reason?: string) {
+        return await this.prisma.$transaction(async (tx) => {
+            const subscription = await tx.gymSubscription.findUnique({
+                where: { id: subscriptionId },
+                include: {
+                    plan: true,
+                    memberProfile: { include: { user: true } }
+                }
+            });
+
+            if (!subscription) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Subscription not found"
+                });
+            }
+
+            const newPlan = await tx.gymPlan.findUnique({
+                where: { id: newPlanId },
+                include: { gym: true }
+            });
+
+            if (!newPlan) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "New plan not found"
+                });
+            }
+
+            if (newPlan.gymId !== subscription.plan.gymId) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "New plan must belong to the same gym"
+                });
+            }
+
+            if (newPlan.id === subscription.planId) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "Cannot upgrade to the same plan"
+                });
+            }
+
+            const oldValue = {
+                planId: subscription.planId,
+                planName: subscription.plan.name,
+                planPrice: subscription.plan.price,
+                totalPaid: subscription.totalPaid,
+                outstandingAmount: subscription.outstandingAmount
+            };
+
+            // Calculate price difference
+            const priceDifference = newPlan.price - subscription.plan.price;
+            const isUpgrade = priceDifference > 0;
+
+            // Calculate new outstanding amount
+            let newOutstandingAmount: number;
+            let newTotalPaid = subscription.totalPaid;
+
+            if (isUpgrade) {
+                // Upgrade: Add price difference to outstanding
+                newOutstandingAmount = subscription.outstandingAmount + priceDifference;
+            } else {
+                // Downgrade: Reduce outstanding or add to total paid
+                const absoluteDifference = Math.abs(priceDifference);
+
+                if (subscription.outstandingAmount >= absoluteDifference) {
+                    // Reduce outstanding amount
+                    newOutstandingAmount = subscription.outstandingAmount - absoluteDifference;
+                } else {
+                    // Outstanding is less than difference, so reduce outstanding to 0 and add excess to total paid
+                    const excessAmount = absoluteDifference - subscription.outstandingAmount;
+                    newOutstandingAmount = 0;
+                    newTotalPaid = subscription.totalPaid + excessAmount;
+                }
+            }
+
+            // Determine new status based on outstanding amount
+            let newStatus = subscription.status;
+            let newPeriodEnd = subscription.currentPeriodEnd;
+
+            if (newOutstandingAmount === 0 && subscription.status !== 'ACTIVE') {
+                // Fully paid - activate subscription
+                newStatus = 'ACTIVE';
+                const baseDate = new Date();
+                newPeriodEnd = new Date(baseDate);
+                newPeriodEnd.setDate(newPeriodEnd.getDate() + newPlan.durationDays);
+            } else if (newOutstandingAmount > 0 && subscription.status === 'ACTIVE') {
+                // Has outstanding amount - set to inactive
+                newStatus = 'INACTIVE';
+            }
+
+            // Update subscription
+            const updatedSubscription = await tx.gymSubscription.update({
+                where: { id: subscriptionId },
+                data: {
+                    planId: newPlanId,
+                    totalPaid: newTotalPaid,
+                    outstandingAmount: newOutstandingAmount,
+                    status: newStatus,
+                    currentPeriodEnd: newPeriodEnd,
+                    lastStatusChange: newStatus !== subscription.status ? new Date() : subscription.lastStatusChange,
+                    statusChangedBy: newStatus !== subscription.status && this.userId ? this.userId : subscription.statusChangedBy
+                },
+                include: {
+                    plan: { include: { gym: true } },
+                    memberProfile: { include: { user: true } }
+                }
+            });
+
+            // Create audit log
+            await this.createAuditLog({
+                subscriptionId,
+                action: 'STATUS_CHANGED',
+                oldValue,
+                newValue: {
+                    planId: updatedSubscription.planId,
+                    planName: updatedSubscription.plan.name,
+                    planPrice: updatedSubscription.plan.price,
+                    totalPaid: updatedSubscription.totalPaid,
+                    outstandingAmount: updatedSubscription.outstandingAmount,
+                    priceDifference,
+                    isUpgrade,
+                    newStatus: updatedSubscription.status
+                },
+                reason: reason || `Plan ${isUpgrade ? 'upgraded' : 'downgraded'} from ${subscription.plan.name} to ${newPlan.name}`
+            });
+
+            console.log(`Subscription ${subscriptionId} ${isUpgrade ? 'upgraded' : 'downgraded'}:`, {
+                oldPlan: subscription.plan.name,
+                newPlan: newPlan.name,
+                oldPrice: subscription.plan.price,
+                newPrice: newPlan.price,
+                priceDifference,
+                oldOutstanding: subscription.outstandingAmount,
+                newOutstanding: newOutstandingAmount,
+                oldTotalPaid: subscription.totalPaid,
+                newTotalPaid,
+                oldStatus: subscription.status,
+                newStatus: updatedSubscription.status
             });
 
             return updatedSubscription;

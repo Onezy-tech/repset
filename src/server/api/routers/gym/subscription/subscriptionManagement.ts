@@ -638,6 +638,47 @@ export const subscriptionManagementRouter = router({
     }),
 
   /**
+   * Upgrade/downgrade subscription to a different plan
+   * Admin only - automatically calculates price differences and adjusts amounts
+   */
+  upgradeSubscription: adminProcedure
+    .input(z.object({
+      gymId: z.string().min(1, "Gym ID is required"),
+      subscriptionId: z.string().min(1, "Subscription ID is required"),
+      newPlanId: z.string().min(1, "New plan ID is required"),
+      reason: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createSubscriptionManagementService(createServiceContext(ctx));
+
+        // Verify admin has access to this subscription
+        await verifyAdminSubscriptionAccess(ctx, input.subscriptionId);
+
+        const upgradedSubscription = await service.upgradeSubscription(
+          input.subscriptionId,
+          input.newPlanId,
+          input.reason
+        );
+
+        return {
+          success: true,
+          data: upgradedSubscription,
+          message: "Subscription plan updated successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to upgrade subscription",
+          cause: error
+        });
+      }
+    }),
+
+  /**
    * Get member's subscription for a specific gym
    * Gym member access - allows members to view their own subscription
    */
