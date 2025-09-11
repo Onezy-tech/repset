@@ -180,6 +180,8 @@ export async function createMemberInvite(
     hasPaymentDetails: !!paymentDetails,
     hasSubscriptionDetails: !!subscriptionDetails,
     hasMemberDetails: !!memberDetails,
+    subscriptionStartDate: subscriptionDetails?.startDate,
+    subscriptionCustomEnd: subscriptionDetails?.customPeriodEnd,
   });
 
   // Validate input data
@@ -346,7 +348,10 @@ export async function createMemberInvite(
           });
 
           // 3. Create subscription directly within transaction
+          // Use provided start date or default to today
           const subscriptionStartDate = subscriptionDetails?.startDate || new Date();
+
+          // Calculate end date: use custom end date if provided, otherwise calculate from start date + plan duration
           const currentPeriodEnd = subscriptionDetails?.customPeriodEnd ||
             new Date(subscriptionStartDate.getTime() + (gymPlanExists.durationDays * 24 * 60 * 60 * 1000));
 
@@ -362,7 +367,7 @@ export async function createMemberInvite(
               outstandingAmount: 0, // Will be set to 0 since payment is being recorded
               totalPaid: 0, // Will be updated when payment is recorded
               lastStatusChange: new Date(),
-              statusChangedBy: ctx.user.id
+              statusChangedBy: adminProfile.id
             }
           }).catch((error) => {
             console.error("Failed to create subscription:", error);
@@ -400,7 +405,7 @@ export async function createMemberInvite(
               finalAmount,
               paymentType: paymentDetails!.paymentType,
               isManual: true,
-              recordedByAdminId: ctx.user.id,
+              recordedByAdminId: adminProfile.id, // Use adminProfile.id instead of ctx.user.id
               receiptNumber: paymentDetails!.transactionId,
               notes: paymentDetails!.notes || `Initial payment for member invite: ${name}`,
               status: "CAPTURED",

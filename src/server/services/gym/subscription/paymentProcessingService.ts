@@ -57,16 +57,22 @@ export interface PaymentFilters {
 export class PaymentProcessingService {
     constructor(
         private prisma: PrismaClient,
-        private userId: string
+        private userId: string,
+        private adminProfileId?: string
     ) { }
 
     /**
      * Records a manual payment with discount calculation and validation
      */
     async recordManualPayment(input: RecordPaymentInput) {
+        console.log('PaymentProcessingService.recordManualPayment called with input:', JSON.stringify(input, null, 2));
+
         // Validate input
         const validationResult = await this.validatePaymentInput(input);
+        console.log('Validation result:', validationResult);
+
         if (!validationResult.isValid) {
+            console.error('Payment validation failed:', validationResult.errors);
             throw new TRPCError({
                 code: "BAD_REQUEST",
                 message: `Payment validation failed: ${validationResult.errors.join(', ')}`
@@ -108,7 +114,38 @@ export class PaymentProcessingService {
             }
         }
 
+        // Get admin profile ID if not provided
+        let recordedByAdminId = this.adminProfileId;
+        console.log('Initial adminProfileId:', recordedByAdminId);
+
+        if (!recordedByAdminId) {
+            console.log('Looking up admin profile for userId:', this.userId);
+            const adminProfile = await this.prisma.adminProfile.findUnique({
+                where: { userId: this.userId }
+            });
+            recordedByAdminId = adminProfile?.id;
+            console.log('Found admin profile:', adminProfile?.id);
+        }
+
+        if (!recordedByAdminId) {
+            console.error('No admin profile ID found for user:', this.userId);
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Admin profile not found for current user"
+            });
+        }
+
         // Create payment record
+        console.log('Creating payment with data:', {
+            userId: memberProfile?.userId,
+            gymId: input.gymId,
+            gymSubscriptionId: input.gymSubscriptionId,
+            amount: input.amount,
+            discountAmount,
+            finalAmount,
+            recordedByAdminId
+        });
+
         const payment = await this.prisma.payment.create({
             data: {
                 userId: memberProfile?.userId,
@@ -123,7 +160,7 @@ export class PaymentProcessingService {
                 finalAmount,
                 paymentType: input.paymentType,
                 isManual: true,
-                recordedByAdminId: this.userId,
+                recordedByAdminId,
                 receiptNumber,
                 notes: input.notes,
                 status: 'CAPTURED', // Manual payments are immediately captured
@@ -279,7 +316,7 @@ export class PaymentProcessingService {
                 status: shouldActivate ? 'ACTIVE' : subscription.status,
                 currentPeriodEnd: newPeriodEnd,
                 lastStatusChange: shouldActivate ? new Date() : subscription.lastStatusChange,
-                statusChangedBy: shouldActivate ? this.userId : subscription.statusChangedBy
+                statusChangedBy: shouldActivate ? this.adminProfileId : subscription.statusChangedBy
             }
         });
 
@@ -576,7 +613,7 @@ export class PaymentProcessingService {
                 oldValue: oldValue ? JSON.stringify(oldValue) : undefined,
                 newValue: newValue ? JSON.stringify(newValue) : undefined,
                 reason,
-                performedBy: this.userId
+                performedBy: this.adminProfileId || this.userId
             }
         });
     }
@@ -585,6 +622,6 @@ export class PaymentProcessingService {
 /**
  * Factory function to create payment processing service
  */
-export function createPaymentProcessingService(ctx: ServiceContext) {
-    return new PaymentProcessingService(ctx.prisma, ctx.user.id);
+export function createPaymentProcessingService(ctx: ServiceContext, adminProfileId?: string) {
+    return new PaymentProcessingService(ctx.prisma, ctx.user.id, adminProfileId);
 }
