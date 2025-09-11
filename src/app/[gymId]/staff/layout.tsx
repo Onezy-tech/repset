@@ -1,60 +1,55 @@
-import AutoSidebar from "@/components/ui/AutoSidebar";
-import AutoHeader from "@/components/ui/AutoHeader";
-import { prisma } from "@/db";
 import {
-  getAdminProfileFromClerkId,
+  checkForPendingInvitations,
   getServerAuthSession,
   getUserByClerkId,
-  checkForPendingInvitations,
+  verifyUserGymAccess,
 } from "@/lib/auth";
-import { isSuperAdmin } from "@/lib/superAdminAuth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import React from "react";
 
-export default async function StaffLayout({
+interface UserGymLayoutProps {
+  children: React.ReactNode;
+  params: Promise<{
+    gymId: string;
+    // userId: string; // Remove this
+  }>;
+}
+
+export default async function UserGymLayout({
   children,
   params,
-}: {
-  children: React.ReactNode;
-  params: Promise<{ gymId: string }>;
-}) {
+}: UserGymLayoutProps) {
   const { gymId } = await params;
+
+  // Get current authenticated session
   const session = await getServerAuthSession();
-  if (!session) redirect("/auth/signin");
-
-  // Check for pending invitations before proceeding
-  const pendingInviteId = await checkForPendingInvitations(session.user.id);
-  if (pendingInviteId) {
-    redirect(`/invitations/accept/${pendingInviteId}`);
+  if (!session) {
+    redirect("/sign-in");
   }
 
-  const userId = await getUserByClerkId(session.user.id);
-  if (!userId) {
-    redirect("/auth/signin");
+
+  // Get the current user's database ID
+  const currentUser = await getUserByClerkId(session.user.id);
+  if (!currentUser) {
+    notFound();
   }
 
-  const SuperAdmin = await isSuperAdmin();
-  if (SuperAdmin) {
-    redirect("/superadmin");
+  // Verify user access to this gym and user combination
+  const accessCheck = await verifyUserGymAccess(
+    session.user.id,
+    gymId,
+    currentUser.id
+  );
+
+  if (!accessCheck.isAuthorized) {
+    console.warn(`Unauthorized access attempt: ${accessCheck.error}`);
+    notFound(); // Return 404 for any unauthorized access
   }
 
-  // Note: For staff, we might want to check for staff profile instead of admin profile
-  // This should be updated based on your auth logic for staff users
-  const user = await getAdminProfileFromClerkId(session.user.id);
-  if (!user) {
-    redirect("/gym/register");
-  }
-
+  // If all security checks pass, render the children with profile completion check
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
-      <AutoSidebar />
-
-      <div className="flex-1 flex flex-col min-w-0 h-full">
-        <AutoHeader />
-        <main className="flex-1 overflow-auto p-4">
-          {children}
-        </main>
-      </div>
-    </div>
+    <>
+      {children}
+    </>
   );
 }
