@@ -1,12 +1,36 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
+
+
+type Goal = {
+  title: string;
+  target: number;
+  current: number;
+  status: string;
+};
+
+type Feedback = {
+  type: string;
+  comment: string;
+};
+
+type PeriodData = {
+  rating: number;
+  period: string;
+  goals: Goal[];
+  feedback: Feedback[];
+};
+
+type PerformanceData = {
+  [key: string]: PeriodData;
+};
 
 export default function PerformanceReview() {
-  const [selectedPeriod, setSelectedPeriod] = useState('current');
+  const [selectedPeriod, setSelectedPeriod] = useState<string>('current');
 
-  const performanceData = {
+  const performanceData: PerformanceData = {
     current: {
       rating: 4.8,
       period: 'Q4 2024',
@@ -35,7 +59,7 @@ export default function PerformanceReview() {
   };
 
   // Gracefully handle missing period data
-  const periodData = performanceData[selectedPeriod] ?? performanceData.current;
+  const periodData: PeriodData = performanceData[selectedPeriod] ?? performanceData.current!;
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -118,9 +142,8 @@ export default function PerformanceReview() {
           {[1, 2, 3, 4, 5].map((star) => (
             <div
               key={star}
-              className={`w-8 h-8 flex items-center justify-center rounded-full ${
-                star <= periodData.rating ? 'text-yellow-400' : 'text-gray-600'
-              }`}
+              className={`w-8 h-8 flex items-center justify-center rounded-full ${star <= periodData.rating ? 'text-yellow-400' : 'text-gray-600'
+                }`}
             >
               <i className="ri-star-fill text-lg"></i>
             </div>
@@ -140,7 +163,7 @@ export default function PerformanceReview() {
       <div className="bg-gray-800/30 backdrop-blur border border-gray-700/50 rounded-xl p-6">
         <h3 className="text-lg font-medium text-white mb-4">Goal Progress</h3>
         <div className="space-y-4">
-          {periodData.goals.map((goal, index) => (
+          {periodData.goals.map((goal: Goal, index: number) => (
             <div key={index} className={`border rounded-lg p-4 ${getStatusBg(goal.status)}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-white font-medium">{goal.title}</span>
@@ -148,8 +171,8 @@ export default function PerformanceReview() {
                   {goal.status === 'exceeded'
                     ? 'Exceeded'
                     : goal.status === 'on-track'
-                    ? 'On Track'
-                    : 'Behind'}
+                      ? 'On Track'
+                      : 'Behind'}
                 </span>
               </div>
               <div className="flex items-center space-x-4 text-sm">
@@ -158,13 +181,12 @@ export default function PerformanceReview() {
               </div>
               <div className="mt-2 bg-gray-700/30 rounded-full h-2">
                 <div
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    goal.status === 'exceeded'
-                      ? 'bg-green-500'
-                      : goal.status === 'on-track'
+                  className={`h-2 rounded-full transition-all duration-300 ${goal.status === 'exceeded'
+                    ? 'bg-green-500'
+                    : goal.status === 'on-track'
                       ? 'bg-blue-500'
                       : 'bg-orange-500'
-                  }`}
+                    }`}
                   style={{ width: `${Math.min((goal.current / goal.target) * 100, 100)}%` }}
                 ></div>
               </div>
@@ -177,7 +199,7 @@ export default function PerformanceReview() {
       <div className="bg-gray-800/30 backdrop-blur border border-gray-700/50 rounded-xl p-6">
         <h3 className="text-lg font-medium text:white mb-4">Feedback & Comments</h3>
         <div className="space-y-4">
-          {periodData.feedback.map((item, index) => (
+          {periodData.feedback.map((item: Feedback, index: number) => (
             <div key={index} className="flex items-start space-x-3 p-4 bg-gray-700/20 rounded-lg">
               <div className={`w-8 h-8 flex items-center justify-center rounded-full bg-gray-800 ${getFeedbackColor(item.type)}`}>
                 <i className={`${getFeedbackIcon(item.type)} text-sm`}></i>
