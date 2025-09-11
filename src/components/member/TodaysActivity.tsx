@@ -168,7 +168,7 @@ export default function TodaysActivity() {
 
   return (
     <>
-      <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-6">
+      <div className="group relative bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6 hover:border-red-500/30 transition-all duration-300">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold text-white">Today's Activity</h2>
           <i className="ri-flashlight-line text-red-400 text-xl"></i>

@@ -1,14 +1,15 @@
+import { router } from "../trpc";
 import { adminRouter } from "./routers/admin";
 import { emailRouter } from "./routers/email";
 import { googleRouter } from "./routers/google";
 import { gymRouter } from "./routers/gym";
 import { memberProfileRouter } from "./routers/member/memberProfile";
-
+import { openaiRouter } from "./routers/openai";
 import { platformRouter } from "./routers/platform";
 import { simpleSupportRouter } from "./routers/simple-support";
 import { superAdminRouter } from "./routers/superAdmin";
 import { userRouter } from "./routers/user/user";
-import { router } from "./trpc";
+import { workoutRouter } from "./routers/workout";
 /**
  * This is the primary router for your server.
  *
@@ -24,6 +25,8 @@ export const appRouter = router({
   admin: adminRouter,
   email: emailRouter,
   google: googleRouter,
+  openai: openaiRouter,
+  workout: workoutRouter,
 });
 
 // export type definition of API

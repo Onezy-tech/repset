@@ -1,10 +1,10 @@
 
 'use client';
 
-import { useState } from 'react';
 import { useCreateBulkMeasurements } from '@/hooks/useMeasurements';
-import { MEASUREMENT_FIELDS, formDataToMeasurements, validateMeasurementValue } from '@/lib/measurement-utils';
 import { api } from '@/lib/api';
+import { MEASUREMENT_FIELDS, formDataToMeasurements, validateMeasurementValue } from '@/lib/measurement-utils';
+import { useState } from 'react';
 
 
 interface FormData {
@@ -31,7 +31,7 @@ interface AddMeasurementModalProps {
 export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasurementModalProps) {
   const { createBulkMeasurements, isLoading } = useCreateBulkMeasurements();
   const { data: profileData } = api.memberProfile.getProfile.useQuery();
-  
+
   const [formData, setFormData] = useState<FormData>({
     date: new Date().toISOString().split('T')[0] || "",
     weight: '',
@@ -81,10 +81,10 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validate all fields
     const newErrors: Record<string, string> = {};
-    
+
     MEASUREMENT_FIELDS.forEach(field => {
       const value = formData[field.key];
       if (field.required && (!value || value.trim() === '')) {
@@ -128,7 +128,7 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-[999]">
       <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-gray-700 rounded-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-hidden">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -140,7 +140,7 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
               <p className="text-gray-400">Record your body measurements and track progress</p>
             </div>
           </div>
-          
+
           <button
             onClick={onClose}
             className="w-8 h-8 flex items-center justify-center bg-gray-800 hover:bg-gray-700 rounded-lg text-gray-400 hover:text-white transition-all duration-300 hover:rotate-90"
@@ -148,7 +148,7 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
             <i className="ri-close-line"></i>
           </button>
         </div>
-        
+
         <div className="overflow-y-auto max-h-[calc(90vh-120px)]">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -165,7 +165,7 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
                 />
               </div>
-              
+
               {/* Measurement Fields */}
               {MEASUREMENT_FIELDS.map((field) => (
                 <div key={field.key}>
@@ -181,9 +181,8 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
                       onChange={(e) => handleInputChange(field.key, e.target.value)}
                       required={field.required}
                       placeholder={`Enter ${field.label.toLowerCase()}`}
-                      className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300 pr-12 ${
-                        errors[field.key] ? 'border-red-500' : 'border-gray-700'
-                      }`}
+                      className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300 pr-12 ${errors[field.key] ? 'border-red-500' : 'border-gray-700'
+                        }`}
                     />
                     <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm">
                       {field.unit}
@@ -197,7 +196,7 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
                   )}
                 </div>
               ))}
-              
+
               {/* Notes */}
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -213,7 +212,7 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
                 />
               </div>
             </div>
-            
+
             <div className="flex items-center gap-4 pt-6 border-t border-gray-700">
               <button
                 type="button"
@@ -222,7 +221,7 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
               >
                 Cancel
               </button>
-              
+
               <button
                 type="submit"
                 disabled={isLoading || !formData.weight}

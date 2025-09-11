@@ -6,6 +6,7 @@ import { createGymRouter } from "./createGym";
 import { deleteGymRouter } from "./deleteGym";
 import { getByIdRouter } from "./getGymById";
 import { getGymsRouter } from "./getGyms";
+import { getUserRoleRouter } from "./getUserRole";
 import { gymImagesRouter } from "./images";
 import { invitesRouter } from "./invites";
 import { gymMembersRouter } from "./member/gymMembers";
@@ -40,6 +41,7 @@ export const gymRouter = router({
   payments: gymPaymentsRouter,
   attendanceStats: attendanceStatsRouter,
   pairCode: gymPairCodeRouter,
+  getUserRole: getUserRoleRouter.getUserRole,
 });
 
 

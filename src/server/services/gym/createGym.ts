@@ -13,7 +13,7 @@ import { getEmailNotificationService } from "../email/emailNotificationService";
 function generateSecurePairCode(): string {
   // Generate a secure random code with 12 characters (6 bytes = 12 hex chars)
   const randomCode = randomBytes(6).toString('hex').toUpperCase();
-  
+
   // Format as XXX-XXX-XXX for better readability
   return `${randomCode.slice(0, 4)}-${randomCode.slice(4, 8)}-${randomCode.slice(8, 12)}`;
 }
@@ -30,7 +30,7 @@ export async function createMinimalGym(
   if (!input.name?.trim()) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "Gym name is required" });
   }
-  
+
   if (!input.address?.trim()) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "Address is required" });
   }
@@ -53,10 +53,10 @@ export async function createMinimalGym(
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
-    
+
   let slug = baseSlug;
   let counter = 1;
-  
+
   // Ensure slug uniqueness
   while (await prisma.gym.findUnique({ where: { slug } })) {
     slug = `${baseSlug}-${counter}`;
@@ -64,12 +64,12 @@ export async function createMinimalGym(
   }
 
   const result = await prisma.$transaction(async (tx: any) => {
-    
+
     // 1) ensure adminProfile
     let adminProfile = await tx.adminProfile.findUnique({
       where: { userId: user.id },
     });
-    
+
     if (!adminProfile) {
       adminProfile = await tx.adminProfile.create({
         data: { userId: user.id },
@@ -107,7 +107,7 @@ export async function createMinimalGym(
       creatorId: adminProfile.id,
       pairCode,
     };
-    
+
     const newGym = await tx.gym.create({
       data: gymCreateData,
     });
@@ -117,20 +117,27 @@ export async function createMinimalGym(
       data: { userId: user.id, gymId: newGym.id, role: "ADMIN" },
     });
 
-    // 5) Update user's platform role to ADMIN
+    // 5) Update user's platform role to ADMIN (gym owner/subscriber)
     await tx.user.update({
       where: { id: user.id },
       data: { platformRoles: "ADMIN" },
     });
 
-    // 6) Send gym registration notification to admin
+    // 6) Create admin profile for the user
+    await tx.adminProfile.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id },
+      update: {}, // If already exists, don't change anything
+    });
+
+    // 7) Send gym registration notification to admin
     try {
       const emailService = getEmailNotificationService();
       await emailService.sendGymRegistrationNotification(newGym.id);
     } catch (error) {
       console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
-    } 
+    }
     return newGym;
   }, {
     timeout: 10000, // 10 second timeout
@@ -139,20 +146,20 @@ export async function createMinimalGym(
   // Final verification outside transaction
   const finalVerification = await prisma.gym.findUnique({
     where: { id: result.id },
-    select: { 
-      id: true, 
-      name: true, 
-      slug: true, 
+    select: {
+      id: true,
+      name: true,
+      slug: true,
       status: true,
       createdAt: true,
-      creatorId: true 
+      creatorId: true
     }
   });
 
   if (!finalVerification) {
-    throw new TRPCError({ 
-      code: "INTERNAL_SERVER_ERROR", 
-      message: "Gym creation failed - not found in database" 
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "Gym creation failed - not found in database"
     });
   }
 
@@ -171,7 +178,7 @@ export async function createGym(
   if (!input.name?.trim()) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "Gym name is required" });
   }
-  
+
   if (!input.address?.trim()) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "Address is required" });
   }
@@ -182,10 +189,10 @@ export async function createGym(
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
-    
+
   let slug = baseSlug;
   let counter = 1;
-  
+
   // Ensure slug uniqueness
   while (await prisma.gym.findUnique({ where: { slug } })) {
     slug = `${baseSlug}-${counter}`;
@@ -198,12 +205,12 @@ export async function createGym(
   const { amenities, images, workingHours, logoUrl, coverImageUrl, galleryImages, ...gymData } = input;
 
   const result = await prisma.$transaction(async (tx: any) => {
-    
+
     // 1) ensure adminProfile
     let adminProfile = await tx.adminProfile.findUnique({
       where: { userId: user.id },
     });
-    
+
     if (!adminProfile) {
       adminProfile = await tx.adminProfile.create({
         data: { userId: user.id },
@@ -218,11 +225,11 @@ export async function createGym(
     });
 
     // 3) create the Gym with working hours and amenities as JSON
-    const workingHoursJson = workingHours?.length 
+    const workingHoursJson = workingHours?.length
       ? formatWorkingHoursForStorage(workingHours)
       : null;
 
-    const amenitiesJson = amenities?.length 
+    const amenitiesJson = amenities?.length
       ? amenities
       : null;
 
@@ -246,7 +253,7 @@ export async function createGym(
 
     // 4) create images rows - handle both new format and legacy format
     const imagesToCreate = [];
-    
+
     // Handle gallery images from new format
     if (galleryImages?.length) {
       imagesToCreate.push(...galleryImages.map(img => ({
@@ -257,7 +264,7 @@ export async function createGym(
         imageType: 'GALLERY' as const,
       })));
     }
-    
+
     // Handle legacy images format for backward compatibility
     if (images?.length) {
       imagesToCreate.push(...images.map(img => ({
@@ -268,7 +275,7 @@ export async function createGym(
         imageType: 'GALLERY' as const,
       })));
     }
-    
+
     // Create all images
     if (imagesToCreate.length > 0) {
       for (const img of imagesToCreate) {
@@ -283,20 +290,27 @@ export async function createGym(
       data: { userId: user.id, gymId: newGym.id, role: "ADMIN" },
     });
 
-    // 7) Update user's platform role to ADMIN
+    // 7) Update user's platform role to ADMIN (gym owner/subscriber)
     await tx.user.update({
       where: { id: user.id },
       data: { platformRoles: "ADMIN" },
     });
 
-    // 8) Send gym registration notification to admin
+    // 8) Create admin profile for the user
+    await tx.adminProfile.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id },
+      update: {}, // If already exists, don't change anything
+    });
+
+    // 9) Send gym registration notification to admin
     try {
       const emailService = getEmailNotificationService();
       await emailService.sendGymRegistrationNotification(newGym.id);
     } catch (error) {
-      
+
       // Don't fail gym creation if email fails
-    } 
+    }
     return newGym;
   }, {
     timeout: 10000, // 10 second timeout
@@ -305,23 +319,23 @@ export async function createGym(
   // Final verification outside transaction
   const finalVerification = await prisma.gym.findUnique({
     where: { id: result.id },
-    select: { 
-      id: true, 
-      name: true, 
-      slug: true, 
+    select: {
+      id: true,
+      name: true,
+      slug: true,
       status: true,
       createdAt: true,
-      creatorId: true 
+      creatorId: true
     }
   });
 
   if (!finalVerification) {
-    throw new TRPCError({ 
-      code: "INTERNAL_SERVER_ERROR", 
-      message: "Gym creation failed - not found in database" 
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "Gym creation failed - not found in database"
     });
   }
 
-  
+
   return result;
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { GymStatus } from "@prisma/client";
 import { api } from "@/trpc";
+import { GymStatus } from "@prisma/client";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface GymAccessState {
   isLoading: boolean;
@@ -19,24 +19,26 @@ interface UseGymAccessOptions {
   onAccessDenied?: (status: GymStatus, gymName?: string) => void;
 }
 
-export function useGymAccess({ 
-  gymId, 
+export function useGymAccess({
+  gymId,
   redirectOnDenied = true,
-  onAccessDenied 
+  onAccessDenied
 }: UseGymAccessOptions) {
   const [state, setState] = useState<GymAccessState>({
     isLoading: true,
     hasAccess: false,
   });
-  
+
   const router = useRouter();
 
-  // Use the tRPC client to fetch gym data
+  // Use the tRPC client to fetch gym data with timeout handling
   const { data: gymData, error: gymError, isLoading } = api.gym.byId.getGymById.useQuery(
     { id: gymId },
     {
       enabled: !!gymId,
       retry: false,
+      staleTime: 2 * 60 * 1000, // 2 minutes
+      cacheTime: 5 * 60 * 1000, // 5 minutes
     }
   );
 
@@ -57,14 +59,22 @@ export function useGymAccess({
 
     if (gymError) {
       console.error("Error checking gym access:", gymError);
+
+      // Provide user-friendly error messages for timeouts
+      let errorMessage = gymError.message || "Failed to fetch gym information";
+      if (gymError.message?.includes('timeout') || gymError.message?.includes('timed out')) {
+        errorMessage = "Connection timeout. Please check your internet connection and try again.";
+      }
+
       setState({
         isLoading: false,
         hasAccess: false,
-        error: gymError.message || "Failed to fetch gym information",
+        error: errorMessage,
       });
-      
+
       if (redirectOnDenied) {
-        router.push(`/gym/pending?gymId=${gymId}&error=check_failed`);
+        const errorType = gymError.message?.includes('timeout') ? 'timeout' : 'check_failed';
+        router.push(`/gym/pending?gymId=${gymId}&error=${errorType}`);
       }
       return;
     }
@@ -72,7 +82,7 @@ export function useGymAccess({
     if (gymData?.success && gymData.data) {
       const gym = gymData.data;
       const hasAccess = gym.status === GymStatus.ACTIVE;
-      
+
       setState({
         isLoading: false,
         hasAccess,
@@ -85,10 +95,10 @@ export function useGymAccess({
         if (onAccessDenied) {
           onAccessDenied(gym.status, gym.name);
         }
-        
+
         if (redirectOnDenied) {
           let redirectPath = '/gym/pending';
-          
+
           switch (gym.status) {
             case GymStatus.PENDING_APPROVAL:
               redirectPath = '/gym/pending';
@@ -100,11 +110,11 @@ export function useGymAccess({
               redirectPath = '/gym/closed';
               break;
           }
-          
+
           const url = new URL(redirectPath, window.location.origin);
           url.searchParams.set('gymId', gymId);
           url.searchParams.set('gymName', gym.name);
-          
+
           router.push(url.toString());
         }
       }
@@ -114,7 +124,7 @@ export function useGymAccess({
         hasAccess: false,
         error: "Invalid response format",
       });
-      
+
       if (redirectOnDenied) {
         router.push(`/gym/pending?gymId=${gymId}&error=invalid_response`);
       }
@@ -126,8 +136,8 @@ export function useGymAccess({
 
 // Hook for components that need to show gym status without redirecting
 export function useGymStatus(gymId: string) {
-  return useGymAccess({ 
-    gymId, 
-    redirectOnDenied: false 
+  return useGymAccess({
+    gymId,
+    redirectOnDenied: false
   });
 }

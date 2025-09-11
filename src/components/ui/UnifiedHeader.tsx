@@ -1,73 +1,70 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  Command as CommandRoot,
+  CommandSeparator,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Separator } from "@/components/ui/separator";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
-    SignInButton,
-    SignedIn,
-    SignedOut,
-    UserButton,
-    useUser,
+  SignInButton,
+  SignedIn,
+  SignedOut,
+  UserButton,
+  useUser,
 } from "@clerk/nextjs";
 import {
-    BarChart2,
-    Bell,
-    Briefcase,
-    Building2,
-    Calendar,
-    Calendar as CalendarIcon,
-    CheckSquare,
-    Clock,
-    Coffee,
-    Command as CommandIcon,
-    CreditCard,
-    Dumbbell,
-    FileText,
-    Flag,
-    Headphones,
-    Heart,
-    HeartPulse,
-    LayoutDashboard,
-    LineChart,
-    MessageSquareText,
-    Search,
-    Settings,
-    Settings2,
-    Shield,
-    TrendingUp,
-    UserCog,
-    Users
+  BarChart2,
+  Bell,
+  Briefcase,
+  Building2,
+  Calendar,
+  Calendar as CalendarIcon,
+  CheckSquare,
+  Clock,
+  Coffee,
+  Command as CommandIcon,
+  CreditCard,
+  Dumbbell,
+  FileText,
+  Flag,
+  Headphones,
+  Heart,
+  HeartPulse,
+  LayoutDashboard,
+  LineChart,
+  MessageSquareText,
+  Search,
+  Settings,
+  Settings2,
+  Shield,
+  TrendingUp,
+  UserCog,
+  Users
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import GymSwitcherWrapper from "@/components/gym/GymSwitcherWrapper";
-import { Button } from "@/components/ui/button";
-import {
-    CommandDialog,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-    Command as CommandRoot,
-    CommandSeparator,
-} from "@/components/ui/command";
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
 
-const logo = "/Logo_No_Bg.png";
 
 type UserRole = 'superadmin' | 'admin' | 'staff' | 'member';
 
@@ -88,9 +85,9 @@ interface QuickAction {
   render?: React.ReactNode;
 }
 
-type Route = { 
-  label: string; 
-  href: string; 
+type Route = {
+  label: string;
+  href: string;
   icon?: React.ComponentType<{ className?: string }>;
 };
 
@@ -209,44 +206,6 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
   };
 
   const notifications = getNotifications();
-
-  // Get role-specific branding and context
-  const getBranding = () => {
-    switch (role) {
-      case 'superadmin':
-        return {
-          title: "Super Admin",
-          context: "Platform Control Center",
-          logoHref: "/superadmin",
-        };
-      case 'admin':
-        return {
-          title: "Admin Dashboard",
-          context: "Gym Management",
-          logoHref: `/${gymId}/admin/dashboard`,
-        };
-      case 'staff':
-        return {
-          title: "Staff Panel",
-          context: "Daily Operations",
-          logoHref: `/${gymId}/staff/dashboard`,
-        };
-      case 'member':
-        return {
-          title: "Member Portal",
-          context: "Your Fitness Journey",
-          logoHref: `/${gymId}/member/me/dashboard`,
-        };
-      default:
-        return {
-          title: "Dashboard",
-          context: "Welcome",
-          logoHref: "/",
-        };
-    }
-  };
-
-  const branding = getBranding();
 
   // Get role-specific quick actions
   const getQuickActions = (): QuickAction[] => {
@@ -379,51 +338,13 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
     <>
       <header
         className={cn(
-          "sticky top-0 w-full border-b z-10",
+          "sticky top-0 h-16 w-full border-b z-10",
           "bg-gray-900/95 backdrop-blur-xl border-gray-800 text-white"
         )}
       >
         <div className="mx-auto px-3 sm:px-6">
           <div className="flex h-16 items-center justify-between gap-3">
-            {/* Left: Brand & Context */}
-            <div className="flex min-w-0 items-center gap-3">
-              <Link href={branding.logoHref} className="group flex items-center gap-3">
-                <div
-                  className={cn(
-                    "relative overflow-hidden rounded-lg transition-transform duration-200 group-hover:scale-105",
-                    "h-10 w-10 bg-white border border-gray-700"
-                  )}
-                >
-                  <Image 
-                    src={logo} 
-                    alt="Repset Logo" 
-                    className="absolute inset-0 object-contain p-1" 
-                    width={40}
-                    height={40}
-                    priority
-                  />
-                </div>
-                <div className="hidden sm:block">
-                  <div className="text-white font-bold text-lg font-['Pacifico']">Repset</div>
-                  <div className="text-xs text-gray-400 font-medium uppercase tracking-wide">
-                    {role === 'superadmin' ? 'Super Admin' : 
-                     role === 'admin' ? 'Admin' :
-                     role === 'staff' ? 'Staff' : 'Member'}
-                  </div>
-                </div>
-              </Link>
 
-              {/* Separator */}
-              <Separator
-                orientation="vertical"
-                className="hidden h-6 md:inline-flex border-gray-700"
-              />
-
-              {/* Gym Switcher */}
-              {gymId && (
-                <GymSwitcherWrapper currentGymId={gymId} />
-              )}
-            </div>
 
             {/* Center: Command trigger (desktop) */}
             <div className="hidden w-full max-w-lg flex-1 items-center md:flex">
@@ -534,17 +455,17 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                       </p>
                     </div>
                     <UserButton
-                      appearance={{ 
-                        elements: { 
+                      appearance={{
+                        elements: {
                           avatarBox: "w-8 h-8",
                           userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
                           userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
-                        } 
+                        }
                       }}
                     />
                   </div>
                 )}
-                
+
                 {role !== 'superadmin' && (
                   <UserButton
                     appearance={{
@@ -560,12 +481,12 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                 {role === 'superadmin' && (
                   <div className="sm:hidden">
                     <UserButton
-                      appearance={{ 
-                        elements: { 
+                      appearance={{
+                        elements: {
                           avatarBox: "w-8 h-8",
                           userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
                           userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
-                        } 
+                        }
                       }}
                     />
                   </div>
@@ -587,16 +508,16 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
       {/* Command Palette */}
       <CommandDialog open={openCmd} onOpenChange={setOpenCmd}>
         <CommandRoot className={role === 'superadmin' ? "p-5" : ""}>
-          <CommandInput 
+          <CommandInput
             placeholder={
-              role === 'superadmin' 
+              role === 'superadmin'
                 ? "Search routes, settings, users…"
                 : role === 'admin'
-                ? "Search routes, members, payments…"
-                : role === 'staff'
-                ? "Search members, classes, equipment…"
-                : "Search workouts, classes, progress…"
-            } 
+                  ? "Search routes, members, payments…"
+                  : role === 'staff'
+                    ? "Search members, classes, equipment…"
+                    : "Search workouts, classes, progress…"
+            }
           />
           <CommandList className="scrollbar-hide">
             <CommandEmpty>No results found.</CommandEmpty>

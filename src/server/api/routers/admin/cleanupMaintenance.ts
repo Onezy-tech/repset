@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { router, protectedProcedure } from "../../trpc";
-import { TRPCError } from "@trpc/server";
+import { router, secureAdminProcedure, secureSuperAdminProcedure } from "../../trpc";
 
 const cleanupOptionsSchema = z.object({
   dryRun: z.boolean().optional().default(false),
@@ -11,23 +10,15 @@ const cleanupOptionsSchema = z.object({
 
 export const cleanupMaintenanceRouter = router({
   /**
-   * Get cleanup statistics for a specific gym or all gyms
+   * Get cleanup statistics - ADMIN can view their gym, SUPERADMIN can view all
    */
-  getStats: protectedProcedure
+  getStats: secureAdminProcedure
     .input(
       z.object({
         gymId: z.string().optional(),
       })
     )
     .query(async ({ ctx, input }) => {
-      // Check if user has admin permissions
-      if (!ctx.user || (ctx.user.platformRoles !== "ADMIN" && ctx.user.platformRoles !== "SUPERADMIN")) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only admins can access cleanup statistics",
-        });
-      }
-
       // TODO: Implement cleanup stats service
       return {
         success: true,
@@ -43,17 +34,9 @@ export const cleanupMaintenanceRouter = router({
   /**
    * Run cleanup maintenance job
    */
-  runCleanup: protectedProcedure
+  runCleanup: secureSuperAdminProcedure
     .input(cleanupOptionsSchema)
     .mutation(async ({ ctx, input }) => {
-      // Only super admins can run cleanup
-      if (!ctx.user || ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only super admins can run cleanup maintenance",
-        });
-      }
-
       // TODO: Implement cleanup maintenance job
       return {
         success: true,
@@ -67,18 +50,10 @@ export const cleanupMaintenanceRouter = router({
     }),
 
   /**
-   * Check if cleanup job is currently running
+   * Check if cleanup job is currently running - ADMIN and SUPERADMIN access
    */
-  getJobStatus: protectedProcedure
+  getJobStatus: secureAdminProcedure
     .query(async ({ ctx }) => {
-      // Check if user has admin permissions
-      if (!ctx.user || (ctx.user.platformRoles !== "ADMIN" && ctx.user.platformRoles !== "SUPERADMIN")) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only admins can check cleanup job status",
-        });
-      }
-
       return {
         success: true,
         data: {

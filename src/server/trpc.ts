@@ -4,18 +4,22 @@
 
 import { prisma } from "@/db";
 import {
-    generateRequestId,
-    logError,
-    normalizeError
+  generateRequestId,
+  logError,
+  normalizeError
 } from "@/lib/errors/error-handler";
 import { ErrorContext } from "@/lib/errors/error-types";
 import { checkUserGymPermission, requireApprovedGym } from "@/lib/gym-security";
 import { logger } from "@/lib/logger";
+import { GymRole, PlatformRole } from "@/types/types";
 import { auth } from "@clerk/nextjs/server";
 import { TRPCError, initTRPC } from "@trpc/server";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import superjson from "superjson";
 import { ZodError } from "zod";
+import { createSecurityAwareErrorFormatter, createSecurityMiddlewareFactory } from "./middleware/securityErrorMiddleware";
+import { PermissionService } from "./services/permission/permissionService";
+import { securityAuditor } from "./services/security";
 
 export interface Context {
   auth: {
@@ -26,14 +30,14 @@ export interface Context {
   user: {
     id: string;
     clerkId: string;
-    platformRoles: "SUPERADMIN" | "ADMIN" | "USER";
+    platformRoles: PlatformRole;
   } | null;
   requestId: string;
 }
 
 export const createContext = async (opts: FetchCreateContextFnOptions) => {
   const requestId = generateRequestId();
-  
+
   try {
     const authData = await auth();
 
@@ -56,7 +60,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
           );
 
           const email = clerkUser.emailAddresses[0]?.emailAddress;
-          
+
           // Check if user exists by email with temporary clerkId (from invitation)
           if (email) {
             const existingUserByEmail = await prisma.user.findUnique({
@@ -106,9 +110,9 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
             dbUser = await prisma.user.create({
               data: {
                 clerkId: authData.userId,
-              email:
-                clerkUser.emailAddresses[0]?.emailAddress ||
-                `user-${authData.userId}@placeholder.com`,
+                email:
+                  clerkUser.emailAddresses[0]?.emailAddress ||
+                  `user-${authData.userId}@placeholder.com`,
                 name:
                   clerkUser.firstName && clerkUser.lastName
                     ? `${clerkUser.firstName} ${clerkUser.lastName}`
@@ -164,6 +168,8 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
   }
 };
 
+// Use singleton security auditor instance for error handling
+
 const t = initTRPC.context<Context>().create({
   transformer: superjson,
   errorFormatter({ shape, error, ctx }) {
@@ -173,10 +179,17 @@ const t = initTRPC.context<Context>().create({
       path: shape.data.path || 'unknown',
     };
 
-    // Normalize the error using our centralized error handling
+    // First, try security-aware error formatting
+    const securityFormatter = createSecurityAwareErrorFormatter(securityAuditor);
+    const securityFormattedError = securityFormatter({ shape, error, ctx });
+
+    // If security formatter modified the shape, use it
+    if (securityFormattedError !== shape) {
+      return securityFormattedError;
+    }
+
+    // Otherwise, use the existing error handling
     const normalizedError = normalizeError(error, context);
-    
-    // Log the error
     logError(normalizedError);
 
     return {
@@ -200,10 +213,13 @@ const t = initTRPC.context<Context>().create({
 export const router = t.router;
 export const publicProcedure = t.procedure;
 
+// Create security middleware factory
+const securityMiddlewareFactory = createSecurityMiddlewareFactory(securityAuditor);
+
 // Enhanced middleware with better error handling
 const isAuthed = t.middleware(({ next, ctx }) => {
   if (!ctx.auth.userId) {
-    throw new TRPCError({ 
+    throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "Authentication required",
     });
@@ -215,7 +231,7 @@ const isAuthed = t.middleware(({ next, ctx }) => {
 const requireUser = t.middleware(({ next, ctx }) => {
   if (!ctx.user) {
     throw new TRPCError({
-      code: "UNAUTHORIZED", 
+      code: "UNAUTHORIZED",
       message: "User profile not found",
     });
   }
@@ -227,15 +243,17 @@ const requireUser = t.middleware(({ next, ctx }) => {
   });
 });
 
-// Procedure with error boundary
-const withErrorHandling = t.procedure.use(async ({ next, ctx }) => {
-  try {
-    return await next();
-  } catch (error) {
-    // Error will be handled by errorFormatter
-    throw error;
-  }
-});
+// Procedure with error boundary and security error handling
+const withErrorHandling = t.procedure
+  .use(securityMiddlewareFactory.securityErrorHandler)
+  .use(async ({ next, ctx }) => {
+    try {
+      return await next();
+    } catch (error) {
+      // Error will be handled by errorFormatter and security middleware
+      throw error;
+    }
+  });
 
 export const protectedProcedure = withErrorHandling.use(isAuthed).use(requireUser);
 
@@ -243,7 +261,7 @@ export const protectedProcedure = withErrorHandling.use(isAuthed).use(requireUse
 const requireApprovedGymAccess = t.middleware(async ({ next, ctx, rawInput }) => {
   // Extract gymId from input - it could be nested in different ways
   let gymId: string | undefined;
-  
+
   if (typeof rawInput === 'object' && rawInput !== null) {
     const input = rawInput as Record<string, any>;
     gymId = input.gymId || input.id || input.gym?.id;
@@ -278,7 +296,7 @@ const requireGymMembership = t.middleware(async ({ next, ctx, rawInput }) => {
 
   // Extract gymId from input
   let gymId: string | undefined;
-  
+
   if (typeof rawInput === 'object' && rawInput !== null) {
     const input = rawInput as Record<string, any>;
     gymId = input.gymId || input.id || input.gym?.id;
@@ -293,7 +311,7 @@ const requireGymMembership = t.middleware(async ({ next, ctx, rawInput }) => {
 
   // Check user's permission to access this gym
   const permission = await checkUserGymPermission(ctx.user.id, gymId);
-  
+
   if (!permission.hasPermission) {
     throw new TRPCError({
       code: "FORBIDDEN",
@@ -321,7 +339,7 @@ const requireDashboardContext = t.middleware(async ({ next, ctx, rawInput }) => 
   // Extract dashboard context from input
   let dashboardContext: string | undefined;
   let originatingRole: string | undefined;
-  
+
   if (typeof rawInput === 'object' && rawInput !== null) {
     const input = rawInput as Record<string, any>;
     dashboardContext = input.dashboardContext;
@@ -337,7 +355,7 @@ const requireDashboardContext = t.middleware(async ({ next, ctx, rawInput }) => 
   });
 });
 
-// Role-specific middleware
+// Enhanced role-specific middleware with proper validation
 const requireMemberRole = t.middleware(async ({ next, ctx, rawInput }) => {
   if (!ctx.user) {
     throw new TRPCError({
@@ -348,14 +366,14 @@ const requireMemberRole = t.middleware(async ({ next, ctx, rawInput }) => {
 
   // Extract gymId from input to check member role
   let gymId: string | undefined;
-  
+
   if (typeof rawInput === 'object' && rawInput !== null) {
     const input = rawInput as Record<string, any>;
-    gymId = input.gymId;
+    gymId = input.gymId || input.id || input.gym?.id;
   }
 
   if (gymId) {
-    // Check if user has member role in this gym
+    // Check if user has at least member role in this gym (includes MEMBER, STAFF, ADMIN)
     const userRole = await ctx.prisma.userRole.findUnique({
       where: {
         userId_gymId: {
@@ -365,18 +383,36 @@ const requireMemberRole = t.middleware(async ({ next, ctx, rawInput }) => {
       }
     });
 
-    if (!userRole || userRole.role !== "MEMBER") {
+    if (!userRole) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: "Member role required for this operation",
+        message: "Gym membership required for this operation",
       });
     }
+
+    // Validate role hierarchy - MEMBER, STAFF, and ADMIN all satisfy member requirement
+    const validRoles = ["MEMBER", "STAFF", "ADMIN"];
+    if (!validRoles.includes(userRole.role)) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Member role or higher required for this operation",
+      });
+    }
+
+    return next({
+      ctx: {
+        ...ctx,
+        gymRole: userRole.role,
+        validatedGymId: gymId,
+      },
+    });
   }
 
+  // For platform-level operations, just ensure user exists
   return next({
     ctx: {
       ...ctx,
-      gymRole: "MEMBER",
+      gymRole: undefined,
     },
   });
 });
@@ -391,14 +427,14 @@ const requireStaffRole = t.middleware(async ({ next, ctx, rawInput }) => {
 
   // Extract gymId from input to check staff role
   let gymId: string | undefined;
-  
+
   if (typeof rawInput === 'object' && rawInput !== null) {
     const input = rawInput as Record<string, any>;
-    gymId = input.gymId;
+    gymId = input.gymId || input.id || input.gym?.id;
   }
 
   if (gymId) {
-    // Check if user has staff role in this gym
+    // Check if user has staff role or higher in this gym
     const userRole = await ctx.prisma.userRole.findUnique({
       where: {
         userId_gymId: {
@@ -408,19 +444,44 @@ const requireStaffRole = t.middleware(async ({ next, ctx, rawInput }) => {
       }
     });
 
-    if (!userRole || userRole.role !== "STAFF") {
+    if (!userRole) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: "Staff role required for this operation",
+        message: "Gym membership required for this operation",
       });
     }
+
+    // Validate role hierarchy - STAFF and ADMIN satisfy staff requirement
+    const validRoles = ["STAFF", "ADMIN"];
+    if (!validRoles.includes(userRole.role)) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Staff role or higher required for this operation",
+      });
+    }
+
+    return next({
+      ctx: {
+        ...ctx,
+        gymRole: userRole.role,
+        validatedGymId: gymId,
+      },
+    });
   }
 
-  return next({
-    ctx: {
-      ...ctx,
-      gymRole: "STAFF",
-    },
+  // For platform-level operations, check if user has platform admin role
+  if (ctx.user.platformRoles === PlatformRole.ADMIN || ctx.user.platformRoles === PlatformRole.SUPERADMIN) {
+    return next({
+      ctx: {
+        ...ctx,
+        gymRole: undefined,
+      },
+    });
+  }
+
+  throw new TRPCError({
+    code: "FORBIDDEN",
+    message: "Staff role or platform admin required for this operation",
   });
 });
 
@@ -432,55 +493,90 @@ const requireAdminRole = t.middleware(async ({ next, ctx, rawInput }) => {
     });
   }
 
-  // Check if user has admin profile or gym admin role
+  // Extract gymId from input for gym-specific admin checks
+  let gymId: string | undefined;
+  if (typeof rawInput === 'object' && rawInput !== null) {
+    const input = rawInput as Record<string, any>;
+    gymId = input.gymId || input.id || input.gym?.id;
+  }
+
+  // Check platform-level admin permissions first
+  if (ctx.user.platformRoles === PlatformRole.ADMIN || ctx.user.platformRoles === PlatformRole.SUPERADMIN) {
+    // Platform admins have access to all operations
+    const adminProfile = await ctx.prisma.adminProfile.findUnique({
+      where: { userId: ctx.user.id }
+    });
+
+    return next({
+      ctx: {
+        ...ctx,
+        gymRole: GymRole.ADMIN,
+        validatedGymId: gymId,
+        adminProfile,
+        isPlatformAdmin: true,
+      },
+    });
+  }
+
+  // For gym-specific operations, check gym admin role
+  if (gymId) {
+    const userRole = await ctx.prisma.userRole.findUnique({
+      where: {
+        userId_gymId: {
+          userId: ctx.user.id,
+          gymId: gymId,
+        }
+      }
+    });
+
+    if (!userRole || userRole.role !== "ADMIN") {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Admin role required for this gym operation",
+      });
+    }
+
+    return next({
+      ctx: {
+        ...ctx,
+        gymRole: GymRole.ADMIN,
+        validatedGymId: gymId,
+        isPlatformAdmin: false,
+      },
+    });
+  }
+
+  // For platform operations without gym context, require admin profile
   const adminProfile = await ctx.prisma.adminProfile.findUnique({
     where: { userId: ctx.user.id }
   });
 
   if (!adminProfile) {
-    // Check if user has admin role in any gym
-    let gymId: string | undefined;
-    
-    if (typeof rawInput === 'object' && rawInput !== null) {
-      const input = rawInput as Record<string, any>;
-      gymId = input.gymId;
-    }
-
-    if (gymId) {
-      const userRole = await ctx.prisma.userRole.findUnique({
-        where: {
-          userId_gymId: {
-            userId: ctx.user.id,
-            gymId: gymId,
-          }
-        }
-      });
-
-      if (!userRole || userRole.role !== "ADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Admin role required for this operation",
-        });
-      }
-    } else {
-      throw new TRPCError({
-        code: "FORBIDDEN",
-        message: "Admin profile required for this operation",
-      });
-    }
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Admin profile or platform admin role required for this operation",
+    });
   }
 
   return next({
     ctx: {
       ...ctx,
-      gymRole: "ADMIN",
+      gymRole: GymRole.ADMIN,
       adminProfile,
+      isPlatformAdmin: false,
     },
   });
 });
 
 const requireSuperAdminRole = t.middleware(async ({ next, ctx }) => {
-  if (!ctx.user || ctx.user.platformRoles !== "SUPERADMIN") {
+  if (!ctx.user) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "User authentication required",
+    });
+  }
+
+  if (ctx.user.platformRoles !== PlatformRole.SUPERADMIN) {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Super admin role required for this operation",
@@ -490,7 +586,9 @@ const requireSuperAdminRole = t.middleware(async ({ next, ctx }) => {
   return next({
     ctx: {
       ...ctx,
-      gymRole: "SUPERADMIN",
+      gymRole: PlatformRole.SUPERADMIN,
+      isPlatformAdmin: true,
+      isSuperAdmin: true,
     },
   });
 });
@@ -505,19 +603,401 @@ export const gymMemberProcedure = protectedProcedure
   .use(requireApprovedGymAccess)
   .use(requireGymMembership);
 
-// Dashboard-aware role-based procedures
+// Initialize permission service and use singleton security auditor for enhanced procedures
+const globalPermissionService = new PermissionService();
+const globalSecurityAuditor = securityAuditor;
+
+// Enhanced middleware for secure permission validation
+const securePermissionMiddleware = t.middleware(async ({ next, ctx, rawInput, path }) => {
+  if (!ctx.user) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "User authentication required",
+    });
+  }
+
+  // Log access attempt
+  await globalSecurityAuditor.logAccess({
+    id: crypto.randomUUID(),
+    userId: ctx.user.id,
+    action: 'procedure_access',
+    resource: 'api',
+    result: 'ALLOWED',
+    reason: `Accessing procedure: ${path}`,
+    ipAddress: 'unknown', // Would be extracted from request in real implementation
+    userAgent: 'unknown', // Would be extracted from request in real implementation
+    timestamp: new Date(),
+    severity: 'LOW'
+  });
+
+  return next({
+    ctx: {
+      ...ctx,
+      permissionService: globalPermissionService,
+      securityAuditor: globalSecurityAuditor,
+    }
+  });
+});
+
+// Dashboard-aware role-based procedures with enhanced security
 export const memberProcedure = protectedProcedure
+  .use(securePermissionMiddleware)
   .use(requireDashboardContext)
   .use(requireMemberRole);
 
 export const staffProcedure = protectedProcedure
+  .use(securePermissionMiddleware)
   .use(requireDashboardContext)
   .use(requireStaffRole);
 
 export const adminProcedure = protectedProcedure
+  .use(securePermissionMiddleware)
   .use(requireDashboardContext)
   .use(requireAdminRole);
 
 export const superAdminProcedure = protectedProcedure
+  .use(securePermissionMiddleware)
   .use(requireDashboardContext)
   .use(requireSuperAdminRole);
+
+// Enhanced secure procedure variants with comprehensive validation
+export const secureMemberProcedure = protectedProcedure
+  .use(securePermissionMiddleware)
+  .use(async ({ next, ctx, rawInput }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User authentication required",
+      });
+    }
+
+    // Extract gymId if present for gym-specific validation
+    let gymId: string | undefined;
+    if (typeof rawInput === 'object' && rawInput !== null) {
+      const input = rawInput as Record<string, any>;
+      gymId = input.gymId || input.id || input.gym?.id;
+    }
+
+    // Use permission service for validation
+    if (gymId) {
+      const hasPermission = await globalPermissionService.hasGymPermission(
+        ctx.user.id,
+        gymId,
+        'member_access'
+      );
+
+      if (!hasPermission) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Member access required for this gym operation",
+        });
+      }
+    }
+
+    return next({
+      ctx: {
+        ...ctx,
+        validatedGymId: gymId,
+      }
+    });
+  });
+
+export const secureAdminProcedure = protectedProcedure
+  .use(securePermissionMiddleware)
+  .use(async ({ next, ctx, rawInput }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User authentication required",
+      });
+    }
+
+    // Extract gymId if present for gym-specific validation
+    let gymId: string | undefined;
+    if (typeof rawInput === 'object' && rawInput !== null) {
+      const input = rawInput as Record<string, any>;
+      gymId = input.gymId || input.id || input.gym?.id;
+    }
+
+    // Validate admin permissions using permission service
+    let hasAdminPermission = false;
+
+    // Check platform admin role first
+    if (ctx.user.platformRoles === PlatformRole.ADMIN || ctx.user.platformRoles === PlatformRole.SUPERADMIN) {
+      hasAdminPermission = true;
+    } else if (gymId) {
+      // Check gym-specific admin permission
+      hasAdminPermission = await globalPermissionService.validateGymRole(
+        ctx.user.id,
+        gymId,
+        GymRole.ADMIN
+      );
+    } else {
+      // Check if user has admin profile for platform operations
+      hasAdminPermission = await globalPermissionService.hasPlatformPermission(
+        ctx.user.id,
+        'admin_access'
+      );
+    }
+
+    if (!hasAdminPermission) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Admin access required for this operation",
+      });
+    }
+
+    return next({
+      ctx: {
+        ...ctx,
+        validatedGymId: gymId,
+        isAdminValidated: true,
+      }
+    });
+  });
+
+export const secureSuperAdminProcedure = protectedProcedure
+  .use(securePermissionMiddleware)
+  .use(async ({ next, ctx }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User authentication required",
+      });
+    }
+
+    // Validate super admin role using permission service
+    const hasSuperAdminRole = await globalPermissionService.validatePlatformRole(
+      ctx.user.id,
+      PlatformRole.SUPERADMIN
+    );
+
+    if (!hasSuperAdminRole) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Super admin role required for this operation",
+      });
+    }
+
+    return next({
+      ctx: {
+        ...ctx,
+        isSuperAdminValidated: true,
+      }
+    });
+  });
+
+// Gym-specific procedure variants with comprehensive validation
+export const gymMemberProcedureSecure = protectedProcedure
+  .use(securePermissionMiddleware)
+  .use(async ({ next, ctx, rawInput }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User authentication required",
+      });
+    }
+
+    // Extract gymId - required for gym-specific operations
+    let gymId: string | undefined;
+    if (typeof rawInput === 'object' && rawInput !== null) {
+      const input = rawInput as Record<string, any>;
+      gymId = input.gymId || input.id || input.gym?.id;
+    }
+
+    if (!gymId) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Gym ID is required for gym member operations",
+      });
+    }
+
+    // Validate gym membership using permission service
+    const hasGymMembership = await globalPermissionService.validateGymRole(
+      ctx.user.id,
+      gymId,
+      GymRole.MEMBER
+    );
+
+    if (!hasGymMembership) {
+      // Log security violation
+      await globalSecurityAuditor.logSecurityViolation({
+        id: crypto.randomUUID(),
+        userId: ctx.user.id,
+        action: 'gym_member_access_denied',
+        resource: 'gym',
+        gymId,
+        result: 'DENIED',
+        reason: 'User does not have member access to this gym',
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        timestamp: new Date(),
+        severity: 'MEDIUM'
+      });
+
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Gym membership required for this operation",
+      });
+    }
+
+    // Get user's actual role in the gym for context
+    const userPermissions = await globalPermissionService.getUserPermissions(ctx.user.id, gymId);
+
+    return next({
+      ctx: {
+        ...ctx,
+        validatedGymId: gymId,
+        gymMembershipValidated: true,
+        userGymPermissions: userPermissions,
+      }
+    });
+  });
+
+export const gymAdminProcedureSecure = protectedProcedure
+  .use(securePermissionMiddleware)
+  .use(async ({ next, ctx, rawInput }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User authentication required",
+      });
+    }
+
+    // Extract gymId - required for gym admin operations
+    let gymId: string | undefined;
+    if (typeof rawInput === 'object' && rawInput !== null) {
+      const input = rawInput as Record<string, any>;
+      gymId = input.gymId || input.id || input.gym?.id;
+    }
+
+    if (!gymId) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Gym ID is required for gym admin operations",
+      });
+    }
+
+    // Check if user is platform admin first (they have access to all gyms)
+    const isPlatformAdmin = ctx.user.platformRoles === PlatformRole.ADMIN || ctx.user.platformRoles === PlatformRole.SUPERADMIN;
+
+    let hasGymAdminAccess = false;
+
+    if (isPlatformAdmin) {
+      hasGymAdminAccess = true;
+    } else {
+      // Validate gym admin role using permission service
+      hasGymAdminAccess = await globalPermissionService.validateGymRole(
+        ctx.user.id,
+        gymId,
+        GymRole.ADMIN
+      );
+    }
+
+    if (!hasGymAdminAccess) {
+      // Log security violation
+      await globalSecurityAuditor.logSecurityViolation({
+        id: crypto.randomUUID(),
+        userId: ctx.user.id,
+        action: 'gym_admin_access_denied',
+        resource: 'gym',
+        gymId,
+        result: 'DENIED',
+        reason: 'User does not have admin access to this gym',
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        timestamp: new Date(),
+        severity: 'HIGH'
+      });
+
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Gym admin role required for this operation",
+      });
+    }
+
+    return next({
+      ctx: {
+        ...ctx,
+        validatedGymId: gymId,
+        gymAdminValidated: true,
+        isPlatformAdmin,
+      }
+    });
+  });
+
+export const gymStaffProcedureSecure = protectedProcedure
+  .use(securePermissionMiddleware)
+  .use(async ({ next, ctx, rawInput }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User authentication required",
+      });
+    }
+
+    // Extract gymId - required for gym staff operations
+    let gymId: string | undefined;
+    if (typeof rawInput === 'object' && rawInput !== null) {
+      const input = rawInput as Record<string, any>;
+      gymId = input.gymId || input.id || input.gym?.id;
+    }
+
+    if (!gymId) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Gym ID is required for gym staff operations",
+      });
+    }
+
+    // Check if user is platform admin first (they have access to all gyms)
+    const isPlatformAdmin = ctx.user.platformRoles === PlatformRole.ADMIN || ctx.user.platformRoles === PlatformRole.SUPERADMIN;
+
+    let hasGymStaffAccess = false;
+
+    if (isPlatformAdmin) {
+      hasGymStaffAccess = true;
+    } else {
+      // Validate gym staff role or higher using permission service
+      hasGymStaffAccess = await globalPermissionService.validateGymRole(
+        ctx.user.id,
+        gymId,
+        GymRole.STAFF
+      );
+    }
+
+    if (!hasGymStaffAccess) {
+      // Log security violation
+      await globalSecurityAuditor.logSecurityViolation({
+        id: crypto.randomUUID(),
+        userId: ctx.user.id,
+        action: 'gym_staff_access_denied',
+        resource: 'gym',
+        gymId,
+        result: 'DENIED',
+        reason: 'User does not have staff access to this gym',
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        timestamp: new Date(),
+        severity: 'MEDIUM'
+      });
+
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Gym staff role or higher required for this operation",
+      });
+    }
+
+    // Get user's actual role in the gym for context
+    const userPermissions = await globalPermissionService.getUserPermissions(ctx.user.id, gymId);
+
+    return next({
+      ctx: {
+        ...ctx,
+        validatedGymId: gymId,
+        gymStaffValidated: true,
+        isPlatformAdmin,
+        userGymPermissions: userPermissions,
+      }
+    });
+  });
