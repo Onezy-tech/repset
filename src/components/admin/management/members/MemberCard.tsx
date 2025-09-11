@@ -31,6 +31,8 @@ interface MemberCardProps {
     isSelected: boolean;
     onSelect: (memberId: string) => void;
     onMemberClick: (memberId: string) => void;
+    onSubscriptionManage?: (memberId: string) => void;
+    onPaymentRecord?: (memberId: string) => void;
     index: number;
 }
 
@@ -39,17 +41,51 @@ export default function MemberCard({
     isSelected,
     onSelect,
     onMemberClick,
+    onSubscriptionManage,
+    onPaymentRecord,
     index
 }: MemberCardProps) {
     const getStatusColor = (status: string) => {
         switch (status?.toLowerCase()) {
             case 'active': return 'bg-green-500/20 text-green-400 border-green-500/30';
             case 'expired': return 'bg-red-500/20 text-red-400 border-red-500/30';
-            case 'pending': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-            case 'suspended': return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+            case 'inactive': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+            case 'suspended': return 'bg-orange-500/20 text-orange-400 border-orange-500/30';
+            case 'cancelled': return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+            case 'pending': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
             default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
         }
     };
+
+    const getStatusIcon = (status: string) => {
+        switch (status?.toLowerCase()) {
+            case 'active': return 'ri-checkbox-circle-line';
+            case 'expired': return 'ri-close-circle-line';
+            case 'inactive': return 'ri-pause-circle-line';
+            case 'suspended': return 'ri-forbid-line';
+            case 'cancelled': return 'ri-close-circle-line';
+            case 'pending': return 'ri-time-line';
+            default: return 'ri-question-line';
+        }
+    };
+
+    const getPaymentStatus = () => {
+        if (!member.subscription?.nextBilling) return null;
+
+        const nextBilling = new Date(member.subscription.nextBilling);
+        const now = new Date();
+        const daysUntilBilling = Math.ceil((nextBilling.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+
+        if (daysUntilBilling < 0) {
+            return { status: 'overdue', color: 'text-red-400', icon: 'ri-error-warning-line' };
+        } else if (daysUntilBilling <= 7) {
+            return { status: 'due-soon', color: 'text-yellow-400', icon: 'ri-alarm-warning-line' };
+        } else {
+            return { status: 'current', color: 'text-green-400', icon: 'ri-check-line' };
+        }
+    };
+
+    const paymentStatus = getPaymentStatus();
 
     const formatDate = (dateInput: string | Date | undefined | null) => {
         if (!dateInput) return 'N/A';
@@ -99,8 +135,11 @@ export default function MemberCard({
             </div>
 
             {/* Status Badge */}
-            <div className="absolute top-4 right-4"></div>       <div className={`px-2 py-1 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
-                {member.subscription?.status || 'expired'}
+            <div className="absolute top-4 right-4">
+                <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
+                    <i className={getStatusIcon(member.subscription?.status || 'expired')}></i>
+                    {member.subscription?.status || 'expired'}
+                </div>
             </div>
             {/* Member Avatar & Info */}
             <div className="text-center mb-4 mt-8">
@@ -132,10 +171,20 @@ export default function MemberCard({
                         </div>
                     </div>
                     <div className="text-right">
-                        <div className="text-gray-400 text-xs">Next Billing</div>
+                        <div className="text-gray-400 text-xs flex items-center gap-1">
+                            Next Billing
+                            {paymentStatus && (
+                                <i className={`${paymentStatus.icon} ${paymentStatus.color} text-xs`}></i>
+                            )}
+                        </div>
                         <div className="text-white text-sm">
                             {formatDate(member.subscription?.nextBilling)}
                         </div>
+                        {paymentStatus && (
+                            <div className={`text-xs ${paymentStatus.color} capitalize`}>
+                                {paymentStatus.status.replace('-', ' ')}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -199,24 +248,56 @@ export default function MemberCard({
             }
 
             {/* Action Buttons */}
-            <div className="flex gap-2">
-                <button
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onMemberClick(member.id);
-                    }}
-                    className="flex-1 px-3 py-2 bg-gray-800/50 hover:bg-gray-800 text-gray-300 hover:text-white rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
-                >
-                    <i className="ri-eye-line mr-2"></i>
-                    View
-                </button>
-                <button
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex-1 px-3 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
-                >
-                    <i className="ri-mail-line mr-2"></i>
-                    Message
-                </button>
+            <div className="space-y-2">
+                <div className="flex gap-2">
+                    <button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onMemberClick(member.id);
+                        }}
+                        className="flex-1 px-3 py-2 bg-gray-800/50 hover:bg-gray-800 text-gray-300 hover:text-white rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                    >
+                        <i className="ri-eye-line mr-2"></i>
+                        View
+                    </button>
+                    <button
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex-1 px-3 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                    >
+                        <i className="ri-mail-line mr-2"></i>
+                        Message
+                    </button>
+                </div>
+
+                {(onSubscriptionManage || onPaymentRecord) && (
+                    <div className="flex gap-2">
+                        {onSubscriptionManage && (
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onSubscriptionManage(member.id);
+                                }}
+                                className="flex-1 px-3 py-2 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                            >
+                                <i className="ri-vip-crown-line mr-2"></i>
+                                Subscription
+                            </button>
+                        )}
+
+                        {onPaymentRecord && (
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onPaymentRecord(member.id);
+                                }}
+                                className="flex-1 px-3 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                            >
+                                <i className="ri-money-dollar-circle-line mr-2"></i>
+                                Payment
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
         </motion.div >
     );

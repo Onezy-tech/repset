@@ -55,7 +55,7 @@ async function calculateTotalMembers(
 }
 
 /**
- * Calculates monthly revenue for a gym
+ * Calculates monthly revenue for a gym using actual payment amounts (including discounts)
  */
 async function calculateMonthlyRevenue(
     ctx: DashboardServiceContext
@@ -63,7 +63,7 @@ async function calculateMonthlyRevenue(
     const { startDate: currentMonthStart, endDate: currentMonthEnd } = getCurrentMonthRange();
     const { startDate: prevMonthStart, endDate: prevMonthEnd } = getPreviousMonthRange();
 
-    // Current month revenue from gym subscriptions
+    // Current month revenue from gym subscriptions - use finalAmount for actual revenue after discounts
     const currentRevenue = await ctx.prisma.payment.aggregate({
         where: {
             gymId: ctx.gymId,
@@ -75,7 +75,8 @@ async function calculateMonthlyRevenue(
             },
         },
         _sum: {
-            amount: true,
+            finalAmount: true,
+            amount: true, // Fallback for payments without finalAmount
         },
     });
 
@@ -91,12 +92,14 @@ async function calculateMonthlyRevenue(
             },
         },
         _sum: {
-            amount: true,
+            finalAmount: true,
+            amount: true, // Fallback for payments without finalAmount
         },
     });
 
-    const currentValue = currentRevenue._sum.amount || 0;
-    const previousValue = previousRevenue._sum.amount || 0;
+    // Use finalAmount if available (includes discounts), otherwise fallback to amount
+    const currentValue = currentRevenue._sum.finalAmount || currentRevenue._sum.amount || 0;
+    const previousValue = previousRevenue._sum.finalAmount || previousRevenue._sum.amount || 0;
 
     const { change, changeType } = calculatePercentageChange(currentValue, previousValue);
 

@@ -49,6 +49,23 @@ export default function Charts({ gymId }: ChartsProps) {
     }
   );
 
+  // Fetch enhanced revenue data for revenue chart
+  const {
+    data: revenueTrendData,
+    isLoading: revenueTrendLoading,
+    error: revenueTrendError,
+  } = api.gym.financialAnalytics.getRevenueTrend.useQuery(
+    {
+      gymId,
+      months: timeRange === '30d' ? 6 : 12
+    },
+    {
+      enabled: activeChart === 'revenue',
+      staleTime: 15 * 60 * 1000,
+      cacheTime: 30 * 60 * 1000,
+    }
+  );
+
   // Handle chart type change
   const handleChartChange = (chartType: 'revenue' | 'members' | 'attendance') => {
     setActiveChart(chartType);
@@ -92,6 +109,16 @@ export default function Charts({ gymId }: ChartsProps) {
 
   // Transform chart data for display
   const getTransformedData = () => {
+    // For revenue chart, use enhanced revenue trend data if available
+    if (activeChart === 'revenue' && revenueTrendData?.data && revenueTrendData.data.length > 0) {
+      return revenueTrendData.data.map((item: any) => ({
+        period: `${item.month} ${item.year}`,
+        revenue: item.actualRevenue, // Use actual revenue instead of planned
+        plannedRevenue: item.plannedRevenue,
+        discountAmount: item.discountAmount,
+      }));
+    }
+
     if (!chartData?.data || chartData.data.length === 0) return [];
 
     return chartData.data.map((item: any) => ({
@@ -124,7 +151,7 @@ export default function Charts({ gymId }: ChartsProps) {
       <div className="text-center">
         <i className="ri-error-warning-line text-4xl text-red-400 mb-4"></i>
         <p className="text-gray-300 mb-2">Failed to load chart data</p>
-        <p className="text-gray-500 text-sm mb-4">{error?.message || 'An error occurred'}</p>
+        <p className="text-gray-500 text-sm mb-4">{chartError?.message || 'An error occurred'}</p>
         <button
           onClick={handleRefetch}
           className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors duration-200"
@@ -232,6 +259,10 @@ export default function Charts({ gymId }: ChartsProps) {
   const displayData = useDummyData ? dummyData : realData;
   const hasData = displayData.length > 0;
 
+  // Determine loading state - include revenue trend loading for revenue chart
+  const isChartLoading = activeChart === 'revenue' ? (isLoading || revenueTrendLoading) : isLoading;
+  const chartError = activeChart === 'revenue' ? (error || revenueTrendError) : error;
+
 
 
   return (
@@ -314,9 +345,9 @@ export default function Charts({ gymId }: ChartsProps) {
 
       {/* Chart Content */}
       <div className="h-80">
-        {isLoading ? (
+        {isChartLoading ? (
           <ChartLoadingState />
-        ) : error ? (
+        ) : chartError ? (
           <ChartErrorState />
         ) : !hasData ? (
           <>
@@ -336,9 +367,13 @@ export default function Charts({ gymId }: ChartsProps) {
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
                     <defs>
-                      <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#ef4444" stopOpacity={0.4} />
-                        <stop offset="100%" stopColor="#ef4444" stopOpacity={0.05} />
+                      <linearGradient id="actualRevenueGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#10b981" stopOpacity={0.4} />
+                        <stop offset="100%" stopColor="#10b981" stopOpacity={0.05} />
+                      </linearGradient>
+                      <linearGradient id="plannedRevenueGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.2} />
+                        <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.02} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="1 1" stroke="#374151" strokeOpacity={0.3} />
@@ -372,19 +407,34 @@ export default function Charts({ gymId }: ChartsProps) {
                         color: '#fff',
                         boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
                       }}
-                      formatter={(value: number) => [
-                        formatCurrency(value),
-                        'Revenue'
-                      ]}
+                      formatter={(value: number, name: string) => {
+                        const label = name === 'revenue' ? 'Actual Revenue' :
+                          name === 'plannedRevenue' ? 'Planned Revenue' :
+                            name === 'discountAmount' ? 'Discount Given' : name;
+                        return [formatCurrency(value), label];
+                      }}
                     />
+                    {/* Show planned revenue if available */}
+                    {displayData.some((item: any) => item.plannedRevenue !== undefined) && (
+                      <Area
+                        type="monotone"
+                        dataKey="plannedRevenue"
+                        stroke="#3b82f6"
+                        strokeWidth={1}
+                        strokeDasharray="5 5"
+                        fill="url(#plannedRevenueGradient)"
+                        dot={{ fill: '#3b82f6', strokeWidth: 1, r: 2 }}
+                      />
+                    )}
+                    {/* Actual revenue */}
                     <Area
                       type="monotone"
                       dataKey="revenue"
-                      stroke="#ef4444"
+                      stroke="#10b981"
                       strokeWidth={2}
-                      fill="url(#revenueGradient)"
-                      dot={{ fill: '#ef4444', strokeWidth: 2, r: 4 }}
-                      activeDot={{ r: 6, stroke: '#ef4444', strokeWidth: 2, fill: '#fff' }}
+                      fill="url(#actualRevenueGradient)"
+                      dot={{ fill: '#10b981', strokeWidth: 2, r: 4 }}
+                      activeDot={{ r: 6, stroke: '#10b981', strokeWidth: 2, fill: '#fff' }}
                     />
                   </AreaChart>
                 </ResponsiveContainer>

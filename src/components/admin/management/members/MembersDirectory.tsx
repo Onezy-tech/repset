@@ -1,12 +1,14 @@
 'use client';
 
+import InviteMemberModal from '@/components/admin/dashboard/modals/InviteMemberModal';
 import { api } from '@/trpc';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import MemberCard from './MemberCard';
 import MemberTableRow from './MemberTableRow';
-import InviteMemberModal from '@/components/admin/dashboard/modals/InviteMemberModal';
+import PaymentRecordingModal from './PaymentRecordingModal';
+import SubscriptionManagementModal from './SubscriptionManagementModal';
 
 interface Member {
   id: string;
@@ -22,6 +24,7 @@ interface Member {
     duration: string;
   };
   subscription?: {
+    id?: string;
     status: string;
     currentPeriodEnd?: string | Date;
     nextBilling?: string | Date;
@@ -42,6 +45,8 @@ interface MembersDirectoryProps {
   onMemberSelect: (memberId: string) => void;
   selectedMemberId: string | null;
   onClearFilters?: () => void;
+  onSubscriptionManage?: (memberId: string) => void;
+  onPaymentRecord?: (memberId: string) => void;
 }
 
 // Helper function to generate member tags based on data
@@ -86,12 +91,23 @@ function generateMemberTags(apiMember: any): string[] {
   return tags;
 }
 
-export default function MembersDirectory({ filters, onMemberSelect, selectedMemberId, onClearFilters }: MembersDirectoryProps) {
+export default function MembersDirectory({
+  filters,
+  onMemberSelect,
+  selectedMemberId,
+  onClearFilters,
+  onSubscriptionManage,
+  onPaymentRecord
+}: MembersDirectoryProps) {
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [sortBy, setSortBy] = useState('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
+  const [selectedMemberForSubscription, setSelectedMemberForSubscription] = useState<string | null>(null);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedMemberForPayment, setSelectedMemberForPayment] = useState<string | null>(null);
   const params = useParams();
   const gymId = params.gymId as string;
 
@@ -128,6 +144,7 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
         duration: '30 days', // Default duration since durationDays not available
       } : undefined,
       subscription: apiMember.subscription ? {
+        id: apiMember.subscription.id,
         status: apiMember.subscription.status.toLowerCase(),
         currentPeriodEnd: apiMember.subscription.endDate,
         nextBilling: apiMember.subscription.endDate,
@@ -150,6 +167,35 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
   const filteredMembers = useMemo(() => {
     const result = allMembers.filter(member => {
       // Additional client-side filters that aren't handled by the API
+
+      // Subscription status filter
+      if (filters.subscriptionStatus && member.subscription?.status !== filters.subscriptionStatus) {
+        return false;
+      }
+
+      // Payment status filter
+      if (filters.paymentStatus) {
+        const nextBilling = member.subscription?.nextBilling ? new Date(member.subscription.nextBilling) : null;
+        const now = new Date();
+
+        if (nextBilling) {
+          const daysUntilBilling = Math.ceil((nextBilling.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+
+          switch (filters.paymentStatus) {
+            case 'overdue':
+              if (daysUntilBilling >= 0) return false;
+              break;
+            case 'due-soon':
+              if (daysUntilBilling < 0 || daysUntilBilling > 7) return false;
+              break;
+            case 'current':
+              if (daysUntilBilling <= 7) return false;
+              break;
+          }
+        } else if (filters.paymentStatus !== 'no-billing') {
+          return false;
+        }
+      }
 
       // Segment filter
       if (filters.segment && member.tags && !member.tags.includes(filters.segment)) {
@@ -238,6 +284,36 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
   const handleInviteSuccess = () => {
     // Refresh members data after successful invite
     // The modal will handle closing itself
+  };
+
+  const handleSubscriptionManage = (memberId: string) => {
+    setSelectedMemberForSubscription(memberId);
+    setShowSubscriptionModal(true);
+  };
+
+  const handleSubscriptionSuccess = () => {
+    // Refresh members data after subscription changes
+    // The query will automatically refetch
+  };
+
+  const handleCloseSubscriptionModal = () => {
+    setShowSubscriptionModal(false);
+    setSelectedMemberForSubscription(null);
+  };
+
+  const handlePaymentRecord = (memberId: string) => {
+    setSelectedMemberForPayment(memberId);
+    setShowPaymentModal(true);
+  };
+
+  const handlePaymentSuccess = () => {
+    // Refresh members data after payment recording
+    // The query will automatically refetch
+  };
+
+  const handleClosePaymentModal = () => {
+    setShowPaymentModal(false);
+    setSelectedMemberForPayment(null);
   };
 
   // Loading state
@@ -368,17 +444,21 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
+                <button className="px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
+                  <i className="ri-vip-crown-line mr-2"></i>
+                  Manage Subscriptions
+                </button>
+                <button className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
+                  <i className="ri-money-dollar-circle-line mr-2"></i>
+                  Record Payments
+                </button>
                 <button className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
                   <i className="ri-mail-send-line mr-2"></i>
                   Send Notification
                 </button>
-                <button className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
+                <button className="px-3 py-1.5 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
                   <i className="ri-download-line mr-2"></i>
                   Export CSV
-                </button>
-                <button className="px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                  <i className="ri-vip-crown-line mr-2"></i>
-                  Change Plan
                 </button>
                 <button
                   onClick={() => setSelectedMembers([])}
@@ -482,6 +562,8 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
                         selectedMemberId={selectedMemberId}
                         onSelect={handleSelectMember}
                         onMemberClick={onMemberSelect}
+                        onSubscriptionManage={handleSubscriptionManage}
+                        onPaymentRecord={handlePaymentRecord}
                         index={index}
                       />
                     ))}
@@ -509,6 +591,8 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
                     isSelected={selectedMembers.includes(member.id)}
                     onSelect={handleSelectMember}
                     onMemberClick={onMemberSelect}
+                    onSubscriptionManage={handleSubscriptionManage}
+                    onPaymentRecord={handlePaymentRecord}
                     index={index}
                   />
                 ))}
@@ -553,6 +637,27 @@ export default function MembersDirectory({ filters, onMemberSelect, selectedMemb
         isOpen={showInviteModal}
         onClose={() => setShowInviteModal(false)}
         onSuccess={handleInviteSuccess}
+      />
+
+      {/* Subscription Management Modal */}
+      <SubscriptionManagementModal
+        isOpen={showSubscriptionModal}
+        memberId={selectedMemberForSubscription}
+        onClose={handleCloseSubscriptionModal}
+        onSuccess={handleSubscriptionSuccess}
+      />
+
+      {/* Payment Recording Modal */}
+      <PaymentRecordingModal
+        isOpen={showPaymentModal}
+        memberId={selectedMemberForPayment}
+        subscriptionId={
+          selectedMemberForPayment
+            ? allMembers.find(m => m.id === selectedMemberForPayment)?.subscription?.id
+            : null
+        }
+        onClose={handleClosePaymentModal}
+        onSuccess={handlePaymentSuccess}
       />
     </motion.div>
   );
