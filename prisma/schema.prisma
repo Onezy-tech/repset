@@ -246,17 +246,132 @@ model Measurement {
 
 // Staff user profile - represents gym employees
 model StaffProfile {
-  id              String                @id @default(cuid()) // Unique identifier
-  userId          String                @unique // One-to-one with User
-  startDate       DateTime? // Staff start date
-  salary          Float? // Staff salary
+  id        String    @id @default(cuid()) // Unique identifier
+  userId    String    @unique // One-to-one with User
+  startDate DateTime? // Staff start date
+  salary    Float? // Staff salary
+
+  // Enhanced employment details
+  employeeId        String?   @db.VarChar(50) // Unique employee identifier
+  status            String    @default("PENDING") @db.VarChar(20) // Staff status (ACTIVE, INACTIVE, PENDING, TERMINATED)
+  roleType          String?   @db.VarChar(50) // Staff role type enum
+  department        String?   @db.VarChar(100) // Department assignment
+  employmentDetails Json? // Comprehensive employment details as JSON
+  endDate           DateTime? // Employment end date
+
   user            User                  @relation(fields: [userId], references: [id])
   roleAssignments StaffRoleAssignment[] // Staff role assignments across gyms
   attendances     Attendance[] // Attendance records managed by this staff
-  createdAt       DateTime              @default(now()) // Profile creation time
-  updatedAt       DateTime              @updatedAt // Last update time
-  classes         Class[] // Classes taught by this staff member
-  StaffInvite     StaffInvite[]
+
+  // Enhanced staff management relations
+  staffAttendances StaffAttendance[] // Staff attendance records
+  leaveRequests    StaffLeaveRequest[] // Leave requests
+  payrollRecords   StaffPayroll[] // Payroll records
+
+  createdAt   DateTime      @default(now()) // Profile creation time
+  updatedAt   DateTime      @updatedAt // Last update time
+  classes     Class[] // Classes taught by this staff member
+  StaffInvite StaffInvite[]
+
+  // Indexes for performance optimization
+  @@index([employeeId])
+  @@index([status])
+  @@index([roleType])
+  @@index([department])
+}
+
+// Staff attendance tracking model
+model StaffAttendance {
+  id               String    @id @default(cuid()) // Unique identifier
+  staffId          String // Reference to staff member
+  gymId            String // Reference to gym
+  date             DateTime  @db.Date // Attendance date
+  checkInTime      DateTime? // Check-in timestamp
+  checkOutTime     DateTime? // Check-out timestamp
+  regularHours     Decimal   @default(0) @db.Decimal(5, 2) // Regular working hours
+  overtimeHours    Decimal   @default(0) @db.Decimal(5, 2) // Overtime hours
+  totalHours       Decimal   @default(0) @db.Decimal(5, 2) // Total hours worked
+  leaveType        String?   @db.VarChar(50) // Type of leave if applicable
+  leaveReason      String?   @db.Text // Reason for leave
+  isApproved       Boolean? // Whether leave is approved
+  attendanceStatus String    @db.VarChar(50) // PRESENT, ABSENT, LATE, etc.
+  notes            String?   @db.Text // Additional notes
+  recordedBy       String? // Who recorded this attendance
+  createdAt        DateTime  @default(now()) // Record creation time
+  updatedAt        DateTime  @updatedAt // Last update time
+
+  // Relations
+  staff StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  gym   Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, gymId, date], name: "staffId_gymId_date")
+  // Indexes for performance optimization
+  @@index([staffId, date])
+  @@index([gymId, date])
+  @@index([attendanceStatus])
+  @@index([checkInTime])
+  @@index([leaveType])
+  @@index([staffId, gymId, date])
+}
+
+// Staff leave request model
+model StaffLeaveRequest {
+  id         String    @id @default(cuid()) // Unique identifier
+  staffId    String // Reference to staff member
+  leaveType  String    @db.VarChar(50) // Type of leave requested
+  startDate  DateTime  @db.Date // Leave start date
+  endDate    DateTime  @db.Date // Leave end date
+  reason     String    @db.Text // Reason for leave
+  status     String    @default("PENDING") @db.VarChar(20) // PENDING, APPROVED, REJECTED, CANCELLED
+  approvedBy String? // Who approved the leave
+  approvedAt DateTime? // When leave was approved
+  createdAt  DateTime  @default(now()) // Request creation time
+  updatedAt  DateTime  @updatedAt // Last update time
+
+  // Relations
+  staff StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  // Indexes for performance optimization
+  @@index([staffId, startDate])
+  @@index([status])
+  @@index([leaveType])
+  @@index([approvedBy])
+}
+
+// Staff payroll records model
+model StaffPayroll {
+  id                String   @id @default(cuid()) // Unique identifier
+  staffId           String // Reference to staff member
+  gymId             String // Reference to gym
+  payPeriodStart    DateTime @db.Date // Pay period start date
+  payPeriodEnd      DateTime @db.Date // Pay period end date
+  payDate           DateTime @db.Date // Actual pay date
+  basePay           Decimal  @default(0) @db.Decimal(10, 2) // Base salary/wages
+  overtimePay       Decimal  @default(0) @db.Decimal(10, 2) // Overtime compensation
+  leavePayments     Decimal  @default(0) @db.Decimal(10, 2) // Paid leave compensation
+  bonuses           Decimal  @default(0) @db.Decimal(10, 2) // Bonuses and incentives
+  grossPay          Decimal  @default(0) @db.Decimal(10, 2) // Total gross pay
+  deductions        Json     @default("[]") // Deductions as JSON array
+  totalDeductions   Decimal  @default(0) @db.Decimal(10, 2) // Total deductions amount
+  netPay            Decimal  @default(0) @db.Decimal(10, 2) // Final net pay
+  status            String   @default("DRAFT") @db.VarChar(20) // DRAFT, CALCULATED, APPROVED, PAID, DISPUTED
+  calculatedBy      String? // Who calculated the payroll
+  approvedBy        String? // Who approved the payroll
+  notes             String?  @db.Text // Additional notes
+  manualAdjustments Json     @default("[]") // Manual adjustments as JSON array
+  createdAt         DateTime @default(now()) // Record creation time
+  updatedAt         DateTime @updatedAt // Last update time
+
+  // Relations
+  staff StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  gym   Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  // Indexes for performance optimization
+  @@index([staffId, payPeriodStart, payPeriodEnd])
+  @@index([gymId, payDate])
+  @@index([status])
+  @@index([payDate])
+  @@index([staffId, gymId, payPeriodStart, payPeriodEnd])
 }
 
 // Definition of staff roles within a gym
@@ -390,6 +505,8 @@ model Gym {
   fingerprintEnrollments FingerprintEnrollment[] // Fingerprint enrollments for this gym
   SecurityAuditLog       SecurityAuditLog[]
   PaymentMethodConfig    PaymentMethodConfig[]
+  StaffAttendance        StaffAttendance[]
+  StaffPayroll           StaffPayroll[]
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries

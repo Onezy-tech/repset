@@ -12,7 +12,12 @@
   - Implement error types for staff management operations
   - _Requirements: 4.1, 4.2, 10.1_
 
-- [ ] 2. Extend database schema for enhanced staff management
+- [x] 2. Extend database schema for enhanced staff management
+
+
+
+
+
   - Add new columns to StaffProfile table for enhanced employment details
   - Create StaffAttendance table for attendance tracking
   - Create StaffLeaveRequest table for leave management
@@ -20,7 +25,12 @@
   - Add proper indexes for performance optimization
   - _Requirements: 5.1, 5.2, 7.1, 8.1_
 
-- [ ] 3. Implement enhanced staff service layer
+- [x] 3. Implement enhanced staff service layer
+
+
+
+
+
   - Create enhanced staff profile service with employment details validation
   - Implement staff role management service with enum-based roles
   - Create attendance tracking service with check-in/out logic integrated with existing staff panel
