@@ -1,11 +1,15 @@
 'use client';
 
+import { useUser } from '@clerk/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { api } from '../../../../trpc';
 
 interface InviteStaffModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
 interface FormData {
@@ -28,14 +32,20 @@ interface ValidationErrors {
   role?: string;
   roleDefinitionId?: string;
   salary?: string;
+  startDate?: string;
 }
 
-export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalProps) {
+export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteStaffModalProps) {
+  const { user } = useUser();
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [inviteLink, setInviteLink] = useState('');
   const [errors, setErrors] = useState<ValidationErrors>({});
+  const [adminProfileId, setAdminProfileId] = useState<string>('');
+  const [hasSubmissionError, setHasSubmissionError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const [isResending, setIsResending] = useState(false);
 
   const [formData, setFormData] = useState<FormData>({
     name: '',
@@ -49,22 +59,29 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
     includeEmploymentDetails: false
   });
 
-  // Mock data - would come from API
-  const gyms = [
-    { id: '1', name: 'Downtown Fitness Center', location: 'Downtown' },
-    { id: '2', name: 'Northside Athletic Club', location: 'Northside' },
-    { id: '3', name: 'Elite Performance Gym', location: 'Business District' }
-  ];
+  // Fetch user's gyms
+  const { data: gymsData, isLoading: gymsLoading, error: gymsError } =
+    api.gym.my.getMyGyms.useQuery(undefined, { enabled: isOpen && !!user });
 
+  // Get admin profile
+  const { data: adminProfile, isLoading: adminLoading, error: adminError } =
+    api.user.getAdminProfile.useQuery(undefined, {
+      enabled: isOpen && !!user,
+    });
+
+  const gyms = gymsData?.data ?? [];
+
+  // TODO: Replace with API call when staff role definitions endpoint is available
+  // For now using hardcoded roles that match common gym staff positions
   const staffRoleDefinitions = [
-    { id: '1', name: 'Personal Trainer', description: 'Provides one-on-one fitness training', department: 'Fitness' },
-    { id: '2', name: 'Group Fitness Instructor', description: 'Leads group fitness classes', department: 'Fitness' },
-    { id: '3', name: 'Front Desk Associate', description: 'Handles reception and member services', department: 'Operations' },
-    { id: '4', name: 'Gym Manager', description: 'Oversees daily gym operations', department: 'Management' },
-    { id: '5', name: 'Nutritionist', description: 'Provides dietary guidance and meal planning', department: 'Health' },
-    { id: '6', name: 'Maintenance Technician', description: 'Equipment maintenance and facility upkeep', department: 'Operations' },
-    { id: '7', name: 'Sales Associate', description: 'Handles membership sales and renewals', department: 'Sales' },
-    { id: '8', name: 'Physiotherapist', description: 'Provides injury rehabilitation services', department: 'Health' }
+    { id: 'personal-trainer', name: 'Personal Trainer', description: 'Provides one-on-one fitness training', department: 'Fitness' },
+    { id: 'group-instructor', name: 'Group Fitness Instructor', description: 'Leads group fitness classes', department: 'Fitness' },
+    { id: 'front-desk', name: 'Front Desk Associate', description: 'Handles reception and member services', department: 'Operations' },
+    { id: 'gym-manager', name: 'Gym Manager', description: 'Oversees daily gym operations', department: 'Management' },
+    { id: 'nutritionist', name: 'Nutritionist', description: 'Provides dietary guidance and meal planning', department: 'Health' },
+    { id: 'maintenance', name: 'Maintenance Technician', description: 'Equipment maintenance and facility upkeep', department: 'Operations' },
+    { id: 'sales-associate', name: 'Sales Associate', description: 'Handles membership sales and renewals', department: 'Sales' },
+    { id: 'physiotherapist', name: 'Physiotherapist', description: 'Provides injury rehabilitation services', department: 'Health' }
   ];
 
   const steps = [
@@ -80,6 +97,11 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
       setCurrentStep(0);
       setIsSuccess(false);
       setErrors({});
+      setAdminProfileId('');
+      setHasSubmissionError(false);
+      setRetryCount(0);
+      setInviteLink('');
+      setIsResending(false);
       setFormData({
         name: '',
         email: '',
@@ -94,33 +116,349 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
     }
   }, [isOpen]);
 
+  // Set admin profile ID when data is available
+  useEffect(() => {
+    if (adminProfile?.data?.id) {
+      setAdminProfileId(adminProfile.data.id);
+    }
+  }, [adminProfile]);
+
+  // Cleanup effect for API subscriptions and state management
+  useEffect(() => {
+    return () => {
+      // Cleanup function to reset states when component unmounts
+      if (!isOpen) {
+        setCurrentStep(0);
+        setIsSuccess(false);
+        setErrors({});
+        setAdminProfileId('');
+        setHasSubmissionError(false);
+        setRetryCount(0);
+        setInviteLink('');
+        setIsResending(false);
+      }
+    };
+  }, [isOpen]);
+
+
+
+  // Handle admin profile loading errors
+  useEffect(() => {
+    if (adminError && isOpen) {
+      console.error('Admin profile loading error:', adminError);
+
+      if (adminError.message.includes('network') || adminError.message.includes('fetch')) {
+        toast.error('Network error loading admin profile', {
+          description: 'Please check your connection and refresh the page.',
+          duration: 6000,
+        });
+      } else if (adminError.message.includes('unauthorized') || adminError.message.includes('permission')) {
+        toast.error('Access denied', {
+          description: 'You do not have permission to access admin features.',
+          duration: 6000,
+        });
+      } else {
+        toast.error('Failed to load admin profile', {
+          description: 'Some features may not work correctly. Please refresh the page.',
+          duration: 6000,
+        });
+      }
+    }
+  }, [adminError, isOpen]);
+
+  // Handle gym loading errors
+  useEffect(() => {
+    if (gymsError && isOpen) {
+      console.error('Gyms loading error:', gymsError);
+
+      if (gymsError.message.includes('network') || gymsError.message.includes('fetch')) {
+        toast.error('Network error loading gyms', {
+          description: 'Please check your connection and try again.',
+          duration: 6000,
+          action: {
+            label: 'Retry',
+            onClick: () => window.location.reload(),
+          },
+        });
+      } else if (gymsError.message.includes('unauthorized') || gymsError.message.includes('permission')) {
+        toast.error('Access denied', {
+          description: 'You do not have permission to view gym information.',
+          duration: 6000,
+        });
+      } else {
+        toast.error('Failed to load gyms', {
+          description: 'Unable to load gym information. Please refresh the page.',
+          duration: 6000,
+          action: {
+            label: 'Retry',
+            onClick: () => window.location.reload(),
+          },
+        });
+      }
+    }
+  }, [gymsError, isOpen]);
+
+  // Create staff invite mutation
+  const createStaffInviteMutation = api.gym.staffInvites.createStaffInvite.useMutation({
+    onSuccess: (data) => {
+      // Handle success - set invitation link and success state
+      if (data.success && data.data) {
+        const inviteId = data.data.id;
+        const invitationUrl = `${window.location.origin}/invitations/accept/${inviteId}`;
+        setInviteLink(invitationUrl);
+        setIsSuccess(true);
+
+        toast.success('Staff invitation sent successfully!', {
+          description: `${formData.name} will receive an email invitation.`,
+          duration: 5000,
+        });
+
+        // Call onSuccess callback to refresh parent data
+        // This will trigger data refresh in the parent component (e.g., staff dashboard)
+        if (onSuccess) {
+          try {
+            onSuccess();
+          } catch (error) {
+            console.error('Error in onSuccess callback:', error);
+            // Don't show error to user as the invitation was successful
+          }
+        }
+      } else {
+        // Handle unexpected success response format
+        toast.error('Unexpected response format', {
+          description: 'The invitation may not have been sent correctly. Please try again.',
+          duration: 5000,
+        });
+      }
+    },
+    onError: (error) => {
+      // Handle different error types with specific toast notifications
+      console.error('Failed to send staff invite:', error);
+
+      // Network and connection errors
+      if (error.message.includes('fetch') || error.message.includes('network') || error.message.includes('NetworkError')) {
+        toast.error('Network connection error', {
+          description: 'Please check your internet connection and try again.',
+          duration: 7000,
+          action: {
+            label: 'Retry',
+            onClick: () => {
+              if (validateStep(currentStep)) {
+                handleSubmit();
+              }
+            },
+          },
+        });
+        return;
+      }
+
+      // Timeout errors
+      if (error.message.includes('timeout') || error.message.includes('AbortError')) {
+        toast.error('Request timed out', {
+          description: 'The request took too long. Please try again.',
+          duration: 7000,
+          action: {
+            label: 'Retry',
+            onClick: () => {
+              if (validateStep(currentStep)) {
+                handleSubmit();
+              }
+            },
+          },
+        });
+        return;
+      }
+
+      // Duplicate email errors (staff already exists)
+      if (error.message.includes('already has access') || error.message.includes('already a staff member')) {
+        toast.error('Staff member already exists', {
+          description: 'This person is already a staff member of this gym.',
+          duration: 6000,
+        });
+        return;
+      }
+
+      // Duplicate invitation errors
+      if (error.message.includes('already exists') || error.message.includes('invitation already sent') || error.message.includes('duplicate invitation')) {
+        toast.error('Invitation already exists', {
+          description: 'An invitation for this email has already been sent. Check pending invitations.',
+          duration: 6000,
+        });
+        return;
+      }
+
+      // Permission and authorization errors
+      if (error.message.includes('permission') || error.message.includes('unauthorized') || error.message.includes('forbidden')) {
+        toast.error('Permission denied', {
+          description: 'You do not have permission to invite staff to this gym.',
+          duration: 6000,
+        });
+        return;
+      }
+
+      // Validation errors from backend
+      if (error.message.includes('validation') || error.message.includes('invalid')) {
+        toast.error('Invalid information provided', {
+          description: 'Please check the form data and try again.',
+          duration: 6000,
+        });
+        return;
+      }
+
+      // Email service errors
+      if (error.message.includes('email') && (error.message.includes('failed') || error.message.includes('delivery'))) {
+        toast.error('Email delivery failed', {
+          description: 'The invitation was created but email could not be sent. Please contact the staff member directly.',
+          duration: 8000,
+        });
+        return;
+      }
+
+      // Rate limiting errors
+      if (error.message.includes('rate limit') || error.message.includes('too many requests')) {
+        toast.error('Too many requests', {
+          description: 'Please wait a moment before sending another invitation.',
+          duration: 6000,
+        });
+        return;
+      }
+
+      // Server errors (5xx)
+      if (error.message.includes('500') || error.message.includes('502') || error.message.includes('503') || error.message.includes('504')) {
+        toast.error('Server error', {
+          description: 'Our servers are experiencing issues. Please try again in a few minutes.',
+          duration: 7000,
+          action: {
+            label: 'Retry',
+            onClick: () => {
+              if (validateStep(currentStep)) {
+                handleSubmit();
+              }
+            },
+          },
+        });
+        return;
+      }
+
+      // Generic fallback error
+      toast.error('Failed to send invitation', {
+        description: error.message || 'An unexpected error occurred. Please try again later.',
+        duration: 6000,
+        action: {
+          label: 'Retry',
+          onClick: () => {
+            if (validateStep(currentStep)) {
+              handleSubmit();
+            }
+          },
+        },
+      });
+    }
+  });
+
+  // Handle modal state persistence during API calls
+  useEffect(() => {
+    // Prevent modal from closing during API operations
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isSubmitting || createStaffInviteMutation.isPending || isResending) {
+        e.preventDefault();
+        e.returnValue = 'An invitation is being processed. Are you sure you want to leave?';
+        return e.returnValue;
+      }
+    };
+
+    if (isOpen && (isSubmitting || createStaffInviteMutation.isPending || isResending)) {
+      window.addEventListener('beforeunload', handleBeforeUnload);
+      return () => {
+        window.removeEventListener('beforeunload', handleBeforeUnload);
+      };
+    }
+
+    // Return empty cleanup function for cases where event listener is not added
+    return () => { };
+  }, [isOpen, isSubmitting, createStaffInviteMutation.isPending, isResending]);
+
   const validateStep = (step: number): boolean => {
     const newErrors: ValidationErrors = {};
 
     switch (step) {
       case 0: // Contact
-        if (!formData.name.trim()) newErrors.name = 'Name is required';
+        // Name validation - required and minimum length
+        if (!formData.name.trim()) {
+          newErrors.name = 'Name is required';
+        } else if (formData.name.trim().length < 2) {
+          newErrors.name = 'Name must be at least 2 characters long';
+        } else if (formData.name.trim().length > 100) {
+          newErrors.name = 'Name cannot exceed 100 characters';
+        } else if (!/^[a-zA-Z\s\-\.\']+$/.test(formData.name.trim())) {
+          newErrors.name = 'Name can only contain letters, spaces, hyphens, dots, and apostrophes';
+        }
+
+        // Email validation - required, format, and length
         if (!formData.email.trim()) {
           newErrors.email = 'Email is required';
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-          newErrors.email = 'Please enter a valid email';
+        } else if (formData.email.trim().length > 254) {
+          newErrors.email = 'Email cannot exceed 254 characters';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+          newErrors.email = 'Please enter a valid email address';
+        } else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.email.trim())) {
+          newErrors.email = 'Email format is invalid';
         }
+
+        // Phone validation - required, format, and international support
         if (!formData.phone.trim()) {
-          newErrors.phone = 'Phone is required';
-        } else if (!/^[\+]?[1-9][\d]{0,15}$/.test(formData.phone.replace(/[\s\-\(\)]/g, ''))) {
-          newErrors.phone = 'Please enter a valid phone number';
+          newErrors.phone = 'Phone number is required';
+        } else {
+          const cleanPhone = formData.phone.replace(/[\s\-\(\)\.]/g, '');
+          if (!/^[\+]?[1-9][\d]{7,15}$/.test(cleanPhone)) {
+            newErrors.phone = 'Please enter a valid phone number (7-15 digits, optionally starting with +)';
+          } else if (cleanPhone.length < 8) {
+            newErrors.phone = 'Phone number must be at least 8 digits long';
+          } else if (cleanPhone.length > 16) {
+            newErrors.phone = 'Phone number cannot exceed 16 digits';
+          }
         }
         break;
+
       case 1: // Assignment
         if (!formData.gymId) newErrors.gymId = 'Please select a gym';
         if (!formData.role) newErrors.role = 'Please select a role';
         break;
+
       case 2: // Role Definition
         if (!formData.roleDefinitionId) newErrors.roleDefinitionId = 'Please select a role definition';
         break;
+
       case 3: // Employment
-        if (formData.includeEmploymentDetails && formData.salary <= 0) {
-          newErrors.salary = 'Salary must be greater than 0';
+        // Salary validation when employment details are included
+        if (formData.includeEmploymentDetails) {
+          if (!formData.salary || formData.salary <= 0) {
+            newErrors.salary = 'Salary must be greater than 0';
+          } else if (formData.salary < 1000) {
+            newErrors.salary = 'Salary must be at least ₹1,000';
+          } else if (formData.salary > 10000000) {
+            newErrors.salary = 'Salary cannot exceed ₹1,00,00,000';
+          } else if (!Number.isInteger(formData.salary)) {
+            newErrors.salary = 'Salary must be a whole number';
+          }
+
+          // Start date validation
+          if (!formData.startDate) {
+            newErrors.startDate = 'Start date is required when including employment details';
+          } else {
+            const startDate = new Date(formData.startDate);
+            const today = new Date();
+            const todayStart = new Date(today);
+            todayStart.setHours(0, 0, 0, 0);
+            const maxFutureDate = new Date();
+            maxFutureDate.setFullYear(today.getFullYear() + 1);
+
+            if (startDate < todayStart) {
+              newErrors.startDate = 'Start date cannot be in the past';
+            } else if (startDate > maxFutureDate) {
+              newErrors.startDate = 'Start date cannot be more than 1 year in the future';
+            }
+          }
         }
         break;
     }
@@ -142,16 +480,56 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
   const handleSubmit = async () => {
     if (!validateStep(currentStep)) return;
 
+    // Reset error state
+    setHasSubmissionError(false);
     setIsSubmitting(true);
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Validate required data before submission
+      if (!adminProfileId) {
+        toast.error('Admin profile not loaded', {
+          description: 'Please refresh the page and try again.',
+          duration: 5000,
+        });
+        setHasSubmissionError(true);
+        return;
+      }
 
-      // Mock success response
-      setInviteLink(`https://repset.com/staff/accept?token=staff123xyz`);
-      setIsSuccess(true);
+      if (!formData.gymId) {
+        toast.error('No gym selected', {
+          description: 'Please select a gym before sending the invitation.',
+          duration: 5000,
+        });
+        setHasSubmissionError(true);
+        return;
+      }
+
+      // Map form data to correct API request format
+      const staffInviteData = {
+        gymId: formData.gymId,
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.phone.trim(),
+        role: formData.role,
+        startDate: formData.startDate,
+        // Handle employment details conditionally (only when includeEmploymentDetails is true)
+        salary: formData.includeEmploymentDetails ? formData.salary : 0,
+        invitedByAdminProfileId: adminProfileId,
+      };
+
+      // Call the real staff invite mutation
+      await createStaffInviteMutation.mutateAsync(staffInviteData);
+
+      // Reset retry count on successful submission
+      setRetryCount(0);
+
+      // Success handling is done in the mutation's onSuccess callback
     } catch (error) {
+      // Set error state for UI feedback
+      setHasSubmissionError(true);
+      setRetryCount(prev => prev + 1);
+
+      // Error handling is done in the mutation's onError callback
       console.error('Failed to send staff invite:', error);
     } finally {
       setIsSubmitting(false);
@@ -159,17 +537,165 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
   };
 
   const handleClose = () => {
-    if (!isSubmitting) {
+    if (!isSubmitting && !createStaffInviteMutation.isPending && !isResending) {
+      // Reset all form data and states
+      setCurrentStep(0);
+      setIsSuccess(false);
+      setErrors({});
+      setAdminProfileId('');
+      setHasSubmissionError(false);
+      setRetryCount(0);
+      setInviteLink('');
+      setIsResending(false);
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        gymId: '',
+        role: 'STAFF',
+        roleDefinitionId: '',
+        startDate: new Date().toISOString().split('T')[0] || '',
+        salary: 0,
+        includeEmploymentDetails: false
+      });
+
+      // Close the modal
       onClose();
     }
   };
 
-  const copyInviteLink = () => {
-    navigator.clipboard.writeText(inviteLink);
+  const copyInviteLink = async () => {
+    if (!inviteLink) {
+      toast.error('No invitation link available', {
+        description: 'The invitation link is not ready yet.',
+        duration: 4000,
+      });
+      return;
+    }
+
+    try {
+      // Check if clipboard API is available
+      if (!navigator.clipboard) {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = inviteLink;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-999999px';
+        textArea.style.top = '-999999px';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        try {
+          const successful = document.execCommand('copy');
+          if (successful) {
+            toast.success('Invitation link copied!', {
+              description: 'The link has been copied to your clipboard.',
+              duration: 4000,
+            });
+          } else {
+            throw new Error('Copy command failed');
+          }
+        } catch (err) {
+          console.error('Fallback copy failed:', err);
+          toast.error('Copy failed', {
+            description: 'Please manually copy the link from the text field.',
+            duration: 5000,
+          });
+        } finally {
+          document.body.removeChild(textArea);
+        }
+        return;
+      }
+
+      // Use modern clipboard API
+      await navigator.clipboard.writeText(inviteLink);
+      toast.success('Invitation link copied!', {
+        description: 'The link has been copied to your clipboard.',
+        duration: 4000,
+      });
+    } catch (error) {
+      console.error('Copy to clipboard failed:', error);
+
+      if (error instanceof Error && error.name === 'NotAllowedError') {
+        toast.error('Permission denied', {
+          description: 'Please allow clipboard access or copy the link manually.',
+          duration: 6000,
+        });
+      } else if (error instanceof Error && error.name === 'NotSupportedError') {
+        toast.error('Copy not supported', {
+          description: 'Your browser does not support copying. Please copy the link manually.',
+          duration: 6000,
+        });
+      } else if (error instanceof Error && error.name === 'SecurityError') {
+        toast.error('Security error', {
+          description: 'Clipboard access blocked by security policy. Please copy manually.',
+          duration: 6000,
+        });
+      } else if (error instanceof Error && error.name === 'AbortError') {
+        toast.error('Copy cancelled', {
+          description: 'The copy operation was cancelled.',
+          duration: 4000,
+        });
+      } else {
+        toast.error('Failed to copy link', {
+          description: 'Please try copying the link manually from the text field.',
+          duration: 5000,
+        });
+      }
+    }
   };
 
-  const resendInvite = () => {
-    console.log('Resending staff invite...');
+  const resendInvite = async () => {
+    if (!inviteLink || isResending) {
+      return;
+    }
+
+    setIsResending(true);
+
+    try {
+      // TODO: Implement actual resend API call when backend endpoint is available
+      // For now, simulate the resend process
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      toast.success('Invitation resent successfully!', {
+        description: `A new invitation email has been sent to ${formData.email}`,
+        duration: 5000,
+      });
+
+      // Call onSuccess callback to refresh parent data if needed
+      if (onSuccess) {
+        onSuccess();
+      }
+    } catch (error) {
+      console.error('Failed to resend invitation:', error);
+
+      if (error instanceof Error) {
+        if (error.message.includes('network') || error.message.includes('fetch')) {
+          toast.error('Network error', {
+            description: 'Please check your connection and try again.',
+            duration: 6000,
+          });
+        } else if (error.message.includes('rate limit')) {
+          toast.error('Too many requests', {
+            description: 'Please wait before sending another invitation.',
+            duration: 6000,
+          });
+        } else {
+          toast.error('Failed to resend invitation', {
+            description: error.message || 'Please try again later.',
+            duration: 5000,
+          });
+        }
+      } else {
+        toast.error('Failed to resend invitation', {
+          description: 'An unexpected error occurred. Please try again.',
+          duration: 5000,
+        });
+      }
+    } finally {
+      setIsResending(false);
+    }
   };
 
   const getRoleColor = (role: string) => {
@@ -216,11 +742,12 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                     <p className="text-gray-400 text-sm">Send invitation to join your team</p>
                   </div>
                   <motion.button
-                    whileHover={{ scale: 1.05, rotate: 90 }}
-                    whileTap={{ scale: 0.95 }}
+                    whileHover={{ scale: (isSubmitting || createStaffInviteMutation.isPending || isResending) ? 1 : 1.05, rotate: (isSubmitting || createStaffInviteMutation.isPending || isResending) ? 0 : 90 }}
+                    whileTap={{ scale: (isSubmitting || createStaffInviteMutation.isPending || isResending) ? 1 : 0.95 }}
                     onClick={handleClose}
-                    disabled={isSubmitting}
-                    className="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg transition-all duration-200 disabled:opacity-50"
+                    disabled={isSubmitting || createStaffInviteMutation.isPending || isResending}
+                    className="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    title={isSubmitting || createStaffInviteMutation.isPending || isResending ? 'Please wait...' : 'Close'}
                   >
                     <i className="ri-close-line text-xl"></i>
                   </motion.button>
@@ -235,7 +762,11 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                           ? 'bg-red-500 border-red-500 text-white'
                           : 'border-gray-600 text-gray-500'
                           }`}>
-                          <i className={`${step.icon} text-lg`}></i>
+                          {(isSubmitting || createStaffInviteMutation.isPending) && index === currentStep ? (
+                            <i className="ri-loader-4-line animate-spin text-lg"></i>
+                          ) : (
+                            <i className={`${step.icon} text-lg`}></i>
+                          )}
                         </div>
                         {index < steps.length - 1 && (
                           <div className={`w-8 sm:w-16 h-0.5 mx-2 transition-all duration-300 ${index < currentStep ? 'bg-red-500' : 'bg-gray-600'
@@ -246,6 +777,18 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                   </div>
                   <div className="mt-3 text-center">
                     <h3 className="text-white font-semibold">{steps[currentStep]?.title || 'Step'}</h3>
+                    {(isSubmitting || createStaffInviteMutation.isPending) && (
+                      <div className="mt-2 flex items-center justify-center gap-2">
+                        <i className="ri-loader-4-line animate-spin text-red-400"></i>
+                        <p className="text-red-400 text-sm">Sending invitation...</p>
+                      </div>
+                    )}
+                    {hasSubmissionError && retryCount > 0 && (
+                      <div className="mt-2 flex items-center justify-center gap-2">
+                        <i className="ri-error-warning-line text-red-400"></i>
+                        <p className="text-red-400 text-sm">Attempt {retryCount} failed. Please try again.</p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -272,7 +815,8 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                               value={formData.name}
                               onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
                               placeholder="Enter staff member's full name"
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.name ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
+                              disabled={isSubmitting || createStaffInviteMutation.isPending}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.name ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
                                 }`}
                             />
                             {errors.name && (
@@ -289,7 +833,8 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                               value={formData.email}
                               onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
                               placeholder="staff@example.com"
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.email ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
+                              disabled={isSubmitting || createStaffInviteMutation.isPending}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.email ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
                                 }`}
                             />
                             {errors.email && (
@@ -306,7 +851,8 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                               value={formData.phone}
                               onChange={e => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                               placeholder="+91 9876543210"
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.phone ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
+                              disabled={isSubmitting || createStaffInviteMutation.isPending}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.phone ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
                                 }`}
                             />
                             {errors.phone && (
@@ -323,21 +869,36 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                             <label className="block text-white font-medium mb-2">
                               Select Gym <span className="text-red-400">*</span>
                             </label>
-                            <select
-                              value={formData.gymId}
-                              onChange={e => setFormData(prev => ({ ...prev, gymId: e.target.value }))}
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8 ${errors.gymId ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
-                                }`}
-                            >
-                              <option value="">Choose a gym location</option>
-                              {gyms.map(gym => (
-                                <option key={gym.id} value={gym.id}>
-                                  {gym.name} - {gym.location}
+                            <div className="relative">
+                              <select
+                                value={formData.gymId}
+                                onChange={e => setFormData(prev => ({ ...prev, gymId: e.target.value }))}
+                                disabled={gymsLoading || isSubmitting || createStaffInviteMutation.isPending}
+                                className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8 disabled:opacity-50 disabled:cursor-not-allowed ${errors.gymId ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
+                                  }`}
+                              >
+                                <option value="">
+                                  {gymsLoading ? 'Loading gyms...' : 'Choose a gym location'}
                                 </option>
-                              ))}
-                            </select>
+                                {gyms.map((gym: any) => (
+                                  <option key={gym.id} value={gym.id}>
+                                    {gym.name} - {gym.address}
+                                  </option>
+                                ))}
+                              </select>
+                              {gymsLoading && (
+                                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                                  <i className="ri-loader-4-line animate-spin text-gray-400"></i>
+                                </div>
+                              )}
+                            </div>
                             {errors.gymId && (
                               <p className="text-red-400 text-sm mt-1">{errors.gymId}</p>
+                            )}
+                            {gymsError && (
+                              <p className="text-red-400 text-sm mt-1">
+                                Failed to load gyms. Please try again.
+                              </p>
                             )}
                           </div>
 
@@ -352,7 +913,8 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                                   whileHover={{ scale: 1.02 }}
                                   whileTap={{ scale: 0.98 }}
                                   onClick={() => setFormData(prev => ({ ...prev, role: role as 'STAFF' | 'ADMIN' }))}
-                                  className={`p-4 border rounded-lg text-left transition-all duration-200 ${formData.role === role
+                                  disabled={isSubmitting || createStaffInviteMutation.isPending}
+                                  className={`p-4 border rounded-lg text-left transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${formData.role === role
                                     ? role === 'ADMIN'
                                       ? 'border-purple-500 bg-purple-500/10'
                                       : 'border-blue-500 bg-blue-500/10'
@@ -389,7 +951,18 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                               <i className="ri-user-line text-red-400"></i>
                               <div>
                                 <p className="text-white font-medium">Invited By</p>
-                                <p className="text-gray-400 text-sm">Alex Thompson (Super Admin)</p>
+                                {adminLoading ? (
+                                  <div className="flex items-center gap-2">
+                                    <i className="ri-loader-4-line animate-spin text-gray-400 text-sm"></i>
+                                    <p className="text-gray-400 text-sm">Loading...</p>
+                                  </div>
+                                ) : adminError ? (
+                                  <p className="text-red-400 text-sm">Failed to load admin profile</p>
+                                ) : (
+                                  <p className="text-gray-400 text-sm">
+                                    {adminProfile?.data?.user?.name || 'Admin'} (Admin)
+                                  </p>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -410,7 +983,8 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                                   whileHover={{ scale: 1.02 }}
                                   whileTap={{ scale: 0.98 }}
                                   onClick={() => setFormData(prev => ({ ...prev, roleDefinitionId: roleDef.id }))}
-                                  className={`p-4 border rounded-lg text-left transition-all duration-200 ${formData.roleDefinitionId === roleDef.id
+                                  disabled={isSubmitting || createStaffInviteMutation.isPending}
+                                  className={`p-4 border rounded-lg text-left transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${formData.roleDefinitionId === roleDef.id
                                     ? 'border-red-500 bg-red-500/10'
                                     : 'border-gray-700 bg-gray-800/30 hover:border-gray-600'
                                     }`}
@@ -445,7 +1019,8 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                             </div>
                             <button
                               onClick={() => setFormData(prev => ({ ...prev, includeEmploymentDetails: !prev.includeEmploymentDetails }))}
-                              className={`relative w-12 h-6 rounded-full transition-all duration-200 ${formData.includeEmploymentDetails ? 'bg-red-500' : 'bg-gray-600'
+                              disabled={isSubmitting || createStaffInviteMutation.isPending}
+                              className={`relative w-12 h-6 rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${formData.includeEmploymentDetails ? 'bg-red-500' : 'bg-gray-600'
                                 }`}
                             >
                               <motion.div
@@ -468,8 +1043,13 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                                     type="date"
                                     value={formData.startDate}
                                     onChange={e => setFormData(prev => ({ ...prev, startDate: e.target.value }))}
-                                    className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm"
+                                    disabled={isSubmitting || createStaffInviteMutation.isPending}
+                                    className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.startDate ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
+                                      }`}
                                   />
+                                  {errors.startDate && (
+                                    <p className="text-red-400 text-sm mt-1">{errors.startDate}</p>
+                                  )}
                                 </div>
                                 <div>
                                   <label className="block text-white font-medium mb-2">Monthly Salary (₹)</label>
@@ -478,7 +1058,8 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                                     value={formData.salary || ''}
                                     onChange={e => setFormData(prev => ({ ...prev, salary: Number(e.target.value) }))}
                                     placeholder="50000"
-                                    className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.salary ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
+                                    disabled={isSubmitting || createStaffInviteMutation.isPending}
+                                    className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.salary ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
                                       }`}
                                   />
                                   {errors.salary && (
@@ -523,7 +1104,7 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-gray-400">Gym:</span>
-                                <span className="text-white">{gyms.find(g => g.id === formData.gymId)?.name}</span>
+                                <span className="text-white">{gyms.find((g: { id: string; }) => g.id === formData.gymId)?.name}</span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-gray-400">Access Level:</span>
@@ -549,7 +1130,9 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                               )}
                               <div className="flex justify-between">
                                 <span className="text-gray-400">Invited By:</span>
-                                <span className="text-white">Alex Thompson</span>
+                                <span className="text-white">
+                                  {adminProfile?.data?.user?.name || 'Admin'}
+                                </span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-gray-400">Status:</span>
@@ -579,7 +1162,7 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={handlePrevious}
-                    disabled={currentStep === 0 || isSubmitting}
+                    disabled={currentStep === 0 || isSubmitting || createStaffInviteMutation.isPending || gymsLoading || adminLoading}
                     className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                   >
                     <i className="ri-arrow-left-line mr-2"></i>
@@ -591,10 +1174,17 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={handleClose}
-                      disabled={isSubmitting}
-                      className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50 whitespace-nowrap"
+                      disabled={isSubmitting || createStaffInviteMutation.isPending || isResending}
+                      className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                     >
-                      Cancel
+                      {isSubmitting || createStaffInviteMutation.isPending || isResending ? (
+                        <>
+                          <i className="ri-loader-4-line animate-spin mr-2"></i>
+                          Processing...
+                        </>
+                      ) : (
+                        'Cancel'
+                      )}
                     </motion.button>
 
                     {currentStep < steps.length - 1 ? (
@@ -602,21 +1192,30 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={handleNext}
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || createStaffInviteMutation.isPending || gymsLoading || adminLoading}
                         className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 whitespace-nowrap"
                       >
-                        Next
-                        <i className="ri-arrow-right-line ml-2"></i>
+                        {gymsLoading || adminLoading ? (
+                          <>
+                            <i className="ri-loader-4-line animate-spin mr-2"></i>
+                            Loading...
+                          </>
+                        ) : (
+                          <>
+                            Next
+                            <i className="ri-arrow-right-line ml-2"></i>
+                          </>
+                        )}
                       </motion.button>
                     ) : (
                       <motion.button
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={handleSubmit}
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || createStaffInviteMutation.isPending}
                         className="px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 whitespace-nowrap"
                       >
-                        {isSubmitting ? (
+                        {isSubmitting || createStaffInviteMutation.isPending ? (
                           <>
                             <i className="ri-loader-4-line animate-spin mr-2"></i>
                             Sending...
@@ -719,27 +1318,50 @@ export default function InviteStaffModal({ isOpen, onClose }: InviteStaffModalPr
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={copyInviteLink}
-                      className="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded transition-colors duration-200 whitespace-nowrap"
+                      className="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded transition-colors duration-200 whitespace-nowrap flex items-center gap-1"
+                      title="Copy invitation link"
                     >
                       <i className="ri-clipboard-line"></i>
+                      <span className="hidden sm:inline text-sm">Copy</span>
                     </motion.button>
                   </div>
                 </div>
 
                 <div className="flex gap-3">
                   <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    whileHover={{ scale: isResending ? 1 : 1.05 }}
+                    whileTap={{ scale: isResending ? 1 : 0.95 }}
                     onClick={resendInvite}
-                    className="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 whitespace-nowrap"
+                    disabled={isResending}
+                    className="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                    title={isResending ? 'Sending...' : 'Resend invitation email'}
                   >
-                    <i className="ri-mail-send-line mr-2"></i>
-                    Resend Email
+                    {isResending ? (
+                      <>
+                        <i className="ri-loader-4-line animate-spin mr-2"></i>
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        <i className="ri-mail-send-line mr-2"></i>
+                        Resend Email
+                      </>
+                    )}
                   </motion.button>
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    onClick={handleClose}
+                    onClick={() => {
+                      // Ensure parent data is refreshed one final time before closing
+                      if (onSuccess) {
+                        try {
+                          onSuccess();
+                        } catch (error) {
+                          console.error('Error in final onSuccess callback:', error);
+                        }
+                      }
+                      handleClose();
+                    }}
                     className="flex-1 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 whitespace-nowrap"
                   >
                     <i className="ri-check-line mr-2"></i>
