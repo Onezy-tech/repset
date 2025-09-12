@@ -2,16 +2,17 @@
 import { prisma } from '@/db';
 import { EmailData, getEmailService } from '@/lib/email';
 import {
-    classBookingConfirmationTemplate,
-    contactFormTemplate,
-    gymRegistrationNotificationTemplate,
-    memberInvitationTemplate,
-    memberInviteReminderTemplate,
-    paymentConfirmationTemplate,
-    paymentFailedTemplate,
-    staffRoleAssignmentTemplate,
-    subscriptionExpiryReminderTemplate,
-    welcomeEmailTemplate,
+  classBookingConfirmationTemplate,
+  contactFormTemplate,
+  gymRegistrationNotificationTemplate,
+  memberInvitationTemplate,
+  memberInviteReminderTemplate,
+  paymentConfirmationTemplate,
+  paymentFailedTemplate,
+  staffInvitationTemplate,
+  staffRoleAssignmentTemplate,
+  subscriptionExpiryReminderTemplate,
+  welcomeEmailTemplate
 } from '@/lib/email-templates';
 
 export class EmailNotificationService {
@@ -84,17 +85,17 @@ export class EmailNotificationService {
         isPrePopulated: data.isPrePopulated || !!invite.createdSubscription,
         subscriptionDetails: invite.createdSubscription
           ? {
-              startDate: invite.createdSubscription.startDate.toISOString(),
-              endDate: invite.createdSubscription.currentPeriodEnd?.toISOString() || '',
-              status: invite.createdSubscription.status,
-            }
+            startDate: invite.createdSubscription.startDate.toISOString(),
+            endDate: invite.createdSubscription.currentPeriodEnd?.toISOString() || '',
+            status: invite.createdSubscription.status,
+          }
           : undefined,
         paymentDetails: invite.createdPayment
           ? {
-              amount: invite.createdPayment.amount,
-              currency: invite.createdPayment.currency,
-              paymentDate: invite.createdPayment.createdAt.toISOString(),
-            }
+            amount: invite.createdPayment.amount,
+            currency: invite.createdPayment.currency,
+            paymentDate: invite.createdPayment.createdAt.toISOString(),
+          }
           : undefined,
       });
 
@@ -106,6 +107,57 @@ export class EmailNotificationService {
       });
     } catch (error) {
       console.error('Failed to send member invitation email:', error);
+      return false;
+    }
+  }
+
+  // Send staff invitation email
+  async sendStaffInvitation(data: {
+    inviteId: string;
+    acceptUrl: string;
+  }): Promise<boolean> {
+    try {
+      const invite = await prisma.staffInvite.findUnique({
+        where: { id: data.inviteId },
+        include: {
+          gym: true,
+          invitedByAdminProfile: {
+            include: {
+              user: {
+                select: {
+                  name: true,
+                  email: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      if (!invite) {
+        console.error('Staff invite not found:', data.inviteId);
+        return false;
+      }
+
+      const template = staffInvitationTemplate({
+        inviteeName: invite.name,
+        gymName: invite.gym.name,
+        role: invite.role,
+        inviterName: invite.invitedByAdminProfile?.user.name || 'Admin',
+        acceptUrl: data.acceptUrl,
+        startDate: invite.startDate?.toISOString(),
+        salary: invite.salary || undefined,
+        currency: 'INR', // Default currency, could be made configurable
+      });
+
+      return await this.emailService.sendEmail({
+        to: invite.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send staff invitation email:', error);
       return false;
     }
   }
@@ -211,7 +263,7 @@ export class EmailNotificationService {
       }
 
       const isGymPayment = payment.planScope === 'GYM';
-      const planName = isGymPayment 
+      const planName = isGymPayment
         ? payment.gymSubscription?.plan.name || 'Gym Membership'
         : payment.platformSubscription?.plan.name || 'Platform Subscription';
       const gymName = isGymPayment ? payment.gymSubscription?.plan.gym.name : undefined;
@@ -223,7 +275,7 @@ export class EmailNotificationService {
         planName,
         gymName,
         transactionId: payment.providerPaymentId || payment.providerOrderId,
-        nextBillingDate: isGymPayment 
+        nextBillingDate: isGymPayment
           ? payment.gymSubscription?.nextBillingAt?.toISOString()
           : payment.platformSubscription?.nextBillingAt?.toISOString(),
       });
@@ -270,7 +322,7 @@ export class EmailNotificationService {
       }
 
       const isGymPayment = payment.planScope === 'GYM';
-      const planName = isGymPayment 
+      const planName = isGymPayment
         ? payment.gymSubscription?.plan.name || 'Gym Membership'
         : payment.platformSubscription?.plan.name || 'Platform Subscription';
 
