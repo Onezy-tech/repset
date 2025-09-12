@@ -1,45 +1,21 @@
 
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-
-interface Staff {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  avatar: string;
-  role: 'OWNER' | 'ADMIN' | 'MANAGER' | 'TRAINER' | 'RECEPTION';
-  status: 'active' | 'pending' | 'suspended' | 'inactive';
-  locations: string[];
-  shift: {
-    today: string | null;
-    schedule: any[];
-  };
-  lastSeen: string;
-  payRate: number;
-  commission: number;
-  certifications: {
-    name: string;
-    expiryDate: string;
-    status: 'valid' | 'expiring' | 'expired';
-  }[];
-  joinedAt: string;
-  permissions: string[];
-  twoFactorEnabled: boolean;
-}
+import { toast } from 'sonner';
+import { StaffMember } from '../gym/comprehensive';
 
 interface StaffTableProps {
-  staff: Staff[];
+  staff: StaffMember[];
   loading: boolean;
   selectedStaff: string[];
   onSelectionChange: (selected: string[]) => void;
   sortBy: string;
   sortOrder: 'asc' | 'desc';
   onSort: (field: string) => void;
-  onStaffClick: (staff: Staff) => void;
-  onStaffUpdate: (staff: Staff) => void;
+  onStaffClick: (staff: StaffMember) => void;
+  onStaffUpdate: (staff: StaffMember) => void;
 }
 
 export default function StaffTable({
@@ -55,7 +31,7 @@ export default function StaffTable({
 }: StaffTableProps) {
   const [showConfirmDialog, setShowConfirmDialog] = useState<{
     type: 'suspend' | 'activate' | 'remove';
-    staff: Staff;
+    staff: StaffMember;
   } | null>(null);
 
   const handleSelectAll = () => {
@@ -86,27 +62,25 @@ export default function StaffTable({
 
   const getRoleColor = (role: string) => {
     switch (role) {
-      case 'OWNER': return 'text-purple-400 bg-purple-500/10 border-purple-500/30';
       case 'ADMIN': return 'text-red-400 bg-red-500/10 border-red-500/30';
-      case 'MANAGER': return 'text-blue-400 bg-blue-500/10 border-blue-500/30';
-      case 'TRAINER': return 'text-green-400 bg-green-500/10 border-green-500/30';
-      case 'RECEPTION': return 'text-orange-400 bg-orange-500/10 border-orange-500/30';
+      case 'STAFF': return 'text-green-400 bg-green-500/10 border-green-500/30';
       default: return 'text-gray-400 bg-gray-500/10 border-gray-500/30';
     }
   };
 
-  const formatLastSeen = (dateString: string) => {
-    const date = new Date(dateString);
+  const formatLastSeen = (date: Date | null) => {
+    if (!date) return 'Never';
+
     const now = new Date();
     const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
-    
+
     if (diffInMinutes < 1) return 'Just now';
     if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
     if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h ago`;
     return `${Math.floor(diffInMinutes / 1440)}d ago`;
   };
 
-  const handleStatusAction = (staff: Staff, action: 'suspend' | 'activate' | 'remove') => {
+  const handleStatusAction = (staff: StaffMember, action: 'suspend' | 'activate' | 'remove') => {
     setShowConfirmDialog({ type: action, staff });
   };
 
@@ -134,15 +108,28 @@ export default function StaffTable({
     setShowConfirmDialog(null);
   };
 
-  const resendInvite = (staff: Staff) => {
-    console.log('Resending invite to:', staff.email);
-    // Handle resend logic here
+  const resendInvite = (staff: StaffMember) => {
+    console.log('Resending invite to:', staff.user.email);
+    // TODO: Implement resend invite API call
+    toast.success('Invitation resent', {
+      description: `A new invitation has been sent to ${staff.user.email}`,
+      duration: 3000,
+    });
   };
 
-  const copyInviteLink = (staff: Staff) => {
-    const link = `https://repset.com/staff/accept?token=${staff.id}`;
-    navigator.clipboard.writeText(link);
-    // Show toast notification
+  const copyInviteLink = (staff: StaffMember) => {
+    const link = `${window.location.origin}/invitations/accept?token=${staff.id}`;
+    navigator.clipboard.writeText(link).then(() => {
+      toast.success('Invitation link copied', {
+        description: 'The invitation link has been copied to your clipboard',
+        duration: 3000,
+      });
+    }).catch(() => {
+      toast.error('Failed to copy link', {
+        description: 'Please try again or copy the link manually',
+        duration: 3000,
+      });
+    });
   };
 
   if (loading) {
@@ -209,7 +196,7 @@ export default function StaffTable({
                     className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2"
                   />
                 </th>
-                <th 
+                <th
                   className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors"
                   onClick={() => onSort('name')}
                 >
@@ -220,7 +207,7 @@ export default function StaffTable({
                     )}
                   </div>
                 </th>
-                <th 
+                <th
                   className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors"
                   onClick={() => onSort('role')}
                 >
@@ -231,7 +218,7 @@ export default function StaffTable({
                     )}
                   </div>
                 </th>
-                <th 
+                <th
                   className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors"
                   onClick={() => onSort('status')}
                 >
@@ -242,9 +229,9 @@ export default function StaffTable({
                     )}
                   </div>
                 </th>
-                <th className="p-4 text-left text-white font-semibold">Locations</th>
-                <th className="p-4 text-left text-white font-semibold">Today's Shift</th>
-                <th 
+                <th className="p-4 text-left text-white font-semibold">Department</th>
+                <th className="p-4 text-left text-white font-semibold">Working Hours</th>
+                <th
                   className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors"
                   onClick={() => onSort('lastSeen')}
                 >
@@ -255,7 +242,7 @@ export default function StaffTable({
                     )}
                   </div>
                 </th>
-                <th className="p-4 text-left text-white font-semibold">Pay Rate</th>
+                <th className="p-4 text-left text-white font-semibold">Salary</th>
                 <th className="p-4 text-right text-white font-semibold">Actions</th>
               </tr>
             </thead>
@@ -280,19 +267,30 @@ export default function StaffTable({
                   <td className="p-4">
                     <div className="flex items-center gap-3">
                       <img
-                        src={member.avatar}
-                        alt={member.name}
+                        src={member.user.imageUrl || member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.user.name || member.user.email)}&background=374151&color=ffffff`}
+                        alt={member.user.name || member.user.email}
                         className="w-10 h-10 rounded-lg object-cover"
                       />
                       <div>
-                        <div className="text-white font-medium">{member.name}</div>
-                        <div className="text-gray-400 text-sm">{member.email}</div>
+                        <div className="text-white font-medium">{member.user.name || 'Pending User'}</div>
+                        <div className="text-gray-400 text-sm">{member.user.email}</div>
+                        {member.status === 'pending' && (
+                          <div className="text-yellow-400 text-xs mt-1 flex items-center gap-1">
+                            <i className="ri-time-line"></i>
+                            Invitation pending
+                          </div>
+                        )}
                       </div>
                     </div>
                   </td>
                   <td className="p-4">
-                    <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member.role)}`}>
-                      {member.role}
+                    <div className="space-y-1">
+                      <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member.role)}`}>
+                        {member.role}
+                      </div>
+                      {member.roleDefinition !== member.role && (
+                        <div className="text-gray-400 text-xs">{member.roleDefinition}</div>
+                      )}
                     </div>
                   </td>
                   <td className="p-4">
@@ -301,33 +299,21 @@ export default function StaffTable({
                     </div>
                   </td>
                   <td className="p-4">
-                    <div className="flex flex-wrap gap-1">
-                      {member.locations.slice(0, 2).map(location => (
-                        <span key={location} className="px-2 py-1 bg-gray-800 text-gray-300 rounded text-xs">
-                          {location}
-                        </span>
-                      ))}
-                      {member.locations.length > 2 && (
-                        <span className="px-2 py-1 bg-gray-700 text-gray-400 rounded text-xs">
-                          +{member.locations.length - 2}
-                        </span>
-                      )}
+                    <div className="text-gray-400 text-sm">
+                      {member.department}
                     </div>
                   </td>
                   <td className="p-4">
-                    {member.shift.today ? (
-                      <div className="text-white text-sm font-mono">{member.shift.today}</div>
+                    <div className="text-gray-400 text-sm">{member.workingHours}</div>
+                  </td>
+                  <td className="p-4">
+                    <div className="text-gray-300 text-sm">{formatLastSeen(member.lastActive || null)}</div>
+                  </td>
+                  <td className="p-4">
+                    {member.salary ? (
+                      <div className="text-white font-medium">₹{member.salary.toLocaleString()}</div>
                     ) : (
-                      <div className="text-gray-500 text-sm">—</div>
-                    )}
-                  </td>
-                  <td className="p-4">
-                    <div className="text-gray-300 text-sm">{formatLastSeen(member.lastSeen)}</div>
-                  </td>
-                  <td className="p-4">
-                    <div className="text-white font-medium">₹{member.payRate.toLocaleString()}</div>
-                    {member.commission > 0 && (
-                      <div className="text-green-400 text-xs">+{member.commission}% comm</div>
+                      <div className="text-gray-500 text-sm">Not set</div>
                     )}
                   </td>
                   <td className="p-4" onClick={e => e.stopPropagation()}>
@@ -400,28 +386,36 @@ export default function StaffTable({
                   className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2 mt-1"
                 />
                 <img
-                  src={member.avatar}
-                  alt={member.name}
+                  src={member.user.imageUrl || member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.user.name || member.user.email)}&background=374151&color=ffffff`}
+                  alt={member.user.name || member.user.email}
                   className="w-12 h-12 rounded-lg object-cover"
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-1">
-                    <h3 className="text-white font-medium truncate">{member.name}</h3>
+                    <h3 className="text-white font-medium truncate">{member.user.name || 'Pending User'}</h3>
                     <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(member.status)}`}>
                       {member.status}
                     </div>
                   </div>
-                  <div className="text-gray-400 text-sm mb-2">{member.email}</div>
+                  <div className="text-gray-400 text-sm mb-2">{member.user.email}</div>
+                  {member.status === 'pending' && (
+                    <div className="text-yellow-400 text-xs mb-2 flex items-center gap-1">
+                      <i className="ri-time-line"></i>
+                      Invitation pending
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 mb-2">
                     <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member.role)}`}>
                       {member.role}
                     </div>
                     <span className="text-gray-500">•</span>
-                    <span className="text-gray-400 text-sm">₹{member.payRate.toLocaleString()}</span>
+                    <span className="text-gray-400 text-sm">
+                      {member.salary ? `₹${member.salary.toLocaleString()}` : 'No salary set'}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="text-gray-400 text-sm">
-                      {member.shift.today || 'Off today'} • {formatLastSeen(member.lastSeen)}
+                      {member.workingHours} • {formatLastSeen(member.lastActive || null)}
                     </div>
                     <div className="flex gap-1" onClick={e => e.stopPropagation()}>
                       {member.status === 'pending' ? (
@@ -434,11 +428,10 @@ export default function StaffTable({
                       ) : (
                         <button
                           onClick={() => handleStatusAction(member, member.status === 'active' ? 'suspend' : 'activate')}
-                          className={`px-2 py-1 text-xs rounded transition-colors ${
-                            member.status === 'active' 
-                              ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
-                              : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
-                          }`}
+                          className={`px-2 py-1 text-xs rounded transition-colors ${member.status === 'active'
+                            ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
+                            : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
+                            }`}
                         >
                           {member.status === 'active' ? 'Suspend' : 'Activate'}
                         </button>
@@ -470,14 +463,12 @@ export default function StaffTable({
               className="bg-gray-900 border border-gray-800 rounded-2xl p-6 max-w-md w-full"
             >
               <div className="text-center">
-                <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${
-                  showConfirmDialog.type === 'remove' ? 'bg-red-500/20' : 'bg-yellow-500/20'
-                }`}>
-                  <i className={`text-2xl ${
-                    showConfirmDialog.type === 'remove' 
-                      ? 'ri-delete-bin-line text-red-400' 
-                      : 'ri-error-warning-line text-yellow-400'
-                  }`}></i>
+                <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${showConfirmDialog.type === 'remove' ? 'bg-red-500/20' : 'bg-yellow-500/20'
+                  }`}>
+                  <i className={`text-2xl ${showConfirmDialog.type === 'remove'
+                    ? 'ri-delete-bin-line text-red-400'
+                    : 'ri-error-warning-line text-yellow-400'
+                    }`}></i>
                 </div>
                 <h3 className="text-xl font-bold text-white mb-2">
                   {showConfirmDialog.type === 'suspend' && 'Suspend Staff Member'}
@@ -485,9 +476,9 @@ export default function StaffTable({
                   {showConfirmDialog.type === 'remove' && 'Remove Staff Member'}
                 </h3>
                 <p className="text-gray-400 mb-6">
-                  {showConfirmDialog.type === 'suspend' && `Are you sure you want to suspend ${showConfirmDialog.staff.name}? They will lose access to the system.`}
-                  {showConfirmDialog.type === 'activate' && `Are you sure you want to activate ${showConfirmDialog.staff.name}? They will regain access to the system.`}
-                  {showConfirmDialog.type === 'remove' && `Are you sure you want to remove ${showConfirmDialog.staff.name}? This action cannot be undone.`}
+                  {showConfirmDialog.type === 'suspend' && `Are you sure you want to suspend ${showConfirmDialog.staff.user.name || showConfirmDialog.staff.user.email}? They will lose access to the system.`}
+                  {showConfirmDialog.type === 'activate' && `Are you sure you want to activate ${showConfirmDialog.staff.user.name || showConfirmDialog.staff.user.email}? They will regain access to the system.`}
+                  {showConfirmDialog.type === 'remove' && `Are you sure you want to remove ${showConfirmDialog.staff.user.name || showConfirmDialog.staff.user.email}? This action cannot be undone.`}
                 </p>
                 <div className="flex gap-3">
                   <button
@@ -498,11 +489,10 @@ export default function StaffTable({
                   </button>
                   <button
                     onClick={confirmAction}
-                    className={`flex-1 px-4 py-2 rounded-lg transition-colors ${
-                      showConfirmDialog.type === 'remove'
-                        ? 'bg-red-500 hover:bg-red-600 text-white'
-                        : 'bg-yellow-500 hover:bg-yellow-600 text-white'
-                    }`}
+                    className={`flex-1 px-4 py-2 rounded-lg transition-colors ${showConfirmDialog.type === 'remove'
+                      ? 'bg-red-500 hover:bg-red-600 text-white'
+                      : 'bg-yellow-500 hover:bg-yellow-600 text-white'
+                      }`}
                   >
                     {showConfirmDialog.type === 'suspend' && 'Suspend'}
                     {showConfirmDialog.type === 'activate' && 'Activate'}

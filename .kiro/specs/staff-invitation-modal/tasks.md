@@ -137,26 +137,39 @@
     - Handle modal state persistence during API calls
     - _Requirements: 5.4_
 
-- [ ] 6. Update staff dashboard with real data integration
-  - [ ] 6.1 Implement staff data fetching in dashboard
+- [x] 6. Update staff dashboard with real data integration
+
+
+
+
+
+  - [x] 6.1 Implement staff data fetching in dashboard
+
+
     - Add `api.gym.staff.getStaff.useQuery` hook to staff dashboard component
     - Replace mock staff data with real API data
     - Implement proper loading states for staff data
     - _Requirements: 7.1, 7.2_
 
-  - [ ] 6.2 Display pending staff invitations
+  - [x] 6.2 Display pending staff invitations
+
+
     - Fetch and display pending staff invitations separately
     - Show invitation status and details
     - Add proper styling for pending vs active staff
     - _Requirements: 7.3_
 
-  - [ ] 6.3 Add data refresh after invitation
+  - [x] 6.3 Add data refresh after invitation
+
+
     - Implement data refetch when staff invitation is successful
     - Update staff list to show new pending invitation
     - Add optimistic updates where appropriate
     - _Requirements: 7.2_
 
-  - [ ] 6.4 Implement error handling for staff dashboard
+  - [x] 6.4 Implement error handling for staff dashboard
+
+
     - Add error states for failed staff data loading
     - Implement retry mechanisms for failed API calls
     - Show appropriate error messages to users

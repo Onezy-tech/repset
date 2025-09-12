@@ -2,14 +2,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-
-interface Staff {
-  role: string;
-  status: string;
-  locations: string[];
-  shift: { today: string | null };
-  certifications: { status: string }[];
-}
+import { StaffMember } from '../gym/comprehensive';
 
 interface StaffFiltersProps {
   searchTerm: string;
@@ -22,7 +15,7 @@ interface StaffFiltersProps {
     certification: string;
   };
   onFiltersChange: (filters: any) => void;
-  staff: Staff[];
+  staff: StaffMember[];
 }
 
 export default function StaffFilters({
@@ -34,7 +27,7 @@ export default function StaffFilters({
 }: StaffFiltersProps) {
   const roles = Array.from(new Set(staff.map(s => s.role)));
   const statuses = Array.from(new Set(staff.map(s => s.status)));
-  const locations = Array.from(new Set(staff.flatMap(s => s.locations)));
+  const locations = Array.from(new Set(staff.flatMap(s => s.locations || [])));
 
   const clearFilters = () => {
     onFiltersChange({
@@ -169,7 +162,7 @@ export default function StaffFilters({
       {/* Quick Filter Buttons */}
       <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-800/50">
         <span className="text-gray-400 text-sm font-medium mr-2">Quick filters:</span>
-        
+
         {[
           { label: 'Active Staff', filters: { status: 'active' }, icon: 'ri-user-check-line' },
           { label: 'Pending Invites', filters: { status: 'pending' }, icon: 'ri-user-add-line' },
