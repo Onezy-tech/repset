@@ -69,7 +69,7 @@ export async function createEnhancedStaffProfile(
                     data: {
                         clerkId: `temp_${Date.now()}_${Math.random()}`, // Temporary clerk ID
                         email: data.email,
-                        name: `${data.firstName} ${data.lastName}`,
+                        name: data.name,
                         platformRoles: 'USER'
                     }
                 });

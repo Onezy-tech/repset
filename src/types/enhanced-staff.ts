@@ -1,45 +1,54 @@
 /**
  * Enhanced Staff Management Types
- * Comprehensive interfaces for staff profiles, employment details, and management
+ * Comprehensive type definitions for enhanced staff management functionality
  */
 
-import {
-    ContractType,
-    DeductionType,
-    SalaryType,
-    ShiftType,
-    StaffRoleType,
-    StaffStatus
-} from './staff-roles';
+import { ContractType, DeductionType, SalaryType, ShiftType, StaffRoleType, StaffStatus } from './staff-roles';
 
 /**
- * Enhanced staff profile with comprehensive employment information
+ * Working hours configuration
  */
-export interface EnhancedStaffProfile {
-    id: string;
-    userId: string;
-    gymId: string;
-
-    // Basic Information
-    employeeId: string;
-    startDate: Date;
-    endDate?: Date;
-    status: StaffStatus;
-
-    // Role Information
-    roleType: StaffRoleType;
-    department: string;
-
-    // Employment Details (Mandatory)
-    employmentDetails: EmploymentDetails;
-
-    // Timestamps
-    createdAt: Date;
-    updatedAt: Date;
+export interface WorkingHours {
+    regularHoursPerWeek: number;
+    regularHoursPerDay: number;
+    workDays: string[]; // ['Monday', 'Tuesday', ...]
+    startTime: string; // '09:00'
+    endTime: string; // '17:00'
 }
 
 /**
- * Comprehensive employment details interface
+ * Shift configuration
+ */
+export interface Shift {
+    name: string;
+    startTime: string;
+    endTime: string;
+    days: string[];
+}
+
+/**
+ * Shift pattern configuration
+ */
+export interface ShiftPattern {
+    type: ShiftType;
+    shifts?: Shift[];
+}
+
+/**
+ * Deduction policy configuration
+ */
+export interface DeductionPolicy {
+    id: string;
+    name: string;
+    description: string;
+    type: DeductionType;
+    amount: number; // Fixed amount or percentage
+    conditions?: string;
+    isActive: boolean;
+}
+
+/**
+ * Comprehensive employment details
  */
 export interface EmploymentDetails {
     // Salary Information
@@ -70,89 +79,118 @@ export interface EmploymentDetails {
 }
 
 /**
- * Working hours configuration
+ * Enhanced staff profile interface
  */
-export interface WorkingHours {
-    regularHoursPerWeek: number;
-    regularHoursPerDay: number;
-    workDays: string[]; // ['Monday', 'Tuesday', ...]
-    startTime: string; // '09:00'
-    endTime: string; // '17:00'
-}
-
-/**
- * Shift pattern configuration
- */
-export interface ShiftPattern {
-    type: ShiftType;
-    shifts?: Shift[];
-}
-
-/**
- * Individual shift definition
- */
-export interface Shift {
-    name: string;
-    startTime: string;
-    endTime: string;
-    days: string[];
-}
-
-/**
- * Deduction policy configuration
- */
-export interface DeductionPolicy {
+export interface EnhancedStaffProfile {
     id: string;
-    name: string;
-    description: string;
-    type: DeductionType;
-    amount: number; // Fixed amount or percentage
-    conditions?: string;
-    isActive: boolean;
-}
+    userId: string;
+    gymId: string;
 
-/**
- * Staff invitation data with enhanced employment details
- */
-export interface StaffInvitationData {
     // Basic Information
-    email: string;
-    firstName: string;
-    lastName: string;
-    phone?: string;
+    employeeId: string;
+    startDate: Date;
+    endDate?: Date;
+    status: StaffStatus;
 
-    // Role Assignment
+    // Role Information
     roleType: StaffRoleType;
     department: string;
 
     // Employment Details (Mandatory)
     employmentDetails: EmploymentDetails;
 
-    // Invitation Metadata
-    invitedBy: string;
-    gymId: string;
-    message?: string;
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 /**
- * Staff profile update data
+ * Staff invitation with employment details
  */
-export interface StaffProfileUpdateData {
-    // Basic Information
-    employeeId?: string;
-    status?: StaffStatus;
-    endDate?: Date;
+export interface StaffInvitationWithEmployment {
+    gymId: string;
+    name: string;
+    email: string;
+    phone: string;
+    role: 'STAFF' | 'ADMIN';
+    roleType: StaffRoleType;
+    department: string;
+    startDate: string;
+    employmentDetails: EmploymentDetails;
+    invitedByAdminProfileId: string;
+}
 
-    // Role Information
-    roleType?: StaffRoleType;
-    department?: string;
+/**
+ * Form data for staff invitation
+ */
+export interface StaffInvitationFormData {
+    name: string;
+    email: string;
+    phone: string;
+    gymId: string;
+    role: 'STAFF' | 'ADMIN';
+    roleDefinitionId: string;
+    startDate: string;
 
     // Employment Details
-    employmentDetails?: Partial<EmploymentDetails>;
+    employmentDetails: {
+        // Salary Information
+        baseSalary: number;
+        salaryType: SalaryType;
+        currency: string;
+
+        // Working Hours
+        regularHoursPerWeek: number;
+        regularHoursPerDay: number;
+        workDays: string[];
+        startTime: string;
+        endTime: string;
+
+        // Shift Pattern
+        shiftType: ShiftType;
+        shifts: Shift[];
+        overtimeRate: number;
+
+        // Leave Entitlements
+        annualLeaveEntitlement: number;
+        sickLeaveEntitlement: number;
+        paidHolidays: string[];
+
+        // Deduction Policies
+        deductionPolicies: DeductionPolicy[];
+
+        // Benefits
+        benefits: string[];
+
+        // Contract Information
+        contractType: ContractType;
+        probationPeriod: number;
+        noticePeriod: number;
+    };
 }
 
 /**
- * Staff filter options for table and search
+ * Validation errors for employment details
+ */
+export interface EmploymentDetailsValidationErrors {
+    baseSalary?: string;
+    salaryType?: string;
+    regularHoursPerWeek?: string;
+    regularHoursPerDay?: string;
+    workDays?: string;
+    startTime?: string;
+    endTime?: string;
+    shiftType?: string;
+    overtimeRate?: string;
+    annualLeaveEntitlement?: string;
+    sickLeaveEntitlement?: string;
+    contractType?: string;
+    probationPeriod?: string;
+    noticePeriod?: string;
+    deductionPolicies?: string;
+}
+/**
+
+ * Staff filters for enhanced staff management
  */
 export interface StaffFilters {
     status?: StaffStatus[];
@@ -167,7 +205,35 @@ export interface StaffFilters {
 }
 
 /**
- * Staff table sort options
+ * Staff invitation data for API
+ */
+export interface StaffInvitationData {
+    gymId: string;
+    name: string;
+    email: string;
+    phone?: string;
+    roleType: StaffRoleType;
+    department: string;
+    startDate: Date;
+    employmentDetails: EmploymentDetails;
+    invitedByAdminProfileId: string;
+    message?: string;
+}
+
+/**
+ * Staff profile update data
+ */
+export interface StaffProfileUpdateData {
+    employeeId?: string;
+    status?: StaffStatus;
+    endDate?: Date;
+    roleType?: StaffRoleType;
+    department?: string;
+    employmentDetails?: Partial<EmploymentDetails>;
+}
+
+/**
+ * Staff sort options
  */
 export interface StaffSortOptions {
     field: 'name' | 'employeeId' | 'roleType' | 'status' | 'startDate' | 'department';
@@ -175,13 +241,13 @@ export interface StaffSortOptions {
 }
 
 /**
- * Staff summary statistics
+ * Staff summary data
  */
 export interface StaffSummary {
     totalStaff: number;
     activeStaff: number;
-    inactiveStaff: number;
     pendingStaff: number;
+    inactiveStaff: number;
     byRole: Record<StaffRoleType, number>;
     byDepartment: Record<string, number>;
     byContractType: Record<ContractType, number>;

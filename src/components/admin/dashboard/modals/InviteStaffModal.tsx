@@ -1,10 +1,20 @@
 'use client';
 
+import {
+  ContractType,
+  DeductionType,
+  SalaryType,
+  ShiftType,
+  STAFF_ROLE_DESCRIPTIONS,
+  STAFF_ROLE_LABELS,
+  StaffRoleType
+} from '@/types/staff-roles';
 import { useUser } from '@clerk/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { api } from '../../../../trpc';
+import EmploymentDetailsForm from '../../management/staff/EmploymentDetailsForm';
 
 interface InviteStaffModalProps {
   isOpen: boolean;
@@ -22,6 +32,55 @@ interface FormData {
   startDate: string;
   salary: number;
   includeEmploymentDetails: boolean;
+
+  // Enhanced employment details (now mandatory)
+  employmentDetails: {
+    // Salary Information
+    baseSalary: number;
+    salaryType: SalaryType;
+    currency: string;
+
+    // Working Hours
+    regularHoursPerWeek: number;
+    regularHoursPerDay: number;
+    workDays: string[];
+    startTime: string;
+    endTime: string;
+
+    // Shift Pattern
+    shiftType: ShiftType;
+    shifts: Array<{
+      name: string;
+      startTime: string;
+      endTime: string;
+      days: string[];
+    }>;
+    overtimeRate: number;
+
+    // Leave Entitlements
+    annualLeaveEntitlement: number;
+    sickLeaveEntitlement: number;
+    paidHolidays: string[];
+
+    // Deduction Policies
+    deductionPolicies: Array<{
+      id: string;
+      name: string;
+      description: string;
+      type: DeductionType;
+      amount: number;
+      conditions?: string;
+      isActive: boolean;
+    }>;
+
+    // Benefits
+    benefits: string[];
+
+    // Contract Information
+    contractType: ContractType;
+    probationPeriod: number;
+    noticePeriod: number;
+  };
 }
 
 interface ValidationErrors {
@@ -33,6 +92,25 @@ interface ValidationErrors {
   roleDefinitionId?: string;
   salary?: string;
   startDate?: string;
+
+  // Employment details validation errors
+  employmentDetails?: {
+    baseSalary?: string;
+    salaryType?: string;
+    regularHoursPerWeek?: string;
+    regularHoursPerDay?: string;
+    workDays?: string;
+    startTime?: string;
+    endTime?: string;
+    shiftType?: string;
+    overtimeRate?: string;
+    annualLeaveEntitlement?: string;
+    sickLeaveEntitlement?: string;
+    contractType?: string;
+    probationPeriod?: string;
+    noticePeriod?: string;
+    deductionPolicies?: string;
+  };
 }
 
 export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteStaffModalProps) {
@@ -47,6 +125,29 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
   const [retryCount, setRetryCount] = useState(0);
   const [isResending, setIsResending] = useState(false);
 
+  // Helper function to get default employment details
+  const getDefaultEmploymentDetails = () => ({
+    baseSalary: 0,
+    salaryType: SalaryType.MONTHLY,
+    currency: 'INR',
+    regularHoursPerWeek: 40,
+    regularHoursPerDay: 8,
+    workDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    startTime: '09:00',
+    endTime: '17:00',
+    shiftType: ShiftType.FIXED,
+    shifts: [],
+    overtimeRate: 1.5,
+    annualLeaveEntitlement: 21,
+    sickLeaveEntitlement: 12,
+    paidHolidays: [],
+    deductionPolicies: [],
+    benefits: [],
+    contractType: ContractType.FULL_TIME,
+    probationPeriod: 90,
+    noticePeriod: 30,
+  });
+
   const [formData, setFormData] = useState<FormData>({
     name: '',
     email: '',
@@ -56,7 +157,8 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
     roleDefinitionId: '',
     startDate: new Date().toISOString().split('T')[0] || '',
     salary: 0,
-    includeEmploymentDetails: false
+    includeEmploymentDetails: true, // Now always true (mandatory)
+    employmentDetails: getDefaultEmploymentDetails()
   });
 
   // Fetch user's gyms
@@ -71,18 +173,34 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
 
   const gyms = gymsData?.data ?? [];
 
-  // TODO: Replace with API call when staff role definitions endpoint is available
-  // For now using hardcoded roles that match common gym staff positions
-  const staffRoleDefinitions = [
-    { id: 'personal-trainer', name: 'Personal Trainer', description: 'Provides one-on-one fitness training', department: 'Fitness' },
-    { id: 'group-instructor', name: 'Group Fitness Instructor', description: 'Leads group fitness classes', department: 'Fitness' },
-    { id: 'front-desk', name: 'Front Desk Associate', description: 'Handles reception and member services', department: 'Operations' },
-    { id: 'gym-manager', name: 'Gym Manager', description: 'Oversees daily gym operations', department: 'Management' },
-    { id: 'nutritionist', name: 'Nutritionist', description: 'Provides dietary guidance and meal planning', department: 'Health' },
-    { id: 'maintenance', name: 'Maintenance Technician', description: 'Equipment maintenance and facility upkeep', department: 'Operations' },
-    { id: 'sales-associate', name: 'Sales Associate', description: 'Handles membership sales and renewals', department: 'Sales' },
-    { id: 'physiotherapist', name: 'Physiotherapist', description: 'Provides injury rehabilitation services', department: 'Health' }
-  ];
+  // Enhanced staff role definitions using enum-based system
+  const staffRoleDefinitions = Object.values(StaffRoleType).map(roleType => ({
+    id: roleType as string,
+    name: STAFF_ROLE_LABELS[roleType],
+    description: STAFF_ROLE_DESCRIPTIONS[roleType],
+    department: getDepartmentForRole(roleType)
+  }));
+
+  // Helper function to get department for role
+  function getDepartmentForRole(roleType: StaffRoleType): string {
+    switch (roleType) {
+      case StaffRoleType.PERSONAL_TRAINER:
+      case StaffRoleType.GROUP_FITNESS_INSTRUCTOR:
+        return 'Fitness';
+      case StaffRoleType.NUTRITIONIST:
+      case StaffRoleType.PHYSIOTHERAPIST:
+        return 'Health';
+      case StaffRoleType.FRONT_DESK_ASSOCIATE:
+      case StaffRoleType.MAINTENANCE_STAFF:
+        return 'Operations';
+      case StaffRoleType.GYM_MANAGER:
+        return 'Management';
+      case StaffRoleType.SALES_ASSOCIATE:
+        return 'Sales';
+      default:
+        return 'General';
+    }
+  }
 
   const steps = [
     { id: 'contact', title: 'Contact Details', icon: 'ri-user-line' },
@@ -111,7 +229,8 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
         roleDefinitionId: '',
         startDate: new Date().toISOString().split('T')[0] || '',
         salary: 0,
-        includeEmploymentDetails: false
+        includeEmploymentDetails: true, // Now always true (mandatory)
+        employmentDetails: getDefaultEmploymentDetails()
       });
     }
   }, [isOpen]);
@@ -198,8 +317,8 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
     }
   }, [gymsError, isOpen]);
 
-  // Create staff invite mutation
-  const createStaffInviteMutation = api.gym.staffInvites.createStaffInvite.useMutation({
+  // Create enhanced staff invite mutation
+  const createStaffInviteMutation = api.gym.staffInvites.createEnhancedStaffInvite.useMutation({
     onSuccess: (data) => {
       // Handle success - set invitation link and success state
       if (data.success && data.data) {
@@ -429,36 +548,86 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
         if (!formData.roleDefinitionId) newErrors.roleDefinitionId = 'Please select a role definition';
         break;
 
-      case 3: // Employment
-        // Salary validation when employment details are included
-        if (formData.includeEmploymentDetails) {
-          if (!formData.salary || formData.salary <= 0) {
-            newErrors.salary = 'Salary must be greater than 0';
-          } else if (formData.salary < 1000) {
-            newErrors.salary = 'Salary must be at least ₹1,000';
-          } else if (formData.salary > 10000000) {
-            newErrors.salary = 'Salary cannot exceed ₹1,00,00,000';
-          } else if (!Number.isInteger(formData.salary)) {
-            newErrors.salary = 'Salary must be a whole number';
-          }
+      case 3: // Employment Details (Now Mandatory)
+        const empErrors: ValidationErrors['employmentDetails'] = {};
 
-          // Start date validation
-          if (!formData.startDate) {
-            newErrors.startDate = 'Start date is required when including employment details';
-          } else {
-            const startDate = new Date(formData.startDate);
-            const today = new Date();
-            const todayStart = new Date(today);
-            todayStart.setHours(0, 0, 0, 0);
-            const maxFutureDate = new Date();
-            maxFutureDate.setFullYear(today.getFullYear() + 1);
+        // Base salary validation
+        if (!formData.employmentDetails.baseSalary || formData.employmentDetails.baseSalary <= 0) {
+          empErrors.baseSalary = 'Base salary is required and must be greater than 0';
+        } else if (formData.employmentDetails.baseSalary < 1000) {
+          empErrors.baseSalary = 'Base salary must be at least ₹1,000';
+        } else if (formData.employmentDetails.baseSalary > 10000000) {
+          empErrors.baseSalary = 'Base salary cannot exceed ₹1,00,00,000';
+        }
 
-            if (startDate < todayStart) {
-              newErrors.startDate = 'Start date cannot be in the past';
-            } else if (startDate > maxFutureDate) {
-              newErrors.startDate = 'Start date cannot be more than 1 year in the future';
-            }
+        // Working hours validation
+        if (!formData.employmentDetails.regularHoursPerWeek || formData.employmentDetails.regularHoursPerWeek <= 0) {
+          empErrors.regularHoursPerWeek = 'Regular hours per week is required';
+        } else if (formData.employmentDetails.regularHoursPerWeek > 168) {
+          empErrors.regularHoursPerWeek = 'Cannot exceed 168 hours per week';
+        }
+
+        if (!formData.employmentDetails.regularHoursPerDay || formData.employmentDetails.regularHoursPerDay <= 0) {
+          empErrors.regularHoursPerDay = 'Regular hours per day is required';
+        } else if (formData.employmentDetails.regularHoursPerDay > 24) {
+          empErrors.regularHoursPerDay = 'Cannot exceed 24 hours per day';
+        }
+
+        // Work days validation
+        if (!formData.employmentDetails.workDays || formData.employmentDetails.workDays.length === 0) {
+          empErrors.workDays = 'At least one working day must be selected';
+        }
+
+        // Time validation
+        if (!formData.employmentDetails.startTime) {
+          empErrors.startTime = 'Start time is required';
+        }
+        if (!formData.employmentDetails.endTime) {
+          empErrors.endTime = 'End time is required';
+        }
+
+        // Leave entitlements validation
+        if (formData.employmentDetails.annualLeaveEntitlement < 0 || formData.employmentDetails.annualLeaveEntitlement > 365) {
+          empErrors.annualLeaveEntitlement = 'Annual leave must be between 0 and 365 days';
+        }
+        if (formData.employmentDetails.sickLeaveEntitlement < 0 || formData.employmentDetails.sickLeaveEntitlement > 365) {
+          empErrors.sickLeaveEntitlement = 'Sick leave must be between 0 and 365 days';
+        }
+
+        // Contract validation
+        if (!formData.employmentDetails.contractType) {
+          empErrors.contractType = 'Contract type is required';
+        }
+
+        // Probation and notice period validation
+        if (formData.employmentDetails.probationPeriod < 0 || formData.employmentDetails.probationPeriod > 365) {
+          empErrors.probationPeriod = 'Probation period must be between 0 and 365 days';
+        }
+        if (formData.employmentDetails.noticePeriod < 0 || formData.employmentDetails.noticePeriod > 365) {
+          empErrors.noticePeriod = 'Notice period must be between 0 and 365 days';
+        }
+
+        // Start date validation
+        if (!formData.startDate) {
+          newErrors.startDate = 'Start date is required';
+        } else {
+          const startDate = new Date(formData.startDate);
+          const today = new Date();
+          const todayStart = new Date(today);
+          todayStart.setHours(0, 0, 0, 0);
+          const maxFutureDate = new Date();
+          maxFutureDate.setFullYear(today.getFullYear() + 1);
+
+          if (startDate < todayStart) {
+            newErrors.startDate = 'Start date cannot be in the past';
+          } else if (startDate > maxFutureDate) {
+            newErrors.startDate = 'Start date cannot be more than 1 year in the future';
           }
+        }
+
+        // Add employment errors if any exist
+        if (Object.keys(empErrors).length > 0) {
+          newErrors.employmentDetails = empErrors;
         }
         break;
     }
@@ -504,16 +673,53 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
         return;
       }
 
-      // Map form data to correct API request format
+      // Map form data to enhanced API request format
+      const selectedRole = staffRoleDefinitions.find(role => role.id === formData.roleDefinitionId);
+
       const staffInviteData = {
         gymId: formData.gymId,
         name: formData.name.trim(),
         email: formData.email.trim().toLowerCase(),
         phone: formData.phone.trim(),
-        role: formData.role,
+        roleType: formData.roleDefinitionId as StaffRoleType,
+        department: selectedRole?.department || 'General',
         startDate: formData.startDate,
-        // Handle employment details conditionally (only when includeEmploymentDetails is true)
-        salary: formData.includeEmploymentDetails ? formData.salary : 0,
+        employmentDetails: {
+          // Salary Information
+          baseSalary: formData.employmentDetails.baseSalary,
+          salaryType: formData.employmentDetails.salaryType,
+          currency: formData.employmentDetails.currency,
+
+          // Working Hours & Shifts
+          workingHours: {
+            regularHoursPerWeek: formData.employmentDetails.regularHoursPerWeek,
+            regularHoursPerDay: formData.employmentDetails.regularHoursPerDay,
+            workDays: formData.employmentDetails.workDays,
+            startTime: formData.employmentDetails.startTime,
+            endTime: formData.employmentDetails.endTime,
+          },
+          shiftPattern: {
+            type: formData.employmentDetails.shiftType,
+            shifts: formData.employmentDetails.shifts,
+          },
+          overtimeRate: formData.employmentDetails.overtimeRate || 1,
+
+          // Leave & Holiday Entitlements
+          annualLeaveEntitlement: formData.employmentDetails.annualLeaveEntitlement,
+          sickLeaveEntitlement: formData.employmentDetails.sickLeaveEntitlement,
+          paidHolidays: formData.employmentDetails.paidHolidays,
+
+          // Deduction Policies
+          deductionPolicies: formData.employmentDetails.deductionPolicies,
+
+          // Benefits
+          benefits: formData.employmentDetails.benefits,
+
+          // Contract Information
+          contractType: formData.employmentDetails.contractType,
+          probationPeriod: formData.employmentDetails.probationPeriod,
+          noticePeriod: formData.employmentDetails.noticePeriod,
+        },
         invitedByAdminProfileId: adminProfileId,
       };
 
@@ -556,7 +762,8 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
         roleDefinitionId: '',
         startDate: new Date().toISOString().split('T')[0] || '',
         salary: 0,
-        includeEmploymentDetails: false
+        includeEmploymentDetails: true, // Now always true (mandatory)
+        employmentDetails: getDefaultEmploymentDetails()
       });
 
       // Close the modal
@@ -1004,78 +1211,40 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                         </div>
                       )}
 
-                      {/* Step 3: Employment Details */}
+                      {/* Step 3: Employment Details (Mandatory) */}
                       {currentStep === 3 && (
                         <div className="space-y-6">
-                          <div className="flex items-center justify-between p-4 bg-gray-800/30 rounded-lg">
-                            <div>
-                              <h3 className="text-white font-semibold">Include Employment Details</h3>
-                              <p className="text-gray-400 text-sm">Add salary and start date or complete later</p>
+                          <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
+                            <div className="flex items-center gap-3">
+                              <i className="ri-briefcase-line text-red-400"></i>
+                              <div>
+                                <p className="text-red-400 font-medium">Employment Details Required</p>
+                                <p className="text-gray-400 text-sm">Complete employment information is mandatory for all staff invitations.</p>
+                              </div>
                             </div>
-                            <button
-                              onClick={() => setFormData(prev => ({ ...prev, includeEmploymentDetails: !prev.includeEmploymentDetails }))}
-                              disabled={isSubmitting || createStaffInviteMutation.isPending}
-                              className={`relative w-12 h-6 rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${formData.includeEmploymentDetails ? 'bg-red-500' : 'bg-gray-600'
-                                }`}
-                            >
-                              <motion.div
-                                animate={{ x: formData.includeEmploymentDetails ? 24 : 0 }}
-                                className="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow"
-                              />
-                            </button>
                           </div>
 
-                          {formData.includeEmploymentDetails && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              className="space-y-4"
-                            >
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                                <div>
-                                  <label className="block text-white font-medium mb-2">Start Date</label>
-                                  <input
-                                    type="date"
-                                    value={formData.startDate}
-                                    onChange={e => setFormData(prev => ({ ...prev, startDate: e.target.value }))}
-                                    disabled={isSubmitting || createStaffInviteMutation.isPending}
-                                    className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.startDate ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
-                                      }`}
-                                  />
-                                  {errors.startDate && (
-                                    <p className="text-red-400 text-sm mt-1">{errors.startDate}</p>
-                                  )}
-                                </div>
-                                <div>
-                                  <label className="block text-white font-medium mb-2">Monthly Salary (₹)</label>
-                                  <input
-                                    type="number"
-                                    value={formData.salary || ''}
-                                    onChange={e => setFormData(prev => ({ ...prev, salary: Number(e.target.value) }))}
-                                    placeholder="50000"
-                                    disabled={isSubmitting || createStaffInviteMutation.isPending}
-                                    className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.salary ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
-                                      }`}
-                                  />
-                                  {errors.salary && (
-                                    <p className="text-red-400 text-sm mt-1">{errors.salary}</p>
-                                  )}
-                                </div>
-                              </div>
-                            </motion.div>
-                          )}
+                          <div className="mb-4">
+                            <label className="block text-white font-medium mb-2">Start Date *</label>
+                            <input
+                              type="date"
+                              value={formData.startDate}
+                              onChange={e => setFormData(prev => ({ ...prev, startDate: e.target.value }))}
+                              disabled={isSubmitting || createStaffInviteMutation.isPending}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.startDate ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
+                                }`}
+                            />
+                            {errors.startDate && (
+                              <p className="text-red-400 text-sm mt-1">{errors.startDate}</p>
+                            )}
+                          </div>
 
-                          {!formData.includeEmploymentDetails && (
-                            <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                              <div className="flex items-center gap-3">
-                                <i className="ri-information-line text-blue-400"></i>
-                                <div>
-                                  <p className="text-blue-400 font-medium">Complete Later</p>
-                                  <p className="text-gray-400 text-sm">Employment details can be completed after the staff member accepts the invitation and signs in.</p>
-                                </div>
-                              </div>
-                            </div>
-                          )}
+                          <EmploymentDetailsForm
+                            formData={formData.employmentDetails}
+                            onChange={(employmentDetails) => setFormData(prev => ({ ...prev, employmentDetails }))}
+                            errors={errors.employmentDetails || {}}
+                            disabled={isSubmitting || createStaffInviteMutation.isPending}
+                          />
                         </div>
                       )}
 
@@ -1111,18 +1280,26 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                                 <span className="text-gray-400">Role:</span>
                                 <span className="text-white">{staffRoleDefinitions.find(r => r.id === formData.roleDefinitionId)?.name}</span>
                               </div>
-                              {formData.includeEmploymentDetails && (
-                                <>
-                                  <div className="flex justify-between">
-                                    <span className="text-gray-400">Start Date:</span>
-                                    <span className="text-white">{new Date(formData.startDate).toLocaleDateString()}</span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="text-gray-400">Salary:</span>
-                                    <span className="text-white">₹{formData.salary.toLocaleString()}/month</span>
-                                  </div>
-                                </>
-                              )}
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Start Date:</span>
+                                <span className="text-white">{new Date(formData.startDate).toLocaleDateString()}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Base Salary:</span>
+                                <span className="text-white">₹{formData.employmentDetails.baseSalary.toLocaleString()}/{formData.employmentDetails.salaryType.toLowerCase()}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Contract Type:</span>
+                                <span className="text-white">{formData.employmentDetails.contractType.replace('_', ' ')}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Working Hours:</span>
+                                <span className="text-white">{formData.employmentDetails.regularHoursPerWeek}h/week</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Annual Leave:</span>
+                                <span className="text-white">{formData.employmentDetails.annualLeaveEntitlement} days</span>
+                              </div>
                               <div className="flex justify-between">
                                 <span className="text-gray-400">Invited By:</span>
                                 <span className="text-white">

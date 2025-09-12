@@ -128,11 +128,11 @@ export const enhancedStaffRouter = router({
         .input(z.object({
             gymId: z.string(),
             email: z.string().email(),
-            firstName: z.string(),
-            lastName: z.string(),
+            name: z.string(),
             phone: z.string().optional(),
             roleType: z.nativeEnum(StaffRoleType),
             department: z.string(),
+            startDate: z.date(),
             employmentDetails: employmentDetailsSchema,
             message: z.string().optional()
         }))
@@ -145,7 +145,7 @@ export const enhancedStaffRouter = router({
 
                     const staffProfile = await createEnhancedStaffProfile(ctx, {
                         ...input,
-                        invitedBy: ctx.user.id
+                        invitedByAdminProfileId: ctx.user.id
                     });
 
                     return createApiResponse(staffProfile, "Staff profile created successfully");

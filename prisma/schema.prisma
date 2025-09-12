@@ -735,6 +735,12 @@ model StaffInvite {
   inviteStatus            InviteStatus @default(PENDING) // Status of the invite
   invitedByAdminProfileId String? // Admin who sent the invite
 
+  // Enhanced employment details (JSON field)
+  enhancedEmploymentDetails String?   @db.Text // JSON string containing comprehensive employment details
+  message                   String?   @db.Text // Optional message from admin
+  expiresAt                 DateTime? // Invitation expiration date
+  status                    String    @default("PENDING") // Enhanced status tracking
+
   // New fields for pre-populated staff onboarding
   createdUserId         String? // Reference to pre-created User
   createdStaffProfileId String? // Reference to pre-created StaffProfile

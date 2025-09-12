@@ -84,7 +84,13 @@
   - Remove admin role option from assignment section (staff only)
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 3.1, 3.2_
 
-- [ ] 7. Enhance staff invitation with mandatory employment details
+- [x] 7. Enhance staff invitation with mandatory employment details
+
+
+
+
+
+
   - Make employment details step mandatory in invitation flow
   - Add comprehensive employment details form with salary, working hours, holidays
   - Implement deduction policy configuration interface
