@@ -134,6 +134,42 @@ export class AuthorizationError extends BaseAppError {
   }
 }
 
+export class SecurityError extends BaseAppError {
+  public readonly requiredRole?: string;
+  public readonly requiredPermissions?: string[];
+  public readonly currentRole?: string;
+  public readonly currentPermissions?: string[];
+  public readonly resourceId?: string;
+
+  constructor(
+    message: string,
+    code: ErrorCode,
+    options: {
+      statusCode?: number;
+      requiredRole?: string;
+      requiredPermissions?: string[];
+      currentRole?: string;
+      currentPermissions?: string[];
+      resourceId?: string;
+      userMessage?: string;
+      context?: Record<string, any>;
+      requestId?: string;
+      userId?: string;
+      gymId?: string;
+    } = {}
+  ) {
+    super(message, code, options.statusCode || 403, true, {
+      ...options,
+      severity: ErrorSeverity.HIGH,
+    });
+    this.requiredRole = options.requiredRole;
+    this.requiredPermissions = options.requiredPermissions;
+    this.currentRole = options.currentRole;
+    this.currentPermissions = options.currentPermissions;
+    this.resourceId = options.resourceId;
+  }
+}
+
 export class NotFoundError extends BaseAppError {
   constructor(
     resource = 'Resource',

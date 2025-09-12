@@ -44,6 +44,7 @@ model User {
 
   // Biometric relations
   fingerprintEnrollments FingerprintEnrollment[] // User's enrolled fingerprints
+  SecurityAuditLog       SecurityAuditLog[]
   SubscriptionAuditLog   SubscriptionAuditLog[]
 
   // Indexes for performance optimization
@@ -383,6 +384,7 @@ model Gym {
   supportTickets         SupportTicket[]         @relation("GymSupportTickets") // Support tickets for this gym
   bridgeDevices          BridgeDevice[] // Bridge devices associated with this gym
   fingerprintEnrollments FingerprintEnrollment[] // Fingerprint enrollments for this gym
+  SecurityAuditLog       SecurityAuditLog[]
   PaymentMethodConfig    PaymentMethodConfig[]
 
   // Indexes for performance optimization
@@ -627,6 +629,55 @@ enum InviteStatus {
   ACCEPTED // Invite accepted, user created
   DECLINED // Invite declined by user
   EXPIRED // Invite expired without action
+}
+
+// =============================================================================
+// SECURITY AUDIT SYSTEM MODELS
+// =============================================================================
+// Models for tracking security events and audit logging
+
+// Security audit log for tracking all security-related events
+model SecurityAuditLog {
+  id         String                @id @default(cuid()) // Unique identifier
+  userId     String // User who performed the action
+  user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId  String? // Optional session identifier
+  action     String                @db.VarChar(100) // Action performed (e.g., "LOGIN", "ACCESS_ADMIN_ROUTE")
+  resource   String                @db.VarChar(100) // Resource accessed (e.g., "ADMIN_PANEL", "GYM_SETTINGS")
+  resourceId String? // Specific resource ID if applicable
+  gymId      String? // Gym context if applicable
+  gym        Gym?                  @relation(fields: [gymId], references: [id], onDelete: SetNull)
+  result     SecurityAuditResult // Whether action was allowed or denied
+  reason     String?               @db.Text // Reason for denial or additional context
+  ipAddress  String                @db.VarChar(45) // IP address of the request (supports IPv6)
+  userAgent  String                @db.Text // User agent string
+  requestId  String? // Request ID for correlation
+  severity   SecurityAuditSeverity @default(LOW) // Severity level of the event
+  metadata   Json? // Additional context as JSON
+  timestamp  DateTime              @default(now()) // When the event occurred
+  createdAt  DateTime              @default(now()) // When the log entry was created
+
+  // Indexes for performance optimization
+  @@index([userId, timestamp]) // User activity over time
+  @@index([result, severity, timestamp]) // Security violations by severity
+  @@index([gymId, timestamp]) // Gym-specific security events
+  @@index([action, timestamp]) // Action-based queries
+  @@index([ipAddress, timestamp]) // IP-based analysis
+  @@index([timestamp]) // Time-based queries
+}
+
+// Result of security audit events
+enum SecurityAuditResult {
+  ALLOWED // Action was permitted
+  DENIED // Action was denied
+}
+
+// Severity levels for security audit events
+enum SecurityAuditSeverity {
+  LOW // Normal operations, successful access
+  MEDIUM // Minor security events, failed permissions
+  HIGH // Suspicious activity, repeated failures
+  CRITICAL // Security violations, potential attacks
 }
 
 // Subscription audit log model for tracking all subscription changes

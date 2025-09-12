@@ -3,34 +3,34 @@
 
 import { Button } from "@/components/ui/button";
 import {
-    Card,
-    CardAction,
-    CardContent,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { api } from "@/trpc";
 import type { GymPlan } from "@/types/types";
 import {
-    ArrowDown,
-    ArrowLeft,
-    ArrowUp,
-    CalendarClock,
-    Check,
-    CheckCircle2,
-    Clock,
-    Edit2,
-    IndianRupee,
-    Info,
-    Loader2,
-    PencilLine,
-    Plus,
-    Save,
-    ScrollText,
-    Trash2,
-    X,
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  CalendarClock,
+  Check,
+  CheckCircle2,
+  Clock,
+  Edit2,
+  IndianRupee,
+  Info,
+  Loader2,
+  PencilLine,
+  Plus,
+  Save,
+  ScrollText,
+  Trash2,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -53,7 +53,7 @@ function getPointers(plan: GymPlan): string[] {
   // Use the benefits field
   const benefits = (plan as any).benefits as string[] | undefined;
   if (Array.isArray(benefits) && benefits.length) return benefits.filter(Boolean);
-  
+
   // Fallback: parse description text
   const txt = (plan as any).description as string | undefined;
   if (!txt) return [];
@@ -74,20 +74,20 @@ export default function PlanDetailsPage() {
     typeof params.gymId === "string"
       ? params.gymId
       : Array.isArray(params.gymId)
-      ? params.gymId[0]
-      : "";
+        ? params.gymId[0]
+        : "";
 
   const planId =
     typeof params.planId === "string"
       ? params.planId
       : Array.isArray(params.planId)
-      ? params.planId[0]
-      : "";
+        ? params.planId[0]
+        : "";
 
   const router = useRouter();
   const utils = api.useContext();
 
-  const { data, isLoading, error } = api.gym.plans.getById.useQuery({
+  const { data, isLoading, error, refetch } = api.gym.plans.getById.useQuery({
     id: planId || "",
   }, {
     enabled: !!planId,
@@ -95,7 +95,8 @@ export default function PlanDetailsPage() {
 
   const updatePlan = api.gym.gymPlan.updatePlan.useMutation({
     onSuccess: async () => {
-      await utils.gym.plans.getById.invalidate({ id: planId || "" });
+      // Refetch the plan data after successful update
+      await refetch();
       toast.success("Plan updated successfully");
       setIsEditing(false);
       router.push(`/${id}/admin/management/plans`);
@@ -197,7 +198,7 @@ export default function PlanDetailsPage() {
       durationDays: Math.max(0, Math.floor(durationDays)),
       benefits: benefits.length ? benefits : [],
     } as any);
-    
+
     return;
   };
 

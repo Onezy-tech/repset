@@ -21,23 +21,11 @@ export type RouterOutputs = inferRouterOutputs<AppRouter>;
 // Database Types based on Prisma Schema
 // =====================================
 
-/**
- * System-wide roles for platform-level permissions
- */
-export enum PlatformRole {
-  SUPERADMIN = "SUPERADMIN",
-  ADMIN = "ADMIN",
-  USER = "USER",
-}
+// Import unified role definitions from database types
+import { GymRole, PlatformRole, toPlatformRole } from './database';
 
-/**
- * Gym-specific roles with different permission levels
- */
-export enum GymRole {
-  ADMIN = "ADMIN",
-  STAFF = "STAFF",
-  MEMBER = "MEMBER",
-}
+// Re-export for backward compatibility
+export { GymRole, PlatformRole, toPlatformRole };
 
 /**
  * Possible subscription statuses

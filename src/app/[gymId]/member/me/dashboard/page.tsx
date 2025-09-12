@@ -3,14 +3,26 @@
 
 import MemberLayout from '@/components/member/MemberLayout';
 import ProgressSection from '@/components/member/ProgressSection';
-import SubscriptionCard from '@/components/member/subscription/dashboard-card/SubscriptionCard';
 import TodaysActivity from '@/components/member/TodaysActivity';
+import SubscriptionCard from '@/components/member/subscription/dashboard-card/SubscriptionCard';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
+import { useState } from 'react';
+import AddMeasurementModal from '../../../../../components/member/measurements/AddMeasurementModal';
+import AddDietModal from '../../../../../components/member/modals/AddDietModal';
+import AddWorkoutModal from '../../../../../components/member/modals/AddWorkoutModal';
+import WorkoutRoutineModal from '../../../../../components/member/modals/WorkoutRoutineModal';
 
 export default function MemberDashboardPage() {
   const params = useParams();
   const gymId = params.gymId as string;
+
+  // Modal states moved from ProgressSection
+  const [showWorkoutModal, setShowWorkoutModal] = useState(false);
+  const [showAddMeasurementModal, setShowAddMeasurementModal] = useState(false);
+  const [showAddWorkoutModal, setShowAddWorkoutModal] = useState(false);
+  const [showAddDietModal, setShowAddDietModal] = useState(false);
+  const [selectedRoutineId, setSelectedRoutineId] = useState<string>('');
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -40,7 +52,13 @@ export default function MemberDashboardPage() {
       >
         {/* Progress Section */}
         <motion.div variants={itemVariants}>
-          <ProgressSection />
+          <ProgressSection
+            onShowWorkoutModal={setShowWorkoutModal}
+            onShowAddMeasurementModal={setShowAddMeasurementModal}
+            onShowAddWorkoutModal={setShowAddWorkoutModal}
+            onShowAddDietModal={setShowAddDietModal}
+            onSetSelectedRoutineId={setSelectedRoutineId}
+          />
         </motion.div>
 
         {/* Main Dashboard Grid */}
@@ -65,6 +83,33 @@ export default function MemberDashboardPage() {
           </div>
         </div>
       </motion.div>
+
+      {/* Modals moved from ProgressSection */}
+      <WorkoutRoutineModal
+        isOpen={showWorkoutModal}
+        onClose={() => setShowWorkoutModal(false)}
+        routineId={selectedRoutineId}
+      />
+
+      {showAddMeasurementModal && (
+        <AddMeasurementModal
+          onClose={() => setShowAddMeasurementModal(false)}
+          onSuccess={() => {
+            // Optionally trigger a refetch or show success message
+            setShowAddMeasurementModal(false);
+          }}
+        />
+      )}
+
+      <AddWorkoutModal
+        isOpen={showAddWorkoutModal}
+        onClose={() => setShowAddWorkoutModal(false)}
+      />
+
+      <AddDietModal
+        isOpen={showAddDietModal}
+        onClose={() => setShowAddDietModal(false)}
+      />
     </MemberLayout>
   );
 }

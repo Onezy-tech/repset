@@ -3,18 +3,14 @@
  * This file provides the expected imports for the API routers
  */
 
-export { 
-  router as router,
-  protectedProcedure,
-  publicProcedure,
-  authProcedure,
-  safeProcedure,
-  gymProcedure,
-  gymMemberProcedure,
-  memberProcedure,
-  staffProcedure,
-  adminProcedure,
-  superAdminProcedure
+export {
+  adminProcedure, authProcedure, gymAdminProcedureSecure, gymMemberProcedure,
+  // Gym-specific secure procedures
+  gymMemberProcedureSecure, gymProcedure, gymStaffProcedureSecure, memberProcedure, protectedProcedure,
+  publicProcedure, router, safeProcedure, secureAdminProcedure,
+  // Enhanced secure procedures
+  secureMemberProcedure, secureSuperAdminProcedure, staffProcedure, superAdminProcedure
 } from "../trpc";
 
 export type { Context } from "../trpc";
+
