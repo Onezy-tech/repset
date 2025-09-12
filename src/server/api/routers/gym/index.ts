@@ -17,8 +17,11 @@ import { gymPairCodeRouter } from "./pairCode";
 import { gymPaymentsRouter } from "./payments/gymPayments";
 import { createPlanRouter } from "./plans/createPlan";
 import { getGymPlansRouter } from "./plans/getGymPlans";
+import { attendanceRouter as staffAttendanceRouter } from "./staff/attendanceRouter";
 import { enhancedStaffRouter } from "./staff/enhancedStaffRouter";
 import { gymStaffRouter } from "./staff/gymStaff";
+import { payrollRouter } from "./staff/payrollRouter";
+import { roleRouter } from "./staff/roleRouter";
 import { staffInvitesRouter } from "./staff/staffInvites";
 import { gymStatusRouter } from "./status";
 import { financialAnalyticsRouter } from "./subscription/financialAnalytics";
@@ -42,6 +45,9 @@ export const gymRouter = router({
   staff: gymStaffRouter,
   staffInvites: staffInvitesRouter,
   enhancedStaff: enhancedStaffRouter,
+  staffAttendance: staffAttendanceRouter,
+  payroll: payrollRouter,
+  roles: roleRouter,
   invites: invitesRouter,
   status: gymStatusRouter,
   payments: gymPaymentsRouter,
