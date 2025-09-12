@@ -6,10 +6,9 @@
  */
 
 import { prisma } from "../../../db";
-import { SecurityError } from "../../../lib/errors";
+import { ErrorCode, SecurityError } from "../../../lib/errors";
 import { GymRole, PlatformRole, toPlatformRole } from "../../../types/database";
 import { Permission } from "../../../types/permissions";
-import { SecurityErrorCode } from "../../../types/security";
 
 /**
  * Bulk permission validation result
@@ -140,7 +139,7 @@ export class BulkPermissionService {
             if (!user) {
                 throw new SecurityError(
                     "User not found",
-                    SecurityErrorCode.AUTHENTICATION_REQUIRED,
+                    ErrorCode.UNAUTHORIZED,
                     { statusCode: 401 }
                 );
             }
@@ -467,66 +466,54 @@ export class BulkPermissionService {
     ): Promise<Permission[]> {
         const permissions: Permission[] = [];
 
-        // Add platform-level permissions
-        switch (platformRole) {
-            case PlatformRole.SUPERADMIN:
-                permissions.push(
-                    { id: 'platform.manage', name: 'Manage Platform', resource: 'platform', action: 'manage', scope: 'PLATFORM' },
-                    { id: 'platform.view_all', name: 'View All Data', resource: 'platform', action: 'view_all', scope: 'PLATFORM' }
-                );
+        // Add platform-level permissions based on role hierarchy
+        // All users get basic permissions
+        permissions.push(
+            { id: 'profile.read', name: 'Read Profile', resource: 'profile', action: 'read', scope: 'PLATFORM' },
+            { id: 'profile.write', name: 'Write Profile', resource: 'profile', action: 'write', scope: 'PLATFORM' }
+        );
 
-            case PlatformRole.ADMIN:
-                permissions.push(
-                    { id: 'gym.manage', name: 'Manage Gyms', resource: 'gym', action: 'manage', scope: 'PLATFORM' },
-                    { id: 'user.manage', name: 'Manage Users', resource: 'user', action: 'manage', scope: 'PLATFORM' }
-                );
+        // Admin and above get additional permissions
+        if (platformRole === PlatformRole.ADMIN || platformRole === PlatformRole.SUPERADMIN) {
+            permissions.push(
+                { id: 'gym.manage', name: 'Manage Gyms', resource: 'gym', action: 'manage', scope: 'PLATFORM' },
+                { id: 'user.manage', name: 'Manage Users', resource: 'user', action: 'manage', scope: 'PLATFORM' }
+            );
+        }
 
-            case PlatformRole.USER:
-                permissions.push(
-                    { id: 'profile.read', name: 'Read Profile', resource: 'profile', action: 'read', scope: 'PLATFORM' },
-                    { id: 'profile.write', name: 'Write Profile', resource: 'profile', action: 'write', scope: 'PLATFORM' }
-                );
-                break;
-            default:
-                // Unknown platform role, only include basic user permissions
-                permissions.push(
-                    { id: 'profile.read', name: 'Read Profile', resource: 'profile', action: 'read', scope: 'PLATFORM' },
-                    { id: 'profile.write', name: 'Write Profile', resource: 'profile', action: 'write', scope: 'PLATFORM' }
-                );
-                break;
+        // SUPERADMIN gets all permissions
+        if (platformRole === PlatformRole.SUPERADMIN) {
+            permissions.push(
+                { id: 'platform.manage', name: 'Manage Platform', resource: 'platform', action: 'manage', scope: 'PLATFORM' },
+                { id: 'platform.view_all', name: 'View All Data', resource: 'platform', action: 'view_all', scope: 'PLATFORM' }
+            );
         }
 
         // Add gym-level permissions
         const highestGymRole = this.getHighestGymRole(gymRoles);
         if (highestGymRole) {
-            switch (highestGymRole) {
-                case GymRole.ADMIN:
-                    permissions.push(
-                        { id: 'gym.admin', name: 'Gym Administration', resource: 'gym', action: 'admin', scope: 'GYM' },
-                        { id: 'member.manage', name: 'Manage Members', resource: 'member', action: 'manage', scope: 'GYM' },
-                        { id: 'staff.manage', name: 'Manage Staff', resource: 'staff', action: 'manage', scope: 'GYM' }
-                    );
+            // All gym members get basic permissions
+            permissions.push(
+                { id: 'workout.read', name: 'View Workouts', resource: 'workout', action: 'read', scope: 'GYM' },
+                { id: 'workout.write', name: 'Create Workouts', resource: 'workout', action: 'write', scope: 'GYM' },
+                { id: 'class.book', name: 'Book Classes', resource: 'class', action: 'book', scope: 'GYM' }
+            );
 
-                case GymRole.STAFF:
-                    permissions.push(
-                        { id: 'class.manage', name: 'Manage Classes', resource: 'class', action: 'manage', scope: 'GYM' },
-                        { id: 'attendance.manage', name: 'Manage Attendance', resource: 'attendance', action: 'manage', scope: 'GYM' }
-                    );
+            // Staff and above get additional permissions
+            if (highestGymRole === GymRole.STAFF || highestGymRole === GymRole.ADMIN) {
+                permissions.push(
+                    { id: 'class.manage', name: 'Manage Classes', resource: 'class', action: 'manage', scope: 'GYM' },
+                    { id: 'attendance.manage', name: 'Manage Attendance', resource: 'attendance', action: 'manage', scope: 'GYM' }
+                );
+            }
 
-                case GymRole.MEMBER:
-                    permissions.push(
-                        { id: 'workout.read', name: 'View Workouts', resource: 'workout', action: 'read', scope: 'GYM' },
-                        { id: 'workout.write', name: 'Create Workouts', resource: 'workout', action: 'write', scope: 'GYM' },
-                        { id: 'class.book', name: 'Book Classes', resource: 'class', action: 'book', scope: 'GYM' }
-                    );
-                    break;
-                default:
-                    // Unknown gym role, only include basic member permissions
-                    permissions.push(
-                        { id: 'workout.read', name: 'View Workouts', resource: 'workout', action: 'read', scope: 'GYM' },
-                        { id: 'class.book', name: 'Book Classes', resource: 'class', action: 'book', scope: 'GYM' }
-                    );
-                    break;
+            // Admin gets all permissions
+            if (highestGymRole === GymRole.ADMIN) {
+                permissions.push(
+                    { id: 'gym.admin', name: 'Gym Administration', resource: 'gym', action: 'admin', scope: 'GYM' },
+                    { id: 'member.manage', name: 'Manage Members', resource: 'member', action: 'manage', scope: 'GYM' },
+                    { id: 'staff.manage', name: 'Manage Staff', resource: 'staff', action: 'manage', scope: 'GYM' }
+                );
             }
         }
 

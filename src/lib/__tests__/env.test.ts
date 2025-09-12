@@ -21,11 +21,13 @@ describe('Environment Configuration', () => {
 
     it('should validate required OpenAI environment variables', () => {
         // Set required environment variables
-        process.env.NODE_ENV = 'test';
-        process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
-        process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = 'pk_test_123';
-        process.env.CLERK_SECRET_KEY = 'sk_test_123';
-        process.env.OPENAI_API_KEY = 'sk-test-123';
+        Object.assign(process.env, {
+            NODE_ENV: 'test',
+            DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+            NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: 'pk_test_123',
+            CLERK_SECRET_KEY: 'sk_test_123',
+            OPENAI_API_KEY: 'sk-test-123'
+        });
 
         // Import after setting env vars
         const { env, openaiConfig } = require('../env');
@@ -49,10 +51,12 @@ describe('Environment Configuration', () => {
 
     it('should throw error when OPENAI_API_KEY is missing', () => {
         // Set required environment variables except OpenAI API key
-        process.env.NODE_ENV = 'test';
-        process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
-        process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = 'pk_test_123';
-        process.env.CLERK_SECRET_KEY = 'sk_test_123';
+        Object.assign(process.env, {
+            NODE_ENV: 'test',
+            DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+            NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: 'pk_test_123',
+            CLERK_SECRET_KEY: 'sk_test_123'
+        });
         delete process.env.OPENAI_API_KEY;
 
         expect(() => {
@@ -62,11 +66,13 @@ describe('Environment Configuration', () => {
 
     it('should use default values for optional OpenAI configuration', () => {
         // Set only required environment variables
-        process.env.NODE_ENV = 'test';
-        process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
-        process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = 'pk_test_123';
-        process.env.CLERK_SECRET_KEY = 'sk_test_123';
-        process.env.OPENAI_API_KEY = 'sk-test-123';
+        Object.assign(process.env, {
+            NODE_ENV: 'test',
+            DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+            NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: 'pk_test_123',
+            CLERK_SECRET_KEY: 'sk_test_123',
+            OPENAI_API_KEY: 'sk-test-123'
+        });
 
         // Remove optional OpenAI config
         delete process.env.OPENAI_BASE_URL;
@@ -88,17 +94,19 @@ describe('Environment Configuration', () => {
 
     it('should validate custom OpenAI configuration values', () => {
         // Set custom OpenAI configuration
-        process.env.NODE_ENV = 'test';
-        process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
-        process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = 'pk_test_123';
-        process.env.CLERK_SECRET_KEY = 'sk_test_123';
-        process.env.OPENAI_API_KEY = 'sk-test-123';
-        process.env.OPENAI_BASE_URL = 'https://custom.openai.com/v1';
-        process.env.OPENAI_TIMEOUT = '45000';
-        process.env.OPENAI_MAX_RETRIES = '5';
-        process.env.OPENAI_DEFAULT_MODEL = 'gpt-4';
-        process.env.OPENAI_REQUESTS_PER_MINUTE = '100';
-        process.env.OPENAI_TOKENS_PER_MINUTE = '150000';
+        Object.assign(process.env, {
+            NODE_ENV: 'test',
+            DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+            NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: 'pk_test_123',
+            CLERK_SECRET_KEY: 'sk_test_123',
+            OPENAI_API_KEY: 'sk-test-123',
+            OPENAI_BASE_URL: 'https://custom.openai.com/v1',
+            OPENAI_TIMEOUT: '45000',
+            OPENAI_MAX_RETRIES: '5',
+            OPENAI_DEFAULT_MODEL: 'gpt-4',
+            OPENAI_REQUESTS_PER_MINUTE: '100',
+            OPENAI_TOKENS_PER_MINUTE: '150000'
+        });
 
         const { env, openaiConfig } = require('../env');
 

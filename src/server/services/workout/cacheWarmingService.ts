@@ -194,7 +194,7 @@ export class CacheWarmingService {
                         prefetchPromises.push(
                             this.exerciseService.getExercises(nextPageFilters).catch(() => {
                                 // Ignore errors for prefetching
-                            })
+                            }).then(() => { })
                         );
                     }
                 }
@@ -210,7 +210,7 @@ export class CacheWarmingService {
                         prefetchPromises.push(
                             this.exerciseService.getExercises(prevPageFilters).catch(() => {
                                 // Ignore errors for prefetching
-                            })
+                            }).then(() => { })
                         );
                     }
                 }
@@ -317,14 +317,17 @@ export class CacheWarmingService {
      * Remove least popular filters when limit is exceeded
      */
     private prunePopularFilters(): void {
-        const sortedFilters = Array.from(this.popularFilters.entries())
+        const sortedFilters: Array<[string, PopularFilterCombination]> = Array.from(this.popularFilters.entries())
             .sort(([, a], [, b]) => a.priority - b.priority); // Sort by priority (ascending)
 
         // Remove bottom 20% of filters
         const removeCount = Math.floor(this.popularFilters.size * 0.2);
         for (let i = 0; i < removeCount; i++) {
-            const [key] = sortedFilters[i];
-            this.popularFilters.delete(key);
+            const entry = sortedFilters[i];
+            if (entry) {
+                const [key] = entry;
+                this.popularFilters.delete(key);
+            }
         }
     }
 

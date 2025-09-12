@@ -15,6 +15,25 @@ import { RLSContextManager } from "./rowLevelSecurity";
 import { SecurityAuditor } from "./securityAuditor";
 
 /**
+ * Type for Prisma transaction client
+ * This type represents the transaction client passed to $transaction callbacks
+ */
+type PrismaTransaction = Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$extends">;
+
+/**
+ * Union type for both full PrismaClient and transaction client
+ * This allows the DatabaseSecurityIntegration to work with both regular clients and transaction clients
+ */
+type PrismaClientOrTransaction = PrismaClient | PrismaTransaction;
+
+/**
+ * Type guard to check if the client is a full PrismaClient (has $transaction method)
+ */
+function isPrismaClient(client: PrismaClientOrTransaction): client is PrismaClient {
+    return '$transaction' in client && typeof (client as any).$transaction === 'function';
+}
+
+/**
  * Enhanced permission context that includes database-level validation
  */
 export interface DatabaseSecurityContext extends PermissionContext {
@@ -32,13 +51,16 @@ export class DatabaseSecurityIntegration {
     private dbValidator: DatabasePermissionValidator;
     private rlsManager: RLSContextManager;
     private auditor: SecurityAuditor;
-    private prismaClient: PrismaClient;
+    private prismaClient: PrismaClientOrTransaction;
 
-    constructor(prismaClient: PrismaClient = db) {
-        this.prismaClient = prismaClient;
-        this.dbValidator = new DatabasePermissionValidator(prismaClient);
-        this.rlsManager = new RLSContextManager(prismaClient);
-        this.auditor = new SecurityAuditor(prismaClient);
+    constructor(prismaClient?: PrismaClientOrTransaction) {
+        // Use provided client or default to the main db instance
+        this.prismaClient = prismaClient || db;
+
+        // Initialize dependent services with the same client instance
+        this.dbValidator = new DatabasePermissionValidator(this.prismaClient);
+        this.rlsManager = new RLSContextManager(this.prismaClient);
+        this.auditor = new SecurityAuditor(this.prismaClient);
     }
 
     /**
@@ -78,6 +100,7 @@ export class DatabaseSecurityIntegration {
                 userAgent: context.userAgent || 'Unknown',
                 requestId: context.requestId,
                 severity: hasPermission ? 'LOW' : 'HIGH',
+                timestamp: new Date(),
                 metadata: {
                     permission_checked: requiredPermission,
                     validation_layer: 'database'
@@ -99,6 +122,7 @@ export class DatabaseSecurityIntegration {
                 userAgent: context.userAgent || 'Unknown',
                 requestId: context.requestId,
                 severity: 'CRITICAL',
+                timestamp: new Date(),
                 metadata: {
                     permission_checked: requiredPermission,
                     validation_layer: 'database',
@@ -141,6 +165,7 @@ export class DatabaseSecurityIntegration {
                 userAgent: context.userAgent || 'Unknown',
                 requestId: context.requestId,
                 severity: isOwner ? 'LOW' : 'MEDIUM',
+                timestamp: new Date(),
                 metadata: {
                     validation_type: 'resource_ownership',
                     validation_layer: 'database'
@@ -161,6 +186,7 @@ export class DatabaseSecurityIntegration {
                 userAgent: context.userAgent || 'Unknown',
                 requestId: context.requestId,
                 severity: 'HIGH',
+                timestamp: new Date(),
                 metadata: {
                     validation_type: 'resource_ownership',
                     validation_layer: 'database',
@@ -179,7 +205,7 @@ export class DatabaseSecurityIntegration {
      */
     async executeWithSecurityContext<T>(
         context: DatabaseSecurityContext,
-        operation: (prisma: PrismaClient) => Promise<T>
+        operation: (prisma: PrismaClientOrTransaction) => Promise<T>
     ): Promise<T> {
         try {
             // Set audit context
@@ -203,6 +229,7 @@ export class DatabaseSecurityIntegration {
                 userAgent: context.userAgent || 'Unknown',
                 requestId: context.requestId,
                 severity: 'HIGH',
+                timestamp: new Date(),
                 metadata: {
                     operation_type: 'database_operation',
                     error_type: 'execution_error'
@@ -246,6 +273,7 @@ export class DatabaseSecurityIntegration {
                 userAgent: context.userAgent || 'Unknown',
                 requestId: context.requestId,
                 severity: isIsolated ? 'LOW' : 'HIGH',
+                timestamp: new Date(),
                 metadata: {
                     validation_type: 'gym_isolation',
                     validation_layer: 'database'
@@ -266,6 +294,7 @@ export class DatabaseSecurityIntegration {
                 userAgent: context.userAgent || 'Unknown',
                 requestId: context.requestId,
                 severity: 'CRITICAL',
+                timestamp: new Date(),
                 metadata: {
                     validation_type: 'gym_isolation',
                     validation_layer: 'database',
@@ -284,8 +313,29 @@ export class DatabaseSecurityIntegration {
      */
     async executeSecureTransaction<T>(
         context: DatabaseSecurityContext,
-        operation: (prisma: PrismaClient) => Promise<T>
+        operation: (prisma: PrismaClientOrTransaction) => Promise<T>
     ): Promise<T> {
+        // Check if we're already in a transaction using the type guard
+        if (!isPrismaClient(this.prismaClient)) {
+            // We're already in a transaction, execute directly
+            const txIntegration = new DatabaseSecurityIntegration(this.prismaClient);
+
+            // Set audit context
+            if (context.ipAddress || context.userAgent) {
+                await txIntegration.dbValidator.setAuditContext(context.ipAddress, context.userAgent);
+            }
+
+            // Set RLS context
+            await txIntegration.rlsManager.setUser(context.userId);
+
+            try {
+                return await operation(this.prismaClient);
+            } finally {
+                await txIntegration.rlsManager.clearUser();
+            }
+        }
+
+        // We have a full PrismaClient, create a transaction
         return await this.prismaClient.$transaction(async (tx) => {
             // Create a new integration instance for the transaction
             const txIntegration = new DatabaseSecurityIntegration(tx);
@@ -335,6 +385,7 @@ export class DatabaseSecurityIntegration {
                 userAgent: context.userAgent || 'Unknown',
                 requestId: context.requestId,
                 severity: isAllowed ? 'MEDIUM' : 'HIGH',
+                timestamp: new Date(),
                 metadata: {
                     operation_type: 'bulk_operation',
                     resource_count: resourceIds.length,
@@ -356,6 +407,7 @@ export class DatabaseSecurityIntegration {
                 userAgent: context.userAgent || 'Unknown',
                 requestId: context.requestId,
                 severity: 'CRITICAL',
+                timestamp: new Date(),
                 metadata: {
                     operation_type: 'bulk_operation',
                     resource_count: resourceIds.length,
@@ -422,9 +474,11 @@ export const databaseSecurityIntegration = new DatabaseSecurityIntegration();
 
 /**
  * Creates a new database security integration instance
+ * @param prismaClient Optional Prisma client or transaction instance
+ * @returns New DatabaseSecurityIntegration instance
  */
 export function createDatabaseSecurityIntegration(
-    prismaClient?: PrismaClient
+    prismaClient?: PrismaClientOrTransaction
 ): DatabaseSecurityIntegration {
     return new DatabaseSecurityIntegration(prismaClient);
 }

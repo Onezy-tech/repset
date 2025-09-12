@@ -3,6 +3,8 @@
  * Centralized configuration for all workout-related tests
  */
 
+import { expect, vi } from 'vitest';
+
 export const TEST_CONFIG = {
     // Performance thresholds
     PERFORMANCE: {
@@ -271,9 +273,11 @@ export class TestUtils {
  * Mock setup helpers
  */
 export function setupTestEnvironment() {
-    // Set test environment variables
-    process.env.NODE_ENV = 'test';
-    process.env.RAPIDAPI_KEY = 'test-api-key';
+    // Set test environment variables safely
+    Object.assign(process.env, {
+        NODE_ENV: 'test',
+        RAPIDAPI_KEY: 'test-api-key'
+    });
 
     // Mock AbortSignal.timeout if not available
     if (!AbortSignal.timeout) {

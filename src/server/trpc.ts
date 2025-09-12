@@ -11,7 +11,7 @@ import {
 import { ErrorContext } from "@/lib/errors/error-types";
 import { checkUserGymPermission, requireApprovedGym } from "@/lib/gym-security";
 import { logger } from "@/lib/logger";
-import { GymRole, PlatformRole } from "@/types/types";
+import { GymRole, PlatformRole, toPlatformRole } from "@/types/types";
 import { auth } from "@clerk/nextjs/server";
 import { TRPCError, initTRPC } from "@trpc/server";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";

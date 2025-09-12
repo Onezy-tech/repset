@@ -109,7 +109,7 @@ export interface PermissionService {
  * Security audit event for logging
  */
 export interface SecurityAuditEvent {
-    id: string;
+    id?: string;
     userId: string;
     action: string;
     resource: string;
@@ -119,8 +119,10 @@ export interface SecurityAuditEvent {
     reason?: string;
     ipAddress: string;
     userAgent: string;
+    requestId?: string;
     timestamp: Date;
     severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+    metadata?: Record<string, any>;
 }
 
 /**

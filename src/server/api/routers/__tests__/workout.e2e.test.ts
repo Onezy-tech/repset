@@ -78,7 +78,7 @@ const mockBodyParts = ['chest', 'upper arms', 'upper legs', 'back'];
 
 describe('Workout tRPC Router E2E Tests', () => {
     beforeAll(() => {
-        process.env.RAPIDAPI_KEY = 'test-api-key';
+        Object.assign(process.env, { RAPIDAPI_KEY: 'test-api-key' });
     });
 
     beforeEach(() => {

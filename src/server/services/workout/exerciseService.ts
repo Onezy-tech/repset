@@ -324,6 +324,13 @@ export class ExerciseService {
     }
 
     /**
+     * Get exercises with filters (alias for listExercises for compatibility)
+     */
+    async getExercises(filters: ExerciseFilters, userId?: string): Promise<ExerciseListResponse> {
+        return this.listExercises(filters, userId);
+    }
+
+    /**
      * Search exercises with debounced fuzzy matching
      */
     async searchExercises(filters: ExerciseFilters, userId?: string): Promise<ExerciseListResponse> {

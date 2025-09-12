@@ -522,8 +522,8 @@ export class CacheWarmingService {
 
             const afterStats = await this.cache.getCacheStats();
 
-            const hitRateImprovement = afterStats.hitRate - beforeStats.hitRate;
-            const keysWarmed = afterStats.totalKeys - beforeStats.totalKeys;
+            const hitRateImprovement = (afterStats?.hitRate ?? 0) - (beforeStats?.hitRate ?? 0);
+            const keysWarmed = (afterStats?.totalKeys ?? 0) - (beforeStats?.totalKeys ?? 0);
 
             return {
                 warmingSuccess: hitRateImprovement >= 0,

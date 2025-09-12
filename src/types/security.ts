@@ -74,7 +74,7 @@ export interface Permission {
     name: string;
     resource: string;
     action: string;
-    scope: string;
+    scope: 'PLATFORM' | 'GYM' | 'RESOURCE';
 }
 
 /**

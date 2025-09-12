@@ -22,10 +22,10 @@ export type RouterOutputs = inferRouterOutputs<AppRouter>;
 // =====================================
 
 // Import unified role definitions from database types
-import { GymRole, PlatformRole } from './database';
+import { GymRole, PlatformRole, toPlatformRole } from './database';
 
 // Re-export for backward compatibility
-export { GymRole, PlatformRole };
+export { GymRole, PlatformRole, toPlatformRole };
 
 /**
  * Possible subscription statuses

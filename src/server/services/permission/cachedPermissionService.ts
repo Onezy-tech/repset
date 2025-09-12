@@ -1,4 +1,4 @@
-import { Permission } from '@/server/types/permission';
+import { Permission } from '@/types/permissions';
 import { GymRole, PlatformRole } from '@/types/types';
 import { getPermissionCache } from '../cache/permissionCache';
 import { PermissionService } from './permissionService';

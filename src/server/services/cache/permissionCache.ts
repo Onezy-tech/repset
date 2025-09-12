@@ -491,18 +491,32 @@ export class PermissionCache {
      * Parse memory usage from Redis INFO command
      */
     private parseMemoryInfo(info: string): string {
+        if (!info) return 'Unknown';
+
         const lines = info.split('\r\n');
         const memoryLine = lines.find(line => line.startsWith('used_memory_human:'));
-        return memoryLine ? memoryLine.split(':')[1]?.trim() || 'Unknown' : 'Unknown';
+
+        if (!memoryLine) return 'Unknown';
+
+        const parts = memoryLine.split(':');
+        return parts[1]?.trim() || 'Unknown';
     }
 
     /**
      * Parse memory usage in bytes from Redis INFO command
      */
     private parseMemoryUsageBytes(info: string): number {
+        if (!info) return 0;
+
         const lines = info.split('\r\n');
         const memoryLine = lines.find(line => line.startsWith('used_memory:'));
-        return memoryLine ? parseInt(memoryLine.split(':')[1]) : 0;
+
+        if (!memoryLine) return 0;
+
+        const parts = memoryLine.split(':');
+        const memoryValue = parts[1];
+
+        return memoryValue ? parseInt(memoryValue, 10) || 0 : 0;
     }
 
     /**
@@ -521,19 +535,19 @@ export class PermissionCache {
 
         for (const key of keys) {
             if (key.includes(':platform:permission:')) {
-                categories.platform_permissions++;
+                categories.platform_permissions = (categories.platform_permissions ?? 0) + 1;
             } else if (key.includes(':platform:role:')) {
-                categories.platform_roles++;
+                categories.platform_roles = (categories.platform_roles ?? 0) + 1;
             } else if (key.includes(':gym:') && key.includes(':permission:')) {
-                categories.gym_permissions++;
+                categories.gym_permissions = (categories.gym_permissions ?? 0) + 1;
             } else if (key.includes(':gym:') && key.includes(':role:')) {
-                categories.gym_roles++;
+                categories.gym_roles = (categories.gym_roles ?? 0) + 1;
             } else if (key.includes(':resource:')) {
-                categories.resource_permissions++;
+                categories.resource_permissions = (categories.resource_permissions ?? 0) + 1;
             } else if (key.includes(':permissions:')) {
-                categories.user_permissions++;
+                categories.user_permissions = (categories.user_permissions ?? 0) + 1;
             } else {
-                categories.other++;
+                categories.other = (categories.other ?? 0) + 1;
             }
         }
 
@@ -546,14 +560,24 @@ export class PermissionCache {
     private async calculateHitRate(): Promise<number> {
         try {
             const info = await this.client.info('stats');
+            if (!info) return 0;
+
             const lines = info.split('\r\n');
 
             const hitsLine = lines.find(line => line.startsWith('keyspace_hits:'));
             const missesLine = lines.find(line => line.startsWith('keyspace_misses:'));
 
             if (hitsLine && missesLine) {
-                const hits = parseInt(hitsLine.split(':')[1]);
-                const misses = parseInt(missesLine.split(':')[1]);
+                const hitsParts = hitsLine.split(':');
+                const missesParts = missesLine.split(':');
+
+                const hitsValue = hitsParts[1];
+                const missesValue = missesParts[1];
+
+                if (!hitsValue || !missesValue) return 0;
+
+                const hits = parseInt(hitsValue, 10) || 0;
+                const misses = parseInt(missesValue, 10) || 0;
                 const total = hits + misses;
 
                 return total > 0 ? hits / total : 0;

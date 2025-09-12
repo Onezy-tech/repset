@@ -1,5 +1,6 @@
 import { ValidationResult } from "@/server/types/permission";
 import { GymRole, PlatformRole } from "@/types/types";
+import { getCachedPermissionService } from "../services/permission/cachedPermissionService";
 
 /**
  * Utility functions for common permission patterns and role hierarchy operations
@@ -81,11 +82,13 @@ export class PermissionHelpers {
         requiredRole: PlatformRole | GymRole,
         roleType: 'platform' | 'gym'
     ): boolean {
-        const hierarchy = roleType === 'platform'
-            ? PLATFORM_ROLE_HIERARCHY[currentRole as PlatformRole]
-            : GYM_ROLE_HIERARCHY[currentRole as GymRole];
-
-        return hierarchy?.includes(requiredRole as any) ?? false;
+        if (roleType === 'platform') {
+            const hierarchy = PLATFORM_ROLE_HIERARCHY[currentRole as PlatformRole];
+            return hierarchy?.includes(requiredRole as PlatformRole) ?? false;
+        } else {
+            const hierarchy = GYM_ROLE_HIERARCHY[currentRole as GymRole];
+            return hierarchy?.includes(requiredRole as GymRole) ?? false;
+        }
     }
 
     /**

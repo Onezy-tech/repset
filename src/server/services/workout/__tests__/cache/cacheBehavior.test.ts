@@ -53,7 +53,7 @@ describe('Cache Behavior Tests', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        process.env.RAPIDAPI_KEY = 'test-api-key';
+        Object.assign(process.env, { RAPIDAPI_KEY: 'test-api-key' });
 
         cacheService = new CacheService(CACHE_CONFIGS.EXERCISE_LIST);
         externalApiClient = new ExternalApiClient();

@@ -11,6 +11,16 @@ import { db } from "../../db";
 import { setCurrentUserForRLS } from "./rowLevelSecurity";
 
 /**
+ * Type for Prisma transaction client
+ */
+type PrismaTransaction = Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$extends">;
+
+/**
+ * Union type for both full PrismaClient and transaction client
+ */
+type PrismaClientOrTransaction = PrismaClient | PrismaTransaction;
+
+/**
  * Permission types that can be validated at the database level
  */
 export type DatabasePermission =
@@ -51,9 +61,9 @@ export type CrossGymOperationType =
  * Database Permission Validator Service
  */
 export class DatabasePermissionValidator {
-    private prismaClient: PrismaClient;
+    private prismaClient: PrismaClientOrTransaction;
 
-    constructor(prismaClient: PrismaClient = db) {
+    constructor(prismaClient: PrismaClientOrTransaction = db) {
         this.prismaClient = prismaClient;
     }
 

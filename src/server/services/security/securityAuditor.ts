@@ -1,17 +1,31 @@
-import type { SecurityAuditResult, SecurityAuditSeverity } from "@prisma/client";
+import type { PrismaClient, SecurityAuditResult, SecurityAuditSeverity } from "@prisma/client";
 import type {
     SecurityAuditor as ISecurityAuditor,
     SecurityAuditEvent,
     SecurityEventFilters
 } from "../../types/permission";
+
+/**
+ * Type for Prisma transaction client
+ */
+type PrismaTransaction = Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$extends">;
+
+/**
+ * Union type for both full PrismaClient and transaction client
+ */
+type PrismaClientOrTransaction = PrismaClient | PrismaTransaction;
+
 // Lazy import to avoid circular dependencies
-let prismaClient: any = null;
-const getPrisma = () => {
-    if (!prismaClient) {
+let defaultPrismaClient: PrismaClientOrTransaction | null = null;
+const getDefaultPrisma = (): PrismaClientOrTransaction => {
+    if (!defaultPrismaClient) {
         const { prisma } = require("../../../db/index");
-        prismaClient = prisma;
+        defaultPrismaClient = prisma;
     }
-    return prismaClient;
+    if (!defaultPrismaClient) {
+        throw new Error("Failed to initialize Prisma client");
+    }
+    return defaultPrismaClient;
 };
 
 /**
@@ -19,13 +33,25 @@ const getPrisma = () => {
  * Handles audit logging for all security-related operations in the system
  */
 export class SecurityAuditor implements ISecurityAuditor {
+    private prismaClient?: PrismaClientOrTransaction;
+
+    constructor(prismaClient?: PrismaClientOrTransaction) {
+        this.prismaClient = prismaClient;
+    }
+
+    /**
+     * Get the appropriate Prisma client (injected or default)
+     */
+    private getPrisma(): PrismaClientOrTransaction {
+        return this.prismaClient || getDefaultPrisma();
+    }
     /**
      * Log a successful access event
      * @param event Security audit event details
      */
     async logAccess(event: SecurityAuditEvent): Promise<void> {
         try {
-            const prisma = getPrisma();
+            const prisma = this.getPrisma();
             await prisma.securityAuditLog.create({
                 data: {
                     userId: event.userId,
@@ -38,7 +64,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                     reason: event.reason,
                     ipAddress: event.ipAddress,
                     userAgent: event.userAgent,
-                    requestId: this.generateRequestId(),
+                    requestId: event.requestId || this.generateRequestId(),
                     severity: event.severity as SecurityAuditSeverity,
                     metadata: this.sanitizeMetadata(event),
                     timestamp: event.timestamp,
@@ -64,7 +90,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                 severity: this.escalateSeverity(event.severity)
             };
 
-            const prisma = getPrisma();
+            const prisma = this.getPrisma();
             await prisma.securityAuditLog.create({
                 data: {
                     userId: violationEvent.userId,
@@ -77,7 +103,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                     reason: violationEvent.reason,
                     ipAddress: violationEvent.ipAddress,
                     userAgent: violationEvent.userAgent,
-                    requestId: this.generateRequestId(),
+                    requestId: violationEvent.requestId || this.generateRequestId(),
                     severity: violationEvent.severity as SecurityAuditSeverity,
                     metadata: this.sanitizeMetadata(violationEvent),
                     timestamp: violationEvent.timestamp,
@@ -137,7 +163,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                 }
             }
 
-            const prisma = getPrisma();
+            const prisma = this.getPrisma();
             const auditLogs = await prisma.securityAuditLog.findMany({
                 where: whereClause,
                 orderBy: {

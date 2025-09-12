@@ -9,12 +9,22 @@ import type { PrismaClient } from "@prisma/client";
 import { db } from "../../db";
 
 /**
+ * Type for Prisma transaction client
+ */
+type PrismaTransaction = Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$extends">;
+
+/**
+ * Union type for both full PrismaClient and transaction client
+ */
+type PrismaClientOrTransaction = PrismaClient | PrismaTransaction;
+
+/**
  * Sets the current user ID in the database session for RLS policies
  * This must be called before any database operations that rely on RLS
  */
 export async function setCurrentUserForRLS(
     userId: string,
-    prismaClient: PrismaClient = db
+    prismaClient: PrismaClientOrTransaction = db
 ): Promise<void> {
     try {
         await prismaClient.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true)`;
@@ -29,7 +39,7 @@ export async function setCurrentUserForRLS(
  * Should be called after operations are complete to clean up
  */
 export async function clearCurrentUserForRLS(
-    prismaClient: PrismaClient = db
+    prismaClient: PrismaClientOrTransaction = db
 ): Promise<void> {
     try {
         await prismaClient.$executeRaw`SELECT set_config('app.current_user_id', '', true)`;
@@ -45,8 +55,8 @@ export async function clearCurrentUserForRLS(
  */
 export async function withRLSContext<T>(
     userId: string,
-    operation: (prisma: PrismaClient) => Promise<T>,
-    prismaClient: PrismaClient = db
+    operation: (prisma: PrismaClientOrTransaction) => Promise<T>,
+    prismaClient: PrismaClientOrTransaction = db
 ): Promise<T> {
     await setCurrentUserForRLS(userId, prismaClient);
 
@@ -63,7 +73,7 @@ export async function withRLSContext<T>(
  */
 export async function validateRLSEnabled(
     tableName: string,
-    prismaClient: PrismaClient = db
+    prismaClient: PrismaClientOrTransaction = db
 ): Promise<boolean> {
     try {
         const result = await prismaClient.$queryRaw<Array<{ rowsecurity: boolean }>>`
@@ -85,7 +95,7 @@ export async function validateRLSEnabled(
  * Useful for auditing and verification
  */
 export async function getRLSEnabledTables(
-    prismaClient: PrismaClient = db
+    prismaClient: PrismaClientOrTransaction = db
 ): Promise<string[]> {
     try {
         const result = await prismaClient.$queryRaw<Array<{ tablename: string }>>`
@@ -110,7 +120,7 @@ export async function getRLSEnabledTables(
 export async function checkUserGymAccess(
     userId: string,
     gymId: string,
-    prismaClient: PrismaClient = db
+    prismaClient: PrismaClientOrTransaction = db
 ): Promise<boolean> {
     try {
         const result = await prismaClient.$queryRaw<Array<{ has_access: boolean }>>`
@@ -131,7 +141,7 @@ export async function checkUserGymRole(
     userId: string,
     gymId: string,
     requiredRole: 'MEMBER' | 'STAFF' | 'ADMIN',
-    prismaClient: PrismaClient = db
+    prismaClient: PrismaClientOrTransaction = db
 ): Promise<boolean> {
     try {
         const result = await prismaClient.$queryRaw<Array<{ has_role: boolean }>>`
@@ -150,7 +160,7 @@ export async function checkUserGymRole(
  */
 export async function checkUserPlatformAdmin(
     userId: string,
-    prismaClient: PrismaClient = db
+    prismaClient: PrismaClientOrTransaction = db
 ): Promise<boolean> {
     try {
         const result = await prismaClient.$queryRaw<Array<{ is_admin: boolean }>>`
@@ -170,9 +180,9 @@ export async function checkUserPlatformAdmin(
  */
 export class RLSContextManager {
     private userId: string | null = null;
-    private prismaClient: PrismaClient;
+    private prismaClient: PrismaClientOrTransaction;
 
-    constructor(prismaClient: PrismaClient = db) {
+    constructor(prismaClient: PrismaClientOrTransaction = db) {
         this.prismaClient = prismaClient;
     }
 
@@ -202,7 +212,7 @@ export class RLSContextManager {
     /**
      * Executes an operation with the current user context
      */
-    async execute<T>(operation: (prisma: PrismaClient) => Promise<T>): Promise<T> {
+    async execute<T>(operation: (prisma: PrismaClientOrTransaction) => Promise<T>): Promise<T> {
         if (!this.userId) {
             throw new Error('No user context set for RLS operations');
         }
@@ -215,7 +225,7 @@ export class RLSContextManager {
      */
     async executeAs<T>(
         userId: string,
-        operation: (prisma: PrismaClient) => Promise<T>
+        operation: (prisma: PrismaClientOrTransaction) => Promise<T>
     ): Promise<T> {
         const originalUserId = this.userId;
 

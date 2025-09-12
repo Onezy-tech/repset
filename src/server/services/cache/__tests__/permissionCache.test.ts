@@ -27,7 +27,7 @@ describe('PermissionCache', () => {
 
     beforeAll(() => {
         // Mock environment variable
-        process.env.REDIS_URL = 'redis://localhost:6379';
+        Object.assign(process.env, { REDIS_URL: 'redis://localhost:6379' });
     });
 
     beforeEach(async () => {

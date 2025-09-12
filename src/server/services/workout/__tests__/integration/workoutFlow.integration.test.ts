@@ -74,7 +74,7 @@ describe('Workout Browsing Flow Integration Tests', () => {
     const mockBodyParts = ['chest', 'upper arms', 'upper legs'];
 
     beforeAll(() => {
-        process.env.RAPIDAPI_KEY = 'test-api-key';
+        Object.assign(process.env, { RAPIDAPI_KEY: 'test-api-key' });
     });
 
     beforeEach(() => {

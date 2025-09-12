@@ -128,7 +128,7 @@ describe('Permission Decorators', () => {
         });
 
         it('should skip validation in development mode when configured', async () => {
-            process.env.NODE_ENV = 'development';
+            Object.assign(process.env, { NODE_ENV: 'development' });
 
             const result = await instance.devSkipMethod('user1');
             expect(result).toBe('dev action');
@@ -502,7 +502,7 @@ describe('Permission Decorators', () => {
         });
 
         it('should skip validation in development when skipInDev is true', async () => {
-            process.env.NODE_ENV = 'development';
+            Object.assign(process.env, { NODE_ENV: 'development' });
 
             const result = await instance.devSkipMethod('user1');
             expect(result).toBe('dev success');
@@ -510,7 +510,7 @@ describe('Permission Decorators', () => {
         });
 
         it('should not skip validation in development when skipInDev is false', async () => {
-            process.env.NODE_ENV = 'development';
+            Object.assign(process.env, { NODE_ENV: 'development' });
             vi.mocked(mockPermissionService.validatePlatformRole).mockResolvedValue(true);
 
             const result = await instance.noDevSkipMethod('user1');
@@ -519,7 +519,7 @@ describe('Permission Decorators', () => {
         });
 
         it('should not skip validation in production regardless of skipInDev', async () => {
-            process.env.NODE_ENV = 'production';
+            Object.assign(process.env, { NODE_ENV: 'production' });
             vi.mocked(mockPermissionService.validatePlatformRole).mockResolvedValue(true);
 
             const result = await instance.devSkipMethod('user1');

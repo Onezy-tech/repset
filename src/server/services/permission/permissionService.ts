@@ -1237,11 +1237,11 @@ export class PermissionService implements IPermissionService {
 
             // Find shared gyms
             const sharedGymIds = userGyms
-                .filter(userGym =>
-                    memberGyms.some(memberGym => memberGym.gymId === userGym.gymId) &&
+                .filter((userGym: { gymId: string; role: string }) =>
+                    memberGyms.some((memberGym: { gymId: string }) => memberGym.gymId === userGym.gymId) &&
                     (userGym.role === GymRole.ADMIN || userGym.role === GymRole.STAFF)
                 )
-                .map(userGym => userGym.gymId);
+                .map((userGym: { gymId: string; role: string }) => userGym.gymId);
 
             // Check if user has appropriate permissions in any shared gym
             for (const gymId of sharedGymIds) {
@@ -1357,37 +1357,34 @@ export class PermissionService implements IPermissionService {
      */
     private async getPlatformPermissions(role: PlatformRole): Promise<Permission[]> {
         const permissions: Permission[] = [];
-        const basePermissions = [
-            { id: `platform_${role}_view_profile`, name: 'view_profile', resource: 'platform', action: 'read', scope: 'PLATFORM' },
-            { id: `platform_${role}_update_profile`, name: 'update_profile', resource: 'platform', action: 'update', scope: 'PLATFORM' },
+        const basePermissions: Permission[] = [
+            { id: `platform_${role}_view_profile`, name: 'view_profile', resource: 'platform', action: 'read', scope: 'PLATFORM' as const },
+            { id: `platform_${role}_update_profile`, name: 'update_profile', resource: 'platform', action: 'update', scope: 'PLATFORM' as const },
         ];
 
-        const adminPermissions = [
-            { id: `platform_${role}_manage_gyms`, name: 'manage_gyms', resource: 'platform', action: 'manage', scope: 'PLATFORM' },
-            { id: `platform_${role}_manage_users`, name: 'manage_users', resource: 'platform', action: 'manage', scope: 'PLATFORM' },
-            { id: `platform_${role}_view_analytics`, name: 'view_analytics', resource: 'platform', action: 'read', scope: 'PLATFORM' },
+        const adminPermissions: Permission[] = [
+            { id: `platform_${role}_manage_gyms`, name: 'manage_gyms', resource: 'platform', action: 'manage', scope: 'PLATFORM' as const },
+            { id: `platform_${role}_manage_users`, name: 'manage_users', resource: 'platform', action: 'manage', scope: 'PLATFORM' as const },
+            { id: `platform_${role}_view_analytics`, name: 'view_analytics', resource: 'platform', action: 'read', scope: 'PLATFORM' as const },
         ];
 
-        const superAdminPermissions = [
-            { id: `platform_${role}_manage_platform`, name: 'manage_platform', resource: 'platform', action: 'manage', scope: 'PLATFORM' },
-            { id: `platform_${role}_system_admin`, name: 'system_admin', resource: 'platform', action: 'admin', scope: 'PLATFORM' },
+        const superAdminPermissions: Permission[] = [
+            { id: `platform_${role}_manage_platform`, name: 'manage_platform', resource: 'platform', action: 'manage', scope: 'PLATFORM' as const },
+            { id: `platform_${role}_system_admin`, name: 'system_admin', resource: 'platform', action: 'admin', scope: 'PLATFORM' as const },
         ];
 
         // Add permissions based on role hierarchy
-        switch (role) {
-            case PlatformRole.SUPERADMIN:
-                permissions.push(...superAdminPermissions);
-            // fallthrough
-            case PlatformRole.ADMIN:
-                permissions.push(...adminPermissions);
-            // fallthrough
-            case PlatformRole.USER:
-                permissions.push(...basePermissions);
-                break;
-            default:
-                // Unknown role, only include base permissions
-                permissions.push(...basePermissions);
-                break;
+        // All users get base permissions
+        permissions.push(...basePermissions);
+
+        // Admin and above get additional permissions
+        if (role === PlatformRole.ADMIN || role === PlatformRole.SUPERADMIN) {
+            permissions.push(...adminPermissions);
+        }
+
+        // SUPERADMIN gets all permissions
+        if (role === PlatformRole.SUPERADMIN) {
+            permissions.push(...superAdminPermissions);
         }
 
         return permissions;
@@ -1413,41 +1410,40 @@ export class PermissionService implements IPermissionService {
             }
 
             const permissions: Permission[] = [];
-            const memberPermissions = [
-                { id: `gym_${gymId}_${userRole.role}_view_gym`, name: 'view_gym', resource: 'gym', action: 'read', scope: 'GYM' },
-                { id: `gym_${gymId}_${userRole.role}_book_classes`, name: 'book_classes', resource: 'gym', action: 'book', scope: 'GYM' },
-                { id: `gym_${gymId}_${userRole.role}_view_own_profile`, name: 'view_own_profile', resource: 'member', action: 'read', scope: 'GYM' },
-                { id: `gym_${gymId}_${userRole.role}_update_own_profile`, name: 'update_own_profile', resource: 'member', action: 'update', scope: 'GYM' },
+            const memberPermissions: Permission[] = [
+                { id: `gym_${gymId}_${userRole.role}_view_gym`, name: 'view_gym', resource: 'gym', action: 'read', scope: 'GYM' as const },
+                { id: `gym_${gymId}_${userRole.role}_book_classes`, name: 'book_classes', resource: 'gym', action: 'book', scope: 'GYM' as const },
+                { id: `gym_${gymId}_${userRole.role}_view_own_profile`, name: 'view_own_profile', resource: 'member', action: 'read', scope: 'GYM' as const },
+                { id: `gym_${gymId}_${userRole.role}_update_own_profile`, name: 'update_own_profile', resource: 'member', action: 'update', scope: 'GYM' as const },
             ];
 
-            const staffPermissions = [
-                { id: `gym_${gymId}_${userRole.role}_manage_classes`, name: 'manage_classes', resource: 'gym', action: 'manage', scope: 'GYM' },
-                { id: `gym_${gymId}_${userRole.role}_manage_attendance`, name: 'manage_attendance', resource: 'gym', action: 'manage', scope: 'GYM' },
-                { id: `gym_${gymId}_${userRole.role}_view_members`, name: 'view_members', resource: 'member', action: 'read', scope: 'GYM' },
+            const staffPermissions: Permission[] = [
+                { id: `gym_${gymId}_${userRole.role}_manage_classes`, name: 'manage_classes', resource: 'gym', action: 'manage', scope: 'GYM' as const },
+                { id: `gym_${gymId}_${userRole.role}_manage_attendance`, name: 'manage_attendance', resource: 'gym', action: 'manage', scope: 'GYM' as const },
+                { id: `gym_${gymId}_${userRole.role}_view_members`, name: 'view_members', resource: 'member', action: 'read', scope: 'GYM' as const },
             ];
 
-            const adminPermissions = [
-                { id: `gym_${gymId}_${userRole.role}_manage_gym`, name: 'manage_gym', resource: 'gym', action: 'manage', scope: 'GYM' },
-                { id: `gym_${gymId}_${userRole.role}_manage_staff`, name: 'manage_staff', resource: 'staff', action: 'manage', scope: 'GYM' },
-                { id: `gym_${gymId}_${userRole.role}_manage_members`, name: 'manage_members', resource: 'member', action: 'manage', scope: 'GYM' },
-                { id: `gym_${gymId}_${userRole.role}_view_analytics`, name: 'view_analytics', resource: 'gym', action: 'analytics', scope: 'GYM' },
+            const adminPermissions: Permission[] = [
+                { id: `gym_${gymId}_${userRole.role}_manage_gym`, name: 'manage_gym', resource: 'gym', action: 'manage', scope: 'GYM' as const },
+                { id: `gym_${gymId}_${userRole.role}_manage_staff`, name: 'manage_staff', resource: 'staff', action: 'manage', scope: 'GYM' as const },
+                { id: `gym_${gymId}_${userRole.role}_manage_members`, name: 'manage_members', resource: 'member', action: 'manage', scope: 'GYM' as const },
+                { id: `gym_${gymId}_${userRole.role}_view_analytics`, name: 'view_analytics', resource: 'gym', action: 'analytics', scope: 'GYM' as const },
             ];
 
             // Add permissions based on role hierarchy
-            switch (toGymRole(userRole.role)) {
-                case GymRole.ADMIN:
-                    permissions.push(...adminPermissions);
-                // fallthrough
-                case GymRole.STAFF:
-                    permissions.push(...staffPermissions);
-                // fallthrough
-                case GymRole.MEMBER:
-                    permissions.push(...memberPermissions);
-                    break;
-                default:
-                    // Unknown role, only include member permissions
-                    permissions.push(...memberPermissions);
-                    break;
+            const gymRole = toGymRole(userRole.role);
+
+            // All gym members get basic permissions
+            permissions.push(...memberPermissions);
+
+            // Staff and above get additional permissions
+            if (gymRole === GymRole.STAFF || gymRole === GymRole.ADMIN) {
+                permissions.push(...staffPermissions);
+            }
+
+            // Admin gets all permissions
+            if (gymRole === GymRole.ADMIN) {
+                permissions.push(...adminPermissions);
             }
 
             return permissions;

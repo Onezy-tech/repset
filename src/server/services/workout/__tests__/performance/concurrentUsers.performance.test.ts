@@ -51,7 +51,7 @@ describe('Concurrent User Performance Tests', () => {
     const mockBodyParts = ['chest', 'back', 'legs', 'shoulders', 'arms'];
 
     beforeAll(() => {
-        process.env.RAPIDAPI_KEY = 'test-api-key';
+        Object.assign(process.env, { RAPIDAPI_KEY: 'test-api-key' });
 
         // Increase test timeout for performance tests
         vi.setConfig({ testTimeout: PERFORMANCE_CONFIG.MAX_TOTAL_TEST_TIME + 10000 });

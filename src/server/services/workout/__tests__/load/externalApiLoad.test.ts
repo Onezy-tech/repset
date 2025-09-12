@@ -49,7 +49,7 @@ describe('External API Load Testing', () => {
     }));
 
     beforeAll(() => {
-        process.env.RAPIDAPI_KEY = 'test-api-key';
+        Object.assign(process.env, { RAPIDAPI_KEY: 'test-api-key' });
 
         // Increase test timeout for load tests
         vi.setConfig({ testTimeout: 60000 }); // 60 seconds
