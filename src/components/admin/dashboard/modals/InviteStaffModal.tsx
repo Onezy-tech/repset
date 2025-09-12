@@ -52,7 +52,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
     email: '',
     phone: '',
     gymId: '',
-    role: 'STAFF',
+    role: 'STAFF', // Always STAFF since admin option is removed
     roleDefinitionId: '',
     startDate: new Date().toISOString().split('T')[0] || '',
     salary: 0,
@@ -107,7 +107,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
         email: '',
         phone: '',
         gymId: '',
-        role: 'STAFF',
+        role: 'STAFF', // Always STAFF since admin option is removed
         roleDefinitionId: '',
         startDate: new Date().toISOString().split('T')[0] || '',
         salary: 0,
@@ -552,7 +552,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
         email: '',
         phone: '',
         gymId: '',
-        role: 'STAFF',
+        role: 'STAFF', // Always STAFF since admin option is removed
         roleDefinitionId: '',
         startDate: new Date().toISOString().split('T')[0] || '',
         salary: 0,
@@ -721,7 +721,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-gray-950/80 backdrop-blur-sm z-[9998] flex items-center justify-center p-4"
+        className="fixed inset-0 bg-gray-950/80 backdrop-blur-sm z-[9998] flex items-center justify-center p-2 sm:p-4"
         onClick={handleClose}
       >
         <motion.div
@@ -729,16 +729,16 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           onClick={e => e.stopPropagation()}
-          className="w-full max-w-6xl max-h-[95vh] bg-gradient-to-br from-gray-900/95 to-gray-800/95 backdrop-blur-xl border border-gray-800/50 rounded-2xl shadow-2xl overflow-hidden"
+          className="w-full max-w-4xl max-h-[98vh] sm:max-h-[95vh] bg-gradient-to-br from-gray-900/95 to-gray-800/95 backdrop-blur-xl border border-gray-800/50 rounded-lg sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col"
         >
           {!isSuccess ? (
-            <div className="flex h-full">
+            <div className="flex flex-col lg:flex-row h-full min-h-0">
               {/* Left Panel - Form */}
-              <div className="flex-1 flex flex-col">
+              <div className="flex-1 flex flex-col min-h-0">
                 {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-gray-800/50">
+                <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-800/50 flex-shrink-0">
                   <div>
-                    <h2 className="text-2xl font-bold text-white mb-1">Invite Staff Member</h2>
+                    <h2 className="text-xl sm:text-2xl font-bold text-white mb-1">Invite Staff Member</h2>
                     <p className="text-gray-400 text-sm">Send invitation to join your team</p>
                   </div>
                   <motion.button
@@ -746,54 +746,54 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                     whileTap={{ scale: (isSubmitting || createStaffInviteMutation.isPending || isResending) ? 1 : 0.95 }}
                     onClick={handleClose}
                     disabled={isSubmitting || createStaffInviteMutation.isPending || isResending}
-                    className="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center text-gray-400 hover:text-white bg-gray-800/50 hover:bg-gray-800 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     title={isSubmitting || createStaffInviteMutation.isPending || isResending ? 'Please wait...' : 'Close'}
                   >
-                    <i className="ri-close-line text-xl"></i>
+                    <i className="ri-close-line text-lg sm:text-xl"></i>
                   </motion.button>
                 </div>
 
                 {/* Progress Steps */}
-                <div className="px-6 py-4 border-b border-gray-800/50">
+                <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-800/50 flex-shrink-0">
                   <div className="flex items-center justify-between">
                     {steps.map((step, index) => (
                       <div key={step.id} className="flex items-center">
-                        <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all duration-300 ${index <= currentStep
+                        <div className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-all duration-300 ${index <= currentStep
                           ? 'bg-red-500 border-red-500 text-white'
                           : 'border-gray-600 text-gray-500'
                           }`}>
                           {(isSubmitting || createStaffInviteMutation.isPending) && index === currentStep ? (
-                            <i className="ri-loader-4-line animate-spin text-lg"></i>
+                            <i className="ri-loader-4-line animate-spin text-sm sm:text-lg"></i>
                           ) : (
-                            <i className={`${step.icon} text-lg`}></i>
+                            <i className={`${step.icon} text-sm sm:text-lg`}></i>
                           )}
                         </div>
                         {index < steps.length - 1 && (
-                          <div className={`w-8 sm:w-16 h-0.5 mx-2 transition-all duration-300 ${index < currentStep ? 'bg-red-500' : 'bg-gray-600'
+                          <div className={`w-4 sm:w-8 lg:w-16 h-0.5 mx-1 sm:mx-2 transition-all duration-300 ${index < currentStep ? 'bg-red-500' : 'bg-gray-600'
                             }`}></div>
                         )}
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 text-center">
-                    <h3 className="text-white font-semibold">{steps[currentStep]?.title || 'Step'}</h3>
+                  <div className="mt-2 sm:mt-3 text-center">
+                    <h3 className="text-white font-semibold text-sm sm:text-base">{steps[currentStep]?.title || 'Step'}</h3>
                     {(isSubmitting || createStaffInviteMutation.isPending) && (
-                      <div className="mt-2 flex items-center justify-center gap-2">
-                        <i className="ri-loader-4-line animate-spin text-red-400"></i>
-                        <p className="text-red-400 text-sm">Sending invitation...</p>
+                      <div className="mt-1 sm:mt-2 flex items-center justify-center gap-2">
+                        <i className="ri-loader-4-line animate-spin text-red-400 text-sm"></i>
+                        <p className="text-red-400 text-xs sm:text-sm">Sending invitation...</p>
                       </div>
                     )}
                     {hasSubmissionError && retryCount > 0 && (
-                      <div className="mt-2 flex items-center justify-center gap-2">
-                        <i className="ri-error-warning-line text-red-400"></i>
-                        <p className="text-red-400 text-sm">Attempt {retryCount} failed. Please try again.</p>
+                      <div className="mt-1 sm:mt-2 flex items-center justify-center gap-2">
+                        <i className="ri-error-warning-line text-red-400 text-sm"></i>
+                        <p className="text-red-400 text-xs sm:text-sm">Attempt {retryCount} failed. Please try again.</p>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Form Content */}
-                <div className="flex-1 p-6 overflow-y-auto">
+                <div className="flex-1 p-4 sm:p-6 overflow-y-auto min-h-0">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentStep}
@@ -906,40 +906,35 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                             <label className="block text-white font-medium mb-3">
                               Access Level <span className="text-red-400">*</span>
                             </label>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              {['STAFF', 'ADMIN'].map(role => (
-                                <motion.button
-                                  key={role}
-                                  whileHover={{ scale: 1.02 }}
-                                  whileTap={{ scale: 0.98 }}
-                                  onClick={() => setFormData(prev => ({ ...prev, role: role as 'STAFF' | 'ADMIN' }))}
-                                  disabled={isSubmitting || createStaffInviteMutation.isPending}
-                                  className={`p-4 border rounded-lg text-left transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${formData.role === role
-                                    ? role === 'ADMIN'
-                                      ? 'border-purple-500 bg-purple-500/10'
-                                      : 'border-blue-500 bg-blue-500/10'
-                                    : 'border-gray-700 bg-gray-800/30 hover:border-gray-600'
-                                    }`}
-                                >
-                                  <div className="flex items-center justify-between mb-2">
-                                    <h3 className="text-white font-semibold flex items-center gap-2">
-                                      <i className={`${role === 'ADMIN' ? 'ri-admin-line' : 'ri-user-line'} ${formData.role === role
-                                        ? role === 'ADMIN' ? 'text-purple-400' : 'text-blue-400'
-                                        : 'text-gray-400'
-                                        }`}></i>
-                                      {role}
-                                    </h3>
-                                    <i className={`ri-checkbox-${formData.role === role ? 'fill' : 'blank-circle-line'} ${role === 'ADMIN' ? 'text-purple-400' : 'text-blue-400'
-                                      }`}></i>
-                                  </div>
-                                  <p className="text-gray-400 text-sm">
-                                    {role === 'ADMIN'
-                                      ? 'Full access to gym management and settings'
-                                      : 'Standard staff access with role-based permissions'
-                                    }
-                                  </p>
-                                </motion.button>
-                              ))}
+                            <div className="grid grid-cols-1 gap-4">
+                              {/* Only show STAFF role option - admin role removed as per requirements */}
+                              <motion.button
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
+                                onClick={() => setFormData(prev => ({ ...prev, role: 'STAFF' }))}
+                                disabled={isSubmitting || createStaffInviteMutation.isPending}
+                                className="p-4 border border-blue-500 bg-blue-500/10 rounded-lg text-left transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <div className="flex items-center justify-between mb-2">
+                                  <h3 className="text-white font-semibold flex items-center gap-2">
+                                    <i className="ri-user-line text-blue-400"></i>
+                                    STAFF
+                                  </h3>
+                                  <i className="ri-checkbox-fill text-blue-400"></i>
+                                </div>
+                                <p className="text-gray-400 text-sm">
+                                  Standard staff access with role-based permissions
+                                </p>
+                              </motion.button>
+                            </div>
+                            <div className="mt-3 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                              <div className="flex items-center gap-2">
+                                <i className="ri-information-line text-blue-400 text-sm"></i>
+                                <p className="text-blue-400 text-sm font-medium">Staff Role Assignment</p>
+                              </div>
+                              <p className="text-gray-400 text-xs mt-1">
+                                Staff members are assigned standard access. Admin privileges can be granted separately through user management.
+                              </p>
                             </div>
                             {errors.role && (
                               <p className="text-red-400 text-sm mt-2">{errors.role}</p>
@@ -976,7 +971,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                             <label className="block text-white font-medium mb-4">
                               Choose Role Definition <span className="text-red-400">*</span>
                             </label>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-h-64 sm:max-h-80 overflow-y-auto">
                               {staffRoleDefinitions.map(roleDef => (
                                 <motion.button
                                   key={roleDef.id}
@@ -1036,7 +1031,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                               animate={{ opacity: 1, height: 'auto' }}
                               className="space-y-4"
                             >
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                 <div>
                                   <label className="block text-white font-medium mb-2">Start Date</label>
                                   <input
@@ -1157,25 +1152,25 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-between p-6 border-t border-gray-800/50">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-0 p-4 sm:p-6 border-t border-gray-800/50 flex-shrink-0">
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={handlePrevious}
                     disabled={currentStep === 0 || isSubmitting || createStaffInviteMutation.isPending || gymsLoading || adminLoading}
-                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap text-sm sm:text-base order-2 sm:order-1"
                   >
                     <i className="ri-arrow-left-line mr-2"></i>
                     Previous
                   </motion.button>
 
-                  <div className="flex gap-3">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 order-1 sm:order-2">
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={handleClose}
                       disabled={isSubmitting || createStaffInviteMutation.isPending || isResending}
-                      className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                      className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap text-sm sm:text-base"
                     >
                       {isSubmitting || createStaffInviteMutation.isPending || isResending ? (
                         <>
@@ -1193,7 +1188,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                         whileTap={{ scale: 0.95 }}
                         onClick={handleNext}
                         disabled={isSubmitting || createStaffInviteMutation.isPending || gymsLoading || adminLoading}
-                        className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 whitespace-nowrap"
+                        className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 whitespace-nowrap text-sm sm:text-base"
                       >
                         {gymsLoading || adminLoading ? (
                           <>
@@ -1213,7 +1208,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                         whileTap={{ scale: 0.95 }}
                         onClick={handleSubmit}
                         disabled={isSubmitting || createStaffInviteMutation.isPending}
-                        className="px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 whitespace-nowrap"
+                        className="px-4 sm:px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 whitespace-nowrap text-sm sm:text-base"
                       >
                         {isSubmitting || createStaffInviteMutation.isPending ? (
                           <>
@@ -1232,8 +1227,8 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                 </div>
               </div>
 
-              {/* Right Panel - Tips */}
-              <div className="w-80 bg-gray-800/30 border-l border-gray-800/50 p-6">
+              {/* Right Panel - Tips (Hidden on mobile/tablet) */}
+              <div className="hidden xl:block w-80 bg-gray-800/30 border-l border-gray-800/50 p-6 overflow-y-auto">
                 <h3 className="text-white font-bold mb-4 flex items-center gap-2">
                   <i className="ri-lightbulb-line text-yellow-400"></i>
                   Staff Onboarding
@@ -1271,13 +1266,13 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                     </ul>
                   </div>
 
-                  <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-lg">
-                    <h4 className="text-purple-400 font-medium mb-2">Admin privileges:</h4>
+                  <div className="p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                    <h4 className="text-green-400 font-medium mb-2">Staff role features:</h4>
                     <ul className="text-gray-400 space-y-1">
-                      <li>• Full gym management access</li>
-                      <li>• Member & staff management</li>
-                      <li>• Financial reports & analytics</li>
-                      <li>• System settings configuration</li>
+                      <li>• Role-based gym access</li>
+                      <li>• Member interaction tools</li>
+                      <li>• Schedule management</li>
+                      <li>• Performance tracking</li>
                     </ul>
                   </div>
                 </div>
@@ -1288,7 +1283,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="p-8 text-center"
+              className="p-4 sm:p-8 text-center flex-1 flex flex-col justify-center"
             >
               <motion.div
                 initial={{ scale: 0 }}
@@ -1304,36 +1299,36 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                 {formData.name} will receive an email invitation at {formData.email}
               </p>
 
-              <div className="max-w-md mx-auto space-y-4">
-                <div className="p-4 bg-gray-800/50 rounded-lg">
-                  <label className="block text-white font-medium mb-2">Invitation Link</label>
-                  <div className="flex items-center gap-2">
+              <div className="max-w-md mx-auto space-y-4 w-full">
+                <div className="p-3 sm:p-4 bg-gray-800/50 rounded-lg">
+                  <label className="block text-white font-medium mb-2 text-sm sm:text-base">Invitation Link</label>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <input
                       type="text"
                       value={inviteLink}
                       readOnly
-                      className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded text-white text-sm"
+                      className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded text-white text-xs sm:text-sm"
                     />
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={copyInviteLink}
-                      className="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded transition-colors duration-200 whitespace-nowrap flex items-center gap-1"
+                      className="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded transition-colors duration-200 whitespace-nowrap flex items-center justify-center gap-1 text-sm"
                       title="Copy invitation link"
                     >
                       <i className="ri-clipboard-line"></i>
-                      <span className="hidden sm:inline text-sm">Copy</span>
+                      <span>Copy Link</span>
                     </motion.button>
                   </div>
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                   <motion.button
                     whileHover={{ scale: isResending ? 1 : 1.05 }}
                     whileTap={{ scale: isResending ? 1 : 0.95 }}
                     onClick={resendInvite}
                     disabled={isResending}
-                    className="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
                     title={isResending ? 'Sending...' : 'Resend invitation email'}
                   >
                     {isResending ? (
@@ -1362,7 +1357,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                       }
                       handleClose();
                     }}
-                    className="flex-1 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 whitespace-nowrap"
+                    className="flex-1 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 whitespace-nowrap text-sm sm:text-base"
                   >
                     <i className="ri-check-line mr-2"></i>
                     Done

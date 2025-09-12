@@ -71,7 +71,12 @@
   - Update table to display enum-based role information
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 10.1, 10.2_
 
-- [ ] 6. Fix staff invitation modal responsiveness
+- [x] 6. Fix staff invitation modal responsiveness
+
+
+
+
+
   - Redesign modal to fit properly within viewport without scrolling
   - Ensure all action buttons are accessible without zooming
   - Implement dynamic height adjustment for different content
