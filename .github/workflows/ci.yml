@@ -57,6 +57,17 @@ jobs:
       run: |
         npm ci --prefer-offline --no-audit || npm install --prefer-offline --no-audit
 
+    - name: Cache TypeScript build info
+      if: steps.changes.outputs.should-build == 'true'
+      uses: actions/cache@v3
+      with:
+        path: |
+          tsconfig.tsbuildinfo
+          .next/cache
+        key: ${{ runner.os }}-typescript-${{ hashFiles('**/tsconfig.json', '**/*.ts', '**/*.tsx') }}
+        restore-keys: |
+          ${{ runner.os }}-typescript-
+
     - name: Cache Prisma
       if: steps.changes.outputs.should-build == 'true'
       uses: actions/cache@v3
@@ -74,8 +85,10 @@ jobs:
 
     - name: Type-check
       if: steps.changes.outputs.should-build == 'true'
-      run: npx tsc --noEmit
+      run: npm run type-check:ci
       env:
+        # Increase Node.js memory limit to prevent heap out of memory errors
+        NODE_OPTIONS: '--max-old-space-size=4096'
         # Required for TypeScript compilation - use valid format dummy values for CI
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuZXhhbXBsZS5jb20k
         CLERK_SECRET_KEY: sk_test_Y2xlcmsuZXhhbXBsZS5jb20k
@@ -108,6 +121,7 @@ jobs:
         path: |
           ~/.npm
           ${{ github.workspace }}/.next/cache
+          tsconfig.tsbuildinfo
         key: ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
         restore-keys: |
           ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-
@@ -125,6 +139,8 @@ jobs:
       run: npm run build:ci
       env:
         NODE_ENV: production
+        # Increase Node.js memory limit to prevent heap out of memory errors
+        NODE_OPTIONS: '--max-old-space-size=4096'
         # Required for Next.js build - use valid format dummy values for CI
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuZXhhbXBsZS5jb20k
         CLERK_SECRET_KEY: sk_test_Y2xlcmsuZXhhbXBsZS5jb20k
