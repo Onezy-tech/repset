@@ -1,5 +1,6 @@
 import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
+import { isSecurityError } from "../services/security/securityError";
 
 /**
  * Standard error handling wrapper for service operations
@@ -15,7 +16,10 @@ export async function withServiceErrorHandling<T>(
   try {
     return await operation();
   } catch (error) {
-
+    // Handle SecurityError instances by converting them to TRPCError
+    if (isSecurityError(error)) {
+      throw error.toTRPCError();
+    }
 
     if (error instanceof TRPCError) {
       throw error;

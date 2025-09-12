@@ -36,7 +36,7 @@ export default function Charts({ gymId }: ChartsProps) {
       staleTime: 15 * 60 * 1000, // 15 minutes - Charts are fresh for 15 minutes
       cacheTime: 30 * 60 * 1000, // 30 minutes - keep in cache for 30 minutes
       refetchOnWindowFocus: false, // Don't refetch on window focus for charts
-      retry: (failureCount, error: any) => {
+      retry: (failureCount: number, error: any) => {
         // Don't retry on 4xx errors (client errors)
         const httpStatus = error?.data?.httpStatus;
         if (httpStatus && httpStatus >= 400 && httpStatus < 500) {
@@ -45,7 +45,7 @@ export default function Charts({ gymId }: ChartsProps) {
         // Retry up to 2 times for other errors
         return failureCount < 2;
       },
-      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+      retryDelay: (attemptIndex: number) => Math.min(1000 * 2 ** attemptIndex, 30000),
     }
   );
 

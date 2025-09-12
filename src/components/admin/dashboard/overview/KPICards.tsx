@@ -20,7 +20,7 @@ export default function KPICards({ gymId }: KPICardsProps) {
       staleTime: 5 * 60 * 1000, // 5 minutes - KPIs are fresh for 5 minutes
       cacheTime: 10 * 60 * 1000, // 10 minutes - keep in cache for 10 minutes
       refetchOnWindowFocus: true,
-      retry: (failureCount, error: any) => {
+      retry: (failureCount: number, error: any) => {
         // Don't retry on 4xx errors (client errors)
         const httpStatus = error?.data?.httpStatus;
         if (httpStatus && httpStatus >= 400 && httpStatus < 500) {
@@ -29,7 +29,7 @@ export default function KPICards({ gymId }: KPICardsProps) {
         // Retry up to 3 times for other errors
         return failureCount < 3;
       },
-      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+      retryDelay: (attemptIndex: number) => Math.min(1000 * 2 ** attemptIndex, 30000),
     }
   );
 

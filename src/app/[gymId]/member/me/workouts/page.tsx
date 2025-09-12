@@ -1,187 +1,206 @@
 'use client';
 
+import { WorkoutComponentErrorBoundary, WorkoutSectionErrorBoundary } from '@/components/common/ErrorBoundary';
 import WorkoutFilters from '@/components/member/workouts/WorkoutFilters';
 import WorkoutStats from '@/components/member/workouts/WorkoutStats';
+import { useEnhancedWorkoutData } from '@/hooks/useEnhancedWorkoutData';
+import { useWorkoutFilters } from '@/hooks/useWorkoutFilters';
+import { safeInitializeMonitoring } from '@/lib/monitoring';
+import { useWorkoutMonitoring } from '@/lib/monitoring/hooks/useWorkoutMonitoring';
+import type { ExternalExercise } from '@/types/workout';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import * as React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useTRPCTest } from '@/hooks/useTRPCTest';
+import { TimeoutRecovery } from '@/components/common/TimeoutRecovery';
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_EXERCISE_API_BASE ??
-  'https://onezy-exercisedb.vercel.app/api/v1';
+function ExercisesExplorerPageContent() {
+  // Get gymId from URL params
+  const { gymId } = useParams<{ gymId: string }>();
 
-type Exercise = {
-  id?: string | number;
-  _id?: string;
-  slug?: string;
-  name: string;
-  muscle?: string;
-  target?: string;
-  bodyPart?: string;
-  primaryMuscles?: string[];
-  equipment?: string | { name?: string };
-  equipment_name?: string;
-  equipmentName?: string;
-  difficulty?: string;
-  image?: string;
-  images?: string[];
-  gifUrl?: string;
-  instructions?: string;
-};
+  // Test tRPC client availability (for debugging)
+  const trpcTest = useTRPCTest();
 
-const GOALS = [
-  { label: 'Weight Loss', value: 'weight_loss' },
-  { label: 'Weight Gain', value: 'weight_gain' },
-  { label: 'Muscle Gain', value: 'muscle_gain' },
-  { label: 'Flexibility', value: 'flexibility' },
-];
+  // Log tRPC test results in development for debugging timeout issues
+  if (process.env.NODE_ENV === 'development' && trpcTest.error) {
+    console.warn('[ExercisesExplorerPage] tRPC client issue:', trpcTest.error);
+  }
 
-const GOAL_MUSCLE_MAP: Record<string, string[]> = {
-  weight_loss: ['cardio', 'full', 'legs', 'core'],
-  weight_gain: ['chest', 'back', 'legs', 'arms', 'shoulder'],
-  muscle_gain: ['chest', 'back', 'legs', 'arms', 'shoulder'],
-  flexibility: ['stretch', 'mobility', 'yoga'],
-};
+  // Initialize monitoring with graceful degradation and error handling
+  const { trackPageLoad, _monitoringStatus } = useWorkoutMonitoring('ExercisesExplorerPage', 'current_user');
 
-const DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced'];
-const LIMIT = 24;
+  // Error recovery state
+  const [isRecovering, setIsRecovering] = useState(false);
+  const [monitoringInitialized, setMonitoringInitialized] = useState(false);
 
-/* ---------- helpers ---------- */
-const pickArray = (data: any) =>
-  Array.isArray(data)
-    ? data
-    : data?.exercises ?? data?.muscles ?? data?.equipments ?? data?.data ?? [];
+  // Use tRPC hooks for filter management and data fetching
+  const {
+    filters,
+    filtersWithDebouncedSearch,
+    isSearchPending,
+    setSearch,
+    setMuscles,
+    setEquipment,
+    setDifficulty,
+    goToNextPage,
+    goToPreviousPage,
+    clearAllFilters,
+  } = useWorkoutFilters();
 
-const toStringList = (arr: any[]) =>
-  arr
-    .map((x) => (typeof x === 'string' ? x : x?.name ?? x?.label ?? ''))
-    .filter(Boolean) as string[];
+  // Fetch workout data using enhanced tRPC with advanced caching
+  const {
+    exercises,
+    isInitialLoading,
+    isLoadingMore,
+    hasError,
+    error,
+    pagination,
+    hasNextPage,
+    hasPreviousPage,
+    handleNextPageHover,
+    handlePrevPageHover,
+    cancelHoverPrefetch,
+  } = useEnhancedWorkoutData(filtersWithDebouncedSearch, gymId);
 
-function useDebounced<T>(value: T, delay = 400) {
-  const [v, setV] = React.useState(value);
-  React.useEffect(() => {
-    const t = setTimeout(() => setV(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return v;
-}
-
-export default function ExercisesExplorerPage() {
-  // filters
-  const [query, setQuery] = React.useState('');
-  const [muscle, setMuscle] = React.useState('');
-  const [equipment, setEquipment] = React.useState('');
-  const [difficulty, setDifficulty] = React.useState('');
-  const [goal, setGoal] = React.useState('');
-
-  // options
-  const [muscles, setMuscles] = React.useState<string[]>([]);
-  const [equipments, setEquipments] = React.useState<string[]>([]);
-
-  // data + pagination
-  const [items, setItems] = React.useState<Exercise[]>([]);
-  const [page, setPage] = React.useState(0); // 0-based
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState('');
-  const [hasNext, setHasNext] = React.useState(true);
-
-  const debouncedQuery = useDebounced(query, 450);
-
-  // fetch filter options
-  React.useEffect(() => {
-    (async () => {
+  // Initialize monitoring system with comprehensive error handling
+  useEffect(() => {
+    const initializePageMonitoring = async () => {
       try {
-        const [mRes, eRes] = await Promise.all([
-          fetch(`${API_BASE}/muscles`, { cache: 'no-store' }).then((r) =>
-            r.json()
-          ),
-          fetch(`${API_BASE}/equipments`, { cache: 'no-store' }).then((r) =>
-            r.json()
-          ),
-        ]);
-        setMuscles(
-          toStringList(pickArray(mRes)).sort((a, b) => a.localeCompare(b))
-        );
-        setEquipments(
-          toStringList(pickArray(eRes)).sort((a, b) => a.localeCompare(b))
-        );
-      } catch {
-        /* ignore */
-      }
-    })();
-  }, []);
-
-  // fetch page of exercises
-  const fetchPage = React.useCallback(
-    async (pageNum: number) => {
-      setLoading(true);
-      setError('');
-      try {
-        const params = new URLSearchParams({
-          offset: String(pageNum * LIMIT),
-          limit: String(LIMIT),
-          cb: String(Date.now()), // cache-busting for images
-        });
-
-        if (muscle) params.set('muscle', muscle);
-        if (equipment) params.set('equipment', equipment);
-        if (difficulty) params.set('difficulty', difficulty);
-        if (debouncedQuery) {
-          params.set('q', debouncedQuery);
-          params.set('threshold', '0.3');
+        // Validate monitoring dependencies before initialization
+        if (typeof safeInitializeMonitoring !== 'function') {
+          if (process.env.NODE_ENV === 'development') {
+            console.warn('[ExercisesExplorerPage] safeInitializeMonitoring function not available');
+          }
+          setMonitoringInitialized(false);
+          return;
         }
 
-        const res = await fetch(`${API_BASE}/exercises?${params.toString()}`, {
-          cache: 'no-store',
-        });
-        if (!res.ok) throw new Error('Failed to fetch exercises');
+        // Initialize monitoring system safely
+        const initResult = await safeInitializeMonitoring('ExercisesExplorerPage');
 
-        const raw = pickArray(await res.json()) as Exercise[];
+        if (initResult.success) {
+          setMonitoringInitialized(true);
 
-        let filtered = raw;
-        if (goal) {
-          const keys = GOAL_MUSCLE_MAP[goal] ?? [];
-          filtered = raw.filter((ex) => {
-            const hay = `${ex.muscle ?? ''} ${ex.target ?? ''} ${
-              ex.bodyPart ?? ''
-            } ${
-              Array.isArray(ex.primaryMuscles)
-                ? ex.primaryMuscles.join(' ')
-                : ''
-            } ${ex.name ?? ''} ${ex.instructions ?? ''}`.toLowerCase();
-            return keys.some((k) => hay.includes(k));
-          });
+          // Track page load performance only if monitoring is healthy
+          if (initResult.healthy && typeof performance !== 'undefined' && performance.now) {
+            const loadTime = performance.now();
+            trackPageLoad('exercises-explorer', loadTime);
+          }
+        } else if (process.env.NODE_ENV === 'development') {
+          console.info('[ExercisesExplorerPage] Monitoring initialization failed, continuing without tracking:', initResult.errors);
+        }
+      } catch (error) {
+        // Ultimate fallback - ensure page continues to function
+        if (process.env.NODE_ENV === 'development') {
+          console.warn('[ExercisesExplorerPage] Failed to initialize monitoring, page will continue without tracking:', error);
+        }
+        setMonitoringInitialized(false);
+      }
+    };
+
+    initializePageMonitoring();
+  }, [trackPageLoad]);
+
+  // Enhanced prefetching is now handled by the hook
+
+  // Get monitoring functions for filter tracking with error handling
+  const { trackFilter, trackSearch } = useWorkoutMonitoring('ExercisesExplorerPage', 'current_user');
+
+  // Handle filter updates from WorkoutFilters component with enhanced error handling
+  const handleFilterChange = (newFilters: {
+    search: string;
+    muscle: string;
+    equipment: string;
+    difficulty: string;
+  }) => {
+    // Track filter changes with graceful degradation
+    try {
+      if (monitoringInitialized && _monitoringStatus?.initialized && _monitoringStatus?.healthy) {
+        // Validate tracking functions exist before calling them
+        if (typeof trackSearch === 'function' && newFilters.search !== filters.search) {
+          trackSearch(newFilters.search, exercises.length);
         }
 
-        setItems(filtered);
-        setHasNext(raw.length === LIMIT);
-      } catch (e: any) {
-        setError(e?.message ?? 'Failed to fetch exercises');
-      } finally {
-        setLoading(false);
+        // Track individual filter changes with validation
+        if (typeof trackFilter === 'function') {
+          if (newFilters.muscle !== (filters.muscles?.[0] || 'All')) {
+            trackFilter('muscle', newFilters.muscle, exercises.length);
+          }
+          if (newFilters.equipment !== (filters.equipment?.[0] || 'All')) {
+            trackFilter('equipment', newFilters.equipment, exercises.length);
+          }
+          if (newFilters.difficulty !== (filters.difficulty?.[0] || 'All')) {
+            trackFilter('difficulty', newFilters.difficulty, exercises.length);
+          }
+        }
       }
-    },
-    [debouncedQuery, muscle, equipment, difficulty, goal]
-  );
+    } catch (error) {
+      // Silently handle monitoring errors - don't affect filtering functionality
+      if (process.env.NODE_ENV === 'development') {
+        console.debug('[ExercisesExplorerPage] Failed to track filter changes:', error);
+      }
+    }
 
-  React.useEffect(() => {
-    fetchPage(page);
-  }, [page, fetchPage]);
-
-  const resetAll = () => {
-    setQuery('');
-    setMuscle('');
-    setEquipment('');
-    setDifficulty('');
-    setGoal('');
-    setPage(0);
+    // Apply the actual filter changes - this should always work regardless of monitoring
+    try {
+      setSearch(newFilters.search);
+      setMuscles(newFilters.muscle === 'All' || !newFilters.muscle ? [] : [newFilters.muscle]);
+      setEquipment(newFilters.equipment === 'All' || !newFilters.equipment ? [] : [newFilters.equipment]);
+      setDifficulty(newFilters.difficulty === 'All' || !newFilters.difficulty ? [] : [newFilters.difficulty as any]);
+    } catch (error) {
+      if (process.env.NODE_ENV === 'development') {
+        console.error('[ExercisesExplorerPage] Failed to apply filter changes:', error);
+      }
+      // Could add user notification here if needed
+    }
   };
 
-  const nextPage = () => setPage((p) => p + 1);
-  const prevPage = () => setPage((p) => Math.max(0, p - 1));
+  // Loading state - show skeleton during initial load
+  const isLoading = isInitialLoading || (isLoadingMore && exercises.length === 0);
+
+  // Enhanced error handling
+  const errorMessage = hasError && error ? (error as any)?.message || 'Failed to fetch exercises' : '';
+  const workoutError = hasError && error ? error as any : null;
+  const isTimeoutError = errorMessage.includes('timeout') || errorMessage.includes('timed out');
+
+  // Recovery actions
+  const recoveryActions = workoutError?.getRecoveryActions?.() || [];
+
+  const handleRetry = async () => {
+    setIsRecovering(true);
+    try {
+      // Validate that clearAllFilters function exists
+      if (typeof clearAllFilters === 'function') {
+        clearAllFilters();
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
+      // Attempt graceful reload, fallback to hard reload if needed
+      if (typeof window !== 'undefined' && window.location) {
+        window.location.reload();
+      }
+    } catch (err) {
+      if (process.env.NODE_ENV === 'development') {
+        console.error('[ExercisesExplorerPage] Retry failed:', err);
+      }
+      // Could add user notification about retry failure here
+    } finally {
+      setIsRecovering(false);
+    }
+  };
+
+  const executeRecoveryAction = async (action: { label: string; action: () => Promise<void> | void }) => {
+    setIsRecovering(true);
+    try {
+      await action.action();
+    } catch (err) {
+      console.error('Recovery action failed:', err);
+    } finally {
+      setIsRecovering(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 text-foreground">
@@ -193,48 +212,112 @@ export default function ExercisesExplorerPage() {
       >
         <h1 className="text-3xl font-bold text-white mb-2">Exercise Explorer</h1>
         <p className="text-gray-400">Discover and track your fitness journey with our comprehensive exercise library</p>
+
       </motion.div>
 
       {/* Stats Section */}
-      <div className="mb-8">
-        <WorkoutStats />
-      </div>
+      <WorkoutSectionErrorBoundary>
+        <div className="mb-8">
+          <WorkoutStats />
+        </div>
+      </WorkoutSectionErrorBoundary>
 
       {/* Filters Section */}
-      <div className="mb-8">
-        <WorkoutFilters
-          onFilter={(filters) => {
-            setQuery(filters.search);
-            setMuscle(filters.muscle === 'All' ? '' : filters.muscle);
-            setEquipment(filters.equipment === 'All' ? '' : filters.equipment);
-            setDifficulty(filters.difficulty === 'All' ? '' : filters.difficulty);
-            setPage(0);
-          }}
-          onReset={resetAll}
-          totalExercises={items.length}
-          searchQuery={query}
-          selectedMuscle={muscle || 'All'}
-          selectedEquipment={equipment || 'All'}
-          selectedDifficulty={difficulty || 'All'}
-        />
-      </div>
+      <WorkoutSectionErrorBoundary>
+        <div className="mb-8">
+          <WorkoutFilters
+            onFilter={handleFilterChange}
+            onReset={clearAllFilters}
+            totalExercises={pagination?.total || exercises.length}
+            searchQuery={filters.search || ''}
+            selectedMuscle={filters.muscles?.[0] || 'All'}
+            selectedEquipment={filters.equipment?.[0] || 'All'}
+            selectedDifficulty={filters.difficulty?.[0] || 'All'}
+            gymId={gymId}
+          />
+        </div>
+      </WorkoutSectionErrorBoundary>
 
-      {/* Error */}
-      {error && (
+      {/* Search Pending Indicator */}
+      {isSearchPending && (
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="mb-4 flex items-center gap-2 text-sm text-gray-400"
         >
-          <div className="flex items-center gap-2">
-            <i className="ri-error-warning-line"></i>
-            {error}
-          </div>
+          <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+          Searching...
         </motion.div>
       )}
 
+      {/* Enhanced Error Display with Recovery Actions */}
+      {errorMessage && (
+        <WorkoutSectionErrorBoundary>
+          {isTimeoutError ? (
+            <TimeoutRecovery
+              error={errorMessage}
+              onRetry={handleRetry}
+              onRefresh={() => window.location.reload()}
+              className="mb-6"
+            />
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg"
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-start gap-3">
+                  <i className="ri-error-warning-line text-red-400 text-lg mt-0.5"></i>
+                  <div>
+                    <p className="text-red-400 font-medium">{errorMessage}</p>
+                    {workoutError?.errorId && (
+                      <p className="text-gray-500 text-xs mt-1">
+                        Error ID: {workoutError.errorId}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {isRecovering && (
+                    <div className="flex items-center gap-2 text-gray-400 text-sm">
+                      <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+                      Recovering...
+                    </div>
+                  )}
+
+                  {recoveryActions.length > 0 ? (
+                    <div className="flex gap-2">
+                      {recoveryActions.slice(0, 2).map((action: { label: string; action: () => Promise<void> | void }, index: number) => (
+                        <button
+                          key={index}
+                          onClick={() => executeRecoveryAction(action)}
+                          disabled={isRecovering}
+                          className="px-3 py-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm rounded-lg transition-colors"
+                        >
+                          {action.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <button
+                      onClick={handleRetry}
+                      disabled={isRecovering}
+                      className="px-3 py-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm rounded-lg transition-colors"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </WorkoutSectionErrorBoundary>
+      )}
+
       {/* Loading State */}
-      {loading && (
+      {isLoading && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <ExerciseSkeleton key={i} />
@@ -243,24 +326,41 @@ export default function ExercisesExplorerPage() {
       )}
 
       {/* Exercises Grid */}
-      {!loading && (
+      {!isLoading && (
+        <WorkoutSectionErrorBoundary>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          >
+            {exercises.map((ex: any, idx: number) => (
+              <WorkoutComponentErrorBoundary key={ex.id || idx}>
+                <ExerciseCard
+                  ex={ex}
+                />
+              </WorkoutComponentErrorBoundary>
+            ))}
+          </motion.div>
+        </WorkoutSectionErrorBoundary>
+      )}
+
+      {/* Loading More Indicator */}
+      {isLoadingMore && exercises.length > 0 && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          className="mt-8 flex justify-center"
         >
-          {items.map((ex, idx) => (
-            <ExerciseCard
-              key={String(ex.id ?? ex._id ?? ex.slug ?? idx)}
-              ex={ex}
-            />
-          ))}
+          <div className="flex items-center gap-2 text-gray-400">
+            <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+            Loading more exercises...
+          </div>
         </motion.div>
       )}
 
       {/* Empty State */}
-      {!loading && items.length === 0 && !error && (
+      {!isLoading && exercises.length === 0 && !errorMessage && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -271,41 +371,60 @@ export default function ExercisesExplorerPage() {
           </div>
           <h3 className="text-xl font-semibold text-white mb-2">No exercises found</h3>
           <p className="text-gray-400 mb-6">Try adjusting your search criteria or filters</p>
-          <button
-            onClick={resetAll}
-            className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
-          >
-            Clear All Filters
-          </button>
+          <div className="flex gap-3 justify-center">
+            <button
+              onClick={clearAllFilters}
+              className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
+            >
+              Clear All Filters
+            </button>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors"
+            >
+              Refresh Page
+            </button>
+          </div>
         </motion.div>
       )}
 
-      {/* Pagination Controls */}
-      {!loading && items.length > 0 && (
+      {/* Enhanced Pagination Controls with tRPC Prefetching */}
+      {!isLoading && exercises.length > 0 && pagination && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="mt-12 flex justify-center gap-4"
+          className="mt-12 flex flex-col sm:flex-row justify-center items-center gap-4"
         >
+          {/* Previous Button */}
           <button
-            onClick={prevPage}
-            disabled={page === 0}
+            onClick={goToPreviousPage}
+            onMouseEnter={handlePrevPageHover}
+            onMouseLeave={cancelHoverPrefetch}
+            disabled={!hasPreviousPage}
             className="flex items-center gap-2 px-6 py-3 bg-gray-800/50 hover:bg-gray-700/50 disabled:opacity-50 disabled:cursor-not-allowed border border-gray-700/50 rounded-lg text-white font-medium transition-all duration-300 hover:border-gray-600/50"
           >
             <i className="ri-arrow-left-line"></i>
             Previous
           </button>
-          
-          <div className="flex items-center gap-2 px-4 py-3 bg-gray-900/50 border border-gray-800/50 rounded-lg">
+
+          {/* Page Info with Enhanced Details */}
+          <div className="flex items-center gap-4 px-4 py-3 bg-gray-900/50 border border-gray-800/50 rounded-lg">
             <span className="text-gray-400 text-sm">
-              Page {page + 1}
+              Page {pagination.page} of {Math.ceil(pagination.total / pagination.limit)}
+            </span>
+            <span className="text-gray-600">•</span>
+            <span className="text-gray-400 text-sm">
+              {((pagination.page - 1) * pagination.limit) + 1}-{Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total}
             </span>
           </div>
 
+          {/* Next Button */}
           <button
-            onClick={nextPage}
-            disabled={!hasNext}
+            onClick={goToNextPage}
+            onMouseEnter={handleNextPageHover}
+            onMouseLeave={cancelHoverPrefetch}
+            disabled={!hasNextPage}
             className="flex items-center gap-2 px-6 py-3 bg-gray-800/50 hover:bg-gray-700/50 disabled:opacity-50 disabled:cursor-not-allowed border border-gray-700/50 rounded-lg text-white font-medium transition-all duration-300 hover:border-gray-600/50"
           >
             Next
@@ -318,95 +437,106 @@ export default function ExercisesExplorerPage() {
 }
 
 /* ---------- Exercise Card ---------- */
-function ExerciseCard({ ex }: { ex: Exercise }) {
+function ExerciseCard({ ex }: { ex: ExternalExercise }) {
   const { gymId } = useParams<{ gymId: string }>();
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
 
-  const img =
-    ex.image ??
-    (Array.isArray(ex.images) && ex.images.length > 0
-      ? ex.images[0]
-      : undefined) ??
-    ex.gifUrl;
+  // Initialize monitoring for exercise interactions with graceful degradation
+  const { trackExerciseInteraction, _monitoringStatus } = useWorkoutMonitoring('ExerciseCard', 'current_user');
 
-  const muscleText =
-    ex.muscle ??
-    (Array.isArray(ex.primaryMuscles) && ex.primaryMuscles[0]) ??
-    ex.target ??
-    ex.bodyPart ??
-    '—';
+  const img = ex.gifUrl;
+  const muscleText = ex.target || ex.bodyPart || '—';
+  const equipmentText = ex.equipment || '—';
 
-  const equipmentText =
-    (typeof ex.equipment === 'string'
-      ? ex.equipment
-      : ex.equipment?.name) ??
-    ex.equipment_name ??
-    ex.equipmentName ??
-    '—';
-
-  const idOrSlug = ex.slug ?? ex.id ?? ex._id ?? null;
-  const param = (idOrSlug ?? ex.name) as string;
+  const idOrSlug = ex.id;
+  const param = idOrSlug || ex.name;
   const href = gymId
     ? `/${encodeURIComponent(gymId)}/member/me/workouts/${encodeURIComponent(
-        String(param)
-      )}`
+      String(param)
+    )}`
     : null;
-
-  const difficultyColors = {
-    Beginner: { bg: 'bg-green-500/20', text: 'text-green-400', border: 'border-green-500/30' },
-    Intermediate: { bg: 'bg-yellow-500/20', text: 'text-yellow-400', border: 'border-yellow-500/30' },
-    Advanced: { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30' }
-  };
-
-  const difficultyColor = difficultyColors[ex.difficulty as keyof typeof difficultyColors];
 
   return (
     <motion.div
-      whileHover={{ 
+      whileHover={{
         y: -8,
         transition: { duration: 0.3, ease: "easeOut" }
       }}
       className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-xl overflow-hidden hover:border-gray-700/50 transition-all duration-300 group cursor-pointer"
     >
       {href && (
-        <Link href={href} className="block">
+        <Link
+          href={href}
+          className="block"
+          onClick={() => {
+            // Track exercise view with graceful degradation
+            try {
+              if (_monitoringStatus?.initialized) {
+                trackExerciseInteraction(String(ex.id), ex.name, 'view');
+              }
+            } catch (error) {
+              // Silently handle monitoring errors - don't affect navigation
+              if (process.env.NODE_ENV === 'development') {
+                console.debug('[ExerciseCard] Failed to track view action:', error);
+              }
+            }
+          }}
+        >
           {/* Image Container */}
           <div className="relative aspect-[4/3] overflow-hidden">
             <motion.div
               initial={{ scale: 1 }}
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 0.4 }}
-              className="w-full h-full"
+              className="relative w-full h-full"
             >
               {img ? (
-                <Image
-                  src={`${img}?cb=${Date.now()}`}
-                  alt={ex.name}
-                  fill
-                  className={`object-cover transition-all duration-500 ${
-                    isImageLoaded ? 'opacity-100 blur-0' : 'opacity-0 blur-sm'
-                  }`}
-                  onLoad={() => setIsImageLoaded(true)}
-                  unoptimized={img.includes('.gif')}
-                />
+                <div className="relative w-full h-full">
+                  <Image
+                    src={`${img}?cb=${Date.now()}`}
+                    alt={ex.name}
+                    fill
+                    className={`object-cover transition-all duration-500 ${isImageLoaded ? 'opacity-100 blur-0' : 'opacity-0 blur-sm'
+                      }`}
+                    onLoad={() => setIsImageLoaded(true)}
+                    unoptimized={img.includes('.gif')}
+                  />
+                </div>
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-gray-800/50 text-xs text-gray-400">
                   No Image
                 </div>
               )}
             </motion.div>
-            
+
             {/* Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            
+
             {/* Favorite Button */}
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={(e) => {
                 e.preventDefault();
-                setIsFavorited(!isFavorited);
+                const newFavoriteState = !isFavorited;
+                setIsFavorited(newFavoriteState);
+
+                // Track favorite action with graceful degradation
+                try {
+                  if (_monitoringStatus?.initialized) {
+                    trackExerciseInteraction(
+                      String(ex.id),
+                      ex.name,
+                      newFavoriteState ? 'favorite' : 'unfavorite'
+                    );
+                  }
+                } catch (error) {
+                  // Silently handle monitoring errors - don't affect user experience
+                  if (process.env.NODE_ENV === 'development') {
+                    console.debug('[ExerciseCard] Failed to track favorite action:', error);
+                  }
+                }
               }}
               className="absolute top-3 right-3 w-8 h-8 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/70"
             >
@@ -416,15 +546,6 @@ function ExerciseCard({ ex }: { ex: Exercise }) {
                 transition={{ duration: 0.3 }}
               ></motion.i>
             </motion.button>
-
-            {/* Difficulty Badge */}
-            {ex.difficulty && difficultyColor && (
-              <div className={`absolute top-3 left-3 px-2 py-1 ${difficultyColor.bg} ${difficultyColor.border} border rounded-full backdrop-blur-sm`}>
-                <span className={`text-xs font-medium ${difficultyColor.text}`}>
-                  {ex.difficulty}
-                </span>
-              </div>
-            )}
 
             {/* Quick Stats Overlay */}
             <motion.div
@@ -459,10 +580,10 @@ function ExerciseCard({ ex }: { ex: Exercise }) {
             </div>
 
             {/* Target Muscles */}
-            {ex.primaryMuscles && ex.primaryMuscles.length > 0 && (
+            {ex.secondaryMuscles && ex.secondaryMuscles.length > 0 && (
               <div className="mb-4">
                 <div className="flex flex-wrap gap-1">
-                  {ex.primaryMuscles.slice(0, 3).map((muscle, i) => (
+                  {ex.secondaryMuscles.slice(0, 3).map((muscle, i) => (
                     <span
                       key={i}
                       className="px-2 py-1 bg-gray-800/50 border border-gray-700/50 rounded-md text-xs text-gray-300"
@@ -470,9 +591,9 @@ function ExerciseCard({ ex }: { ex: Exercise }) {
                       {muscle}
                     </span>
                   ))}
-                  {ex.primaryMuscles.length > 3 && (
+                  {ex.secondaryMuscles.length > 3 && (
                     <span className="px-2 py-1 bg-gray-800/50 border border-gray-700/50 rounded-md text-xs text-gray-400">
-                      +{ex.primaryMuscles.length - 3} more
+                      +{ex.secondaryMuscles.length - 3} more
                     </span>
                   )}
                 </div>
@@ -481,11 +602,43 @@ function ExerciseCard({ ex }: { ex: Exercise }) {
 
             {/* Action Buttons */}
             <div className="flex items-center gap-2">
-              <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors duration-300">
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  // Track exercise start with graceful degradation
+                  try {
+                    if (_monitoringStatus?.initialized) {
+                      trackExerciseInteraction(String(ex.id), ex.name, 'start');
+                    }
+                  } catch (error) {
+                    // Silently handle monitoring errors - don't affect user experience
+                    if (process.env.NODE_ENV === 'development') {
+                      console.debug('[ExerciseCard] Failed to track start action:', error);
+                    }
+                  }
+                }}
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors duration-300"
+              >
                 <i className="ri-play-circle-line"></i>
                 Start Exercise
               </button>
-              <button className="w-10 h-10 flex items-center justify-center bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700/50 rounded-lg text-gray-400 hover:text-white transition-all duration-300">
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  // Track add to workout with graceful degradation
+                  try {
+                    if (_monitoringStatus?.initialized) {
+                      trackExerciseInteraction(String(ex.id), ex.name, 'add_to_workout');
+                    }
+                  } catch (error) {
+                    // Silently handle monitoring errors - don't affect user experience
+                    if (process.env.NODE_ENV === 'development') {
+                      console.debug('[ExerciseCard] Failed to track add action:', error);
+                    }
+                  }
+                }}
+                className="w-10 h-10 flex items-center justify-center bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700/50 rounded-lg text-gray-400 hover:text-white transition-all duration-300"
+              >
                 <i className="ri-add-line"></i>
               </button>
             </div>
@@ -502,22 +655,22 @@ function ExerciseSkeleton() {
     <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-xl overflow-hidden animate-pulse">
       {/* Image skeleton */}
       <div className="relative aspect-[4/3] bg-gray-800/50"></div>
-      
+
       {/* Content skeleton */}
       <div className="p-4 space-y-3">
         {/* Title */}
         <div className="h-5 bg-gray-800/50 rounded-lg w-3/4"></div>
-        
+
         {/* Subtitle */}
         <div className="h-3 bg-gray-800/50 rounded w-1/2"></div>
-        
+
         {/* Tags */}
         <div className="flex gap-2">
           <div className="h-6 bg-gray-800/50 rounded-md w-16"></div>
           <div className="h-6 bg-gray-800/50 rounded-md w-12"></div>
           <div className="h-6 bg-gray-800/50 rounded-md w-14"></div>
         </div>
-        
+
         {/* Button */}
         <div className="flex gap-2 pt-2">
           <div className="h-9 bg-gray-800/50 rounded-lg flex-1"></div>
@@ -525,5 +678,14 @@ function ExerciseSkeleton() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* ---------- Main Export ---------- */
+export default function ExercisesExplorerPage() {
+  return (
+    <WorkoutSectionErrorBoundary>
+      <ExercisesExplorerPageContent />
+    </WorkoutSectionErrorBoundary>
   );
 }

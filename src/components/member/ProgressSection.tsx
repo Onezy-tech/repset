@@ -7,12 +7,22 @@ import { MEASUREMENT_TYPE_CODES } from '@/types/member/measurements';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import AddMeasurementModal from './measurements/AddMeasurementModal';
-import AddDietModal from './modals/AddDietModal';
-import AddWorkoutModal from './modals/AddWorkoutModal';
-import WorkoutRoutineModal from './modals/WorkoutRoutineModal';
 
-export default function ProgressSection() {
+interface ProgressSectionProps {
+  onShowWorkoutModal: (show: boolean) => void;
+  onShowAddMeasurementModal: (show: boolean) => void;
+  onShowAddWorkoutModal: (show: boolean) => void;
+  onShowAddDietModal: (show: boolean) => void;
+  onSetSelectedRoutineId: (id: string) => void;
+}
+
+export default function ProgressSection({
+  onShowWorkoutModal,
+  onShowAddMeasurementModal,
+  onShowAddWorkoutModal,
+  onShowAddDietModal,
+  onSetSelectedRoutineId
+}: ProgressSectionProps) {
   const { data: profileData, isLoading: profileLoading } = api.memberProfile.getProfile.useQuery();
   const memberProfileId = profileData?.data?.id;
 
@@ -26,11 +36,6 @@ export default function ProgressSection() {
   });
 
   const [activeTab, setActiveTab] = useState('measurements');
-  const [showWorkoutModal, setShowWorkoutModal] = useState(false);
-  const [showAddMeasurementModal, setShowAddMeasurementModal] = useState(false);
-  const [showAddWorkoutModal, setShowAddWorkoutModal] = useState(false);
-  const [showAddDietModal, setShowAddDietModal] = useState(false);
-  const [selectedRoutineId, setSelectedRoutineId] = useState<string>('');
 
   // Convert real measurement data to chart format
   const weightChartData = measurementsToChartData(measurements, MEASUREMENT_TYPE_CODES.WEIGHT);
@@ -135,19 +140,19 @@ export default function ProgressSection() {
         return {
           text: 'Add Measurement',
           icon: 'ri-add-line',
-          onClick: () => setShowAddMeasurementModal(true)
+          onClick: () => onShowAddMeasurementModal(true)
         };
       case 'workouts':
         return {
           text: 'Add Workout',
           icon: 'ri-add-line',
-          onClick: () => setShowAddWorkoutModal(true)
+          onClick: () => onShowAddWorkoutModal(true)
         };
       case 'diet':
         return {
           text: 'Add Diet Plan',
           icon: 'ri-add-line',
-          onClick: () => setShowAddDietModal(true)
+          onClick: () => onShowAddDietModal(true)
         };
       default:
         return {
@@ -159,12 +164,12 @@ export default function ProgressSection() {
   };
 
   const handleViewRoutine = (routineId: string) => {
-    setSelectedRoutineId(routineId);
-    setShowWorkoutModal(true);
+    onSetSelectedRoutineId(routineId);
+    onShowWorkoutModal(true);
   };
 
   return (
-    <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 p-4 sm:p-6">
+    <div className="group relative bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6 hover:border-red-500/30 transition-all duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <h2 className="text-xl sm:text-2xl font-bold text-white">My Progress</h2>
         <button
@@ -438,33 +443,6 @@ export default function ProgressSection() {
           </div>
         )}
       </motion.div>
-
-      {/* Modals */}
-      <WorkoutRoutineModal
-        isOpen={showWorkoutModal}
-        onClose={() => setShowWorkoutModal(false)}
-        routineId={selectedRoutineId}
-      />
-
-      {showAddMeasurementModal && (
-        <AddMeasurementModal
-          onClose={() => setShowAddMeasurementModal(false)}
-          onSuccess={() => {
-            // Optionally trigger a refetch or show success message
-            setShowAddMeasurementModal(false);
-          }}
-        />
-      )}
-
-      <AddWorkoutModal
-        isOpen={showAddWorkoutModal}
-        onClose={() => setShowAddWorkoutModal(false)}
-      />
-
-      <AddDietModal
-        isOpen={showAddDietModal}
-        onClose={() => setShowAddDietModal(false)}
-      />
     </div>
   );
 }

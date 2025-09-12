@@ -1,36 +1,16 @@
 // src/server/api/routers/admin/inviteExpiration.ts
-import { router, protectedProcedure } from "../../trpc";
-import { z } from "zod";
+import { AuthorizationError } from "@/lib/errors";
 import { inviteExpirationJob } from "@/server/services/scheduled/inviteExpirationJob";
 import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
-import { AuthenticationError, AuthorizationError } from "@/lib/errors";
+import { z } from "zod";
+import { router, secureAdminProcedure, secureSuperAdminProcedure } from "../../trpc";
 
 export const inviteExpirationRouter = router({
-  // Manually trigger the invite expiration job (admin only)
-  runExpirationJob: protectedProcedure
+  // Manually trigger the invite expiration job (SUPERADMIN only)
+  runExpirationJob: secureSuperAdminProcedure
     .mutation(async ({ ctx }) => {
       return await withServiceErrorHandling(
         async () => {
-      if (!ctx.user) {
-            throw new AuthenticationError("User not authenticated", {
-              requestId: ctx.requestId,
-              context: { operation: "runInviteExpirationJob" }
-            });
-          }
-
-          // Check if user is admin
-          const user = await ctx.prisma.user.findUnique({
-            where: { id: ctx.user.id },
-            select: { platformRoles: true },
-          });
-
-          if (!user || (user.platformRoles !== 'ADMIN' && user.platformRoles !== 'SUPERADMIN')) {
-            throw new AuthorizationError("Admin access required", {
-              requestId: ctx.requestId,
-              context: { operation: "runInviteExpirationJob", userId: ctx.user.id }
-            });
-          }
-
           const result = await inviteExpirationJob.run();
 
           if (!result.success) {
@@ -41,37 +21,30 @@ export const inviteExpirationRouter = router({
         },
         {
           operationName: "runInviteExpirationJob",
-          userId: ctx.user?.id,
+          userId: ctx.user!.id, // Safe to assert non-null due to secureSuperAdminProcedure
           requestId: ctx.requestId,
         }
       );
     }),
 
-  // Get invite expiration statistics
-  getExpirationStats: protectedProcedure
+  // Get invite expiration statistics - ADMIN can view their gym, SUPERADMIN can view all
+  getExpirationStats: secureAdminProcedure
     .input(z.object({
       gymId: z.string().optional(),
     }))
     .query(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
         async () => {
-          if (!ctx.user) {
-            throw new AuthenticationError("User not authenticated", {
-              requestId: ctx.requestId,
-              context: { operation: "getInviteExpirationStats" }
-            });
-          }
-
           // If gymId is provided, check if user has access to that gym
           if (input.gymId) {
             const adminProfile = await ctx.prisma.adminProfile.findFirst({
-              where: { userId: ctx.user.id },
+              where: { userId: ctx.user!.id }, // Safe to assert non-null due to secureAdminProcedure
             });
 
             if (!adminProfile) {
               throw new AuthorizationError("Admin profile not found", {
                 requestId: ctx.requestId,
-                context: { operation: "getInviteExpirationStats", userId: ctx.user.id }
+                context: { operation: "getInviteExpirationStats", userId: ctx.user!.id }
               });
             }
 
@@ -103,24 +76,17 @@ export const inviteExpirationRouter = router({
         },
         {
           operationName: "getInviteExpirationStats",
-          userId: ctx.user?.id,
+          userId: ctx.user!.id, // Safe to assert non-null due to secureAdminProcedure
           requestId: ctx.requestId,
         }
       );
     }),
 
-  // Get job status
-  getJobStatus: protectedProcedure
+  // Get job status - ADMIN and SUPERADMIN access
+  getJobStatus: secureAdminProcedure
     .query(async ({ ctx }) => {
       return await withServiceErrorHandling(
         async () => {
-          if (!ctx.user) {
-            throw new AuthenticationError("User not authenticated", {
-              requestId: ctx.requestId,
-              context: { operation: "getInviteExpirationJobStatus" }
-            });
-          }
-
           const isRunning = inviteExpirationJob.isJobRunning();
 
           return createApiResponse(
@@ -130,7 +96,7 @@ export const inviteExpirationRouter = router({
         },
         {
           operationName: "getInviteExpirationJobStatus",
-          userId: ctx.user?.id,
+          userId: ctx.user!.id, // Safe to assert non-null due to secureAdminProcedure
           requestId: ctx.requestId,
         }
       );

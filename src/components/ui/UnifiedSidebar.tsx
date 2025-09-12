@@ -9,7 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart2,
@@ -38,13 +38,13 @@ import {
   TrendingUp,
   UserCog,
   User as UserIcon,
-  Users,
-  X
+  Users
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import GymSwitcherWrapper from "../gym/GymSwitcherWrapper";
 
 const logo = "/Logo_No_Bg.png";
 
@@ -506,6 +506,7 @@ export default function UnifiedSidebar({
     }
   }, [role, gymId]);
 
+
   // Initialize all groups expanded on mount
   useEffect(() => {
     const initial: Record<string, boolean> = {};
@@ -546,30 +547,35 @@ export default function UnifiedSidebar({
   // Get role-specific branding
   const getRoleBranding = () => {
     switch (role) {
-      case "superadmin":
+      case 'superadmin':
         return {
-          title: "Super Admin Panel",
-          subtitle: "Platform Control Center",
+          title: "Super Admin",
+          context: "Platform Control Center",
+          logoHref: "/superadmin",
         };
-      case "admin":
+      case 'admin':
         return {
-          title: "Admin Panel",
-          subtitle: "Gym Management",
+          title: "Admin Dashboard",
+          context: "Gym Management",
+          logoHref: `/${gymId}/admin/dashboard`,
         };
-      case "staff":
+      case 'staff':
         return {
           title: "Staff Panel",
-          subtitle: "Daily Operations",
+          context: "Daily Operations",
+          logoHref: `/${gymId}/staff/dashboard`,
         };
-      case "member":
+      case 'member':
         return {
           title: "Member Portal",
-          subtitle: "Your Fitness Journey",
+          context: "Your Fitness Journey",
+          logoHref: `/${gymId}/member/me/dashboard`,
         };
       default:
         return {
           title: "Dashboard",
-          subtitle: "Welcome",
+          context: "Welcome",
+          logoHref: "/",
         };
     }
   };
@@ -622,7 +628,7 @@ export default function UnifiedSidebar({
               x: mobileOpen ? 0 : "-100%",
             }
             : {
-              width: collapsed ? "76px" : "256px",
+              width: collapsed ? "86px" : "256px",
             }
         }
         transition={{
@@ -647,63 +653,50 @@ export default function UnifiedSidebar({
           {/* Top branding & controls */}
           <motion.div
             className={cn(
-              "sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm",
-              collapsed ? "p-3" : "p-6"
+              "sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm  h-16"
             )}
             layout
           >
-            <div className="flex items-center gap-3 min-w-0">
-              {/* Mobile close button */}
-              <motion.button
-                onClick={() => setMobileOpen(false)}
-                className="p-1 rounded-md hover:bg-gray-800 md:hidden"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                aria-label="Close sidebar"
-              >
-                <X className="w-4 h-4 text-gray-400" />
-              </motion.button>
-
-              {/* Logo - only show when not collapsed */}
-              {!collapsed && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div className="bg-white rounded-lg flex items-center justify-center border border-gray-700 transition-all duration-200 w-8 h-8">
-                      <Image
-                        src={logo}
-                        alt="Repset Logo"
-                        width={40}
-                        height={40}
-                        priority
-                      />
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">
-                    Repset {role === "superadmin" ? "Super Admin" :
-                      role === "admin" ? "Admin" :
-                        role === "staff" ? "Staff" : "Member"}
-                  </TooltipContent>
-                </Tooltip>
-              )}
-
-              <AnimatePresence mode="wait">
+            {/* Left: Brand & Context */}
+            <div className="flex min-w-0 items-center gap-3">
+              <Link href={branding.logoHref} className="group flex items-center gap-3">
+                <div
+                  className={cn(
+                    "relative overflow-hidden rounded-lg transition-transform duration-200 group-hover:scale-105",
+                    " p-2 mx-4 h-10 w-10 bg-white border border-gray-700"
+                  )}
+                >
+                  <Image
+                    src={logo}
+                    alt="Repset Logo"
+                    className="absolute inset-0 object-contain"
+                    width={40}
+                    height={40}
+                    priority
+                  />
+                </div>
                 {!collapsed && (
-                  <motion.div
-                    className="min-w-0"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -10 }}
-                    transition={{ duration: 0.2 }}
-                  >
+                  <div className="hidden sm:block">
                     <div className="text-white font-bold text-lg font-['Pacifico']">Repset</div>
-                    <div className="text-red-400 text-xs font-medium uppercase tracking-wide">
-                      {role === "superadmin" ? "Super Admin" :
-                        role === "admin" ? "Admin" :
-                          role === "staff" ? "Staff" : "Member"}
+                    <div className="text-xs text-gray-400 font-medium uppercase tracking-wide">
+                      {role === 'superadmin' ? 'Super Admin' :
+                        role === 'admin' ? 'Admin' :
+                          role === 'staff' ? 'Staff' : 'Member'}
                     </div>
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
+              </Link>
+
+              {/* Separator */}
+              <Separator
+                orientation="vertical"
+                className="hidden h-6 md:inline-flex border-gray-700"
+              />
+
+              {/* Gym Switcher */}
+              {gymId && (
+                <GymSwitcherWrapper currentGymId={gymId} />
+              )}
             </div>
 
             {/* Collapse toggle (desktop only) */}
@@ -733,51 +726,7 @@ export default function UnifiedSidebar({
             </Tooltip>
           </motion.div>
 
-          {/* Member Info Card - only for member role */}
-          {role === "member" && !collapsed && (
-            <motion.div
-              className="p-6 border-b border-gray-800"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <div className="flex items-center space-x-3 mb-4">
-                <div className="relative">
-                  <motion.div
-                    className="flex items-center justify-center"
-                    whileHover={{ scale: 1.05 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                  >
-                    <UserButton
-                      appearance={{
-                        elements: {
-                          avatarBox: "w-12 h-12 ring-2 ring-red-600/20",
-                          userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
-                          userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
-                        },
-                      }}
-                    />
-                  </motion.div>
-                  <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-gray-900"></div>
-                </div>
-                <div className="flex-1">
-                  <div className="text-white font-semibold text-sm">
-                    {userId ? "Member" : "Guest User"}
-                  </div>
-                  <div className="text-gray-400 text-xs">member@example.com</div>
-                </div>
-              </div>
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <div className="px-2 py-1 rounded-full text-xs font-medium bg-red-600/20 text-red-400">
-                    Premium
-                  </div>
-                </div>
-                <div className="text-gray-400 text-xs">Elite Fitness Center</div>
-              </div>
-            </motion.div>
-          )}
 
           {/* Navigation */}
           <TooltipProvider delayDuration={80}>

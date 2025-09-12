@@ -1,9 +1,12 @@
-import { z } from "zod";
-import { router, protectedProcedure } from "../../trpc";
-import { inviteMonitoringService } from "@/server/services/monitoring/inviteMonitoring";
 import { alertingSystem } from "@/server/services/monitoring/alertingSystem";
+import { inviteMonitoringService } from "@/server/services/monitoring/inviteMonitoring";
 import { metricsTracker } from "@/server/services/monitoring/metricsTracker";
+import { ServiceContext } from "@/types/service";
 import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { openaiMetricsAggregator } from "../../../../lib/monitoring/openai-metrics-aggregator";
+import { openaiUsageTracker } from "../../../../lib/monitoring/openai-usage-tracker";
+import { router, secureAdminProcedure, secureSuperAdminProcedure } from "../../trpc";
 
 const timeRangeSchema = z.object({
   start: z.date(),
@@ -20,9 +23,9 @@ const alertThresholdsSchema = z.object({
 
 export const monitoringRouter = router({
   /**
-   * Get comprehensive invite metrics
+   * Get comprehensive invite metrics - ADMIN can view their gym, SUPERADMIN can view all
    */
-  getMetrics: protectedProcedure
+  getMetrics: secureAdminProcedure
     .input(
       z.object({
         gymId: z.string().optional(),
@@ -30,17 +33,18 @@ export const monitoringRouter = router({
       })
     )
     .query(async ({ ctx, input }) => {
-      // Check if user has admin permissions
-      if (ctx.user.platformRoles !== "ADMIN" && ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only admins can access invite metrics",
-        });
-      }
-
       try {
+        // Create ServiceContext from tRPC context - user is guaranteed to exist due to secureAdminProcedure
+        const serviceContext: ServiceContext = {
+          prisma: ctx.prisma,
+          user: {
+            id: ctx.user!.id,
+            clerkId: ctx.user!.clerkId,
+            platformRoles: ctx.user!.platformRoles,
+          },
+        };
         const metrics = await inviteMonitoringService.getInviteMetrics(
-          ctx,
+          serviceContext,
           input.gymId,
           input.timeRange
         );
@@ -59,26 +63,18 @@ export const monitoringRouter = router({
     }),
 
   /**
-   * Get active alerts
+   * Get active alerts - ADMIN can view their gym, SUPERADMIN can view all
    */
-  getAlerts: protectedProcedure
+  getAlerts: secureAdminProcedure
     .input(
       z.object({
         gymId: z.string().optional(),
       })
     )
     .query(async ({ ctx, input }) => {
-      // Check if user has admin permissions
-      if (ctx.user.platformRoles !== "ADMIN" && ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only admins can access alerts",
-        });
-      }
-
       try {
         const alerts = inviteMonitoringService.getActiveAlerts(input.gymId);
-        
+
         return {
           success: true,
           data: alerts,
@@ -95,24 +91,25 @@ export const monitoringRouter = router({
   /**
    * Process and send alerts
    */
-  processAlerts: protectedProcedure
+  processAlerts: secureSuperAdminProcedure
     .input(
       z.object({
         gymId: z.string().optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
-      // Only super admins can trigger alert processing
-      if (ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only super admins can process alerts",
-        });
-      }
-
       try {
-        const result = await alertingSystem.processAlerts(ctx, input.gymId);
-        
+        // Create ServiceContext from tRPC context - user is guaranteed to exist due to secureSuperAdminProcedure
+        const serviceContext: ServiceContext = {
+          prisma: ctx.prisma,
+          user: {
+            id: ctx.user!.id,
+            clerkId: ctx.user!.clerkId,
+            platformRoles: ctx.user!.platformRoles,
+          },
+        };
+        const result = await alertingSystem.processAlerts(serviceContext, input.gymId);
+
         return {
           success: true,
           data: result,
@@ -127,26 +124,18 @@ export const monitoringRouter = router({
     }),
 
   /**
-   * Resolve an alert
+   * Resolve an alert - ADMIN can resolve their gym alerts, SUPERADMIN can resolve all
    */
-  resolveAlert: protectedProcedure
+  resolveAlert: secureAdminProcedure
     .input(
       z.object({
         alertId: z.string(),
       })
     )
     .mutation(async ({ ctx, input }) => {
-      // Check if user has admin permissions
-      if (ctx.user.platformRoles !== "ADMIN" && ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only admins can resolve alerts",
-        });
-      }
-
       try {
         const resolved = inviteMonitoringService.resolveAlert(input.alertId);
-        
+
         if (!resolved) {
           throw new TRPCError({
             code: "NOT_FOUND",
@@ -170,20 +159,12 @@ export const monitoringRouter = router({
   /**
    * Update alert thresholds
    */
-  updateAlertThresholds: protectedProcedure
+  updateAlertThresholds: secureSuperAdminProcedure
     .input(alertThresholdsSchema)
     .mutation(async ({ ctx, input }) => {
-      // Only super admins can update alert thresholds
-      if (ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only super admins can update alert thresholds",
-        });
-      }
-
       try {
         inviteMonitoringService.updateAlertThresholds(input);
-        
+
         return {
           success: true,
           data: inviteMonitoringService.getAlertThresholds(),
@@ -198,21 +179,13 @@ export const monitoringRouter = router({
     }),
 
   /**
-   * Get current alert thresholds
+   * Get current alert thresholds - ADMIN and SUPERADMIN access
    */
-  getAlertThresholds: protectedProcedure
+  getAlertThresholds: secureAdminProcedure
     .query(async ({ ctx }) => {
-      // Check if user has admin permissions
-      if (ctx.user.platformRoles !== "ADMIN" && ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only admins can access alert thresholds",
-        });
-      }
-
       try {
         const thresholds = inviteMonitoringService.getAlertThresholds();
-        
+
         return {
           success: true,
           data: thresholds,
@@ -227,26 +200,27 @@ export const monitoringRouter = router({
     }),
 
   /**
-   * Generate daily metrics summary
+   * Generate daily metrics summary - ADMIN can view their gym, SUPERADMIN can view all
    */
-  getDailySummary: protectedProcedure
+  getDailySummary: secureAdminProcedure
     .input(
       z.object({
         date: z.date().optional(),
       })
     )
     .query(async ({ ctx, input }) => {
-      // Check if user has admin permissions
-      if (ctx.user.platformRoles !== "ADMIN" && ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only admins can access daily summaries",
-        });
-      }
-
       try {
-        const summary = await metricsTracker.generateDailySummary(ctx, input.date);
-        
+        // Create ServiceContext from tRPC context - user is guaranteed to exist due to secureAdminProcedure
+        const serviceContext: ServiceContext = {
+          prisma: ctx.prisma,
+          user: {
+            id: ctx.user!.id,
+            clerkId: ctx.user!.clerkId,
+            platformRoles: ctx.user!.platformRoles,
+          },
+        };
+        const summary = await metricsTracker.generateDailySummary(serviceContext, input.date);
+
         return {
           success: true,
           data: summary,
@@ -263,16 +237,8 @@ export const monitoringRouter = router({
   /**
    * Get alerting system configuration
    */
-  getAlertingConfig: protectedProcedure
+  getAlertingConfig: secureSuperAdminProcedure
     .query(async ({ ctx }) => {
-      // Only super admins can access alerting configuration
-      if (ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only super admins can access alerting configuration",
-        });
-      }
-
       try {
         const channels = Array.from(alertingSystem.getChannels().entries()).map(([id, channel]) => ({
           id,
@@ -302,24 +268,16 @@ export const monitoringRouter = router({
   /**
    * Send test alert
    */
-  sendTestAlert: protectedProcedure
+  sendTestAlert: secureSuperAdminProcedure
     .input(
       z.object({
         channelId: z.string().optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
-      // Only super admins can send test alerts
-      if (ctx.user.platformRoles !== "SUPERADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only super admins can send test alerts",
-        });
-      }
-
       try {
         const sent = await alertingSystem.sendTestAlert(input.channelId);
-        
+
         return {
           success: true,
           data: { sent },
@@ -329,6 +287,156 @@ export const monitoringRouter = router({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to send test alert",
+        });
+      }
+    }),
+
+  // ============================================================================
+  // OpenAI Monitoring Endpoints
+  // ============================================================================
+
+  /**
+   * Get OpenAI usage metrics - SUPERADMIN only (system-wide)
+   */
+  getOpenAIMetrics: secureSuperAdminProcedure
+    .input(
+      z.object({
+        timeRange: z.object({
+          start: z.date(),
+          end: z.date(),
+        }).optional(),
+        userId: z.string().optional(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      try {
+        const metrics = input.userId
+          ? openaiUsageTracker.getUserUsageMetrics(input.userId, input.timeRange)
+          : openaiUsageTracker.getUsageMetrics(input.timeRange);
+
+        return {
+          success: true,
+          data: metrics,
+        };
+      } catch (error) {
+        console.error("Error getting OpenAI metrics:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to get OpenAI metrics",
+        });
+      }
+    }),
+
+  /**
+   * Get OpenAI performance summary - SUPERADMIN only (system-wide)
+   */
+  getOpenAIPerformanceSummary: secureSuperAdminProcedure
+    .query(async ({ ctx }) => {
+      try {
+        const summary = openaiUsageTracker.getPerformanceSummary();
+
+        return {
+          success: true,
+          data: summary,
+        };
+      } catch (error) {
+        console.error("Error getting OpenAI performance summary:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to get OpenAI performance summary",
+        });
+      }
+    }),
+
+  /**
+   * Get recent OpenAI errors for debugging - SUPERADMIN only (system-wide)
+   */
+  getOpenAIRecentErrors: secureSuperAdminProcedure
+    .input(
+      z.object({
+        limit: z.number().min(1).max(100).default(50),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      try {
+        const errors = openaiUsageTracker.getRecentErrors(input.limit);
+
+        return {
+          success: true,
+          data: errors,
+        };
+      } catch (error) {
+        console.error("Error getting OpenAI recent errors:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to get OpenAI recent errors",
+        });
+      }
+    }),
+
+  /**
+   * Get OpenAI cost breakdown by model - SUPERADMIN only (system-wide)
+   */
+  getOpenAICostBreakdown: secureSuperAdminProcedure
+    .input(
+      z.object({
+        timeRange: z.object({
+          start: z.date(),
+          end: z.date(),
+        }).optional(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      try {
+        const metrics = openaiUsageTracker.getUsageMetrics(input.timeRange);
+
+        // Transform model usage into cost breakdown
+        const costBreakdown = Object.entries(metrics.modelUsage).map(([model, usage]) => {
+          const modelUsage = usage as { requests: number; tokens: number; cost: number };
+          return {
+            model,
+            requests: modelUsage.requests,
+            tokens: modelUsage.tokens,
+            cost: modelUsage.cost,
+            percentage: metrics.estimatedTotalCost > 0 ? (modelUsage.cost / metrics.estimatedTotalCost) * 100 : 0,
+          };
+        }).sort((a, b) => b.cost - a.cost);
+
+        return {
+          success: true,
+          data: {
+            totalCost: metrics.estimatedTotalCost,
+            breakdown: costBreakdown,
+            period: input.timeRange,
+          },
+        };
+      } catch (error) {
+        console.error("Error getting OpenAI cost breakdown:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to get OpenAI cost breakdown",
+        });
+      }
+    }),
+
+  /**
+   * Clear OpenAI usage data (for privacy compliance)
+   */
+  clearOpenAIUsageData: secureSuperAdminProcedure
+    .mutation(async ({ ctx }) => {
+      try {
+        openaiUsageTracker.clearUsageData();
+        openaiMetricsAggregator.clearSnapshots();
+
+        return {
+          success: true,
+          data: { cleared: true, clearedAt: new Date() },
+        };
+      } catch (error) {
+        console.error("Error clearing OpenAI usage data:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to clear OpenAI usage data",
         });
       }
     }),
