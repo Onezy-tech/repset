@@ -1,6 +1,8 @@
 # Implementation Plan
 
-- [-] 1. Create enhanced staff type definitions and enums
+- [x] 1. Create enhanced staff type definitions and enums
+
+
 
 
 
