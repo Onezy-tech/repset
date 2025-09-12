@@ -205,14 +205,16 @@ export default function AdminStaffPage() {
           </motion.div>
         )}
 
-        {/* Filters */}
-        <StaffFilters
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          filters={filters}
-          onFiltersChange={setFilters}
-          staff={staff}
-        />
+        {/* Filters - Fixed positioning to prevent overlap */}
+        <div className="relative z-20">
+          <StaffFilters
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            filters={filters}
+            onFiltersChange={setFilters}
+            staff={staff}
+          />
+        </div>
 
         {/* Bulk Actions Bar */}
         <AnimatePresence>

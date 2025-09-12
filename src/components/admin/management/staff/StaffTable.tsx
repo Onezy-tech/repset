@@ -1,8 +1,14 @@
 
 'use client';
 
+import {
+  STAFF_ROLE_LABELS,
+  STAFF_STATUS_LABELS,
+  StaffRoleType,
+  StaffStatus
+} from '@/types/staff-roles';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { StaffMember } from '../gym/comprehensive';
 
@@ -60,12 +66,60 @@ export default function StaffTable({
     }
   };
 
+  // Enhanced role display using enum-based system
+  const getRoleDisplay = (role: string, roleDefinition?: string) => {
+    // Try to match with enhanced role types first
+    const enhancedRole = Object.values(StaffRoleType).find(
+      roleType => roleType === role || roleType === roleDefinition
+    );
+
+    if (enhancedRole) {
+      return STAFF_ROLE_LABELS[enhancedRole as StaffRoleType];
+    }
+
+    // Fallback to original role or roleDefinition
+    return roleDefinition || role;
+  };
+
   const getRoleColor = (role: string) => {
+    // Enhanced role colors based on role type
+    const enhancedRole = Object.values(StaffRoleType).find(
+      roleType => roleType === role
+    );
+
+    if (enhancedRole) {
+      switch (enhancedRole) {
+        case StaffRoleType.GYM_MANAGER: return 'text-purple-400 bg-purple-500/10 border-purple-500/30';
+        case StaffRoleType.PERSONAL_TRAINER: return 'text-blue-400 bg-blue-500/10 border-blue-500/30';
+        case StaffRoleType.GROUP_FITNESS_INSTRUCTOR: return 'text-green-400 bg-green-500/10 border-green-500/30';
+        case StaffRoleType.FRONT_DESK_ASSOCIATE: return 'text-yellow-400 bg-yellow-500/10 border-yellow-500/30';
+        case StaffRoleType.NUTRITIONIST: return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+        case StaffRoleType.PHYSIOTHERAPIST: return 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30';
+        case StaffRoleType.MAINTENANCE_STAFF: return 'text-orange-400 bg-orange-500/10 border-orange-500/30';
+        case StaffRoleType.SALES_ASSOCIATE: return 'text-pink-400 bg-pink-500/10 border-pink-500/30';
+        default: return 'text-gray-400 bg-gray-500/10 border-gray-500/30';
+      }
+    }
+
+    // Fallback for legacy roles
     switch (role) {
       case 'ADMIN': return 'text-red-400 bg-red-500/10 border-red-500/30';
       case 'STAFF': return 'text-green-400 bg-green-500/10 border-green-500/30';
       default: return 'text-gray-400 bg-gray-500/10 border-gray-500/30';
     }
+  };
+
+  // Enhanced status display using enum-based system
+  const getStatusDisplay = (status: string) => {
+    const enhancedStatus = Object.values(StaffStatus).find(
+      statusType => statusType.toLowerCase() === status.toLowerCase()
+    );
+
+    if (enhancedStatus) {
+      return STAFF_STATUS_LABELS[enhancedStatus as StaffStatus];
+    }
+
+    return status;
   };
 
   const formatLastSeen = (date: Date | null) => {
@@ -132,6 +186,9 @@ export default function StaffTable({
     });
   };
 
+  // Memoize staff data for performance optimization - must be called before any early returns
+  const memoizedStaff = useMemo(() => staff, [staff]);
+
   if (loading) {
     return (
       <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
@@ -184,196 +241,209 @@ export default function StaffTable({
         className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl overflow-hidden"
       >
         {/* Desktop Table */}
-        <div className="hidden lg:block overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-800/50 border-b border-gray-800/50">
-              <tr>
-                <th className="p-4 text-left">
-                  <input
-                    type="checkbox"
-                    checked={selectedStaff.length === staff.length && staff.length > 0}
-                    onChange={handleSelectAll}
-                    className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2"
-                  />
-                </th>
-                <th
-                  className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors"
-                  onClick={() => onSort('name')}
-                >
-                  <div className="flex items-center gap-2">
-                    Staff Member
-                    {sortBy === 'name' && (
-                      <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                    )}
-                  </div>
-                </th>
-                <th
-                  className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors"
-                  onClick={() => onSort('role')}
-                >
-                  <div className="flex items-center gap-2">
-                    Role
-                    {sortBy === 'role' && (
-                      <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                    )}
-                  </div>
-                </th>
-                <th
-                  className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors"
-                  onClick={() => onSort('status')}
-                >
-                  <div className="flex items-center gap-2">
-                    Status
-                    {sortBy === 'status' && (
-                      <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                    )}
-                  </div>
-                </th>
-                <th className="p-4 text-left text-white font-semibold">Department</th>
-                <th className="p-4 text-left text-white font-semibold">Working Hours</th>
-                <th
-                  className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors"
-                  onClick={() => onSort('lastSeen')}
-                >
-                  <div className="flex items-center gap-2">
-                    Last Seen
-                    {sortBy === 'lastSeen' && (
-                      <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                    )}
-                  </div>
-                </th>
-                <th className="p-4 text-left text-white font-semibold">Salary</th>
-                <th className="p-4 text-right text-white font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {staff.map((member, index) => (
-                <motion.tr
-                  key={member.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="border-b border-gray-800/30 hover:bg-gray-800/20 transition-colors cursor-pointer"
-                  onClick={() => onStaffClick(member)}
-                >
-                  <td className="p-4" onClick={e => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      checked={selectedStaff.includes(member.id)}
-                      onChange={() => handleSelectStaff(member.id)}
-                      className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2"
-                    />
-                  </td>
-                  <td className="p-4">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={member.user.imageUrl || member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.user.name || member.user.email)}&background=374151&color=ffffff`}
-                        alt={member.user.name || member.user.email}
-                        className="w-10 h-10 rounded-lg object-cover"
+        <div className="hidden lg:block">
+          {/* Fixed container to prevent overlap with filters */}
+          <div className="relative">
+            {/* Scrollable table container with proper height constraints */}
+            <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-400px)] min-h-[400px]">
+              <table className="w-full min-w-[1200px]">
+                {/* Sticky header */}
+                <thead className="bg-gray-800/80 backdrop-blur-sm border-b border-gray-800/50 sticky top-0 z-10">
+                  <tr>
+                    <th className="p-4 text-left w-12">
+                      <input
+                        type="checkbox"
+                        checked={selectedStaff.length === memoizedStaff.length && memoizedStaff.length > 0}
+                        onChange={handleSelectAll}
+                        className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2"
                       />
-                      <div>
-                        <div className="text-white font-medium">{member.user.name || 'Pending User'}</div>
-                        <div className="text-gray-400 text-sm">{member.user.email}</div>
-                        {member.status === 'pending' && (
-                          <div className="text-yellow-400 text-xs mt-1 flex items-center gap-1">
-                            <i className="ri-time-line"></i>
-                            Invitation pending
-                          </div>
+                    </th>
+                    <th
+                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[250px]"
+                      onClick={() => onSort('name')}
+                    >
+                      <div className="flex items-center gap-2">
+                        Staff Member
+                        {sortBy === 'name' && (
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                         )}
                       </div>
-                    </div>
-                  </td>
-                  <td className="p-4">
-                    <div className="space-y-1">
-                      <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member.role)}`}>
-                        {member.role}
+                    </th>
+                    <th
+                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[180px]"
+                      onClick={() => onSort('role')}
+                    >
+                      <div className="flex items-center gap-2">
+                        Role
+                        {sortBy === 'role' && (
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                        )}
                       </div>
-                      {member.roleDefinition !== member.role && (
-                        <div className="text-gray-400 text-xs">{member.roleDefinition}</div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="p-4">
-                    <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(member.status)}`}>
-                      {member.status}
-                    </div>
-                  </td>
-                  <td className="p-4">
-                    <div className="text-gray-400 text-sm">
-                      {member.department}
-                    </div>
-                  </td>
-                  <td className="p-4">
-                    <div className="text-gray-400 text-sm">{member.workingHours}</div>
-                  </td>
-                  <td className="p-4">
-                    <div className="text-gray-300 text-sm">{formatLastSeen(member.lastActive || null)}</div>
-                  </td>
-                  <td className="p-4">
-                    {member.salary ? (
-                      <div className="text-white font-medium">₹{member.salary.toLocaleString()}</div>
-                    ) : (
-                      <div className="text-gray-500 text-sm">Not set</div>
-                    )}
-                  </td>
-                  <td className="p-4" onClick={e => e.stopPropagation()}>
-                    <div className="flex items-center gap-2 justify-end">
-                      {member.status === 'pending' ? (
-                        <>
-                          <button
-                            onClick={() => resendInvite(member)}
-                            className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors"
-                          >
-                            Resend
-                          </button>
-                          <button
-                            onClick={() => copyInviteLink(member)}
-                            className="px-2 py-1 text-xs bg-gray-700 text-gray-300 hover:bg-gray-600 rounded transition-colors"
-                          >
-                            Copy Link
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          {member.status === 'active' ? (
-                            <button
-                              onClick={() => handleStatusAction(member, 'suspend')}
-                              className="px-2 py-1 text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded transition-colors"
-                            >
-                              Suspend
-                            </button>
-                          ) : member.status === 'suspended' ? (
-                            <button
-                              onClick={() => handleStatusAction(member, 'activate')}
-                              className="px-2 py-1 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded transition-colors"
-                            >
-                              Activate
-                            </button>
-                          ) : null}
-                          <button
-                            onClick={() => handleStatusAction(member, 'remove')}
-                            className="px-2 py-1 text-xs bg-gray-700 text-gray-300 hover:bg-gray-600 rounded transition-colors"
-                          >
-                            Remove
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
+                    </th>
+                    <th
+                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[120px]"
+                      onClick={() => onSort('status')}
+                    >
+                      <div className="flex items-center gap-2">
+                        Status
+                        {sortBy === 'status' && (
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                        )}
+                      </div>
+                    </th>
+                    <th className="p-4 text-left text-white font-semibold min-w-[140px]">Department</th>
+                    <th className="p-4 text-left text-white font-semibold min-w-[140px]">Working Hours</th>
+                    <th
+                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[120px]"
+                      onClick={() => onSort('lastSeen')}
+                    >
+                      <div className="flex items-center gap-2">
+                        Last Seen
+                        {sortBy === 'lastSeen' && (
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                        )}
+                      </div>
+                    </th>
+                    <th className="p-4 text-left text-white font-semibold min-w-[120px]">Salary</th>
+                    <th className="p-4 text-right text-white font-semibold min-w-[140px]">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {memoizedStaff.map((member, index) => (
+                    <motion.tr
+                      key={member.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: Math.min(index * 0.02, 0.5) }} // Limit animation delay for performance
+                      className="border-b border-gray-800/30 hover:bg-gray-800/20 transition-colors cursor-pointer"
+                      onClick={() => onStaffClick(member)}
+                    >
+                      <td className="p-4" onClick={e => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={selectedStaff.includes(member.id)}
+                          onChange={() => handleSelectStaff(member.id)}
+                          className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={member.user.imageUrl || member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.user.name || member.user.email)}&background=374151&color=ffffff`}
+                            alt={member.user.name || member.user.email}
+                            className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
+                            loading="lazy" // Optimize image loading for performance
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-white font-medium truncate">{member.user.name || 'Pending User'}</div>
+                            <div className="text-gray-400 text-sm truncate">{member.user.email}</div>
+                            {member.status === 'pending' && (
+                              <div className="text-yellow-400 text-xs mt-1 flex items-center gap-1">
+                                <i className="ri-time-line"></i>
+                                Invitation pending
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <div className="space-y-1">
+                          <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member.role)} max-w-full`}>
+                            <span className="truncate">{getRoleDisplay(member.role, member.roleDefinition)}</span>
+                          </div>
+                          {member.roleDefinition && member.roleDefinition !== member.role && (
+                            <div className="text-gray-400 text-xs truncate">{member.roleDefinition}</div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(member.status)}`}>
+                          {getStatusDisplay(member.status)}
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <div className="text-gray-400 text-sm truncate">
+                          {member.department || 'Not assigned'}
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <div className="text-gray-400 text-sm truncate">{member.workingHours || 'Not set'}</div>
+                      </td>
+                      <td className="p-4">
+                        <div className="text-gray-300 text-sm">{formatLastSeen(member.lastActive || null)}</div>
+                      </td>
+                      <td className="p-4">
+                        {member.salary ? (
+                          <div className="text-white font-medium">₹{member.salary.toLocaleString()}</div>
+                        ) : (
+                          <div className="text-gray-500 text-sm">Not set</div>
+                        )}
+                      </td>
+                      <td className="p-4" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center gap-1 justify-end">
+                          {member.status === 'pending' ? (
+                            <>
+                              <button
+                                onClick={() => resendInvite(member)}
+                                className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors whitespace-nowrap"
+                                title="Resend invitation"
+                              >
+                                Resend
+                              </button>
+                              <button
+                                onClick={() => copyInviteLink(member)}
+                                className="px-2 py-1 text-xs bg-gray-700 text-gray-300 hover:bg-gray-600 rounded transition-colors whitespace-nowrap"
+                                title="Copy invitation link"
+                              >
+                                Copy Link
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              {member.status === 'active' ? (
+                                <button
+                                  onClick={() => handleStatusAction(member, 'suspend')}
+                                  className="px-2 py-1 text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded transition-colors whitespace-nowrap"
+                                  title="Suspend staff member"
+                                >
+                                  Suspend
+                                </button>
+                              ) : member.status === 'suspended' ? (
+                                <button
+                                  onClick={() => handleStatusAction(member, 'activate')}
+                                  className="px-2 py-1 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded transition-colors whitespace-nowrap"
+                                  title="Activate staff member"
+                                >
+                                  Activate
+                                </button>
+                              ) : null}
+                              <button
+                                onClick={() => handleStatusAction(member, 'remove')}
+                                className="px-2 py-1 text-xs bg-gray-700 text-gray-300 hover:bg-gray-600 rounded transition-colors whitespace-nowrap"
+                                title="Remove staff member"
+                              >
+                                Remove
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         {/* Mobile Cards */}
-        <div className="lg:hidden divide-y divide-gray-800/50">
-          {staff.map((member, index) => (
+        <div className="lg:hidden divide-y divide-gray-800/50 max-h-[calc(100vh-300px)] overflow-y-auto">
+          {memoizedStaff.map((member, index) => (
             <motion.div
               key={member.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
+              transition={{ delay: Math.min(index * 0.02, 0.5) }} // Limit animation delay for performance
               className="p-4 hover:bg-gray-800/20 transition-colors"
               onClick={() => onStaffClick(member)}
             >
@@ -388,50 +458,53 @@ export default function StaffTable({
                 <img
                   src={member.user.imageUrl || member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.user.name || member.user.email)}&background=374151&color=ffffff`}
                   alt={member.user.name || member.user.email}
-                  className="w-12 h-12 rounded-lg object-cover"
+                  className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                  loading="lazy" // Optimize image loading for performance
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-1">
                     <h3 className="text-white font-medium truncate">{member.user.name || 'Pending User'}</h3>
                     <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(member.status)}`}>
-                      {member.status}
+                      {getStatusDisplay(member.status)}
                     </div>
                   </div>
-                  <div className="text-gray-400 text-sm mb-2">{member.user.email}</div>
+                  <div className="text-gray-400 text-sm mb-2 truncate">{member.user.email}</div>
                   {member.status === 'pending' && (
                     <div className="text-yellow-400 text-xs mb-2 flex items-center gap-1">
                       <i className="ri-time-line"></i>
                       Invitation pending
                     </div>
                   )}
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member.role)}`}>
-                      {member.role}
+                  <div className="flex items-center gap-2 mb-2 flex-wrap">
+                    <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member.role)} max-w-full`}>
+                      <span className="truncate">{getRoleDisplay(member.role, member.roleDefinition)}</span>
                     </div>
                     <span className="text-gray-500">•</span>
-                    <span className="text-gray-400 text-sm">
+                    <span className="text-gray-400 text-sm truncate">
                       {member.salary ? `₹${member.salary.toLocaleString()}` : 'No salary set'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <div className="text-gray-400 text-sm">
-                      {member.workingHours} • {formatLastSeen(member.lastActive || null)}
+                    <div className="text-gray-400 text-sm truncate">
+                      {member.workingHours || 'Not set'} • {formatLastSeen(member.lastActive || null)}
                     </div>
-                    <div className="flex gap-1" onClick={e => e.stopPropagation()}>
+                    <div className="flex gap-1 flex-shrink-0" onClick={e => e.stopPropagation()}>
                       {member.status === 'pending' ? (
                         <button
                           onClick={() => resendInvite(member)}
-                          className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors"
+                          className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors whitespace-nowrap"
+                          title="Resend invitation"
                         >
                           Resend
                         </button>
                       ) : (
                         <button
                           onClick={() => handleStatusAction(member, member.status === 'active' ? 'suspend' : 'activate')}
-                          className={`px-2 py-1 text-xs rounded transition-colors ${member.status === 'active'
+                          className={`px-2 py-1 text-xs rounded transition-colors whitespace-nowrap ${member.status === 'active'
                             ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
                             : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
                             }`}
+                          title={member.status === 'active' ? 'Suspend staff member' : 'Activate staff member'}
                         >
                           {member.status === 'active' ? 'Suspend' : 'Activate'}
                         </button>

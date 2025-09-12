@@ -58,7 +58,12 @@
   - Implement proper input validation and error handling
   - _Requirements: 4.1, 4.2, 7.1, 8.1, 9.1_
 
-- [ ] 5. Fix staff table UI/UX issues
+- [x] 5. Fix staff table UI/UX issues
+
+
+
+
+
   - Fix staff table scrolling behavior to prevent overlap with filters
   - Implement proper responsive design for all screen sizes
   - Add sticky header functionality for better navigation

@@ -2,6 +2,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { STAFF_ROLE_LABELS, STAFF_STATUS_LABELS, StaffRoleType, StaffStatus } from '../../../../types';
 import { StaffMember } from '../gym/comprehensive';
 
 interface StaffFiltersProps {
@@ -25,9 +26,28 @@ export default function StaffFilters({
   onFiltersChange,
   staff
 }: StaffFiltersProps) {
+  // Enhanced role filtering using enum-based system
   const roles = Array.from(new Set(staff.map(s => s.role)));
+  const enhancedRoles = Object.values(StaffRoleType);
   const statuses = Array.from(new Set(staff.map(s => s.status)));
+  const enhancedStatuses = Object.values(StaffStatus);
   const locations = Array.from(new Set(staff.flatMap(s => s.locations || [])));
+
+  // Helper function to get role display name
+  const getRoleDisplayName = (role: string) => {
+    const enhancedRole = Object.values(StaffRoleType).find(
+      roleType => roleType === role
+    );
+    return enhancedRole ? STAFF_ROLE_LABELS[enhancedRole as StaffRoleType] : role;
+  };
+
+  // Helper function to get status display name
+  const getStatusDisplayName = (status: string) => {
+    const enhancedStatus = Object.values(StaffStatus).find(
+      statusType => statusType.toLowerCase() === status.toLowerCase()
+    );
+    return enhancedStatus ? STAFF_STATUS_LABELS[enhancedStatus as StaffStatus] : status;
+  };
 
   const clearFilters = () => {
     onFiltersChange({
@@ -47,7 +67,7 @@ export default function StaffFilters({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6 sticky top-4 z-10"
+      className="bg-gray-900/80 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6 sticky top-4 z-30 shadow-lg"
     >
       {/* Search */}
       <div className="flex flex-col lg:flex-row gap-4 mb-4">
@@ -95,7 +115,7 @@ export default function StaffFilters({
           >
             <option value="all">All Roles</option>
             {roles.map(role => (
-              <option key={role} value={role}>{role}</option>
+              <option key={role} value={role}>{getRoleDisplayName(role)}</option>
             ))}
           </select>
         </div>
@@ -110,7 +130,7 @@ export default function StaffFilters({
           >
             <option value="all">All Status</option>
             {statuses.map(status => (
-              <option key={status} value={status} className="capitalize">{status}</option>
+              <option key={status} value={status}>{getStatusDisplayName(status)}</option>
             ))}
           </select>
         </div>
@@ -168,7 +188,9 @@ export default function StaffFilters({
           { label: 'Pending Invites', filters: { status: 'pending' }, icon: 'ri-user-add-line' },
           { label: 'Scheduled Today', filters: { shift: 'scheduled' }, icon: 'ri-calendar-check-line' },
           { label: 'Expiring Certs', filters: { certification: 'expiring' }, icon: 'ri-alarm-warning-line' },
-          { label: 'Trainers', filters: { role: 'TRAINER' }, icon: 'ri-user-star-line' }
+          { label: 'Personal Trainers', filters: { role: StaffRoleType.PERSONAL_TRAINER }, icon: 'ri-user-star-line' },
+          { label: 'Front Desk', filters: { role: StaffRoleType.FRONT_DESK_ASSOCIATE }, icon: 'ri-customer-service-line' },
+          { label: 'Gym Managers', filters: { role: StaffRoleType.GYM_MANAGER }, icon: 'ri-user-settings-line' }
         ].map((quickFilter, index) => (
           <motion.button
             key={quickFilter.label}
