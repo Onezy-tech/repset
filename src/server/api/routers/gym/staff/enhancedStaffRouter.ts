@@ -5,6 +5,12 @@
 
 import { AuthenticationError } from "@/lib/errors";
 import {
+    attendanceFiltersSchema,
+    createStaffProfileSchema,
+    staffFiltersSchema,
+    updateStaffProfileSchema
+} from "@/lib/validation/staff-validation";
+import {
     createLeaveRequest,
     getAttendanceSummary,
     getCurrentAttendanceStatus,
@@ -50,95 +56,21 @@ import {
     PayrollStatus
 } from "@/types/staff-payroll";
 import {
-    ContractType,
-    DeductionType,
-    SalaryType,
-    ShiftType,
-    StaffRoleType,
-    StaffStatus
+    StaffRoleType
 } from "@/types/staff-roles";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { StaffProfileUpdateData } from "../../../../../types/staff";
+import { createStaffProcedure } from "../../../../middleware/staffErrorMiddleware";
 import { payrollCalculationService } from "../../../../services/gym/staff/payrollCalculationService";
 import { protectedProcedure, router } from "../../../trpc";
 
-// Input validation schemas
-const employmentDetailsSchema = z.object({
-    baseSalary: z.number().positive(),
-    salaryType: z.nativeEnum(SalaryType),
-    currency: z.string().default('INR'),
-    workingHours: z.object({
-        regularHoursPerWeek: z.number().positive(),
-        regularHoursPerDay: z.number().positive(),
-        workDays: z.array(z.string()),
-        startTime: z.string(),
-        endTime: z.string()
-    }),
-    shiftPattern: z.object({
-        type: z.nativeEnum(ShiftType),
-        shifts: z.array(z.object({
-            name: z.string(),
-            startTime: z.string(),
-            endTime: z.string(),
-            days: z.array(z.string())
-        })).optional()
-    }),
-    overtimeRate: z.number().optional(),
-    annualLeaveEntitlement: z.number().min(0),
-    sickLeaveEntitlement: z.number().min(0),
-    paidHolidays: z.array(z.string()),
-    deductionPolicies: z.array(z.object({
-        id: z.string(),
-        name: z.string(),
-        description: z.string(),
-        type: z.nativeEnum(DeductionType),
-        amount: z.number().min(0),
-        conditions: z.string().optional(),
-        isActive: z.boolean()
-    })),
-    benefits: z.array(z.string()).optional(),
-    contractType: z.nativeEnum(ContractType),
-    probationPeriod: z.number().optional(),
-    noticePeriod: z.number().optional()
-});
-
-const staffFiltersSchema = z.object({
-    status: z.array(z.nativeEnum(StaffStatus)).optional(),
-    roleType: z.array(z.nativeEnum(StaffRoleType)).optional(),
-    department: z.array(z.string()).optional(),
-    contractType: z.array(z.nativeEnum(ContractType)).optional(),
-    search: z.string().optional(),
-    dateRange: z.object({
-        startDate: z.date().optional(),
-        endDate: z.date().optional()
-    }).optional()
-});
-
-const attendanceFiltersSchema = z.object({
-    staffIds: z.array(z.string()).optional(),
-    dateRange: z.object({
-        startDate: z.date(),
-        endDate: z.date()
-    }),
-    status: z.array(z.nativeEnum(AttendanceStatus)).optional(),
-    leaveTypes: z.array(z.nativeEnum(LeaveType)).optional(),
-    includeHolidays: z.boolean().optional()
-});
+// Validation schemas are imported from @/lib/validation/staff-validation
 
 export const enhancedStaffRouter = router({
     // Enhanced Staff Profile Management
-    createStaffProfile: protectedProcedure
-        .input(z.object({
-            gymId: z.string(),
-            email: z.string().email(),
-            name: z.string(),
-            phone: z.string().optional(),
-            roleType: z.nativeEnum(StaffRoleType),
-            department: z.string(),
-            startDate: z.date(),
-            employmentDetails: employmentDetailsSchema,
-            message: z.string().optional()
-        }))
+    createStaffProfile: createStaffProcedure('createStaffProfile')
+        .input(createStaffProfileSchema)
         .mutation(async ({ ctx, input }) => {
             return await withServiceErrorHandling(
                 async () => {
@@ -161,16 +93,8 @@ export const enhancedStaffRouter = router({
             );
         }),
 
-    updateStaffProfile: protectedProcedure
-        .input(z.object({
-            staffId: z.string(),
-            employeeId: z.string().optional(),
-            status: z.nativeEnum(StaffStatus).optional(),
-            endDate: z.date().optional(),
-            roleType: z.nativeEnum(StaffRoleType).optional(),
-            department: z.string().optional(),
-            employmentDetails: employmentDetailsSchema.partial().optional()
-        }))
+    updateStaffProfile: createStaffProcedure('updateStaffProfile')
+        .input(updateStaffProfileSchema)
         .mutation(async ({ ctx, input }) => {
             return await withServiceErrorHandling(
                 async () => {
@@ -179,7 +103,18 @@ export const enhancedStaffRouter = router({
                     }
 
                     const { staffId, ...updateData } = input;
-                    const updatedProfile = await updateEnhancedStaffProfile(ctx, staffId, updateData);
+
+                    // Type-safe mapping to ensure compatibility
+                    const staffUpdateData: StaffProfileUpdateData = {
+                        employeeId: updateData.employeeId,
+                        status: updateData.status,
+                        endDate: updateData.endDate,
+                        roleType: updateData.roleType,
+                        department: updateData.department,
+                        employmentDetails: updateData.employmentDetails
+                    };
+
+                    const updatedProfile = await updateEnhancedStaffProfile(ctx, staffId, staffUpdateData);
 
                     return createApiResponse(updatedProfile, "Staff profile updated successfully");
                 },
@@ -191,7 +126,7 @@ export const enhancedStaffRouter = router({
             );
         }),
 
-    getStaffProfiles: protectedProcedure
+    getStaffProfiles: createStaffProcedure('getStaffProfiles')
         .input(z.object({
             gymId: z.string(),
             filters: staffFiltersSchema.optional(),
@@ -290,7 +225,7 @@ export const enhancedStaffRouter = router({
             );
         }),
 
-    assignRole: protectedProcedure
+    assignRole: createStaffProcedure('assignRole')
         .input(z.object({
             gymId: z.string(),
             staffId: z.string(),
@@ -560,7 +495,7 @@ export const enhancedStaffRouter = router({
             );
         }),
 
-    createLeaveRequest: protectedProcedure
+    createLeaveRequest: createStaffProcedure('createLeaveRequest')
         .input(z.object({
             leaveType: z.nativeEnum(LeaveType),
             startDate: z.date(),
@@ -719,7 +654,7 @@ export const enhancedStaffRouter = router({
             );
         }),
 
-    getPayrollRecords: protectedProcedure
+    getPayrollRecords: createStaffProcedure('getPayrollRecords')
         .input(z.object({
             gymId: z.string(),
             filters: z.object({

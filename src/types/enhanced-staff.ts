@@ -223,6 +223,37 @@ export interface StaffInvitationData {
 }
 
 /**
+ * Partial working hours for updates
+ */
+export interface PartialWorkingHours {
+    regularHoursPerWeek?: number;
+    regularHoursPerDay?: number;
+    workDays?: string[];
+    startTime?: string;
+    endTime?: string;
+}
+
+/**
+ * Partial employment details for updates
+ */
+export interface PartialEmploymentDetails {
+    baseSalary?: number;
+    salaryType?: SalaryType;
+    currency?: string;
+    workingHours?: PartialWorkingHours;
+    shiftPattern?: Partial<ShiftPattern>;
+    overtimeRate?: number;
+    annualLeaveEntitlement?: number;
+    sickLeaveEntitlement?: number;
+    paidHolidays?: string[];
+    deductionPolicies?: DeductionPolicy[];
+    benefits?: string[];
+    contractType?: ContractType;
+    probationPeriod?: number;
+    noticePeriod?: number;
+}
+
+/**
  * Staff profile update data
  */
 export interface StaffProfileUpdateData {
@@ -231,7 +262,7 @@ export interface StaffProfileUpdateData {
     endDate?: Date;
     roleType?: StaffRoleType;
     department?: string;
-    employmentDetails?: Partial<EmploymentDetails>;
+    employmentDetails?: PartialEmploymentDetails;
 }
 
 /**
@@ -446,3 +477,4 @@ export interface LeaveRequest {
 }
 
 export { DeductionType, SalaryType };
+
