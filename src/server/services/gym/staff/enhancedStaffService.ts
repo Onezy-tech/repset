@@ -149,7 +149,9 @@ export async function updateEnhancedStaffProfile(
             if (data.employmentDetails) {
                 const currentDetails = existingStaff.employmentDetails as unknown as EmploymentDetails;
                 const updatedDetails = { ...currentDetails, ...data.employmentDetails };
-                validateEmploymentDetails(updatedDetails);
+
+                // Validate the merged details using our partial validation function
+                validatePartialEmploymentDetails(updatedDetails, currentDetails);
             }
 
             // Update staff profile
@@ -466,6 +468,45 @@ export function validateEmploymentDetails(details: EmploymentDetails): void {
             ValidationErrorCode.INVALID_ENUM_VALUE
         );
     }
+}
+
+/**
+ * Validate partial employment details for updates
+ * Only validates fields that are being updated and ensures the merged result is valid
+ */
+function validatePartialEmploymentDetails(
+    mergedDetails: any,
+    currentDetails: EmploymentDetails
+): void {
+    // Create a complete object by filling in missing required fields from current details
+    const completeDetails: EmploymentDetails = {
+        baseSalary: mergedDetails.baseSalary ?? currentDetails.baseSalary,
+        salaryType: mergedDetails.salaryType ?? currentDetails.salaryType,
+        currency: mergedDetails.currency ?? currentDetails.currency,
+        workingHours: {
+            regularHoursPerWeek: mergedDetails.workingHours?.regularHoursPerWeek ?? currentDetails.workingHours.regularHoursPerWeek,
+            regularHoursPerDay: mergedDetails.workingHours?.regularHoursPerDay ?? currentDetails.workingHours.regularHoursPerDay,
+            workDays: mergedDetails.workingHours?.workDays ?? currentDetails.workingHours.workDays,
+            startTime: mergedDetails.workingHours?.startTime ?? currentDetails.workingHours.startTime,
+            endTime: mergedDetails.workingHours?.endTime ?? currentDetails.workingHours.endTime,
+        },
+        shiftPattern: {
+            type: mergedDetails.shiftPattern?.type ?? currentDetails.shiftPattern.type,
+            shifts: mergedDetails.shiftPattern?.shifts ?? currentDetails.shiftPattern.shifts,
+        },
+        overtimeRate: mergedDetails.overtimeRate ?? currentDetails.overtimeRate,
+        annualLeaveEntitlement: mergedDetails.annualLeaveEntitlement ?? currentDetails.annualLeaveEntitlement,
+        sickLeaveEntitlement: mergedDetails.sickLeaveEntitlement ?? currentDetails.sickLeaveEntitlement,
+        paidHolidays: mergedDetails.paidHolidays ?? currentDetails.paidHolidays,
+        deductionPolicies: mergedDetails.deductionPolicies ?? currentDetails.deductionPolicies,
+        benefits: mergedDetails.benefits ?? currentDetails.benefits,
+        contractType: mergedDetails.contractType ?? currentDetails.contractType,
+        probationPeriod: mergedDetails.probationPeriod ?? currentDetails.probationPeriod,
+        noticePeriod: mergedDetails.noticePeriod ?? currentDetails.noticePeriod,
+    };
+
+    // Now validate the complete object
+    validateEmploymentDetails(completeDetails);
 }
 
 /**
