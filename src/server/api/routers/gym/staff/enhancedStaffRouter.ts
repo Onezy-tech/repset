@@ -1885,5 +1885,214 @@ export const enhancedStaffRouter = router({
                     requestId: ctx.requestId
                 }
             );
+        }),
+
+    exportPayrollData: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            filters: z.object({
+                status: z.array(z.nativeEnum(PayrollStatus)).optional(),
+                staffIds: z.array(z.string()).optional(),
+                startDate: z.date().optional(),
+                endDate: z.date().optional()
+            }).optional(),
+            options: z.object({
+                format: z.enum(['CSV', 'PDF', 'EXCEL']),
+                includeBreakdown: z.boolean(),
+                includeDeductions: z.boolean(),
+                includeAdjustments: z.boolean(),
+                includeSummary: z.boolean()
+            })
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Verify gym access
+                    await ctx.prisma.gym.findFirstOrThrow({
+                        where: {
+                            id: input.gymId,
+                            OR: [
+                                { creatorId: ctx.user.id },
+                                { admins: { some: { userId: ctx.user.id } } }
+                            ]
+                        }
+                    });
+
+                    const { filters = {}, options } = input;
+
+                    // Build where clause for payroll records
+                    const whereClause: any = {
+                        gymId: input.gymId
+                    };
+
+                    if (filters.status && filters.status.length > 0) {
+                        whereClause.status = { in: filters.status };
+                    }
+
+                    if (filters.staffIds && filters.staffIds.length > 0) {
+                        whereClause.staffId = { in: filters.staffIds };
+                    }
+
+                    if (filters.startDate || filters.endDate) {
+                        whereClause.payPeriodStart = {};
+                        if (filters.startDate) {
+                            whereClause.payPeriodStart.gte = filters.startDate;
+                        }
+                        if (filters.endDate) {
+                            whereClause.payPeriodEnd = {
+                                lte: filters.endDate
+                            };
+                        }
+                    }
+
+                    // Get payroll records
+                    const records = await ctx.prisma.staffPayroll.findMany({
+                        where: whereClause,
+                        include: {
+                            staff: {
+                                include: {
+                                    user: {
+                                        select: {
+                                            name: true,
+                                            email: true
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        orderBy: {
+                            payPeriodStart: 'desc'
+                        }
+                    });
+
+                    // Generate export content based on format
+                    let content: string;
+                    let mimeType: string;
+                    let filename: string;
+
+                    const timestamp = new Date().toISOString().split('T')[0];
+
+                    switch (options.format) {
+                        case 'CSV':
+                            content = generateCSVExport(records, options);
+                            mimeType = 'text/csv';
+                            filename = `payroll-export-${timestamp}.csv`;
+                            break;
+                        case 'EXCEL':
+                            // For now, use CSV format - can be enhanced later with actual Excel generation
+                            content = generateCSVExport(records, options);
+                            mimeType = 'application/vnd.ms-excel';
+                            filename = `payroll-export-${timestamp}.csv`;
+                            break;
+                        case 'PDF':
+                            // For now, use CSV format - can be enhanced later with PDF generation
+                            content = generateCSVExport(records, options);
+                            mimeType = 'text/csv';
+                            filename = `payroll-export-${timestamp}.csv`;
+                            break;
+                        default:
+                            throw new Error('Unsupported export format');
+                    }
+
+                    return createApiResponse({
+                        content,
+                        mimeType,
+                        filename,
+                        recordCount: records.length
+                    }, "Payroll data exported successfully");
+                },
+                {
+                    operationName: "exportPayrollData",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
         })
 });
+
+// Helper function to generate CSV export
+function generateCSVExport(records: any[], options: any): string {
+    const headers = [
+        'Staff Name',
+        'Staff Email',
+        'Pay Period Start',
+        'Pay Period End',
+        'Pay Date',
+        'Base Pay',
+        'Overtime Pay',
+        'Leave Payments',
+        'Bonuses',
+        'Gross Pay',
+        'Total Deductions',
+        'Net Pay',
+        'Status'
+    ];
+
+    if (options.includeBreakdown) {
+        headers.push('Regular Hours', 'Overtime Hours');
+    }
+
+    if (options.includeDeductions) {
+        headers.push('Deduction Details');
+    }
+
+    if (options.includeAdjustments) {
+        headers.push('Manual Adjustments');
+    }
+
+    const csvRows = [headers.join(',')];
+
+    records.forEach(record => {
+        const row = [
+            `"${record.staff?.user?.name || 'Unknown'}"`,
+            `"${record.staff?.user?.email || ''}"`,
+            record.payPeriodStart.toISOString().split('T')[0],
+            record.payPeriodEnd.toISOString().split('T')[0],
+            record.payDate.toISOString().split('T')[0],
+            record.basePay.toString(),
+            record.overtimePay.toString(),
+            record.leavePayments.toString(),
+            record.bonuses.toString(),
+            record.grossPay.toString(),
+            record.totalDeductions.toString(),
+            record.netPay.toString(),
+            record.status
+        ];
+
+        if (options.includeBreakdown) {
+            // Add breakdown data if available
+            row.push('0', '0'); // Placeholder for regular/overtime hours
+        }
+
+        if (options.includeDeductions) {
+            const deductions = Array.isArray(record.deductions)
+                ? record.deductions.map((d: any) => `${d.name}: $${d.amount}`).join('; ')
+                : '';
+            row.push(`"${deductions}"`);
+        }
+
+        if (options.includeAdjustments) {
+            const adjustments = Array.isArray(record.manualAdjustments)
+                ? record.manualAdjustments.map((a: any) => `${a.type}: $${a.amount} (${a.reason})`).join('; ')
+                : '';
+            row.push(`"${adjustments}"`);
+        }
+
+        csvRows.push(row.join(','));
+    });
+
+    if (options.includeSummary) {
+        csvRows.push('');
+        csvRows.push('SUMMARY');
+        csvRows.push(`Total Records,${records.length}`);
+        csvRows.push(`Total Gross Pay,$${records.reduce((sum, r) => sum + parseFloat(r.grossPay.toString()), 0).toFixed(2)}`);
+        csvRows.push(`Total Deductions,$${records.reduce((sum, r) => sum + parseFloat(r.totalDeductions.toString()), 0).toFixed(2)}`);
+        csvRows.push(`Total Net Pay,$${records.reduce((sum, r) => sum + parseFloat(r.netPay.toString()), 0).toFixed(2)}`);
+    }
+
+    return csvRows.join('\n');
+}

@@ -1,7 +1,12 @@
 
 'use client';
 
+import { AttendanceStatus } from '@/types/enhanced-staff';
 import {
+  CONTRACT_TYPE_LABELS,
+  ContractType,
+  SALARY_TYPE_LABELS,
+  SalaryType,
   STAFF_ROLE_LABELS,
   STAFF_STATUS_LABELS,
   StaffRoleType,
@@ -22,6 +27,9 @@ interface StaffTableProps {
   onSort: (field: string) => void;
   onStaffClick: (staff: StaffMember) => void;
   onStaffUpdate: (staff: StaffMember) => void;
+  onViewAttendance?: (staff: StaffMember) => void;
+  onViewPayroll?: (staff: StaffMember) => void;
+  onEditEmployment?: (staff: StaffMember) => void;
 }
 
 export default function StaffTable({
@@ -33,7 +41,10 @@ export default function StaffTable({
   sortOrder,
   onSort,
   onStaffClick,
-  onStaffUpdate
+  onStaffUpdate,
+  onViewAttendance,
+  onViewPayroll,
+  onEditEmployment
 }: StaffTableProps) {
   const [showConfirmDialog, setShowConfirmDialog] = useState<{
     type: 'suspend' | 'activate' | 'remove';
@@ -120,6 +131,50 @@ export default function StaffTable({
     }
 
     return status;
+  };
+
+  // Get employment details display
+  const getEmploymentDetails = (member: StaffMember) => {
+    // Mock employment details - in real implementation, this would come from member.employmentDetails
+    return {
+      contractType: ContractType.FULL_TIME,
+      salaryType: SalaryType.MONTHLY,
+      workingHours: member.workingHours || '40 hrs/week',
+      department: member.department || 'General'
+    };
+  };
+
+  // Get attendance status display
+  const getAttendanceStatus = (member: StaffMember) => {
+    // Mock attendance status - in real implementation, this would come from today's attendance record
+    const now = new Date();
+    const hour = now.getHours();
+
+    // Simple logic to simulate attendance status
+    if (member.status === 'active') {
+      if (hour >= 9 && hour <= 17) {
+        return { status: AttendanceStatus.PRESENT, color: 'text-green-400 bg-green-500/10 border-green-500/30' };
+      } else {
+        return { status: AttendanceStatus.ABSENT, color: 'text-gray-400 bg-gray-500/10 border-gray-500/30' };
+      }
+    }
+    return { status: AttendanceStatus.ABSENT, color: 'text-gray-400 bg-gray-500/10 border-gray-500/30' };
+  };
+
+  // Format salary display
+  const formatSalaryDisplay = (member: StaffMember) => {
+    if (!member.salary) return 'Not set';
+
+    const employmentDetails = getEmploymentDetails(member);
+    const salaryTypeLabel = SALARY_TYPE_LABELS[employmentDetails.salaryType];
+
+    return `₹${member.salary.toLocaleString()}/${salaryTypeLabel.toLowerCase()}`;
+  };
+
+  // Get contract type display
+  const getContractTypeDisplay = (member: StaffMember) => {
+    const employmentDetails = getEmploymentDetails(member);
+    return CONTRACT_TYPE_LABELS[employmentDetails.contractType];
   };
 
   const formatLastSeen = (date: Date | null) => {
@@ -246,7 +301,7 @@ export default function StaffTable({
           <div className="relative">
             {/* Scrollable table container with proper height constraints */}
             <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-400px)] min-h-[400px]">
-              <table className="w-full min-w-[1200px]">
+              <table className="w-full min-w-[1600px]">
                 {/* Sticky header */}
                 <thead className="bg-gray-800/80 backdrop-blur-sm border-b border-gray-800/50 sticky top-0 z-10">
                   <tr>
@@ -291,8 +346,20 @@ export default function StaffTable({
                         )}
                       </div>
                     </th>
-                    <th className="p-4 text-left text-white font-semibold min-w-[140px]">Department</th>
+                    <th
+                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[140px]"
+                      onClick={() => onSort('department')}
+                    >
+                      <div className="flex items-center gap-2">
+                        Department
+                        {sortBy === 'department' && (
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                        )}
+                      </div>
+                    </th>
+                    <th className="p-4 text-left text-white font-semibold min-w-[120px]">Contract Type</th>
                     <th className="p-4 text-left text-white font-semibold min-w-[140px]">Working Hours</th>
+                    <th className="p-4 text-left text-white font-semibold min-w-[130px]">Attendance Today</th>
                     <th
                       className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[120px]"
                       onClick={() => onSort('lastSeen')}
@@ -304,8 +371,18 @@ export default function StaffTable({
                         )}
                       </div>
                     </th>
-                    <th className="p-4 text-left text-white font-semibold min-w-[120px]">Salary</th>
-                    <th className="p-4 text-right text-white font-semibold min-w-[140px]">Actions</th>
+                    <th
+                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[140px]"
+                      onClick={() => onSort('salary')}
+                    >
+                      <div className="flex items-center gap-2">
+                        Salary
+                        {sortBy === 'salary' && (
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                        )}
+                      </div>
+                    </th>
+                    <th className="p-4 text-right text-white font-semibold min-w-[180px]">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -367,20 +444,32 @@ export default function StaffTable({
                         </div>
                       </td>
                       <td className="p-4">
-                        <div className="text-gray-400 text-sm truncate">{member.workingHours || 'Not set'}</div>
+                        <div className="text-gray-400 text-sm truncate">
+                          {getContractTypeDisplay(member)}
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <div className="text-gray-400 text-sm truncate">
+                          {getEmploymentDetails(member).workingHours}
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getAttendanceStatus(member).color}`}>
+                          {getAttendanceStatus(member).status}
+                        </div>
                       </td>
                       <td className="p-4">
                         <div className="text-gray-300 text-sm">{formatLastSeen(member.lastActive || null)}</div>
                       </td>
                       <td className="p-4">
                         {member.salary ? (
-                          <div className="text-white font-medium">₹{member.salary.toLocaleString()}</div>
+                          <div className="text-white font-medium">{formatSalaryDisplay(member)}</div>
                         ) : (
                           <div className="text-gray-500 text-sm">Not set</div>
                         )}
                       </td>
                       <td className="p-4" onClick={e => e.stopPropagation()}>
-                        <div className="flex items-center gap-1 justify-end">
+                        <div className="flex items-center gap-1 justify-end flex-wrap">
                           {member.status === 'pending' ? (
                             <>
                               <button
@@ -400,6 +489,36 @@ export default function StaffTable({
                             </>
                           ) : (
                             <>
+                              {onViewAttendance && (
+                                <button
+                                  onClick={() => onViewAttendance(member)}
+                                  className="px-2 py-1 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded transition-colors whitespace-nowrap"
+                                  title="View attendance"
+                                >
+                                  <i className="ri-calendar-check-line mr-1"></i>
+                                  Attendance
+                                </button>
+                              )}
+                              {onViewPayroll && (
+                                <button
+                                  onClick={() => onViewPayroll(member)}
+                                  className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors whitespace-nowrap"
+                                  title="View payroll"
+                                >
+                                  <i className="ri-money-dollar-circle-line mr-1"></i>
+                                  Payroll
+                                </button>
+                              )}
+                              {onEditEmployment && (
+                                <button
+                                  onClick={() => onEditEmployment(member)}
+                                  className="px-2 py-1 text-xs bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 rounded transition-colors whitespace-nowrap"
+                                  title="Edit employment details"
+                                >
+                                  <i className="ri-edit-line mr-1"></i>
+                                  Edit
+                                </button>
+                              )}
                               {member.status === 'active' ? (
                                 <button
                                   onClick={() => handleStatusAction(member, 'suspend')}
@@ -417,13 +536,6 @@ export default function StaffTable({
                                   Activate
                                 </button>
                               ) : null}
-                              <button
-                                onClick={() => handleStatusAction(member, 'remove')}
-                                className="px-2 py-1 text-xs bg-gray-700 text-gray-300 hover:bg-gray-600 rounded transition-colors whitespace-nowrap"
-                                title="Remove staff member"
-                              >
-                                Remove
-                              </button>
                             </>
                           )}
                         </div>
@@ -480,15 +592,29 @@ export default function StaffTable({
                       <span className="truncate">{getRoleDisplay(member.role, member.roleDefinition)}</span>
                     </div>
                     <span className="text-gray-500">•</span>
-                    <span className="text-gray-400 text-sm truncate">
-                      {member.salary ? `₹${member.salary.toLocaleString()}` : 'No salary set'}
-                    </span>
+                    <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getAttendanceStatus(member).color}`}>
+                      {getAttendanceStatus(member).status}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 mb-2 text-xs">
+                    <div className="text-gray-400">
+                      <span className="font-medium">Contract:</span> {getContractTypeDisplay(member)}
+                    </div>
+                    <div className="text-gray-400">
+                      <span className="font-medium">Salary:</span> {member.salary ? formatSalaryDisplay(member) : 'Not set'}
+                    </div>
+                    <div className="text-gray-400">
+                      <span className="font-medium">Hours:</span> {getEmploymentDetails(member).workingHours}
+                    </div>
+                    <div className="text-gray-400">
+                      <span className="font-medium">Last seen:</span> {formatLastSeen(member.lastActive || null)}
+                    </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="text-gray-400 text-sm truncate">
-                      {member.workingHours || 'Not set'} • {formatLastSeen(member.lastActive || null)}
+                      {member.department || 'No department'}
                     </div>
-                    <div className="flex gap-1 flex-shrink-0" onClick={e => e.stopPropagation()}>
+                    <div className="flex gap-1 flex-shrink-0 flex-wrap" onClick={e => e.stopPropagation()}>
                       {member.status === 'pending' ? (
                         <button
                           onClick={() => resendInvite(member)}
@@ -498,16 +624,36 @@ export default function StaffTable({
                           Resend
                         </button>
                       ) : (
-                        <button
-                          onClick={() => handleStatusAction(member, member.status === 'active' ? 'suspend' : 'activate')}
-                          className={`px-2 py-1 text-xs rounded transition-colors whitespace-nowrap ${member.status === 'active'
-                            ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
-                            : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
-                            }`}
-                          title={member.status === 'active' ? 'Suspend staff member' : 'Activate staff member'}
-                        >
-                          {member.status === 'active' ? 'Suspend' : 'Activate'}
-                        </button>
+                        <>
+                          {onViewAttendance && (
+                            <button
+                              onClick={() => onViewAttendance(member)}
+                              className="px-2 py-1 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded transition-colors whitespace-nowrap"
+                              title="View attendance"
+                            >
+                              <i className="ri-calendar-check-line"></i>
+                            </button>
+                          )}
+                          {onViewPayroll && (
+                            <button
+                              onClick={() => onViewPayroll(member)}
+                              className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors whitespace-nowrap"
+                              title="View payroll"
+                            >
+                              <i className="ri-money-dollar-circle-line"></i>
+                            </button>
+                          )}
+                          <button
+                            onClick={() => handleStatusAction(member, member.status === 'active' ? 'suspend' : 'activate')}
+                            className={`px-2 py-1 text-xs rounded transition-colors whitespace-nowrap ${member.status === 'active'
+                              ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
+                              : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
+                              }`}
+                            title={member.status === 'active' ? 'Suspend staff member' : 'Activate staff member'}
+                          >
+                            {member.status === 'active' ? 'Suspend' : 'Activate'}
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>

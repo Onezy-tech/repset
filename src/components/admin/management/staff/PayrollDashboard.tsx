@@ -1,6 +1,9 @@
 "use client";
 
+import { PayoutHistoryView } from "@/components/admin/management/staff/PayoutHistoryView";
+import { PayrollApprovalWorkflow } from "@/components/admin/management/staff/PayrollApprovalWorkflow";
 import { PayrollCalculationModal } from "@/components/admin/management/staff/PayrollCalculationModal";
+import { PayrollExportModal } from "@/components/admin/management/staff/PayrollExportModal";
 import { PayrollRecordsTable } from "@/components/admin/management/staff/PayrollRecordsTable";
 import { PayrollSummaryCard } from "@/components/admin/management/staff/PayrollSummaryCard";
 import { Button } from "@/components/ui/button";
@@ -22,6 +25,8 @@ import {
     CheckCircle,
     Clock,
     DollarSign,
+    Download,
+    FileCheck,
     TrendingDown,
     TrendingUp,
     Users
@@ -37,7 +42,10 @@ export function PayrollDashboard({ gymId }: PayrollDashboardProps) {
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
     const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
     const [showCalculationModal, setShowCalculationModal] = useState(false);
+    const [showExportModal, setShowExportModal] = useState(false);
+    const [showApprovalWorkflow, setShowApprovalWorkflow] = useState(false);
     const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
+    const [selectedPayrollId, setSelectedPayrollId] = useState<string | null>(null);
 
     // Get payroll statistics
     const { data: payrollStats, isLoading: statsLoading } = api.gym.enhancedStaff.getPayrollStats.useQuery({
@@ -270,7 +278,7 @@ export function PayrollDashboard({ gymId }: PayrollDashboardProps) {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 flex-wrap">
                 <Button
                     onClick={handleGeneratePayroll}
                     disabled={generatePayrollMutation.isLoading}
@@ -298,13 +306,24 @@ export function PayrollDashboard({ gymId }: PayrollDashboardProps) {
                     <Calculator className="h-4 w-4" />
                     Calculate Individual
                 </Button>
+
+                <Button
+                    variant="outline"
+                    onClick={() => setShowExportModal(true)}
+                    className="flex items-center gap-2"
+                >
+                    <Download className="h-4 w-4" />
+                    Export Data
+                </Button>
             </div>
 
             {/* Payroll Records */}
             <Tabs defaultValue="records" className="space-y-4">
                 <TabsList>
-                    <TabsTrigger value="records">Payroll Records</TabsTrigger>
+                    <TabsTrigger value="records">Current Period</TabsTrigger>
                     <TabsTrigger value="summary">Summary</TabsTrigger>
+                    <TabsTrigger value="history">Payout History</TabsTrigger>
+                    <TabsTrigger value="approval">Approval Workflow</TabsTrigger>
                 </TabsList>
 
 
@@ -324,6 +343,10 @@ export function PayrollDashboard({ gymId }: PayrollDashboardProps) {
                         })) || []}
                         loading={recordsLoading}
                         onRefresh={refetchRecords}
+                        onOpenApprovalWorkflow={(payrollId) => {
+                            setSelectedPayrollId(payrollId);
+                            setShowApprovalWorkflow(true);
+                        }}
                     />
                 </TabsContent>
 
@@ -333,6 +356,35 @@ export function PayrollDashboard({ gymId }: PayrollDashboardProps) {
                         year={selectedYear}
                         month={selectedMonth}
                     />
+                </TabsContent>
+
+                <TabsContent value="history" className="space-y-4">
+                    <PayoutHistoryView gymId={gymId} />
+                </TabsContent>
+
+                <TabsContent value="approval" className="space-y-4">
+                    <div className="space-y-4">
+                        <div className="text-center py-8">
+                            <FileCheck className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                            <h3 className="text-lg font-medium text-muted-foreground mb-2">
+                                Payroll Approval Workflow
+                            </h3>
+                            <p className="text-sm text-muted-foreground mb-4">
+                                Select a payroll record from the Current Period tab to manage its approval workflow.
+                            </p>
+                            <Button
+                                variant="outline"
+                                onClick={() => {
+                                    // Switch to records tab to select a payroll
+                                    const tabsList = document.querySelector('[role="tablist"]');
+                                    const recordsTab = tabsList?.querySelector('[value="records"]') as HTMLElement;
+                                    recordsTab?.click();
+                                }}
+                            >
+                                View Payroll Records
+                            </Button>
+                        </div>
+                    </div>
                 </TabsContent>
             </Tabs>
 
@@ -345,6 +397,33 @@ export function PayrollDashboard({ gymId }: PayrollDashboardProps) {
                     onSuccess={() => {
                         refetchRecords();
                         setShowCalculationModal(false);
+                    }}
+                />
+            )}
+
+            {/* Export Modal */}
+            {showExportModal && (
+                <PayrollExportModal
+                    gymId={gymId}
+                    isOpen={showExportModal}
+                    onClose={() => setShowExportModal(false)}
+                />
+            )}
+
+            {/* Approval Workflow Modal */}
+            {showApprovalWorkflow && selectedPayrollId && (
+                <PayrollApprovalWorkflow
+                    gymId={gymId}
+                    payrollId={selectedPayrollId}
+                    isOpen={showApprovalWorkflow}
+                    onClose={() => {
+                        setShowApprovalWorkflow(false);
+                        setSelectedPayrollId(null);
+                    }}
+                    onSuccess={() => {
+                        refetchRecords();
+                        setShowApprovalWorkflow(false);
+                        setSelectedPayrollId(null);
                     }}
                 />
             )}

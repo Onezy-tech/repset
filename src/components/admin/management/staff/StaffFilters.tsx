@@ -1,8 +1,16 @@
 
 'use client';
 
+import { AttendanceStatus } from '@/types/enhanced-staff';
+import {
+  CONTRACT_TYPE_LABELS,
+  ContractType,
+  STAFF_ROLE_LABELS,
+  STAFF_STATUS_LABELS,
+  StaffRoleType,
+  StaffStatus
+} from '@/types/staff-roles';
 import { motion } from 'framer-motion';
-import { STAFF_ROLE_LABELS, STAFF_STATUS_LABELS, StaffRoleType, StaffStatus } from '../../../../types';
 import { StaffMember } from '../gym/comprehensive';
 
 interface StaffFiltersProps {
@@ -14,6 +22,9 @@ interface StaffFiltersProps {
     location: string;
     shift: string;
     certification: string;
+    contractType: string;
+    attendanceStatus: string;
+    department: string;
   };
   onFiltersChange: (filters: any) => void;
   staff: StaffMember[];
@@ -32,6 +43,9 @@ export default function StaffFilters({
   const statuses = Array.from(new Set(staff.map(s => s.status)));
   const enhancedStatuses = Object.values(StaffStatus);
   const locations = Array.from(new Set(staff.flatMap(s => s.locations || [])));
+  const departments = Array.from(new Set(staff.map(s => s.department).filter(Boolean)));
+  const contractTypes = Object.values(ContractType);
+  const attendanceStatuses = Object.values(AttendanceStatus);
 
   // Helper function to get role display name
   const getRoleDisplayName = (role: string) => {
@@ -55,7 +69,10 @@ export default function StaffFilters({
       status: 'all',
       location: 'all',
       shift: 'all',
-      certification: 'all'
+      certification: 'all',
+      contractType: 'all',
+      attendanceStatus: 'all',
+      department: 'all'
     });
     onSearchChange('');
   };
@@ -104,7 +121,7 @@ export default function StaffFilters({
       </div>
 
       {/* Filter Controls */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-4">
         {/* Role Filter */}
         <div>
           <label className="block text-white font-medium mb-2 text-sm">Role</label>
@@ -164,6 +181,51 @@ export default function StaffFilters({
           </select>
         </div>
 
+        {/* Department Filter */}
+        <div>
+          <label className="block text-white font-medium mb-2 text-sm">Department</label>
+          <select
+            value={filters.department}
+            onChange={(e) => onFiltersChange({ ...filters, department: e.target.value })}
+            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+          >
+            <option value="all">All Departments</option>
+            {departments.map(dept => (
+              <option key={dept} value={dept}>{dept}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Contract Type Filter */}
+        <div>
+          <label className="block text-white font-medium mb-2 text-sm">Contract Type</label>
+          <select
+            value={filters.contractType}
+            onChange={(e) => onFiltersChange({ ...filters, contractType: e.target.value })}
+            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+          >
+            <option value="all">All Contracts</option>
+            {contractTypes.map(type => (
+              <option key={type} value={type}>{CONTRACT_TYPE_LABELS[type]}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Attendance Status Filter */}
+        <div>
+          <label className="block text-white font-medium mb-2 text-sm">Attendance Today</label>
+          <select
+            value={filters.attendanceStatus}
+            onChange={(e) => onFiltersChange({ ...filters, attendanceStatus: e.target.value })}
+            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+          >
+            <option value="all">All Status</option>
+            {attendanceStatuses.map(status => (
+              <option key={status} value={status}>{status}</option>
+            ))}
+          </select>
+        </div>
+
         {/* Certification Filter */}
         <div>
           <label className="block text-white font-medium mb-2 text-sm">Certifications</label>
@@ -186,11 +248,15 @@ export default function StaffFilters({
         {[
           { label: 'Active Staff', filters: { status: 'active' }, icon: 'ri-user-check-line' },
           { label: 'Pending Invites', filters: { status: 'pending' }, icon: 'ri-user-add-line' },
-          { label: 'Scheduled Today', filters: { shift: 'scheduled' }, icon: 'ri-calendar-check-line' },
-          { label: 'Expiring Certs', filters: { certification: 'expiring' }, icon: 'ri-alarm-warning-line' },
+          { label: 'Present Today', filters: { attendanceStatus: AttendanceStatus.PRESENT }, icon: 'ri-calendar-check-line' },
+          { label: 'Absent Today', filters: { attendanceStatus: AttendanceStatus.ABSENT }, icon: 'ri-calendar-close-line' },
+          { label: 'Full Time', filters: { contractType: ContractType.FULL_TIME }, icon: 'ri-briefcase-line' },
+          { label: 'Part Time', filters: { contractType: ContractType.PART_TIME }, icon: 'ri-briefcase-2-line' },
           { label: 'Personal Trainers', filters: { role: StaffRoleType.PERSONAL_TRAINER }, icon: 'ri-user-star-line' },
           { label: 'Front Desk', filters: { role: StaffRoleType.FRONT_DESK_ASSOCIATE }, icon: 'ri-customer-service-line' },
-          { label: 'Gym Managers', filters: { role: StaffRoleType.GYM_MANAGER }, icon: 'ri-user-settings-line' }
+          { label: 'Gym Managers', filters: { role: StaffRoleType.GYM_MANAGER }, icon: 'ri-user-settings-line' },
+          { label: 'Nutritionists', filters: { role: StaffRoleType.NUTRITIONIST }, icon: 'ri-heart-pulse-line' },
+          { label: 'Physiotherapists', filters: { role: StaffRoleType.PHYSIOTHERAPIST }, icon: 'ri-health-book-line' }
         ].map((quickFilter, index) => (
           <motion.button
             key={quickFilter.label}

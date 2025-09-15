@@ -6,14 +6,21 @@
 // Staff Role System
 export * from '../staff-roles';
 
-// Enhanced Staff Profiles
+// Enhanced Staff Profiles (primary source)
 export * from '../enhanced-staff';
 
-// Attendance Management
-export * from '../staff-attendance';
+// Attendance Management (selective exports to avoid conflicts)
+export {
+    ATTENDANCE_STATUS_LABELS, AttendanceCheckData, AttendanceFilters, AttendanceReport, AttendanceSummary,
+    BulkAttendanceUpdate,
+    Holiday, LEAVE_REQUEST_STATUS_LABELS, LEAVE_TYPE_LABELS
+} from '../staff-attendance';
 
-// Payroll Management
-export * from '../staff-payroll';
+// Payroll Management (selective exports to avoid conflicts)
+export {
+    ADJUSTMENT_TYPE_LABELS, ApprovalHistoryEntry, BulkPayrollOperation, PAYROLL_STATUS_LABELS, PayrollApprovalWorkflow, PayrollBreakdown, PayrollCalculationInput,
+    PayrollCalculationResult, PayrollDispute, PayrollExportData, PayrollFilters
+} from '../staff-payroll';
 
 // Error Handling
 export * from '../staff-errors';

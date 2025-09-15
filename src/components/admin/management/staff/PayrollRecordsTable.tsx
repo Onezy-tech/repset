@@ -25,6 +25,7 @@ import {
     DollarSign,
     Edit,
     Eye,
+    FileCheck,
     MoreHorizontal,
     User,
     XCircle
@@ -61,13 +62,15 @@ interface PayrollRecordsTableProps {
     records: PayrollRecord[];
     loading: boolean;
     onRefresh: () => void;
+    onOpenApprovalWorkflow?: (payrollId: string) => void;
 }
 
 export function PayrollRecordsTable({
     gymId,
     records,
     loading,
-    onRefresh
+    onRefresh,
+    onOpenApprovalWorkflow
 }: PayrollRecordsTableProps) {
     const [selectedRecord, setSelectedRecord] = useState<PayrollRecord | null>(null);
     const [showDetailModal, setShowDetailModal] = useState(false);
@@ -251,6 +254,13 @@ export function PayrollRecordsTable({
                                                         <Eye className="mr-2 h-4 w-4" />
                                                         View Details
                                                     </DropdownMenuItem>
+
+                                                    {onOpenApprovalWorkflow && (
+                                                        <DropdownMenuItem onClick={() => onOpenApprovalWorkflow(record.id)}>
+                                                            <FileCheck className="mr-2 h-4 w-4" />
+                                                            Approval Workflow
+                                                        </DropdownMenuItem>
+                                                    )}
 
                                                     {record.status !== PayrollStatus.PAID && (
                                                         <DropdownMenuItem onClick={() => handleEditAdjustments(record)}>

@@ -9,14 +9,14 @@ import StaffFilters from '@/components/admin/management/staff/StaffFilters';
 import StaffStats from '@/components/admin/management/staff/StaffStats';
 import StaffTable from '@/components/admin/management/staff/StaffTable';
 import { GymRole } from '@prisma/client';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@radix-ui/react-tabs';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { StaffMember } from '../../../../../components/admin/management/gym/comprehensive';
-import { api } from '../../../../../trpc';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@radix-ui/react-tabs';
 import { PayrollDashboard } from '../../../../../components/admin/management/staff/PayrollDashboard';
+import { api } from '../../../../../trpc';
 
 export default function AdminStaffPage() {
   const params = useParams();
@@ -28,7 +28,10 @@ export default function AdminStaffPage() {
     status: 'all',
     location: 'all',
     shift: 'all',
-    certification: 'all'
+    certification: 'all',
+    contractType: 'all',
+    attendanceStatus: 'all',
+    department: 'all'
   });
   const [selectedStaff, setSelectedStaff] = useState<string[]>([]);
   const [showInviteModal, setShowInviteModal] = useState(false);
@@ -104,10 +107,18 @@ export default function AdminStaffPage() {
         (member.user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
         member.user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         member.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (member.roleDefinition?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
+        (member.roleDefinition?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
+        (member.department?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
 
       const matchesRole = filters.role === 'all' || member.role === filters.role.toUpperCase() as GymRole;
       const matchesStatus = filters.status === 'all' || member.status === filters.status;
+      const matchesDepartment = filters.department === 'all' || member.department === filters.department;
+
+      // Mock contract type filtering - in real implementation, this would come from member.employmentDetails
+      const matchesContractType = filters.contractType === 'all'; // Always true for now since we don't have real data
+
+      // Mock attendance status filtering - in real implementation, this would come from today's attendance record
+      const matchesAttendanceStatus = filters.attendanceStatus === 'all'; // Always true for now since we don't have real data
 
       // For now, skip location and shift filtering since the API data structure is different
       // These can be implemented when location and shift data is available in the API
@@ -115,7 +126,7 @@ export default function AdminStaffPage() {
       const matchesShift = filters.shift === 'all'; // Always true for now
       const matchesCertification = filters.certification === 'all'; // Always true for now
 
-      return matchesSearch && matchesRole && matchesStatus && matchesLocation && matchesShift && matchesCertification;
+      return matchesSearch && matchesRole && matchesStatus && matchesDepartment && matchesContractType && matchesAttendanceStatus && matchesLocation && matchesShift && matchesCertification;
     });
 
   const handleBulkAction = (action: string) => {
@@ -129,6 +140,30 @@ export default function AdminStaffPage() {
     refetchStaff();
     toast.success('Staff updated', {
       description: 'Staff information has been updated successfully.',
+      duration: 3000,
+    });
+  };
+
+  const handleViewAttendance = (staff: StaffMember) => {
+    // TODO: Navigate to attendance tracking for this staff member
+    toast.info('Attendance tracking', {
+      description: `Opening attendance records for ${staff.user.name || staff.user.email}`,
+      duration: 3000,
+    });
+  };
+
+  const handleViewPayroll = (staff: StaffMember) => {
+    // TODO: Navigate to payroll management for this staff member
+    toast.info('Payroll management', {
+      description: `Opening payroll records for ${staff.user.name || staff.user.email}`,
+      duration: 3000,
+    });
+  };
+
+  const handleEditEmployment = (staff: StaffMember) => {
+    // TODO: Open employment details edit modal
+    toast.info('Employment details', {
+      description: `Opening employment details for ${staff.user.name || staff.user.email}`,
       duration: 3000,
     });
   };
@@ -266,6 +301,9 @@ export default function AdminStaffPage() {
               }}
               onStaffClick={(staff) => setSelectedStaffProfileId(staff.id)}
               onStaffUpdate={handleStaffUpdate}
+              onViewAttendance={handleViewAttendance}
+              onViewPayroll={handleViewPayroll}
+              onEditEmployment={handleEditEmployment}
             />
 
             {/* Modals & Drawers */}

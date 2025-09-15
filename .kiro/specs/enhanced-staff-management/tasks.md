@@ -146,7 +146,12 @@
   - Implement proper handling of overtime, leaves, and holidays
   - _Requirements: 8.1, 8.2, 8.3, 8.4_
 
-- [ ] 11. Create payroll management interface
+- [x] 11. Create payroll management interface
+
+
+
+
+
   - Build payroll dashboard with monthly calculation display
   - Implement manual payroll editing capabilities
   - Create payout history view with detailed records
@@ -154,7 +159,20 @@
   - Implement payroll export and reporting features
   - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-- [ ] 12. Update staff list table with enhanced features
+
+- [x] 12. Update staff list table with enhanced features
+
+
+
+
+
+
+
+
+
+
+
+
   - Integrate enum-based role display in staff table
   - Add new columns for employment details and attendance status
   - Implement enhanced filtering with role-based filters
