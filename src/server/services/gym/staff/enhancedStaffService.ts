@@ -276,6 +276,37 @@ export async function getEnhancedStaffProfiles(
 }
 
 /**
+ * Get single enhanced staff profile by ID
+ */
+export async function getEnhancedStaffProfile(
+    ctx: ServiceContext,
+    staffId: string
+): Promise<EnhancedStaffProfile> {
+    return withServiceErrorHandling(
+        async () => {
+            const staffProfile = await ctx.prisma.staffProfile.findUnique({
+                where: { id: staffId },
+                include: { user: true }
+            });
+
+            if (!staffProfile) {
+                throw new StaffManagementError(
+                    "Staff profile not found",
+                    StaffErrorCode.STAFF_NOT_FOUND,
+                    { staffId }
+                );
+            }
+
+            return mapToEnhancedStaffProfile(staffProfile, staffProfile.user, staffProfile.user.id);
+        },
+        {
+            operationName: "getEnhancedStaffProfile",
+            userId: ctx.user.id
+        }
+    );
+}
+
+/**
  * Get staff summary statistics
  */
 export async function getStaffSummary(

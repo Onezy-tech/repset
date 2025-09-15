@@ -3,9 +3,9 @@
 
 import InviteStaffModal from '@/components/admin/dashboard/modals/InviteStaffModal';
 import BulkActionsBar from '@/components/admin/management/staff/BulkActionsBar';
+import EnhancedStaffProfileDrawer from '@/components/admin/management/staff/EnhancedStaffProfileDrawer';
 import ImportStaffModal from '@/components/admin/management/staff/ImportStaffModal';
 import StaffFilters from '@/components/admin/management/staff/StaffFilters';
-import StaffProfileDrawer from '@/components/admin/management/staff/StaffProfileDrawer';
 import StaffStats from '@/components/admin/management/staff/StaffStats';
 import StaffTable from '@/components/admin/management/staff/StaffTable';
 import { GymRole } from '@prisma/client';
@@ -31,7 +31,7 @@ export default function AdminStaffPage() {
   const [selectedStaff, setSelectedStaff] = useState<string[]>([]);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
-  const [selectedStaffProfile, setSelectedStaffProfile] = useState<StaffMember | null>(null);
+  const [selectedStaffProfileId, setSelectedStaffProfileId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'name' | 'role' | 'startDate' | 'salary'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
@@ -243,7 +243,7 @@ export default function AdminStaffPage() {
               setSortOrder('asc');
             }
           }}
-          onStaffClick={setSelectedStaffProfile}
+          onStaffClick={(staff) => setSelectedStaffProfileId(staff.id)}
           onStaffUpdate={handleStaffUpdate}
         />
 
@@ -266,11 +266,14 @@ export default function AdminStaffPage() {
           onClose={() => setShowImportModal(false)}
         />
 
-        <StaffProfileDrawer
-          staff={selectedStaffProfile}
-          isOpen={!!selectedStaffProfile}
-          onClose={() => setSelectedStaffProfile(null)}
-          onUpdate={handleStaffUpdate}
+        <EnhancedStaffProfileDrawer
+          staffId={selectedStaffProfileId}
+          isOpen={!!selectedStaffProfileId}
+          onClose={() => setSelectedStaffProfileId(null)}
+          onUpdate={() => {
+            refetchStaff();
+            toast.success('Staff profile updated successfully');
+          }}
         />
       </div>
     </div>

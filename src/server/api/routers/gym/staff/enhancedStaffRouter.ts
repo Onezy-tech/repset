@@ -13,6 +13,7 @@ import {
 } from "@/server/services/gym/staff/attendanceService";
 import {
     createEnhancedStaffProfile,
+    getEnhancedStaffProfile,
     getEnhancedStaffProfiles,
     getStaffSummary,
     updateEnhancedStaffProfile
@@ -217,6 +218,28 @@ export const enhancedStaffRouter = router({
                 },
                 {
                     operationName: "getStaffProfiles",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    getStaffProfile: protectedProcedure
+        .input(z.object({
+            staffId: z.string()
+        }))
+        .query(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const profile = await getEnhancedStaffProfile(ctx, input.staffId);
+                    return createApiResponse(profile, "Staff profile retrieved successfully");
+                },
+                {
+                    operationName: "getStaffProfile",
                     userId: ctx.user?.id,
                     requestId: ctx.requestId
                 }
