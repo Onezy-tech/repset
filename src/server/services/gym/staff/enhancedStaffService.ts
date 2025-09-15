@@ -303,7 +303,7 @@ export async function getEnhancedStaffProfile(
     return withServiceErrorHandling(
         async () => {
             console.log(`Looking for staff profile with ID: ${staffId}`);
-            
+
             // First try to find by StaffProfile ID
             let staffProfile = await ctx.prisma.staffProfile.findUnique({
                 where: { id: staffId },
@@ -348,13 +348,13 @@ export async function getEnhancedStaffProfile(
                         }
                     }
                 });
-                
+
                 console.log(`User exists: ${!!user}`);
                 console.log(`User roles: ${JSON.stringify(user?.userRoles || [])}`);
-                
+
                 if (user && user.userRoles.length > 0) {
                     console.log(`Creating missing staff profile for user: ${user.id}`);
-                    
+
                     // Create a basic staff profile for this user
                     staffProfile = await ctx.prisma.staffProfile.create({
                         data: {
@@ -380,14 +380,14 @@ export async function getEnhancedStaffProfile(
                             }
                         }
                     });
-                    
+
                     console.log(`Staff profile created successfully for user: ${user.id}`);
                 } else {
                     throw new StaffManagementError(
                         "Staff profile not found",
                         StaffErrorCode.STAFF_NOT_FOUND,
-                        { 
-                            staffId, 
+                        {
+                            staffId,
                             userExists: !!user,
                             userRoles: user?.userRoles?.map(r => r.role) || []
                         }
@@ -396,7 +396,7 @@ export async function getEnhancedStaffProfile(
             }
 
             // Get the gym ID from the user's staff role (including ADMIN role)
-            const staffRole = staffProfile.user.userRoles.find(role => 
+            const staffRole = staffProfile.user.userRoles.find(role =>
                 role.role === 'STAFF' || role.role === 'ADMIN'
             );
             if (!staffRole) {

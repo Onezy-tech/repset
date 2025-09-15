@@ -1,5 +1,5 @@
-import { ServiceContext } from "@/types/service";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
+import { ServiceContext } from "@/types/service";
 import { GymRole } from "@prisma/client";
 
 export interface GetStaffOptions {
