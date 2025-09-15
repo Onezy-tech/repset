@@ -163,6 +163,7 @@ export interface PayrollBreakdown {
  * Payroll summary for a period
  */
 export interface PayrollSummary {
+    [x: string]: any;
     gymId: string;
     payPeriod: {
         start: Date;

@@ -15,6 +15,8 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { StaffMember } from '../../../../../components/admin/management/gym/comprehensive';
 import { api } from '../../../../../trpc';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@radix-ui/react-tabs';
+import { PayrollDashboard } from '../../../../../components/admin/management/staff/PayrollDashboard';
 
 export default function AdminStaffPage() {
   const params = useParams();
@@ -34,6 +36,7 @@ export default function AdminStaffPage() {
   const [selectedStaffProfileId, setSelectedStaffProfileId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'name' | 'role' | 'startDate' | 'salary'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [activeTab, setActiveTab] = useState('staff');
 
   // Fetch staff data from API
   const {
@@ -166,115 +169,139 @@ export default function AdminStaffPage() {
           </div>
         </motion.div>
 
-        {/* Stats */}
-        <StaffStats
-          staff={staff}
-          stats={staffStats}
-          loading={statsLoading}
-          error={!!statsError}
-          onRetry={() => window.location.reload()}
-        />
+        {/* Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2 bg-gray-800 border border-gray-700">
+            <TabsTrigger
+              value="staff"
+              className="data-[state=active]:bg-red-500 data-[state=active]:text-white text-gray-300"
+            >
+              Staff Management
+            </TabsTrigger>
+            <TabsTrigger
+              value="payroll"
+              className="data-[state=active]:bg-red-500 data-[state=active]:text-white text-gray-300"
+            >
+              Payroll Management
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Error State */}
-        {staffError && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <i className="ri-error-warning-line text-red-400 text-xl"></i>
-                <div>
-                  <h3 className="text-red-400 font-semibold">Failed to load staff data</h3>
-                  <p className="text-red-300/80 text-sm">
-                    {staffError.message || 'An error occurred while fetching staff information.'}
-                  </p>
-                </div>
-              </div>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => refetchStaff()}
-                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
-              >
-                <i className="ri-refresh-line mr-2"></i>
-                Retry
-              </motion.button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Filters - Fixed positioning to prevent overlap */}
-        <div className="relative z-20">
-          <StaffFilters
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            filters={filters}
-            onFiltersChange={setFilters}
-            staff={staff}
-          />
-        </div>
-
-        {/* Bulk Actions Bar */}
-        <AnimatePresence>
-          {selectedStaff.length > 0 && (
-            <BulkActionsBar
-              selectedCount={selectedStaff.length}
-              onBulkAction={handleBulkAction}
-              onClear={() => setSelectedStaff([])}
+          <TabsContent value="staff" className="space-y-6">
+            {/* Stats */}
+            <StaffStats
+              staff={staff}
+              stats={staffStats}
+              loading={statsLoading}
+              error={!!statsError}
+              onRetry={() => window.location.reload()}
             />
-          )}
-        </AnimatePresence>
 
-        {/* Staff Table */}
-        <StaffTable
-          staff={filteredAndSortedStaff}
-          loading={staffLoading}
-          selectedStaff={selectedStaff}
-          onSelectionChange={setSelectedStaff}
-          sortBy={sortBy}
-          sortOrder={sortOrder}
-          onSort={(field) => {
-            if (sortBy === field) {
-              setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-            } else {
-              setSortBy(field as 'name' | 'role' | 'startDate' | 'salary');
-              setSortOrder('asc');
-            }
-          }}
-          onStaffClick={(staff) => setSelectedStaffProfileId(staff.id)}
-          onStaffUpdate={handleStaffUpdate}
-        />
+            {/* Error State */}
+            {staffError && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <i className="ri-error-warning-line text-red-400 text-xl"></i>
+                    <div>
+                      <h3 className="text-red-400 font-semibold">Failed to load staff data</h3>
+                      <p className="text-red-300/80 text-sm">
+                        {staffError.message || 'An error occurred while fetching staff information.'}
+                      </p>
+                    </div>
+                  </div>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => refetchStaff()}
+                    className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
+                  >
+                    <i className="ri-refresh-line mr-2"></i>
+                    Retry
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
 
-        {/* Modals & Drawers */}
-        <InviteStaffModal
-          isOpen={showInviteModal}
-          onClose={() => setShowInviteModal(false)}
-          onSuccess={() => {
-            // Refresh staff data after successful invitation
-            refetchStaff();
-            toast.success('Staff data refreshed', {
-              description: 'The staff list has been updated with the new invitation.',
-              duration: 3000,
-            });
-          }}
-        />
+            {/* Filters - Fixed positioning to prevent overlap */}
+            <div className="relative z-20">
+              <StaffFilters
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                filters={filters}
+                onFiltersChange={setFilters}
+                staff={staff}
+              />
+            </div>
 
-        <ImportStaffModal
-          isOpen={showImportModal}
-          onClose={() => setShowImportModal(false)}
-        />
+            {/* Bulk Actions Bar */}
+            <AnimatePresence>
+              {selectedStaff.length > 0 && (
+                <BulkActionsBar
+                  selectedCount={selectedStaff.length}
+                  onBulkAction={handleBulkAction}
+                  onClear={() => setSelectedStaff([])}
+                />
+              )}
+            </AnimatePresence>
 
-        <EnhancedStaffProfileDrawer
-          staffId={selectedStaffProfileId}
-          isOpen={!!selectedStaffProfileId}
-          onClose={() => setSelectedStaffProfileId(null)}
-          onUpdate={() => {
-            refetchStaff();
-            toast.success('Staff profile updated successfully');
-          }}
-        />
+            {/* Staff Table */}
+            <StaffTable
+              staff={filteredAndSortedStaff}
+              loading={staffLoading}
+              selectedStaff={selectedStaff}
+              onSelectionChange={setSelectedStaff}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              onSort={(field) => {
+                if (sortBy === field) {
+                  setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+                } else {
+                  setSortBy(field as 'name' | 'role' | 'startDate' | 'salary');
+                  setSortOrder('asc');
+                }
+              }}
+              onStaffClick={(staff) => setSelectedStaffProfileId(staff.id)}
+              onStaffUpdate={handleStaffUpdate}
+            />
+
+            {/* Modals & Drawers */}
+            <InviteStaffModal
+              isOpen={showInviteModal}
+              onClose={() => setShowInviteModal(false)}
+              onSuccess={() => {
+                // Refresh staff data after successful invitation
+                refetchStaff();
+                toast.success('Staff data refreshed', {
+                  description: 'The staff list has been updated with the new invitation.',
+                  duration: 3000,
+                });
+              }}
+            />
+
+            <ImportStaffModal
+              isOpen={showImportModal}
+              onClose={() => setShowImportModal(false)}
+            />
+
+            <EnhancedStaffProfileDrawer
+              staffId={selectedStaffProfileId}
+              isOpen={!!selectedStaffProfileId}
+              onClose={() => setSelectedStaffProfileId(null)}
+              onUpdate={() => {
+                refetchStaff();
+                toast.success('Staff profile updated successfully');
+              }}
+            />
+          </TabsContent>
+
+          <TabsContent value="payroll" className="space-y-6">
+            <PayrollDashboard gymId={gymId} />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

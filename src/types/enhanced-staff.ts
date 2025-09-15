@@ -3,6 +3,7 @@
  * Comprehensive type definitions for enhanced staff management functionality
  */
 
+import { Decimal } from '@prisma/client/runtime/library';
 import { ContractType, DeductionType, SalaryType, ShiftType, StaffRoleType, StaffStatus } from './staff-roles';
 
 /**
@@ -82,6 +83,7 @@ export interface EmploymentDetails {
  * Enhanced staff profile interface
  */
 export interface EnhancedStaffProfile {
+    [x: string]: any;
     id: string;
     userId: string;
     gymId: string;
@@ -252,3 +254,195 @@ export interface StaffSummary {
     byDepartment: Record<string, number>;
     byContractType: Record<ContractType, number>;
 }
+
+
+/**
+ * Payroll status enumeration
+ */
+export enum PayrollStatus {
+    DRAFT = 'DRAFT',
+    CALCULATED = 'CALCULATED',
+    APPROVED = 'APPROVED',
+    PAID = 'PAID',
+    DISPUTED = 'DISPUTED'
+}
+
+/**
+ * Manual adjustment types
+ */
+export enum AdjustmentType {
+    BONUS = 'BONUS',
+    PENALTY = 'PENALTY',
+    ALLOWANCE = 'ALLOWANCE',
+    CORRECTION = 'CORRECTION'
+}
+
+/**
+ * Payroll deduction interface
+ */
+export interface PayrollDeduction {
+    policyId: string;
+    name: string;
+    type: DeductionType;
+    amount: number;
+    description?: string;
+}
+
+/**
+ * Manual adjustment interface
+ */
+export interface ManualAdjustment {
+    id: string;
+    type: AdjustmentType;
+    amount: number;
+    reason: string;
+    adjustedBy: string;
+    adjustedAt: Date;
+}
+
+/**
+ * Payroll record interface
+ */
+export interface PayrollRecord {
+    id: string;
+    staffId: string;
+    gymId: string;
+
+    // Period Information
+    payPeriodStart: Date;
+    payPeriodEnd: Date;
+    payDate: Date;
+
+    // Calculated Amounts
+    basePay: Decimal;
+    overtimePay: Decimal;
+    leavePayments: Decimal;
+    bonuses: Decimal;
+    grossPay: Decimal;
+
+    // Deductions
+    deductions: PayrollDeduction[];
+    totalDeductions: Decimal;
+
+    // Final Amount
+    netPay: Decimal;
+
+    // Status
+    status: PayrollStatus;
+
+    // Metadata
+    calculatedBy?: string; // System or admin ID
+    approvedBy?: string;
+    notes?: string;
+
+    // Manual Adjustments
+    manualAdjustments: ManualAdjustment[];
+
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+/**
+ * Payroll summary interface
+ */
+export interface PayrollSummary {
+    totalStaff: number;
+    totalGrossPay: number;
+    totalDeductions: number;
+    totalNetPay: number;
+    payrollPeriod: {
+        start: Date;
+        end: Date;
+    };
+    status: PayrollStatus;
+}
+
+// Attendance Management Types
+
+/**
+ * Attendance status enumeration
+ */
+export enum AttendanceStatus {
+    PRESENT = 'PRESENT',
+    ABSENT = 'ABSENT',
+    LATE = 'LATE',
+    EARLY_DEPARTURE = 'EARLY_DEPARTURE',
+    ON_LEAVE = 'ON_LEAVE',
+    HOLIDAY = 'HOLIDAY'
+}
+
+/**
+ * Leave type enumeration
+ */
+export enum LeaveType {
+    ANNUAL_LEAVE = 'ANNUAL_LEAVE',
+    SICK_LEAVE = 'SICK_LEAVE',
+    PERSONAL_LEAVE = 'PERSONAL_LEAVE',
+    MATERNITY_LEAVE = 'MATERNITY_LEAVE',
+    PATERNITY_LEAVE = 'PATERNITY_LEAVE',
+    EMERGENCY_LEAVE = 'EMERGENCY_LEAVE',
+    UNPAID_LEAVE = 'UNPAID_LEAVE'
+}
+
+/**
+ * Leave request status enumeration
+ */
+export enum LeaveRequestStatus {
+    PENDING = 'PENDING',
+    APPROVED = 'APPROVED',
+    REJECTED = 'REJECTED',
+    CANCELLED = 'CANCELLED'
+}
+
+/**
+ * Attendance record interface
+ */
+export interface AttendanceRecord {
+    id: string;
+    staffId: string;
+    gymId: string;
+    date: Date;
+
+    // Check-in/out times
+    checkInTime?: Date;
+    checkOutTime?: Date;
+
+    // Calculated hours
+    regularHours: number;
+    overtimeHours: number;
+    totalHours: number;
+
+    // Leave information
+    leaveType?: LeaveType;
+    leaveReason?: string;
+    isApproved?: boolean;
+
+    // Status
+    attendanceStatus: AttendanceStatus;
+
+    // Metadata
+    notes?: string;
+    recordedBy?: string; // Admin who recorded/approved
+
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+/**
+ * Leave request interface
+ */
+export interface LeaveRequest {
+    id: string;
+    staffId: string;
+    leaveType: LeaveType;
+    startDate: Date;
+    endDate: Date;
+    reason: string;
+    status: LeaveRequestStatus;
+    approvedBy?: string;
+    approvedAt?: Date;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export { DeductionType, SalaryType };

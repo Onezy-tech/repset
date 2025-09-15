@@ -46,6 +46,7 @@ import {
     LeaveType
 } from "@/types/staff-attendance";
 import {
+    AdjustmentType,
     PayrollStatus
 } from "@/types/staff-payroll";
 import {
@@ -58,6 +59,7 @@ import {
 } from "@/types/staff-roles";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { payrollCalculationService } from "../../../../services/gym/staff/payrollCalculationService";
 import { protectedProcedure, router } from "../../../trpc";
 
 // Input validation schemas
@@ -777,6 +779,414 @@ export const enhancedStaffRouter = router({
             );
         }),
 
+    // Enhanced Payroll Calculation System
+    calculateStaffPayroll: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            staffId: z.string(),
+            year: z.number().min(2020).max(2030),
+            month: z.number().min(1).max(12)
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const payPeriodStart = new Date(input.year, input.month - 1, 1);
+                    const payPeriodEnd = new Date(input.year, input.month, 0);
+
+                    const payrollRecord = await payrollCalculationService.calculateMonthlyPayroll(
+                        input.staffId,
+                        payPeriodStart,
+                        payPeriodEnd
+                    );
+
+                    // Save to database
+                    const savedRecord = await ctx.prisma.staffPayroll.create({
+                        data: {
+                            ...payrollRecord,
+                            deductions: payrollRecord.deductions as any,
+                            manualAdjustments: payrollRecord.manualAdjustments as any
+                        }
+                    });
+
+                    return createApiResponse(savedRecord, "Payroll calculated successfully");
+                },
+                {
+                    operationName: "calculateStaffPayroll",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    generateMonthlyPayroll: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            year: z.number().min(2020).max(2030),
+            month: z.number().min(1).max(12)
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const summary = await payrollCalculationService.generateMonthlyPayrollForGym(
+                        input.gymId,
+                        input.year,
+                        input.month
+                    );
+
+                    return createApiResponse(summary, "Monthly payroll generated successfully");
+                },
+                {
+                    operationName: "generateMonthlyPayroll",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    getPayrollRecordsEnhanced: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            filters: z.object({
+                status: z.nativeEnum(PayrollStatus).optional(),
+                startDate: z.date().optional(),
+                endDate: z.date().optional(),
+                staffId: z.string().optional()
+            }).optional(),
+            pagination: z.object({
+                page: z.number().min(1).default(1),
+                limit: z.number().min(1).max(100).default(20)
+            }).optional()
+        }))
+        .query(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const { filters = {}, pagination = { page: 1, limit: 20 } } = input;
+                    const offset = (pagination.page - 1) * pagination.limit;
+
+                    const whereClause: any = {
+                        gymId: input.gymId
+                    };
+
+                    if (filters.status) {
+                        whereClause.status = filters.status;
+                    }
+
+                    if (filters.staffId) {
+                        whereClause.staffId = filters.staffId;
+                    }
+
+                    if (filters.startDate || filters.endDate) {
+                        whereClause.payPeriodStart = {};
+                        if (filters.startDate) {
+                            whereClause.payPeriodStart.gte = filters.startDate;
+                        }
+                        if (filters.endDate) {
+                            whereClause.payPeriodEnd = {
+                                lte: filters.endDate
+                            };
+                        }
+                    }
+
+                    const [records, total] = await Promise.all([
+                        ctx.prisma.staffPayroll.findMany({
+                            where: whereClause,
+                            include: {
+                                staff: {
+                                    include: {
+                                        user: {
+                                            select: {
+                                                name: true,
+                                                email: true
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            orderBy: {
+                                payPeriodStart: 'desc'
+                            },
+                            skip: offset,
+                            take: pagination.limit
+                        }),
+                        ctx.prisma.staffPayroll.count({
+                            where: whereClause
+                        })
+                    ]);
+
+                    return createApiResponse({
+                        records,
+                        pagination: {
+                            page: pagination.page,
+                            limit: pagination.limit,
+                            total,
+                            totalPages: Math.ceil(total / pagination.limit)
+                        }
+                    }, "Payroll records retrieved successfully");
+                },
+                {
+                    operationName: "getPayrollRecordsEnhanced",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    getPayrollRecord: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            payrollId: z.string()
+        }))
+        .query(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const record = await ctx.prisma.staffPayroll.findFirst({
+                        where: {
+                            id: input.payrollId,
+                            gymId: input.gymId
+                        },
+                        include: {
+                            staff: {
+                                include: {
+                                    user: {
+                                        select: {
+                                            name: true,
+                                            email: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    if (!record) {
+                        throw new Error("Payroll record not found");
+                    }
+
+                    return createApiResponse(record, "Payroll record retrieved successfully");
+                },
+                {
+                    operationName: "getPayrollRecord",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    applyManualAdjustment: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            payrollId: z.string(),
+            adjustment: z.object({
+                type: z.nativeEnum(AdjustmentType),
+                amount: z.number().min(0),
+                reason: z.string().min(1).max(500),
+                adjustedBy: z.string()
+            })
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Verify payroll belongs to gym
+                    const payroll = await ctx.prisma.staffPayroll.findFirst({
+                        where: {
+                            id: input.payrollId,
+                            gymId: input.gymId
+                        }
+                    });
+
+                    if (!payroll) {
+                        throw new Error("Payroll record not found");
+                    }
+
+                    const updatedPayroll = await payrollCalculationService.applyManualAdjustment(
+                        input.payrollId,
+                        input.adjustment
+                    );
+
+                    return createApiResponse(updatedPayroll, "Manual adjustment applied successfully");
+                },
+                {
+                    operationName: "applyManualAdjustment",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    updatePayrollStatus: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            payrollId: z.string(),
+            status: z.nativeEnum(PayrollStatus),
+            notes: z.string().optional()
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const updatedPayroll = await ctx.prisma.staffPayroll.update({
+                        where: {
+                            id: input.payrollId,
+                            gymId: input.gymId
+                        },
+                        data: {
+                            status: input.status,
+                            notes: input.notes,
+                            approvedBy: input.status === PayrollStatus.APPROVED ? ctx.user.id : undefined,
+                            updatedAt: new Date()
+                        }
+                    });
+
+                    return createApiResponse(updatedPayroll, "Payroll status updated successfully");
+                },
+                {
+                    operationName: "updatePayrollStatus",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    getPayrollStats: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            year: z.number().optional(),
+            month: z.number().optional()
+        }))
+        .query(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const currentDate = new Date();
+                    const year = input.year || currentDate.getFullYear();
+                    const month = input.month || currentDate.getMonth() + 1;
+
+                    const startDate = new Date(year, month - 1, 1);
+                    const endDate = new Date(year, month, 0);
+
+                    const [
+                        currentMonthRecords,
+                        previousMonthRecords,
+                        yearToDateRecords
+                    ] = await Promise.all([
+                        // Current month
+                        ctx.prisma.staffPayroll.findMany({
+                            where: {
+                                gymId: input.gymId,
+                                payPeriodStart: { gte: startDate },
+                                payPeriodEnd: { lte: endDate }
+                            }
+                        }),
+                        // Previous month
+                        ctx.prisma.staffPayroll.findMany({
+                            where: {
+                                gymId: input.gymId,
+                                payPeriodStart: { gte: new Date(year, month - 2, 1) },
+                                payPeriodEnd: { lte: new Date(year, month - 1, 0) }
+                            }
+                        }),
+                        // Year to date
+                        ctx.prisma.staffPayroll.findMany({
+                            where: {
+                                gymId: input.gymId,
+                                payPeriodStart: { gte: new Date(year, 0, 1) },
+                                payPeriodEnd: { lte: endDate }
+                            }
+                        })
+                    ]);
+
+                    const calculateTotals = (records: any[]) => ({
+                        totalStaff: records.length,
+                        totalGrossPay: records.reduce((sum, r) => sum + r.grossPay, 0),
+                        totalDeductions: records.reduce((sum, r) => sum + r.totalDeductions, 0),
+                        totalNetPay: records.reduce((sum, r) => sum + r.netPay, 0)
+                    });
+
+                    return createApiResponse({
+                        currentMonth: calculateTotals(currentMonthRecords),
+                        previousMonth: calculateTotals(previousMonthRecords),
+                        yearToDate: calculateTotals(yearToDateRecords),
+                        period: {
+                            year,
+                            month,
+                            startDate,
+                            endDate
+                        }
+                    }, "Payroll statistics retrieved successfully");
+                },
+                {
+                    operationName: "getPayrollStats",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    bulkApprovePayroll: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            payrollIds: z.array(z.string()),
+            notes: z.string().optional()
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const updatedRecords = await ctx.prisma.staffPayroll.updateMany({
+                        where: {
+                            id: { in: input.payrollIds },
+                            gymId: input.gymId,
+                            status: { in: [PayrollStatus.CALCULATED, PayrollStatus.DRAFT] }
+                        },
+                        data: {
+                            status: PayrollStatus.APPROVED,
+                            approvedBy: ctx.user.id,
+                            notes: input.notes,
+                            updatedAt: new Date()
+                        }
+                    });
+
+                    return createApiResponse({
+                        updatedCount: updatedRecords.count
+                    }, "Payroll records approved successfully");
+                },
+                {
+                    operationName: "bulkApprovePayroll",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
     // Leave Request Management
     getLeaveRequests: protectedProcedure
         .input(z.object({
@@ -1203,7 +1613,7 @@ export const enhancedStaffRouter = router({
         .input(z.object({
             payrollId: z.string(),
             adjustments: z.array(z.object({
-                type: z.enum(['BONUS', 'PENALTY', 'ALLOWANCE', 'CORRECTION']),
+                type: z.nativeEnum(AdjustmentType),
                 amount: z.number(),
                 reason: z.string()
             })),
