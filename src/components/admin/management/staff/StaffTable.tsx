@@ -393,7 +393,15 @@ export default function StaffTable({
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: Math.min(index * 0.02, 0.5) }} // Limit animation delay for performance
                       className="border-b border-gray-800/30 hover:bg-gray-800/20 transition-colors cursor-pointer"
-                      onClick={() => onStaffClick(member)}
+                      onClick={() => {
+                        console.log('StaffTable: Clicking on staff member:', {
+                          id: member.id,
+                          staffProfileId: member.staffProfileId,
+                          userId: member.user?.id,
+                          name: member.user?.name || member.user?.email
+                        });
+                        onStaffClick(member);
+                      }}
                     >
                       <td className="p-4" onClick={e => e.stopPropagation()}>
                         <input
@@ -557,7 +565,15 @@ export default function StaffTable({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(index * 0.02, 0.5) }} // Limit animation delay for performance
               className="p-4 hover:bg-gray-800/20 transition-colors"
-              onClick={() => onStaffClick(member)}
+              onClick={() => {
+                console.log('StaffTable (mobile): Clicking on staff member:', {
+                  id: member.id,
+                  staffProfileId: member.staffProfileId,
+                  userId: member.user?.id,
+                  name: member.user?.name || member.user?.email
+                });
+                onStaffClick(member);
+              }}
             >
               <div className="flex items-start gap-3 mb-3">
                 <input

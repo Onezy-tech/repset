@@ -109,6 +109,9 @@ export async function getStaff(
         // In a real implementation, you might have a status field
         const status = "active";
 
+        // Log staff profile information for debugging
+        console.log(`[Staff Service] Staff member ${userRole.user.email}: staffProfileId=${staffProfile?.id}, userId=${userRole.user.id}`);
+
         return {
           id: userRole.user.id,
           staffProfileId: staffProfile?.id, // Add staff profile ID for enhanced profile lookup

@@ -91,7 +91,8 @@ export const SALARY_TYPE_LABELS: Record<SalaryType, string> = {
 export enum ShiftType {
     FIXED = 'FIXED',
     ROTATING = 'ROTATING',
-    FLEXIBLE = 'FLEXIBLE'
+    FLEXIBLE = 'FLEXIBLE',
+    DAY_SHIFT = "DAY_SHIFT"
 }
 
 export const SHIFT_TYPE_LABELS: Record<ShiftType, string> = {

@@ -299,7 +299,18 @@ export default function AdminStaffPage() {
                   setSortOrder('asc');
                 }
               }}
-              onStaffClick={(staff) => setSelectedStaffProfileId(staff.staffProfileId || staff.id)}
+              onStaffClick={(staff) => {
+                console.log('Staff clicked:', {
+                  id: staff.id,
+                  staffProfileId: staff.staffProfileId,
+                  userId: staff.user?.id,
+                  name: staff.user?.name || staff.user?.email
+                });
+                // Try staffProfileId first, then user.id, then staff.id as fallback
+                const staffId = staff.staffProfileId || staff.user?.id || staff.id;
+                console.log('Using staffId for profile:', staffId);
+                setSelectedStaffProfileId(staffId);
+              }}
               onStaffUpdate={handleStaffUpdate}
               onViewAttendance={handleViewAttendance}
               onViewPayroll={handleViewPayroll}

@@ -42,29 +42,41 @@ export default function EnhancedStaffProfileDrawer({
         isLoading,
         error,
         refetch
-    } = (api.gym as any)?.enhancedStaff?.getStaffProfile?.useQuery(
+    } = api.gym.enhancedStaff.getStaffProfile.useQuery(
         { staffId: staffId! },
         {
             enabled: !!staffId && isOpen,
-            retry: false, // Don't retry on 404/500 errors
+            retry: 3, // Allow retries for network issues
+            retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
             onError: (error: any) => {
                 console.error('Failed to fetch staff profile:', error);
-                if (error.message === 'Staff profile not found') {
+                console.error('Staff ID used:', staffId);
+                console.error('Error details:', {
+                    message: error.message,
+                    code: error.code,
+                    data: error.data
+                });
+
+                if (error.message?.includes('Staff profile not found') || error.message?.includes('not found')) {
                     toast.error('Staff profile not found', {
-                        description: 'The requested staff profile could not be found.'
+                        description: `Could not find staff profile for ID: ${staffId}. The staff member may not have a complete profile yet.`
+                    });
+                } else if (error.message?.includes('not authenticated')) {
+                    toast.error('Authentication required', {
+                        description: 'Please log in again to access staff profiles.'
                     });
                 } else {
                     toast.error('Failed to load staff profile', {
-                        description: 'An error occurred while loading the staff profile.'
+                        description: `Error: ${error.message || 'An unexpected error occurred while loading the staff profile.'}`
                     });
                 }
             }
         }
-    ) ?? { data: null, isLoading: false, error: null, refetch: () => { } };
+    );
 
     // Update staff profile mutation
-    const updateStaffMutation = (api.gym as any)?.enhancedStaff?.updateStaffProfile?.useMutation({
-        onSuccess: (response: { data: EnhancedStaffProfile; }) => {
+    const updateStaffMutation = api.gym.enhancedStaff.updateStaffProfile.useMutation({
+        onSuccess: (response) => {
             toast.success('Staff profile updated successfully');
             setIsEditing(false);
             setEditedStaff({});
@@ -74,11 +86,12 @@ export default function EnhancedStaffProfileDrawer({
             }
         },
         onError: (error: { message: any; }) => {
+            console.error('Failed to update staff profile:', error);
             toast.error('Failed to update staff profile', {
-                description: error.message
+                description: error.message || 'An error occurred while updating the staff profile.'
             });
         }
-    }) ?? { mutate: () => { }, isPending: false };
+    });
 
     const staff = staffResponse?.data;
 
@@ -102,6 +115,16 @@ export default function EnhancedStaffProfileDrawer({
             setEditedStaff({});
         }
     }, [staff, isOpen]);
+
+    // Debug logging for ID mapping issues
+    useEffect(() => {
+        if (staffId && isOpen) {
+            console.log('EnhancedStaffProfileDrawer opened with staffId:', staffId);
+            console.log('Loading state:', isLoading);
+            console.log('Error state:', error);
+            console.log('Staff data:', staff);
+        }
+    }, [staffId, isOpen, isLoading, error, staff]);
 
     if (!isOpen || !staffId) return null;
 
@@ -205,7 +228,23 @@ export default function EnhancedStaffProfileDrawer({
 
         updateStaffMutation.mutate({
             staffId,
-            ...editedStaff
+            ...editedStaff,
+            employmentDetails: editedStaff.employmentDetails ? {
+                ...editedStaff.employmentDetails,
+                workingHours: editedStaff.employmentDetails.workingHours ? {
+                    ...editedStaff.employmentDetails.workingHours,
+                    workDays: editedStaff.employmentDetails.workingHours.workDays as ("Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday")[] | undefined
+                } : undefined,
+                shiftPattern: editedStaff.employmentDetails.shiftPattern ? {
+                    type: editedStaff.employmentDetails.shiftPattern.type,
+                    shifts: editedStaff.employmentDetails.shiftPattern.shifts?.map(shift => ({
+                        name: shift.name || '',
+                        startTime: shift.startTime || '',
+                        endTime: shift.endTime || '',
+                        days: (shift.days || []) as ("Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday")[]
+                    }))
+                } : undefined
+            } : undefined
         });
     };
 
@@ -393,7 +432,12 @@ export default function EnhancedStaffProfileDrawer({
                         <div className="text-center">
                             <i className="ri-error-warning-line text-4xl text-red-400 mb-4"></i>
                             <h3 className="text-white font-bold mb-2">Failed to Load Profile</h3>
-                            <p className="text-gray-400 mb-4">{error.message}</p>
+                            <p className="text-gray-400 mb-4">
+                                {error.message || 'An error occurred while loading the staff profile.'}
+                            </p>
+                            <div className="text-xs text-gray-500 mb-4">
+                                Staff ID: {staffId}
+                            </div>
                             <div className="flex gap-3 justify-center">
                                 <button
                                     onClick={onClose}
@@ -402,7 +446,10 @@ export default function EnhancedStaffProfileDrawer({
                                     Close
                                 </button>
                                 <button
-                                    onClick={() => refetch()}
+                                    onClick={() => {
+                                        console.log('Retrying staff profile fetch for ID:', staffId);
+                                        refetch();
+                                    }}
                                     className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
                                 >
                                     Retry

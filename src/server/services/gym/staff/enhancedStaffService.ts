@@ -302,7 +302,7 @@ export async function getEnhancedStaffProfile(
 ): Promise<EnhancedStaffProfile> {
     return withServiceErrorHandling(
         async () => {
-            console.log(`Looking for staff profile with ID: ${staffId}`);
+            console.log(`[Enhanced Staff Service] Looking for staff profile with ID: ${staffId}`);
 
             // First try to find by StaffProfile ID
             let staffProfile = await ctx.prisma.staffProfile.findUnique({
@@ -318,11 +318,11 @@ export async function getEnhancedStaffProfile(
                 }
             });
 
-            console.log(`Staff profile found by ID: ${!!staffProfile}`);
+            console.log(`[Enhanced Staff Service] Staff profile found by StaffProfile ID: ${!!staffProfile}`);
 
             // If not found by StaffProfile ID, try finding by User ID
             if (!staffProfile) {
-                console.log(`Trying to find staff profile by User ID: ${staffId}`);
+                console.log(`[Enhanced Staff Service] Trying to find staff profile by User ID: ${staffId}`);
                 staffProfile = await ctx.prisma.staffProfile.findUnique({
                     where: { userId: staffId },
                     include: {
@@ -335,7 +335,7 @@ export async function getEnhancedStaffProfile(
                         }
                     }
                 });
-                console.log(`Staff profile found by User ID: ${!!staffProfile}`);
+                console.log(`[Enhanced Staff Service] Staff profile found by User ID: ${!!staffProfile}`);
             }
 
             if (!staffProfile) {
@@ -349,11 +349,22 @@ export async function getEnhancedStaffProfile(
                     }
                 });
 
-                console.log(`User exists: ${!!user}`);
-                console.log(`User roles: ${JSON.stringify(user?.userRoles || [])}`);
+                console.log(`[Enhanced Staff Service] User exists: ${!!user}`);
+                console.log(`[Enhanced Staff Service] User roles: ${JSON.stringify(user?.userRoles || [])}`);
 
                 if (user && user.userRoles.length > 0) {
-                    console.log(`Creating missing staff profile for user: ${user.id}`);
+                    console.log(`[Enhanced Staff Service] Creating missing staff profile for user: ${user.id} (${user.email})`);
+
+                    // Get the gym ID from the user's role
+                    const userRole = user.userRoles[0];
+                    if (!userRole) {
+                        throw new StaffManagementError(
+                            "No user role found despite length check",
+                            StaffErrorCode.STAFF_NOT_FOUND,
+                            { staffId, userId: user.id }
+                        );
+                    }
+                    const gymId = userRole.gymId;
 
                     // Create a basic staff profile for this user
                     staffProfile = await ctx.prisma.staffProfile.create({
@@ -361,10 +372,19 @@ export async function getEnhancedStaffProfile(
                             userId: user.id,
                             status: 'ACTIVE',
                             startDate: new Date(),
+                            employeeId: `EMP-${Date.now()}`, // Generate a temporary employee ID
+                            roleType: userRole.role === 'ADMIN' ? 'GYM_MANAGER' : 'STAFF',
+                            department: 'General',
                             employmentDetails: {
                                 contractType: 'FULL_TIME',
                                 salaryType: 'MONTHLY',
-                                workingHours: '40',
+                                baseSalary: 0,
+                                currency: 'INR',
+                                workingHours: {
+                                    regularHoursPerWeek: 40,
+                                    workDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
+                                    shiftType: 'DAY_SHIFT'
+                                },
                                 benefits: [],
                                 allowances: [],
                                 deductions: []
@@ -381,15 +401,22 @@ export async function getEnhancedStaffProfile(
                         }
                     });
 
-                    console.log(`Staff profile created successfully for user: ${user.id}`);
+                    console.log(`[Enhanced Staff Service] Staff profile created successfully for user: ${user.id} (Profile ID: ${staffProfile.id})`);
                 } else {
+                    const errorMessage = user
+                        ? `User found but has no staff roles. User roles: ${user.userRoles?.map(r => `${r.role}@${r.gymId}`).join(', ') || 'none'}`
+                        : `User not found with ID: ${staffId}`;
+
+                    console.error(`[Enhanced Staff Service] Staff profile lookup failed: ${errorMessage}`);
+
                     throw new StaffManagementError(
-                        "Staff profile not found",
+                        `Staff profile not found: ${errorMessage}`,
                         StaffErrorCode.STAFF_NOT_FOUND,
                         {
                             staffId,
                             userExists: !!user,
-                            userRoles: user?.userRoles?.map(r => r.role) || []
+                            userRoles: user?.userRoles?.map(r => r.role) || [],
+                            errorDetails: errorMessage
                         }
                     );
                 }
@@ -500,6 +527,14 @@ export function validateEmploymentDetails(details: EmploymentDetails): void {
     }
 
     // Validate working hours
+    if (!details.workingHours) {
+        throw new ValidationError(
+            "Working hours information is required",
+            "workingHours",
+            ValidationErrorCode.REQUIRED_FIELD
+        );
+    }
+
     if (!details.workingHours.regularHoursPerWeek || details.workingHours.regularHoursPerWeek <= 0) {
         throw new ValidationError(
             "Regular hours per week must be greater than 0",
@@ -517,6 +552,14 @@ export function validateEmploymentDetails(details: EmploymentDetails): void {
     }
 
     // Validate shift pattern
+    if (!details.shiftPattern) {
+        throw new ValidationError(
+            "Shift pattern information is required",
+            "shiftPattern",
+            ValidationErrorCode.REQUIRED_FIELD
+        );
+    }
+
     if (!Object.values(ShiftType).includes(details.shiftPattern.type)) {
         throw new ValidationError(
             "Invalid shift type",
@@ -543,31 +586,33 @@ export function validateEmploymentDetails(details: EmploymentDetails): void {
     }
 
     // Validate deduction policies
-    details.deductionPolicies.forEach((policy, index) => {
-        if (!policy.name || policy.name.trim().length === 0) {
-            throw new ValidationError(
-                "Deduction policy name is required",
-                `deductionPolicies[${index}].name`,
-                ValidationErrorCode.REQUIRED_FIELD
-            );
-        }
+    if (details.deductionPolicies && Array.isArray(details.deductionPolicies)) {
+        details.deductionPolicies.forEach((policy, index) => {
+            if (!policy.name || policy.name.trim().length === 0) {
+                throw new ValidationError(
+                    "Deduction policy name is required",
+                    `deductionPolicies[${index}].name`,
+                    ValidationErrorCode.REQUIRED_FIELD
+                );
+            }
 
-        if (!Object.values(DeductionType).includes(policy.type)) {
-            throw new ValidationError(
-                "Invalid deduction type",
-                `deductionPolicies[${index}].type`,
-                ValidationErrorCode.INVALID_ENUM_VALUE
-            );
-        }
+            if (!Object.values(DeductionType).includes(policy.type)) {
+                throw new ValidationError(
+                    "Invalid deduction type",
+                    `deductionPolicies[${index}].type`,
+                    ValidationErrorCode.INVALID_ENUM_VALUE
+                );
+            }
 
-        if (policy.amount < 0) {
-            throw new ValidationError(
-                "Deduction amount cannot be negative",
-                `deductionPolicies[${index}].amount`,
-                ValidationErrorCode.INVALID_RANGE
-            );
-        }
-    });
+            if (policy.amount < 0) {
+                throw new ValidationError(
+                    "Deduction amount cannot be negative",
+                    `deductionPolicies[${index}].amount`,
+                    ValidationErrorCode.INVALID_RANGE
+                );
+            }
+        });
+    }
 
     // Validate contract information
     if (!Object.values(ContractType).includes(details.contractType)) {
@@ -593,15 +638,15 @@ function validatePartialEmploymentDetails(
         salaryType: mergedDetails.salaryType ?? currentDetails.salaryType,
         currency: mergedDetails.currency ?? currentDetails.currency,
         workingHours: {
-            regularHoursPerWeek: mergedDetails.workingHours?.regularHoursPerWeek ?? currentDetails.workingHours.regularHoursPerWeek,
-            regularHoursPerDay: mergedDetails.workingHours?.regularHoursPerDay ?? currentDetails.workingHours.regularHoursPerDay,
-            workDays: mergedDetails.workingHours?.workDays ?? currentDetails.workingHours.workDays,
-            startTime: mergedDetails.workingHours?.startTime ?? currentDetails.workingHours.startTime,
-            endTime: mergedDetails.workingHours?.endTime ?? currentDetails.workingHours.endTime,
+            regularHoursPerWeek: mergedDetails.workingHours?.regularHoursPerWeek ?? currentDetails.workingHours?.regularHoursPerWeek ?? 40,
+            regularHoursPerDay: mergedDetails.workingHours?.regularHoursPerDay ?? currentDetails.workingHours?.regularHoursPerDay ?? 8,
+            workDays: mergedDetails.workingHours?.workDays ?? currentDetails.workingHours?.workDays ?? ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
+            startTime: mergedDetails.workingHours?.startTime ?? currentDetails.workingHours?.startTime ?? '09:00',
+            endTime: mergedDetails.workingHours?.endTime ?? currentDetails.workingHours?.endTime ?? '17:00',
         },
         shiftPattern: {
-            type: mergedDetails.shiftPattern?.type ?? currentDetails.shiftPattern.type,
-            shifts: mergedDetails.shiftPattern?.shifts ?? currentDetails.shiftPattern.shifts,
+            type: mergedDetails.shiftPattern?.type ?? currentDetails.shiftPattern?.type ?? ShiftType.DAY_SHIFT,
+            shifts: mergedDetails.shiftPattern?.shifts ?? currentDetails.shiftPattern?.shifts ?? [],
         },
         overtimeRate: mergedDetails.overtimeRate ?? currentDetails.overtimeRate,
         annualLeaveEntitlement: mergedDetails.annualLeaveEntitlement ?? currentDetails.annualLeaveEntitlement,
