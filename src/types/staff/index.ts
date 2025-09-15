@@ -9,16 +9,20 @@ export * from '../staff-roles';
 // Enhanced Staff Profiles (primary source)
 export * from '../enhanced-staff';
 
-// Attendance Management (selective exports to avoid conflicts)
 export {
-    ATTENDANCE_STATUS_LABELS, AttendanceCheckData, AttendanceFilters, AttendanceReport, AttendanceSummary,
-    BulkAttendanceUpdate,
-    Holiday, LEAVE_REQUEST_STATUS_LABELS, LEAVE_TYPE_LABELS
+    ATTENDANCE_STATUS_LABELS, LEAVE_REQUEST_STATUS_LABELS, LEAVE_TYPE_LABELS
+} from '../staff-attendance';
+export type {
+    AttendanceCheckData, AttendanceFilters, AttendanceReport, AttendanceSummary, BulkAttendanceUpdate,
+    Holiday
 } from '../staff-attendance';
 
 // Payroll Management (selective exports to avoid conflicts)
 export {
-    ADJUSTMENT_TYPE_LABELS, ApprovalHistoryEntry, BulkPayrollOperation, PAYROLL_STATUS_LABELS, PayrollApprovalWorkflow, PayrollBreakdown, PayrollCalculationInput,
+    ADJUSTMENT_TYPE_LABELS, PAYROLL_STATUS_LABELS
+} from '../staff-payroll';
+export type {
+    ApprovalHistoryEntry, BulkPayrollOperation, PayrollApprovalWorkflow, PayrollBreakdown, PayrollCalculationInput,
     PayrollCalculationResult, PayrollDispute, PayrollExportData, PayrollFilters
 } from '../staff-payroll';
 
@@ -31,12 +35,11 @@ export type {
 } from '../enhanced-staff';
 
 export type {
-    AttendanceFilters, AttendanceRecord, AttendanceSummary, LeaveRequest
+    AttendanceRecord, LeaveRequest
 } from '../staff-attendance';
 
 export type {
-    PayrollCalculationResult,
-    PayrollFilters, PayrollRecord,
+    PayrollRecord,
     PayrollSummary
 } from '../staff-payroll';
 

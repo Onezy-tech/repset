@@ -43,7 +43,7 @@ export default function StaffFilters({
   const statuses = Array.from(new Set(staff.map(s => s.status)));
   const enhancedStatuses = Object.values(StaffStatus);
   const locations = Array.from(new Set(staff.flatMap(s => s.locations || [])));
-  const departments = Array.from(new Set(staff.map(s => s.department).filter(Boolean)));
+  const departments = Array.from(new Set(staff.map(s => s.department).filter((dept): dept is string => Boolean(dept))));
   const contractTypes = Object.values(ContractType);
   const attendanceStatuses = Object.values(AttendanceStatus);
 
