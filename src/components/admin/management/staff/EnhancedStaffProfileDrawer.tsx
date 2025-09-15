@@ -46,7 +46,19 @@ export default function EnhancedStaffProfileDrawer({
         { staffId: staffId! },
         {
             enabled: !!staffId && isOpen,
-            retry: 2
+            retry: false, // Don't retry on 404/500 errors
+            onError: (error: any) => {
+                console.error('Failed to fetch staff profile:', error);
+                if (error.message === 'Staff profile not found') {
+                    toast.error('Staff profile not found', {
+                        description: 'The requested staff profile could not be found.'
+                    });
+                } else {
+                    toast.error('Failed to load staff profile', {
+                        description: 'An error occurred while loading the staff profile.'
+                    });
+                }
+            }
         }
     ) ?? { data: null, isLoading: false, error: null, refetch: () => { } };
 

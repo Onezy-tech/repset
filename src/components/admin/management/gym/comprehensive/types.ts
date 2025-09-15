@@ -61,6 +61,7 @@ export interface GymSwitcherItem {
  */
 export interface StaffMember {
   id: string;
+  staffProfileId?: string; // Add staff profile ID for enhanced profile lookup
   gymId: string;
   role: GymRole;
   roleDefinition?: string; // Optional since it can be undefined from API

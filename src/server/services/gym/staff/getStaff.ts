@@ -111,6 +111,7 @@ export async function getStaff(
 
         return {
           id: userRole.user.id,
+          staffProfileId: staffProfile?.id, // Add staff profile ID for enhanced profile lookup
           user: {
             id: userRole.user.id,
             name: userRole.user.name,
@@ -138,6 +139,7 @@ export async function getStaff(
       // Add pending staff invites
       const pendingStaff = staffInvites.map((invite) => ({
         id: invite.id,
+        staffProfileId: invite.createdStaffProfileId || undefined, // Use created staff profile ID if available
         user: {
           id: invite.id,
           name: invite.name,

@@ -299,7 +299,7 @@ export default function AdminStaffPage() {
                   setSortOrder('asc');
                 }
               }}
-              onStaffClick={(staff) => setSelectedStaffProfileId(staff.id)}
+              onStaffClick={(staff) => setSelectedStaffProfileId(staff.staffProfileId || staff.id)}
               onStaffUpdate={handleStaffUpdate}
               onViewAttendance={handleViewAttendance}
               onViewPayroll={handleViewPayroll}

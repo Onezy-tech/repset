@@ -173,7 +173,23 @@ export async function updateEnhancedStaffProfile(
                 include: { user: true }
             });
 
-            return mapToEnhancedStaffProfile(updatedStaff, existingStaff.user, existingStaff.user.id);
+            // Get the gym ID from the user's staff role
+            const staffRole = await ctx.prisma.userRole.findFirst({
+                where: {
+                    userId: existingStaff.userId,
+                    role: 'STAFF'
+                }
+            });
+
+            if (!staffRole) {
+                throw new StaffManagementError(
+                    "Staff role not found for user",
+                    StaffErrorCode.STAFF_NOT_FOUND,
+                    { staffId, userId: existingStaff.userId }
+                );
+            }
+
+            return mapToEnhancedStaffProfile(updatedStaff, existingStaff.user, staffRole.gymId);
         },
         {
             operationName: "updateEnhancedStaffProfile",
@@ -286,20 +302,113 @@ export async function getEnhancedStaffProfile(
 ): Promise<EnhancedStaffProfile> {
     return withServiceErrorHandling(
         async () => {
-            const staffProfile = await ctx.prisma.staffProfile.findUnique({
+            console.log(`Looking for staff profile with ID: ${staffId}`);
+            
+            // First try to find by StaffProfile ID
+            let staffProfile = await ctx.prisma.staffProfile.findUnique({
                 where: { id: staffId },
-                include: { user: true }
+                include: {
+                    user: {
+                        include: {
+                            userRoles: {
+                                where: { role: { in: ['STAFF', 'ADMIN'] } }
+                            }
+                        }
+                    }
+                }
             });
 
+            console.log(`Staff profile found by ID: ${!!staffProfile}`);
+
+            // If not found by StaffProfile ID, try finding by User ID
             if (!staffProfile) {
+                console.log(`Trying to find staff profile by User ID: ${staffId}`);
+                staffProfile = await ctx.prisma.staffProfile.findUnique({
+                    where: { userId: staffId },
+                    include: {
+                        user: {
+                            include: {
+                                userRoles: {
+                                    where: { role: { in: ['STAFF', 'ADMIN'] } }
+                                }
+                            }
+                        }
+                    }
+                });
+                console.log(`Staff profile found by User ID: ${!!staffProfile}`);
+            }
+
+            if (!staffProfile) {
+                // Check if user exists and has staff role, then create profile if missing
+                const user = await ctx.prisma.user.findUnique({
+                    where: { id: staffId },
+                    include: {
+                        userRoles: {
+                            where: { role: { in: ['STAFF', 'ADMIN'] } }
+                        }
+                    }
+                });
+                
+                console.log(`User exists: ${!!user}`);
+                console.log(`User roles: ${JSON.stringify(user?.userRoles || [])}`);
+                
+                if (user && user.userRoles.length > 0) {
+                    console.log(`Creating missing staff profile for user: ${user.id}`);
+                    
+                    // Create a basic staff profile for this user
+                    staffProfile = await ctx.prisma.staffProfile.create({
+                        data: {
+                            userId: user.id,
+                            status: 'ACTIVE',
+                            startDate: new Date(),
+                            employmentDetails: {
+                                contractType: 'FULL_TIME',
+                                salaryType: 'MONTHLY',
+                                workingHours: '40',
+                                benefits: [],
+                                allowances: [],
+                                deductions: []
+                            }
+                        },
+                        include: {
+                            user: {
+                                include: {
+                                    userRoles: {
+                                        where: { role: { in: ['STAFF', 'ADMIN'] } }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    
+                    console.log(`Staff profile created successfully for user: ${user.id}`);
+                } else {
+                    throw new StaffManagementError(
+                        "Staff profile not found",
+                        StaffErrorCode.STAFF_NOT_FOUND,
+                        { 
+                            staffId, 
+                            userExists: !!user,
+                            userRoles: user?.userRoles?.map(r => r.role) || []
+                        }
+                    );
+                }
+            }
+
+            // Get the gym ID from the user's staff role (including ADMIN role)
+            const staffRole = staffProfile.user.userRoles.find(role => 
+                role.role === 'STAFF' || role.role === 'ADMIN'
+            );
+            if (!staffRole) {
                 throw new StaffManagementError(
-                    "Staff profile not found",
+                    "Staff role not found for user",
                     StaffErrorCode.STAFF_NOT_FOUND,
-                    { staffId }
+                    { staffId, userId: staffProfile.userId }
                 );
             }
 
-            return mapToEnhancedStaffProfile(staffProfile, staffProfile.user, staffProfile.user.id);
+            console.log(`Staff profile found successfully for user: ${staffProfile.userId}`);
+            return mapToEnhancedStaffProfile(staffProfile, staffProfile.user, staffRole.gymId);
         },
         {
             operationName: "getEnhancedStaffProfile",
