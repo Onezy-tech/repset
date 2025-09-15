@@ -777,6 +777,37 @@ export const enhancedStaffRouter = router({
             );
         }),
 
+    // Leave Request Management
+    getLeaveRequests: protectedProcedure
+        .input(z.object({
+            staffId: z.string()
+        }))
+        .query(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const leaveRequests = await ctx.prisma.staffLeaveRequest.findMany({
+                        where: {
+                            staffId: input.staffId
+                        },
+                        orderBy: {
+                            createdAt: 'desc'
+                        }
+                    });
+
+                    return createApiResponse(leaveRequests, "Leave requests retrieved successfully");
+                },
+                {
+                    operationName: "getLeaveRequests",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
     // Real-time Attendance Sync Endpoints
     syncAttendanceData: protectedProcedure
         .input(z.object({
@@ -813,16 +844,305 @@ export const enhancedStaffRouter = router({
                         },
                         orderBy: {
                             updatedAt: 'desc'
-                        }
+                        },
+                        take: 50 // Limit to prevent large payloads
                     });
 
-                    return createApiResponse({
-                        updates: attendanceUpdates,
+                    const syncData = {
+                        attendanceUpdates,
+                        pendingUpdates: attendanceUpdates.length,
                         syncTimestamp: new Date()
-                    }, "Attendance data synchronized successfully");
+                    };
+
+                    return createApiResponse(syncData, "Attendance data synced successfully");
                 },
                 {
                     operationName: "syncAttendanceData",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    // Manual attendance record creation for admin
+    createAttendanceRecord: protectedProcedure
+        .input(z.object({
+            staffId: z.string(),
+            gymId: z.string(),
+            date: z.date(),
+            checkInTime: z.date().optional(),
+            checkOutTime: z.date().optional(),
+            status: z.nativeEnum(AttendanceStatus),
+            notes: z.string().optional()
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Calculate hours if both check-in and check-out are provided
+                    let regularHours = 0;
+                    let overtimeHours = 0;
+                    let totalHours = 0;
+
+                    if (input.checkInTime && input.checkOutTime) {
+                        const timeDiff = input.checkOutTime.getTime() - input.checkInTime.getTime();
+                        totalHours = timeDiff / (1000 * 60 * 60); // Convert to hours
+                        regularHours = Math.min(totalHours, 8); // Assume 8 hours regular
+                        overtimeHours = Math.max(0, totalHours - 8);
+                    }
+
+                    const attendanceRecord = await ctx.prisma.staffAttendance.upsert({
+                        where: {
+                            staffId_gymId_date: {
+                                staffId: input.staffId,
+                                gymId: input.gymId,
+                                date: input.date
+                            }
+                        },
+                        update: {
+                            checkInTime: input.checkInTime,
+                            checkOutTime: input.checkOutTime,
+                            attendanceStatus: input.status,
+                            regularHours,
+                            overtimeHours,
+                            totalHours,
+                            notes: input.notes,
+                            recordedBy: ctx.user.id,
+                            updatedAt: new Date()
+                        },
+                        create: {
+                            staffId: input.staffId,
+                            gymId: input.gymId,
+                            date: input.date,
+                            checkInTime: input.checkInTime,
+                            checkOutTime: input.checkOutTime,
+                            attendanceStatus: input.status,
+                            regularHours,
+                            overtimeHours,
+                            totalHours,
+                            notes: input.notes,
+                            recordedBy: ctx.user.id
+                        }
+                    });
+
+                    return createApiResponse(attendanceRecord, "Attendance record created successfully");
+                },
+                {
+                    operationName: "createAttendanceRecord",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    // Bulk attendance update for admin
+    bulkUpdateAttendance: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            updates: z.array(z.object({
+                staffId: z.string(),
+                date: z.date(),
+                status: z.nativeEnum(AttendanceStatus),
+                checkInTime: z.date().optional(),
+                checkOutTime: z.date().optional(),
+                notes: z.string().optional()
+            }))
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const results = [];
+
+                    for (const update of input.updates) {
+                        // Calculate hours if both times are provided
+                        let regularHours = 0;
+                        let overtimeHours = 0;
+                        let totalHours = 0;
+
+                        if (update.checkInTime && update.checkOutTime) {
+                            const timeDiff = update.checkOutTime.getTime() - update.checkInTime.getTime();
+                            totalHours = timeDiff / (1000 * 60 * 60);
+                            regularHours = Math.min(totalHours, 8);
+                            overtimeHours = Math.max(0, totalHours - 8);
+                        }
+
+                        const record = await ctx.prisma.staffAttendance.upsert({
+                            where: {
+                                staffId_gymId_date: {
+                                    staffId: update.staffId,
+                                    gymId: input.gymId,
+                                    date: update.date
+                                }
+                            },
+                            update: {
+                                checkInTime: update.checkInTime,
+                                checkOutTime: update.checkOutTime,
+                                attendanceStatus: update.status,
+                                regularHours,
+                                overtimeHours,
+                                totalHours,
+                                notes: update.notes,
+                                recordedBy: ctx.user.id,
+                                updatedAt: new Date()
+                            },
+                            create: {
+                                staffId: update.staffId,
+                                gymId: input.gymId,
+                                date: update.date,
+                                checkInTime: update.checkInTime,
+                                checkOutTime: update.checkOutTime,
+                                attendanceStatus: update.status,
+                                regularHours,
+                                overtimeHours,
+                                totalHours,
+                                notes: update.notes,
+                                recordedBy: ctx.user.id
+                            }
+                        });
+
+                        results.push(record);
+                    }
+
+                    return createApiResponse(results, `${results.length} attendance records updated successfully`);
+                },
+                {
+                    operationName: "bulkUpdateAttendance",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+
+
+    // Attendance reporting
+    generateAttendanceReport: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            startDate: z.date(),
+            endDate: z.date(),
+            staffIds: z.array(z.string()).optional()
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    const whereClause: any = {
+                        gymId: input.gymId,
+                        date: {
+                            gte: input.startDate,
+                            lte: input.endDate
+                        }
+                    };
+
+                    if (input.staffIds?.length) {
+                        whereClause.staffId = { in: input.staffIds };
+                    }
+
+                    const attendanceRecords = await ctx.prisma.staffAttendance.findMany({
+                        where: whereClause,
+                        include: {
+                            staff: {
+                                include: {
+                                    user: {
+                                        select: {
+                                            name: true,
+                                            email: true
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        orderBy: [
+                            { staffId: 'asc' },
+                            { date: 'asc' }
+                        ]
+                    });
+
+                    // Generate summary statistics
+                    const staffSummaries = new Map();
+                    let totalWorkingHours = 0;
+                    let totalOvertimeHours = 0;
+
+                    attendanceRecords.forEach(record => {
+                        const staffId = record.staffId;
+                        if (!staffSummaries.has(staffId)) {
+                            staffSummaries.set(staffId, {
+                                staffId,
+                                staffName: record.staff.user.name,
+                                totalHours: 0,
+                                regularHours: 0,
+                                overtimeHours: 0,
+                                daysPresent: 0,
+                                daysAbsent: 0,
+                                daysOnLeave: 0,
+                                lateArrivals: 0,
+                                earlyDepartures: 0
+                            });
+                        }
+
+                        const summary = staffSummaries.get(staffId);
+                        summary.totalHours += record.totalHours?.toNumber() || 0;
+                        summary.regularHours += record.regularHours?.toNumber() || 0;
+                        summary.overtimeHours += record.overtimeHours?.toNumber() || 0;
+
+                        switch (record.attendanceStatus) {
+                            case AttendanceStatus.PRESENT:
+                                summary.daysPresent++;
+                                break;
+                            case AttendanceStatus.LATE:
+                                summary.daysPresent++;
+                                summary.lateArrivals++;
+                                break;
+                            case AttendanceStatus.EARLY_DEPARTURE:
+                                summary.daysPresent++;
+                                summary.earlyDepartures++;
+                                break;
+                            case AttendanceStatus.ABSENT:
+                                summary.daysAbsent++;
+                                break;
+                            case AttendanceStatus.ON_LEAVE:
+                                summary.daysOnLeave++;
+                                break;
+                        }
+
+                        totalWorkingHours += record.regularHours?.toNumber() || 0;
+                        totalOvertimeHours += record.overtimeHours?.toNumber() || 0;
+                    });
+
+                    const report = {
+                        reportId: `report_${Date.now()}`,
+                        gymId: input.gymId,
+                        period: {
+                            startDate: input.startDate,
+                            endDate: input.endDate
+                        },
+                        staffSummaries: Array.from(staffSummaries.values()),
+                        overallStats: {
+                            totalStaff: staffSummaries.size,
+                            averageAttendanceRate: staffSummaries.size > 0 ?
+                                Array.from(staffSummaries.values()).reduce((sum, s) => sum + (s.daysPresent / (s.daysPresent + s.daysAbsent + s.daysOnLeave) * 100), 0) / staffSummaries.size : 0,
+                            totalWorkingHours,
+                            totalOvertimeHours
+                        },
+                        generatedAt: new Date(),
+                        generatedBy: ctx.user.id
+                    };
+
+                    return createApiResponse(report, "Attendance report generated successfully");
+                },
+                {
+                    operationName: "generateAttendanceReport",
                     userId: ctx.user?.id,
                     requestId: ctx.requestId
                 }

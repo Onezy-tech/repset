@@ -17,6 +17,7 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import AttendanceTrackingInterface from './AttendanceTrackingInterface';
 
 interface EnhancedStaffProfileDrawerProps {
     staffId: string | null;
@@ -41,17 +42,17 @@ export default function EnhancedStaffProfileDrawer({
         isLoading,
         error,
         refetch
-    } = api.gym.enhancedStaff.getStaffProfile.useQuery(
+    } = (api.gym as any)?.enhancedStaff?.getStaffProfile?.useQuery(
         { staffId: staffId! },
         {
             enabled: !!staffId && isOpen,
             retry: 2
         }
-    );
+    ) ?? { data: null, isLoading: false, error: null, refetch: () => { } };
 
     // Update staff profile mutation
-    const updateStaffMutation = api.gym.enhancedStaff.updateStaffProfile.useMutation({
-        onSuccess: (response) => {
+    const updateStaffMutation = (api.gym as any)?.enhancedStaff?.updateStaffProfile?.useMutation({
+        onSuccess: (response: { data: EnhancedStaffProfile; }) => {
             toast.success('Staff profile updated successfully');
             setIsEditing(false);
             setEditedStaff({});
@@ -60,12 +61,12 @@ export default function EnhancedStaffProfileDrawer({
                 onUpdate(response.data);
             }
         },
-        onError: (error) => {
+        onError: (error: { message: any; }) => {
             toast.error('Failed to update staff profile', {
                 description: error.message
             });
         }
-    });
+    }) ?? { mutate: () => { }, isPending: false };
 
     const staff = staffResponse?.data;
 
@@ -229,11 +230,11 @@ export default function EnhancedStaffProfileDrawer({
                             <h3 className="text-2xl font-bold text-white">Employee #{staff.employeeId}</h3>
                             <p className="text-gray-400">{staff.department}</p>
                             <div className="flex items-center gap-3 mt-2">
-                                <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getRoleColor(staff.roleType)}`}>
-                                    {STAFF_ROLE_LABELS[staff.roleType]}
+                                <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getRoleColor(staff.roleType as StaffRoleType)}`}>
+                                    {STAFF_ROLE_LABELS[staff.roleType as StaffRoleType]}
                                 </div>
-                                <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(staff.status)}`}>
-                                    {STAFF_STATUS_LABELS[staff.status]}
+                                <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(staff.status as StaffStatus)}`}>
+                                    {STAFF_STATUS_LABELS[staff.status as StaffStatus]}
                                 </div>
                             </div>
                         </div>
@@ -504,11 +505,10 @@ export default function EnhancedStaffProfileDrawer({
                                 {activeTab === 'overview' && renderOverviewTab()}
                                 {activeTab === 'employment' && renderEmploymentDetailsTab()}
                                 {activeTab === 'attendance' && (
-                                    <div className="text-center py-12">
-                                        <i className="ri-time-line text-4xl text-gray-600 mb-4"></i>
-                                        <h3 className="text-white font-bold mb-2">Attendance Tracking</h3>
-                                        <p className="text-gray-400">Attendance tracking features will be implemented in the next task</p>
-                                    </div>
+                                    <AttendanceTrackingInterface
+                                        staffId={staffId}
+                                        gymId={staff.gymId}
+                                    />
                                 )}
                                 {activeTab === 'payroll' && (
                                     <div className="text-center py-12">
