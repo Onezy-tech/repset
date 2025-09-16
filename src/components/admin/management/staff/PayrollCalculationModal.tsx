@@ -116,7 +116,7 @@ export function PayrollCalculationModal({
                                     <SelectItem key={staff.id} value={staff.id}>
                                         <div className="flex items-center gap-2">
                                             <User className="h-4 w-4" />
-                                            <span>{staff.user.name || staff.user.email}</span>
+                                            <span>{staff.user?.name || staff.user?.email || 'Unknown User'}</span>
                                         </div>
                                     </SelectItem>
                                 ))}
@@ -171,11 +171,11 @@ export function PayrollCalculationModal({
                                 <div className="space-y-2 text-sm">
                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">Name:</span>
-                                        <span className="font-medium">{selectedStaff.user.name || "Unknown"}</span>
+                                        <span className="font-medium">{selectedStaff.user?.name || "Unknown"}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">Email:</span>
-                                        <span className="font-medium">{selectedStaff.user.email}</span>
+                                        <span className="font-medium">{selectedStaff.user?.email || "Unknown"}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-muted-foreground">Role:</span>

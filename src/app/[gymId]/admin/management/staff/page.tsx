@@ -9,13 +9,11 @@ import StaffFilters from '@/components/admin/management/staff/StaffFilters';
 import StaffStats from '@/components/admin/management/staff/StaffStats';
 import StaffTable from '@/components/admin/management/staff/StaffTable';
 import { GymRole } from '@prisma/client';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@radix-ui/react-tabs';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { StaffMember } from '../../../../../components/admin/management/gym/comprehensive';
-import { PayrollDashboard } from '../../../../../components/admin/management/staff/PayrollDashboard';
 import { api } from '../../../../../trpc';
 
 export default function AdminStaffPage() {
@@ -39,7 +37,6 @@ export default function AdminStaffPage() {
   const [selectedStaffProfileId, setSelectedStaffProfileId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'name' | 'role' | 'startDate' | 'salary'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-  const [activeTab, setActiveTab] = useState('staff');
 
   // Fetch staff data from API
   const {
@@ -204,25 +201,23 @@ export default function AdminStaffPage() {
           </div>
         </motion.div>
 
-        {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 bg-gray-800 border border-gray-700">
-            <TabsTrigger
-              value="staff"
-              className="data-[state=active]:bg-red-500 data-[state=active]:text-white text-gray-300"
-            >
-              Staff Management
-            </TabsTrigger>
-            <TabsTrigger
-              value="payroll"
-              className="data-[state=active]:bg-red-500 data-[state=active]:text-white text-gray-300"
-            >
-              Payroll Management
-            </TabsTrigger>
-          </TabsList>
+        {/* Header with info */}
+        <div className="bg-gray-800/30 rounded-xl p-4 mb-6">
+          <div className="flex items-start gap-3">
+            <i className="ri-information-line text-blue-400 text-lg mt-0.5"></i>
+            <div>
+              <h3 className="text-white font-semibold mb-1">Simplified Staff Management</h3>
+              <p className="text-gray-300 text-sm">
+                This system focuses on essential staff management features: basic info, attendance tracking, and manual payment records.
+              </p>
+              <p className="text-gray-400 text-xs mt-1">
+                Advanced payroll automation and leave management will be added in future updates.
+              </p>
+            </div>
+          </div>
+        </div>
 
-          <TabsContent value="staff" className="space-y-6">
-            {/* Stats */}
+        {/* Stats */}
             <StaffStats
               staff={staff}
               stats={staffStats}
@@ -304,12 +299,27 @@ export default function AdminStaffPage() {
                   id: staff.id,
                   staffProfileId: staff.staffProfileId,
                   userId: staff.user?.id,
-                  name: staff.user?.name || staff.user?.email
+                  name: staff.user?.name || staff.user?.email,
+                  role: staff.role,
+                  status: staff.status
                 });
-                // Try staffProfileId first, then user.id, then staff.id as fallback
-                const staffId = staff.staffProfileId || staff.user?.id || staff.id;
-                console.log('Using staffId for profile:', staffId);
-                setSelectedStaffProfileId(staffId);
+                
+                // Try to open profile using staffProfileId first, then fallback to userId
+                if (staff.staffProfileId) {
+                  console.log('Using staffProfileId:', staff.staffProfileId);
+                  setSelectedStaffProfileId(staff.staffProfileId);
+                } else if (staff.user?.id) {
+                  // Use userId as fallback - the service will handle creating missing profiles
+                  console.log('Using userId as fallback:', staff.user.id);
+                  setSelectedStaffProfileId(staff.user.id);
+                } else {
+                  // No valid ID available
+                  toast.error('Unable to Open Profile', {
+                    description: `Could not open profile for ${staff.user?.name || staff.user?.email}. Missing user information.`,
+                    duration: 5000
+                  });
+                  console.log('No valid ID available for staff:', staff.user?.email);
+                }
               }}
               onStaffUpdate={handleStaffUpdate}
               onViewAttendance={handleViewAttendance}
@@ -345,12 +355,6 @@ export default function AdminStaffPage() {
                 toast.success('Staff profile updated successfully');
               }}
             />
-          </TabsContent>
-
-          <TabsContent value="payroll" className="space-y-6">
-            <PayrollDashboard gymId={gymId} />
-          </TabsContent>
-        </Tabs>
       </div>
     </div>
   );

@@ -255,7 +255,7 @@ export function PayoutHistoryView({ gymId }: PayoutHistoryViewProps) {
                                     <SelectItem value="">All staff</SelectItem>
                                     {staffMembers?.data?.staff?.map((staff) => (
                                         <SelectItem key={staff.id} value={staff.id}>
-                                            {staff.user.name || staff.user.email}
+                                            {staff.user?.name || staff.user?.email || 'Unknown User'}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>

@@ -98,7 +98,8 @@ export enum ShiftType {
 export const SHIFT_TYPE_LABELS: Record<ShiftType, string> = {
     [ShiftType.FIXED]: 'Fixed Schedule',
     [ShiftType.ROTATING]: 'Rotating Shifts',
-    [ShiftType.FLEXIBLE]: 'Flexible Hours'
+    [ShiftType.FLEXIBLE]: 'Flexible Hours',
+    [ShiftType.DAY_SHIFT]: 'Day Shift'
 };
 
 /**

@@ -21,6 +21,8 @@ import { attendanceRouter as staffAttendanceRouter } from "./staff/attendanceRou
 import { enhancedStaffRouter } from "./staff/enhancedStaffRouter";
 import { gymStaffRouter } from "./staff/gymStaff";
 import { payrollRouter } from "./staff/payrollRouter";
+import { simplifiedAttendanceRouter } from "./staff/simplifiedAttendanceRouter";
+import { paymentTrackingRouter } from "./staff/paymentTrackingRouter";
 import { roleRouter } from "./staff/roleRouter";
 import { staffInvitesRouter } from "./staff/staffInvites";
 import { gymStatusRouter } from "./status";
@@ -46,6 +48,8 @@ export const gymRouter = router({
   staffInvites: staffInvitesRouter,
   enhancedStaff: enhancedStaffRouter,
   staffAttendance: staffAttendanceRouter,
+  simplifiedAttendance: simplifiedAttendanceRouter,
+  paymentTracking: paymentTrackingRouter,
   payroll: payrollRouter,
   roles: roleRouter,
   invites: invitesRouter,

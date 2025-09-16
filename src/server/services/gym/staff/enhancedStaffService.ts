@@ -339,7 +339,7 @@ export async function getEnhancedStaffProfile(
             }
 
             if (!staffProfile) {
-                // Check if user exists and has staff role, then create profile if missing
+                // Check if user exists and has staff/admin role, then create profile if missing
                 const user = await ctx.prisma.user.findUnique({
                     where: { id: staffId },
                     include: {
@@ -351,6 +351,74 @@ export async function getEnhancedStaffProfile(
 
                 console.log(`[Enhanced Staff Service] User exists: ${!!user}`);
                 console.log(`[Enhanced Staff Service] User roles: ${JSON.stringify(user?.userRoles || [])}`);
+
+                // If user doesn't exist, check if there's a pending staff invite
+                if (!user) {
+                    console.log(`[Enhanced Staff Service] User not found, checking for staff invites with ID: ${staffId}`);
+                    
+                    // Try to find a staff invite that matches this ID or related email
+                    const staffInvite = await ctx.prisma.staffInvite.findUnique({
+                        where: { id: staffId }
+                    }).catch(() => {
+                        // If not found by ID, return null
+                        return null;
+                    });
+
+                    if (staffInvite) {
+                        console.log(`[Enhanced Staff Service] Found staff invite: ${staffInvite.email} (${staffInvite.inviteStatus})`);
+                        
+                        // Create a mock user object for the invite
+                        const mockUser = {
+                            id: staffId,
+                            name: staffInvite.name || 'Pending User',
+                            email: staffInvite.email,
+                            imageUrl: null,
+                            clerkId: `temp_invite_${staffId}`
+                        };
+
+                        // Return a mock staff profile for pending invites
+                        return {
+                            id: staffId,
+                            userId: staffId,
+                            gymId: staffInvite.gymId,
+                            employeeId: `INVITE-${staffInvite.id.slice(-8)}`,
+                            startDate: staffInvite.createdAt,
+                            endDate: undefined,
+                            status: 'PENDING' as any,
+                            roleType: staffInvite.role === 'ADMIN' ? 'GYM_MANAGER' : 'STAFF',
+                            department: 'Pending',
+                            phoneNumber: staffInvite.phone || null,
+                            employmentDetails: {
+                                contractType: 'FULL_TIME',
+                                salaryType: 'MONTHLY',
+                                baseSalary: 0,
+                                currency: 'INR',
+                                workingHours: {
+                                    regularHoursPerWeek: 40,
+                                    regularHoursPerDay: 8,
+                                    workDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
+                                    startTime: '09:00',
+                                    endTime: '17:00'
+                                },
+                                shiftPattern: {
+                                    type: 'DAY_SHIFT',
+                                    shifts: []
+                                },
+                                overtimeRate: 1.5,
+                                annualLeaveEntitlement: 21,
+                                sickLeaveEntitlement: 10,
+                                paidHolidays: [],
+                                deductionPolicies: [],
+                                benefits: [],
+                                probationPeriod: 90,
+                                noticePeriod: 30
+                            },
+                            user: mockUser,
+                            createdAt: staffInvite.createdAt,
+                            updatedAt: staffInvite.updatedAt
+                        } as EnhancedStaffProfile;
+                    }
+                }
 
                 if (user && user.userRoles.length > 0) {
                     console.log(`[Enhanced Staff Service] Creating missing staff profile for user: ${user.id} (${user.email})`);
@@ -366,15 +434,42 @@ export async function getEnhancedStaffProfile(
                     }
                     const gymId = userRole.gymId;
 
+                    // Determine role type and status based on user role
+                    let roleType = 'STAFF' as any;
+                    let status = 'ACTIVE' as any;
+                    
+                    if (userRole.role === 'ADMIN') {
+                        roleType = 'GYM_MANAGER';
+                        status = 'ACTIVE';
+                    } else {
+                        // For staff members, check if they're pending (invited but not onboarded)
+                        const staffInvite = await ctx.prisma.staffInvite.findFirst({
+                            where: {
+                                email: user.email,
+                                inviteStatus: 'PENDING'
+                            }
+                        });
+                        
+                        if (staffInvite) {
+                            status = 'PENDING';
+                        } else {
+                            status = 'ACTIVE';
+                        }
+                    }
+
+                    // Generate employee ID with role prefix
+                    const rolePrefix = roleType === 'GYM_MANAGER' ? 'MGR' : 'EMP';
+                    const employeeId = `${rolePrefix}-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+
                     // Create a basic staff profile for this user
                     staffProfile = await ctx.prisma.staffProfile.create({
                         data: {
                             userId: user.id,
-                            status: 'ACTIVE',
+                            status,
                             startDate: new Date(),
-                            employeeId: `EMP-${Date.now()}`, // Generate a temporary employee ID
-                            roleType: userRole.role === 'ADMIN' ? 'GYM_MANAGER' : 'STAFF',
-                            department: 'General',
+                            employeeId,
+                            roleType,
+                            department: userRole.role === 'ADMIN' ? 'Management' : 'General',
                             employmentDetails: {
                                 contractType: 'FULL_TIME',
                                 salaryType: 'MONTHLY',
@@ -382,12 +477,23 @@ export async function getEnhancedStaffProfile(
                                 currency: 'INR',
                                 workingHours: {
                                     regularHoursPerWeek: 40,
+                                    regularHoursPerDay: 8,
                                     workDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
-                                    shiftType: 'DAY_SHIFT'
+                                    startTime: '09:00',
+                                    endTime: '17:00'
                                 },
+                                shiftPattern: {
+                                    type: 'DAY_SHIFT',
+                                    shifts: []
+                                },
+                                overtimeRate: 1.5,
+                                annualLeaveEntitlement: userRole.role === 'ADMIN' ? 25 : 21,
+                                sickLeaveEntitlement: 10,
+                                paidHolidays: [],
+                                deductionPolicies: [],
                                 benefits: [],
-                                allowances: [],
-                                deductions: []
+                                probationPeriod: userRole.role === 'ADMIN' ? 0 : 90,
+                                noticePeriod: userRole.role === 'ADMIN' ? 60 : 30
                             }
                         },
                         include: {
@@ -401,10 +507,10 @@ export async function getEnhancedStaffProfile(
                         }
                     });
 
-                    console.log(`[Enhanced Staff Service] Staff profile created successfully for user: ${user.id} (Profile ID: ${staffProfile.id})`);
+                    console.log(`[Enhanced Staff Service] Staff profile created successfully for ${userRole.role} user: ${user.id} (Profile ID: ${staffProfile.id}, Status: ${status})`);
                 } else {
                     const errorMessage = user
-                        ? `User found but has no staff roles. User roles: ${user.userRoles?.map(r => `${r.role}@${r.gymId}`).join(', ') || 'none'}`
+                        ? `User found but has no staff/admin roles. User roles: ${user.userRoles?.map(r => `${r.role}@${r.gymId}`).join(', ') || 'none'}`
                         : `User not found with ID: ${staffId}`;
 
                     console.error(`[Enhanced Staff Service] Staff profile lookup failed: ${errorMessage}`);
@@ -706,6 +812,15 @@ function mapToEnhancedStaffProfile(
         roleType: staffProfile.roleType as StaffRoleType,
         department: staffProfile.department || '',
         employmentDetails: staffProfile.employmentDetails as EmploymentDetails,
+        phoneNumber: staffProfile.phoneNumber || null,
+        // Include user information
+        user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            imageUrl: user.imageUrl,
+            clerkId: user.clerkId
+        },
         createdAt: staffProfile.createdAt,
         updatedAt: staffProfile.updatedAt
     };

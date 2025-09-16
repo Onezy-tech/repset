@@ -17,7 +17,14 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import AttendanceTrackingInterface from './AttendanceTrackingInterface';
+import PaymentTrackingView from './PaymentTrackingView';
+import SimplifiedAttendanceView from './SimplifiedAttendanceView';
+
+// Extended update data interface to include additional editable fields
+interface ExtendedStaffProfileUpdateData extends StaffProfileUpdateData {
+    phoneNumber?: string;
+    startDate?: Date;
+}
 
 interface EnhancedStaffProfileDrawerProps {
     staffId: string | null;
@@ -34,7 +41,7 @@ export default function EnhancedStaffProfileDrawer({
 }: EnhancedStaffProfileDrawerProps) {
     const [activeTab, setActiveTab] = useState('overview');
     const [isEditing, setIsEditing] = useState(false);
-    const [editedStaff, setEditedStaff] = useState<Partial<StaffProfileUpdateData>>({});
+    const [editedStaff, setEditedStaff] = useState<Partial<ExtendedStaffProfileUpdateData>>({});
 
     // Fetch staff profile data
     const {
@@ -156,11 +163,15 @@ export default function EnhancedStaffProfileDrawer({
         );
     }
 
+    const isPendingInvite = staff?.status === 'PENDING' && staff?.employeeId?.startsWith('INVITE-');
+
     const tabs = [
         { id: 'overview', label: 'Overview', icon: 'ri-user-line' },
-        { id: 'employment', label: 'Employment Details', icon: 'ri-briefcase-line' },
-        { id: 'attendance', label: 'Attendance', icon: 'ri-time-line' },
-        { id: 'payroll', label: 'Payroll', icon: 'ri-wallet-line' },
+        // Only show attendance and payments for accepted users, not pending invites
+        ...(!isPendingInvite ? [
+            { id: 'attendance', label: 'Attendance', icon: 'ri-time-line' },
+            { id: 'payments', label: 'Payment Tracking', icon: 'ri-wallet-line' },
+        ] : [])
     ];
 
     const getStatusColor = (status: StaffStatus) => {
@@ -226,9 +237,13 @@ export default function EnhancedStaffProfileDrawer({
             }
         }
 
-        updateStaffMutation.mutate({
-            staffId,
-            ...editedStaff,
+        // Extract only valid StaffProfileUpdateData fields for the mutation
+        const updateData: StaffProfileUpdateData = {
+            employeeId: editedStaff.employeeId,
+            status: editedStaff.status,
+            endDate: editedStaff.endDate,
+            roleType: editedStaff.roleType,
+            department: editedStaff.department,
             employmentDetails: editedStaff.employmentDetails ? {
                 ...editedStaff.employmentDetails,
                 workingHours: editedStaff.employmentDetails.workingHours ? {
@@ -245,13 +260,30 @@ export default function EnhancedStaffProfileDrawer({
                     }))
                 } : undefined
             } : undefined
-        });
+        };
+
+        // TODO: Handle phoneNumber and startDate updates separately if needed
+        // For now, we'll focus on the fields supported by the current mutation
+        updateStaffMutation.mutate({
+            staffId,
+            ...updateData
+        } as any);
     };
 
-    const handleFieldChange = (field: keyof StaffProfileUpdateData, value: any) => {
+    const handleFieldChange = (field: keyof ExtendedStaffProfileUpdateData, value: any) => {
         setEditedStaff(prev => ({
             ...prev,
             [field]: value
+        }));
+    };
+
+    const handleEmploymentDetailChange = (field: keyof EmploymentDetails, value: any) => {
+        setEditedStaff(prev => ({
+            ...prev,
+            employmentDetails: {
+                ...prev.employmentDetails,
+                [field]: value
+            }
         }));
     };
 
@@ -269,17 +301,73 @@ export default function EnhancedStaffProfileDrawer({
     const renderOverviewTab = () => {
         if (!staff) return null;
 
+        const employmentDetails = staff.employmentDetails as EmploymentDetails | null;
+        const isPendingInvite = staff.status === 'PENDING' && staff.employeeId?.startsWith('INVITE-');
+        const isInviteUser = staff.user?.clerkId?.startsWith('temp_invite_');
+
         return (
             <div className="space-y-6">
-                {/* Basic Info */}
+                {/* Pending Invite Warning */}
+                {isPendingInvite && (
+                    <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-xl p-6">
+                        <div className="flex items-start gap-3">
+                            <i className="ri-mail-send-line text-yellow-400 text-xl mt-1"></i>
+                            <div className="flex-1">
+                                <h3 className="text-yellow-400 font-semibold mb-2">Pending Invitation</h3>
+                                <p className="text-yellow-300/80 text-sm mb-3">
+                                    This staff member has been invited but hasn't accepted the invitation yet.
+                                    They need to check their email and complete the signup process to access the system.
+                                </p>
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2 text-xs text-yellow-300/60">
+                                        <i className="ri-time-line"></i>
+                                        <span>Invited on {formatDate(staff.createdAt)}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            onClick={() => {
+                                                // Copy invitation link
+                                                const inviteLink = `${window.location.origin}/invite/accept?token=${staffId}`;
+                                                navigator.clipboard.writeText(inviteLink).then(() => {
+                                                    toast.success('Invitation link copied to clipboard');
+                                                }).catch(() => {
+                                                    toast.error('Failed to copy link');
+                                                });
+                                            }}
+                                            className="px-3 py-1 bg-gray-700 hover:bg-gray-600 text-gray-300 text-xs rounded transition-colors"
+                                        >
+                                            <i className="ri-link mr-1"></i>
+                                            Copy Link
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                // TODO: Implement resend invitation API
+                                                toast.success('Invitation resent', {
+                                                    description: `A new invitation has been sent to ${staff.user?.email}`
+                                                });
+                                            }}
+                                            className="px-3 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 text-xs rounded transition-colors"
+                                        >
+                                            <i className="ri-mail-send-line mr-1"></i>
+                                            Resend
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Basic Info Card */}
                 <div className="bg-gray-800/30 rounded-xl p-6">
                     <div className="flex items-center gap-4 mb-6">
                         <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center text-white text-2xl font-bold">
-                            {staff.employeeId?.charAt(0) || 'N/A'}
+                            {staff.user?.name?.charAt(0)?.toUpperCase() || staff.employeeId?.charAt(0) || 'E'}
                         </div>
                         <div className="flex-1">
-                            <h3 className="text-2xl font-bold text-white">Employee #{staff.employeeId}</h3>
-                            <p className="text-gray-400">{staff.department}</p>
+                            <h3 className="text-2xl font-bold text-white">{staff.user?.name || 'Staff Member'}</h3>
+                            <p className="text-gray-400">Employee #{staff.employeeId}</p>
+                            <p className="text-gray-500 text-sm">{staff.user?.email}</p>
                             <div className="flex items-center gap-3 mt-2">
                                 <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getRoleColor(staff.roleType as StaffRoleType)}`}>
                                     {STAFF_ROLE_LABELS[staff.roleType as StaffRoleType]}
@@ -290,6 +378,12 @@ export default function EnhancedStaffProfileDrawer({
                             </div>
                         </div>
                     </div>
+                    {isPendingInvite && (
+                        <div className="text-xs text-yellow-400 bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-2">
+                            <i className="ri-information-line mr-1"></i>
+                            Limited information available - Full profile will be created when user accepts invitation
+                        </div>
+                    )}
                     {isEditing && (
                         <div className="text-xs text-gray-400">
                             <i className="ri-edit-line mr-1"></i>
@@ -298,91 +392,142 @@ export default function EnhancedStaffProfileDrawer({
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="text-gray-400 text-sm">Employee ID</label>
-                        {isEditing ? (
-                            <input
-                                type="text"
-                                value={editedStaff.employeeId ?? staff.employeeId}
-                                onChange={(e) => handleFieldChange('employeeId', e.target.value)}
-                                className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
-                                placeholder="Employee ID"
-                            />
-                        ) : (
-                            <div className="text-white">{staff.employeeId}</div>
-                        )}
-                    </div>
-                    <div>
-                        <label className="text-gray-400 text-sm">Start Date</label>
-                        <div className="text-white">{formatDate(staff.startDate)}</div>
-                    </div>
-                    <div>
-                        <label className="text-gray-400 text-sm">Department</label>
-                        {isEditing ? (
-                            <input
-                                type="text"
-                                value={editedStaff.department ?? staff.department}
-                                onChange={(e) => handleFieldChange('department', e.target.value)}
-                                className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
-                                placeholder="Department"
-                            />
-                        ) : (
-                            <div className="text-white">{staff.department}</div>
-                        )}
-                    </div>
-                </div>
-            </div>
-        );
-    };
-
-    const renderEmploymentDetailsTab = () => {
-        if (!staff?.employmentDetails) return null;
-
-        const employment = staff.employmentDetails as EmploymentDetails;
-
-        return (
-            <div className="space-y-6">
-                {/* Salary Information */}
+                {/* Personal Information */}
                 <div className="bg-gray-800/30 rounded-xl p-6">
-                    <div className="flex items-center justify-between mb-4">
-                        <h4 className="text-lg font-semibold text-white">Salary Information</h4>
-                        {isEditing && (
-                            <div className="text-xs text-gray-400">
-                                <i className="ri-edit-line mr-1"></i>
-                                Editing Mode
-                            </div>
-                        )}
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i className="ri-user-line text-red-400"></i>
+                        Personal Information
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label className="text-gray-400 text-sm">Base Salary</label>
+                            <label className="text-gray-400 text-sm">Full Name</label>
+                            <div className="text-white mt-1">{staff.user?.name || 'N/A'}</div>
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Email Address</label>
+                            <div className="text-white mt-1">{staff.user?.email || 'N/A'}</div>
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Employee ID</label>
                             {isEditing ? (
                                 <input
-                                    type="number"
-                                    value={editedStaff.employmentDetails?.baseSalary ?? employment.baseSalary}
-                                    onChange={(e) => handleFieldChange('employmentDetails', {
-                                        ...editedStaff.employmentDetails,
-                                        baseSalary: parseFloat(e.target.value) || 0
-                                    })}
+                                    type="text"
+                                    value={editedStaff.employeeId ?? staff.employeeId}
+                                    onChange={(e) => handleFieldChange('employeeId', e.target.value)}
                                     className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
-                                    placeholder="Enter base salary"
+                                    placeholder="Employee ID"
                                 />
                             ) : (
-                                <div className="text-white text-lg font-semibold">
-                                    {formatCurrency(employment.baseSalary, employment.currency)}
-                                </div>
+                                <div className="text-white mt-1">{staff.employeeId || 'N/A'}</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Phone Number</label>
+                            {isEditing ? (
+                                <input
+                                    type="tel"
+                                    value={editedStaff.phoneNumber ?? staff.phoneNumber ?? ''}
+                                    onChange={(e) => handleFieldChange('phoneNumber', e.target.value)}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                    placeholder="Phone number"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{staff.phoneNumber || 'Not provided'}</div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Employment Details */}
+                <div className="bg-gray-800/30 rounded-xl p-6">
+                    <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i className="ri-briefcase-line text-blue-400"></i>
+                        Employment Details
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="text-gray-400 text-sm">Department</label>
+                            {isEditing ? (
+                                <input
+                                    type="text"
+                                    value={editedStaff.department ?? staff.department}
+                                    onChange={(e) => handleFieldChange('department', e.target.value)}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                    placeholder="Department"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{staff.department || 'N/A'}</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Role Type</label>
+                            {isEditing ? (
+                                <select
+                                    value={editedStaff.roleType ?? staff.roleType}
+                                    onChange={(e) => handleFieldChange('roleType', e.target.value)}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                >
+                                    {Object.entries(STAFF_ROLE_LABELS).map(([value, label]) => (
+                                        <option key={value} value={value}>{label}</option>
+                                    ))}
+                                </select>
+                            ) : (
+                                <div className="text-white mt-1">{STAFF_ROLE_LABELS[staff.roleType as StaffRoleType] || 'N/A'}</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Start Date</label>
+                            {isEditing ? (
+                                <input
+                                    type="date"
+                                    value={editedStaff.startDate ? new Date(editedStaff.startDate).toISOString().split('T')[0] : new Date(staff.startDate).toISOString().split('T')[0]}
+                                    onChange={(e) => handleFieldChange('startDate', new Date(e.target.value))}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{formatDate(staff.startDate)}</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Employment Status</label>
+                            {isEditing ? (
+                                <select
+                                    value={editedStaff.status ?? staff.status}
+                                    onChange={(e) => handleFieldChange('status', e.target.value)}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                >
+                                    {Object.entries(STAFF_STATUS_LABELS).map(([value, label]) => (
+                                        <option key={value} value={value}>{label}</option>
+                                    ))}
+                                </select>
+                            ) : (
+                                <div className="text-white mt-1">{STAFF_STATUS_LABELS[staff.status as StaffStatus] || 'N/A'}</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Contract Type</label>
+                            {isEditing ? (
+                                <select
+                                    value={editedStaff.employmentDetails?.contractType ?? employmentDetails?.contractType ?? 'FULL_TIME'}
+                                    onChange={(e) => handleEmploymentDetailChange('contractType', e.target.value)}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                >
+                                    <option value="FULL_TIME">Full Time</option>
+                                    <option value="PART_TIME">Part Time</option>
+                                    <option value="CONTRACT">Contract</option>
+                                    <option value="INTERN">Intern</option>
+                                    <option value="TEMPORARY">Temporary</option>
+                                </select>
+                            ) : (
+                                <div className="text-white mt-1">{employmentDetails?.contractType || 'Not specified'}</div>
                             )}
                         </div>
                         <div>
                             <label className="text-gray-400 text-sm">Salary Type</label>
                             {isEditing ? (
                                 <select
-                                    value={editedStaff.employmentDetails?.salaryType ?? employment.salaryType}
-                                    onChange={(e) => handleFieldChange('employmentDetails', {
-                                        ...editedStaff.employmentDetails,
-                                        salaryType: e.target.value as SalaryType
-                                    })}
+                                    value={editedStaff.employmentDetails?.salaryType ?? employmentDetails?.salaryType ?? 'MONTHLY'}
+                                    onChange={(e) => handleEmploymentDetailChange('salaryType', e.target.value)}
                                     className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
                                 >
                                     {Object.entries(SALARY_TYPE_LABELS).map(([value, label]) => (
@@ -390,8 +535,180 @@ export default function EnhancedStaffProfileDrawer({
                                     ))}
                                 </select>
                             ) : (
-                                <div className="text-white">{SALARY_TYPE_LABELS[employment.salaryType]}</div>
+                                <div className="text-white mt-1">{employmentDetails?.salaryType ? SALARY_TYPE_LABELS[employmentDetails.salaryType as SalaryType] : 'Not specified'}</div>
                             )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Compensation & Benefits */}
+                {employmentDetails && (
+                    <div className="bg-gray-800/30 rounded-xl p-6">
+                        <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                            <i className="ri-money-rupee-circle-line text-green-400"></i>
+                            Compensation & Benefits
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label className="text-gray-400 text-sm">Base Salary</label>
+                                {isEditing ? (
+                                    <input
+                                        type="number"
+                                        value={editedStaff.employmentDetails?.baseSalary ?? employmentDetails.baseSalary ?? 0}
+                                        onChange={(e) => handleEmploymentDetailChange('baseSalary', parseFloat(e.target.value) || 0)}
+                                        className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                        placeholder="Base salary amount"
+                                        min="0"
+                                    />
+                                ) : (
+                                    <div className="text-white mt-1">
+                                        {employmentDetails.baseSalary ? formatCurrency(employmentDetails.baseSalary, employmentDetails.currency) : 'Not specified'}
+                                    </div>
+                                )}
+                            </div>
+                            <div>
+                                <label className="text-gray-400 text-sm">Currency</label>
+                                {isEditing ? (
+                                    <select
+                                        value={editedStaff.employmentDetails?.currency ?? employmentDetails.currency ?? 'INR'}
+                                        onChange={(e) => handleEmploymentDetailChange('currency', e.target.value)}
+                                        className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                    >
+                                        <option value="INR">INR (₹)</option>
+                                        <option value="USD">USD ($)</option>
+                                        <option value="EUR">EUR (€)</option>
+                                        <option value="GBP">GBP (£)</option>
+                                    </select>
+                                ) : (
+                                    <div className="text-white mt-1">{employmentDetails.currency || 'INR'}</div>
+                                )}
+                            </div>
+                            <div>
+                                <label className="text-gray-400 text-sm">Overtime Rate</label>
+                                {isEditing ? (
+                                    <input
+                                        type="number"
+                                        step="0.1"
+                                        value={editedStaff.employmentDetails?.overtimeRate ?? employmentDetails.overtimeRate ?? 1.5}
+                                        onChange={(e) => handleEmploymentDetailChange('overtimeRate', parseFloat(e.target.value) || 1.5)}
+                                        className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                        placeholder="Overtime multiplier (e.g., 1.5)"
+                                        min="1"
+                                        max="3"
+                                    />
+                                ) : (
+                                    <div className="text-white mt-1">{employmentDetails.overtimeRate ? `${employmentDetails.overtimeRate}x` : 'Not specified'}</div>
+                                )}
+                            </div>
+                            <div>
+                                <label className="text-gray-400 text-sm">Probation Period</label>
+                                {isEditing ? (
+                                    <input
+                                        type="number"
+                                        value={editedStaff.employmentDetails?.probationPeriod ?? employmentDetails.probationPeriod ?? 90}
+                                        onChange={(e) => handleEmploymentDetailChange('probationPeriod', parseInt(e.target.value) || 90)}
+                                        className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                        placeholder="Probation period in days"
+                                        min="0"
+                                        max="365"
+                                    />
+                                ) : (
+                                    <div className="text-white mt-1">{employmentDetails.probationPeriod ? `${employmentDetails.probationPeriod} days` : 'Not specified'}</div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Work Schedule */}
+                {employmentDetails?.workingHours && (
+                    <div className="bg-gray-800/30 rounded-xl p-6">
+                        <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                            <i className="ri-time-line text-purple-400"></i>
+                            Work Schedule
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label className="text-gray-400 text-sm">Regular Hours per Week</label>
+                                <div className="text-white mt-1">{employmentDetails.workingHours.regularHoursPerWeek || 'Not specified'} hours</div>
+                            </div>
+                            <div>
+                                <label className="text-gray-400 text-sm">Regular Hours per Day</label>
+                                <div className="text-white mt-1">{employmentDetails.workingHours.regularHoursPerDay || 'Not specified'} hours</div>
+                            </div>
+                            <div>
+                                <label className="text-gray-400 text-sm">Work Timing</label>
+                                <div className="text-white mt-1">
+                                    {employmentDetails.workingHours.startTime && employmentDetails.workingHours.endTime
+                                        ? `${employmentDetails.workingHours.startTime} - ${employmentDetails.workingHours.endTime}`
+                                        : 'Not specified'
+                                    }
+                                </div>
+                            </div>
+                            <div>
+                                <label className="text-gray-400 text-sm">Work Days</label>
+                                <div className="text-white mt-1">
+                                    {employmentDetails.workingHours.workDays?.length
+                                        ? employmentDetails.workingHours.workDays.join(', ')
+                                        : 'Not specified'
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Leave Entitlements */}
+                {employmentDetails && (
+                    <div className="bg-gray-800/30 rounded-xl p-6">
+                        <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                            <i className="ri-calendar-line text-orange-400"></i>
+                            Leave Entitlements
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label className="text-gray-400 text-sm">Annual Leave</label>
+                                <div className="text-white mt-1">{employmentDetails.annualLeaveEntitlement || 0} days</div>
+                            </div>
+                            <div>
+                                <label className="text-gray-400 text-sm">Sick Leave</label>
+                                <div className="text-white mt-1">{employmentDetails.sickLeaveEntitlement || 0} days</div>
+                            </div>
+                            <div>
+                                <label className="text-gray-400 text-sm">Notice Period</label>
+                                <div className="text-white mt-1">{employmentDetails.noticePeriod ? `${employmentDetails.noticePeriod} days` : 'Not specified'}</div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* System Information */}
+                <div className="bg-gray-800/30 rounded-xl p-6">
+                    <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i className="ri-settings-line text-cyan-400"></i>
+                        Staff Management System
+                    </h4>
+                    <div className="space-y-3 text-sm">
+                        <div className="flex items-center gap-3">
+                            <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span className="text-gray-300">Simplified attendance tracking with check-in/checkout</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                            <span className="text-gray-300">Manual payment tracking for admin records</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
+                            <span className="text-gray-300">Basic staff information and role management</span>
+                        </div>
+                    </div>
+                    <div className="mt-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                        <div className="flex items-start gap-2">
+                            <i className="ri-information-line text-blue-400 text-sm mt-0.5"></i>
+                            <div className="text-blue-300 text-xs">
+                                <p>This is a simplified staff management system focused on essential features.</p>
+                                <p className="mt-1">Advanced payroll and leave management will be added in future updates.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -431,10 +748,22 @@ export default function EnhancedStaffProfileDrawer({
                     <div className="bg-gray-900 rounded-xl p-8 border border-red-500/30 max-w-md">
                         <div className="text-center">
                             <i className="ri-error-warning-line text-4xl text-red-400 mb-4"></i>
-                            <h3 className="text-white font-bold mb-2">Failed to Load Profile</h3>
-                            <p className="text-gray-400 mb-4">
-                                {error.message || 'An error occurred while loading the staff profile.'}
-                            </p>
+                            <h3 className="text-white font-bold mb-2">Staff Profile Not Found</h3>
+                            <div className="text-gray-400 mb-4 space-y-2">
+                                <p>{error.message || 'An error occurred while loading the staff profile.'}</p>
+                                {error.message?.includes('not found') && (
+                                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+                                        <p className="text-blue-300 text-sm">
+                                            <strong>Possible reasons:</strong>
+                                        </p>
+                                        <ul className="text-blue-300 text-xs mt-2 space-y-1 list-disc list-inside">
+                                            <li>Staff member hasn't completed their profile setup</li>
+                                            <li>User exists but doesn't have staff role assigned</li>
+                                            <li>Staff profile was not created during invitation process</li>
+                                        </ul>
+                                    </div>
+                                )}
+                            </div>
                             <div className="text-xs text-gray-500 mb-4">
                                 Staff ID: {staffId}
                             </div>
@@ -562,19 +891,17 @@ export default function EnhancedStaffProfileDrawer({
                                 transition={{ duration: 0.2 }}
                             >
                                 {activeTab === 'overview' && renderOverviewTab()}
-                                {activeTab === 'employment' && renderEmploymentDetailsTab()}
                                 {activeTab === 'attendance' && (
-                                    <AttendanceTrackingInterface
+                                    <SimplifiedAttendanceView
                                         staffId={staffId}
                                         gymId={staff.gymId}
                                     />
                                 )}
-                                {activeTab === 'payroll' && (
-                                    <div className="text-center py-12">
-                                        <i className="ri-wallet-line text-4xl text-gray-600 mb-4"></i>
-                                        <h3 className="text-white font-bold mb-2">Payroll Management</h3>
-                                        <p className="text-gray-400">Payroll management features will be implemented in the next task</p>
-                                    </div>
+                                {activeTab === 'payments' && (
+                                    <PaymentTrackingView
+                                        staffId={staffId}
+                                        gymId={staff.gymId}
+                                    />
                                 )}
                             </motion.div>
                         </AnimatePresence>

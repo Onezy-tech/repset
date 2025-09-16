@@ -98,8 +98,20 @@ export interface EnhancedStaffProfile {
     roleType: StaffRoleType;
     department: string;
 
+    // Contact Information
+    phoneNumber?: string | null;
+
     // Employment Details (Mandatory)
     employmentDetails: EmploymentDetails;
+
+    // User Information
+    user?: {
+        id: string;
+        name: string | null;
+        email: string;
+        imageUrl?: string | null;
+        clerkId: string;
+    };
 
     createdAt: Date;
     updatedAt: Date;

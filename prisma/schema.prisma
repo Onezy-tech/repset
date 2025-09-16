@@ -267,6 +267,7 @@ model StaffProfile {
   staffAttendances StaffAttendance[] // Staff attendance records
   leaveRequests    StaffLeaveRequest[] // Leave requests
   payrollRecords   StaffPayroll[] // Payroll records
+  paymentRecords   StaffPaymentRecord[] // Manual payment records
 
   createdAt   DateTime      @default(now()) // Profile creation time
   updatedAt   DateTime      @updatedAt // Last update time
@@ -372,6 +373,32 @@ model StaffPayroll {
   @@index([status])
   @@index([payDate])
   @@index([staffId, gymId, payPeriodStart, payPeriodEnd])
+}
+
+// Staff payment record model - for manual payment tracking
+model StaffPaymentRecord {
+  id            String   @id @default(cuid()) // Unique identifier
+  staffId       String // Reference to staff member
+  gymId         String // Reference to gym
+  amount        Decimal  @db.Decimal(10, 2) // Payment amount
+  paymentDate   DateTime @db.Date // Date of payment
+  description   String   @db.Text // Description of payment
+  paymentMethod String   @default("CASH") @db.VarChar(50) // Payment method (CASH, BANK_TRANSFER, etc.)
+  notes         String?  @db.Text // Additional notes
+  isManual      Boolean  @default(true) // Flag to indicate manual entry
+  recordedBy    String // Who recorded this payment
+  createdAt     DateTime @default(now()) // Record creation time
+  updatedAt     DateTime @updatedAt // Last update time
+
+  // Relations
+  staff StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  gym   Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  // Indexes for performance optimization
+  @@index([staffId, paymentDate])
+  @@index([gymId, paymentDate])
+  @@index([paymentMethod])
+  @@index([recordedBy])
 }
 
 // Definition of staff roles within a gym
@@ -507,6 +534,7 @@ model Gym {
   PaymentMethodConfig    PaymentMethodConfig[]
   StaffAttendance        StaffAttendance[]
   StaffPayroll           StaffPayroll[]
+  StaffPaymentRecord     StaffPaymentRecord[]
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries

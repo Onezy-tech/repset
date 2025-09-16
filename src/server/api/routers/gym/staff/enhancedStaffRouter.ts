@@ -1946,6 +1946,351 @@ export const enhancedStaffRouter = router({
                     requestId: ctx.requestId
                 }
             );
+        }),
+
+    // Staff Profile Management Utilities
+    createMissingStaffProfiles: protectedProcedure
+        .input(z.object({
+            gymId: z.string().optional()
+        }).optional())
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    console.log('🔍 Checking for staff users without profiles...');
+
+                    // Find all users with STAFF role who don't have a StaffProfile
+                    const staffUsersWithoutProfile = await ctx.prisma.user.findMany({
+                        where: {
+                            userRoles: {
+                                some: {
+                                    role: 'STAFF',
+                                    ...(input?.gymId && { gymId: input.gymId })
+                                }
+                            },
+                            staffProfile: null
+                        },
+                        include: {
+                            userRoles: {
+                                where: {
+                                    role: 'STAFF',
+                                    ...(input?.gymId && { gymId: input.gymId })
+                                }
+                            }
+                        }
+                    });
+
+                    console.log(`Found ${staffUsersWithoutProfile.length} staff users without profiles`);
+
+                    const createdProfiles = [];
+
+                    for (const user of staffUsersWithoutProfile) {
+                        console.log(`Creating staff profile for: ${user.email} (${user.name || 'No Name'})`);
+                        
+                        const employeeId = `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+                        
+                        const staffProfile = await ctx.prisma.staffProfile.create({
+                            data: {
+                                userId: user.id,
+                                employeeId,
+                                status: 'ACTIVE',
+                                roleType: 'STAFF',
+                                department: 'General',
+                                startDate: new Date(),
+                                employmentDetails: {
+                                    contractType: 'FULL_TIME',
+                                    salaryType: 'MONTHLY',
+                                    baseSalary: 0,
+                                    currency: 'INR',
+                                    workingHours: {
+                                        regularHoursPerWeek: 40,
+                                        regularHoursPerDay: 8,
+                                        workDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
+                                        startTime: '09:00',
+                                        endTime: '17:00'
+                                    },
+                                    shiftPattern: {
+                                        type: 'DAY_SHIFT',
+                                        shifts: []
+                                    },
+                                    overtimeRate: 1.5,
+                                    annualLeaveEntitlement: 21,
+                                    sickLeaveEntitlement: 10,
+                                    paidHolidays: [],
+                                    deductionPolicies: [],
+                                    benefits: [],
+                                    probationPeriod: 90,
+                                    noticePeriod: 30
+                                }
+                            }
+                        });
+                        
+                        createdProfiles.push({
+                            email: user.email,
+                            name: user.name,
+                            employeeId,
+                            profileId: staffProfile.id
+                        });
+                        
+                        console.log(`✅ Created staff profile for ${user.email} with ID: ${employeeId}`);
+                    }
+
+                    // Get summary of all staff profiles
+                    const allStaffProfiles = await ctx.prisma.staffProfile.findMany({
+                        include: {
+                            user: true
+                        }
+                    });
+
+                    console.log('🎉 All staff profiles created successfully!');
+
+                    return createApiResponse({
+                        createdProfiles,
+                        totalStaffProfiles: allStaffProfiles.length,
+                        allProfiles: allStaffProfiles.map(profile => ({
+                            email: (profile as any).user?.email || 'Unknown',
+                            name: (profile as any).user?.name || 'Unknown',
+                            employeeId: profile.employeeId,
+                            status: profile.status,
+                            department: profile.department
+                        }))
+                    }, `Created ${createdProfiles.length} missing staff profiles`);
+                },
+                {
+                    operationName: "createMissingStaffProfiles",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    syncStaffProfileData: protectedProcedure
+        .input(z.object({
+            gymId: z.string().optional()
+        }).optional())
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    console.log('🔍 Syncing staff profiles with missing data...');
+
+                    // Find all staff profiles that need updates
+                    const staffProfilesToUpdate = await ctx.prisma.staffProfile.findMany({
+                        where: {
+                            OR: [
+                                { employeeId: null },
+                                { status: 'PENDING' },
+                                { department: null },
+                                { department: '' }
+                            ]
+                        },
+                        include: {
+                            user: true
+                        }
+                    });
+
+                    console.log(`Found ${staffProfilesToUpdate.length} staff profiles to sync`);
+
+                    const updatedProfiles = [];
+
+                    for (const profile of staffProfilesToUpdate) {
+                        console.log(`Syncing staff profile for: ${(profile as any).user?.email} (${(profile as any).user?.name || 'No Name'})`);
+                        
+                        // Generate employee ID if missing
+                        const employeeId = profile.employeeId || `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+                        
+                        const updatedProfile = await ctx.prisma.staffProfile.update({
+                            where: { id: profile.id },
+                            data: {
+                                employeeId,
+                                status: 'ACTIVE',
+                                department: profile.department || 'General',
+                                startDate: profile.startDate || new Date(),
+                                // Ensure employment details exist
+                                employmentDetails: profile.employmentDetails || {
+                                    contractType: 'FULL_TIME',
+                                    salaryType: 'MONTHLY',
+                                    baseSalary: profile.salary || 0,
+                                    currency: 'INR',
+                                    workingHours: {
+                                        regularHoursPerWeek: 40,
+                                        regularHoursPerDay: 8,
+                                        workDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
+                                        startTime: '09:00',
+                                        endTime: '17:00'
+                                    },
+                                    shiftPattern: {
+                                        type: 'DAY_SHIFT',
+                                        shifts: []
+                                    },
+                                    overtimeRate: 1.5,
+                                    annualLeaveEntitlement: 21,
+                                    sickLeaveEntitlement: 10,
+                                    paidHolidays: [],
+                                    deductionPolicies: [],
+                                    benefits: [],
+                                    probationPeriod: 90,
+                                    noticePeriod: 30
+                                }
+                            }
+                        });
+                        
+                        updatedProfiles.push({
+                            email: (profile as any).user?.email || 'Unknown',
+                            name: (profile as any).user?.name || 'Unknown',
+                            employeeId,
+                            oldEmployeeId: profile.employeeId,
+                            oldStatus: profile.status,
+                            oldDepartment: profile.department,
+                            newStatus: 'ACTIVE',
+                            newDepartment: updatedProfile.department,
+                            profileId: profile.id
+                        });
+                        
+                        console.log(`✅ Synced staff profile for ${(profile as any).user?.email} with Employee ID: ${employeeId}`);
+                    }
+
+                    // Get summary of all staff profiles after sync
+                    const allStaffProfiles = await ctx.prisma.staffProfile.findMany({
+                        include: {
+                            user: true
+                        }
+                    });
+
+                    console.log('🎉 Staff profile data synchronized successfully!');
+
+                    return createApiResponse({
+                        updatedProfiles,
+                        totalStaffProfiles: allStaffProfiles.length,
+                        allProfiles: allStaffProfiles.map(profile => ({
+                            email: (profile as any).user?.email || 'Unknown',
+                            name: (profile as any).user?.name || 'Unknown',
+                            employeeId: profile.employeeId,
+                            status: profile.status,
+                            department: profile.department
+                        }))
+                    }, `Synchronized ${updatedProfiles.length} staff profiles`);
+                },
+                {
+                    operationName: "syncStaffProfileData",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    validateStaffProfileIntegrity: protectedProcedure
+        .input(z.object({
+            gymId: z.string().optional()
+        }).optional())
+        .query(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    console.log('🔍 Validating staff profile data integrity...');
+
+                    // Check for users with staff roles but no profiles
+                    const usersWithoutProfiles = await ctx.prisma.user.findMany({
+                        where: {
+                            userRoles: {
+                                some: {
+                                    role: 'STAFF',
+                                    ...(input?.gymId && { gymId: input.gymId })
+                                }
+                            },
+                            staffProfile: null
+                        },
+                        include: {
+                            userRoles: {
+                                where: {
+                                    role: 'STAFF'
+                                }
+                            }
+                        }
+                    });
+
+                    // Check for profiles with missing data
+                    const profilesWithMissingData = await ctx.prisma.staffProfile.findMany({
+                        where: {
+                            OR: [
+                                { employeeId: null },
+                                { employeeId: '' },
+                                { department: null },
+                                { department: '' },
+                                { status: undefined }
+                            ]
+                        },
+                        include: {
+                            user: true
+                        }
+                    });
+
+                    // Check for profiles without employment details
+                    const profilesWithoutEmploymentDetails = await ctx.prisma.staffProfile.findMany({
+                        where: {
+                            employmentDetails: undefined
+                        },
+                        include: {
+                            user: true
+                        }
+                    });
+
+                    const integrityReport = {
+                        summary: {
+                            usersWithoutProfiles: usersWithoutProfiles.length,
+                            profilesWithMissingData: profilesWithMissingData.length,
+                            profilesWithoutEmploymentDetails: profilesWithoutEmploymentDetails.length,
+                            totalIssues: usersWithoutProfiles.length + profilesWithMissingData.length + profilesWithoutEmploymentDetails.length
+                        },
+                        issues: {
+                            usersWithoutProfiles: usersWithoutProfiles.map(user => ({
+                                userId: user.id,
+                                email: user.email,
+                                name: user.name
+                            })),
+                            profilesWithMissingData: profilesWithMissingData.map(profile => ({
+                                profileId: profile.id,
+                                userId: profile.userId,
+                                email: (profile as any).user?.email || 'Unknown',
+                                name: (profile as any).user?.name || 'Unknown',
+                                missingFields: {
+                                    employeeId: !profile.employeeId,
+                                    department: !profile.department,
+                                    status: !profile.status
+                                }
+                            })),
+                            profilesWithoutEmploymentDetails: profilesWithoutEmploymentDetails.map(profile => ({
+                                profileId: profile.id,
+                                userId: profile.userId,
+                                email: (profile as any).user?.email || 'Unknown',
+                                name: (profile as any).user?.name || 'Unknown'
+                            }))
+                        },
+                        checkedAt: new Date()
+                    };
+
+                    console.log(`📊 Integrity check completed: ${integrityReport.summary.totalIssues} issues found`);
+
+                    return createApiResponse(
+                        integrityReport,
+                        `Found ${integrityReport.summary.totalIssues} staff profile integrity issues`
+                    );
+                },
+                {
+                    operationName: "validateStaffProfileIntegrity",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
         })
 });
 

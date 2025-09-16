@@ -288,7 +288,7 @@ export function PayrollExportModal({
                                                 onCheckedChange={(checked: boolean) => handleStaffSelection(staff.id, checked)}
                                             />
                                             <Label htmlFor={`staff-${staff.id}`} className="text-sm">
-                                                {staff.user.name || staff.user.email}
+                                                {staff.user?.name || staff.user?.email || 'Unknown User'}
                                             </Label>
                                         </div>
                                     ))}
