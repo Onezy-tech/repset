@@ -11,6 +11,8 @@ export interface CreatePlatformSubscriptionInput {
   adminProfileId: string;
 }
 
+// Extend to include plan details
+
 export interface PlatformSubscriptionWithPlan {
   id: string;
   planId: string;
