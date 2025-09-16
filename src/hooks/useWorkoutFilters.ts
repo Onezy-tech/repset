@@ -4,11 +4,11 @@ import { useCallback, useMemo } from "react";
 import { useAdvancedDebouncedSearch } from "./useDebouncedSearch";
 
 /**
- * Default filter values
+ * Default filter values - Updated to 8 exercises per page as per requirements
  */
 const DEFAULT_FILTERS: ExerciseFilters = {
     page: 1,
-    limit: 20,
+    limit: 8, // Changed to 8 exercises per page as per requirements
     sortBy: 'name',
     sortOrder: 'asc',
     muscles: [],
@@ -44,7 +44,7 @@ export function useWorkoutFilters() {
 
             // Pagination
             page: parseInt(params.get('page') || '1', 10),
-            limit: parseInt(params.get('limit') || '20', 10),
+            limit: parseInt(params.get('limit') || '8', 10), // Updated to 8 as default
 
             // Sorting
             sortBy: (params.get('sortBy') as 'name' | 'difficulty' | 'popularity') || 'name',
@@ -92,7 +92,7 @@ export function useWorkoutFilters() {
 
         // Remove default values to keep URL clean
         if (params.get('page') === '1') params.delete('page');
-        if (params.get('limit') === '20') params.delete('limit');
+        if (params.get('limit') === '8') params.delete('limit'); // Updated to 8 as default
         if (params.get('sortBy') === 'name') params.delete('sortBy');
         if (params.get('sortOrder') === 'asc') params.delete('sortOrder');
 
@@ -179,12 +179,13 @@ export function useWorkoutFilters() {
         setBodyParts(newBodyParts);
     }, [currentFilters.bodyParts, setBodyParts]);
 
-    // Clear functions
+    // Enhanced clear functions with pagination integration (Requirements 2.3, 2.4, 2.5)
     const clearSearch = useCallback(() => {
         setSearch('');
     }, [setSearch]);
 
     const clearAllFilters = useCallback(() => {
+        console.log('Clearing all filters and resetting to unfiltered results');
         updateFilters({
             search: undefined,
             muscles: [],
@@ -192,11 +193,12 @@ export function useWorkoutFilters() {
             difficulty: [],
             goals: [],
             bodyParts: [],
-            page: 1,
+            page: 1, // Reset to page 1 when clearing filters (Requirement 2.4)
         });
     }, [updateFilters]);
 
     const clearFilterCategory = useCallback((category: keyof ExerciseFilters) => {
+        console.log(`Clearing filter category: ${category}`);
         switch (category) {
             case 'search':
                 clearSearch();
@@ -218,6 +220,39 @@ export function useWorkoutFilters() {
                 break;
         }
     }, [clearSearch, setMuscles, setEquipment, setDifficulty, setGoals, setBodyParts]);
+
+    // Enhanced filter clearing that resets to unfiltered results (Requirement 2.4)
+    const resetToUnfilteredResults = useCallback(() => {
+        console.log('Resetting to unfiltered results with pagination reset');
+        updateFilters({
+            search: undefined,
+            muscles: [],
+            equipment: [],
+            difficulty: [],
+            goals: [],
+            bodyParts: [],
+            page: 1,
+            // Preserve sorting and limit settings
+            sortBy: currentFilters.sortBy,
+            sortOrder: currentFilters.sortOrder,
+            limit: currentFilters.limit,
+        });
+    }, [updateFilters, currentFilters.sortBy, currentFilters.sortOrder, currentFilters.limit]);
+
+    // Filter state persistence during pagination navigation (Requirement 2.3)
+    const navigateWithFilters = useCallback((newPage: number) => {
+        console.log(`Navigating to page ${newPage} while preserving filter state`);
+        updateFilters({ page: newPage });
+    }, [updateFilters]);
+
+    // Apply filters with automatic pagination reset (Requirement 2.3)
+    const applyFiltersWithReset = useCallback((newFilters: Partial<ExerciseFilters>) => {
+        console.log('Applying filters with pagination reset', { newFilters });
+        updateFilters({
+            ...newFilters,
+            page: 1, // Always reset to page 1 when applying new filters
+        });
+    }, [updateFilters]);
 
     // Navigation functions
     const goToNextPage = useCallback(() => {
@@ -289,18 +324,26 @@ export function useWorkoutFilters() {
         toggleGoal,
         toggleBodyPart,
 
-        // Clear functions
+        // Enhanced clear functions (Requirements 2.3, 2.4, 2.5)
         clearSearch,
         clearAllFilters,
         clearFilterCategory,
+        resetToUnfilteredResults,
 
-        // Navigation functions
+        // Enhanced navigation functions with filter persistence (Requirement 2.3)
         goToNextPage,
         goToPreviousPage,
         goToFirstPage,
+        navigateWithFilters,
+        applyFiltersWithReset,
 
         // Computed values
         hasActiveFilters,
         activeFilterCount,
+
+        // Filter state management helpers
+        isFiltered: hasActiveFilters,
+        canClearFilters: hasActiveFilters,
+        filterSummary: `${activeFilterCount} filter${activeFilterCount !== 1 ? 's' : ''} active`,
     };
 }

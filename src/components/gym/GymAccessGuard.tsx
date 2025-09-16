@@ -9,14 +9,14 @@ interface GymAccessGuardProps {
   fallback?: React.ReactNode;
 }
 
-export function GymAccessGuard({ 
-  gymId, 
-  children, 
-  fallback 
+export function GymAccessGuard({
+  gymId,
+  children,
+  fallback
 }: GymAccessGuardProps) {
-  const { isLoading, hasAccess, error } = useGymAccess({ 
+  const { isLoading, hasAccess, error } = useGymAccess({
     gymId,
-    redirectOnDenied: true 
+    redirectOnDenied: true
   });
 
   // Show loading state
