@@ -1985,13 +1985,13 @@ export const enhancedStaffRouter = router({
 
                     console.log(`Found ${staffUsersWithoutProfile.length} staff users without profiles`);
 
-                    const createdProfiles = [];
+                    const createdProfiles: { email: string; name: string | null; employeeId: string; profileId: string; }[] = [];
 
                     for (const user of staffUsersWithoutProfile) {
                         console.log(`Creating staff profile for: ${user.email} (${user.name || 'No Name'})`);
-                        
+
                         const employeeId = `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
-                        
+
                         const staffProfile = await ctx.prisma.staffProfile.create({
                             data: {
                                 userId: user.id,
@@ -2027,14 +2027,14 @@ export const enhancedStaffRouter = router({
                                 }
                             }
                         });
-                        
+
                         createdProfiles.push({
                             email: user.email,
                             name: user.name,
                             employeeId,
                             profileId: staffProfile.id
                         });
-                        
+
                         console.log(`✅ Created staff profile for ${user.email} with ID: ${employeeId}`);
                     }
 
@@ -2101,10 +2101,10 @@ export const enhancedStaffRouter = router({
 
                     for (const profile of staffProfilesToUpdate) {
                         console.log(`Syncing staff profile for: ${(profile as any).user?.email} (${(profile as any).user?.name || 'No Name'})`);
-                        
+
                         // Generate employee ID if missing
                         const employeeId = profile.employeeId || `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
-                        
+
                         const updatedProfile = await ctx.prisma.staffProfile.update({
                             where: { id: profile.id },
                             data: {
@@ -2140,7 +2140,7 @@ export const enhancedStaffRouter = router({
                                 }
                             }
                         });
-                        
+
                         updatedProfiles.push({
                             email: (profile as any).user?.email || 'Unknown',
                             name: (profile as any).user?.name || 'Unknown',
@@ -2152,7 +2152,7 @@ export const enhancedStaffRouter = router({
                             newDepartment: updatedProfile.department,
                             profileId: profile.id
                         });
-                        
+
                         console.log(`✅ Synced staff profile for ${(profile as any).user?.email} with Employee ID: ${employeeId}`);
                     }
 
@@ -2225,8 +2225,7 @@ export const enhancedStaffRouter = router({
                                 { employeeId: null },
                                 { employeeId: '' },
                                 { department: null },
-                                { department: '' },
-                                { status: undefined }
+                                { department: '' }
                             ]
                         },
                         include: {
@@ -2237,7 +2236,7 @@ export const enhancedStaffRouter = router({
                     // Check for profiles without employment details
                     const profilesWithoutEmploymentDetails = await ctx.prisma.staffProfile.findMany({
                         where: {
-                            employmentDetails: undefined
+                            employmentDetails: { equals: 'JsonNull' }
                         },
                         include: {
                             user: true

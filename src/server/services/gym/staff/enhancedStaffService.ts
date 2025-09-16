@@ -119,22 +119,136 @@ export async function updateEnhancedStaffProfile(
 ): Promise<EnhancedStaffProfile> {
     return withServiceErrorHandling(
         async () => {
-            // Get existing staff profile
-            const existingStaff = await ctx.prisma.staffProfile.findUnique({
+            // First try to find existing staff profile by StaffProfile ID
+            let existingStaff = await ctx.prisma.staffProfile.findUnique({
                 where: { id: staffId },
                 include: { user: true }
             });
 
+            // If not found by StaffProfile ID, try finding by User ID
             if (!existingStaff) {
-                throw new StaffManagementError(
-                    "Staff member not found",
-                    StaffErrorCode.STAFF_NOT_FOUND,
-                    { staffId }
-                );
+                existingStaff = await ctx.prisma.staffProfile.findUnique({
+                    where: { userId: staffId },
+                    include: { user: true }
+                });
+            }
+
+            // If still not found, check for pending staff invites and create profile
+            if (!existingStaff) {
+                // Check if there's a pending staff invite
+                const staffInvite = await ctx.prisma.staffInvite.findUnique({
+                    where: { id: staffId }
+                }).catch(() => null);
+
+                if (staffInvite && staffInvite.inviteStatus === 'PENDING') {
+                    console.log(`[Enhanced Staff Service] Creating staff profile for pending invite: ${staffInvite.email}`);
+
+                    // Create or get user for the invite
+                    let user = await ctx.prisma.user.findUnique({
+                        where: { email: staffInvite.email }
+                    });
+
+                    if (!user) {
+                        user = await ctx.prisma.user.create({
+                            data: {
+                                clerkId: `temp_invite_${staffId}`,
+                                email: staffInvite.email,
+                                name: staffInvite.name,
+                                platformRoles: 'USER'
+                            }
+                        });
+                    }
+
+                    // Create user role assignment if not exists
+                    const existingRole = await ctx.prisma.userRole.findFirst({
+                        where: {
+                            userId: user.id,
+                            gymId: staffInvite.gymId,
+                            role: staffInvite.role
+                        }
+                    });
+
+                    if (!existingRole) {
+                        await ctx.prisma.userRole.create({
+                            data: {
+                                userId: user.id,
+                                gymId: staffInvite.gymId,
+                                role: staffInvite.role
+                            }
+                        });
+                    }
+
+                    // Create staff profile with default employment details
+                    const defaultEmploymentDetails = {
+                        contractType: ContractType.FULL_TIME,
+                        salaryType: SalaryType.MONTHLY,
+                        baseSalary: staffInvite.salary || 30000,
+                        currency: 'INR',
+                        workingHours: {
+                            regularHoursPerWeek: 40,
+                            regularHoursPerDay: 8,
+                            workDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+                            startTime: '09:00',
+                            endTime: '17:00'
+                        },
+                        shiftPattern: {
+                            type: ShiftType.FIXED,
+                            shifts: []
+                        },
+                        overtimeRate: 1.5,
+                        annualLeaveEntitlement: 21,
+                        sickLeaveEntitlement: 10,
+                        personalLeaveEntitlement: 5,
+                        paidHolidays: [],
+                        deductionPolicies: [],
+                        benefits: [],
+                        probationPeriod: 90,
+                        noticePeriod: 30
+                    };
+
+                    // Merge with any provided employment details
+                    const mergedEmploymentDetails = data.employmentDetails ?
+                        { ...defaultEmploymentDetails, ...data.employmentDetails } :
+                        defaultEmploymentDetails;
+
+                    // Update user phone number if provided
+                    if (data.phoneNumber !== undefined) {
+                        await ctx.prisma.user.update({
+                            where: { id: user.id },
+                            data: { phone: data.phoneNumber }
+                        });
+                        // Refresh user object
+                        user = await ctx.prisma.user.findUnique({
+                            where: { id: user.id }
+                        }) || user;
+                    }
+
+                    existingStaff = await ctx.prisma.staffProfile.create({
+                        data: {
+                            userId: user.id,
+                            employeeId: data.employeeId || generateEmployeeId(staffInvite.gymId, staffInvite.role === 'ADMIN' ? StaffRoleType.GYM_MANAGER : StaffRoleType.FRONT_DESK_ASSOCIATE),
+                            status: data.status || StaffStatus.PENDING,
+                            roleType: data.roleType || (staffInvite.role === 'ADMIN' ? StaffRoleType.GYM_MANAGER : StaffRoleType.FRONT_DESK_ASSOCIATE),
+                            department: data.department || 'General',
+                            startDate: data.startDate || staffInvite.startDate || new Date(),
+                            endDate: data.endDate,
+                            employmentDetails: mergedEmploymentDetails as any
+                        },
+                        include: { user: true }
+                    });
+
+                    console.log(`[Enhanced Staff Service] Staff profile created for invite: ${existingStaff.id}`);
+                } else {
+                    throw new StaffManagementError(
+                        "Staff member not found",
+                        StaffErrorCode.STAFF_NOT_FOUND,
+                        { staffId }
+                    );
+                }
             }
 
             // Validate status transition
-            if (data.status && !isValidStatusTransition(existingStaff.status as StaffStatus, data.status)) {
+            if (existingStaff && data.status && !isValidStatusTransition(existingStaff.status as StaffStatus, data.status)) {
                 throw new StaffManagementError(
                     "Invalid status transition",
                     StaffErrorCode.INVALID_STATUS_TRANSITION,
@@ -146,7 +260,7 @@ export async function updateEnhancedStaffProfile(
             }
 
             // Validate employment details if provided
-            if (data.employmentDetails) {
+            if (existingStaff && data.employmentDetails) {
                 const currentDetails = existingStaff.employmentDetails as unknown as EmploymentDetails;
                 const updatedDetails = { ...currentDetails, ...data.employmentDetails };
 
@@ -154,15 +268,24 @@ export async function updateEnhancedStaffProfile(
                 validatePartialEmploymentDetails(updatedDetails, currentDetails);
             }
 
+            // Handle phone number update (update user.phone, not staffProfile.phoneNumber)
+            if (existingStaff && data.phoneNumber !== undefined) {
+                await ctx.prisma.user.update({
+                    where: { id: existingStaff.userId },
+                    data: { phone: data.phoneNumber }
+                });
+            }
+
             // Update staff profile
-            const updatedStaff = await ctx.prisma.staffProfile.update({
-                where: { id: staffId },
+            const updatedStaff = existingStaff ? await ctx.prisma.staffProfile.update({
+                where: { id: existingStaff.id },
                 data: {
                     ...(data.employeeId && { employeeId: data.employeeId }),
                     ...(data.status && { status: data.status }),
                     ...(data.endDate && { endDate: data.endDate }),
                     ...(data.roleType && { roleType: data.roleType }),
                     ...(data.department && { department: data.department }),
+                    ...(data.startDate && { startDate: data.startDate }),
                     ...(data.employmentDetails && {
                         employmentDetails: {
                             ...(existingStaff.employmentDetails as any),
@@ -171,25 +294,25 @@ export async function updateEnhancedStaffProfile(
                     })
                 },
                 include: { user: true }
-            });
+            }) : null;
 
-            // Get the gym ID from the user's staff role
-            const staffRole = await ctx.prisma.userRole.findFirst({
+            // Get the gym ID from the user's staff role (including ADMIN role)
+            const staffRole = existingStaff ? await ctx.prisma.userRole.findFirst({
                 where: {
                     userId: existingStaff.userId,
-                    role: 'STAFF'
+                    role: { in: ['STAFF', 'ADMIN'] }
                 }
-            });
+            }) : null;
 
-            if (!staffRole) {
+            if (!updatedStaff || !staffRole) {
                 throw new StaffManagementError(
                     "Staff role not found for user",
                     StaffErrorCode.STAFF_NOT_FOUND,
-                    { staffId, userId: existingStaff.userId }
+                    { staffId, userId: existingStaff?.userId }
                 );
             }
 
-            return mapToEnhancedStaffProfile(updatedStaff, existingStaff.user, staffRole.gymId);
+            return mapToEnhancedStaffProfile(updatedStaff, updatedStaff.user, staffRole.gymId);
         },
         {
             operationName: "updateEnhancedStaffProfile",
@@ -355,7 +478,7 @@ export async function getEnhancedStaffProfile(
                 // If user doesn't exist, check if there's a pending staff invite
                 if (!user) {
                     console.log(`[Enhanced Staff Service] User not found, checking for staff invites with ID: ${staffId}`);
-                    
+
                     // Try to find a staff invite that matches this ID or related email
                     const staffInvite = await ctx.prisma.staffInvite.findUnique({
                         where: { id: staffId }
@@ -366,7 +489,7 @@ export async function getEnhancedStaffProfile(
 
                     if (staffInvite) {
                         console.log(`[Enhanced Staff Service] Found staff invite: ${staffInvite.email} (${staffInvite.inviteStatus})`);
-                        
+
                         // Create a mock user object for the invite
                         const mockUser = {
                             id: staffId,
@@ -437,7 +560,7 @@ export async function getEnhancedStaffProfile(
                     // Determine role type and status based on user role
                     let roleType = 'STAFF' as any;
                     let status = 'ACTIVE' as any;
-                    
+
                     if (userRole.role === 'ADMIN') {
                         roleType = 'GYM_MANAGER';
                         status = 'ACTIVE';
@@ -449,7 +572,7 @@ export async function getEnhancedStaffProfile(
                                 inviteStatus: 'PENDING'
                             }
                         });
-                        
+
                         if (staffInvite) {
                             status = 'PENDING';
                         } else {
@@ -812,7 +935,7 @@ function mapToEnhancedStaffProfile(
         roleType: staffProfile.roleType as StaffRoleType,
         department: staffProfile.department || '',
         employmentDetails: staffProfile.employmentDetails as EmploymentDetails,
-        phoneNumber: staffProfile.phoneNumber || null,
+        phoneNumber: user.phone || null,
         // Include user information
         user: {
             id: user.id,

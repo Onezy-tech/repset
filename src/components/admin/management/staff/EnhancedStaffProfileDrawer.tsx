@@ -87,9 +87,9 @@ export default function EnhancedStaffProfileDrawer({
             toast.success('Staff profile updated successfully');
             setIsEditing(false);
             setEditedStaff({});
-            refetch();
+            refetch(); // Refetch current profile data
             if (onUpdate && response.data) {
-                onUpdate(response.data);
+                onUpdate(response.data); // Trigger parent component refetch
             }
         },
         onError: (error: { message: any; }) => {
@@ -227,12 +227,55 @@ export default function EnhancedStaffProfileDrawer({
                 toast.error('Base salary must be greater than 0');
                 return;
             }
-            if (editedStaff.employmentDetails.workingHours?.regularHoursPerWeek && editedStaff.employmentDetails.workingHours.regularHoursPerWeek <= 0) {
-                toast.error('Regular hours per week must be greater than 0');
+            
+            // Working hours validation
+            if (editedStaff.employmentDetails.workingHours) {
+                const workingHours = editedStaff.employmentDetails.workingHours;
+                
+                if (workingHours.regularHoursPerWeek && workingHours.regularHoursPerWeek <= 0) {
+                    toast.error('Regular hours per week must be greater than 0');
+                    return;
+                }
+                
+                if (workingHours.regularHoursPerDay && workingHours.regularHoursPerDay <= 0) {
+                    toast.error('Regular hours per day must be greater than 0');
+                    return;
+                }
+                
+                if (workingHours.workDays && workingHours.workDays.length === 0) {
+                    toast.error('At least one work day must be selected');
+                    return;
+                }
+                
+                // Time validation
+                if (workingHours.startTime && workingHours.endTime) {
+                    const startTime = new Date(`1970-01-01T${workingHours.startTime}:00`);
+                    const endTime = new Date(`1970-01-01T${workingHours.endTime}:00`);
+                    if (startTime >= endTime) {
+                        toast.error('End time must be after start time');
+                        return;
+                    }
+                }
+            }
+            
+            // Leave entitlements validation
+            if (editedStaff.employmentDetails.annualLeaveEntitlement && editedStaff.employmentDetails.annualLeaveEntitlement < 0) {
+                toast.error('Annual leave entitlement cannot be negative');
                 return;
             }
-            if (editedStaff.employmentDetails.workingHours?.workDays && editedStaff.employmentDetails.workingHours.workDays.length === 0) {
-                toast.error('At least one work day must be selected');
+            
+            if (editedStaff.employmentDetails.sickLeaveEntitlement && editedStaff.employmentDetails.sickLeaveEntitlement < 0) {
+                toast.error('Sick leave entitlement cannot be negative');
+                return;
+            }
+            
+            if (editedStaff.employmentDetails.personalLeaveEntitlement && editedStaff.employmentDetails.personalLeaveEntitlement < 0) {
+                toast.error('Personal leave entitlement cannot be negative');
+                return;
+            }
+            
+            if (editedStaff.employmentDetails.noticePeriod && editedStaff.employmentDetails.noticePeriod < 0) {
+                toast.error('Notice period cannot be negative');
                 return;
             }
         }
@@ -244,6 +287,8 @@ export default function EnhancedStaffProfileDrawer({
             endDate: editedStaff.endDate,
             roleType: editedStaff.roleType,
             department: editedStaff.department,
+            phoneNumber: editedStaff.phoneNumber,
+            startDate: editedStaff.startDate,
             employmentDetails: editedStaff.employmentDetails ? {
                 ...editedStaff.employmentDetails,
                 workingHours: editedStaff.employmentDetails.workingHours ? {
@@ -262,8 +307,7 @@ export default function EnhancedStaffProfileDrawer({
             } : undefined
         };
 
-        // TODO: Handle phoneNumber and startDate updates separately if needed
-        // For now, we'll focus on the fields supported by the current mutation
+        // All fields are now supported by the mutation
         updateStaffMutation.mutate({
             staffId,
             ...updateData
@@ -621,66 +665,240 @@ export default function EnhancedStaffProfileDrawer({
                 )}
 
                 {/* Work Schedule */}
-                {employmentDetails?.workingHours && (
-                    <div className="bg-gray-800/30 rounded-xl p-6">
-                        <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                            <i className="ri-time-line text-purple-400"></i>
-                            Work Schedule
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label className="text-gray-400 text-sm">Regular Hours per Week</label>
-                                <div className="text-white mt-1">{employmentDetails.workingHours.regularHoursPerWeek || 'Not specified'} hours</div>
-                            </div>
-                            <div>
-                                <label className="text-gray-400 text-sm">Regular Hours per Day</label>
-                                <div className="text-white mt-1">{employmentDetails.workingHours.regularHoursPerDay || 'Not specified'} hours</div>
-                            </div>
-                            <div>
-                                <label className="text-gray-400 text-sm">Work Timing</label>
-                                <div className="text-white mt-1">
-                                    {employmentDetails.workingHours.startTime && employmentDetails.workingHours.endTime
-                                        ? `${employmentDetails.workingHours.startTime} - ${employmentDetails.workingHours.endTime}`
-                                        : 'Not specified'
-                                    }
+                <div className="bg-gray-800/30 rounded-xl p-6">
+                    <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i className="ri-time-line text-purple-400"></i>
+                        Work Schedule
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="text-gray-400 text-sm">Regular Hours per Week</label>
+                            {isEditing ? (
+                                <input
+                                    type="number"
+                                    value={editedStaff.employmentDetails?.workingHours?.regularHoursPerWeek ?? employmentDetails?.workingHours?.regularHoursPerWeek ?? 40}
+                                    onChange={(e) => {
+                                        const value = parseInt(e.target.value) || 40;
+                                        setEditedStaff(prev => ({
+                                            ...prev,
+                                            employmentDetails: {
+                                                ...prev.employmentDetails,
+                                                workingHours: {
+                                                    ...prev.employmentDetails?.workingHours,
+                                                    regularHoursPerWeek: value
+                                                }
+                                            }
+                                        }));
+                                    }}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                    placeholder="40"
+                                    min="1"
+                                    max="80"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{employmentDetails?.workingHours?.regularHoursPerWeek || 'Not specified'} hours</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Regular Hours per Day</label>
+                            {isEditing ? (
+                                <input
+                                    type="number"
+                                    value={editedStaff.employmentDetails?.workingHours?.regularHoursPerDay ?? employmentDetails?.workingHours?.regularHoursPerDay ?? 8}
+                                    onChange={(e) => {
+                                        const value = parseInt(e.target.value) || 8;
+                                        setEditedStaff(prev => ({
+                                            ...prev,
+                                            employmentDetails: {
+                                                ...prev.employmentDetails,
+                                                workingHours: {
+                                                    ...prev.employmentDetails?.workingHours,
+                                                    regularHoursPerDay: value
+                                                }
+                                            }
+                                        }));
+                                    }}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                    placeholder="8"
+                                    min="1"
+                                    max="16"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{employmentDetails?.workingHours?.regularHoursPerDay || 'Not specified'} hours</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Start Time</label>
+                            {isEditing ? (
+                                <input
+                                    type="time"
+                                    value={editedStaff.employmentDetails?.workingHours?.startTime ?? employmentDetails?.workingHours?.startTime ?? '09:00'}
+                                    onChange={(e) => {
+                                        setEditedStaff(prev => ({
+                                            ...prev,
+                                            employmentDetails: {
+                                                ...prev.employmentDetails,
+                                                workingHours: {
+                                                    ...prev.employmentDetails?.workingHours,
+                                                    startTime: e.target.value
+                                                }
+                                            }
+                                        }));
+                                    }}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{employmentDetails?.workingHours?.startTime || 'Not specified'}</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">End Time</label>
+                            {isEditing ? (
+                                <input
+                                    type="time"
+                                    value={editedStaff.employmentDetails?.workingHours?.endTime ?? employmentDetails?.workingHours?.endTime ?? '17:00'}
+                                    onChange={(e) => {
+                                        setEditedStaff(prev => ({
+                                            ...prev,
+                                            employmentDetails: {
+                                                ...prev.employmentDetails,
+                                                workingHours: {
+                                                    ...prev.employmentDetails?.workingHours,
+                                                    endTime: e.target.value
+                                                }
+                                            }
+                                        }));
+                                    }}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{employmentDetails?.workingHours?.endTime || 'Not specified'}</div>
+                            )}
+                        </div>
+                        <div className="col-span-full">
+                            <label className="text-gray-400 text-sm">Work Days</label>
+                            {isEditing ? (
+                                <div className="mt-2 grid grid-cols-4 md:grid-cols-7 gap-2">
+                                    {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+                                        const currentWorkDays = editedStaff.employmentDetails?.workingHours?.workDays ?? employmentDetails?.workingHours?.workDays ?? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+                                        const isSelected = currentWorkDays.includes(day as any);
+                                        
+                                        return (
+                                            <button
+                                                key={day}
+                                                type="button"
+                                                onClick={() => {
+                                                    const newWorkDays = isSelected 
+                                                        ? currentWorkDays.filter(d => d !== day)
+                                                        : [...currentWorkDays, day];
+                                                    
+                                                    setEditedStaff(prev => ({
+                                                        ...prev,
+                                                        employmentDetails: {
+                                                            ...prev.employmentDetails,
+                                                            workingHours: {
+                                                                ...prev.employmentDetails?.workingHours,
+                                                                workDays: newWorkDays as ("Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday")[]
+                                                            }
+                                                        }
+                                                    }));
+                                                }}
+                                                className={`px-3 py-2 text-sm rounded-lg border transition-colors ${
+                                                    isSelected
+                                                        ? 'bg-red-500/20 text-red-400 border-red-500/50'
+                                                        : 'bg-gray-700 text-gray-400 border-gray-600 hover:border-gray-500'
+                                                }`}
+                                            >
+                                                {day.substring(0, 3)}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
-                            </div>
-                            <div>
-                                <label className="text-gray-400 text-sm">Work Days</label>
+                            ) : (
                                 <div className="text-white mt-1">
-                                    {employmentDetails.workingHours.workDays?.length
+                                    {employmentDetails?.workingHours?.workDays?.length
                                         ? employmentDetails.workingHours.workDays.join(', ')
                                         : 'Not specified'
                                     }
                                 </div>
-                            </div>
+                            )}
                         </div>
                     </div>
-                )}
+                </div>
 
                 {/* Leave Entitlements */}
-                {employmentDetails && (
-                    <div className="bg-gray-800/30 rounded-xl p-6">
-                        <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                            <i className="ri-calendar-line text-orange-400"></i>
-                            Leave Entitlements
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label className="text-gray-400 text-sm">Annual Leave</label>
-                                <div className="text-white mt-1">{employmentDetails.annualLeaveEntitlement || 0} days</div>
-                            </div>
-                            <div>
-                                <label className="text-gray-400 text-sm">Sick Leave</label>
-                                <div className="text-white mt-1">{employmentDetails.sickLeaveEntitlement || 0} days</div>
-                            </div>
-                            <div>
-                                <label className="text-gray-400 text-sm">Notice Period</label>
-                                <div className="text-white mt-1">{employmentDetails.noticePeriod ? `${employmentDetails.noticePeriod} days` : 'Not specified'}</div>
-                            </div>
+                <div className="bg-gray-800/30 rounded-xl p-6">
+                    <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i className="ri-calendar-line text-orange-400"></i>
+                        Leave Entitlements
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="text-gray-400 text-sm">Annual Leave</label>
+                            {isEditing ? (
+                                <input
+                                    type="number"
+                                    value={editedStaff.employmentDetails?.annualLeaveEntitlement ?? employmentDetails?.annualLeaveEntitlement ?? 21}
+                                    onChange={(e) => handleEmploymentDetailChange('annualLeaveEntitlement', parseInt(e.target.value) || 0)}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                    placeholder="Annual leave days"
+                                    min="0"
+                                    max="365"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{employmentDetails?.annualLeaveEntitlement || 0} days</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Sick Leave</label>
+                            {isEditing ? (
+                                <input
+                                    type="number"
+                                    value={editedStaff.employmentDetails?.sickLeaveEntitlement ?? employmentDetails?.sickLeaveEntitlement ?? 10}
+                                    onChange={(e) => handleEmploymentDetailChange('sickLeaveEntitlement', parseInt(e.target.value) || 0)}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                    placeholder="Sick leave days"
+                                    min="0"
+                                    max="365"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{employmentDetails?.sickLeaveEntitlement || 0} days</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Personal Leave</label>
+                            {isEditing ? (
+                                <input
+                                    type="number"
+                                    value={editedStaff.employmentDetails?.personalLeaveEntitlement ?? employmentDetails?.personalLeaveEntitlement ?? 5}
+                                    onChange={(e) => handleEmploymentDetailChange('personalLeaveEntitlement', parseInt(e.target.value) || 0)}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                    placeholder="Personal leave days"
+                                    min="0"
+                                    max="365"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{employmentDetails?.personalLeaveEntitlement || 0} days</div>
+                            )}
+                        </div>
+                        <div>
+                            <label className="text-gray-400 text-sm">Notice Period</label>
+                            {isEditing ? (
+                                <input
+                                    type="number"
+                                    value={editedStaff.employmentDetails?.noticePeriod ?? employmentDetails?.noticePeriod ?? 30}
+                                    onChange={(e) => handleEmploymentDetailChange('noticePeriod', parseInt(e.target.value) || 0)}
+                                    className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                    placeholder="Notice period in days"
+                                    min="0"
+                                    max="365"
+                                />
+                            ) : (
+                                <div className="text-white mt-1">{employmentDetails?.noticePeriod ? `${employmentDetails.noticePeriod} days` : 'Not specified'}</div>
+                            )}
                         </div>
                     </div>
-                )}
+                </div>
 
                 {/* System Information */}
                 <div className="bg-gray-800/30 rounded-xl p-6">

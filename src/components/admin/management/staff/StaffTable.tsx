@@ -161,14 +161,26 @@ export default function StaffTable({
     return { status: AttendanceStatus.ABSENT, color: 'text-gray-400 bg-gray-500/10 border-gray-500/30' };
   };
 
-  // Format salary display
+  // Format salary display - prioritize enhanced profile data
   const formatSalaryDisplay = (member: StaffMember) => {
-    if (!member.salary) return 'Not set';
+    // Check for enhanced employment details first (from enhanced staff profile)
+    const enhancedEmploymentDetails = (member as any)?.employmentDetails;
+    const baseSalary = enhancedEmploymentDetails?.baseSalary || member.salary;
+    
+    if (!baseSalary) return 'Not set';
 
-    const employmentDetails = getEmploymentDetails(member);
-    const salaryTypeLabel = SALARY_TYPE_LABELS[employmentDetails.salaryType];
+    // Use enhanced employment details for currency and salary type if available
+    const currency = enhancedEmploymentDetails?.currency || 'INR';
+    const salaryType = (enhancedEmploymentDetails?.salaryType as SalaryType) || SalaryType.MONTHLY;
+    const salaryTypeLabel = SALARY_TYPE_LABELS[salaryType];
 
-    return `₹${member.salary.toLocaleString()}/${salaryTypeLabel.toLowerCase()}`;
+    const currencySymbol = currency === 'INR' ? '₹' : 
+                          currency === 'USD' ? '$' : 
+                          currency === 'EUR' ? '€' : 
+                          currency === 'GBP' ? '£' : 
+                          currency;
+
+    return `${currencySymbol}${baseSalary.toLocaleString()}/${salaryTypeLabel.toLowerCase()}`;
   };
 
   // Get contract type display
@@ -470,7 +482,7 @@ export default function StaffTable({
                         <div className="text-gray-300 text-sm">{formatLastSeen(member.lastActive || null)}</div>
                       </td>
                       <td className="p-4">
-                        {member.salary ? (
+                        {((member as any)?.employmentDetails?.baseSalary || member.salary) ? (
                           <div className="text-white font-medium">{formatSalaryDisplay(member)}</div>
                         ) : (
                           <div className="text-gray-500 text-sm">Not set</div>
@@ -617,7 +629,7 @@ export default function StaffTable({
                       <span className="font-medium">Contract:</span> {getContractTypeDisplay(member)}
                     </div>
                     <div className="text-gray-400">
-                      <span className="font-medium">Salary:</span> {member.salary ? formatSalaryDisplay(member) : 'Not set'}
+                      <span className="font-medium">Salary:</span> {((member as any)?.employmentDetails?.baseSalary || member.salary) ? formatSalaryDisplay(member) : 'Not set'}
                     </div>
                     <div className="text-gray-400">
                       <span className="font-medium">Hours:</span> {getEmploymentDetails(member).workingHours}

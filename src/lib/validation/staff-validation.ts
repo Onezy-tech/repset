@@ -232,6 +232,8 @@ export const updateStaffProfileSchema = z.object({
     endDate: z.date().optional(),
     roleType: z.nativeEnum(StaffRoleType).optional(),
     department: z.string().min(1, "Department is required").max(100, "Department name too long").optional(),
+    phoneNumber: z.string().max(20, "Phone number too long").optional(),
+    startDate: z.date().optional(),
     employmentDetails: partialEmploymentDetailsSchema
 });
 

@@ -65,6 +65,7 @@ export interface EmploymentDetails {
     // Leave & Holiday Entitlements
     annualLeaveEntitlement: number; // Days per year
     sickLeaveEntitlement: number; // Days per year
+    personalLeaveEntitlement?: number; // Days per year
     paidHolidays: string[]; // Array of holiday names/dates
 
     // Deduction Policies
@@ -257,6 +258,7 @@ export interface PartialEmploymentDetails {
     overtimeRate?: number;
     annualLeaveEntitlement?: number;
     sickLeaveEntitlement?: number;
+    personalLeaveEntitlement?: number;
     paidHolidays?: string[];
     deductionPolicies?: DeductionPolicy[];
     benefits?: string[];
@@ -274,6 +276,8 @@ export interface StaffProfileUpdateData {
     endDate?: Date;
     roleType?: StaffRoleType;
     department?: string;
+    phoneNumber?: string;
+    startDate?: Date;
     employmentDetails?: PartialEmploymentDetails;
 }
 
