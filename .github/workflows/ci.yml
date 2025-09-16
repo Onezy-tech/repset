@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - platform-plans
   pull_request:
     branches:
       - master
