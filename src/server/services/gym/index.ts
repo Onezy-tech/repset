@@ -26,6 +26,13 @@ export * from "./staff/getStaff";
 export * from "./staff/getStaffById";
 export * from "./staff/updateStaff";
 
+// Enhanced staff services
+export * from "./staff/attendanceService";
+export * from "./staff/enhancedStaffService";
+export * from "./staff/payrollService";
+export * from "./staff/staffPanelIntegrationService";
+export * from "./staff/staffRoleService";
+
 // Staff invite services
 export * from "./staff/invites/acceptStaffInvite";
 export * from "./staff/invites/createStaffInvite";

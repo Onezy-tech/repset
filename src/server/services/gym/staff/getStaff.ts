@@ -1,5 +1,5 @@
-import { ServiceContext } from "@/types/service";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
+import { ServiceContext } from "@/types/service";
 import { GymRole } from "@prisma/client";
 
 export interface GetStaffOptions {
@@ -44,7 +44,7 @@ export async function getStaff(
         };
       }
 
-      // Get user roles (staff assignments) with user and staff profile data
+      // Get user roles (staff assignments) with user and enhanced staff profile data
       let userRoles = await ctx.prisma.userRole.findMany({
         where: whereClause,
         include: {
@@ -77,6 +77,28 @@ export async function getStaff(
         take: limit,
       });
 
+      // Also fetch enhanced staff profiles to get employment details
+      const staffProfileIds = userRoles
+        .map(ur => ur.user.staffProfile?.id)
+        .filter((id): id is string => Boolean(id));
+
+      const enhancedStaffProfiles = staffProfileIds.length > 0 ? await ctx.prisma.staffProfile.findMany({
+        where: {
+          id: { in: staffProfileIds }
+        },
+        select: {
+          id: true,
+          userId: true,
+          employeeId: true,
+          status: true,
+          roleType: true,
+          department: true,
+          employmentDetails: true,
+          startDate: true,
+          endDate: true
+        }
+      }) : [];
+
       // Add search filter (client-side for now, could be moved to database)
       if (search) {
         userRoles = userRoles.filter(
@@ -99,18 +121,27 @@ export async function getStaff(
         },
       });
 
-      // Transform data to match the expected format
+      // Transform data to match the expected format with enhanced staff profile data
       const staffMembers = userRoles.map((userRole) => {
         const staffProfile = userRole.user.staffProfile;
         const roleAssignment = staffProfile?.roleAssignments[0]; // Get primary role assignment
         const roleDefinition = roleAssignment?.roleDefinition;
+        
+        // Find the corresponding enhanced staff profile
+        const enhancedProfile = enhancedStaffProfiles.find(esp => esp.userId === userRole.user.id);
+        
+        // Get employment details from enhanced profile
+        const employmentDetails = enhancedProfile?.employmentDetails as any;
 
-        // Determine status - for now, all existing staff are active
-        // In a real implementation, you might have a status field
-        const status = "active";
+        // Determine status from enhanced profile or default to active
+        const status = enhancedProfile?.status?.toLowerCase() || "active";
+
+        // Log staff profile information for debugging
+        console.log(`[Staff Service] Staff member ${userRole.user.email}: staffProfileId=${staffProfile?.id}, enhancedProfileId=${enhancedProfile?.id}, userId=${userRole.user.id}`);
 
         return {
           id: userRole.user.id,
+          staffProfileId: enhancedProfile?.id || staffProfile?.id, // Prefer enhanced profile ID
           user: {
             id: userRole.user.id,
             name: userRole.user.name,
@@ -121,23 +152,28 @@ export async function getStaff(
           },
           gymId: gymId,
           role: userRole.role,
-          roleDefinition: roleDefinition?.name || userRole.role,
-          department: roleDefinition?.description || "General",
-          startDate: roleAssignment?.assignedAt || userRole.createdAt,
-          salary: null, // TODO: Add salary field to schema if needed
+          roleDefinition: enhancedProfile?.roleType || roleDefinition?.name || userRole.role,
+          department: enhancedProfile?.department || roleDefinition?.description || "General",
+          startDate: enhancedProfile?.startDate || roleAssignment?.assignedAt || userRole.createdAt,
+          salary: employmentDetails?.baseSalary || null, // Get salary from employment details
           status: status,
           avatar: userRole.user.imageUrl,
           certifications: [], // TODO: Add certifications if needed
-          workingHours: "Mon-Fri 9:00-17:00", // TODO: Add working hours if needed
+          workingHours: employmentDetails?.workingHours ? 
+            `${employmentDetails.workingHours.workDays?.join(', ') || 'Mon-Fri'} ${employmentDetails.workingHours.startTime || '9:00'}-${employmentDetails.workingHours.endTime || '17:00'}` : 
+            "Mon-Fri 9:00-17:00",
           lastActive: new Date(), // TODO: Track last active time
           createdAt: userRole.createdAt,
           updatedAt: userRole.user.updatedAt,
+          // Include employment details for salary sync
+          employmentDetails: employmentDetails
         };
       });
 
       // Add pending staff invites
       const pendingStaff = staffInvites.map((invite) => ({
         id: invite.id,
+        staffProfileId: invite.createdStaffProfileId || undefined, // Use created staff profile ID if available
         user: {
           id: invite.id,
           name: invite.name,

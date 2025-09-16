@@ -1,15 +1,17 @@
 
 'use client';
 
+import { AttendanceStatus } from '@/types/enhanced-staff';
+import {
+  CONTRACT_TYPE_LABELS,
+  ContractType,
+  STAFF_ROLE_LABELS,
+  STAFF_STATUS_LABELS,
+  StaffRoleType,
+  StaffStatus
+} from '@/types/staff-roles';
 import { motion } from 'framer-motion';
-
-interface Staff {
-  role: string;
-  status: string;
-  locations: string[];
-  shift: { today: string | null };
-  certifications: { status: string }[];
-}
+import { StaffMember } from '../gym/comprehensive';
 
 interface StaffFiltersProps {
   searchTerm: string;
@@ -20,9 +22,12 @@ interface StaffFiltersProps {
     location: string;
     shift: string;
     certification: string;
+    contractType: string;
+    attendanceStatus: string;
+    department: string;
   };
   onFiltersChange: (filters: any) => void;
-  staff: Staff[];
+  staff: StaffMember[];
 }
 
 export default function StaffFilters({
@@ -32,9 +37,31 @@ export default function StaffFilters({
   onFiltersChange,
   staff
 }: StaffFiltersProps) {
+  // Enhanced role filtering using enum-based system
   const roles = Array.from(new Set(staff.map(s => s.role)));
+  const enhancedRoles = Object.values(StaffRoleType);
   const statuses = Array.from(new Set(staff.map(s => s.status)));
-  const locations = Array.from(new Set(staff.flatMap(s => s.locations)));
+  const enhancedStatuses = Object.values(StaffStatus);
+  const locations = Array.from(new Set(staff.flatMap(s => s.locations || [])));
+  const departments = Array.from(new Set(staff.map(s => s.department).filter((dept): dept is string => Boolean(dept))));
+  const contractTypes = Object.values(ContractType);
+  const attendanceStatuses = Object.values(AttendanceStatus);
+
+  // Helper function to get role display name
+  const getRoleDisplayName = (role: string) => {
+    const enhancedRole = Object.values(StaffRoleType).find(
+      roleType => roleType === role
+    );
+    return enhancedRole ? STAFF_ROLE_LABELS[enhancedRole as StaffRoleType] : role;
+  };
+
+  // Helper function to get status display name
+  const getStatusDisplayName = (status: string) => {
+    const enhancedStatus = Object.values(StaffStatus).find(
+      statusType => statusType.toLowerCase() === status.toLowerCase()
+    );
+    return enhancedStatus ? STAFF_STATUS_LABELS[enhancedStatus as StaffStatus] : status;
+  };
 
   const clearFilters = () => {
     onFiltersChange({
@@ -42,7 +69,10 @@ export default function StaffFilters({
       status: 'all',
       location: 'all',
       shift: 'all',
-      certification: 'all'
+      certification: 'all',
+      contractType: 'all',
+      attendanceStatus: 'all',
+      department: 'all'
     });
     onSearchChange('');
   };
@@ -54,7 +84,7 @@ export default function StaffFilters({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6 sticky top-4 z-10"
+      className="bg-gray-900/80 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6 sticky top-4 z-30 shadow-lg"
     >
       {/* Search */}
       <div className="flex flex-col lg:flex-row gap-4 mb-4">
@@ -91,7 +121,7 @@ export default function StaffFilters({
       </div>
 
       {/* Filter Controls */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-4">
         {/* Role Filter */}
         <div>
           <label className="block text-white font-medium mb-2 text-sm">Role</label>
@@ -102,7 +132,7 @@ export default function StaffFilters({
           >
             <option value="all">All Roles</option>
             {roles.map(role => (
-              <option key={role} value={role}>{role}</option>
+              <option key={role} value={role}>{getRoleDisplayName(role)}</option>
             ))}
           </select>
         </div>
@@ -117,7 +147,7 @@ export default function StaffFilters({
           >
             <option value="all">All Status</option>
             {statuses.map(status => (
-              <option key={status} value={status} className="capitalize">{status}</option>
+              <option key={status} value={status}>{getStatusDisplayName(status)}</option>
             ))}
           </select>
         </div>
@@ -151,6 +181,51 @@ export default function StaffFilters({
           </select>
         </div>
 
+        {/* Department Filter */}
+        <div>
+          <label className="block text-white font-medium mb-2 text-sm">Department</label>
+          <select
+            value={filters.department}
+            onChange={(e) => onFiltersChange({ ...filters, department: e.target.value })}
+            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+          >
+            <option value="all">All Departments</option>
+            {departments.map(dept => (
+              <option key={dept} value={dept}>{dept}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Contract Type Filter */}
+        <div>
+          <label className="block text-white font-medium mb-2 text-sm">Contract Type</label>
+          <select
+            value={filters.contractType}
+            onChange={(e) => onFiltersChange({ ...filters, contractType: e.target.value })}
+            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+          >
+            <option value="all">All Contracts</option>
+            {contractTypes.map(type => (
+              <option key={type} value={type}>{CONTRACT_TYPE_LABELS[type]}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Attendance Status Filter */}
+        <div>
+          <label className="block text-white font-medium mb-2 text-sm">Attendance Today</label>
+          <select
+            value={filters.attendanceStatus}
+            onChange={(e) => onFiltersChange({ ...filters, attendanceStatus: e.target.value })}
+            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+          >
+            <option value="all">All Status</option>
+            {attendanceStatuses.map(status => (
+              <option key={status} value={status}>{status}</option>
+            ))}
+          </select>
+        </div>
+
         {/* Certification Filter */}
         <div>
           <label className="block text-white font-medium mb-2 text-sm">Certifications</label>
@@ -169,13 +244,19 @@ export default function StaffFilters({
       {/* Quick Filter Buttons */}
       <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-800/50">
         <span className="text-gray-400 text-sm font-medium mr-2">Quick filters:</span>
-        
+
         {[
           { label: 'Active Staff', filters: { status: 'active' }, icon: 'ri-user-check-line' },
           { label: 'Pending Invites', filters: { status: 'pending' }, icon: 'ri-user-add-line' },
-          { label: 'Scheduled Today', filters: { shift: 'scheduled' }, icon: 'ri-calendar-check-line' },
-          { label: 'Expiring Certs', filters: { certification: 'expiring' }, icon: 'ri-alarm-warning-line' },
-          { label: 'Trainers', filters: { role: 'TRAINER' }, icon: 'ri-user-star-line' }
+          { label: 'Present Today', filters: { attendanceStatus: AttendanceStatus.PRESENT }, icon: 'ri-calendar-check-line' },
+          { label: 'Absent Today', filters: { attendanceStatus: AttendanceStatus.ABSENT }, icon: 'ri-calendar-close-line' },
+          { label: 'Full Time', filters: { contractType: ContractType.FULL_TIME }, icon: 'ri-briefcase-line' },
+          { label: 'Part Time', filters: { contractType: ContractType.PART_TIME }, icon: 'ri-briefcase-2-line' },
+          { label: 'Personal Trainers', filters: { role: StaffRoleType.PERSONAL_TRAINER }, icon: 'ri-user-star-line' },
+          { label: 'Front Desk', filters: { role: StaffRoleType.FRONT_DESK_ASSOCIATE }, icon: 'ri-customer-service-line' },
+          { label: 'Gym Managers', filters: { role: StaffRoleType.GYM_MANAGER }, icon: 'ri-user-settings-line' },
+          { label: 'Nutritionists', filters: { role: StaffRoleType.NUTRITIONIST }, icon: 'ri-heart-pulse-line' },
+          { label: 'Physiotherapists', filters: { role: StaffRoleType.PHYSIOTHERAPIST }, icon: 'ri-health-book-line' }
         ].map((quickFilter, index) => (
           <motion.button
             key={quickFilter.label}

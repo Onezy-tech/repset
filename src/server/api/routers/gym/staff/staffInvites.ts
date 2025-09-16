@@ -1,20 +1,22 @@
-import { protectedProcedure, router } from "../../../trpc";
-import {
-  createStaffInviteInput,
-  deleteStaffInviteInput,
-  getStaffInvitesInput,
-} from "../gymSchema";
+import { AuthenticationError } from "@/lib/errors";
 import {
   createStaffInvite,
-  getStaffInvites,
   deleteStaffInvite,
+  getStaffInvites,
 } from "@/server/services/gym";
-import { ApiResponse, GymRole } from "@/types/types";
+import { createEnhancedStaffInvite } from "@/server/services/gym/staff/enhancedStaffInviteService";
 import {
   createApiResponse,
   withServiceErrorHandling,
 } from "@/server/utils/errorHandling";
-import { AuthenticationError } from "@/lib/errors";
+import { GymRole } from "@/types/types";
+import { protectedProcedure, router } from "../../../trpc";
+import {
+  createEnhancedStaffInviteInput,
+  createStaffInviteInput,
+  deleteStaffInviteInput,
+  getStaffInvitesInput
+} from "../gymSchema";
 
 export const staffInvitesRouter = router({
   createStaffInvite: protectedProcedure
@@ -54,6 +56,42 @@ export const staffInvitesRouter = router({
         },
         {
           operationName: "createStaffInvite",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
+        }
+      );
+    }),
+
+  createEnhancedStaffInvite: protectedProcedure
+    .input(createEnhancedStaffInviteInput)
+    .mutation(async ({ ctx, input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "createEnhancedStaffInvite" },
+            });
+          }
+
+          const staffInvite = await createEnhancedStaffInvite(
+            {
+              prisma: ctx.prisma,
+              user: { id: ctx.user.id },
+            },
+            {
+              ...input,
+              startDate: new Date(input.startDate),
+            }
+          );
+
+          return createApiResponse(
+            staffInvite,
+            "Enhanced staff invite created successfully"
+          );
+        },
+        {
+          operationName: "createEnhancedStaffInvite",
           userId: ctx.user?.id,
           requestId: ctx.requestId,
         }
