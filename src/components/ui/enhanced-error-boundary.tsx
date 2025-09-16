@@ -140,7 +140,7 @@ export class EnhancedErrorBoundary extends Component<
         // Categorize error based on message/type
         let code = WorkoutErrorCode.GENERIC_ERROR;
         let severity = ErrorSeverity.MEDIUM;
-        let retryable = true;
+        const retryable = true;
 
         if (originalError.message.includes('fetch') || originalError.message.includes('network')) {
             code = WorkoutErrorCode.NETWORK_ERROR;

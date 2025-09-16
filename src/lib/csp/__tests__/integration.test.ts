@@ -1,28 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CSPViolationDetector } from '../violation-detector';
 
-// Mock component that would trigger CSP violations
-const TestComponent = ({ shouldTriggerClerkViolation = false, shouldTriggerMapsViolation = false }) => {
-    return (
-        <div>
-        <h1>CSP Integration Test < /h1>
-    {
-        shouldTriggerClerkViolation && (
-            <script 
-          src="https://clerk-telemetry.com/v1/script.js"
-        data - testid="clerk-script"
-            />
-      )}
-{
-    shouldTriggerMapsViolation && (
-        <script 
-          src="https://maps.googleapis.com/maps/api/js"
-    data - testid="maps-script"
-        />
-      )
-}
-</div>
-  );
+// Mock URLs for CSP violation testing
+const mockUrls = {
+    clerkTelemetry: 'https://clerk-telemetry.com/v1/script.js',
+    mapsApi: 'https://maps.googleapis.com/maps/api/js'
 };
 
 describe('CSP Integration Tests', () => {
