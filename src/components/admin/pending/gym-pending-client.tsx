@@ -285,13 +285,12 @@ export default function GymPendingClient() {
           initial={{ opacity: 0, y: -50 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -50 }}
-          className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg border ${
-            showToast.type === "success"
-              ? "bg-green-500/20 text-green-400 border-green-500/30 backdrop:blur-2xl "
-              : showToast.type === "error"
+          className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg border ${showToast.type === "success"
+            ? "bg-green-500/20 text-green-400 border-green-500/30 backdrop:blur-2xl "
+            : showToast.type === "error"
               ? "bg-red-500/20 text-red-400 border-red-500/30"
               : "bg-blue-500/20 text-blue-400 border-blue-500/30"
-          }`}
+            }`}
         >
           {showToast.message}
         </motion.div>
@@ -404,21 +403,20 @@ export default function GymPendingClient() {
                       <motion.div
                         key={plan.id}
                         whileHover={{ scale: 1.02 }}
-                        className={`relative p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                          selectedPlan === plan.id
-                            ? "border-red-600 bg-red-600/10"
-                            : "border-gray-700 hover:border-gray-600"
-                        }`}
+                        className={`relative p-4 rounded-lg border-2 cursor-pointer transition-all ${selectedPlan === plan.id
+                          ? "border-red-600 bg-red-600/10"
+                          : "border-gray-700 hover:border-gray-600"
+                          }`}
                         onClick={() => setSelectedPlan(plan.id)}
                       >
                         {(plan as any).name.toLowerCase() ===
                           "professional" && (
-                          <div className="absolute -top-2 left-1/2 transform -translate-x-1/2">
-                            <span className="bg-red-600 text-white text-xs px-2 py-1 rounded-full">
-                              Most Popular
-                            </span>
-                          </div>
-                        )}
+                            <div className="absolute -top-2 left-1/2 transform -translate-x-1/2">
+                              <span className="bg-red-600 text-white text-xs px-2 py-1 rounded-full">
+                                Most Popular
+                              </span>
+                            </div>
+                          )}
                         <div className="text-center">
                           <h3 className="font-bold text-lg mb-2">{plan.name}</h3>
                           <div className="mb-3">
@@ -433,13 +431,13 @@ export default function GymPendingClient() {
                           <ul className="text-sm space-y-2">
                             {plan.features.map((feature: any) => (
                               <li
-                                key={feature.id}
+                                key={feature}
                                 className="flex items-center gap-2"
                               >
                                 <div className="w-3 h-3 flex items-center justify-center">
                                   <i className="ri-check-line text-green-400 text-xs"></i>
                                 </div>
-                                {feature.name}
+                                {feature}
                               </li>
                             ))}
                           </ul>
@@ -497,8 +495,8 @@ export default function GymPendingClient() {
                   <p className="text-sm text-gray-400">
                     {gymData.subscriptionPlan && gymData.subscriptionAmount
                       ? `${gymData.subscriptionPlan} Plan - ₹${Number(
-                          gymData.subscriptionAmount
-                        ).toLocaleString()}/month`
+                        gymData.subscriptionAmount
+                      ).toLocaleString()}/month`
                       : "Platform subscription active"}
                   </p>
                 </div>
@@ -538,13 +536,12 @@ export default function GymPendingClient() {
                       className="flex items-center gap-4"
                     >
                       <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                          step.status === "completed"
-                            ? "bg-green-500 text-white"
-                            : step.status === "current"
+                        className={`w-8 h-8 rounded-full flex items-center justify-center ${step.status === "completed"
+                          ? "bg-green-500 text-white"
+                          : step.status === "current"
                             ? "bg-blue-500 text-white"
                             : "bg-gray-700 text-gray-400"
-                        }`}
+                          }`}
                       >
                         {step.status === "completed" ? (
                           <i className="ri-check-line text-sm"></i>
@@ -603,11 +600,10 @@ export default function GymPendingClient() {
               >
                 <button
                   disabled={gymData.status !== "ACTIVE"}
-                  className={`w-full py-3 px-6 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors ${
-                    gymData.status === "ACTIVE"
-                      ? "bg-red-600 hover:bg-red-700 text-white"
-                      : "bg-gray-800 text-gray-500 cursor-not-allowed"
-                  }`}
+                  className={`w-full py-3 px-6 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors ${gymData.status === "ACTIVE"
+                    ? "bg-red-600 hover:bg-red-700 text-white"
+                    : "bg-gray-800 text-gray-500 cursor-not-allowed"
+                    }`}
                   title={
                     gymData.status !== "ACTIVE"
                       ? "Available after approval"
@@ -706,13 +702,12 @@ export default function GymPendingClient() {
                     initial={{ width: 0 }}
                     animate={{ width: `${gymData.completeness}%` }}
                     transition={{ duration: 1, delay: 0.5 }}
-                    className={`h-2 rounded-full ${
-                      gymData.completeness >= 100
-                        ? "bg-green-600"
-                        : gymData.completeness >= 75
+                    className={`h-2 rounded-full ${gymData.completeness >= 100
+                      ? "bg-green-600"
+                      : gymData.completeness >= 75
                         ? "bg-blue-600"
                         : "bg-red-600"
-                    }`}
+                      }`}
                   />
                 </div>
 
@@ -720,11 +715,10 @@ export default function GymPendingClient() {
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center gap-2">
                     <div
-                      className={`w-2 h-2 rounded-full ${
-                        gymData.hasActiveSubscription
-                          ? "bg-green-400"
-                          : "bg-gray-600"
-                      }`}
+                      className={`w-2 h-2 rounded-full ${gymData.hasActiveSubscription
+                        ? "bg-green-400"
+                        : "bg-gray-600"
+                        }`}
                     />
                     <span
                       className={
@@ -738,17 +732,16 @@ export default function GymPendingClient() {
                   </div>
                   <div className="flex items-center gap-2">
                     <div
-                      className={`w-2 h-2 rounded-full ${
-                        gymData.status === "PENDING_APPROVAL" ||
+                      className={`w-2 h-2 rounded-full ${gymData.status === "PENDING_APPROVAL" ||
                         gymData.status === "ACTIVE"
-                          ? "bg-blue-400"
-                          : "bg-gray-600"
-                      }`}
+                        ? "bg-blue-400"
+                        : "bg-gray-600"
+                        }`}
                     />
                     <span
                       className={
                         gymData.status === "PENDING_APPROVAL" ||
-                        gymData.status === "ACTIVE"
+                          gymData.status === "ACTIVE"
                           ? "text-blue-400"
                           : "text-gray-400"
                       }
@@ -758,11 +751,10 @@ export default function GymPendingClient() {
                   </div>
                   <div className="flex items-center gap-2">
                     <div
-                      className={`w-2 h-2 rounded-full ${
-                        gymData.status === "ACTIVE"
-                          ? "bg-green-400"
-                          : "bg-gray-600"
-                      }`}
+                      className={`w-2 h-2 rounded-full ${gymData.status === "ACTIVE"
+                        ? "bg-green-400"
+                        : "bg-gray-600"
+                        }`}
                     />
                     <span
                       className={

@@ -2,15 +2,18 @@
  * Client-side error handling hooks and utilities
  */
 
+import { TRPCClientError } from '@trpc/client';
 import React, { useCallback } from 'react';
 import { toast } from 'sonner';
-import { TRPCClientError } from '@trpc/client';
-import { ErrorCode, ERROR_MESSAGES } from './error-types';
+import { errorLogger } from '.';
+import { ERROR_MESSAGES, ErrorCode, ErrorContext } from './error-types';
 
 export interface ClientErrorOptions {
   showToast?: boolean;
   customMessage?: string;
   logError?: boolean;
+  context?: ErrorContext;
+  operation?: string;
 }
 
 /**
@@ -18,42 +21,65 @@ export interface ClientErrorOptions {
  */
 export function useErrorHandler() {
   const handleError = useCallback((
-    error: unknown, 
+    error: unknown,
     options: ClientErrorOptions = {}
   ) => {
     const {
       showToast = true,
       customMessage,
       logError = true,
+      context,
+      operation
     } = options;
 
     // Extract error information
     const errorInfo = extractErrorInfo(error);
-    
-    // Log error if enabled
+
+    // Log error with enhanced logging if enabled
     if (logError) {
-      console.error('Client error:', {
-        code: errorInfo.code,
-        message: errorInfo.message,
-        userMessage: errorInfo.userMessage,
-        requestId: errorInfo.requestId,
-        timestamp: new Date().toISOString(),
-        originalError: error,
-      });
+      const errorContext: ErrorContext = {
+        ...context,
+        source: 'client',
+        operation,
+        requestId: errorInfo.requestId
+      };
+
+      if (operation && error instanceof TRPCClientError) {
+        // Log as tRPC error with operation context
+        errorLogger.logTRPCError(
+          error,
+          operation,
+          undefined, // Input not available on client side
+          undefined, // Duration not available
+          errorContext
+        );
+      } else {
+        // Log as general client error
+        errorLogger.logError(
+          error instanceof Error ? error : String(error),
+          errorContext,
+          {
+            includeStackTrace: true,
+            includeUserAgent: true,
+            includeUrl: true,
+            groupSimilarErrors: true
+          }
+        );
+      }
     }
 
     // Show toast notification
     if (showToast) {
-      const displayMessage = customMessage || 
-                           errorInfo.userMessage || 
-                           ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR];
-      
+      const displayMessage = customMessage ||
+        errorInfo.userMessage ||
+        ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR];
+
       // Use different toast types based on error severity
-      if (errorInfo.code === ErrorCode.VALIDATION_ERROR || 
-          errorInfo.code === ErrorCode.INVALID_INPUT) {
+      if (errorInfo.code === ErrorCode.VALIDATION_ERROR ||
+        errorInfo.code === ErrorCode.INVALID_INPUT) {
         toast.warning(displayMessage);
-      } else if (errorInfo.code === ErrorCode.UNAUTHORIZED || 
-                 errorInfo.code === ErrorCode.FORBIDDEN) {
+      } else if (errorInfo.code === ErrorCode.UNAUTHORIZED ||
+        errorInfo.code === ErrorCode.FORBIDDEN) {
         toast.error(displayMessage);
       } else {
         toast.error(displayMessage);
@@ -117,15 +143,15 @@ function extractErrorInfo(error: unknown): {
 export function createQueryErrorHandler(options: ClientErrorOptions = {}) {
   return (error: unknown) => {
     const errorInfo = extractErrorInfo(error);
-    
+
     if (options.logError !== false) {
       console.error('Query error:', errorInfo);
     }
 
     if (options.showToast !== false) {
-      const message = options.customMessage || 
-                     errorInfo.userMessage || 
-                     ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR];
+      const message = options.customMessage ||
+        errorInfo.userMessage ||
+        ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR];
       toast.error(message);
     }
   };
@@ -148,7 +174,7 @@ export function useFormErrorHandler() {
       // Try to extract field-specific errors
       if (error instanceof TRPCClientError && error.data?.zodError) {
         const zodError = error.data.zodError;
-        
+
         // Set field-specific errors
         Object.entries(zodError.fieldErrors || {}).forEach(([field, messages]) => {
           if (Array.isArray(messages) && messages.length > 0) {
@@ -163,7 +189,7 @@ export function useFormErrorHandler() {
 
     // Show toast for non-field-specific errors
     toast.error(errorInfo.userMessage || ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR]);
-    
+
     return errorInfo;
   }, [handleError]);
 

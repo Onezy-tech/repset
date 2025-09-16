@@ -60,7 +60,7 @@ const nextConfig = {
   },
 
   // Webpack configuration
-  webpack: (config, { dev, isServer }) => {
+  webpack: (config, { dev, isServer, nextRuntime }) => {
     // Handle PNG imports
     config.module.rules.push({
       test: /\.(png|jpe?g|gif|svg)$/i,
@@ -69,6 +69,16 @@ const nextConfig = {
         filename: 'static/media/[name].[hash][ext]',
       },
     });
+
+    // Optimize for Edge Runtime (middleware)
+    if (nextRuntime === 'edge') {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        // Prevent heavy imports in middleware
+        '@prisma/client': false,
+        '@trpc/server': false,
+      };
+    }
 
     // Node.js polyfills for client-side
     if (!isServer) {
@@ -134,7 +144,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com https://cdn.jsdelivr.net",
               "img-src 'self' data: blob: https: https://maps.googleapis.com https://maps.gstatic.com https://static.exercisedb.dev https://images.unsplash.com https://utfs.io https://*.clerk.accounts.dev",
               "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
-              "connect-src 'self' https://maps.googleapis.com https://onezy-exercisedb.vercel.app https://api.openai.com https://*.clerk.accounts.dev https://clerk.com",
+              "connect-src 'self' https://maps.googleapis.com https://maps.googleapis.com/maps/api/mapsjs/gen_204 https://maps.googleapis.com/maps/api/geocode/json https://maps.gstatic.com https://onezy-exercisedb.vercel.app https://api.openai.com https://*.clerk.accounts.dev https://clerk.com https://clerk-telemetry.com wss: ws:",
               "frame-src 'self' https://maps.googleapis.com https://*.clerk.accounts.dev",
               "worker-src 'self' blob:",
               "object-src 'none'",

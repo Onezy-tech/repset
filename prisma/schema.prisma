@@ -304,20 +304,11 @@ model PlatformPlan {
   price         Decimal                @db.Decimal(10, 2) // Cost of the plan
   duration      Int // Duration in days
   gymLimit      Int                    @default(1) // Maximum number of gyms allowed
-  features      PlatformFeature[]      @relation("PlanFeatures") // Features included
+  features      String[] // Array of plan features    
   subscriptions PlatformSubscription[] // Active subscriptions to this plan
   createdAt     DateTime               @default(now()) // When plan was created
   updatedAt     DateTime               @updatedAt // Last update time
-}
-
-// Features that can be included in platform subscription plans
-model PlatformFeature {
-  id          String         @id @default(cuid()) // Unique identifier
-  name        String         @unique // Feature name (e.g., "Multiple Gyms", "Advanced Analytics")
-  description String? // Feature description
-  plans       PlatformPlan[] @relation("PlanFeatures") // Plans including this feature
-  createdAt   DateTime       @default(now()) // When feature was created
-  updatedAt   DateTime       @updatedAt // Last update time
+  status        PlatformPlanStatus     @default(ACTIVE) // Current plan status
 }
 
 // Admin's subscription to the platform
@@ -343,6 +334,11 @@ enum SubscriptionStatus {
   INACTIVE // Subscription is paused or not yet started
   CANCELLED // Subscription has been cancelled but not yet expired
   EXPIRED // Subscription has ended
+}
+
+enum PlatformPlanStatus {
+  ACTIVE // Plan is available for new subscriptions
+  INACTIVE // Plan is no longer available for new subscriptions but existing ones remain
 }
 
 // Main gym entity representing a physical fitness facility

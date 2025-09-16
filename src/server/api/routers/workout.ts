@@ -118,6 +118,15 @@ export const workoutRouter = router({
         list: gymMemberProcedureSecure
             .input(exerciseFiltersSchema.extend({
                 gymId: z.string().min(1, "Gym ID is required for workout access")
+            }).refine((data) => {
+                // Enforce 8-exercise limit as per requirements
+                if (data.limit > 8) {
+                    return false;
+                }
+                return true;
+            }, {
+                message: "Page limit cannot exceed 8 exercises per page",
+                path: ["limit"]
             }))
             .query(withPerformanceMonitoring(
                 'trpc_workout_exercises_list',
@@ -126,22 +135,28 @@ export const workoutRouter = router({
                     const userId = ctx.user?.id;
 
                     try {
+                        // Enforce 8-exercise limit as per requirements
+                        const validatedInput = {
+                            ...input,
+                            limit: Math.min(input.limit, 8), // Enforce maximum of 8 exercises per page
+                        };
+
                         logger.info('tRPC workout exercises list request', {
                             requestId,
                             userId,
-                            gymId: input.gymId,
+                            gymId: validatedInput.gymId,
                             filters: {
-                                search: input.search,
-                                muscles: input.muscles?.length || 0,
-                                equipment: input.equipment?.length || 0,
-                                goals: input.goals?.length || 0,
-                                page: input.page,
-                                limit: input.limit,
+                                search: validatedInput.search,
+                                muscles: validatedInput.muscles?.length || 0,
+                                equipment: validatedInput.equipment?.length || 0,
+                                goals: validatedInput.goals?.length || 0,
+                                page: validatedInput.page,
+                                limit: validatedInput.limit,
                             },
                         });
 
                         const startTime = Date.now();
-                        const response = await exerciseService.listExercises(input, userId);
+                        const response = await exerciseService.listExercises(validatedInput, userId);
                         const duration = Date.now() - startTime;
 
                         // Track user activity for applied filters
@@ -193,6 +208,15 @@ export const workoutRouter = router({
         search: gymMemberProcedureSecure
             .input(exerciseFiltersSchema.extend({
                 gymId: z.string().min(1, "Gym ID is required for workout search")
+            }).refine((data) => {
+                // Enforce 8-exercise limit as per requirements
+                if (data.limit > 8) {
+                    return false;
+                }
+                return true;
+            }, {
+                message: "Page limit cannot exceed 8 exercises per page",
+                path: ["limit"]
             }))
             .query(withPerformanceMonitoring(
                 'trpc_workout_exercises_search',
@@ -228,8 +252,14 @@ export const workoutRouter = router({
                             });
                         }
 
+                        // Enforce 8-exercise limit as per requirements
+                        const validatedInput = {
+                            ...input,
+                            limit: Math.min(input.limit, 8), // Enforce maximum of 8 exercises per page
+                        };
+
                         const startTime = Date.now();
-                        const response = await exerciseService.searchExercises(input, userId);
+                        const response = await exerciseService.searchExercises(validatedInput, userId);
                         const duration = Date.now() - startTime;
 
                         // Track search activity

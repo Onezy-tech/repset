@@ -52,7 +52,14 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   handleReload = () => {
-    window.location.reload();
+    // Preserve current URL state instead of full reload when possible
+    try {
+      const currentUrl = new URL(window.location.href);
+      // Keep current filters and page state
+      window.location.href = currentUrl.toString();
+    } catch {
+      window.location.reload();
+    }
   };
 
   render() {
@@ -62,21 +69,21 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
-      // Default error UI
+      // Default error UI - inline display instead of full screen
       return (
-        <div className="min-h-screen flex items-center justify-center bg-background">
-          <div className="max-w-md w-full mx-4">
-            <div className="bg-card border border-border rounded-lg p-6 shadow-lg">
-              <div className="flex items-center justify-center w-12 h-12 mx-auto bg-destructive/10 rounded-full mb-4">
-                <AlertTriangle className="w-6 h-6 text-destructive" />
-              </div>
-              
-              <h1 className="text-xl font-semibold text-center mb-2">
+        <div className="w-full p-4 border border-destructive/20 bg-destructive/5 rounded-lg">
+          <div className="flex items-start gap-3">
+            <div className="flex-shrink-0">
+              <AlertTriangle className="w-5 h-5 text-destructive mt-0.5" />
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <h3 className="font-medium text-destructive mb-1">
                 Something went wrong
-              </h1>
-              
-              <p className="text-muted-foreground text-center mb-6">
-                We apologize for the inconvenience. An unexpected error has occurred.
+              </h3>
+
+              <p className="text-sm text-muted-foreground mb-4">
+                An unexpected error occurred. You can try again or continue using the app.
               </p>
 
               {process.env.NODE_ENV === 'development' && this.state.error && (
@@ -96,24 +103,25 @@ export class ErrorBoundary extends Component<Props, State> {
                 </div>
               )}
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   onClick={this.handleReset}
                   variant="outline"
-                  className="flex-1"
+                  size="sm"
                 >
                   Try Again
                 </Button>
                 <Button
                   onClick={this.handleReload}
-                  className="flex-1"
+                  variant="ghost"
+                  size="sm"
                 >
-                  <RefreshCw className="w-4 h-4 mr-2" />
-                  Reload Page
+                  <RefreshCw className="w-3 w-3 mr-1" />
+                  Refresh
                 </Button>
               </div>
 
-              <div className="mt-4 text-center">
+              <div className="mt-3">
                 <p className="text-xs text-muted-foreground">
                   If this problem persists, please{' '}
                   <a
@@ -140,7 +148,7 @@ export class ErrorBoundary extends Component<Props, State> {
 export function useErrorHandler() {
   return (error: Error, errorInfo?: ErrorInfo) => {
     console.error('Error caught by useErrorHandler:', error, errorInfo);
-    
+
     // In production, log to error reporting service
     // Example: Sentry.captureException(error, { contexts: { react: errorInfo } });
   };

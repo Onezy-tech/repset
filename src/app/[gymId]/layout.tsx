@@ -14,7 +14,7 @@ export default async function GymLayout({
 
   return (
     <GymAccessGuard gymId={gymId}>
-      <div className="flex h-screen overflow-hidden bg-gray-50">
+      <div className="flex h-screen overflow-hidden">
         {/* Sidebar - responsive positioning */}
         <AutoSidebar />
 

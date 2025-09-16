@@ -7,9 +7,10 @@
 
 import { logger } from '@/lib/monitoring/logger';
 import { ErrorSeverity, RecoveryAction, WorkoutError, WorkoutErrorCode } from '@/types/workout';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import React, { Component, ErrorInfo, ReactNode, useState } from 'react';
 import { reportBoundaryError } from '../../lib/errorHandling/errorReporting';
+import { InlineErrorDisplay } from './InlineErrorDisplay';
 
 // =====================================
 // Error Boundary Props and State
@@ -178,140 +179,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 // =====================================
 
 function DefaultErrorFallback({ error, retry, level }: ErrorFallbackProps) {
-    const [isRetrying, setIsRetrying] = useState(false);
-    const [showDetails, setShowDetails] = useState(false);
-
-    const handleRetry = async () => {
-        setIsRetrying(true);
-
-        // Add a small delay to show loading state
-        await new Promise(resolve => setTimeout(resolve, 500));
-
-        retry();
-        setIsRetrying(false);
-    };
-
-    const recoveryActions = error.getRecoveryActions();
-    const userMessage = error.getUserMessage();
-
-    const getIconForLevel = () => {
-        switch (level) {
-            case 'page':
-                return 'ri-error-warning-line';
-            case 'section':
-                return 'ri-alert-line';
-            default:
-                return 'ri-information-line';
-        }
-    };
-
-    const getContainerClasses = () => {
-        const base = 'rounded-xl border backdrop-blur-sm';
-
-        switch (level) {
-            case 'page':
-                return `${base} bg-red-500/10 border-red-500/20 p-8 mx-auto max-w-2xl`;
-            case 'section':
-                return `${base} bg-orange-500/10 border-orange-500/20 p-6`;
-            default:
-                return `${base} bg-yellow-500/10 border-yellow-500/20 p-4`;
-        }
-    };
-
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className={getContainerClasses()}
-        >
-            <div className="text-center">
-                {/* Error Icon */}
-                <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 0.1, type: 'spring' }}
-                    className="mb-4"
-                >
-                    <i className={`${getIconForLevel()} text-4xl text-red-400`}></i>
-                </motion.div>
-
-                {/* Error Message */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.2 }}
-                >
-                    <h3 className="text-xl font-semibold text-white mb-2">
-                        {level === 'page' ? 'Something went wrong' : 'Error loading content'}
-                    </h3>
-                    <p className="text-gray-400 mb-6">{userMessage}</p>
-                </motion.div>
-
-                {/* Recovery Actions */}
-                <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="flex flex-wrap gap-3 justify-center mb-4"
-                >
-                    {recoveryActions.map((action, index) => (
-                        <RecoveryActionButton
-                            key={index}
-                            action={action}
-                            isRetrying={isRetrying && action.type === 'retry'}
-                            onExecute={action.type === 'retry' ? handleRetry : action.action}
-                        />
-                    ))}
-                </motion.div>
-
-                {/* Error Details Toggle */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.4 }}
-                >
-                    <button
-                        onClick={() => setShowDetails(!showDetails)}
-                        className="text-sm text-gray-500 hover:text-gray-400 transition-colors"
-                    >
-                        {showDetails ? 'Hide' : 'Show'} error details
-                        <i className={`ml-1 ${showDetails ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'}`}></i>
-                    </button>
-
-                    <AnimatePresence>
-                        {showDetails && (
-                            <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                className="mt-4 p-4 bg-gray-900/50 rounded-lg text-left"
-                            >
-                                <div className="text-sm text-gray-400 space-y-2">
-                                    <div>
-                                        <span className="font-medium">Error ID:</span> {error.errorId}
-                                    </div>
-                                    <div>
-                                        <span className="font-medium">Code:</span> {error.code}
-                                    </div>
-                                    <div>
-                                        <span className="font-medium">Severity:</span> {error.severity}
-                                    </div>
-                                    <div>
-                                        <span className="font-medium">Time:</span> {error.timestamp.toLocaleString()}
-                                    </div>
-                                    {error.context?.operation && (
-                                        <div>
-                                            <span className="font-medium">Operation:</span> {error.context.operation}
-                                        </div>
-                                    )}
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </motion.div>
-            </div>
-        </motion.div>
+        <InlineErrorDisplay
+            error={error}
+            onRetry={retry}
+            level={level}
+            preserveFilters={true}
+            preservePagination={true}
+            showDetails={false}
+        />
     );
 }
 
