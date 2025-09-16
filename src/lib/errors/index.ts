@@ -6,6 +6,16 @@
 // Export all error types and classes
 export * from './error-types';
 
+// Export error categorization system
+export * from './error-categorizer';
+
+// Export enhanced logging system
+export {
+    EnhancedErrorLogger, LogLevel, logError as enhancedLogError, errorLogger, logCSPViolation,
+    logMapsAPIError, logTRPCError,
+    logTimeoutError, type ErrorGroup, type LogEntry, type LoggingOptions
+} from './enhanced-logger';
+
 // Export error handler utilities
 export {
     ErrorHandler, generateRequestId, logError, normalizeError, safeAsync,
@@ -15,3 +25,13 @@ export {
 
 // Export error boundary component
 export { ErrorBoundary, useErrorHandler, withErrorBoundary } from './error-boundary';
+
+// Export client error handling
+export {
+    createQueryErrorHandler, useAsyncError, useErrorHandler as useClientErrorHandler, useFormErrorHandler, withErrorHandling,
+    type ClientErrorOptions
+} from './client-error-handler';
+
+// Export client initialization
+export { initializeClientErrorHandling } from './client-init';
+

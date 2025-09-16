@@ -1,4 +1,5 @@
 import ServiceWorkerCleanup from "@/components/ServiceWorkerCleanup";
+import { ErrorHandlingProvider } from "@/components/providers/ErrorHandlingProvider";
 import { GoogleMapsProvider } from "@/components/providers/GoogleMapsProvider";
 import Loader from "@/components/ui/Loader";
 import { Toaster } from "@/components/ui/sonner";
@@ -59,22 +60,24 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased h-full">
-        <ClerkProvider appearance={{
-          cssLayerName: 'clerk',
-        }}>
-          <TRPCProvider>
-            <GoogleMapsProvider>
-              <ErrorBoundary>
-                <ServiceWorkerCleanup />
-                <Loader />
-                <div className="h-full">
-                  {children}
-                </div>
-                <Toaster richColors position="top-right" />
-              </ErrorBoundary>
-            </GoogleMapsProvider>
-          </TRPCProvider>
-        </ClerkProvider>
+        <ErrorHandlingProvider>
+          <ClerkProvider appearance={{
+            cssLayerName: 'clerk',
+          }}>
+            <TRPCProvider>
+              <GoogleMapsProvider>
+                <ErrorBoundary>
+                  <ServiceWorkerCleanup />
+                  <Loader />
+                  <div className="h-full">
+                    {children}
+                  </div>
+                  <Toaster richColors position="top-right" />
+                </ErrorBoundary>
+              </GoogleMapsProvider>
+            </TRPCProvider>
+          </ClerkProvider>
+        </ErrorHandlingProvider>
       </body>
     </html>
   );

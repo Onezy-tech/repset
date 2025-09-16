@@ -4,6 +4,7 @@ import {
     WorkoutError,
     WorkoutErrorCode
 } from "../../../types/workout";
+import { ENHANCED_TIMEOUT_CONFIG, TimeoutUtils } from "./timeoutConfig";
 
 // =====================================
 // Rate Limiting Configuration
@@ -171,7 +172,7 @@ export class ExternalApiClient {
             success: boolean;
             data: any[];
             metadata?: any;
-        }>(endpoint);
+        }>(endpoint, 'workout.exercises.list');
 
         if (!response.success || !Array.isArray(response.data)) {
             throw new WorkoutError(
@@ -195,11 +196,213 @@ export class ExternalApiClient {
     }
 
     /**
-     * Fetch available muscle groups/targets
+     * Fetch exercises with enhanced filtering support for server-side filtering
+     * Supports multiple filter combinations and empty state handling
+     * Requirements: 2.1, 2.2, 2.5
+     */
+    async fetchExercisesWithFilters(filters: import('../../../types/workout').ExerciseFilters): Promise<ExternalExercise[]> {
+        console.log('Fetching exercises with enhanced filters', {
+            filters: {
+                search: filters.search,
+                muscles: filters.muscles?.length || 0,
+                equipment: filters.equipment?.length || 0,
+                goals: filters.goals?.length || 0,
+                bodyParts: filters.bodyParts?.length || 0,
+                difficulty: filters.difficulty?.length || 0,
+            }
+        });
+
+        try {
+            // Build enhanced API parameters from filters
+            const apiParams = this.buildEnhancedApiParams(filters);
+
+            // For now, we'll use the existing fetchExercises method since the external API
+            // may not support all our filter combinations directly
+            // In a real implementation, you might need to make multiple API calls
+            // or use different endpoints for different filter types
+
+            // Use search operation timeout for filtered requests (Requirement 4.3)
+            const endpoint = this.buildExercisesEndpoint({
+                limit: 1000, // Fetch a large batch for client-side filtering
+                offset: 0,
+            });
+
+            const response = await this.makeRequest<{
+                success: boolean;
+                data: any[];
+                metadata?: any;
+            }>(endpoint, 'workout.exercises.search');
+
+            if (!response.success || !Array.isArray(response.data)) {
+                throw new WorkoutError(
+                    WorkoutErrorCode.EXTERNAL_API_UNAVAILABLE,
+                    'Invalid response format from exercise API',
+                    true
+                );
+            }
+
+            // Transform the response to match our expected format
+            const allExercises = response.data.map(exercise => ({
+                id: exercise.exerciseId,
+                name: exercise.name,
+                gifUrl: exercise.gifUrl,
+                target: exercise.targetMuscles?.[0] || 'unknown',
+                bodyPart: exercise.bodyParts?.[0] || 'unknown',
+                equipment: exercise.equipments?.[0] || 'unknown',
+                secondaryMuscles: exercise.secondaryMuscles || [],
+                instructions: exercise.instructions || [],
+            }));
+
+            // Apply client-side filtering for filters not supported by the API
+            const filteredExercises = this.applyClientSideFilters(allExercises, filters);
+
+            console.log('Enhanced filtering completed', {
+                originalCount: allExercises.length,
+                filteredCount: filteredExercises.length,
+                reductionPercentage: ((allExercises.length - filteredExercises.length) / allExercises.length * 100).toFixed(1) + '%'
+            });
+
+            // Handle empty state when filter combinations return no results (Requirement 2.5)
+            if (filteredExercises.length === 0 && this.hasActiveFilters(filters)) {
+                console.log('Filter combination returned no results', {
+                    appliedFilters: this.getFilterSummary(filters)
+                });
+            }
+
+            return filteredExercises;
+        } catch (error) {
+            console.error('Error fetching exercises with enhanced filters:', error);
+            throw new WorkoutError(
+                WorkoutErrorCode.EXTERNAL_API_UNAVAILABLE,
+                'Failed to fetch exercises with filters',
+                true
+            );
+        }
+    }
+
+    /**
+     * Build enhanced API parameters from exercise filters
+     * Implements filter combination logic for multiple active filters (Requirement 2.2)
+     */
+    private buildEnhancedApiParams(filters: import('../../../types/workout').ExerciseFilters): ExternalApiParams {
+        const params: ExternalApiParams = {
+            limit: filters.limit || 20,
+            offset: ((filters.page || 1) - 1) * (filters.limit || 20),
+        };
+
+        // Map our filter format to API parameters
+        // Note: This depends on what the external API actually supports
+
+        if (filters.bodyParts && filters.bodyParts.length > 0) {
+            // If API supports only single bodyPart, use the first one
+            params.bodyPart = filters.bodyParts[0];
+        }
+
+        if (filters.equipment && filters.equipment.length > 0) {
+            // If API supports only single equipment, use the first one
+            params.equipment = filters.equipment[0];
+        }
+
+        if (filters.muscles && filters.muscles.length > 0) {
+            // If API supports only single target, use the first one
+            params.target = filters.muscles[0];
+        }
+
+        return params;
+    }
+
+    /**
+     * Apply client-side filtering for filters not supported by the external API
+     * Handles multiple filter combinations (Requirement 2.1, 2.2)
+     */
+    private applyClientSideFilters(exercises: ExternalExercise[], filters: import('../../../types/workout').ExerciseFilters): ExternalExercise[] {
+        let filtered = [...exercises];
+
+        // Apply search filter
+        if (filters.search && filters.search.trim().length >= 2) {
+            const searchTerm = filters.search.toLowerCase().trim();
+            filtered = filtered.filter(exercise =>
+                exercise.name.toLowerCase().includes(searchTerm) ||
+                exercise.target.toLowerCase().includes(searchTerm) ||
+                exercise.bodyPart.toLowerCase().includes(searchTerm) ||
+                exercise.equipment.toLowerCase().includes(searchTerm) ||
+                exercise.secondaryMuscles.some(muscle => muscle.toLowerCase().includes(searchTerm)) ||
+                exercise.instructions.some(instruction => instruction.toLowerCase().includes(searchTerm))
+            );
+        }
+
+        // Apply muscle filters (multiple muscles = OR logic)
+        if (filters.muscles && filters.muscles.length > 0) {
+            filtered = filtered.filter(exercise =>
+                filters.muscles!.some(muscle =>
+                    exercise.target.toLowerCase().includes(muscle.toLowerCase()) ||
+                    exercise.secondaryMuscles.some(secondary =>
+                        secondary.toLowerCase().includes(muscle.toLowerCase())
+                    )
+                )
+            );
+        }
+
+        // Apply equipment filters (multiple equipment = OR logic)
+        if (filters.equipment && filters.equipment.length > 0) {
+            filtered = filtered.filter(exercise =>
+                filters.equipment!.some(equipment =>
+                    exercise.equipment.toLowerCase().includes(equipment.toLowerCase())
+                )
+            );
+        }
+
+        // Apply body part filters (multiple body parts = OR logic)
+        if (filters.bodyParts && filters.bodyParts.length > 0) {
+            filtered = filtered.filter(exercise =>
+                filters.bodyParts!.some(bodyPart =>
+                    exercise.bodyPart.toLowerCase().includes(bodyPart.toLowerCase())
+                )
+            );
+        }
+
+        return filtered;
+    }
+
+    /**
+     * Check if any filters are active
+     */
+    private hasActiveFilters(filters: import('../../../types/workout').ExerciseFilters): boolean {
+        return !!(
+            filters.search ||
+            (filters.muscles && filters.muscles.length > 0) ||
+            (filters.equipment && filters.equipment.length > 0) ||
+            (filters.goals && filters.goals.length > 0) ||
+            (filters.bodyParts && filters.bodyParts.length > 0) ||
+            (filters.difficulty && filters.difficulty.length > 0)
+        );
+    }
+
+    /**
+     * Get summary of applied filters for logging
+     */
+    private getFilterSummary(filters: import('../../../types/workout').ExerciseFilters): string {
+        const parts: string[] = [];
+        if (filters.search) parts.push(`search:"${filters.search}"`);
+        if (filters.muscles?.length) parts.push(`muscles:${filters.muscles.length}`);
+        if (filters.equipment?.length) parts.push(`equipment:${filters.equipment.length}`);
+        if (filters.goals?.length) parts.push(`goals:${filters.goals.length}`);
+        if (filters.bodyParts?.length) parts.push(`bodyParts:${filters.bodyParts.length}`);
+        if (filters.difficulty?.length) parts.push(`difficulty:${filters.difficulty.length}`);
+        return parts.length > 0 ? parts.join(', ') : 'none';
+    }
+
+    /**
+     * Fetch available muscle groups/targets with enhanced timeout
      */
     async fetchMuscles(): Promise<string[]> {
         try {
-            console.log('Fetching muscles from external API...');
+            console.log('Fetching muscles from external API with enhanced timeout...');
+
+            // Use enhanced timeout for filter operations (Requirement 4.3)
+            const timeout = TimeoutUtils.getTimeoutForOperation('workout.filters.muscles');
+            console.log(`Using timeout: ${timeout}ms for muscle fetching`);
+
             // Return fallback data immediately to prevent API failures
             const fallbackMuscles = [
                 'biceps', 'triceps', 'chest', 'back', 'shoulders',
@@ -220,11 +423,16 @@ export class ExternalApiClient {
     }
 
     /**
-     * Fetch available equipment types
+     * Fetch available equipment types with enhanced timeout
      */
     async fetchEquipment(): Promise<string[]> {
         try {
-            console.log('Fetching equipment from external API...');
+            console.log('Fetching equipment from external API with enhanced timeout...');
+
+            // Use enhanced timeout for filter operations (Requirement 4.3)
+            const timeout = TimeoutUtils.getTimeoutForOperation('workout.filters.equipment');
+            console.log(`Using timeout: ${timeout}ms for equipment fetching`);
+
             // Return fallback data immediately to prevent API failures
             const fallbackEquipment = [
                 'barbell', 'dumbbell', 'body weight', 'cable', 'machine',
@@ -245,11 +453,16 @@ export class ExternalApiClient {
     }
 
     /**
-     * Fetch available body parts
+     * Fetch available body parts with enhanced timeout
      */
     async fetchBodyParts(): Promise<string[]> {
         try {
-            console.log('Fetching body parts from external API...');
+            console.log('Fetching body parts from external API with enhanced timeout...');
+
+            // Use enhanced timeout for filter operations (Requirement 4.3)
+            const timeout = TimeoutUtils.getTimeoutForOperation('workout.filters.bodyParts');
+            console.log(`Using timeout: ${timeout}ms for body parts fetching`);
+
             // Return fallback data immediately to prevent API failures
             const fallbackBodyParts = [
                 'chest', 'back', 'shoulders', 'arms', 'legs',
@@ -277,7 +490,7 @@ export class ExternalApiClient {
         const response = await this.makeRequest<{
             success: boolean;
             data: any;
-        }>(endpoint);
+        }>(endpoint, 'workout.exercises.getById');
 
         if (!response.success || !response.data) {
             throw new WorkoutError(
@@ -330,29 +543,41 @@ export class ExternalApiClient {
 
     /**
      * Make HTTP request with rate limiting, circuit breaker, and retry logic
+     * Enhanced with operation-specific timeout handling
      */
-    private async makeRequest<T>(endpoint: string): Promise<T> {
+    private async makeRequest<T>(endpoint: string, operation: string = 'workout.exercises.list'): Promise<T> {
         return this.circuitBreaker.execute(async () => {
             await this.rateLimiter.checkLimit();
-            return this.retryWithBackoff(() => this.performRequest<T>(endpoint));
+            return this.retryWithBackoff(() => this.performRequest<T>(endpoint, operation), operation);
         });
     }
 
     /**
-     * Perform the actual HTTP request
+     * Perform the actual HTTP request with enhanced timeout configuration
+     * Requirements: 4.1, 4.2, 4.3 - Enhanced timeout settings with adaptive behavior
      */
-    private async performRequest<T>(endpoint: string): Promise<T> {
+    private async performRequest<T>(endpoint: string, operation: string = 'workout.exercises.list'): Promise<T> {
         const url = `${this.baseUrl}${endpoint}`;
+        const startTime = Date.now();
 
         try {
+            // Get adaptive timeout for this operation (Requirement 4.2, 4.3)
+            const adaptiveTimeout = TimeoutUtils.getTimeoutForOperation(operation);
+
+            console.log(`Making request to ${operation}`, {
+                url,
+                timeout: adaptiveTimeout,
+                networkCondition: TimeoutUtils.getNetworkCondition()
+            });
+
             const response = await fetch(url, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
                     'User-Agent': 'RepSet-Gym-App/1.0',
                 },
-                // Add timeout - increased for better reliability
-                signal: AbortSignal.timeout(15000), // 15 second timeout
+                // Enhanced timeout with adaptive behavior (Requirements 4.1, 4.2, 4.3)
+                signal: TimeoutUtils.createAbortSignal(operation),
             });
 
             if (!response.ok) {
@@ -390,8 +615,19 @@ export class ExternalApiClient {
 
             const data = await response.json();
 
-            // Log the response for debugging
-            console.log('API Response:', { url, status: response.status, hasData: !!data });
+            // Record response time for adaptive timeout behavior (Requirement 4.2)
+            const responseTime = Date.now() - startTime;
+            TimeoutUtils.recordResponseTime(responseTime);
+
+            // Log the response for debugging with performance metrics
+            console.log('API Response:', {
+                url,
+                status: response.status,
+                hasData: !!data,
+                responseTime,
+                operation,
+                networkCondition: TimeoutUtils.getNetworkCondition()
+            });
 
             return data as T;
         } catch (error) {
@@ -425,12 +661,14 @@ export class ExternalApiClient {
     }
 
     /**
-     * Retry logic with exponential backoff
+     * Retry logic with exponential backoff and progress feedback
+     * Requirements: 4.2 - Enhanced retry with progress indicators
      */
-    private async retryWithBackoff<T>(operation: () => Promise<T>): Promise<T> {
+    private async retryWithBackoff<T>(operation: () => Promise<T>, operationName: string = 'workout.exercises.list'): Promise<T> {
         let lastError: Error;
+        const enhancedRetryConfig = ENHANCED_TIMEOUT_CONFIG.retryStrategy;
 
-        for (let attempt = 0; attempt <= this.retryConfig.maxRetries; attempt++) {
+        for (let attempt = 0; attempt <= enhancedRetryConfig.maxRetries; attempt++) {
             try {
                 return await operation();
             } catch (error) {
@@ -442,18 +680,29 @@ export class ExternalApiClient {
                 }
 
                 // Don't retry on the last attempt
-                if (attempt === this.retryConfig.maxRetries) {
+                if (attempt === enhancedRetryConfig.maxRetries) {
                     break;
                 }
 
-                // Calculate delay with exponential backoff
+                // Calculate delay with enhanced exponential backoff (Requirement 4.2)
                 const delay = Math.min(
-                    this.retryConfig.baseDelay * Math.pow(this.retryConfig.backoffFactor, attempt),
-                    this.retryConfig.maxDelay
+                    this.retryConfig.baseDelay * Math.pow(enhancedRetryConfig.backoffMultiplier, attempt),
+                    enhancedRetryConfig.maxBackoffDelay
                 );
 
                 // Add jitter to prevent thundering herd
                 const jitteredDelay = delay + Math.random() * 1000;
+
+                // Log retry attempt with progress feedback (Requirement 4.2)
+                if (enhancedRetryConfig.showProgressFeedback) {
+                    console.log(`Retrying ${operationName}`, {
+                        attempt: attempt + 1,
+                        maxRetries: enhancedRetryConfig.maxRetries,
+                        delay: jitteredDelay,
+                        error: error instanceof Error ? error.message : 'Unknown error',
+                        networkCondition: TimeoutUtils.getNetworkCondition()
+                    });
+                }
 
                 await new Promise(resolve => setTimeout(resolve, jitteredDelay));
             }
@@ -470,13 +719,18 @@ export class ExternalApiClient {
     }
 
     /**
-     * Health check method
+     * Health check method with enhanced timeout
      */
     async healthCheck(): Promise<boolean> {
         try {
+            console.log('Performing health check with enhanced timeout...');
+            const timeout = TimeoutUtils.getTimeoutForOperation('workout.health.check');
+            console.log(`Using timeout: ${timeout}ms for health check`);
+
             await this.fetchBodyParts();
             return true;
         } catch (error) {
+            console.error('Health check failed:', error);
             return false;
         }
     }

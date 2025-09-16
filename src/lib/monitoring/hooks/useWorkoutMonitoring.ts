@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 // Direct imports from specific monitoring modules to avoid circular dependencies
 import {
     checkMonitoringDependencies,
@@ -27,6 +27,11 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
     const [monitoringInitialized, setMonitoringInitialized] = useState(false);
     const [monitoringHealthy, setMonitoringHealthy] = useState(true);
 
+    // Helper to prevent unnecessary state updates
+    const updateMonitoringHealthy = useCallback((newValue: boolean) => {
+        setMonitoringHealthy(prev => prev !== newValue ? newValue : prev);
+    }, []);
+
     // Check monitoring dependencies on mount with comprehensive error handling
     useEffect(() => {
         try {
@@ -50,7 +55,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                     );
                     console.info('[Monitoring] Application will continue with fallback monitoring functions');
                 }
-                setMonitoringHealthy(false);
+                updateMonitoringHealthy(false);
             }
 
             if (dependencyCheck.warnings.length > 0 && process.env.NODE_ENV === 'development') {
@@ -65,69 +70,39 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
             if (process.env.NODE_ENV === 'development') {
                 console.warn(`[Monitoring] Failed to check dependencies for ${componentName}:`, error);
             }
-            setMonitoringHealthy(false);
+            updateMonitoringHealthy(false);
             setMonitoringInitialized(true);
         }
     }, [componentName]);
 
     // Initialize monitoring hooks - always call hooks unconditionally to follow React rules
-    let performanceTracking: { trackUserAction: (action: string, metadata?: Record<string, any>) => void };
-    let clientPerformanceMonitoring: {
-        trackPageLoad: (pageName: string, loadTime: number) => void;
-        trackUserInteraction: (interaction: string, duration?: number) => void;
-    };
-
-    // Always call hooks first to follow React rules
     const rawPerformanceTracking = usePerformanceTracking(componentName);
     const rawClientPerformanceMonitoring = useClientPerformanceMonitoring();
 
-    // Then validate and handle errors
-    try {
-        // Validate that the hooks returned valid objects
-        if (!rawPerformanceTracking || typeof rawPerformanceTracking.trackUserAction !== 'function') {
-            throw new Error('usePerformanceTracking hook returned invalid interface');
-        }
-
-        if (!rawClientPerformanceMonitoring ||
-            typeof rawClientPerformanceMonitoring.trackPageLoad !== 'function' ||
-            typeof rawClientPerformanceMonitoring.trackUserInteraction !== 'function') {
-            throw new Error('useClientPerformanceMonitoring hook returned invalid interface');
-        }
-
-        // If validation passes, use the real implementations
-        performanceTracking = rawPerformanceTracking;
-        clientPerformanceMonitoring = rawClientPerformanceMonitoring;
-    } catch (error) {
-        if (process.env.NODE_ENV === 'development') {
-            console.warn(`[Monitoring] Failed to initialize hooks for ${componentName}:`, error);
-            console.warn('[Monitoring] Falling back to safe no-op implementations');
-        }
-        setMonitoringHealthy(false);
-
-        // Provide comprehensive fallback objects that match the expected interface
-        performanceTracking = {
-            trackUserAction: (action: string, metadata?: Record<string, any>) => {
-                if (process.env.NODE_ENV === 'development') {
-                    console.debug(`[Monitoring Fallback] trackUserAction: ${action}`, metadata);
-                }
+    // Create safe wrappers for the monitoring functions
+    const performanceTracking = rawPerformanceTracking || {
+        trackUserAction: (action: string, metadata?: Record<string, any>) => {
+            if (process.env.NODE_ENV === 'development') {
+                console.debug(`[Monitoring Fallback] trackUserAction: ${action}`, metadata);
             }
-        };
-        clientPerformanceMonitoring = {
-            trackPageLoad: (pageName: string, loadTime: number) => {
-                if (process.env.NODE_ENV === 'development') {
-                    console.debug(`[Monitoring Fallback] trackPageLoad: ${pageName} (${loadTime}ms)`);
-                }
-            },
-            trackUserInteraction: (interaction: string, duration?: number) => {
-                if (process.env.NODE_ENV === 'development') {
-                    console.debug(`[Monitoring Fallback] trackUserInteraction: ${interaction}`, { duration });
-                }
-            }
-        };
-    }
+        }
+    };
 
-    // Create monitoring functions with graceful degradation
-    const createMonitoringFunctions = () => {
+    const clientPerformanceMonitoring = rawClientPerformanceMonitoring || {
+        trackPageLoad: (pageName: string, loadTime: number) => {
+            if (process.env.NODE_ENV === 'development') {
+                console.debug(`[Monitoring Fallback] trackPageLoad: ${pageName} (${loadTime}ms)`);
+            }
+        },
+        trackUserInteraction: (interaction: string, duration?: number) => {
+            if (process.env.NODE_ENV === 'development') {
+                console.debug(`[Monitoring Fallback] trackUserInteraction: ${interaction}`, { duration });
+            }
+        }
+    };
+
+    // Create monitoring functions with graceful degradation - memoized
+    const monitoringFunctions = useMemo(() => {
         // Create safe wrapper functions that handle runtime errors
         const safeTrackUserAction = (action: string, metadata?: Record<string, any>) => {
             if (!monitoringHealthy || !performanceTracking?.trackUserAction) {
@@ -140,7 +115,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 if (process.env.NODE_ENV === 'development') {
                     console.warn(`[Monitoring] Failed to track user action for ${componentName}:`, error);
                 }
-                setMonitoringHealthy(false);
+                updateMonitoringHealthy(false);
             }
         };
 
@@ -155,7 +130,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 if (process.env.NODE_ENV === 'development') {
                     console.warn(`[Monitoring] Failed to track page load for ${componentName}:`, error);
                 }
-                setMonitoringHealthy(false);
+                updateMonitoringHealthy(false);
             }
         };
 
@@ -170,7 +145,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 if (process.env.NODE_ENV === 'development') {
                     console.warn(`[Monitoring] Failed to track user interaction for ${componentName}:`, error);
                 }
-                setMonitoringHealthy(false);
+                updateMonitoringHealthy(false);
             }
         };
 
@@ -202,7 +177,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 if (process.env.NODE_ENV === 'development') {
                     console.warn(`[Monitoring] Failed to track exercise interaction for ${componentName}:`, error);
                 }
-                setMonitoringHealthy(false);
+                updateMonitoringHealthy(false);
             }
         };
 
@@ -233,7 +208,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 if (process.env.NODE_ENV === 'development') {
                     console.warn(`[Monitoring] Failed to track filter for ${componentName}:`, error);
                 }
-                setMonitoringHealthy(false);
+                updateMonitoringHealthy(false);
             }
         };
 
@@ -259,7 +234,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 if (process.env.NODE_ENV === 'development') {
                     console.warn(`[Monitoring] Failed to track search for ${componentName}:`, error);
                 }
-                setMonitoringHealthy(false);
+                updateMonitoringHealthy(false);
             }
         };
 
@@ -271,61 +246,63 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
             trackFilter,
             trackSearch,
         };
-    };
+    }, [monitoringHealthy, monitoringInitialized, performanceTracking, clientPerformanceMonitoring, componentName, userId, updateMonitoringHealthy]);
 
-    // Create monitoring functions with fallback support
-    const monitoringFunctions = createMonitoringFunctions();
-
-    // Determine which fallback to use based on environment and health with error handling
-    let fallbackFunctions;
-    try {
-        fallbackFunctions = process.env.NODE_ENV === 'development'
-            ? (typeof createConsoleFallbacks === 'function' ? createConsoleFallbacks() : createNoOpFallbacks())
-            : (typeof createNoOpFallbacks === 'function' ? createNoOpFallbacks() : {
+    // Determine which fallback to use based on environment and health with error handling - memoized
+    const fallbackFunctions = useMemo(() => {
+        try {
+            return process.env.NODE_ENV === 'development'
+                ? (typeof createConsoleFallbacks === 'function' ? createConsoleFallbacks() : createNoOpFallbacks())
+                : (typeof createNoOpFallbacks === 'function' ? createNoOpFallbacks() : {
+                    trackUserAction: () => { },
+                    trackPageLoad: () => { },
+                    trackUserInteraction: () => { },
+                    trackExerciseInteraction: () => { },
+                    trackFilter: () => { },
+                    trackSearch: () => { },
+                });
+        } catch (error) {
+            if (process.env.NODE_ENV === 'development') {
+                console.warn(`[Monitoring] Failed to create fallback functions for ${componentName}:`, error);
+            }
+            // Ultimate fallback - basic no-op functions
+            return {
                 trackUserAction: () => { },
                 trackPageLoad: () => { },
                 trackUserInteraction: () => { },
                 trackExerciseInteraction: () => { },
                 trackFilter: () => { },
                 trackSearch: () => { },
-            });
-    } catch (error) {
-        if (process.env.NODE_ENV === 'development') {
-            console.warn(`[Monitoring] Failed to create fallback functions for ${componentName}:`, error);
+            };
         }
-        // Ultimate fallback - basic no-op functions
-        fallbackFunctions = {
-            trackUserAction: () => { },
-            trackPageLoad: () => { },
-            trackUserInteraction: () => { },
-            trackExerciseInteraction: () => { },
-            trackFilter: () => { },
-            trackSearch: () => { },
-        };
-    }
+    }, [componentName]);
 
-    // Wrap with safe monitoring wrapper for additional protection
-    let safeMonitoring;
-    try {
-        safeMonitoring = typeof createSafeMonitoringWrapper === 'function'
-            ? createSafeMonitoringWrapper(monitoringFunctions, fallbackFunctions)
-            : { ...monitoringFunctions, ...fallbackFunctions };
-    } catch (error) {
-        if (process.env.NODE_ENV === 'development') {
-            console.warn(`[Monitoring] Failed to create safe monitoring wrapper for ${componentName}:`, error);
+    // Wrap with safe monitoring wrapper for additional protection - memoized
+    const safeMonitoring = useMemo(() => {
+        try {
+            return typeof createSafeMonitoringWrapper === 'function'
+                ? createSafeMonitoringWrapper(monitoringFunctions, fallbackFunctions)
+                : { ...monitoringFunctions, ...fallbackFunctions };
+        } catch (error) {
+            if (process.env.NODE_ENV === 'development') {
+                console.warn(`[Monitoring] Failed to create safe monitoring wrapper for ${componentName}:`, error);
+            }
+            // Use fallback functions directly if wrapper creation fails
+            return fallbackFunctions;
         }
-        // Use fallback functions directly if wrapper creation fails
-        safeMonitoring = fallbackFunctions;
-    }
+    }, [monitoringFunctions, fallbackFunctions, componentName]);
+
+    // Memoize the monitoring status to prevent unnecessary re-renders
+    const monitoringStatus = useMemo(() => ({
+        initialized: monitoringInitialized,
+        healthy: monitoringHealthy,
+        componentName,
+        userId,
+    }), [monitoringInitialized, monitoringHealthy, componentName, userId]);
 
     return {
         ...safeMonitoring,
         // Additional metadata for debugging
-        _monitoringStatus: {
-            initialized: monitoringInitialized,
-            healthy: monitoringHealthy,
-            componentName,
-            userId,
-        },
+        _monitoringStatus: monitoringStatus,
     };
 }

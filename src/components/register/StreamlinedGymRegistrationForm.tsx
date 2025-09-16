@@ -2,15 +2,16 @@
 
 import NetworkStatus from "@/components/ui/NetworkStatus";
 import { useGymRegistrationAuthFlow } from "@/hooks/useAuthFlowRestoration";
+import { useMapsAPI } from "@/hooks/useMapsAPI";
 import { registrationPerformanceMonitor } from "@/lib/bundle-optimization";
 import { RegistrationErrorHandler, withErrorHandling } from "@/lib/errors/registration-error-handler";
 import {
-    FormStateManager,
-    MinimalGymData,
-    convertToApiFormat,
-    createEmptyMinimalGymData,
-    sanitizeFormData,
-    validateMinimalGymData,
+  FormStateManager,
+  MinimalGymData,
+  convertToApiFormat,
+  createEmptyMinimalGymData,
+  sanitizeFormData,
+  validateMinimalGymData,
 } from "@/lib/form-state-manager";
 import { useRequestDeduplication } from "@/lib/request-deduplication";
 import { api } from "@/trpc";
@@ -28,10 +29,12 @@ export function StreamlinedGymRegistrationForm() {
   const [formData, setFormData] = useState<MinimalGymData>(createEmptyMinimalGymData());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const mapsAPI = useMapsAPI();
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [submissionProgress, setSubmissionProgress] = useState(0);
   const [submissionStage, setSubmissionStage] = useState<string>("");
-  
+
   // Performance monitoring and request deduplication
   const { mutation } = useRequestDeduplication();
 
@@ -58,10 +61,10 @@ export function StreamlinedGymRegistrationForm() {
   // Handle auth flow errors
   useEffect(() => {
     if (authFlowState.error) {
-      const errorMessage = authFlowState.error.retryable 
+      const errorMessage = authFlowState.error.retryable
         ? `${authFlowState.error.message} You can try again.`
         : authFlowState.error.message;
-      
+
       toast.error(errorMessage);
     }
   }, [authFlowState.error]);
@@ -87,20 +90,20 @@ export function StreamlinedGymRegistrationForm() {
     onSuccess: (gym: any) => {
       // End performance monitoring
       const duration = registrationPerformanceMonitor.end('gym-creation');
-      
+
       setSubmissionProgress(100);
       setSubmissionStage("Registration complete!");
-      
+
       toast.success("🎉 Gym registered successfully! Redirecting to your dashboard...");
       FormStateManager.clearFormData(); // Clear saved data on success
       RegistrationErrorHandler.clearStoredErrors(); // Clear any stored errors
-      
+
       // Log performance metrics in development
       if (process.env.NODE_ENV === 'development') {
-        
+
         registrationPerformanceMonitor.report();
       }
-      
+
       setTimeout(() => {
         const gymId = gym?.id;
         if (gymId) {
@@ -114,7 +117,7 @@ export function StreamlinedGymRegistrationForm() {
       registrationPerformanceMonitor.end('gym-creation');
       setSubmissionProgress(0);
       setSubmissionStage("");
-      
+
       // Use comprehensive error handling
       await RegistrationErrorHandler.handleSubmissionError(
         error,
@@ -123,7 +126,7 @@ export function StreamlinedGymRegistrationForm() {
           // Retry callback - attempt submission again with deduplication
           const sanitizedData = sanitizeFormData(formData);
           const apiData = convertToApiFormat(sanitizedData);
-          
+
           return mutation(
             'gym-creation-retry',
             () => createGymMutation.mutateAsync(apiData),
@@ -139,7 +142,7 @@ export function StreamlinedGymRegistrationForm() {
       ...prev,
       [field]: value
     }));
-    
+
     // Clear error for this field when user starts typing
     if (errors[field]) {
       setErrors(prev => {
@@ -158,7 +161,7 @@ export function StreamlinedGymRegistrationForm() {
         [field]: value
       }
     }));
-    
+
     // Clear error for this field when user starts typing
     if (errors[field]) {
       setErrors(prev => {
@@ -177,7 +180,7 @@ export function StreamlinedGymRegistrationForm() {
         longitude: lng
       }
     }));
-    
+
     // Clear coordinates error
     if (errors.coordinates) {
       setErrors(prev => {
@@ -206,73 +209,49 @@ export function StreamlinedGymRegistrationForm() {
       });
 
       const { latitude, longitude } = position.coords;
-      
+
       // Update coordinates immediately
       handleLocationSelect(latitude, longitude);
 
-      // Try to reverse geocode to get address
-      try {
-        const response = await fetch(
-          `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
-        );
-        
-        if (response.ok) {
-          const geocodeData = await response.json();
-          
-          if (geocodeData.results && geocodeData.results.length > 0) {
-            const result = geocodeData.results[0];
-            const components = result.address_components;
-            
-            // Extract address components
-            let streetNumber = '';
-            let route = '';
-            let locality = '';
-            let administrativeAreaLevel1 = '';
-            let postalCode = '';
-            let country = '';
-            
-            components.forEach((component: any) => {
-              const types = component.types;
-              if (types.includes('street_number')) {
-                streetNumber = component.long_name;
-              } else if (types.includes('route')) {
-                route = component.long_name;
-              } else if (types.includes('locality') || types.includes('sublocality')) {
-                locality = component.long_name;
-              } else if (types.includes('administrative_area_level_1')) {
-                administrativeAreaLevel1 = component.long_name;
-              } else if (types.includes('postal_code')) {
-                postalCode = component.long_name;
-              } else if (types.includes('country')) {
-                country = component.long_name;
-              }
-            });
-            
-            const street = [streetNumber, route].filter(Boolean).join(' ');
+      // Try to reverse geocode to get address using Maps API with error handling
+      const geocodeResult = await mapsAPI.reverseGeocode(
+        latitude,
+        longitude,
+        process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+      );
 
-            // Update form data with geocoded address
-            setFormData(prev => ({
-              ...prev,
-              address: {
-                street: street || prev.address.street,
-                city: locality || prev.address.city,
-                state: administrativeAreaLevel1 || prev.address.state,
-                postalCode: postalCode || prev.address.postalCode,
-                country: country || prev.address.country,
-              },
-              coordinates: { latitude, longitude }
-            }));
-            
-            toast.success("Location and address filled automatically!");
-          }
+      if (geocodeResult) {
+        // Update form data with geocoded address
+        setFormData(prev => ({
+          ...prev,
+          address: {
+            street: geocodeResult.address.street || prev.address.street,
+            city: geocodeResult.address.components.locality || prev.address.city,
+            state: geocodeResult.address.components.administrativeAreaLevel1 || prev.address.state,
+            postalCode: geocodeResult.address.components.postalCode || prev.address.postalCode,
+            country: geocodeResult.address.components.country || prev.address.country,
+          },
+          coordinates: { latitude, longitude }
+        }));
+
+        toast.success("Location and address filled automatically!");
+      } else {
+        // Handle geocoding failure with fallback
+        if (mapsAPI.fallback?.userMessage) {
+          console.warn('Geocoding failed:', mapsAPI.fallback.userMessage);
         }
-      } catch (geocodeError) {
-        // Still show success for coordinates even if geocoding fails
+
+        // Still update coordinates even if geocoding fails
+        setFormData(prev => ({
+          ...prev,
+          coordinates: { latitude, longitude }
+        }));
+
         toast.success("Location coordinates set successfully!");
       }
     } catch (error) {
       let errorMessage = "Failed to get your location. ";
-      
+
       if (error instanceof GeolocationPositionError) {
         switch (error.code) {
           case error.PERMISSION_DENIED:
@@ -288,7 +267,7 @@ export function StreamlinedGymRegistrationForm() {
       } else {
         errorMessage += "You can still enter your address manually.";
       }
-      
+
       toast.error(errorMessage);
     } finally {
       setIsLoadingLocation(false);
@@ -300,7 +279,7 @@ export function StreamlinedGymRegistrationForm() {
       // Validate form data
       setSubmissionStage("Validating form data...");
       setSubmissionProgress(10);
-      
+
       const validationErrors = validateMinimalGymData(formData);
       if (Object.keys(validationErrors).length > 0) {
         setErrors(validationErrors as Record<string, string>);
@@ -311,22 +290,22 @@ export function StreamlinedGymRegistrationForm() {
       }
 
       setIsSubmitting(true);
-      
+
       try {
         // Sanitize form data
         setSubmissionStage("Processing form data...");
         setSubmissionProgress(30);
         const sanitizedData = sanitizeFormData(formData);
-        
+
         // Convert to API format
         setSubmissionStage("Preparing submission...");
         setSubmissionProgress(50);
         const apiData = convertToApiFormat(sanitizedData);
-        
+
         // Submit with deduplication
         setSubmissionStage("Creating gym profile...");
         setSubmissionProgress(70);
-        
+
         await mutation(
           'gym-creation',
           () => createGymMutation.mutateAsync(apiData),
@@ -356,7 +335,7 @@ export function StreamlinedGymRegistrationForm() {
     <RegisterGymLayout>
       {/* Network Status Indicator */}
       <NetworkStatus />
-      
+
       <div className="w-full px-6 py-12">
         <div className="mx-auto max-w-4xl">
           {/* Header Section */}
@@ -372,7 +351,7 @@ export function StreamlinedGymRegistrationForm() {
             <p className="text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">
               Get started quickly with just the essentials. You can add more details later from your dashboard.
             </p>
-            
+
             {/* Information about the streamlined process */}
             <div className="mt-6 p-4 bg-blue-900/20 rounded-lg border border-blue-700/30">
               <div className="flex items-center justify-center gap-2 text-blue-400">
@@ -397,7 +376,7 @@ export function StreamlinedGymRegistrationForm() {
                   <i className="ri-building-line text-red-400"></i>
                   Gym Information
                 </h3>
-                
+
                 <div>
                   <label htmlFor="gymName" className="block text-white font-semibold text-sm mb-2">
                     Gym Name <span className="text-red-400">*</span>
@@ -626,7 +605,7 @@ export function StreamlinedGymRegistrationForm() {
                   <i className="ri-phone-line text-red-400"></i>
                   Contact Information
                 </h3>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Phone Number */}
                   <div>
@@ -723,7 +702,7 @@ export function StreamlinedGymRegistrationForm() {
           </motion.div>
         </div>
       </div>
-      
+
       {/* Enhanced Submission Progress */}
       <FormSubmissionProgress
         isSubmitting={isSubmitting || createGymMutation.isPending}

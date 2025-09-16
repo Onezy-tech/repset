@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { NextResponse } from 'next/server';
+import { enhancedLogError, errorLogger } from '.';
 import { AppError, BaseAppError, ErrorCode, ErrorContext, ErrorResponse } from './error-types';
 
 /**
@@ -16,9 +17,23 @@ export class ErrorHandler {
   }
 
   /**
-   * Handles tRPC errors
+   * Handles tRPC errors with enhanced logging
    */
-  static handleTRPCError(error: unknown): TRPCError {
+  static handleTRPCError(error: unknown, operation?: string, input?: any, duration?: number): TRPCError {
+    // Log the error with enhanced logging
+    if (operation) {
+      errorLogger.logTRPCError(
+        error instanceof Error ? error : String(error),
+        operation,
+        input,
+        duration
+      );
+    } else {
+      enhancedLogError(error instanceof Error ? error : String(error), {
+        source: 'trpc'
+      });
+    }
+
     if (error instanceof TRPCError) {
       return error;
     }
@@ -36,7 +51,6 @@ export class ErrorHandler {
     }
 
     // Unknown error
-    console.error('Unknown error:', error);
     return new TRPCError({
       code: 'INTERNAL_SERVER_ERROR',
       message: 'An unexpected error occurred',
@@ -112,7 +126,7 @@ export class ErrorHandler {
    */
   private static handlePrismaError(error: Prisma.PrismaClientKnownRequestError): TRPCError {
     const { code, message } = this.parsePrismaError(error);
-    
+
     switch (code) {
       case ErrorCode.VALIDATION_ERROR:
         return new TRPCError({ code: 'BAD_REQUEST', message });
@@ -162,31 +176,23 @@ export class ErrorHandler {
   }
 
   /**
-   * Logs errors with appropriate level
+   * Logs errors with enhanced categorization and context
    */
-  static logError(error: unknown, context?: string): void {
-    const timestamp = new Date().toISOString();
-    const contextStr = context ? `[${context}] ` : '';
+  static logError(error: unknown, context?: string | ErrorContext): void {
+    // Convert string context to ErrorContext
+    const errorContext: ErrorContext = typeof context === 'string'
+      ? { operation: context }
+      : context || {};
 
-    if (error instanceof BaseAppError) {
-      if (error.isOperational) {
-        console.warn(`${timestamp} ${contextStr}Operational Error:`, {
-          message: error.message,
-          code: error.code,
-          statusCode: error.statusCode,
-          stack: error.stack,
-        });
-      } else {
-        console.error(`${timestamp} ${contextStr}Programming Error:`, {
-          message: error.message,
-          code: error.code,
-          statusCode: error.statusCode,
-          stack: error.stack,
-        });
+    // Use enhanced logger for better categorization
+    enhancedLogError(
+      error instanceof Error ? error : String(error),
+      errorContext,
+      {
+        includeStackTrace: true,
+        groupSimilarErrors: true
       }
-    } else {
-      console.error(`${timestamp} ${contextStr}Unknown Error:`, error);
-    }
+    );
   }
 }
 
@@ -242,7 +248,7 @@ export function normalizeError(error: unknown, context?: ErrorContext): AppError
     }
     return error;
   }
-  
+
   if (error instanceof Error) {
     const appError = new BaseAppError(error.message, ErrorCode.UNKNOWN_ERROR, 500, true, {
       requestId: context?.requestId,
@@ -251,7 +257,7 @@ export function normalizeError(error: unknown, context?: ErrorContext): AppError
     });
     return appError;
   }
-  
+
   const appError = new BaseAppError('An unknown error occurred', ErrorCode.UNKNOWN_ERROR, 500, true, {
     requestId: context?.requestId,
     context,
@@ -268,17 +274,31 @@ export function logError(error: unknown, context?: string): void {
 }
 
 /**
- * Higher-order function for server error handling
+ * Higher-order function for server error handling with operation tracking
  */
 export function withServerErrorHandling<T extends any[], R>(
-  fn: (...args: T) => Promise<R>
+  fn: (...args: T) => Promise<R>,
+  operation?: string
 ) {
   return async (...args: T): Promise<R> => {
+    const startTime = Date.now();
     try {
       return await fn(...args);
     } catch (error) {
-      logError(error, 'ServerHandler');
-      throw ErrorHandler.handleTRPCError(error);
+      const duration = Date.now() - startTime;
+
+      if (operation) {
+        errorLogger.logTRPCError(
+          error instanceof Error ? error : String(error),
+          operation,
+          args[0], // First argument is usually the input
+          duration
+        );
+      } else {
+        ErrorHandler.logError(error, { source: 'server', duration });
+      }
+
+      throw ErrorHandler.handleTRPCError(error, operation, args[0], duration);
     }
   };
 }

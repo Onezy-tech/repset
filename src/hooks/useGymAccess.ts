@@ -17,12 +17,15 @@ interface UseGymAccessOptions {
   gymId: string;
   redirectOnDenied?: boolean;
   onAccessDenied?: (status: GymStatus, gymName?: string) => void;
+  // New option to prevent redirections for workout pages
+  preventRedirection?: boolean;
 }
 
 export function useGymAccess({
   gymId,
   redirectOnDenied = true,
-  onAccessDenied
+  onAccessDenied,
+  preventRedirection = false
 }: UseGymAccessOptions) {
   const [state, setState] = useState<GymAccessState>({
     isLoading: true,
@@ -72,7 +75,8 @@ export function useGymAccess({
         error: errorMessage,
       });
 
-      if (redirectOnDenied) {
+      // Only redirect if not prevented (for workout pages with inline error handling)
+      if (redirectOnDenied && !preventRedirection) {
         const errorType = gymError.message?.includes('timeout') ? 'timeout' : 'check_failed';
         router.push(`/gym/pending?gymId=${gymId}&error=${errorType}`);
       }
@@ -96,7 +100,8 @@ export function useGymAccess({
           onAccessDenied(gym.status, gym.name);
         }
 
-        if (redirectOnDenied) {
+        // Only redirect if not prevented (for workout pages with inline error handling)
+        if (redirectOnDenied && !preventRedirection) {
           let redirectPath = '/gym/pending';
 
           switch (gym.status) {
@@ -125,7 +130,8 @@ export function useGymAccess({
         error: "Invalid response format",
       });
 
-      if (redirectOnDenied) {
+      // Only redirect if not prevented (for workout pages with inline error handling)
+      if (redirectOnDenied && !preventRedirection) {
         router.push(`/gym/pending?gymId=${gymId}&error=invalid_response`);
       }
     }

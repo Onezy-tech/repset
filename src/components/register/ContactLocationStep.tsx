@@ -1,5 +1,6 @@
 "use client";
 
+import { useMapsAPI } from "@/hooks/useMapsAPI";
 import { motion } from "framer-motion";
 import { useCallback, useMemo, useState } from "react";
 import MapPickerHybrid from "./MapPickerHybrid";
@@ -30,6 +31,8 @@ export default function ContactLocationStep({
   const [dialCode, setDialCode] = useState("+91");
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [locationSuccess, setLocationSuccess] = useState(false);
+
+  const mapsAPI = useMapsAPI();
 
   const countries = useMemo(() => [
     "India",
@@ -172,78 +175,47 @@ export default function ContactLocationStep({
       });
 
       const { latitude, longitude } = position.coords;
-      
+
       // Update coordinates immediately
       onChange({ latitude, longitude });
 
-      // Reverse geocode to get address using Google Maps API
-      try {
-        const response = await fetch(
-          `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
-        );
-        
-        if (!response.ok) {
-          throw new Error('Geocoding failed');
+      // Reverse geocode to get address using Maps API with error handling
+      const geocodeResult = await mapsAPI.reverseGeocode(
+        latitude,
+        longitude,
+        process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+      );
+
+      if (geocodeResult) {
+        // Update form data with geocoded address
+        onChange({
+          address: geocodeResult.address.street || data.address,
+          city: geocodeResult.address.components.locality || data.city,
+          state: geocodeResult.address.components.administrativeAreaLevel1 || data.state,
+          postalCode: geocodeResult.address.components.postalCode || data.postalCode,
+          country: geocodeResult.address.components.country || data.country,
+          latitude,
+          longitude
+        });
+
+        // Show success feedback
+        setLocationSuccess(true);
+        setTimeout(() => setLocationSuccess(false), 3000);
+      } else {
+        // Handle geocoding failure with fallback
+        if (mapsAPI.fallback?.userMessage) {
+          console.warn('Geocoding failed:', mapsAPI.fallback.userMessage);
         }
 
-        const geocodeData = await response.json();
-        
-        if (geocodeData.results && geocodeData.results.length > 0) {
-          const result = geocodeData.results[0];
-          const components = result.address_components;
-          
-          // Extract address components
-          let streetNumber = '';
-          let route = '';
-          let locality = '';
-          let administrativeAreaLevel1 = '';
-          let postalCode = '';
-          let country = '';
-          
-          components.forEach((component: any) => {
-            const types = component.types;
-            if (types.includes('street_number')) {
-              streetNumber = component.long_name;
-            } else if (types.includes('route')) {
-              route = component.long_name;
-            } else if (types.includes('locality') || types.includes('sublocality')) {
-              locality = component.long_name;
-            } else if (types.includes('administrative_area_level_1')) {
-              administrativeAreaLevel1 = component.long_name;
-            } else if (types.includes('postal_code')) {
-              postalCode = component.long_name;
-            } else if (types.includes('country')) {
-              country = component.long_name;
-            }
-          });
-          
-          const address = [streetNumber, route].filter(Boolean).join(' ');
-
-          // Update form data with geocoded address
-          onChange({
-            address: address || data.address,
-            city: locality || data.city,
-            state: administrativeAreaLevel1 || data.state,
-            postalCode: postalCode || data.postalCode,
-            country: country || data.country,
-            latitude,
-            longitude
-          });
-          
-          // Show success feedback
-          setLocationSuccess(true);
-          setTimeout(() => setLocationSuccess(false), 3000);
-        }
-      } catch (geocodeError) {
-        
         // Still update coordinates even if geocoding fails
+        onChange({ latitude, longitude });
         setLocationSuccess(true);
         setTimeout(() => setLocationSuccess(false), 3000);
       }
     } catch (error) {
-      
+
       let errorMessage = "Failed to get your location. ";
-      
+
       if (error instanceof GeolocationPositionError) {
         switch (error.code) {
           case error.PERMISSION_DENIED:
@@ -259,7 +231,7 @@ export default function ContactLocationStep({
       } else {
         errorMessage += "You can still enter your address manually below.";
       }
-      
+
       // Show a more user-friendly notification instead of alert
       const notification = document.createElement('div');
       notification.className = 'fixed top-4 right-4 bg-red-500/90 text-white px-4 py-3 rounded-lg shadow-lg z-50 max-w-sm';
@@ -273,7 +245,7 @@ export default function ContactLocationStep({
         </div>
       `;
       document.body.appendChild(notification);
-      
+
       // Remove notification after 5 seconds
       setTimeout(() => {
         if (notification.parentNode) {
@@ -570,7 +542,7 @@ export default function ContactLocationStep({
             )}
           </div>
         </div>
-        
+
         {/* Troubleshooting help */}
         <div className="mt-4 space-y-3">
           <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 text-sm">
@@ -579,7 +551,7 @@ export default function ContactLocationStep({
               <span className="font-medium">Address Autofill Available</span>
             </div>
             <p className="text-blue-200 text-xs">
-              Click the "Use current location" button above to automatically fill your address fields, 
+              Click the "Use current location" button above to automatically fill your address fields,
               even if the map doesn't display properly.
             </p>
           </div>

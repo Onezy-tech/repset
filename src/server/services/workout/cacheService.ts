@@ -46,6 +46,16 @@ export class CacheKeyBuilder {
     }
 
     /**
+     * Generate enhanced cache key for exercise list with comprehensive filter support
+     * Includes all filter parameters for server-side filtering
+     */
+    static exerciseListWithFilters(filters: Record<string, any>): string {
+        const normalized = this.normalizeFiltersEnhanced(filters);
+        const filterHash = this.hashFilters(normalized);
+        return `exercises${this.NAMESPACE_SEPARATOR}filtered${this.NAMESPACE_SEPARATOR}${filterHash}`;
+    }
+
+    /**
      * Generate cache key for exercise by ID
      */
     static exerciseById(id: string): string {
@@ -119,6 +129,61 @@ export class CacheKeyBuilder {
                 normalized[key] = value.toLowerCase().trim();
             } else {
                 normalized[key] = value;
+            }
+        });
+
+        return normalized;
+    }
+
+    /**
+     * Enhanced filter normalization for comprehensive server-side filtering
+     * Includes all filter parameters with proper handling for empty arrays
+     */
+    private static normalizeFiltersEnhanced(filters: Record<string, any>): Record<string, any> {
+        const normalized: Record<string, any> = {};
+
+        // Define filter priority order for consistent cache keys
+        const filterOrder = ['search', 'muscles', 'equipment', 'goals', 'bodyParts', 'difficulty', 'page', 'limit', 'sortBy', 'sortOrder'];
+
+        filterOrder.forEach(key => {
+            const value = filters[key];
+
+            if (value === undefined || value === null) {
+                return; // Skip undefined/null values
+            }
+
+            if (Array.isArray(value)) {
+                // Only include non-empty arrays
+                if (value.length > 0) {
+                    normalized[key] = [...value].sort();
+                }
+            } else if (typeof value === 'string') {
+                // Only include non-empty strings
+                const trimmed = value.toLowerCase().trim();
+                if (trimmed.length > 0) {
+                    normalized[key] = trimmed;
+                }
+            } else {
+                normalized[key] = value;
+            }
+        });
+
+        // Include any additional keys not in the predefined order
+        Object.keys(filters).sort().forEach(key => {
+            if (!filterOrder.includes(key) && filters[key] !== undefined && filters[key] !== null) {
+                const value = filters[key];
+                if (Array.isArray(value)) {
+                    if (value.length > 0) {
+                        normalized[key] = [...value].sort();
+                    }
+                } else if (typeof value === 'string') {
+                    const trimmed = value.toLowerCase().trim();
+                    if (trimmed.length > 0) {
+                        normalized[key] = trimmed;
+                    }
+                } else {
+                    normalized[key] = value;
+                }
             }
         });
 
