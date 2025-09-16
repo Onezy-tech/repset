@@ -1,15 +1,14 @@
-import { router, protectedProcedure } from "../../trpc";
 import {
-  createPlatformSubscription,
-  getPlatformSubscriptionByAdminId,
   activatePlatformSubscription,
   createPlatformPayment,
+  createPlatformSubscription,
+  getPlatformSubscriptionByAdminId,
   updatePaymentStatus,
 } from "@/server/services/platform/subscriptionService";
-import { z } from "zod";
 import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
-import { PaymentStatus } from "@prisma/client";
+import { z } from "zod";
+import { protectedProcedure, router } from "../../trpc";
 
 export const subscriptionRouter = router({
   create: protectedProcedure
@@ -72,17 +71,19 @@ export const subscriptionRouter = router({
       ctx,
       adminProfile.id
     );
+
     return {
       success: true,
       data: subscription,
     } as ApiResponse<typeof subscription>;
   }),
 
+  // If you call this directly from FE, keep it strict (expects number)
   createPayment: protectedProcedure
     .input(
       z.object({
         subscriptionId: z.string(),
-        amount: z.number(),
+        amount: z.number().finite().positive(),
         providerOrderId: z.string(),
       })
     )
@@ -108,12 +109,14 @@ export const subscriptionRouter = router({
       } as ApiResponse<typeof payment>;
     }),
 
+  // Simulated end-to-end payment (order + capture + activate)
   processPayment: protectedProcedure
     .input(
       z.object({
         subscriptionId: z.string(),
         planId: z.string(),
-        amount: z.number(),
+        // CHANGED: was z.string(); now accept string/number coerced to number
+        amount: z.coerce.number().finite().positive(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -124,27 +127,26 @@ export const subscriptionRouter = router({
         });
       }
 
-      // For now, we'll simulate a successful payment
-      // In a real implementation, this would integrate with Razorpay
+      // Dummy gateway artifacts (simulate Razorpay flow)
       const dummyOrderId = `order_${Date.now()}_${Math.random()
         .toString(36)
-        .substr(2, 9)}`;
+        .slice(2, 11)}`;
       const dummyPaymentId = `pay_${Date.now()}_${Math.random()
         .toString(36)
-        .substr(2, 9)}`;
-      const dummySignature = `sig_${Math.random().toString(36).substr(2, 16)}`;
+        .slice(2, 11)}`;
+      const dummySignature = `sig_${Math.random().toString(36).slice(2, 18)}`;
 
-      // Create payment record
+      // Create payment (PENDING)
       const payment = await createPlatformPayment(ctx, {
         userId: ctx.user.id,
         subscriptionId: input.subscriptionId,
-        amount: input.amount,
+        amount: input.amount, // now a number due to z.coerce
         providerOrderId: dummyOrderId,
         providerPaymentId: dummyPaymentId,
         providerSignature: dummySignature,
       });
 
-      // Update payment status to captured (simulating successful payment)
+      // Mark payment CAPTURED
       await updatePaymentStatus(
         ctx,
         payment.id,
@@ -153,7 +155,7 @@ export const subscriptionRouter = router({
         dummySignature
       );
 
-      // Activate the subscription
+      // Activate subscription
       const activatedSubscription = await activatePlatformSubscription(
         ctx,
         input.subscriptionId,

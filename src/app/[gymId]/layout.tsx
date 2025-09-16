@@ -13,8 +13,8 @@ export default async function GymLayout({
   const { gymId } = await params;
 
   return (
-    <GymAccessGuard gymId={gymId} useInlineErrors={true}>
-      <div className="flex h-screen overflow-hidden bg-gray-50">
+    <GymAccessGuard gymId={gymId}>
+      <div className="flex h-screen overflow-hidden">
         {/* Sidebar - responsive positioning */}
         <AutoSidebar />
 

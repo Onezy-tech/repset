@@ -1,11 +1,10 @@
-import { TRPCError } from "@trpc/server";
 import {
-  PrismaClient,
-  SubscriptionStatus,
   PaymentStatus,
   PlanScope,
+  PrismaClient,
+  SubscriptionStatus,
 } from "@prisma/client";
-import { Decimal } from "@prisma/client/runtime/library";
+import { TRPCError } from "@trpc/server";
 
 export interface CreatePlatformSubscriptionInput {
   planId: string;
@@ -25,8 +24,8 @@ export interface PlatformSubscriptionWithPlan {
     id: string;
     name: string;
     description: string | null;
-    price: number;
-    duration: number;
+    price: string; // returned as string for FE
+    duration: number; // period length (months recommended)
     gymLimit: number;
     createdAt: Date;
     updatedAt: Date;
@@ -41,7 +40,7 @@ export async function createPlatformSubscription(
 ): Promise<PlatformSubscriptionWithPlan> {
   const { prisma } = ctx;
 
-  // Check if admin already has an active subscription
+  // One subscription per adminProfile (adjust if you support multiple)
   const existingSubscription = await prisma.platformSubscription.findUnique({
     where: { adminProfileId: input.adminProfileId },
     include: { plan: true },
@@ -57,7 +56,6 @@ export async function createPlatformSubscription(
     });
   }
 
-  // Get the plan details
   const plan = await prisma.platformPlan.findUnique({
     where: { id: input.planId },
   });
@@ -70,9 +68,10 @@ export async function createPlatformSubscription(
   }
 
   const startDate = new Date();
-  const currentPeriodEnd = new Date(
-    startDate.getTime() + plan.duration * 24 * 60 * 60 * 1000
-  );
+
+  // RECOMMENDED: treat duration as MONTHS
+  const currentPeriodEnd = new Date(startDate);
+  currentPeriodEnd.setMonth(currentPeriodEnd.getMonth() + plan.duration);
 
   const subscription = await prisma.platformSubscription.create({
     data: {
@@ -81,7 +80,7 @@ export async function createPlatformSubscription(
       startDate,
       currentPeriodEnd,
       nextBillingAt: currentPeriodEnd,
-      status: SubscriptionStatus.INACTIVE, // Will be activated after payment
+      status: SubscriptionStatus.INACTIVE, // activated after payment
     },
     include: {
       plan: true,
@@ -92,7 +91,8 @@ export async function createPlatformSubscription(
     ...subscription,
     plan: {
       ...subscription.plan,
-      price: subscription.plan.price.toNumber(),
+      // Prisma Decimal -> string for FE
+      price: subscription.plan.price.toNumber().toString(),
     },
   };
 }
@@ -103,20 +103,16 @@ export async function getPlatformSubscriptionByAdminId(
 ): Promise<PlatformSubscriptionWithPlan | null> {
   const subscription = await ctx.prisma.platformSubscription.findUnique({
     where: { adminProfileId },
-    include: {
-      plan: true,
-    },
+    include: { plan: true },
   });
 
-  if (!subscription) {
-    return null;
-  }
+  if (!subscription) return null;
 
   return {
     ...subscription,
     plan: {
       ...subscription.plan,
-      price: subscription.plan.price.toNumber(),
+      price: subscription.plan.price.toNumber().toString(),
     },
   };
 }
@@ -128,7 +124,6 @@ export async function activatePlatformSubscription(
 ): Promise<PlatformSubscriptionWithPlan> {
   const { prisma } = ctx;
 
-  // Get subscription with admin profile info
   const subscriptionWithAdmin = await prisma.platformSubscription.findUnique({
     where: { id: subscriptionId },
     include: {
@@ -144,10 +139,10 @@ export async function activatePlatformSubscription(
     });
   }
 
-  // Check gym limits for the new plan
+  // Ensure admin stays within gym limits for this plan
   const currentGymCount = await prisma.gym.count({
     where: {
-      creatorId: subscriptionWithAdmin.adminProfileId,
+      creatorId: subscriptionWithAdmin.adminProfileId, // assuming Gym.creatorId references AdminProfile.id
       deletedAt: null,
     },
   });
@@ -156,11 +151,8 @@ export async function activatePlatformSubscription(
   if (gymLimit !== -1 && currentGymCount > gymLimit) {
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: `You have ${currentGymCount} gym${
-        currentGymCount === 1 ? "" : "s"
-      } but your ${
-        subscriptionWithAdmin.plan.name
-      } plan only allows ${gymLimit}. Please upgrade to a higher plan or delete some gyms.`,
+      message: `You have ${currentGymCount} gym${currentGymCount === 1 ? "" : "s"
+        } but your ${subscriptionWithAdmin.plan.name} plan only allows ${gymLimit}. Please upgrade to a higher plan or delete some gyms.`,
     });
   }
 
@@ -170,16 +162,14 @@ export async function activatePlatformSubscription(
       status: SubscriptionStatus.ACTIVE,
       providerSubscriptionId,
     },
-    include: {
-      plan: true,
-    },
+    include: { plan: true },
   });
 
   return {
     ...subscription,
     plan: {
       ...subscription.plan,
-      price: subscription.plan.price.toNumber(),
+      price: subscription.plan.price.toNumber().toString(),
     },
   };
 }
@@ -189,7 +179,7 @@ export async function createPlatformPayment(
   input: {
     userId: string;
     subscriptionId: string;
-    amount: number;
+    amount: number; // keep numeric through to Prisma (Decimal/Float in schema)
     providerOrderId: string;
     providerPaymentId?: string;
     providerSignature?: string;
@@ -200,7 +190,7 @@ export async function createPlatformPayment(
       userId: input.userId,
       platformSubscriptionId: input.subscriptionId,
       planScope: PlanScope.PLATFORM,
-      amount: input.amount,
+      amount: input.amount, // Prisma expects Float/Decimal; number is OK
       currency: "INR",
       providerOrderId: input.providerOrderId,
       providerPaymentId: input.providerPaymentId,
@@ -242,12 +232,9 @@ export async function checkGymLimit(
 }> {
   const { prisma } = ctx;
 
-  // Get admin's current subscription
   const subscription = await prisma.platformSubscription.findUnique({
     where: { adminProfileId },
-    include: {
-      plan: true,
-    },
+    include: { plan: true },
   });
 
   if (!subscription || subscription.status !== SubscriptionStatus.ACTIVE) {
@@ -258,16 +245,15 @@ export async function checkGymLimit(
     });
   }
 
-  // Count current gyms created by this admin
   const currentGymCount = await prisma.gym.count({
     where: {
       creatorId: adminProfileId,
-      deletedAt: null, // Only count non-deleted gyms
+      deletedAt: null,
     },
   });
 
   const gymLimit = subscription.plan.gymLimit;
-  const canCreateGym = gymLimit === -1 || currentGymCount < gymLimit; // -1 means unlimited
+  const canCreateGym = gymLimit === -1 || currentGymCount < gymLimit;
 
   return {
     canCreateGym,

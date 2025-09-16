@@ -16,7 +16,6 @@ import {
   Briefcase,
   Building,
   Building2,
-  Calendar,
   Calendar as CalendarIcon,
   CheckSquare,
   ChevronRight,
@@ -217,6 +216,11 @@ export default function UnifiedSidebar({
                 href: "/superadmin/users",
                 label: "User Management",
                 icon: Users,
+              },
+              {
+                href: "/superadmin/plans",
+                label: "Plan Management",
+                icon: Briefcase,
               },
               {
                 href: "/superadmin/gyms",

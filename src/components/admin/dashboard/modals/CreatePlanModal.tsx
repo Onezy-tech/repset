@@ -191,7 +191,7 @@ export default function CreatePlanModal({
     try {
       // Filter out empty benefits
       const validBenefits = formData.benefits.filter((b) => b.trim());
-      
+
       // Add refund policy to benefits if provided
       const allBenefits = [...validBenefits];
       if (formData.refundPolicy.trim()) {
@@ -327,18 +327,17 @@ export default function CreatePlanModal({
                           index > currentSection + 1 ||
                           (index === currentSection + 1 && !canProceedToNext())
                         }
-                        className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 rounded-lg transition-all duration-200 flex-shrink-0 ${
-                          index === currentSection
-                            ? "bg-red-500 text-white"
-                            : index < currentSection
+                        className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 rounded-lg transition-all duration-200 flex-shrink-0 ${index === currentSection
+                          ? "bg-red-500 text-white"
+                          : index < currentSection
                             ? "bg-red-500/20 text-red-400 hover:bg-red-500/30"
                             : index === currentSection + 1 && canProceedToNext()
-                            ? "bg-gray-700/50 text-gray-300 hover:bg-gray-700"
-                            : "bg-gray-800/30 text-gray-500 cursor-not-allowed"
-                        }`}
+                              ? "bg-gray-700/50 text-gray-300 hover:bg-gray-700"
+                              : "bg-gray-800/30 text-gray-500 cursor-not-allowed"
+                          }`}
                         whileHover={
                           index <= currentSection ||
-                          (index === currentSection + 1 && canProceedToNext())
+                            (index === currentSection + 1 && canProceedToNext())
                             ? { scale: 1.05 }
                             : {}
                         }
@@ -385,11 +384,10 @@ export default function CreatePlanModal({
                                   gymId: e.target.value,
                                 }))
                               }
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8 focus:border-red-500 ${
-                                errors.gymId
-                                  ? "border-red-500"
-                                  : "border-gray-700"
-                              }`}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8 focus:border-red-500 ${errors.gymId
+                                ? "border-red-500"
+                                : "border-gray-700"
+                                }`}
                               disabled={gymsLoading}
                             >
                               <option value="">
@@ -428,11 +426,10 @@ export default function CreatePlanModal({
                                 }))
                               }
                               placeholder="e.g., Premium Monthly, Basic Annual"
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm focus:border-red-500 ${
-                                errors.name
-                                  ? "border-red-500"
-                                  : "border-gray-700"
-                              }`}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm focus:border-red-500 ${errors.name
+                                ? "border-red-500"
+                                : "border-gray-700"
+                                }`}
                             />
                             {errors.name && (
                               <p className="text-red-400 text-xs mt-1">
@@ -462,11 +459,10 @@ export default function CreatePlanModal({
                                 }
                                 placeholder="30"
                                 min="1"
-                                className={`w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm focus:border-red-500 ${
-                                  errors.durationDays
-                                    ? "border-red-500"
-                                    : "border-gray-700"
-                                }`}
+                                className={`w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm focus:border-red-500 ${errors.durationDays
+                                  ? "border-red-500"
+                                  : "border-gray-700"
+                                  }`}
                               />
                               {errors.durationDays && (
                                 <p className="text-red-400 text-xs mt-1">
@@ -500,11 +496,10 @@ export default function CreatePlanModal({
                                   placeholder="2999"
                                   min="0"
                                   step="0.01"
-                                  className={`w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-14 sm:pr-16 focus:border-red-500 ${
-                                    errors.price
-                                      ? "border-red-500"
-                                      : "border-gray-700"
-                                  }`}
+                                  className={`w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-14 sm:pr-16 focus:border-red-500 ${errors.price
+                                    ? "border-red-500"
+                                    : "border-gray-700"
+                                    }`}
                                 />
                                 {errors.price && (
                                   <p className="text-red-400 text-xs mt-1">
@@ -561,11 +556,10 @@ export default function CreatePlanModal({
                                       durationDays: template.days,
                                     }))
                                   }
-                                  className={`px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 ${
-                                    formData.durationDays === template.days
-                                      ? "bg-red-500 text-white"
-                                      : "bg-gray-800/50 text-gray-300 hover:bg-gray-800"
-                                  }`}
+                                  className={`px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 ${formData.durationDays === template.days
+                                    ? "bg-red-500 text-white"
+                                    : "bg-gray-800/50 text-gray-300 hover:bg-gray-800"
+                                    }`}
                                 >
                                   {template.label}
                                 </motion.button>
@@ -598,11 +592,10 @@ export default function CreatePlanModal({
                               placeholder="Describe what's included in this membership plan..."
                               rows={4}
                               maxLength={500}
-                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm resize-none focus:border-red-500 ${
-                                errors.description
-                                  ? "border-red-500"
-                                  : "border-gray-700"
-                              }`}
+                              className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm resize-none focus:border-red-500 ${errors.description
+                                ? "border-red-500"
+                                : "border-gray-700"
+                                }`}
                             />
                             <div className="flex justify-between items-center mt-1">
                               <p className="text-gray-400 text-xs">
@@ -725,8 +718,8 @@ export default function CreatePlanModal({
                                   {formData.currency === "INR"
                                     ? "₹"
                                     : formData.currency === "USD"
-                                    ? "$"
-                                    : "€"}
+                                      ? "$"
+                                      : "€"}
                                   {formData.price.toLocaleString()}
                                 </p>
                               </div>
@@ -738,10 +731,10 @@ export default function CreatePlanModal({
                                   {formData.currency === "INR"
                                     ? "₹"
                                     : formData.currency === "USD"
-                                    ? "$"
-                                    : "€"}
+                                      ? "$"
+                                      : "€"}
                                   {formData.price > 0 &&
-                                  formData.durationDays > 0
+                                    formData.durationDays > 0
                                     ? calculatePerDayPrice().toFixed(2)
                                     : "0.00"}
                                 </p>
@@ -768,18 +761,17 @@ export default function CreatePlanModal({
                                       perDay < 50
                                         ? 5
                                         : perDay < 100
-                                        ? 4
-                                        : perDay < 150
-                                        ? 3
-                                        : perDay < 200
-                                        ? 2
-                                        : 1;
+                                          ? 4
+                                          : perDay < 150
+                                            ? 3
+                                            : perDay < 200
+                                              ? 2
+                                              : 1;
                                     return Array.from({ length: 5 }, (_, i) => (
                                       <i
                                         key={i}
-                                        className={`ri-star-${
-                                          i < rating ? "fill" : "line"
-                                        } text-yellow-400`}
+                                        className={`ri-star-${i < rating ? "fill" : "line"
+                                          } text-yellow-400`}
                                       />
                                     ));
                                   })()}
@@ -814,8 +806,8 @@ export default function CreatePlanModal({
                                     {formData.currency === "INR"
                                       ? "₹"
                                       : formData.currency === "USD"
-                                      ? "$"
-                                      : "€"}
+                                        ? "$"
+                                        : "€"}
                                     {formData.price.toLocaleString()}
                                   </p>
                                   <p className="text-gray-400 text-sm">
@@ -832,25 +824,25 @@ export default function CreatePlanModal({
 
                               {formData.benefits.filter((b) => b.trim())
                                 .length > 0 && (
-                                <div className="mb-4">
-                                  <p className="text-white font-medium mb-2">
-                                    What's included:
-                                  </p>
-                                  <ul className="space-y-1">
-                                    {formData.benefits
-                                      .filter((b) => b.trim())
-                                      .map((benefit, index) => (
-                                        <li
-                                          key={index}
-                                          className="flex items-center gap-2 text-gray-300 text-sm"
-                                        >
-                                          <i className="ri-checkbox-circle-line text-green-400 flex-shrink-0"></i>
-                                          {benefit}
-                                        </li>
-                                      ))}
-                                  </ul>
-                                </div>
-                              )}
+                                  <div className="mb-4">
+                                    <p className="text-white font-medium mb-2">
+                                      What's included:
+                                    </p>
+                                    <ul className="space-y-1">
+                                      {formData.benefits
+                                        .filter((b) => b.trim())
+                                        .map((benefit, index) => (
+                                          <li
+                                            key={index}
+                                            className="flex items-center gap-2 text-gray-300 text-sm"
+                                          >
+                                            <i className="ri-checkbox-circle-line text-green-400 flex-shrink-0"></i>
+                                            {benefit}
+                                          </li>
+                                        ))}
+                                    </ul>
+                                  </div>
+                                )}
 
                               {formData.refundPolicy.trim() && (
                                 <div className="pt-3 border-t border-gray-600/50">
@@ -903,8 +895,8 @@ export default function CreatePlanModal({
                                     {formData.currency === "INR"
                                       ? "₹"
                                       : formData.currency === "USD"
-                                      ? "$"
-                                      : "€"}
+                                        ? "$"
+                                        : "€"}
                                     {formData.price.toLocaleString()}
                                   </p>
                                 </div>
