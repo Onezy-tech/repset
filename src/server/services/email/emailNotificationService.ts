@@ -5,15 +5,12 @@ import {
   classBookingConfirmationTemplate,
   contactFormTemplate,
   gymRegistrationNotificationTemplate,
-  invoiceEmailTemplate,
   memberInvitationTemplate,
   memberInviteReminderTemplate,
   paymentConfirmationTemplate,
   paymentFailedTemplate,
-  paymentFailureNotificationTemplate,
   staffRoleAssignmentTemplate,
   subscriptionExpiryReminderTemplate,
-  subscriptionRenewalTemplate,
   welcomeEmailTemplate,
 } from '@/lib/email-templates';
 
@@ -109,6 +106,57 @@ export class EmailNotificationService {
       });
     } catch (error) {
       console.error('Failed to send member invitation email:', error);
+      return false;
+    }
+  }
+
+  // Send staff invitation email
+  async sendStaffInvitation(data: {
+    inviteId: string;
+    acceptUrl: string;
+  }): Promise<boolean> {
+    try {
+      const invite = await prisma.staffInvite.findUnique({
+        where: { id: data.inviteId },
+        include: {
+          gym: true,
+          invitedByAdminProfile: {
+            include: {
+              user: {
+                select: {
+                  name: true,
+                  email: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      if (!invite) {
+        console.error('Staff invite not found:', data.inviteId);
+        return false;
+      }
+
+      const template = staffInvitationTemplate({
+        inviteeName: invite.name,
+        gymName: invite.gym.name,
+        role: invite.role,
+        inviterName: invite.invitedByAdminProfile?.user.name || 'Admin',
+        acceptUrl: data.acceptUrl,
+        startDate: invite.startDate?.toISOString(),
+        salary: invite.salary || undefined,
+        currency: 'INR', // Default currency, could be made configurable
+      });
+
+      return await this.emailService.sendEmail({
+        to: invite.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send staff invitation email:', error);
       return false;
     }
   }

@@ -14,9 +14,8 @@ import {
   GymSubscription,
   InviteStatus,
   MemberProfile,
-  StaffProfile,
   User,
-  WorkingHour,
+  WorkingHour
 } from "@/types/types";
 
 // =====================================
@@ -58,19 +57,49 @@ export interface GymSwitcherItem {
 
 /**
  * Enhanced staff member with additional UI properties
+ * Matches the actual API response structure from getStaff service
  */
-export interface StaffMember extends StaffProfile {
-  user: User;
+export interface StaffMember {
+  id: string;
+  staffProfileId?: string; // Add staff profile ID for enhanced profile lookup
+  gymId: string;
   role: GymRole;
-  roleDefinition?: string;
-  department?: string;
-  startDate?: string;
-  salary?: number;
-  status: "active" | "inactive" | "pending";
-  avatar?: string;
+  roleDefinition?: string; // Optional since it can be undefined from API
+  status: "active" | "inactive" | "pending" | "suspended";
+
+  // User relationship (nested object from API)
+  user: {
+    id: string;
+    name: string | null;
+    email: string;
+    imageUrl: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  };
+
+  // Staff properties that match API response structure
+  department?: string | null;
+  startDate?: Date | string; // Can be Date or string from API
+  salary?: number | null;
+  avatar?: string | null;
   certifications?: string[];
   workingHours?: string;
-  lastActive?: Date;
+  lastActive?: Date | null;
+
+  // Additional properties for UI compatibility (derived from user object)
+  name?: string; // Derived from user.name
+  email?: string; // Derived from user.email
+  phone?: string;
+  joinedAt?: Date;
+  payRate?: number;
+  commission?: number;
+  locations?: string[];
+  twoFactorEnabled?: boolean;
+  permissions?: string[];
+
+  // Timestamps
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 /**
@@ -400,9 +429,9 @@ export type GymEvent =
   | { type: "payment_received"; data: { paymentId: string; amount: number } }
   | { type: "invite_accepted"; data: { inviteId: string; userId: string } }
   | {
-      type: "capacity_alert";
-      data: { currentOccupancy: number; maxCapacity: number };
-    };
+    type: "capacity_alert";
+    data: { currentOccupancy: number; maxCapacity: number };
+  };
 
 // =====================================
 // Utility Types

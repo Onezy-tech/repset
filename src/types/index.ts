@@ -41,6 +41,9 @@ export * from './openai';
 // Gym API types - Gym management API types
 export * from './gym-api';
 
+// Enhanced Staff Management types - Comprehensive staff management system
+export * from './staff';
+
 // Re-export commonly used types for convenience
 export type {
     GYM_ROLE_HIERARCHY, GymRole,

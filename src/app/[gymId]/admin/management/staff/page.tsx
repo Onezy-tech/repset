@@ -3,249 +3,127 @@
 
 import InviteStaffModal from '@/components/admin/dashboard/modals/InviteStaffModal';
 import BulkActionsBar from '@/components/admin/management/staff/BulkActionsBar';
+import EnhancedStaffProfileDrawer from '@/components/admin/management/staff/EnhancedStaffProfileDrawer';
 import ImportStaffModal from '@/components/admin/management/staff/ImportStaffModal';
 import StaffFilters from '@/components/admin/management/staff/StaffFilters';
-import StaffProfileDrawer from '@/components/admin/management/staff/StaffProfileDrawer';
 import StaffStats from '@/components/admin/management/staff/StaffStats';
 import StaffTable from '@/components/admin/management/staff/StaffTable';
+import { GymRole } from '@prisma/client';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-
-interface Staff {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  avatar: string;
-  role: 'OWNER' | 'ADMIN' | 'MANAGER' | 'TRAINER' | 'RECEPTION';
-  status: 'active' | 'pending' | 'suspended' | 'inactive';
-  locations: string[];
-  shift: {
-    today: string | null;
-    schedule: any[];
-  };
-  lastSeen: string;
-  payRate: number;
-  commission: number;
-  certifications: {
-    name: string;
-    expiryDate: string;
-    status: 'valid' | 'expiring' | 'expired';
-  }[];
-  joinedAt: string;
-  permissions: string[];
-  twoFactorEnabled: boolean;
-}
+import { toast } from 'sonner';
+import { StaffMember } from '../../../../../components/admin/management/gym/comprehensive';
+import { api } from '../../../../../trpc';
 
 export default function AdminStaffPage() {
-  const [staff, setStaff] = useState<Staff[]>([]);
-  const [loading, setLoading] = useState(true);
+  const params = useParams();
+  const gymId = params.gymId as string;
+
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
     role: 'all',
     status: 'all',
     location: 'all',
     shift: 'all',
-    certification: 'all'
+    certification: 'all',
+    contractType: 'all',
+    attendanceStatus: 'all',
+    department: 'all'
   });
   const [selectedStaff, setSelectedStaff] = useState<string[]>([]);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
-  const [selectedStaffProfile, setSelectedStaffProfile] = useState<Staff | null>(null);
-  const [sortBy, setSortBy] = useState('name');
+  const [selectedStaffProfileId, setSelectedStaffProfileId] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<'name' | 'role' | 'startDate' | 'salary'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
-  // Mock data - would come from API
-  useEffect(() => {
-    const mockStaff: Staff[] = [
-      {
-        id: '1',
-        name: 'Sarah Johnson',
-        email: 'sarah.johnson@repset.com',
-        phone: '+1 (555) 123-4567',
-        avatar: 'https://readdy.ai/api/search-image?query=Professional%20female%20gym%20manager%20portrait%2C%20confident%20business%20woman%2C%20fitness%20industry%20leader%2C%20professional%20headshot&width=200&height=200&seq=staff-sarah&orientation=squarish',
-        role: 'ADMIN',
-        status: 'active',
-        locations: ['Downtown', 'Northside'],
-        shift: {
-          today: '08:00 - 18:00',
-          schedule: []
-        },
-        lastSeen: '2024-01-15T14:30:00Z',
-        payRate: 65000,
-        commission: 0,
-        certifications: [
-          { name: 'Certified Manager', expiryDate: '2024-12-31', status: 'valid' },
-          { name: 'First Aid', expiryDate: '2024-03-15', status: 'expiring' }
-        ],
-        joinedAt: '2023-01-15T10:00:00Z',
-        permissions: ['manage_members', 'manage_staff', 'view_reports', 'manage_settings'],
-        twoFactorEnabled: true
-      },
-      {
-        id: '2',
-        name: 'Mike Rodriguez',
-        email: 'mike.rodriguez@repset.com',
-        phone: '+1 (555) 234-5678',
-        avatar: 'https://readdy.ai/api/search-image?query=Professional%20male%20personal%20trainer%20portrait%2C%20athletic%20fitness%20coach%2C%20gym%20instructor%20professional%20photo%2C%20muscular%20trainer&width=200&height=200&seq=staff-mike&orientation=squarish',
-        role: 'TRAINER',
-        status: 'active',
-        locations: ['Downtown'],
-        shift: {
-          today: '06:00 - 15:00',
-          schedule: []
-        },
-        lastSeen: '2024-01-15T13:45:00Z',
-        payRate: 45000,
-        commission: 15,
-        certifications: [
-          { name: 'NASM-CPT', expiryDate: '2024-08-20', status: 'valid' },
-          { name: 'Nutrition Specialist', expiryDate: '2024-01-30', status: 'expiring' }
-        ],
-        joinedAt: '2023-03-20T09:00:00Z',
-        permissions: ['manage_workouts', 'view_members', 'schedule_sessions'],
-        twoFactorEnabled: false
-      },
-      {
-        id: '3',
-        name: 'Emily Chen',
-        email: 'emily.chen@repset.com',
-        phone: '+1 (555) 345-6789',
-        avatar: 'https://readdy.ai/api/search-image?query=Professional%20female%20receptionist%20portrait%2C%20friendly%20customer%20service%20representative%2C%20gym%20front%20desk%20staff%2C%20welcoming%20smile&width=200&height=200&seq=staff-emily&orientation=squarish',
-        role: 'RECEPTION',
-        status: 'active',
-        locations: ['Northside'],
-        shift: {
-          today: '14:00 - 22:00',
-          schedule: []
-        },
-        lastSeen: '2024-01-15T16:20:00Z',
-        payRate: 35000,
-        commission: 0,
-        certifications: [
-          { name: 'Customer Service', expiryDate: '2025-06-15', status: 'valid' }
-        ],
-        joinedAt: '2023-06-10T08:00:00Z',
-        permissions: ['check_in_members', 'handle_payments', 'basic_support'],
-        twoFactorEnabled: true
-      },
-      {
-        id: '4',
-        name: 'David Kim',
-        email: 'david.kim@repset.com',
-        phone: '+1 (555) 456-7890',
-        avatar: 'https://readdy.ai/api/search-image?query=Professional%20male%20fitness%20instructor%20portrait%2C%20group%20class%20teacher%2C%20yoga%20and%20pilates%20instructor%2C%20athletic%20pose&width=200&height=200&seq=staff-david&orientation=squarish',
-        role: 'TRAINER',
-        status: 'pending',
-        locations: ['Elite Performance'],
-        shift: {
-          today: null,
-          schedule: []
-        },
-        lastSeen: '2024-01-10T12:00:00Z',
-        payRate: 42000,
-        commission: 12,
-        certifications: [
-          { name: 'Yoga Alliance RYT-200', expiryDate: '2024-11-30', status: 'valid' },
-          { name: 'Pilates Certified', expiryDate: '2023-12-31', status: 'expired' }
-        ],
-        joinedAt: '2024-01-05T10:00:00Z',
-        permissions: ['manage_classes', 'view_members'],
-        twoFactorEnabled: false
-      },
-      {
-        id: '5',
-        name: 'Alex Thompson',
-        email: 'alex.thompson@repset.com',
-        phone: '+1 (555) 567-8901',
-        avatar: 'https://readdy.ai/api/search-image?query=Professional%20gym%20manager%20portrait%2C%20athletic%20director%2C%20fitness%20center%20manager%2C%20leadership%20pose%2C%20confident%20expression&width=200&height=200&seq=staff-alex&orientation=squarish',
-        role: 'MANAGER',
-        status: 'active',
-        locations: ['Elite Performance'],
-        shift: {
-          today: '09:00 - 17:00',
-          schedule: []
-        },
-        lastSeen: '2024-01-15T15:10:00Z',
-        payRate: 55000,
-        commission: 5,
-        certifications: [
-          { name: 'Management Certification', expiryDate: '2024-09-15', status: 'valid' },
-          { name: 'Safety Training', expiryDate: '2024-02-28', status: 'expiring' }
-        ],
-        joinedAt: '2023-08-01T08:00:00Z',
-        permissions: ['manage_location', 'manage_staff', 'view_reports', 'schedule_staff'],
-        twoFactorEnabled: true
-      },
-      {
-        id: '6',
-        name: 'Jessica Wu',
-        email: 'jessica.wu@repset.com',
-        phone: '+1 (555) 678-9012',
-        avatar: 'https://readdy.ai/api/search-image?query=Professional%20female%20fitness%20trainer%20portrait%2C%20group%20fitness%20instructor%2C%20energetic%20trainer%2C%20motivational%20pose&width=200&height=200&seq=staff-jessica&orientation=squarish',
-        role: 'TRAINER',
-        status: 'suspended',
-        locations: ['Downtown', 'Northside'],
-        shift: {
-          today: null,
-          schedule: []
-        },
-        lastSeen: '2024-01-12T18:30:00Z',
-        payRate: 43000,
-        commission: 10,
-        certifications: [
-          { name: 'Group Fitness', expiryDate: '2024-07-20', status: 'valid' },
-          { name: 'CPR Certified', expiryDate: '2024-01-20', status: 'expiring' }
-        ],
-        joinedAt: '2023-04-15T09:00:00Z',
-        permissions: ['manage_classes', 'view_members'],
-        twoFactorEnabled: false
-      }
-    ];
+  // Fetch staff data from API
+  const {
+    data: staffResponse,
+    isLoading: staffLoading,
+    error: staffError,
+    refetch: refetchStaff
+  } = api.gym.staff.getStaff.useQuery(
+    {
+      gymId,
+      search: searchTerm || undefined,
+      sortBy,
+      sortOrder,
+      limit: 100
+    },
+    {
+      enabled: !!gymId,
+      retry: 3,
+      retryDelay: 1000,
+    }
+  );
 
-    setStaff(mockStaff);
-    setLoading(false);
-  }, []);
+  // Fetch staff statistics
+  const {
+    data: statsResponse,
+    isLoading: statsLoading,
+    error: statsError
+  } = api.gym.staff.getStaffStats.useQuery(
+    { gymId },
+    {
+      enabled: !!gymId,
+      retry: 3,
+      retryDelay: 1000,
+    }
+  );
+
+  // Extract staff data from API response
+  const staff = (staffResponse?.data?.staff || []) as StaffMember[];
+  const staffStats = statsResponse?.data || null;
+
+  // Handle API errors
+  useEffect(() => {
+    if (staffError) {
+      console.error('Failed to fetch staff data:', staffError);
+      toast.error('Failed to load staff data', {
+        description: 'Please try refreshing the page or contact support if the issue persists.',
+        duration: 5000,
+      });
+    }
+  }, [staffError]);
+
+  useEffect(() => {
+    if (statsError) {
+      console.error('Failed to fetch staff statistics:', statsError);
+      toast.error('Failed to load staff statistics', {
+        description: 'Statistics may not be up to date.',
+        duration: 3000,
+      });
+    }
+  }, [statsError]);
 
   const filteredAndSortedStaff = staff
     .filter(member => {
       const matchesSearch =
-        member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        member.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        member.role.toLowerCase().includes(searchTerm.toLowerCase());
+        (member.user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
+        member.user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        member.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (member.roleDefinition?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
+        (member.department?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
 
-      const matchesRole = filters.role === 'all' || member.role === filters.role.toUpperCase();
+      const matchesRole = filters.role === 'all' || member.role === filters.role.toUpperCase() as GymRole;
       const matchesStatus = filters.status === 'all' || member.status === filters.status;
-      const matchesLocation = filters.location === 'all' || member.locations.includes(filters.location);
-      const matchesShift = filters.shift === 'all' ||
-        (filters.shift === 'scheduled' && member.shift.today) ||
-        (filters.shift === 'off' && !member.shift.today);
+      const matchesDepartment = filters.department === 'all' || member.department === filters.department;
 
-      const matchesCertification = filters.certification === 'all' ||
-        (filters.certification === 'expiring' && member.certifications.some(cert => cert.status === 'expiring')) ||
-        (filters.certification === 'expired' && member.certifications.some(cert => cert.status === 'expired'));
+      // Mock contract type filtering - in real implementation, this would come from member.employmentDetails
+      const matchesContractType = filters.contractType === 'all'; // Always true for now since we don't have real data
 
-      return matchesSearch && matchesRole && matchesStatus && matchesLocation && matchesShift && matchesCertification;
-    })
-    .sort((a, b) => {
-      let aValue = a[sortBy as keyof Staff] as any;
-      let bValue = b[sortBy as keyof Staff] as any;
+      // Mock attendance status filtering - in real implementation, this would come from today's attendance record
+      const matchesAttendanceStatus = filters.attendanceStatus === 'all'; // Always true for now since we don't have real data
 
-      if (sortBy === 'lastSeen') {
-        aValue = new Date(aValue).getTime();
-        bValue = new Date(bValue).getTime();
-      }
+      // For now, skip location and shift filtering since the API data structure is different
+      // These can be implemented when location and shift data is available in the API
+      const matchesLocation = filters.location === 'all'; // Always true for now
+      const matchesShift = filters.shift === 'all'; // Always true for now
+      const matchesCertification = filters.certification === 'all'; // Always true for now
 
-      if (typeof aValue === 'string') {
-        aValue = aValue.toLowerCase();
-        bValue = bValue.toLowerCase();
-      }
-
-      if (sortOrder === 'asc') {
-        return aValue > bValue ? 1 : -1;
-      } else {
-        return aValue < bValue ? 1 : -1;
-      }
+      return matchesSearch && matchesRole && matchesStatus && matchesDepartment && matchesContractType && matchesAttendanceStatus && matchesLocation && matchesShift && matchesCertification;
     });
 
   const handleBulkAction = (action: string) => {
@@ -254,8 +132,37 @@ export default function AdminStaffPage() {
     setSelectedStaff([]);
   };
 
-  const handleStaffUpdate = (updatedStaff: Staff) => {
-    setStaff(prev => prev.map(s => s.id === updatedStaff.id ? updatedStaff : s));
+  const handleStaffUpdate = (updatedStaff: StaffMember) => {
+    // Since we're using API data, we should refetch instead of local state updates
+    refetchStaff();
+    toast.success('Staff updated', {
+      description: 'Staff information has been updated successfully.',
+      duration: 3000,
+    });
+  };
+
+  const handleViewAttendance = (staff: StaffMember) => {
+    // TODO: Navigate to attendance tracking for this staff member
+    toast.info('Attendance tracking', {
+      description: `Opening attendance records for ${staff.user.name || staff.user.email}`,
+      duration: 3000,
+    });
+  };
+
+  const handleViewPayroll = (staff: StaffMember) => {
+    // TODO: Navigate to payroll management for this staff member
+    toast.info('Payroll management', {
+      description: `Opening payroll records for ${staff.user.name || staff.user.email}`,
+      duration: 3000,
+    });
+  };
+
+  const handleEditEmployment = (staff: StaffMember) => {
+    // TODO: Open employment details edit modal
+    toast.info('Employment details', {
+      description: `Opening employment details for ${staff.user.name || staff.user.email}`,
+      duration: 3000,
+    });
   };
 
   return (
@@ -294,66 +201,160 @@ export default function AdminStaffPage() {
           </div>
         </motion.div>
 
+        {/* Header with info */}
+        <div className="bg-gray-800/30 rounded-xl p-4 mb-6">
+          <div className="flex items-start gap-3">
+            <i className="ri-information-line text-blue-400 text-lg mt-0.5"></i>
+            <div>
+              <h3 className="text-white font-semibold mb-1">Simplified Staff Management</h3>
+              <p className="text-gray-300 text-sm">
+                This system focuses on essential staff management features: basic info, attendance tracking, and manual payment records.
+              </p>
+              <p className="text-gray-400 text-xs mt-1">
+                Advanced payroll automation and leave management will be added in future updates.
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Stats */}
-        <StaffStats staff={staff} />
-
-        {/* Filters */}
-        <StaffFilters
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          filters={filters}
-          onFiltersChange={setFilters}
-          staff={staff}
-        />
-
-        {/* Bulk Actions Bar */}
-        <AnimatePresence>
-          {selectedStaff.length > 0 && (
-            <BulkActionsBar
-              selectedCount={selectedStaff.length}
-              onBulkAction={handleBulkAction}
-              onClear={() => setSelectedStaff([])}
+            <StaffStats
+              staff={staff}
+              stats={staffStats}
+              loading={statsLoading}
+              error={!!statsError}
+              onRetry={() => window.location.reload()}
             />
-          )}
-        </AnimatePresence>
 
-        {/* Staff Table */}
-        <StaffTable
-          staff={filteredAndSortedStaff}
-          loading={loading}
-          selectedStaff={selectedStaff}
-          onSelectionChange={setSelectedStaff}
-          sortBy={sortBy}
-          sortOrder={sortOrder}
-          onSort={(field) => {
-            if (sortBy === field) {
-              setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-            } else {
-              setSortBy(field);
-              setSortOrder('asc');
-            }
-          }}
-          onStaffClick={setSelectedStaffProfile}
-          onStaffUpdate={handleStaffUpdate}
-        />
+            {/* Error State */}
+            {staffError && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <i className="ri-error-warning-line text-red-400 text-xl"></i>
+                    <div>
+                      <h3 className="text-red-400 font-semibold">Failed to load staff data</h3>
+                      <p className="text-red-300/80 text-sm">
+                        {staffError.message || 'An error occurred while fetching staff information.'}
+                      </p>
+                    </div>
+                  </div>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => refetchStaff()}
+                    className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
+                  >
+                    <i className="ri-refresh-line mr-2"></i>
+                    Retry
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
 
-        {/* Modals & Drawers */}
-        <InviteStaffModal
-          isOpen={showInviteModal}
-          onClose={() => setShowInviteModal(false)}
-        />
+            {/* Filters - Fixed positioning to prevent overlap */}
+            <div className="relative z-20">
+              <StaffFilters
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                filters={filters}
+                onFiltersChange={setFilters}
+                staff={staff}
+              />
+            </div>
 
-        <ImportStaffModal
-          isOpen={showImportModal}
-          onClose={() => setShowImportModal(false)}
-        />
+            {/* Bulk Actions Bar */}
+            <AnimatePresence>
+              {selectedStaff.length > 0 && (
+                <BulkActionsBar
+                  selectedCount={selectedStaff.length}
+                  onBulkAction={handleBulkAction}
+                  onClear={() => setSelectedStaff([])}
+                />
+              )}
+            </AnimatePresence>
 
-        <StaffProfileDrawer
-          staff={selectedStaffProfile}
-          isOpen={!!selectedStaffProfile}
-          onClose={() => setSelectedStaffProfile(null)}
-          onUpdate={handleStaffUpdate}
-        />
+            {/* Staff Table */}
+            <StaffTable
+              staff={filteredAndSortedStaff}
+              loading={staffLoading}
+              selectedStaff={selectedStaff}
+              onSelectionChange={setSelectedStaff}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              onSort={(field) => {
+                if (sortBy === field) {
+                  setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+                } else {
+                  setSortBy(field as 'name' | 'role' | 'startDate' | 'salary');
+                  setSortOrder('asc');
+                }
+              }}
+              onStaffClick={(staff) => {
+                console.log('Staff clicked:', {
+                  id: staff.id,
+                  staffProfileId: staff.staffProfileId,
+                  userId: staff.user?.id,
+                  name: staff.user?.name || staff.user?.email,
+                  role: staff.role,
+                  status: staff.status
+                });
+                
+                // Try to open profile using staffProfileId first, then fallback to userId
+                if (staff.staffProfileId) {
+                  console.log('Using staffProfileId:', staff.staffProfileId);
+                  setSelectedStaffProfileId(staff.staffProfileId);
+                } else if (staff.user?.id) {
+                  // Use userId as fallback - the service will handle creating missing profiles
+                  console.log('Using userId as fallback:', staff.user.id);
+                  setSelectedStaffProfileId(staff.user.id);
+                } else {
+                  // No valid ID available
+                  toast.error('Unable to Open Profile', {
+                    description: `Could not open profile for ${staff.user?.name || staff.user?.email}. Missing user information.`,
+                    duration: 5000
+                  });
+                  console.log('No valid ID available for staff:', staff.user?.email);
+                }
+              }}
+              onStaffUpdate={handleStaffUpdate}
+              onViewAttendance={handleViewAttendance}
+              onViewPayroll={handleViewPayroll}
+              onEditEmployment={handleEditEmployment}
+            />
+
+            {/* Modals & Drawers */}
+            <InviteStaffModal
+              isOpen={showInviteModal}
+              onClose={() => setShowInviteModal(false)}
+              onSuccess={() => {
+                // Refresh staff data after successful invitation
+                refetchStaff();
+                toast.success('Staff data refreshed', {
+                  description: 'The staff list has been updated with the new invitation.',
+                  duration: 3000,
+                });
+              }}
+            />
+
+            <ImportStaffModal
+              isOpen={showImportModal}
+              onClose={() => setShowImportModal(false)}
+            />
+
+            <EnhancedStaffProfileDrawer
+              staffId={selectedStaffProfileId}
+              isOpen={!!selectedStaffProfileId}
+              onClose={() => setSelectedStaffProfileId(null)}
+              onUpdate={() => {
+                refetchStaff();
+                toast.success('Staff profile updated successfully');
+              }}
+            />
       </div>
     </div>
   );

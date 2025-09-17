@@ -1,4 +1,11 @@
 // src/server/schemas/gymSchemas.ts
+import {
+  ContractType,
+  DeductionType,
+  SalaryType,
+  ShiftType,
+  StaffRoleType
+} from "@/types/staff-roles";
 import { GymRole, GymStatus, PaymentType } from "@prisma/client";
 import { z } from "zod";
 
@@ -166,6 +173,65 @@ export const createMemberInviteInput = z.object({
   }).optional(),
 });
 
+// Enhanced employment details schemas
+export const workingHoursDetailsSchema = z.object({
+  regularHoursPerWeek: z.number().min(1).max(168),
+  regularHoursPerDay: z.number().min(1).max(24),
+  workDays: z.array(z.string()).min(1),
+  startTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/),
+  endTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/),
+});
+
+export const shiftSchema = z.object({
+  name: z.string().min(1),
+  startTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/),
+  endTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/),
+  days: z.array(z.string()).min(1),
+});
+
+export const shiftPatternSchema = z.object({
+  type: z.nativeEnum(ShiftType),
+  shifts: z.array(shiftSchema).optional(),
+});
+
+export const deductionPolicySchema = z.object({
+  id: z.string(),
+  name: z.string().min(1),
+  description: z.string().min(1),
+  type: z.nativeEnum(DeductionType),
+  amount: z.number().min(0),
+  conditions: z.string().optional(),
+  isActive: z.boolean(),
+});
+
+export const employmentDetailsSchema = z.object({
+  // Salary Information
+  baseSalary: z.number().min(1000).max(10000000),
+  salaryType: z.nativeEnum(SalaryType),
+  currency: z.string().default('INR'),
+
+  // Working Hours & Shifts
+  workingHours: workingHoursDetailsSchema,
+  shiftPattern: shiftPatternSchema,
+  overtimeRate: z.number().min(0).max(5).default(1.5),
+
+  // Leave & Holiday Entitlements
+  annualLeaveEntitlement: z.number().min(0).max(365),
+  sickLeaveEntitlement: z.number().min(0).max(365),
+  paidHolidays: z.array(z.string()),
+
+  // Deduction Policies
+  deductionPolicies: z.array(deductionPolicySchema),
+
+  // Benefits
+  benefits: z.array(z.string()).optional(),
+
+  // Contract Information
+  contractType: z.nativeEnum(ContractType),
+  probationPeriod: z.number().min(0).max(365).optional(),
+  noticePeriod: z.number().min(0).max(365).optional(),
+});
+
 export const createStaffInviteInput = z.object({
   gymId: z.string(),
   name: z.string().min(1, "Name is required"),
@@ -175,6 +241,20 @@ export const createStaffInviteInput = z.object({
   salary: z.number(),
   role: z.nativeEnum(GymRole),
   invitedByAdminProfileId: z.string(),
+});
+
+// Enhanced staff invite input with mandatory employment details
+export const createEnhancedStaffInviteInput = z.object({
+  gymId: z.string(),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email(),
+  phone: z.string(),
+  roleType: z.nativeEnum(StaffRoleType),
+  department: z.string().min(1, "Department is required"),
+  startDate: z.string(),
+  employmentDetails: employmentDetailsSchema,
+  invitedByAdminProfileId: z.string(),
+  message: z.string().optional(),
 });
 
 export const getStaffInvitesInput = z.object({

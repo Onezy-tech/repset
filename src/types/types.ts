@@ -939,6 +939,7 @@ export interface ClassWithDetails extends Class {
  * Standard API response wrapper
  */
 export interface ApiResponse<T> {
+  [x: string]: any;
   success: boolean;
   data?: T;
   error?: string;

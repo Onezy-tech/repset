@@ -19,20 +19,26 @@
 ### 🏪 **Gym Management**
 - **Multi-gym Platform** - Manage multiple gym locations from a single dashboard
 - **Membership Plans** - Create and manage flexible membership subscriptions
-- **Staff Management** - Role-based access control for gym staff
+- **Advanced RBAC** - Comprehensive role-based access control with platform and gym-level permissions
+- **Staff Management** - Secure staff invitation system with granular permissions
 - **Equipment Tracking** - Monitor gym equipment and amenities
+- **IoT Integration** - Bridge device support for automated attendance (fingerprint, RFID, face recognition)
 
 ### 👥 **Member Experience**
-- **Member Profiles** - Comprehensive member management system
-- **Class Booking** - Schedule and manage fitness classes
-- **Progress Tracking** - Body measurements and fitness progress monitoring
-- **Workout Routines** - Personalized workout plans and exercise library
+- **Member Profiles** - Comprehensive member management with secure access control
+- **Class Booking** - Schedule and manage fitness classes with real-time updates
+- **Progress Tracking** - Body measurements and fitness progress monitoring with enhanced analytics
+- **Workout Routines** - AI-enhanced personalized workout plans and exercise library
+- **Real-time Chat** - WebSocket-powered communication with trainers and support
+- **Seamless Access** - Biometric and RFID-based gym entry
 
 ### 🎯 **Admin Dashboard**
-- **Analytics & Reports** - Detailed insights into gym performance
-- **Attendance Tracking** - Monitor member check-ins and class attendance
-- **Payment Management** - Integrated payment processing and subscription management
-- **Support System** - Built-in ticketing system for customer support
+- **Analytics & Reports** - Detailed insights into gym performance with real-time metrics
+- **Automated Attendance** - IoT device integration for seamless member check-ins
+- **Payment Management** - Integrated payment processing with real-time status updates
+- **AI-Powered Support** - OpenAI integration for intelligent customer support with streaming responses
+- **Security Monitoring** - Comprehensive audit logging and threat detection
+- **Performance Optimization** - Multi-level caching and bulk operation support
 
 ### 🗺️ **Location Features**
 - **Google Maps Integration** - Find gyms with interactive maps
@@ -54,8 +60,16 @@
 - **[PostgreSQL](https://postgresql.org/)** - Robust relational database
 - **[Zod](https://zod.dev/)** - TypeScript-first schema validation
 
-### **Authentication & Services**
+### **Authentication & Security**
 - **[Clerk](https://clerk.com/)** - Complete authentication solution
+- **RBAC System** - Role-based access control with platform and gym-level permissions
+- **Security Monitoring** - Comprehensive audit logging and threat detection
+- **Permission Caching** - Optimized permission validation with performance caching
+
+### **Real-time & Integration**
+- **WebSocket** - Real-time communication for chat and live updates
+- **OpenAI API** - AI integration with streaming support and automatic fallback
+- **Bridge/IoT Integration** - Hardware device support for attendance automation
 - **[Google Maps API](https://developers.google.com/maps)** - Location services
 - **[React Query](https://tanstack.com/query)** - Server state management
 
@@ -102,8 +116,18 @@
    CLERK_SECRET_KEY="sk_test_..."
    CLERK_WEBHOOK_SECRET="whsec_..."
    
+   # OpenAI Integration (Optional)
+   OPENAI_API_KEY="sk-..."
+   OPENAI_BASE_URL="https://api.openai.com/v1"
+   OPENAI_TIMEOUT="30000"
+   OPENAI_MAX_RETRIES="3"
+   
    # Google Maps (Optional)
    NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="your_google_maps_api_key"
+   
+   # Security & Monitoring (Optional)
+   ENABLE_SECURITY_MONITORING="true"
+   ENABLE_PERFORMANCE_MONITORING="true"
    ```
 
 4. **Set up the database**
@@ -134,25 +158,39 @@ repset/
 ├── src/
 │   ├── app/                    # Next.js 14 App Router
 │   │   ├── (main)/            # Main public pages
-│   │   ├── admin/             # Admin dashboard
-│   │   ├── api/               # API routes
-│   │   └── gym/               # Gym-specific pages
+│   │   ├── [gymId]/           # Multi-tenant gym pages
+│   │   ├── api/               # API routes & webhooks
+│   │   │   ├── v1/            # Bridge/IoT integration
+│   │   │   ├── realtime/      # WebSocket endpoints
+│   │   │   └── cron/          # Scheduled tasks
+│   │   └── superadmin/        # Platform administration
 │   ├── components/            # Reusable UI components
-│   │   ├── admin/             # Admin-specific components
-│   │   ├── main/              # Public-facing components
-│   │   ├── register/          # Registration components
+│   │   ├── admin/             # RBAC admin components
+│   │   ├── auth/              # Access control components
+│   │   ├── common/            # Error boundaries & fallbacks
+│   │   ├── gym/               # IoT device management
 │   │   └── ui/                # Base UI components
 │   ├── server/                # Server-side code
 │   │   ├── api/               # tRPC routers
-│   │   └── services/          # Business logic
+│   │   ├── services/          # Business logic layer
+│   │   │   ├── permission/    # RBAC service
+│   │   │   ├── security/      # Security monitoring
+│   │   │   └── cache/         # Performance caching
+│   │   └── middleware/        # Security middleware
 │   ├── lib/                   # Utility functions
+│   │   ├── monitoring/        # Error & performance tracking
+│   │   ├── services/          # External integrations
+│   │   └── errors/            # Error handling system
 │   ├── hooks/                 # Custom React hooks
 │   ├── types/                 # TypeScript type definitions
+│   │   ├── permissions.ts     # RBAC types
+│   │   └── security.ts        # Security audit types
 │   └── db/                    # Database configuration
 ├── prisma/                    # Database schema and migrations
+├── docs/                      # Architecture & integration docs
 ├── public/                    # Static assets
 ├── .github/                   # GitHub Actions workflows
-└── docs/                      # Documentation
+└── config files              # Configuration files
 ```
 
 ## 🔧 Available Scripts
@@ -215,14 +253,27 @@ Built with **Radix UI** primitives and styled with **Tailwind CSS**:
 - **Maps** - Google Maps integration
 - **Animations** - Smooth animations with Framer Motion
 
-## 🔐 Authentication
+## 🔐 Authentication & Security
 
-Powered by **Clerk** for secure authentication:
-
+### Authentication (Clerk)
 - **Social Login** - Google, GitHub, Discord
 - **Email/Password** - Traditional authentication
 - **Organization Management** - Multi-tenant support
 - **Webhooks** - Real-time user event handling
+
+### Role-Based Access Control (RBAC)
+- **Platform Roles**: SUPERADMIN → ADMIN → USER
+- **Gym Roles**: ADMIN → STAFF → MEMBER (per gym)
+- **Permission Caching** - Optimized validation with sub-millisecond response
+- **Bulk Operations** - Efficient permission checking for multiple resources
+- **Security Auditing** - Comprehensive logging of all security events
+
+### Security Features
+- **Real-time Monitoring** - Threat detection and automated alerts
+- **Row-level Security** - Database-level access control
+- **Rate Limiting** - DDoS protection with intelligent throttling
+- **Audit Trails** - Complete security event history
+- **Circuit Breakers** - Service protection and automatic recovery
 
 ## 📊 Features Overview
 
@@ -239,10 +290,12 @@ Powered by **Clerk** for secure authentication:
 - 📊 **Progress Reports** - Track workouts and measurements
 
 ### For Platform Admins
-- 🏢 **Multi-Gym Management** - Oversee multiple gym locations
-- 🎫 **Support System** - Handle customer inquiries
-- 📋 **Compliance** - Ensure platform-wide standards
-- 🔧 **System Administration** - User roles and permissions
+- 🏢 **Multi-Gym Management** - Oversee multiple gym locations with centralized control
+- 🤖 **AI-Powered Support** - Handle customer inquiries with OpenAI integration
+- 🔐 **Security Dashboard** - Monitor platform security with real-time threat detection
+- 📋 **Compliance & Auditing** - Comprehensive audit trails and compliance reporting
+- 🔧 **Advanced RBAC** - Granular user roles and permission management
+- 📈 **Performance Analytics** - Platform-wide performance monitoring and optimization
 
 ## 🤝 Contributing
 

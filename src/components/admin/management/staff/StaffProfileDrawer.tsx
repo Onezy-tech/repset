@@ -1,46 +1,21 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-
-interface Staff {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  avatar: string;
-  role: 'OWNER' | 'ADMIN' | 'MANAGER' | 'TRAINER' | 'RECEPTION';
-  status: 'active' | 'pending' | 'suspended' | 'inactive';
-  locations: string[];
-  shift: {
-    today: string | null;
-    schedule: any[];
-  };
-  lastSeen: string;
-  payRate: number;
-  commission: number;
-  certifications: {
-    name: string;
-    expiryDate: string;
-    status: 'valid' | 'expiring' | 'expired';
-  }[];
-  joinedAt: string;
-  permissions: string[];
-  twoFactorEnabled: boolean;
-}
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { StaffMember } from '../gym/comprehensive';
 
 interface StaffProfileDrawerProps {
-  staff: Staff | null;
+  staff: StaffMember | null;
   isOpen: boolean;
   onClose: () => void;
-  onUpdate: (staff: Staff) => void;
+  onUpdate: (staff: StaffMember) => void;
 }
 
 export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }: StaffProfileDrawerProps) {
   const [activeTab, setActiveTab] = useState('overview');
   const [isEditing, setIsEditing] = useState(false);
-  const [editedStaff, setEditedStaff] = useState<Staff | null>(null);
+  const [editedStaff, setEditedStaff] = useState<StaffMember | null>(null);
   const [showPermissionMatrix, setShowPermissionMatrix] = useState(false);
 
   useEffect(() => {
@@ -55,31 +30,12 @@ export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }:
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: 'ri-user-line' },
-    { id: 'permissions', label: 'Permissions', icon: 'ri-shield-user-line' },
-    { id: 'schedule', label: 'Schedule', icon: 'ri-calendar-line' },
     { id: 'attendance', label: 'Attendance', icon: 'ri-time-line' },
     { id: 'payouts', label: 'Payouts', icon: 'ri-wallet-line' },
-    { id: 'documents', label: 'Documents', icon: 'ri-file-list-line' },
-    { id: 'notes', label: 'Notes', icon: 'ri-sticky-note-line' },
-    { id: 'audit', label: 'Audit Log', icon: 'ri-history-line' }
   ];
 
-  const allPermissions = [
-    { category: 'Members', permissions: ['view_members', 'manage_members', 'check_in_members'] },
-    { category: 'Staff', permissions: ['view_staff', 'manage_staff', 'invite_staff'] },
-    { category: 'Classes', permissions: ['view_classes', 'manage_classes', 'schedule_classes'] },
-    { category: 'Payments', permissions: ['view_payments', 'handle_payments', 'process_refunds'] },
-    { category: 'Reports', permissions: ['view_reports', 'export_reports', 'advanced_analytics'] },
-    { category: 'Settings', permissions: ['manage_settings', 'manage_locations', 'system_config'] }
-  ];
 
-  const rolePermissionPresets = {
-    OWNER: allPermissions.flatMap(cat => cat.permissions),
-    ADMIN: ['view_members', 'manage_members', 'view_staff', 'manage_staff', 'view_classes', 'manage_classes', 'view_payments', 'handle_payments', 'view_reports', 'manage_settings'],
-    MANAGER: ['view_members', 'manage_members', 'view_staff', 'view_classes', 'manage_classes', 'view_payments', 'handle_payments', 'view_reports'],
-    TRAINER: ['view_members', 'check_in_members', 'view_classes', 'manage_classes', 'schedule_classes'],
-    RECEPTION: ['view_members', 'check_in_members', 'handle_payments', 'view_classes']
-  };
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -102,17 +58,11 @@ export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }:
     }
   };
 
-  const getCertificationStatusColor = (status: string) => {
-    switch (status) {
-      case 'valid': return 'text-green-400 bg-green-500/10 border-green-500/30';
-      case 'expiring': return 'text-orange-400 bg-orange-500/10 border-orange-500/30';
-      case 'expired': return 'text-red-400 bg-red-500/10 border-red-500/30';
-      default: return 'text-gray-400 bg-gray-500/10 border-gray-500/30';
-    }
-  };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+  const formatDate = (date: string | Date | undefined) => {
+    if (!date) return 'N/A';
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    return dateObj.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric'
@@ -126,21 +76,6 @@ export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }:
     }
   };
 
-  const handlePermissionChange = (permission: string, checked: boolean) => {
-    if (!editedStaff) return;
-    
-    const newPermissions = checked 
-      ? [...editedStaff.permissions, permission]
-      : editedStaff.permissions.filter(p => p !== permission);
-    
-    setEditedStaff({ ...editedStaff, permissions: newPermissions });
-  };
-
-  const applyRolePreset = (role: string) => {
-    if (!editedStaff) return;
-    const permissions = rolePermissionPresets[role as keyof typeof rolePermissionPresets] || [];
-    setEditedStaff({ ...editedStaff, permissions });
-  };
 
   const renderOverviewTab = () => (
     <div className="space-y-6">
@@ -148,13 +83,13 @@ export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }:
       <div className="bg-gray-800/30 rounded-xl p-6">
         <div className="flex items-center gap-4 mb-6">
           <img
-            src={staff.avatar}
-            alt={staff.name}
+            src={staff.avatar || staff.user.imageUrl || undefined}
+            alt={staff.user.name || 'Staff member'}
             className="w-20 h-20 rounded-xl object-cover"
           />
           <div>
-            <h3 className="text-2xl font-bold text-white">{staff.name}</h3>
-            <p className="text-gray-400">{staff.email}</p>
+            <h3 className="text-2xl font-bold text-white">{staff.user.name || 'Staff Member'}</h3>
+            <p className="text-gray-400">{staff.user.email}</p>
             <div className="flex items-center gap-3 mt-2">
               <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getRoleColor(staff.role)}`}>
                 {staff.role}
@@ -169,162 +104,25 @@ export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }:
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="text-gray-400 text-sm">Phone</label>
-            <div className="text-white">{staff.phone}</div>
+            <div className="text-white">{staff.phone || 'Not provided'}</div>
           </div>
           <div>
             <label className="text-gray-400 text-sm">Joined</label>
-            <div className="text-white">{formatDate(staff.joinedAt)}</div>
+            <div className="text-white">{formatDate(staff.joinedAt || staff.createdAt)}</div>
           </div>
           <div>
             <label className="text-gray-400 text-sm">Pay Rate</label>
-            <div className="text-white">₹{staff.payRate.toLocaleString()}/month</div>
+            <div className="text-white">₹{staff.payRate?.toLocaleString() || staff.salary?.toLocaleString() || 'Not set'}/month</div>
           </div>
           <div>
             <label className="text-gray-400 text-sm">Commission</label>
-            <div className="text-white">{staff.commission}%</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Locations */}
-      <div className="bg-gray-800/30 rounded-xl p-6">
-        <h4 className="text-white font-semibold mb-4">Assigned Locations</h4>
-        <div className="flex flex-wrap gap-2">
-          {staff.locations.map(location => (
-            <span key={location} className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm">
-              {location}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Security */}
-      <div className="bg-gray-800/30 rounded-xl p-6">
-        <h4 className="text-white font-semibold mb-4">Security</h4>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-white font-medium">Two-Factor Authentication</div>
-              <div className="text-gray-400 text-sm">Secure account with 2FA</div>
-            </div>
-            <div className={`px-3 py-1 rounded-full text-sm ${
-              staff.twoFactorEnabled ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-            }`}>
-              {staff.twoFactorEnabled ? 'Enabled' : 'Disabled'}
-            </div>
-          </div>
-          <div className="flex gap-3">
-            <button className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors text-sm">
-              Reset Password
-            </button>
-            <button className="px-4 py-2 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 rounded-lg transition-colors text-sm">
-              Revoke Sessions
-            </button>
+            <div className="text-white">{staff.commission || 0}%</div>
           </div>
         </div>
       </div>
     </div>
   );
 
-  const renderPermissionsTab = () => (
-    <div className="space-y-6">
-      {/* Role Presets */}
-      <div className="bg-gray-800/30 rounded-xl p-6">
-        <h4 className="text-white font-semibold mb-4">Role Presets</h4>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {Object.keys(rolePermissionPresets).map(role => (
-            <button
-              key={role}
-              onClick={() => applyRolePreset(role)}
-              className={`p-3 rounded-lg border transition-colors text-sm ${
-                staff.role === role ? getRoleColor(role) : 'bg-gray-700/50 text-gray-300 border-gray-600 hover:border-gray-500'
-              }`}
-            >
-              {role}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Permission Matrix */}
-      <div className="bg-gray-800/30 rounded-xl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h4 className="text-white font-semibold">Permissions</h4>
-          <button
-            onClick={() => setShowPermissionMatrix(!showPermissionMatrix)}
-            className="text-blue-400 hover:text-blue-300 text-sm"
-          >
-            {showPermissionMatrix ? 'Hide Matrix' : 'Show Matrix'}
-          </button>
-        </div>
-
-        {showPermissionMatrix ? (
-          <div className="space-y-4">
-            {allPermissions.map(category => (
-              <div key={category.category}>
-                <h5 className="text-white font-medium mb-3">{category.category}</h5>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {category.permissions.map(permission => (
-                    <label key={permission} className="flex items-center gap-3 p-3 bg-gray-700/30 rounded-lg cursor-pointer hover:bg-gray-700/50 transition-colors">
-                      <input
-                        type="checkbox"
-                        checked={staff.permissions.includes(permission)}
-                        onChange={(e) => handlePermissionChange(permission, e.target.checked)}
-                        className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2"
-                      />
-                      <span className="text-white text-sm">{permission.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {staff.permissions.map(permission => (
-              <span key={permission} className="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm">
-                {permission.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  const renderDocumentsTab = () => (
-    <div className="space-y-6">
-      {/* Certifications */}
-      <div className="bg-gray-800/30 rounded-xl p-6">
-        <h4 className="text-white font-semibold mb-4">Certifications</h4>
-        <div className="space-y-3">
-          {staff.certifications.map((cert, index) => (
-            <div key={index} className="flex items-center justify-between p-4 bg-gray-700/30 rounded-lg">
-              <div>
-                <div className="text-white font-medium">{cert.name}</div>
-                <div className="text-gray-400 text-sm">Expires: {formatDate(cert.expiryDate)}</div>
-              </div>
-              <div className={`px-3 py-1 rounded-full text-sm border ${getCertificationStatusColor(cert.status)}`}>
-                {cert.status}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Upload Documents */}
-      <div className="bg-gray-800/30 rounded-xl p-6">
-        <h4 className="text-white font-semibold mb-4">Upload New Document</h4>
-        <div className="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center">
-          <i className="ri-upload-cloud-line text-4xl text-gray-500 mb-4"></i>
-          <p className="text-gray-400 mb-4">Drag and drop files here or click to browse</p>
-          <button className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg">
-            Choose Files
-          </button>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <AnimatePresence>
@@ -347,7 +145,7 @@ export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }:
           <div className="flex items-center justify-between p-6 border-b border-gray-800">
             <div>
               <h2 className="text-2xl font-bold text-white">Staff Profile</h2>
-              <p className="text-gray-400">{staff.name}</p>
+              <p className="text-gray-400">{staff.user.name || 'Staff Member'}</p>
             </div>
             <div className="flex items-center gap-3">
               {isEditing ? (
@@ -389,11 +187,10 @@ export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }:
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? 'border-red-500 text-red-400'
-                    : 'border-transparent text-gray-400 hover:text-gray-300'
-                }`}
+                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.id
+                  ? 'border-red-500 text-red-400'
+                  : 'border-transparent text-gray-400 hover:text-gray-300'
+                  }`}
               >
                 <i className={tab.icon}></i>
                 {tab.label}
@@ -412,15 +209,6 @@ export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }:
                 transition={{ duration: 0.2 }}
               >
                 {activeTab === 'overview' && renderOverviewTab()}
-                {activeTab === 'permissions' && renderPermissionsTab()}
-                {activeTab === 'documents' && renderDocumentsTab()}
-                {activeTab === 'schedule' && (
-                  <div className="text-center py-12">
-                    <i className="ri-calendar-line text-4xl text-gray-600 mb-4"></i>
-                    <h3 className="text-white font-bold mb-2">Schedule Management</h3>
-                    <p className="text-gray-400">Schedule management features coming soon</p>
-                  </div>
-                )}
                 {activeTab === 'attendance' && (
                   <div className="text-center py-12">
                     <i className="ri-time-line text-4xl text-gray-600 mb-4"></i>
@@ -433,20 +221,6 @@ export default function StaffProfileDrawer({ staff, isOpen, onClose, onUpdate }:
                     <i className="ri-wallet-line text-4xl text-gray-600 mb-4"></i>
                     <h3 className="text-white font-bold mb-2">Payout Summary</h3>
                     <p className="text-gray-400">Payout management features coming soon</p>
-                  </div>
-                )}
-                {activeTab === 'notes' && (
-                  <div className="text-center py-12">
-                    <i className="ri-sticky-note-line text-4xl text-gray-600 mb-4"></i>
-                    <h3 className="text-white font-bold mb-2">Staff Notes</h3>
-                    <p className="text-gray-400">Note-taking features coming soon</p>
-                  </div>
-                )}
-                {activeTab === 'audit' && (
-                  <div className="text-center py-12">
-                    <i className="ri-history-line text-4xl text-gray-600 mb-4"></i>
-                    <h3 className="text-white font-bold mb-2">Audit Log</h3>
-                    <p className="text-gray-400">Activity logging features coming soon</p>
                   </div>
                 )}
               </motion.div>

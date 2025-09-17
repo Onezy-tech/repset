@@ -759,3 +759,51 @@ export const paymentFailureNotificationTemplate = (data: {
     text: `Payment failed for ${data.planName}${data.gymName ? ` at ${data.gymName}` : ""}. Amount: ${data.currency} ${data.amount}. ${data.failureReason || ""} ${data.gracePeriodDays ? `Grace period: ${data.gracePeriodDays} days.` : ""} Update payment method: ${data.retryUrl}`,
   };
 };
+
+// Staff invitation email template
+export const staffInvitationTemplate = (data: {
+  inviteeName: string;
+  gymName: string;
+  role: string;
+  inviterName: string;
+  acceptUrl: string;
+  startDate?: string;
+  salary?: number;
+  currency?: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>You're Invited to Join ${data.gymName} Team! 🎯</h2>
+    <p>Hi ${data.inviteeName},</p>
+    <p><strong>${data.inviterName}</strong> has invited you to join the <strong>${data.gymName}</strong> team as a <strong>${data.role.toLowerCase()}</strong>.</p>
+    
+    <div class="info-box" style="background-color: #e8f4fd; padding: 15px; border-radius: 5px; margin: 15px 0;">
+        <h4 style="color: #1e5a96; margin-top: 0;">🏋️ Staff Position Details</h4>
+        <p><strong>Position:</strong> ${data.role}</p>
+        <p><strong>Gym:</strong> ${data.gymName}</p>
+        ${data.startDate ? `<p><strong>Start Date:</strong> ${new Date(data.startDate).toLocaleDateString()}</p>` : ""}
+        ${data.salary && data.currency ? `<p><strong>Salary:</strong> ${data.currency} ${data.salary.toLocaleString()}/month</p>` : ""}
+    </div>
+    
+    <p>As a staff member, you'll have access to:</p>
+    <ul>
+        <li>Staff dashboard and management tools</li>
+        <li>Member management capabilities</li>
+        <li>Gym operations and reporting</li>
+        <li>Professional development opportunities</li>
+    </ul>
+    
+    <p>Click the button below to accept your invitation and join the team:</p>
+    <p style="text-align: center;">
+        <a href="${data.acceptUrl}" class="button">Accept Staff Invitation</a>
+    </p>
+    
+    <p>If you have any questions about this position or need assistance, feel free to contact ${data.inviterName} or our support team.</p>
+    <p>We're excited to have you on board!</p>
+  `;
+
+  return {
+    subject: `Staff Invitation: Join ${data.gymName} Team - RepSet`,
+    html: getBaseTemplate(content, `Staff Invitation - ${data.gymName}`),
+    text: `Hi ${data.inviteeName}, you've been invited to join ${data.gymName} as a ${data.role.toLowerCase()} by ${data.inviterName}. ${data.startDate ? `Start Date: ${new Date(data.startDate).toLocaleDateString()}. ` : ""}${data.salary && data.currency ? `Salary: ${data.currency} ${data.salary.toLocaleString()}/month. ` : ""}Accept your staff invitation at: ${data.acceptUrl}`,
+  };
+};
