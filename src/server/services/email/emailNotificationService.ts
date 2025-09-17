@@ -5,12 +5,16 @@ import {
   classBookingConfirmationTemplate,
   contactFormTemplate,
   gymRegistrationNotificationTemplate,
+  invoiceEmailTemplate,
   memberInvitationTemplate,
   memberInviteReminderTemplate,
   paymentConfirmationTemplate,
   paymentFailedTemplate,
+  paymentFailureNotificationTemplate,
+  staffInvitationTemplate,
   staffRoleAssignmentTemplate,
   subscriptionExpiryReminderTemplate,
+  subscriptionRenewalTemplate,
   welcomeEmailTemplate,
 } from '@/lib/email-templates';
 
