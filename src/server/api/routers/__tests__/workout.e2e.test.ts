@@ -24,8 +24,15 @@ Object.defineProperty(AbortSignal, 'timeout', {
 
 // Mock tRPC context
 const createMockContext = (userId?: string) => ({
-    user: userId ? { id: userId } : null,
-    session: userId ? { user: { id: userId } } : null,
+    auth: {
+        userId: userId || null,
+        sessionId: userId ? 'test-session' : null,
+    },
+    prisma: {
+        // Add minimal prisma mock if needed
+    },
+    user: userId ? { id: userId, clerkId: userId, platformRoles: [] } : null,
+    requestId: 'test-request-id',
 });
 
 // Test data

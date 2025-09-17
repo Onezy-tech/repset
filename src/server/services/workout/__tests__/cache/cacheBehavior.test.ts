@@ -3,8 +3,8 @@
  * Tests caching functionality, invalidation, and performance characteristics
  */
 
-import { type ExerciseFilters } from '@/types/workout';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ExerciseFilters } from '../../../../../types/workout';
 import { CACHE_CONFIGS, CacheKeyBuilder, CacheService } from '../../cacheService';
 import { ExerciseService } from '../../exerciseService';
 import { ExternalApiClient } from '../../externalApiClient';
@@ -354,7 +354,7 @@ describe('Cache Behavior Tests', () => {
             await Promise.all(setOperations);
 
             // Final value should be one of the set values
-            const finalValue = await cacheService.get(key);
+            const finalValue = await cacheService.get<{ data: string; timestamp: number }>(key);
             expect(finalValue).toBeDefined();
             expect(finalValue).toHaveProperty('data');
             expect(finalValue!.data).toMatch(/^set-\d+$/);

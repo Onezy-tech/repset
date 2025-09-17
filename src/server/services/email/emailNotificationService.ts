@@ -2,16 +2,19 @@
 import { prisma } from '@/db';
 import { EmailData, getEmailService } from '@/lib/email';
 import {
-    classBookingConfirmationTemplate,
-    contactFormTemplate,
-    gymRegistrationNotificationTemplate,
-    memberInvitationTemplate,
-    memberInviteReminderTemplate,
-    paymentConfirmationTemplate,
-    paymentFailedTemplate,
-    staffRoleAssignmentTemplate,
-    subscriptionExpiryReminderTemplate,
-    welcomeEmailTemplate,
+  classBookingConfirmationTemplate,
+  contactFormTemplate,
+  gymRegistrationNotificationTemplate,
+  invoiceEmailTemplate,
+  memberInvitationTemplate,
+  memberInviteReminderTemplate,
+  paymentConfirmationTemplate,
+  paymentFailedTemplate,
+  paymentFailureNotificationTemplate,
+  staffRoleAssignmentTemplate,
+  subscriptionExpiryReminderTemplate,
+  subscriptionRenewalTemplate,
+  welcomeEmailTemplate,
 } from '@/lib/email-templates';
 
 export class EmailNotificationService {
@@ -84,17 +87,17 @@ export class EmailNotificationService {
         isPrePopulated: data.isPrePopulated || !!invite.createdSubscription,
         subscriptionDetails: invite.createdSubscription
           ? {
-              startDate: invite.createdSubscription.startDate.toISOString(),
-              endDate: invite.createdSubscription.currentPeriodEnd?.toISOString() || '',
-              status: invite.createdSubscription.status,
-            }
+            startDate: invite.createdSubscription.startDate.toISOString(),
+            endDate: invite.createdSubscription.currentPeriodEnd?.toISOString() || '',
+            status: invite.createdSubscription.status,
+          }
           : undefined,
         paymentDetails: invite.createdPayment
           ? {
-              amount: invite.createdPayment.amount,
-              currency: invite.createdPayment.currency,
-              paymentDate: invite.createdPayment.createdAt.toISOString(),
-            }
+            amount: invite.createdPayment.amount,
+            currency: invite.createdPayment.currency,
+            paymentDate: invite.createdPayment.createdAt.toISOString(),
+          }
           : undefined,
       });
 
@@ -211,7 +214,7 @@ export class EmailNotificationService {
       }
 
       const isGymPayment = payment.planScope === 'GYM';
-      const planName = isGymPayment 
+      const planName = isGymPayment
         ? payment.gymSubscription?.plan.name || 'Gym Membership'
         : payment.platformSubscription?.plan.name || 'Platform Subscription';
       const gymName = isGymPayment ? payment.gymSubscription?.plan.gym.name : undefined;
@@ -223,7 +226,7 @@ export class EmailNotificationService {
         planName,
         gymName,
         transactionId: payment.providerPaymentId || payment.providerOrderId,
-        nextBillingDate: isGymPayment 
+        nextBillingDate: isGymPayment
           ? payment.gymSubscription?.nextBillingAt?.toISOString()
           : payment.platformSubscription?.nextBillingAt?.toISOString(),
       });
@@ -270,7 +273,7 @@ export class EmailNotificationService {
       }
 
       const isGymPayment = payment.planScope === 'GYM';
-      const planName = isGymPayment 
+      const planName = isGymPayment
         ? payment.gymSubscription?.plan.name || 'Gym Membership'
         : payment.platformSubscription?.plan.name || 'Platform Subscription';
 
@@ -464,6 +467,175 @@ export class EmailNotificationService {
       });
     } catch (error) {
       console.error('Failed to send member invite reminder email:', error);
+      return false;
+    }
+  }
+
+  // Send invoice email
+  async sendInvoiceEmail(invoiceId: string): Promise<boolean> {
+    try {
+      const invoice = await prisma.invoice.findUnique({
+        where: { id: invoiceId },
+        include: {
+          user: true,
+          payment: true,
+          gym: true,
+          gymSubscription: {
+            include: {
+              plan: {
+                include: {
+                  gym: true,
+                },
+              },
+            },
+          },
+          platformSubscription: {
+            include: {
+              plan: true,
+            },
+          },
+        },
+      });
+
+      if (!invoice || !invoice.user) {
+        console.error('Invoice or user not found:', invoiceId);
+        return false;
+      }
+
+      const isGymPayment = invoice.planScope === 'GYM';
+      const planName = isGymPayment
+        ? invoice.gymSubscription?.plan.name || 'Gym Membership'
+        : invoice.platformSubscription?.plan.name || 'Platform Subscription';
+      const gymName = isGymPayment ? invoice.gymSubscription?.plan.gym.name : undefined;
+
+      const template = invoiceEmailTemplate({
+        userName: invoice.user.name || 'Customer',
+        invoiceNumber: invoice.invoiceNumber,
+        amount: invoice.totalAmount,
+        currency: invoice.currency,
+        planName,
+        gymName,
+        issueDate: invoice.issueDate.toISOString(),
+        billingPeriodStart: invoice.billingPeriodStart?.toISOString(),
+        billingPeriodEnd: invoice.billingPeriodEnd?.toISOString(),
+        transactionId: invoice.payment.providerPaymentId || invoice.payment.providerOrderId,
+        downloadUrl: invoice.pdfUrl ?? undefined,
+      });
+
+      const success = await this.emailService.sendEmail({
+        to: invoice.user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+
+      if (success) {
+        // Update invoice to mark as sent
+        await prisma.invoice.update({
+          where: { id: invoiceId },
+          data: {
+            status: 'SENT',
+            emailSentAt: new Date(),
+            emailSentTo: invoice.user.email,
+          },
+        });
+      }
+
+      return success;
+    } catch (error) {
+      console.error('Failed to send invoice email:', error);
+      return false;
+    }
+  }
+
+  // Send subscription renewal confirmation
+  async sendSubscriptionRenewalConfirmation(data: {
+    userId: string;
+    planName: string;
+    gymName?: string;
+    amount: number;
+    currency: string;
+    renewalDate: string;
+    nextBillingDate: string;
+    invoiceNumber?: string;
+    transactionId?: string;
+  }): Promise<boolean> {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: data.userId },
+      });
+
+      if (!user) {
+        console.error('User not found:', data.userId);
+        return false;
+      }
+
+      const template = subscriptionRenewalTemplate({
+        userName: user.name || 'Customer',
+        planName: data.planName,
+        gymName: data.gymName,
+        amount: data.amount,
+        currency: data.currency,
+        renewalDate: data.renewalDate,
+        nextBillingDate: data.nextBillingDate,
+        invoiceNumber: data.invoiceNumber,
+        transactionId: data.transactionId,
+      });
+
+      return await this.emailService.sendEmail({
+        to: user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send renewal confirmation email:', error);
+      return false;
+    }
+  }
+
+  // Send enhanced payment failure notification
+  async sendPaymentFailureNotification(data: {
+    userId: string;
+    planName: string;
+    gymName?: string;
+    amount: number;
+    currency: string;
+    failureReason?: string;
+    retryUrl: string;
+    gracePeriodDays?: number;
+    suspensionDate?: string;
+  }): Promise<boolean> {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: data.userId },
+      });
+
+      if (!user) {
+        console.error('User not found:', data.userId);
+        return false;
+      }
+
+      const template = paymentFailureNotificationTemplate({
+        userName: user.name || 'Customer',
+        planName: data.planName,
+        gymName: data.gymName,
+        amount: data.amount,
+        currency: data.currency,
+        failureReason: data.failureReason,
+        retryUrl: data.retryUrl,
+        gracePeriodDays: data.gracePeriodDays,
+        suspensionDate: data.suspensionDate,
+      });
+
+      return await this.emailService.sendEmail({
+        to: user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send payment failure notification:', error);
       return false;
     }
   }

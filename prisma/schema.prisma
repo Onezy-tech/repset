@@ -13,45 +13,45 @@ datasource db {
 // Core user model - represents any user in the system
 // Integrated with Clerk for authentication
 model User {
-  id            String   @id @default(cuid()) // Unique identifier
-  clerkId       String   @unique // External auth provider ID
-  name          String? // User's display name (optional)
-  email         String   @unique // Unique email for communications
-  phone         String? // Contact number (optional)
-  imageUrl      String? // Profile image URL from Clerk (optional)
-  platformRoles Role     @default(USER) // System-level roles (single value)
-  createdAt     DateTime @default(now()) // When user was created
-  updatedAt     DateTime @updatedAt // Last update timestamp
+  id            String   @id @default(cuid())
+  clerkId       String   @unique
+  name          String?
+  email         String   @unique
+  phone         String?
+  imageUrl      String?
+  platformRoles Role     @default(USER)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  // One-to-one relations with profile types
   adminProfile  AdminProfile?
   memberProfile MemberProfile?
   staffProfile  StaffProfile?
 
-  // One-to-many relations
-  userRoles          UserRole[] // Gym-specific roles
-  notifications      Notification[] // User notifications
-  payments           Payment[] // Payments made by user
-  classRegistrations ClassRegistration[] // Class bookings
-  attendances        Attendance[] // Attendance records
+  userRoles          UserRole[]
+  notifications      Notification[]
+  payments           Payment[]
+  classRegistrations ClassRegistration[]
+  attendances        Attendance[]
 
-  // Relations for member invites
-  memberInvites MemberInvite[] // Member invites that created this user
+  memberInvites MemberInvite[]
 
-  // Relations for new simplified support system
-  supportTicketsCreated SupportTicket[]  @relation("SupportTicketCreator") // Support tickets created by user
-  supportMessagesSent   SupportMessage[] @relation("SupportMessageSender") // Support messages sent by user
+  // Support
+  supportTicketsCreated SupportTicket[]  @relation("SupportTicketCreator")
+  supportMessagesSent   SupportMessage[] @relation("SupportMessageSender")
 
-  // Biometric relations
-  fingerprintEnrollments FingerprintEnrollment[] // User's enrolled fingerprints
+  // Invoices for this user
+  invoices Invoice[] @relation("UserInvoices")
+
+  // Biometric / audit
+  fingerprintEnrollments FingerprintEnrollment[]
   SecurityAuditLog       SecurityAuditLog[]
   SubscriptionAuditLog   SubscriptionAuditLog[]
+  Invoice                Invoice[]
 
-  // Indexes for performance optimization
-  @@index([email]) // Optimize email lookups
-  @@index([clerkId]) // Optimize auth provider ID lookups
-  @@index([createdAt]) // Optimize sorting/filtering by creation date
-  @@index([platformRoles]) // Optimize platform roles lookups
+  @@index([email])
+  @@index([clerkId])
+  @@index([createdAt])
+  @@index([platformRoles])
 }
 
 // System-wide roles for platform-level permissions
@@ -83,18 +83,20 @@ enum GymRole {
 
 // Admin user profile - has gym management capabilities
 model AdminProfile {
-  id                   String                @id @default(cuid()) // Unique identifier
-  userId               String                @unique // One-to-one with User
+  id                   String                @id @default(cuid())
+  userId               String                @unique
   user                 User                  @relation(fields: [userId], references: [id])
-  platformSubscription PlatformSubscription? // Admin's platform subscription
-  createdGyms          Gym[]                 @relation("GymCreator") // Gyms created by this admin
-  managedGyms          Gym[]                 @relation("GymAdmins") // Gyms managed by this admin
+  platformSubscription PlatformSubscription?
+  createdGyms          Gym[]                 @relation("GymCreator")
+  managedGyms          Gym[]                 @relation("GymAdmins")
 
-  sentInvites         MemberInvite[] // Member invites sent by this admin
-  recordedPayments    Payment[]             @relation("AdminRecordedPayments") // Payments recorded by this admin
-  createdAt           DateTime              @default(now()) // Profile creation time
-  updatedAt           DateTime              @updatedAt // Last update time
-  StaffRoleAssignment StaffRoleAssignment[] // Staff roles assigned by this admin
+  sentInvites      MemberInvite[]
+  recordedPayments Payment[]      @relation("AdminRecordedPayments")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  StaffRoleAssignment StaffRoleAssignment[]
   StaffInvite         StaffInvite[]
   Payment             Payment[]
 }
@@ -298,34 +300,44 @@ model Notification {
 
 // Platform-level subscription plans
 model PlatformPlan {
-  id            String                 @id @default(cuid()) // Unique identifier
-  name          String // Plan name (e.g., "Basic", "Premium")
-  description   String? // Plan description
-  price         Decimal                @db.Decimal(10, 2) // Cost of the plan
-  duration      Int // Duration in days
-  gymLimit      Int                    @default(1) // Maximum number of gyms allowed
-  features      String[] // Array of plan features    
-  subscriptions PlatformSubscription[] // Active subscriptions to this plan
-  createdAt     DateTime               @default(now()) // When plan was created
-  updatedAt     DateTime               @updatedAt // Last update time
-  status        PlatformPlanStatus     @default(ACTIVE) // Current plan status
+  id             String                 @id @default(cuid()) // Unique identifier
+  name           String // Plan name (e.g., "Basic", "Premium")
+  description    String? // Plan description
+  price          Decimal                @db.Decimal(10, 2) // Cost of the plan
+  duration       Int // Duration in days
+  trialDuration  Int                    @default(0) // Trial period duration in days
+  gymLimit       Int                    @default(1) // Maximum number of gyms allowed
+  features       String[] // Array of plan features
+  razorpayPlanId String?                @unique // Razorpay plan ID for integration
+  subscriptions  PlatformSubscription[] // Active subscriptions to this plan
+  createdAt      DateTime               @default(now()) // When plan was created
+  updatedAt      DateTime               @updatedAt // Last update time
+  status         PlatformPlanStatus     @default(ACTIVE) // Current plan status
 }
 
 // Admin's subscription to the platform
 model PlatformSubscription {
-  id                     String             @id @default(cuid()) // Unique identifier
-  planId                 String // Selected plan
+  id                     String             @id @default(cuid())
+  planId                 String
   plan                   PlatformPlan       @relation(fields: [planId], references: [id], onDelete: Cascade)
-  adminProfileId         String             @unique // One-to-one with AdminProfile
+  adminProfileId         String             @unique
   adminProfile           AdminProfile       @relation(fields: [adminProfileId], references: [id], onDelete: Cascade)
-  providerSubscriptionId String?            @unique // External payment provider subscription ID
-  startDate              DateTime // When subscription started
-  currentPeriodEnd       DateTime? // When current billing period ends
-  nextBillingAt          DateTime? // Next billing date
-  status                 SubscriptionStatus // Current subscription status
-  payments               Payment[]          @relation("PlatformSubscriptionPayments") // Payment history
-  createdAt              DateTime           @default(now()) // When subscription was created
-  updatedAt              DateTime           @updatedAt // Last update time
+  providerSubscriptionId String?            @unique
+  razorpaySubscriptionId String?            @unique
+  startDate              DateTime
+  trialEndDate           DateTime?
+  currentPeriodEnd       DateTime?
+  nextBillingAt          DateTime?
+  status                 SubscriptionStatus
+  trialStatus            TrialStatus        @default(ACTIVE)
+
+  // Payments / Invoices
+  payments Payment[] @relation("PlatformSubscriptionPayments")
+  invoices Invoice[] @relation("PlatformSubscriptionInvoices")
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  Invoice   Invoice[]
 }
 
 // Possible subscription statuses
@@ -339,6 +351,14 @@ enum SubscriptionStatus {
 enum PlatformPlanStatus {
   ACTIVE // Plan is available for new subscriptions
   INACTIVE // Plan is no longer available for new subscriptions but existing ones remain
+}
+
+// Trial status for platform subscriptions
+enum TrialStatus {
+  ACTIVE // Trial is active
+  EXPIRING_SOON // Trial expires in 3 days
+  EXPIRED // Trial has expired
+  CONVERTED // Trial converted to paid subscription
 }
 
 // Main gym entity representing a physical fitness facility
@@ -382,6 +402,7 @@ model Gym {
   fingerprintEnrollments FingerprintEnrollment[] // Fingerprint enrollments for this gym
   SecurityAuditLog       SecurityAuditLog[]
   PaymentMethodConfig    PaymentMethodConfig[]
+  invoices               Invoice[]               @relation("GymInvoices") // Invoices for this gym
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -391,8 +412,10 @@ model Gym {
 // Possible operational statuses for a gym
 enum GymStatus {
   PENDING_APPROVAL // Newly created, awaiting platform approval
+  ON_TRIAL // Gym is in trial period
   ACTIVE // Fully operational
   SUSPENDED // Temporarily inactive due to policy violations or payment issues
+  EXPIRED // Subscription expired
   CLOSED // Permanently closed
 }
 
@@ -467,8 +490,9 @@ model GymSubscription {
   // Audit trail
   auditLogs SubscriptionAuditLog[]
 
-  createdAt DateTime @default(now()) // When subscription was created
-  updatedAt DateTime @updatedAt // Last update time
+  invoices  Invoice[] @relation("GymSubscriptionInvoices") // Invoices for this subscription
+  createdAt DateTime  @default(now()) // When subscription was created
+  updatedAt DateTime  @updatedAt // Last update time
 
   // Dashboard performance indexes
   @@index([planId, status]) // Optimize gym-scoped subscription queries by status
@@ -481,53 +505,60 @@ model GymSubscription {
 
 // Payment transaction record
 model Payment {
-  id                     String                @id @default(cuid()) // Unique identifier
-  userId                 String? // User who made the payment (optional - allows for payments by non-users)
-  user                   User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
-  gymId                  String? // Associated gym (if applicable)
-  gym                    Gym?                  @relation(fields: [gymId], references: [id], onDelete: SetNull)
-  planScope              PlanScope // Whether payment is for platform or gym subscription
-  gymSubscriptionId      String? // Associated gym subscription (if applicable)
-  gymSubscription        GymSubscription?      @relation(fields: [gymSubscriptionId], references: [id], onDelete: SetNull, name: "GymSubscriptionPayments")
-  platformSubscriptionId String? // Associated platform subscription (if applicable)
-  platformSubscription   PlatformSubscription? @relation(fields: [platformSubscriptionId], references: [id], onDelete: SetNull, name: "PlatformSubscriptionPayments")
-  amount                 Float // Payment amount
-  currency               String                @default("INR") // Currency code
-  providerOrderId        String                @unique // Payment gateway order ID
-  providerPaymentId      String?               @unique // Payment gateway payment ID
-  providerSignature      String? // Payment gateway verification signature
-  metadata               Json? // Additional payment data
-  status                 PaymentStatus // Current payment status
-  memberInvites          MemberInvite[] // Member invites that created this payment
+  id     String  @id @default(cuid())
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  gymId  String?
+  gym    Gym?    @relation(fields: [gymId], references: [id], onDelete: SetNull)
 
-  // New fields for manual payment management
+  planScope              PlanScope
+  gymSubscriptionId      String?
+  gymSubscription        GymSubscription?      @relation(name: "GymSubscriptionPayments", fields: [gymSubscriptionId], references: [id], onDelete: SetNull)
+  platformSubscriptionId String?
+  platformSubscription   PlatformSubscription? @relation(name: "PlatformSubscriptionPayments", fields: [platformSubscriptionId], references: [id], onDelete: SetNull)
+
+  amount            Float
+  currency          String        @default("INR")
+  providerOrderId   String        @unique
+  providerPaymentId String?       @unique
+  providerSignature String?
+  metadata          Json?
+  status            PaymentStatus
+
+  // Manual payment management
   paymentType       PaymentType   @default(CASH)
   discountAmount    Float?        @default(0)
   discountType      DiscountType?
   discountReason    String?
   originalAmount    Float?
-  finalAmount       Float? // Amount after discount (optional for backward compatibility)
+  finalAmount       Float?
   isManual          Boolean       @default(true)
   recordedByAdminId String?
   recordedByAdmin   AdminProfile? @relation("AdminRecordedPayments", fields: [recordedByAdminId], references: [id])
   receiptNumber     String?       @unique
   notes             String?
 
-  // Future gateway integration fields
-  gatewayProvider      String? // "razorpay", "stripe", etc.
+  // Gateway fields
+  gatewayProvider      String?
   gatewayTransactionId String?
   gatewayStatus        String?
   gatewayResponse      Json?
 
-  createdAt      DateTime      @default(now()) // When payment was created
-  updatedAt      DateTime      @updatedAt // Last update time
-  AdminProfile   AdminProfile? @relation(fields: [adminProfileId], references: [id])
-  adminProfileId String?
+  // One-to-one back relation to Invoice (FK lives on Invoice.paymentId)
+  invoice Invoice? @relation("PaymentInvoice")
 
-  // Dashboard performance indexes
-  @@index([gymId, status, createdAt]) // Optimize gym revenue queries by status and time
-  @@index([status, createdAt]) // Optimize payment status and time-based queries
-  @@index([gymSubscriptionId, createdAt]) // Optimize subscription payment history
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  AdminProfile   AdminProfile?  @relation(fields: [adminProfileId], references: [id])
+  adminProfileId String?
+  Invoice        Invoice?       @relation(fields: [invoiceId], references: [id])
+  invoiceId      String?
+  MemberInvite   MemberInvite[]
+
+  // Indexes
+  @@index([gymId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([gymSubscriptionId, createdAt])
   @@index([paymentType])
   @@index([recordedByAdminId])
   @@index([receiptNumber])
@@ -561,6 +592,83 @@ enum PaymentType {
 enum DiscountType {
   PERCENTAGE
   FIXED_AMOUNT
+}
+
+// Invoice model for tracking generated invoices
+model Invoice {
+  id            String @id @default(cuid())
+  invoiceNumber String @unique
+
+  // --- User (many invoices per user) ---
+  userId String
+  user   User   @relation(name: "UserInvoices", fields: [userId], references: [id], onDelete: Cascade, map: "Invoice_user_fkey")
+
+  // --- Payment (one-to-one) ---
+  paymentId String  @unique
+  payment   Payment @relation(name: "PaymentInvoice", fields: [paymentId], references: [id], onDelete: Cascade)
+
+  // --- Gym (optional many-to-one) ---
+  gymId String?
+  gym   Gym?    @relation(name: "GymInvoices", fields: [gymId], references: [id], onDelete: SetNull)
+
+  // --- Plan scope flags ---
+  planScope PlanScope
+
+  // --- GymSubscription (optional many-to-one) ---
+  gymSubscriptionId String?
+  gymSubscription   GymSubscription? @relation(name: "GymSubscriptionInvoices", fields: [gymSubscriptionId], references: [id], onDelete: SetNull)
+
+  // --- PlatformSubscription (optional many-to-one) ---
+  platformSubscriptionId String?
+  platformSubscription   PlatformSubscription? @relation(name: "PlatformSubscriptionInvoices", fields: [platformSubscriptionId], references: [id], onDelete: SetNull, map: "Invoice_platformSubscription_fkey")
+
+  // Invoice details
+  issueDate          DateTime  @default(now())
+  dueDate            DateTime?
+  billingPeriodStart DateTime?
+  billingPeriodEnd   DateTime?
+
+  // Financials
+  subtotal       Float
+  discountAmount Float  @default(0)
+  taxAmount      Float  @default(0)
+  totalAmount    Float
+  currency       String @default("INR")
+
+  // Status / meta
+  status      InvoiceStatus @default(GENERATED)
+  description String?
+  notes       String?
+  metadata    Json?
+
+  // File & email
+  pdfUrl         String?
+  pdfGeneratedAt DateTime?
+  emailSentAt    DateTime?
+  emailSentTo    String?
+
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  User                 User                  @relation(fields: [userId], references: [id])
+  PlatformSubscription PlatformSubscription? @relation(fields: [platformSubscriptionId], references: [id])
+  Payment              Payment[]
+
+  // Indexes for performance optimization
+  @@index([userId, createdAt]) // User invoice history
+  @@index([status, createdAt]) // Invoice status queries
+  @@index([gymId, createdAt]) // Gym-specific invoices
+  @@index([invoiceNumber]) // Invoice number lookups
+  @@index([issueDate]) // Date-based queries
+}
+
+// Invoice status enum
+enum InvoiceStatus {
+  GENERATED // Invoice has been generated
+  SENT // Invoice has been sent to user
+  PAID // Invoice has been paid
+  OVERDUE // Invoice is past due date
+  CANCELLED // Invoice has been cancelled
+  REFUNDED // Invoice has been refunded
 }
 
 model MemberInvite {

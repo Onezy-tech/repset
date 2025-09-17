@@ -27,3 +27,12 @@ export function formatCurrency(amount: number, currency: string = 'USD'): string
 export function formatPercentage(value: number): string {
   return `${value}%`;
 }
+
+export function formatDate(date: Date | string): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  return d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+}

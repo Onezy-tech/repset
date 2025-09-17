@@ -3,8 +3,13 @@ import {
   PlanScope,
   PrismaClient,
   SubscriptionStatus,
+  TrialStatus
 } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
+import { logger } from "../../../lib/logger";
+import { razorpayService } from "../../../lib/services/razorpay";
+import { createGymStatusManagementService } from "./gymStatusManagementService";
+import { createInvoiceNotificationService } from "./invoiceNotificationService";
 
 export interface CreatePlatformSubscriptionInput {
   planId: string;
@@ -122,7 +127,7 @@ export async function getPlatformSubscriptionByAdminId(
 export async function activatePlatformSubscription(
   ctx: { prisma: PrismaClient },
   subscriptionId: string,
-  providerSubscriptionId?: string
+  razorpaySubscriptionId?: string
 ): Promise<PlatformSubscriptionWithPlan> {
   const { prisma } = ctx;
 
@@ -144,7 +149,7 @@ export async function activatePlatformSubscription(
   // Ensure admin stays within gym limits for this plan
   const currentGymCount = await prisma.gym.count({
     where: {
-      creatorId: subscriptionWithAdmin.adminProfileId, // assuming Gym.creatorId references AdminProfile.id
+      creatorId: subscriptionWithAdmin.adminProfileId,
       deletedAt: null,
     },
   });
@@ -158,13 +163,35 @@ export async function activatePlatformSubscription(
     });
   }
 
+  // Calculate subscription period
+  const now = new Date();
+  const currentPeriodEnd = new Date(now);
+  currentPeriodEnd.setDate(currentPeriodEnd.getDate() + subscriptionWithAdmin.plan.duration);
+
   const subscription = await prisma.platformSubscription.update({
     where: { id: subscriptionId },
     data: {
       status: SubscriptionStatus.ACTIVE,
-      providerSubscriptionId,
+      razorpaySubscriptionId,
+      currentPeriodEnd,
+      nextBillingAt: currentPeriodEnd,
+      trialStatus: TrialStatus.CONVERTED,
     },
     include: { plan: true },
+  });
+
+  // Update gym status to ACTIVE using gym status management service
+  const gymStatusService = createGymStatusManagementService(prisma);
+  await gymStatusService.handleSubscriptionStatusChange(
+    subscriptionId,
+    SubscriptionStatus.ACTIVE,
+    TrialStatus.CONVERTED
+  );
+
+  logger.info("Platform subscription activated", {
+    subscriptionId,
+    adminProfileId: subscriptionWithAdmin.adminProfileId,
+    razorpaySubscriptionId,
   });
 
   return {
@@ -263,4 +290,529 @@ export async function checkGymLimit(
     limit: gymLimit,
     planName: subscription.plan.name,
   };
+}
+
+/**
+ * Create Razorpay subscription for platform subscription
+ */
+export async function createRazorpaySubscription(
+  ctx: { prisma: PrismaClient },
+  subscriptionId: string
+): Promise<{ razorpaySubscriptionId: string; shortUrl?: string }> {
+  const { prisma } = ctx;
+
+  const subscription = await prisma.platformSubscription.findUnique({
+    where: { id: subscriptionId },
+    include: { plan: true },
+  });
+
+  if (!subscription) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Subscription not found",
+    });
+  }
+
+  try {
+    // Ensure plan exists in Razorpay or create it
+    let razorpayPlanId = subscription.plan.razorpayPlanId;
+
+    if (!razorpayPlanId) {
+      const razorpayPlan = await razorpayService.createPlan({
+        id: subscription.plan.id,
+        name: subscription.plan.name,
+        description: subscription.plan.description || undefined,
+        price: subscription.plan.price.toNumber(),
+        duration: subscription.plan.duration,
+        trialDuration: subscription.plan.trialDuration,
+        gymLimit: subscription.plan.gymLimit,
+      });
+
+      razorpayPlanId = razorpayPlan.id;
+
+      // Update plan with Razorpay plan ID
+      await prisma.platformPlan.update({
+        where: { id: subscription.plan.id },
+        data: { razorpayPlanId },
+      });
+    }
+
+    // Create Razorpay subscription
+    const razorpaySubscription = await razorpayService.createSubscription({
+      plan_id: razorpayPlanId,
+      customer_notify: true,
+      total_count: 12, // 12 months by default
+      notes: {
+        platform_subscription_id: subscriptionId,
+        admin_profile_id: subscription.adminProfileId,
+      },
+    });
+
+    // Update subscription with Razorpay subscription ID
+    await prisma.platformSubscription.update({
+      where: { id: subscriptionId },
+      data: { razorpaySubscriptionId: razorpaySubscription.id },
+    });
+
+    logger.info("Razorpay subscription created", {
+      subscriptionId,
+      razorpaySubscriptionId: razorpaySubscription.id,
+    });
+
+    return {
+      razorpaySubscriptionId: razorpaySubscription.id,
+      shortUrl: razorpaySubscription.short_url,
+    };
+  } catch (error) {
+    logger.error("Failed to create Razorpay subscription", { error, subscriptionId });
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: `Failed to create Razorpay subscription: ${error instanceof Error ? error.message : "Unknown error"}`,
+    });
+  }
+}
+
+/**
+ * Cancel platform subscription through Razorpay
+ */
+export async function cancelPlatformSubscription(
+  ctx: { prisma: PrismaClient },
+  subscriptionId: string,
+  cancelAtCycleEnd: boolean = true
+): Promise<PlatformSubscriptionWithPlan> {
+  const { prisma } = ctx;
+
+  const subscription = await prisma.platformSubscription.findUnique({
+    where: { id: subscriptionId },
+    include: { plan: true },
+  });
+
+  if (!subscription) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Subscription not found",
+    });
+  }
+
+  try {
+    // Cancel in Razorpay if subscription exists there
+    if (subscription.razorpaySubscriptionId) {
+      await razorpayService.cancelSubscription(
+        subscription.razorpaySubscriptionId,
+        cancelAtCycleEnd
+      );
+    }
+
+    // Update subscription status
+    const updatedSubscription = await prisma.platformSubscription.update({
+      where: { id: subscriptionId },
+      data: {
+        status: cancelAtCycleEnd ? SubscriptionStatus.CANCELLED : SubscriptionStatus.EXPIRED,
+      },
+      include: { plan: true },
+    });
+
+    // If immediate cancellation, update gym status using gym status management service
+    if (!cancelAtCycleEnd) {
+      const gymStatusService = createGymStatusManagementService(prisma);
+      await gymStatusService.handleSubscriptionStatusChange(
+        subscriptionId,
+        SubscriptionStatus.EXPIRED
+      );
+    }
+
+    logger.info("Platform subscription cancelled", {
+      subscriptionId,
+      razorpaySubscriptionId: subscription.razorpaySubscriptionId,
+      cancelAtCycleEnd,
+    });
+
+    return {
+      ...updatedSubscription,
+      plan: {
+        ...updatedSubscription.plan,
+        price: updatedSubscription.plan.price.toNumber().toString(),
+      },
+    };
+  } catch (error) {
+    logger.error("Failed to cancel subscription", { error, subscriptionId });
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: `Failed to cancel subscription: ${error instanceof Error ? error.message : "Unknown error"}`,
+    });
+  }
+}
+
+/**
+ * Upgrade platform subscription to a new plan with proration
+ */
+export async function upgradePlatformSubscription(
+  ctx: { prisma: PrismaClient },
+  subscriptionId: string,
+  newPlanId: string
+): Promise<PlatformSubscriptionWithPlan> {
+  const { prisma } = ctx;
+
+  const subscription = await prisma.platformSubscription.findUnique({
+    where: { id: subscriptionId },
+    include: { plan: true },
+  });
+
+  if (!subscription) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Subscription not found",
+    });
+  }
+
+  const newPlan = await prisma.platformPlan.findUnique({
+    where: { id: newPlanId },
+  });
+
+  if (!newPlan) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "New plan not found",
+    });
+  }
+
+  try {
+    // Ensure new plan exists in Razorpay
+    let razorpayPlanId = newPlan.razorpayPlanId;
+
+    if (!razorpayPlanId) {
+      const razorpayPlan = await razorpayService.createPlan({
+        id: newPlan.id,
+        name: newPlan.name,
+        description: newPlan.description || undefined,
+        price: newPlan.price.toNumber(),
+        duration: newPlan.duration,
+        trialDuration: newPlan.trialDuration,
+        gymLimit: newPlan.gymLimit,
+      });
+
+      razorpayPlanId = razorpayPlan.id;
+
+      await prisma.platformPlan.update({
+        where: { id: newPlan.id },
+        data: { razorpayPlanId },
+      });
+    }
+
+    // Update subscription in Razorpay if it exists
+    if (subscription.razorpaySubscriptionId) {
+      await razorpayService.updateSubscription(subscription.razorpaySubscriptionId, {
+        plan_id: razorpayPlanId,
+        schedule_change_at: 'now', // Immediate upgrade with proration
+      });
+    }
+
+    // Update subscription in database
+    const updatedSubscription = await prisma.platformSubscription.update({
+      where: { id: subscriptionId },
+      data: {
+        planId: newPlanId,
+      },
+      include: { plan: true },
+    });
+
+    logger.info("Platform subscription upgraded", {
+      subscriptionId,
+      oldPlanId: subscription.planId,
+      newPlanId,
+      razorpaySubscriptionId: subscription.razorpaySubscriptionId,
+    });
+
+    return {
+      ...updatedSubscription,
+      plan: {
+        ...updatedSubscription.plan,
+        price: updatedSubscription.plan.price.toNumber().toString(),
+      },
+    };
+  } catch (error) {
+    logger.error("Failed to upgrade subscription", { error, subscriptionId, newPlanId });
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: `Failed to upgrade subscription: ${error instanceof Error ? error.message : "Unknown error"}`,
+    });
+  }
+}
+
+/**
+ * Downgrade platform subscription to a new plan (applied at next billing cycle)
+ */
+export async function downgradePlatformSubscription(
+  ctx: { prisma: PrismaClient },
+  subscriptionId: string,
+  newPlanId: string
+): Promise<PlatformSubscriptionWithPlan> {
+  const { prisma } = ctx;
+
+  const subscription = await prisma.platformSubscription.findUnique({
+    where: { id: subscriptionId },
+    include: { plan: true },
+  });
+
+  if (!subscription) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Subscription not found",
+    });
+  }
+
+  const newPlan = await prisma.platformPlan.findUnique({
+    where: { id: newPlanId },
+  });
+
+  if (!newPlan) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "New plan not found",
+    });
+  }
+
+  // Check if downgrade is valid (new plan should have lower price)
+  if (newPlan.price.gte(subscription.plan.price)) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "Downgrade requires selecting a plan with lower price",
+    });
+  }
+
+  try {
+    // Ensure new plan exists in Razorpay
+    let razorpayPlanId = newPlan.razorpayPlanId;
+
+    if (!razorpayPlanId) {
+      const razorpayPlan = await razorpayService.createPlan({
+        id: newPlan.id,
+        name: newPlan.name,
+        description: newPlan.description || undefined,
+        price: newPlan.price.toNumber(),
+        duration: newPlan.duration,
+        trialDuration: newPlan.trialDuration,
+        gymLimit: newPlan.gymLimit,
+      });
+
+      razorpayPlanId = razorpayPlan.id;
+
+      await prisma.platformPlan.update({
+        where: { id: newPlan.id },
+        data: { razorpayPlanId },
+      });
+    }
+
+    // Schedule downgrade in Razorpay for next billing cycle
+    if (subscription.razorpaySubscriptionId) {
+      await razorpayService.updateSubscription(subscription.razorpaySubscriptionId, {
+        plan_id: razorpayPlanId,
+        schedule_change_at: 'cycle_end', // Apply at next billing cycle
+      });
+    }
+
+    // Note: We don't update the plan in database immediately for downgrades
+    // The plan change will be applied when the next billing cycle starts
+    // This could be handled by webhook events or a scheduled job
+
+    logger.info("Platform subscription downgrade scheduled", {
+      subscriptionId,
+      currentPlanId: subscription.planId,
+      newPlanId,
+      razorpaySubscriptionId: subscription.razorpaySubscriptionId,
+    });
+
+    return {
+      ...subscription,
+      plan: {
+        ...subscription.plan,
+        price: subscription.plan.price.toNumber().toString(),
+      },
+    };
+  } catch (error) {
+    logger.error("Failed to downgrade subscription", { error, subscriptionId, newPlanId });
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: `Failed to downgrade subscription: ${error instanceof Error ? error.message : "Unknown error"}`,
+    });
+  }
+}
+
+/**
+ * Create Razorpay order for subscription payment
+ */
+export async function createSubscriptionPaymentOrder(
+  ctx: { prisma: PrismaClient },
+  subscriptionId: string
+): Promise<{ orderId: string; amount: number; currency: string }> {
+  const { prisma } = ctx;
+
+  const subscription = await prisma.platformSubscription.findUnique({
+    where: { id: subscriptionId },
+    include: { plan: true },
+  });
+
+  if (!subscription) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Subscription not found",
+    });
+  }
+
+  try {
+    const amount = razorpayService.rupeesToPaise(subscription.plan.price.toNumber());
+
+    const order = await razorpayService.createOrder({
+      amount,
+      currency: "INR",
+      receipt: razorpayService.generateReceiptId(`sub_${subscriptionId}`),
+      notes: {
+        subscription_id: subscriptionId,
+        plan_id: subscription.planId,
+        admin_profile_id: subscription.adminProfileId,
+      },
+    });
+
+    logger.info("Razorpay order created for subscription", {
+      subscriptionId,
+      orderId: order.id,
+      amount,
+    });
+
+    return {
+      orderId: order.id,
+      amount,
+      currency: "INR",
+    };
+  } catch (error) {
+    logger.error("Failed to create payment order", { error, subscriptionId });
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: `Failed to create payment order: ${error instanceof Error ? error.message : "Unknown error"}`,
+    });
+  }
+}
+
+/**
+ * Verify payment and activate subscription
+ */
+export async function verifySubscriptionPayment(
+  ctx: { prisma: PrismaClient },
+  input: {
+    subscriptionId: string;
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }
+): Promise<{ verified: boolean; subscription?: PlatformSubscriptionWithPlan }> {
+  const { prisma } = ctx;
+
+  try {
+    // Verify payment signature
+    const isValid = await razorpayService.verifyPayment({
+      razorpay_order_id: input.razorpay_order_id,
+      razorpay_payment_id: input.razorpay_payment_id,
+      razorpay_signature: input.razorpay_signature,
+    });
+
+    if (!isValid) {
+      logger.warn("Invalid payment signature", { input });
+      return { verified: false };
+    }
+
+    // Get payment details from Razorpay
+    const payment = await razorpayService.getPayment(input.razorpay_payment_id);
+
+    // Get subscription details for invoice generation
+    const subscription = await prisma.platformSubscription.findUnique({
+      where: { id: input.subscriptionId },
+      include: {
+        adminProfile: {
+          include: {
+            user: true,
+          },
+        },
+        plan: true,
+      },
+    });
+
+    if (!subscription) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "Subscription not found",
+      });
+    }
+
+    // Create payment record
+    const paymentRecord = await createPlatformPayment(ctx, {
+      userId: subscription.adminProfile.userId,
+      subscriptionId: input.subscriptionId,
+      amount: razorpayService.paiseToRupees(payment.amount),
+      providerOrderId: input.razorpay_order_id,
+      providerPaymentId: input.razorpay_payment_id,
+      providerSignature: input.razorpay_signature,
+    });
+
+    // Update payment status to captured
+    await updatePaymentStatus(
+      ctx,
+      paymentRecord.id,
+      PaymentStatus.CAPTURED,
+      input.razorpay_payment_id,
+      input.razorpay_signature
+    );
+
+    // Activate subscription
+    const activatedSubscription = await activatePlatformSubscription(
+      ctx,
+      input.subscriptionId
+    );
+
+    // Generate invoice and send notification
+    try {
+      const invoiceService = createInvoiceNotificationService(prisma);
+      const billingPeriodStart = new Date();
+      const billingPeriodEnd = new Date(billingPeriodStart);
+      billingPeriodEnd.setDate(billingPeriodEnd.getDate() + subscription.plan.duration);
+
+      await invoiceService.processSuccessfulPayment({
+        paymentId: paymentRecord.id,
+        userId: subscription.adminProfile.userId,
+        planScope: PlanScope.PLATFORM,
+        platformSubscriptionId: input.subscriptionId,
+        billingPeriodStart,
+        billingPeriodEnd,
+        isRenewal: false,
+        nextBillingDate: activatedSubscription.nextBillingAt || undefined,
+      });
+
+      logger.info("Invoice generated for subscription activation", {
+        subscriptionId: input.subscriptionId,
+        paymentId: paymentRecord.id,
+      });
+    } catch (invoiceError) {
+      logger.error("Failed to generate invoice for subscription", {
+        error: invoiceError,
+        subscriptionId: input.subscriptionId,
+        paymentId: paymentRecord.id,
+      });
+      // Don't fail the payment verification if invoice generation fails
+    }
+
+    logger.info("Subscription payment verified and activated", {
+      subscriptionId: input.subscriptionId,
+      paymentId: input.razorpay_payment_id,
+    });
+
+    return {
+      verified: true,
+      subscription: activatedSubscription,
+    };
+  } catch (error) {
+    logger.error("Failed to verify subscription payment", { error, input });
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: `Failed to verify payment: ${error instanceof Error ? error.message : "Unknown error"}`,
+    });
+  }
 }

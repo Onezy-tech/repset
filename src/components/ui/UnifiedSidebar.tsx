@@ -223,6 +223,11 @@ export default function UnifiedSidebar({
                 icon: Briefcase,
               },
               {
+                href: "/superadmin/subscriptions",
+                label: "Subscription Management",
+                icon: CreditCard,
+              },
+              {
                 href: "/superadmin/gyms",
                 label: "Gym Management",
                 icon: Building2,

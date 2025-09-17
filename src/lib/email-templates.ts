@@ -610,3 +610,152 @@ export const subscriptionExpiryReminderTemplate = (data: {
       } days). Renew at: ${data.renewUrl}`,
   };
 };
+
+// Invoice email template
+export const invoiceEmailTemplate = (data: {
+  userName: string;
+  invoiceNumber: string;
+  amount: number;
+  currency: string;
+  planName: string;
+  gymName?: string;
+  issueDate: string;
+  billingPeriodStart?: string;
+  billingPeriodEnd?: string;
+  transactionId?: string;
+  downloadUrl?: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>Invoice for Your Subscription</h2>
+    <p>Hi ${data.userName},</p>
+    <p>Thank you for your payment! Please find your invoice details below.</p>
+    
+    <div class="success-box">
+        <h4>Invoice Details</h4>
+        <p><strong>Invoice Number:</strong> ${data.invoiceNumber}</p>
+        <p><strong>Issue Date:</strong> ${new Date(data.issueDate).toLocaleDateString()}</p>
+        <p><strong>Amount:</strong> ${data.currency} ${data.amount.toFixed(2)}</p>
+        ${data.transactionId ? `<p><strong>Transaction ID:</strong> ${data.transactionId}</p>` : ""}
+    </div>
+    
+    <div class="info-box">
+        <h4>Subscription Details</h4>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        ${data.gymName ? `<p><strong>Gym:</strong> ${data.gymName}</p>` : ""}
+        ${data.billingPeriodStart && data.billingPeriodEnd ? `
+        <p><strong>Billing Period:</strong> ${new Date(data.billingPeriodStart).toLocaleDateString()} - ${new Date(data.billingPeriodEnd).toLocaleDateString()}</p>
+        ` : ""}
+    </div>
+    
+    ${data.downloadUrl ? `
+    <p style="text-align: center;">
+        <a href="${data.downloadUrl}" class="button">Download Invoice PDF</a>
+    </p>
+    ` : ""}
+    
+    <p>If you have any questions about this invoice, please contact our support team.</p>
+    <p>Thank you for choosing RepSet!</p>
+  `;
+
+  return {
+    subject: `Invoice ${data.invoiceNumber} - ${data.planName}`,
+    html: getBaseTemplate(content, `Invoice ${data.invoiceNumber}`),
+    text: `Invoice ${data.invoiceNumber} for ${data.planName}${data.gymName ? ` at ${data.gymName}` : ""}. Amount: ${data.currency} ${data.amount}. Issue Date: ${new Date(data.issueDate).toLocaleDateString()}. ${data.downloadUrl ? `Download: ${data.downloadUrl}` : ""}`,
+  };
+};
+
+// Subscription renewal confirmation template
+export const subscriptionRenewalTemplate = (data: {
+  userName: string;
+  planName: string;
+  gymName?: string;
+  amount: number;
+  currency: string;
+  renewalDate: string;
+  nextBillingDate: string;
+  invoiceNumber?: string;
+  transactionId?: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>Subscription Renewed Successfully! 🎉</h2>
+    <p>Hi ${data.userName},</p>
+    <p>Great news! Your subscription has been renewed successfully.</p>
+    
+    <div class="success-box">
+        <h4>Renewal Details</h4>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        ${data.gymName ? `<p><strong>Gym:</strong> ${data.gymName}</p>` : ""}
+        <p><strong>Renewal Date:</strong> ${new Date(data.renewalDate).toLocaleDateString()}</p>
+        <p><strong>Amount Charged:</strong> ${data.currency} ${data.amount.toFixed(2)}</p>
+        <p><strong>Next Billing Date:</strong> ${new Date(data.nextBillingDate).toLocaleDateString()}</p>
+        ${data.transactionId ? `<p><strong>Transaction ID:</strong> ${data.transactionId}</p>` : ""}
+        ${data.invoiceNumber ? `<p><strong>Invoice Number:</strong> ${data.invoiceNumber}</p>` : ""}
+    </div>
+    
+    <p>Your subscription is now active and you can continue enjoying all the features.</p>
+    
+    <p style="text-align: center;">
+        <a href="${process.env.NEXTAUTH_URL}/dashboard" class="button">Access Dashboard</a>
+    </p>
+    
+    <p>Thank you for continuing with RepSet!</p>
+  `;
+
+  return {
+    subject: `Subscription Renewed - ${data.planName}`,
+    html: getBaseTemplate(content, "Subscription Renewed"),
+    text: `Your ${data.planName} subscription${data.gymName ? ` for ${data.gymName}` : ""} has been renewed. Amount: ${data.currency} ${data.amount}. Next billing: ${new Date(data.nextBillingDate).toLocaleDateString()}. ${data.transactionId ? `Transaction ID: ${data.transactionId}` : ""}`,
+  };
+};
+
+// Payment failure notification template (enhanced)
+export const paymentFailureNotificationTemplate = (data: {
+  userName: string;
+  planName: string;
+  gymName?: string;
+  amount: number;
+  currency: string;
+  failureReason?: string;
+  retryUrl: string;
+  gracePeriodDays?: number;
+  suspensionDate?: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>Payment Failed - Action Required ⚠️</h2>
+    <p>Hi ${data.userName},</p>
+    <p>We were unable to process your subscription payment. Your immediate attention is required to avoid service interruption.</p>
+    
+    <div class="warning-box">
+        <h4>Payment Details</h4>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        ${data.gymName ? `<p><strong>Gym:</strong> ${data.gymName}</p>` : ""}
+        <p><strong>Amount:</strong> ${data.currency} ${data.amount.toFixed(2)}</p>
+        ${data.failureReason ? `<p><strong>Failure Reason:</strong> ${data.failureReason}</p>` : ""}
+        ${data.gracePeriodDays ? `<p><strong>Grace Period:</strong> ${data.gracePeriodDays} days remaining</p>` : ""}
+        ${data.suspensionDate ? `<p><strong>Service Suspension Date:</strong> ${new Date(data.suspensionDate).toLocaleDateString()}</p>` : ""}
+    </div>
+    
+    <div class="info-box">
+        <h4>What You Need to Do</h4>
+        <ul>
+            <li>Update your payment method if it has expired</li>
+            <li>Ensure sufficient funds are available</li>
+            <li>Contact your bank if the issue persists</li>
+            <li>Retry the payment using the button below</li>
+        </ul>
+    </div>
+    
+    <p style="text-align: center;">
+        <a href="${data.retryUrl}" class="button">Update Payment Method & Retry</a>
+    </p>
+    
+    <p>If you continue to experience issues, please contact our support team immediately.</p>
+    <p><strong>Note:</strong> ${data.gracePeriodDays ? `Your service will remain active for ${data.gracePeriodDays} more days.` : "Your service may be suspended if payment is not completed soon."}</p>
+  `;
+
+  return {
+    subject: `Payment Failed - Action Required for ${data.planName}`,
+    html: getBaseTemplate(content, "Payment Failed"),
+    text: `Payment failed for ${data.planName}${data.gymName ? ` at ${data.gymName}` : ""}. Amount: ${data.currency} ${data.amount}. ${data.failureReason || ""} ${data.gracePeriodDays ? `Grace period: ${data.gracePeriodDays} days.` : ""} Update payment method: ${data.retryUrl}`,
+  };
+};

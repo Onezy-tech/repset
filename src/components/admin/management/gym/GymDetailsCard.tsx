@@ -1,12 +1,12 @@
 // src/app/gym/GymDetailsCard.tsx
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
-import { Building2, MapPin, Phone, Mail, Globe2, Map } from "lucide-react";
-import { GymStatus } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { GymStatus } from "@prisma/client";
+import { Building2, Globe2, Mail, Map, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
+import React from "react";
 
 export type FullGymMinimal = {
   name: string;
@@ -26,8 +26,10 @@ type Props = {
 const statusConfig = {
   ACTIVE: { label: "Active", color: "green" },
   PENDING_APPROVAL: { label: "Pending", color: "yellow" },
+  ON_TRIAL: { label: "On Trial", color: "blue" },
   SUSPENDED: { label: "Suspended", color: "orange" },
-  CLOSED: { label: "Closed", color: "red" },
+  EXPIRED: { label: "Expired", color: "red" },
+  CLOSED: { label: "Closed", color: "gray" },
 } as const;
 
 export const GymDetailsCard: React.FC<Props> = ({ gym }) => {
