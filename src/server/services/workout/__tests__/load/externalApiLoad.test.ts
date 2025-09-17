@@ -3,8 +3,8 @@
  * Tests system behavior under various load conditions with external API
  */
 
-import { WorkoutErrorCode } from '@/types/workout';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { WorkoutErrorCode } from '../../../../../types/workout';
 import { ExerciseService } from '../../exerciseService';
 import { ExternalApiClient } from '../../externalApiClient';
 
@@ -189,7 +189,7 @@ describe('External API Load Testing', () => {
         it('should open circuit breaker after consecutive failures', async () => {
             setupMockWithFailures(1.0); // 100% failure rate
 
-            const failurePromises = [];
+            const failurePromises: Promise<any>[] = [];
 
             // Generate enough failures to trigger circuit breaker
             for (let i = 0; i < LOAD_TEST_CONFIG.CIRCUIT_BREAKER_THRESHOLD + 2; i++) {

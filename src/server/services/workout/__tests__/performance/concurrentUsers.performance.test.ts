@@ -3,7 +3,7 @@
  * Tests system behavior under load with multiple simultaneous users
  */
 
-import { WorkoutGoal } from '@/types/workout';
+import { WorkoutGoal } from '../../../../../types/workout';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExerciseService } from '../../exerciseService';
 import { ExternalApiClient } from '../../externalApiClient';

@@ -1,12 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { api } from "@/trpc/provider";
-import type { AmenityObject } from "@/server/utils/amenities-parser";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -15,27 +11,33 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  ArrowLeft,
-  MapPin,
-  Phone,
-  Mail,
-  Calendar,
-  Users,
-  Building2,
-  Clock,
-  CheckCircle,
-  XCircle,
-  Pause,
-  AlertTriangle,
-  Globe,
-  UserCheck,
-  Star,
-} from "lucide-react";
-import { GymStatus } from "@prisma/client";
-import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { AmenityObject } from "@/server/utils/amenities-parser";
+import { api } from "@/trpc/provider";
+import { GymStatus } from "@prisma/client";
+import {
+  AlertCircle,
+  AlertCircleIcon,
+  AlertTriangle,
+  ArrowLeft,
+  Building2,
+  Calendar,
+  CheckCircle,
+  Clock,
+  Globe,
+  Mail,
+  MapPin,
+  Pause,
+  Phone,
+  Star,
+  UserCheck,
+  Users,
+  XCircle,
+} from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import React, { useState } from "react";
+import { toast } from "sonner";
 // import { parseWorkingHours } from "@/lib/working-hours-utils"; // optional
 
 type StatusConfig = Record<
@@ -53,6 +55,11 @@ const statusConfig: StatusConfig = {
     color: "bg-yellow-100 text-yellow-800 border-yellow-200",
     icon: AlertTriangle,
   },
+  [GymStatus.ON_TRIAL]: {
+    label: "On Trial",
+    color: "bg-blue-100 text-blue-800 border-blue-200",
+    icon: Clock,
+  },
   [GymStatus.ACTIVE]: {
     label: "Active",
     color: "bg-green-100 text-green-800 border-green-200",
@@ -62,6 +69,11 @@ const statusConfig: StatusConfig = {
     label: "Suspended",
     color: "bg-red-100 text-red-800 border-red-200",
     icon: Pause,
+  },
+  [GymStatus.EXPIRED]: {
+    label: "Expired",
+    color: "bg-orange-100 text-orange-800 border-orange-200",
+    icon: AlertCircleIcon,
   },
   [GymStatus.CLOSED]: {
     label: "Closed",

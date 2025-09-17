@@ -18,7 +18,7 @@ interface GymData {
   id: string;
   name: string;
   city: string;
-  status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "CLOSED";
+  status: "PENDING_APPROVAL" | "ON_TRIAL" | "ACTIVE" | "SUSPENDED" | "EXPIRED" | "CLOSED";
   completeness: number;
   hasActiveSubscription: boolean;
   paymentStatus: string | null;
@@ -154,7 +154,7 @@ export default function GymPendingClient() {
         subscriptionId = subscriptionResult.data.id;
       }
 
-      // Process payment
+      // Process payment using new backend integration
       const paymentResult = await processPaymentMutation.mutateAsync({
         subscriptionId,
         planId: selectedPlan,

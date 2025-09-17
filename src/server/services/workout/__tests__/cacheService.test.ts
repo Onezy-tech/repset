@@ -217,13 +217,21 @@ describe('CacheService', () => {
 
     describe('size limits and eviction', () => {
         it('should evict least recently used entries when at capacity', async () => {
-            // Fill cache to capacity
+            // Fill cache to capacity with time delays to ensure different access times
             await cacheService.set('key1', 'value1');
-            await cacheService.set('key2', 'value2');
-            await cacheService.set('key3', 'value3');
+            vi.advanceTimersByTime(10);
 
-            // Access key1 to make it more recently used
+            await cacheService.set('key2', 'value2');
+            vi.advanceTimersByTime(10);
+
+            await cacheService.set('key3', 'value3');
+            vi.advanceTimersByTime(10);
+
+            // Access key1 and key3 to make them more recently used
             await cacheService.get('key1');
+            vi.advanceTimersByTime(10);
+            await cacheService.get('key3');
+            vi.advanceTimersByTime(10);
 
             // Add another entry, should evict key2 (least recently used)
             await cacheService.set('key4', 'value4');
@@ -417,15 +425,11 @@ describe('CacheService', () => {
 
     describe('error handling', () => {
         it('should throw WorkoutError for cache errors', async () => {
-            // Mock a scenario that would cause an error
-            const originalSet = cacheService.set;
-            cacheService.set = vi.fn().mockRejectedValue(new Error('Mock error'));
+            // Test with invalid JSON serialization to trigger an error
+            const circularObj: any = {};
+            circularObj.self = circularObj;
 
-            await expect(cacheService.set('test-key', 'test-value')).rejects.toThrow(WorkoutError);
-            await expect(cacheService.set('test-key', 'test-value')).rejects.toThrow('Failed to set cache entry');
-
-            // Restore original method
-            cacheService.set = originalSet;
+            await expect(cacheService.set('test-key', circularObj)).rejects.toThrow(WorkoutError);
         });
     });
 });

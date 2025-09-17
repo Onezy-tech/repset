@@ -3,7 +3,7 @@
  * Tests the end-to-end user journey through workout browsing functionality
  */
 
-import { DifficultyLevel, WorkoutGoal, type ExerciseFilters } from '@/types/workout';
+import { DifficultyLevel, WorkoutGoal, type ExerciseFilters } from '../../../../../types/workout';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExerciseService } from '../../exerciseService';
 import { ExternalApiClient } from '../../externalApiClient';

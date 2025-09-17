@@ -44,6 +44,12 @@ const envSchema = z.object({
     SMTP_PASS: z.string().optional(),
     FROM_EMAIL: z.string().email().optional(),
 
+    // Razorpay Configuration
+    RAZORPAY_KEY_ID: z.string().min(1, 'Razorpay Key ID is required'),
+    RAZORPAY_KEY_SECRET: z.string().min(1, 'Razorpay Key Secret is required'),
+    RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
+    NEXT_PUBLIC_RAZORPAY_KEY_ID: z.string().optional(),
+
     // Feature Flags
     NEXT_PUBLIC_ENABLE_ANALYTICS: z.string().transform(val => val === 'true').default('false'),
     NEXT_PUBLIC_ENABLE_PAYMENTS: z.string().transform(val => val === 'true').default('true'),
@@ -81,6 +87,15 @@ export const openaiConfig = {
     },
 } as const;
 
+// Razorpay specific configuration
+export const razorpayConfig = {
+    keyId: env.RAZORPAY_KEY_ID,
+    keySecret: env.RAZORPAY_KEY_SECRET,
+    webhookSecret: env.RAZORPAY_WEBHOOK_SECRET,
+    publicKeyId: env.NEXT_PUBLIC_RAZORPAY_KEY_ID || env.RAZORPAY_KEY_ID, // Fallback to server key for development
+} as const;
+
 // Type exports for better TypeScript support
 export type Environment = z.infer<typeof envSchema>;
 export type OpenAIConfig = typeof openaiConfig;
+export type RazorpayConfig = typeof razorpayConfig;

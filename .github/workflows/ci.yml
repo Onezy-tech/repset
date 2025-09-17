@@ -102,6 +102,9 @@ jobs:
         OPENAI_REQUESTS_PER_MINUTE: "60"
         OPENAI_TOKENS_PER_MINUTE: "90000"
         OPENAI_DEFAULT_MODEL: "gpt-4o mini"
+        RAZORPAY_KEY_ID : "rzp_test_VFdeRWpKPRMFcN"
+        RAZORPAY_KEY_SECRET : "NgOYujWcDfGVnhaxraYrQ3qf"
+        RAZORPAY_WEBHOOK_SECRET : "7YQnbdeSAv:4JzL"
 
   # Job 2: Build (only if quick checks pass)
   build:
@@ -169,3 +172,6 @@ jobs:
         OPENAI_REQUESTS_PER_MINUTE: "60"
         OPENAI_TOKENS_PER_MINUTE: "90000"
         OPENAI_DEFAULT_MODEL: "gpt-4o mini"
+        RAZORPAY_KEY_ID : "rzp_test_VFdeRWpKPRMFcN"
+        RAZORPAY_KEY_SECRET : "NgOYujWcDfGVnhaxraYrQ3qf"
+        RAZORPAY_WEBHOOK_SECRET : "7YQnbdeSAv:4JzL"

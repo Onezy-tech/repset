@@ -38,12 +38,24 @@ export enum SubscriptionStatus {
 }
 
 /**
+ * Trial status for platform subscriptions
+ */
+export enum TrialStatus {
+  ACTIVE = "ACTIVE",
+  EXPIRING_SOON = "EXPIRING_SOON",
+  EXPIRED = "EXPIRED",
+  CONVERTED = "CONVERTED",
+}
+
+/**
  * Possible operational statuses for a gym
  */
 export enum GymStatus {
   PENDING_APPROVAL = "PENDING_APPROVAL",
+  ON_TRIAL = "ON_TRIAL",
   ACTIVE = "ACTIVE",
   SUSPENDED = "SUSPENDED",
+  EXPIRED = "EXPIRED",
   CLOSED = "CLOSED",
 }
 
@@ -349,6 +361,10 @@ export interface PlatformPlan {
   description?: string;
   price: number;
   duration: number;
+  trialDuration: number;
+  gymLimit: number;
+  features: string[];
+  status: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -372,10 +388,13 @@ export interface PlatformSubscription {
   planId: string;
   adminProfileId: string;
   providerSubscriptionId?: string;
+  razorpaySubscriptionId?: string;
   startDate: Date;
+  trialEndDate?: Date;
   currentPeriodEnd?: Date;
   nextBillingAt?: Date;
   status: SubscriptionStatus;
+  trialStatus: TrialStatus;
   createdAt: Date;
   updatedAt: Date;
 }

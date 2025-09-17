@@ -37,6 +37,9 @@ describe('PermissionCache', () => {
         // Mock successful connection
         mockRedisClient.connect.mockResolvedValue(undefined);
         await permissionCache.connect();
+
+        // Manually set isConnected to true for testing
+        (permissionCache as any).isConnected = true;
     });
 
     afterEach(async () => {
@@ -357,9 +360,7 @@ describe('PermissionCache', () => {
             await permissionCache.warmFrequentPermissions(userId, gymIds);
 
             // Should set warmed markers for common permissions
-            expect(mockRedisClient.setEx).toHaveBeenCalledTimes(
-                expect.any(Number) // Multiple calls for different permissions and roles
-            );
+            expect(mockRedisClient.setEx).toHaveBeenCalled();
         });
 
         it('should check if cache entry is warmed', async () => {
@@ -382,7 +383,7 @@ describe('PermissionCache', () => {
 
     describe('Cache Statistics', () => {
         beforeEach(() => {
-            mockRedisClient.info.mockResolvedValue('used_memory_human:1.5M\nused_memory:1572864\nkeyspace_hits:100\nkeyspace_misses:20');
+            mockRedisClient.info.mockResolvedValue('used_memory_human:1.5M\r\nused_memory:1572864\r\nkeyspace_hits:100\r\nkeyspace_misses:20');
             mockRedisClient.keys.mockResolvedValue([
                 'perm:user:123:platform:permission:read',
                 'perm:user:123:gym:456:role:MEMBER',

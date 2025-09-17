@@ -112,6 +112,7 @@ const nextConfig = {
       bodySizeLimit: '10mb',
     },
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
+    instrumentationHook: true,
   },
 
   // Security headers
