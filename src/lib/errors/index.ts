@@ -26,6 +26,12 @@ export {
 // Export error boundary component
 export { ErrorBoundary, useErrorHandler, withErrorBoundary } from './error-boundary';
 
+// Export authentication error handling
+export {
+    AuthErrorBoundary, useAuthErrorHandler, withAuthErrorBoundary
+} from './auth-error-boundary';
+export { createAuthAwareQueryErrorHandler, extractAuthErrorInfo, getAuthErrorMessage, handleAuthError, shouldRetryAuthError, type AuthErrorInfo } from './auth-error-handler';
+
 // Export client error handling
 export {
     createQueryErrorHandler, useAsyncError, useErrorHandler as useClientErrorHandler, useFormErrorHandler, withErrorHandling,

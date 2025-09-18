@@ -49,7 +49,7 @@ const DEFAULT_RETRY_CONFIG: RetryConfig = {
 };
 
 const ERROR_STORAGE_KEY = 'gym_registration_errors';
-const NETWORK_CHECK_URL = 'https://www.google.com/favicon.ico';
+const NETWORK_CHECK_URL = '/api/health'; // Use internal health check endpoint
 
 // ============================================================================
 // REGISTRATION ERROR HANDLER CLASS
@@ -67,28 +67,28 @@ export class RegistrationErrorHandler {
     retryCallback?: () => Promise<void>
   ): Promise<void> {
     const registrationError = this.categorizeError(error);
-    
+
     // Store error for analytics/debugging
     this.storeError(registrationError);
-    
+
     // Handle different error types
     switch (registrationError.type) {
       case 'AUTH':
         await this.handleAuthError(error, formData);
         break;
-        
+
       case 'NETWORK':
         await this.handleNetworkError(registrationError, retryCallback);
         break;
-        
+
       case 'VALIDATION':
         this.handleValidationError(registrationError);
         break;
-        
+
       case 'SERVER':
         await this.handleServerError(registrationError, retryCallback);
         break;
-        
+
       default:
         this.handleUnknownError(registrationError, retryCallback);
     }
@@ -102,7 +102,7 @@ export class RegistrationErrorHandler {
     retryCallback?: () => Promise<void>
   ): Promise<void> {
     const isOnline = await this.checkNetworkConnectivity();
-    
+
     if (!isOnline) {
       toast.error(
         "You appear to be offline. Please check your internet connection and try again.",
@@ -119,17 +119,17 @@ export class RegistrationErrorHandler {
 
     if (error.retryable && retryCallback) {
       const retryCount = (error.retryCount || 0) + 1;
-      
+
       if (retryCount <= this.retryConfig.maxRetries) {
         const delay = this.calculateRetryDelay(retryCount);
-        
+
         toast.error(
           `Network error occurred. Retrying in ${Math.ceil(delay / 1000)} seconds... (${retryCount}/${this.retryConfig.maxRetries})`,
           {
             duration: delay,
           }
         );
-        
+
         setTimeout(async () => {
           try {
             await retryCallback();
@@ -169,22 +169,22 @@ export class RegistrationErrorHandler {
       toast.info("Please sign in to register your gym. Your form data will be preserved.", {
         duration: 4000,
       });
-      
+
       // Use AuthFlowHandler for proper auth flow management
       await AuthFlowHandler.preserveAndRedirectToAuth(formData, {
         returnUrl: window.location.pathname,
       });
     } catch (authError) {
       console.error('Failed to initiate auth flow:', authError);
-      
+
       // Fallback to manual preservation and redirect
       FormStateManager.preserveForAuth(formData);
-      
+
       toast.error(
         "Authentication required. Redirecting to sign in page...",
         { duration: 3000 }
       );
-      
+
       setTimeout(() => {
         window.location.href = "/sign-in";
       }, 2000);
@@ -248,13 +248,13 @@ export class RegistrationErrorHandler {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
-      
+
       const response = await fetch(NETWORK_CHECK_URL, {
         method: 'HEAD',
         mode: 'no-cors',
         signal: controller.signal,
       });
-      
+
       clearTimeout(timeoutId);
       return true;
     } catch {
@@ -267,7 +267,7 @@ export class RegistrationErrorHandler {
    */
   static categorizeError(error: any): RegistrationError {
     const timestamp = Date.now();
-    
+
     // Network errors
     if (this.isNetworkError(error)) {
       return {
@@ -279,7 +279,7 @@ export class RegistrationErrorHandler {
         timestamp,
       };
     }
-    
+
     // Authentication errors
     if (this.isAuthError(error)) {
       return {
@@ -291,7 +291,7 @@ export class RegistrationErrorHandler {
         timestamp,
       };
     }
-    
+
     // Validation errors
     if (this.isValidationError(error)) {
       return {
@@ -303,7 +303,7 @@ export class RegistrationErrorHandler {
         timestamp,
       };
     }
-    
+
     // Server errors
     if (this.isServerError(error)) {
       return {
@@ -315,7 +315,7 @@ export class RegistrationErrorHandler {
         timestamp,
       };
     }
-    
+
     // Unknown errors
     return {
       type: 'UNKNOWN',
@@ -342,10 +342,10 @@ export class RegistrationErrorHandler {
     try {
       const errors = this.getStoredErrors();
       errors.push(error);
-      
+
       // Keep only last 10 errors
       const recentErrors = errors.slice(-10);
-      
+
       sessionStorage.setItem(ERROR_STORAGE_KEY, JSON.stringify(recentErrors));
     } catch (storageError) {
       console.error('Failed to store error:', storageError);
@@ -381,10 +381,10 @@ export class RegistrationErrorHandler {
 
   private static isNetworkError(error: any): boolean {
     if (!error) return false;
-    
+
     const message = error.message?.toLowerCase() || '';
     const code = error.code?.toLowerCase() || '';
-    
+
     return (
       message.includes('network') ||
       message.includes('fetch') ||
@@ -398,10 +398,10 @@ export class RegistrationErrorHandler {
 
   private static isAuthError(error: any): boolean {
     if (!error) return false;
-    
+
     const message = error.message?.toLowerCase() || '';
     const code = error.code?.toLowerCase() || '';
-    
+
     return (
       message.includes('unauthorized') ||
       message.includes('authentication') ||
@@ -414,10 +414,10 @@ export class RegistrationErrorHandler {
 
   private static isValidationError(error: any): boolean {
     if (!error) return false;
-    
+
     const message = error.message?.toLowerCase() || '';
     const code = error.code?.toLowerCase() || '';
-    
+
     return (
       message.includes('validation') ||
       message.includes('invalid') ||
@@ -430,14 +430,14 @@ export class RegistrationErrorHandler {
 
   private static isServerError(error: any): boolean {
     if (!error) return false;
-    
+
     const status = error.status || 0;
     return status >= 500 && status < 600;
   }
 
   private static getValidationErrorMessage(error: any): string {
     const message = error.message || '';
-    
+
     // Common validation error patterns
     if (message.includes('email')) {
       return 'Please enter a valid email address.';
@@ -454,7 +454,7 @@ export class RegistrationErrorHandler {
     if (message.includes('coordinates')) {
       return 'Please select your location on the map.';
     }
-    
+
     return 'Please check your form data and try again.';
   }
 }
@@ -471,25 +471,25 @@ export function createRetryableFunction<T>(
   config: Partial<RetryConfig> = {}
 ): () => Promise<T> {
   const retryConfig = { ...DEFAULT_RETRY_CONFIG, ...config };
-  
+
   return async (): Promise<T> => {
     let lastError: any;
-    
+
     for (let attempt = 1; attempt <= retryConfig.maxRetries + 1; attempt++) {
       try {
         return await fn();
       } catch (error) {
         lastError = error;
-        
+
         if (attempt <= retryConfig.maxRetries) {
           const delay = retryConfig.baseDelay * Math.pow(retryConfig.backoffMultiplier, attempt - 1);
           const actualDelay = Math.min(delay, retryConfig.maxDelay);
-          
+
           await new Promise(resolve => setTimeout(resolve, actualDelay));
         }
       }
     }
-    
+
     throw lastError;
   };
 }

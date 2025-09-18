@@ -15,13 +15,15 @@ export interface TimeoutConfig {
  * Default timeout configuration
  */
 export const DEFAULT_TIMEOUT_CONFIG: TimeoutConfig = {
-    defaultTimeout: 10000, // 10 seconds
+    defaultTimeout: 20000, // 20 seconds (increased from 10s)
     operationTimeouts: {
         // Gym-related operations (potentially slower due to external APIs)
         'gym.getAll': 15000,
         'gym.getById': 12000,
         'gym.search': 20000,
         'gym.checkAccess': 8000,
+        'gym.create.createMinimal': 30000, // 30 seconds for gym creation (includes DB transaction + email)
+        'gym.create.create': 35000, // 35 seconds for full gym creation
 
         // Platform queries (generally faster)
         'user.getProfile': 5000,
@@ -55,7 +57,15 @@ export const DEFAULT_TIMEOUT_CONFIG: TimeoutConfig = {
  * Get timeout for a specific operation
  */
 export function getOperationTimeout(operation: string, config: TimeoutConfig = DEFAULT_TIMEOUT_CONFIG): number {
-    return config.operationTimeouts[operation] ?? config.defaultTimeout;
+    // Handle unknown operations with a longer timeout
+    if (operation === 'unknown') {
+        console.warn('[Timeout] Using extended timeout for unknown operation');
+        return 30000; // 30 seconds for unknown operations
+    }
+
+    const timeout = config.operationTimeouts[operation] ?? config.defaultTimeout;
+    console.log(`[Timeout] Operation '${operation}' using timeout: ${timeout}ms`);
+    return timeout;
 }
 
 /**

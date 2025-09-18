@@ -1,15 +1,14 @@
 // src/server/api/routers/superAdmin/analytics.ts
 
-import { z } from "zod";
-import { TRPCError } from "@trpc/server";
-import { verifySuperAdminAccess } from "@/lib/superAdminAuth";
 import {
   getPlatformStats,
+  getRecentActivities,
   getRevenueAnalytics,
   getUserGrowthAnalytics,
-  getRecentActivities,
 } from "@/server/services/superAdmin/analytics/platformAnalytics";
-import { protectedProcedure, router } from "../../trpc";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { router, superAdminProcedure } from "../../trpc";
 
 // Input schemas
 const getRevenueAnalyticsSchema = z.object({
@@ -26,15 +25,7 @@ const getRecentActivitiesSchema = z.object({
 
 export const superAdminAnalyticsRouter = router({
   // Get platform statistics
-  getPlatformStats: protectedProcedure.query(async ({ ctx }) => {
-    // Verify SuperAdmin access
-    const { isAuthorized, user } = await verifySuperAdminAccess();
-    if (!isAuthorized) {
-      throw new TRPCError({
-        code: "FORBIDDEN",
-        message: "SuperAdmin access required",
-      });
-    }
+  getPlatformStats: superAdminProcedure.query(async ({ ctx }) => {
 
     try {
       const stats = await getPlatformStats();
@@ -54,17 +45,9 @@ export const superAdminAnalyticsRouter = router({
   }),
 
   // Get revenue analytics
-  getRevenueAnalytics: protectedProcedure
+  getRevenueAnalytics: superAdminProcedure
     .input(getRevenueAnalyticsSchema)
     .query(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const analytics = await getRevenueAnalytics(input.days);
@@ -84,17 +67,9 @@ export const superAdminAnalyticsRouter = router({
     }),
 
   // Get user growth analytics
-  getUserGrowthAnalytics: protectedProcedure
+  getUserGrowthAnalytics: superAdminProcedure
     .input(getUserGrowthAnalyticsSchema)
     .query(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const analytics = await getUserGrowthAnalytics(input.days);
@@ -114,17 +89,9 @@ export const superAdminAnalyticsRouter = router({
     }),
 
   // Get recent activities
-  getRecentActivities: protectedProcedure
+  getRecentActivities: superAdminProcedure
     .input(getRecentActivitiesSchema)
     .query(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const activities = await getRecentActivities(input.limit);

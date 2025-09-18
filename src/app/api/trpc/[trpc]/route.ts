@@ -1,8 +1,8 @@
-import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
+import { logError, normalizeError } from "@/lib/errors";
 import { appRouter } from "@/server/api/root";
 import { createContext } from "@/server/trpc";
+import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { NextRequest } from "next/server";
-import { logError, normalizeError } from "@/lib/errors";
 
 /**
  * tRPC API handler using App Router's API route
@@ -27,7 +27,7 @@ const handler = async (req: NextRequest) => {
   }
 
   // Handle the actual tRPC request
-  return fetchRequestHandler({
+  const response = await fetchRequestHandler({
     endpoint: "/api/trpc",
     req,
     router: appRouter,
@@ -40,9 +40,9 @@ const handler = async (req: NextRequest) => {
         path: path,
         method: req.method,
       });
-      
+
       logError(normalizedError);
-      
+
       // In development, also log the original error for debugging
       if (process.env.NODE_ENV === "development") {
         console.error(`❌ tRPC error on '${path}':`, {
@@ -54,6 +54,35 @@ const handler = async (req: NextRequest) => {
       }
     },
   });
+
+  // Ensure authentication errors return JSON responses with proper headers
+  if (response.status === 401 || response.status === 403) {
+    // Clone the response to modify headers
+    const enhancedResponse = new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: {
+        ...Object.fromEntries(response.headers.entries()),
+        ...corsHeaders,
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+      },
+    });
+
+    return enhancedResponse;
+  }
+
+  // Add CORS headers to successful responses
+  const enhancedResponse = new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: {
+      ...Object.fromEntries(response.headers.entries()),
+      ...corsHeaders,
+    },
+  });
+
+  return enhancedResponse;
 };
 
 export { handler as GET, handler as POST };
