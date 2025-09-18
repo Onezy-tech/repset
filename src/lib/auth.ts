@@ -1,7 +1,7 @@
 // src/lib/auth.ts
 
-import { auth, clerkClient } from "@clerk/nextjs/server";
 import { prisma } from "@/db";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 
 /**
  * Reads Clerk’s cookies on the server and returns a minimal “session” object,
@@ -156,6 +156,12 @@ export async function checkForPendingInvitations(
       where: {
         email: primaryEmail,
         inviteStatus: "PENDING",
+      },
+      select: {
+        id: true,
+        email: true,
+        inviteStatus: true,
+        createdAt: true,
       },
       orderBy: {
         createdAt: "desc",

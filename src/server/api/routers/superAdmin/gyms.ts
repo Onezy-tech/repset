@@ -1,16 +1,15 @@
 // src/server/api/routers/superAdmin/gyms.ts
 
-import { protectedProcedure, router } from "../../trpc";
-import { z } from "zod";
-import { TRPCError } from "@trpc/server";
-import { verifySuperAdminAccess } from "@/lib/superAdminAuth";
 import { getAllGyms } from "@/server/services/superAdmin/gyms/getAllGyms";
 import {
-  updateGymStatus,
   deleteGym,
   getGymDetails,
+  updateGymStatus,
 } from "@/server/services/superAdmin/gyms/gymActions";
 import { GymStatus } from "@prisma/client";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { router, superAdminProcedure } from "../../trpc";
 
 // Input schemas
 const getAllGymsSchema = z.object({
@@ -41,17 +40,9 @@ const getGymDetailsSchema = z.object({
 
 export const superAdminGymsRouter = router({
   // Get all gyms with filtering and pagination
-  getAllGyms: protectedProcedure
+  getAllGyms: superAdminProcedure
     .input(getAllGymsSchema)
     .query(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const result = await getAllGyms(input);
@@ -71,17 +62,9 @@ export const superAdminGymsRouter = router({
     }),
 
   // Get detailed gym information
-  getGymDetails: protectedProcedure
+  getGymDetails: superAdminProcedure
     .input(getGymDetailsSchema)
     .query(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const result = await getGymDetails(input.gymId);
@@ -101,22 +84,14 @@ export const superAdminGymsRouter = router({
     }),
 
   // Update gym status (approve, suspend, etc.)
-  updateGymStatus: protectedProcedure
+  updateGymStatus: superAdminProcedure
     .input(updateGymStatusSchema)
     .mutation(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized || !user) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const result = await updateGymStatus({
           ...input,
-          adminId: user.id,
+          adminId: ctx.user!.id,
         });
 
         return {
@@ -137,22 +112,14 @@ export const superAdminGymsRouter = router({
     }),
 
   // Delete gym (soft delete)
-  deleteGym: protectedProcedure
+  deleteGym: superAdminProcedure
     .input(deleteGymSchema)
     .mutation(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized || !user) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const result = await deleteGym({
           ...input,
-          adminId: user.id,
+          adminId: ctx.user!.id,
         });
 
         return {

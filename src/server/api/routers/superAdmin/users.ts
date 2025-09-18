@@ -1,14 +1,13 @@
 // src/server/api/routers/superAdmin/users.ts
-import { protectedProcedure, router } from "../../trpc";
-import { z } from "zod";
-import { TRPCError } from "@trpc/server";
-import { verifySuperAdminAccess } from "@/lib/superAdminAuth";
 import {
   getAllUsers,
-  updateUserRole,
   getUserDetails,
+  updateUserRole,
 } from "@/server/services/superAdmin/users/userManagement";
 import { Role } from "@prisma/client";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { router, superAdminProcedure } from "../../trpc";
 
 // Input schemas
 const getAllUsersSchema = z.object({
@@ -33,17 +32,9 @@ const getUserDetailsSchema = z.object({
 
 export const superAdminUsersRouter = router({
   // Get all users with filtering and pagination
-  getAllUsers: protectedProcedure
+  getAllUsers: superAdminProcedure
     .input(getAllUsersSchema)
     .query(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const result = await getAllUsers(input);
@@ -63,17 +54,9 @@ export const superAdminUsersRouter = router({
     }),
 
   // Get detailed user information
-  getUserDetails: protectedProcedure
+  getUserDetails: superAdminProcedure
     .input(getUserDetailsSchema)
     .query(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const result = await getUserDetails(input.userId);
@@ -93,23 +76,15 @@ export const superAdminUsersRouter = router({
     }),
 
   // Update user platform role
-  updateUserRole: protectedProcedure
+  updateUserRole: superAdminProcedure
     .input(updateUserRoleSchema)
     .mutation(async ({ ctx, input }) => {
-      // Verify SuperAdmin access
-      const { isAuthorized, user } = await verifySuperAdminAccess();
-      if (!isAuthorized || !user) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "SuperAdmin access required",
-        });
-      }
 
       try {
         const result = await updateUserRole(
           input.userId,
           input.newRole,
-          user.id
+          ctx.user!.id
         );
 
         return {

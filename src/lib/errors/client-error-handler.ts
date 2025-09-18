@@ -6,6 +6,7 @@ import { TRPCClientError } from '@trpc/client';
 import React, { useCallback } from 'react';
 import { toast } from 'sonner';
 import { errorLogger } from '.';
+import { handleAuthError } from './auth-error-handler';
 import { ERROR_MESSAGES, ErrorCode, ErrorContext } from './error-types';
 
 export interface ClientErrorOptions {
@@ -32,7 +33,28 @@ export function useErrorHandler() {
       operation
     } = options;
 
-    // Extract error information
+    // Check if this is an authentication error and handle it specially
+    if (error instanceof TRPCClientError) {
+      const errorCode = error.data?.code;
+      if (errorCode === 'UNAUTHORIZED' || errorCode === 'FORBIDDEN') {
+        // Use specialized auth error handling
+        const authErrorInfo = handleAuthError(error, {
+          operation,
+          showToast,
+          logError,
+        });
+
+        // Return compatible error info structure
+        return {
+          code: authErrorInfo.code,
+          message: authErrorInfo.message,
+          userMessage: authErrorInfo.userMessage,
+          requestId: authErrorInfo.requestId,
+        };
+      }
+    }
+
+    // Extract error information for non-auth errors
     const errorInfo = extractErrorInfo(error);
 
     // Log error with enhanced logging if enabled
@@ -68,7 +90,7 @@ export function useErrorHandler() {
       }
     }
 
-    // Show toast notification
+    // Show toast notification for non-auth errors
     if (showToast) {
       const displayMessage = customMessage ||
         errorInfo.userMessage ||
@@ -78,9 +100,6 @@ export function useErrorHandler() {
       if (errorInfo.code === ErrorCode.VALIDATION_ERROR ||
         errorInfo.code === ErrorCode.INVALID_INPUT) {
         toast.warning(displayMessage);
-      } else if (errorInfo.code === ErrorCode.UNAUTHORIZED ||
-        errorInfo.code === ErrorCode.FORBIDDEN) {
-        toast.error(displayMessage);
       } else {
         toast.error(displayMessage);
       }

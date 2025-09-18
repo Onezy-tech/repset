@@ -32,6 +32,15 @@ export class SecurityErrorMiddleware {
                 // Check if this is already a TRPCError with security implications
                 if (error instanceof TRPCError && this.isSecurityRelatedTRPCError(error)) {
                     await this.handleTRPCSecurityError(error, ctx);
+                    // Enhance the error to ensure JSON response format
+                    throw this.enhanceAuthenticationError(error, ctx);
+                }
+
+                // Handle authentication-related errors that might not be properly formatted
+                if (this.isAuthenticationError(error)) {
+                    const enhancedError = this.createAuthenticationTRPCError(error, ctx);
+                    await this.handleTRPCSecurityError(enhancedError, ctx);
+                    throw enhancedError;
                 }
 
                 // Re-throw the original error if it's not security-related
@@ -48,7 +57,7 @@ export class SecurityErrorMiddleware {
             const severity = this.getSecurityEventSeverity(error.code);
 
             await this.securityAuditor.logSecurityViolation({
-                id: `sec_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                id: `sec_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
                 userId: ctx.auth.userId || 'anonymous',
                 action: 'ACCESS_DENIED',
                 resource: error.resourceId || 'unknown',
@@ -73,19 +82,62 @@ export class SecurityErrorMiddleware {
     private async handleTRPCSecurityError(error: TRPCError, ctx: Context): Promise<void> {
         try {
             const severity = this.getTRPCErrorSeverity(error.code);
+            const isAuthenticationError = error.code === 'UNAUTHORIZED';
+            const isAuthorizationError = error.code === 'FORBIDDEN';
 
-            await this.securityAuditor.logSecurityViolation({
-                id: `trpc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            // Create detailed audit log entry with enhanced context
+            const auditEvent = {
+                id: `trpc_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
                 userId: ctx.auth.userId || 'anonymous',
-                action: 'ACCESS_DENIED',
+                action: isAuthenticationError ? 'AUTHENTICATION_FAILED' :
+                    isAuthorizationError ? 'AUTHORIZATION_FAILED' : 'ACCESS_DENIED',
                 resource: 'api_endpoint',
-                result: 'DENIED',
-                reason: error.message,
+                result: 'DENIED' as const,
+                reason: this.createDetailedErrorReason(error, ctx),
                 ipAddress: this.getClientIP(ctx),
                 userAgent: this.getUserAgent(ctx),
+                requestId: ctx.requestId,
                 timestamp: new Date(),
                 severity,
-            });
+            };
+
+            await this.securityAuditor.logSecurityViolation(auditEvent);
+
+            // For authentication failures, also log session details if available
+            if (isAuthenticationError && ctx.auth.sessionId) {
+                await this.securityAuditor.logSecurityViolation({
+                    id: `session_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+                    userId: ctx.auth.userId || 'anonymous',
+                    action: 'SESSION_AUTHENTICATION_FAILED',
+                    resource: 'session',
+                    resourceId: ctx.auth.sessionId,
+                    result: 'DENIED',
+                    reason: `Session authentication failed: ${error.message}`,
+                    ipAddress: this.getClientIP(ctx),
+                    userAgent: this.getUserAgent(ctx),
+                    requestId: ctx.requestId,
+                    timestamp: new Date(),
+                    severity: 'MEDIUM',
+                });
+            }
+
+            // For authorization failures with user context, log role information
+            if (isAuthorizationError && ctx.user) {
+                await this.securityAuditor.logSecurityViolation({
+                    id: `role_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+                    userId: ctx.user.id,
+                    action: 'ROLE_AUTHORIZATION_FAILED',
+                    resource: 'user_role',
+                    resourceId: ctx.user.id,
+                    result: 'DENIED',
+                    reason: `Role authorization failed - Current role: ${ctx.user.platformRoles}, Error: ${error.message}`,
+                    ipAddress: this.getClientIP(ctx),
+                    userAgent: this.getUserAgent(ctx),
+                    requestId: ctx.requestId,
+                    timestamp: new Date(),
+                    severity: 'HIGH',
+                });
+            }
         } catch (auditError) {
             // Don't let audit logging failures prevent the error from being thrown
             console.error('Failed to log TRPC security violation:', auditError);
@@ -97,6 +149,62 @@ export class SecurityErrorMiddleware {
      */
     private isSecurityRelatedTRPCError(error: TRPCError): boolean {
         return error.code === 'UNAUTHORIZED' || error.code === 'FORBIDDEN';
+    }
+
+    /**
+     * Check if an error is authentication-related (including non-TRPCError instances)
+     */
+    private isAuthenticationError(error: any): boolean {
+        if (error instanceof TRPCError) {
+            return this.isSecurityRelatedTRPCError(error);
+        }
+
+        // Check for common authentication error patterns
+        const message = error?.message?.toLowerCase() || '';
+        const name = error?.name?.toLowerCase() || '';
+
+        return (
+            message.includes('unauthorized') ||
+            message.includes('forbidden') ||
+            message.includes('authentication') ||
+            message.includes('permission') ||
+            message.includes('access denied') ||
+            name.includes('auth') ||
+            error?.status === 401 ||
+            error?.status === 403 ||
+            error?.statusCode === 401 ||
+            error?.statusCode === 403
+        );
+    }
+
+    /**
+     * Create a properly formatted TRPCError for authentication failures
+     */
+    private createAuthenticationTRPCError(error: any, ctx: Context): TRPCError {
+        const message = error?.message || 'Authentication failed';
+        const isUnauthorized =
+            message.toLowerCase().includes('unauthorized') ||
+            message.toLowerCase().includes('authentication') ||
+            error?.status === 401 ||
+            error?.statusCode === 401;
+
+        return new TRPCError({
+            code: isUnauthorized ? 'UNAUTHORIZED' : 'FORBIDDEN',
+            message,
+            cause: error,
+        });
+    }
+
+    /**
+     * Enhance authentication errors to ensure proper JSON formatting
+     */
+    private enhanceAuthenticationError(error: TRPCError, ctx: Context): TRPCError {
+        // Ensure the error has proper structure for JSON serialization
+        return new TRPCError({
+            code: error.code,
+            message: error.message,
+            cause: error.cause,
+        });
     }
 
     /**
@@ -154,10 +262,44 @@ export class SecurityErrorMiddleware {
         // For now, return a placeholder since the context doesn't include request info
         return 'unknown';
     }
+
+    /**
+     * Create detailed error reason for audit logging
+     */
+    private createDetailedErrorReason(error: TRPCError, ctx: Context): string {
+        const baseReason = error.message;
+        const contextInfo = [];
+
+        // Add user context if available
+        if (ctx.user) {
+            contextInfo.push(`User: ${ctx.user.id}`);
+            contextInfo.push(`Role: ${ctx.user.platformRoles}`);
+        } else if (ctx.auth.userId) {
+            contextInfo.push(`ClerkId: ${ctx.auth.userId}`);
+            contextInfo.push(`UserProfile: Not Found`);
+        } else {
+            contextInfo.push(`Authentication: None`);
+        }
+
+        // Add session context if available
+        if (ctx.auth.sessionId) {
+            contextInfo.push(`Session: ${ctx.auth.sessionId}`);
+        }
+
+        // Add request context
+        if (ctx.requestId) {
+            contextInfo.push(`Request: ${ctx.requestId}`);
+        }
+
+        // Add error code context
+        contextInfo.push(`ErrorCode: ${error.code}`);
+
+        return `${baseReason} [${contextInfo.join(', ')}]`;
+    }
 }
 
 /**
- * Enhanced error formatter that integrates with SecurityError
+ * Enhanced error formatter that integrates with SecurityError and ensures JSON responses
  */
 export function createSecurityAwareErrorFormatter(securityAuditor: SecurityAuditor) {
     return ({ shape, error, ctx }: {
@@ -191,6 +333,24 @@ export function createSecurityAwareErrorFormatter(securityAuditor: SecurityAudit
                         resourceContext: securityError.resourceId,
                     },
                     requestId: ctx?.requestId,
+                    httpStatus: getSecurityErrorHttpStatus(securityError),
+                },
+            };
+        }
+
+        // Handle authentication/authorization TRPCErrors to ensure JSON responses
+        if (error.code === 'UNAUTHORIZED' || error.code === 'FORBIDDEN') {
+            return {
+                ...shape,
+                data: {
+                    ...shape.data,
+                    authError: {
+                        code: error.code,
+                        message: error.message,
+                        type: 'AUTHENTICATION_FAILURE',
+                    },
+                    requestId: ctx?.requestId,
+                    httpStatus: error.code === 'UNAUTHORIZED' ? 401 : 403,
                 },
             };
         }
@@ -217,6 +377,60 @@ export function getSecurityErrorHttpStatus(error: SecurityError): number {
         default:
             return 500;
     }
+}
+
+/**
+ * HTTP status code mapping for tRPC authentication errors
+ */
+export function getAuthErrorHttpStatus(trpcErrorCode: string): number {
+    switch (trpcErrorCode) {
+        case 'UNAUTHORIZED':
+            return 401;
+        case 'FORBIDDEN':
+            return 403;
+        case 'BAD_REQUEST':
+            return 400;
+        case 'NOT_FOUND':
+            return 404;
+        case 'INTERNAL_SERVER_ERROR':
+            return 500;
+        case 'TIMEOUT':
+            return 408;
+        default:
+            return 500;
+    }
+}
+
+/**
+ * Create standardized authentication error response
+ */
+export function createAuthErrorResponse(
+    trpcErrorCode: string,
+    message: string,
+    requestId?: string,
+    additionalData?: Record<string, any>
+): {
+    error: {
+        code: string;
+        message: string;
+        type: string;
+        httpStatus: number;
+        requestId?: string;
+        timestamp: string;
+    };
+    data?: Record<string, any>;
+} {
+    return {
+        error: {
+            code: trpcErrorCode,
+            message,
+            type: 'AUTHENTICATION_FAILURE',
+            httpStatus: getAuthErrorHttpStatus(trpcErrorCode),
+            requestId,
+            timestamp: new Date().toISOString(),
+        },
+        ...(additionalData && { data: additionalData }),
+    };
 }
 
 /**

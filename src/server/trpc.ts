@@ -17,6 +17,7 @@ import { TRPCError, initTRPC } from "@trpc/server";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import superjson from "superjson";
 import { ZodError } from "zod";
+import { AuthenticationLogger, authenticationLogger } from "./middleware/authenticationLogger";
 import { createSecurityAwareErrorFormatter, createSecurityMiddlewareFactory } from "./middleware/securityErrorMiddleware";
 import { PermissionService } from "./services/permission/permissionService";
 import { securityAuditor } from "./services/security";
@@ -189,6 +190,33 @@ const t = initTRPC.context<Context>().create({
     // If security formatter modified the shape, use it
     if (securityFormattedError !== shape) {
       return securityFormattedError;
+    }
+
+    // Handle authentication/authorization errors to ensure JSON responses
+    if (error.code === 'UNAUTHORIZED' || error.code === 'FORBIDDEN') {
+      return {
+        ...shape,
+        data: {
+          ...shape.data,
+          code: error.code,
+          userMessage: error.code === 'UNAUTHORIZED'
+            ? 'Authentication required to access this resource'
+            : 'Insufficient permissions to perform this action',
+          requestId: context.requestId,
+          httpStatus: error.code === 'UNAUTHORIZED' ? 401 : 403,
+          authError: {
+            code: error.code,
+            message: error.message,
+            type: 'AUTHENTICATION_FAILURE',
+            timestamp: new Date().toISOString(),
+          },
+          // Only include sensitive details in development
+          ...(process.env.NODE_ENV === 'development' && {
+            originalMessage: error.message,
+            stack: error.stack,
+          }),
+        },
+      };
     }
 
     // Otherwise, use the existing error handling
@@ -488,13 +516,8 @@ const requireStaffRole = t.middleware(async ({ next, ctx, rawInput }) => {
   });
 });
 
-const requireAdminRole = t.middleware(async ({ next, ctx, rawInput }) => {
-  if (!ctx.user) {
-    throw new TRPCError({
-      code: "UNAUTHORIZED",
-      message: "User authentication required",
-    });
-  }
+const requireAdminRole = t.middleware(async ({ next, ctx, rawInput, path }) => {
+  const startTime = Date.now();
 
   // Extract gymId from input for gym-specific admin checks
   let gymId: string | undefined;
@@ -503,11 +526,68 @@ const requireAdminRole = t.middleware(async ({ next, ctx, rawInput }) => {
     gymId = input.gymId || input.id || input.gym?.id;
   }
 
+  // Log admin authentication attempt
+  await globalSecurityAuditor.logAccess({
+    id: `admin_auth_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+    userId: ctx.auth.userId || 'anonymous',
+    action: 'ADMIN_AUTH_ATTEMPT',
+    resource: 'admin_endpoint',
+    resourceId: path,
+    gymId,
+    result: 'ALLOWED', // Attempt is allowed to proceed
+    reason: `Admin authentication attempt for endpoint: ${path}${gymId ? ` (gym: ${gymId})` : ''}`,
+    ipAddress: 'unknown',
+    userAgent: 'unknown',
+    requestId: ctx.requestId,
+    timestamp: new Date(),
+    severity: 'MEDIUM'
+  });
+
+  if (!ctx.user) {
+    await globalSecurityAuditor.logSecurityViolation({
+      id: `admin_auth_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      userId: ctx.auth.userId || 'anonymous',
+      action: 'ADMIN_AUTH_FAILED',
+      resource: 'admin_endpoint',
+      resourceId: path,
+      gymId,
+      result: 'DENIED',
+      reason: 'User authentication required for admin access',
+      ipAddress: 'unknown',
+      userAgent: 'unknown',
+      requestId: ctx.requestId,
+      timestamp: new Date(),
+      severity: 'HIGH'
+    });
+
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "User authentication required",
+    });
+  }
+
   // Check platform-level admin permissions first
   if (ctx.user.platformRoles === PlatformRole.ADMIN || ctx.user.platformRoles === PlatformRole.SUPERADMIN) {
     // Platform admins have access to all operations
     const adminProfile = await ctx.prisma.adminProfile.findUnique({
       where: { userId: ctx.user.id }
+    });
+
+    const authDuration = Date.now() - startTime;
+    await globalSecurityAuditor.logAccess({
+      id: `admin_platform_success_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      userId: ctx.user.id,
+      action: 'ADMIN_PLATFORM_AUTH_SUCCESS',
+      resource: 'admin_endpoint',
+      resourceId: path,
+      gymId,
+      result: 'ALLOWED',
+      reason: `Platform admin authentication successful for endpoint: ${path} (${authDuration}ms) - Role: ${ctx.user.platformRoles}`,
+      ipAddress: 'unknown',
+      userAgent: 'unknown',
+      requestId: ctx.requestId,
+      timestamp: new Date(),
+      severity: 'LOW'
     });
 
     return next({
@@ -533,11 +613,44 @@ const requireAdminRole = t.middleware(async ({ next, ctx, rawInput }) => {
     });
 
     if (!userRole || userRole.role !== "ADMIN") {
+      await globalSecurityAuditor.logSecurityViolation({
+        id: `admin_gym_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+        userId: ctx.user.id,
+        action: 'ADMIN_GYM_AUTH_FAILED',
+        resource: 'gym_admin_endpoint',
+        resourceId: path,
+        gymId,
+        result: 'DENIED',
+        reason: `Insufficient gym admin role. Required: ADMIN, Current: ${userRole?.role || 'None'}`,
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        requestId: ctx.requestId,
+        timestamp: new Date(),
+        severity: 'HIGH'
+      });
+
       throw new TRPCError({
         code: "FORBIDDEN",
         message: "Admin role required for this gym operation",
       });
     }
+
+    const authDuration = Date.now() - startTime;
+    await globalSecurityAuditor.logAccess({
+      id: `admin_gym_success_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      userId: ctx.user.id,
+      action: 'ADMIN_GYM_AUTH_SUCCESS',
+      resource: 'gym_admin_endpoint',
+      resourceId: path,
+      gymId,
+      result: 'ALLOWED',
+      reason: `Gym admin authentication successful for endpoint: ${path} (${authDuration}ms) - Gym: ${gymId}`,
+      ipAddress: 'unknown',
+      userAgent: 'unknown',
+      requestId: ctx.requestId,
+      timestamp: new Date(),
+      severity: 'LOW'
+    });
 
     return next({
       ctx: {
@@ -555,11 +668,42 @@ const requireAdminRole = t.middleware(async ({ next, ctx, rawInput }) => {
   });
 
   if (!adminProfile) {
+    await globalSecurityAuditor.logSecurityViolation({
+      id: `admin_profile_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      userId: ctx.user.id,
+      action: 'ADMIN_PROFILE_AUTH_FAILED',
+      resource: 'admin_endpoint',
+      resourceId: path,
+      result: 'DENIED',
+      reason: 'Admin profile required for platform admin operations',
+      ipAddress: 'unknown',
+      userAgent: 'unknown',
+      requestId: ctx.requestId,
+      timestamp: new Date(),
+      severity: 'HIGH'
+    });
+
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Admin profile or platform admin role required for this operation",
     });
   }
+
+  const authDuration = Date.now() - startTime;
+  await globalSecurityAuditor.logAccess({
+    id: `admin_profile_success_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+    userId: ctx.user.id,
+    action: 'ADMIN_PROFILE_AUTH_SUCCESS',
+    resource: 'admin_endpoint',
+    resourceId: path,
+    result: 'ALLOWED',
+    reason: `Admin profile authentication successful for endpoint: ${path} (${authDuration}ms)`,
+    ipAddress: 'unknown',
+    userAgent: 'unknown',
+    requestId: ctx.requestId,
+    timestamp: new Date(),
+    severity: 'LOW'
+  });
 
   return next({
     ctx: {
@@ -571,8 +715,22 @@ const requireAdminRole = t.middleware(async ({ next, ctx, rawInput }) => {
   });
 });
 
-const requireSuperAdminRole = t.middleware(async ({ next, ctx }) => {
+const requireSuperAdminRole = t.middleware(async ({ next, ctx, rawInput, path }) => {
+  const startTime = Date.now();
+  const authContext = AuthenticationLogger.extractContext(ctx, rawInput, path, startTime);
+
+  // Log authentication attempt
+  await authenticationLogger.logAuthenticationAttempt(authContext, 'SUPERADMIN');
+
   if (!ctx.user) {
+    // Log authentication failure - no user context
+    await authenticationLogger.logAuthenticationFailure(
+      authContext,
+      'SUPERADMIN',
+      'User authentication required for super admin access',
+      'NO_USER'
+    );
+
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "User authentication required",
@@ -580,11 +738,41 @@ const requireSuperAdminRole = t.middleware(async ({ next, ctx }) => {
   }
 
   if (ctx.user.platformRoles !== PlatformRole.SUPERADMIN) {
+    // Log role validation failure
+    await authenticationLogger.logRoleValidation(
+      { ...authContext, userId: ctx.user.id },
+      'SUPERADMIN',
+      ctx.user.platformRoles,
+      'FAILURE'
+    );
+
+    // Log authorization failure - insufficient role
+    await authenticationLogger.logAuthenticationFailure(
+      { ...authContext, userId: ctx.user.id, userRole: ctx.user.platformRoles },
+      'SUPERADMIN',
+      `Insufficient role for super admin access. Required: SUPERADMIN, Current: ${ctx.user.platformRoles}`,
+      'INSUFFICIENT_ROLE'
+    );
+
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Super admin role required for this operation",
     });
   }
+
+  // Log successful role validation
+  await authenticationLogger.logRoleValidation(
+    { ...authContext, userId: ctx.user.id },
+    'SUPERADMIN',
+    ctx.user.platformRoles,
+    'SUCCESS'
+  );
+
+  // Log successful authentication
+  await authenticationLogger.logAuthenticationSuccess(
+    { ...authContext, userId: ctx.user.id, userRole: ctx.user.platformRoles },
+    'SUPERADMIN'
+  );
 
   return next({
     ctx: {
@@ -612,23 +800,73 @@ const globalSecurityAuditor = securityAuditor;
 
 // Enhanced middleware for secure permission validation
 const securePermissionMiddleware = t.middleware(async ({ next, ctx, rawInput, path }) => {
+  const startTime = Date.now();
+
+  // Extract additional context from input for logging
+  let gymId: string | undefined;
+  let resourceId: string | undefined;
+
+  if (typeof rawInput === 'object' && rawInput !== null) {
+    const input = rawInput as Record<string, any>;
+    gymId = input.gymId || input.id || input.gym?.id;
+    resourceId = input.resourceId || input.id;
+  }
+
+  // Log authentication attempt with detailed context
+  await globalSecurityAuditor.logAccess({
+    id: `auth_attempt_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+    userId: ctx.auth.userId || 'anonymous',
+    action: 'AUTHENTICATION_ATTEMPT',
+    resource: 'api_endpoint',
+    resourceId: path,
+    gymId,
+    result: 'ALLOWED', // Attempt is allowed to proceed
+    reason: `Authentication attempt for procedure: ${path}${gymId ? ` (gym: ${gymId})` : ''}`,
+    ipAddress: 'unknown', // Would be extracted from request in real implementation
+    userAgent: 'unknown', // Would be extracted from request in real implementation
+    requestId: ctx.requestId,
+    timestamp: new Date(),
+    severity: 'LOW'
+  });
+
   if (!ctx.user) {
+    // Log authentication failure with detailed context
+    await globalSecurityAuditor.logSecurityViolation({
+      id: `auth_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      userId: ctx.auth.userId || 'anonymous',
+      action: 'AUTHENTICATION_FAILED',
+      resource: 'api_endpoint',
+      resourceId: path,
+      gymId,
+      result: 'DENIED',
+      reason: `Authentication failed for procedure: ${path} - User profile not found in database`,
+      ipAddress: 'unknown',
+      userAgent: 'unknown',
+      requestId: ctx.requestId,
+      timestamp: new Date(),
+      severity: 'MEDIUM'
+    });
+
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "User authentication required",
     });
   }
 
-  // Log access attempt
+  // Log successful authentication with performance metrics
+  const authDuration = Date.now() - startTime;
   await globalSecurityAuditor.logAccess({
-    id: crypto.randomUUID(),
+    id: `auth_success_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
     userId: ctx.user.id,
-    action: 'procedure_access',
-    resource: 'api',
+    action: 'AUTHENTICATION_SUCCESS',
+    resource: 'api_endpoint',
+    resourceId: path,
+    gymId,
     result: 'ALLOWED',
-    reason: `Accessing procedure: ${path}`,
-    ipAddress: 'unknown', // Would be extracted from request in real implementation
-    userAgent: 'unknown', // Would be extracted from request in real implementation
+    reason: `Authentication successful for procedure: ${path} (${authDuration}ms)${gymId ? ` (gym: ${gymId})` : ''} - Role: ${ctx.user.platformRoles}`,
+    ipAddress: 'unknown',
+    userAgent: 'unknown',
+    requestId: ctx.requestId,
     timestamp: new Date(),
     severity: 'LOW'
   });
@@ -761,8 +999,41 @@ export const secureAdminProcedure = protectedProcedure
 
 export const secureSuperAdminProcedure = protectedProcedure
   .use(securePermissionMiddleware)
-  .use(async ({ next, ctx }) => {
+  .use(async ({ next, ctx, path }) => {
+    const startTime = Date.now();
+
+    // Log secure super admin authentication attempt
+    await globalSecurityAuditor.logAccess({
+      id: `secure_superadmin_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      userId: ctx.auth.userId || 'anonymous',
+      action: 'SECURE_SUPERADMIN_AUTH_ATTEMPT',
+      resource: 'secure_superadmin_endpoint',
+      resourceId: path,
+      result: 'ALLOWED', // Attempt is allowed to proceed
+      reason: `Secure super admin authentication attempt for endpoint: ${path}`,
+      ipAddress: 'unknown',
+      userAgent: 'unknown',
+      requestId: ctx.requestId,
+      timestamp: new Date(),
+      severity: 'HIGH'
+    });
+
     if (!ctx.user) {
+      await globalSecurityAuditor.logSecurityViolation({
+        id: `secure_superadmin_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+        userId: ctx.auth.userId || 'anonymous',
+        action: 'SECURE_SUPERADMIN_AUTH_FAILED',
+        resource: 'secure_superadmin_endpoint',
+        resourceId: path,
+        result: 'DENIED',
+        reason: 'User authentication required for secure super admin access',
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        requestId: ctx.requestId,
+        timestamp: new Date(),
+        severity: 'CRITICAL'
+      });
+
       throw new TRPCError({
         code: "UNAUTHORIZED",
         message: "User authentication required",
@@ -776,11 +1047,43 @@ export const secureSuperAdminProcedure = protectedProcedure
     );
 
     if (!hasSuperAdminRole) {
+      await globalSecurityAuditor.logSecurityViolation({
+        id: `secure_superadmin_role_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+        userId: ctx.user.id,
+        action: 'SECURE_SUPERADMIN_ROLE_DENIED',
+        resource: 'secure_superadmin_endpoint',
+        resourceId: path,
+        result: 'DENIED',
+        reason: `Insufficient role for secure super admin access. Required: SUPERADMIN, Current: ${ctx.user.platformRoles}`,
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        requestId: ctx.requestId,
+        timestamp: new Date(),
+        severity: 'CRITICAL'
+      });
+
       throw new TRPCError({
         code: "FORBIDDEN",
         message: "Super admin role required for this operation",
       });
     }
+
+    // Log successful secure super admin authentication
+    const authDuration = Date.now() - startTime;
+    await globalSecurityAuditor.logAccess({
+      id: `secure_superadmin_success_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      userId: ctx.user.id,
+      action: 'SECURE_SUPERADMIN_AUTH_SUCCESS',
+      resource: 'secure_superadmin_endpoint',
+      resourceId: path,
+      result: 'ALLOWED',
+      reason: `Secure super admin authentication successful for endpoint: ${path} (${authDuration}ms)`,
+      ipAddress: 'unknown',
+      userAgent: 'unknown',
+      requestId: ctx.requestId,
+      timestamp: new Date(),
+      severity: 'LOW'
+    });
 
     return next({
       ctx: {

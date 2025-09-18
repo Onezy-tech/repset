@@ -5,7 +5,6 @@
  */
 
 import * as crypto from 'crypto';
-import Razorpay from 'razorpay';
 import { razorpayConfig } from '../env';
 import { logger } from '../logger';
 import {
@@ -19,6 +18,7 @@ import {
     PaymentError
 } from '../utils/errorHandling';
 import { CircuitBreaker, DEFAULT_RETRY_OPTIONS, RateLimiter, withRetry } from '../utils/retry';
+const Razorpay = require('razorpay');
 
 // Input types for service methods
 export interface PlatformPlan {
@@ -226,7 +226,7 @@ export enum RazorpayOrderStatus {
  * Provides methods for interacting with Razorpay APIs with comprehensive error handling and retry logic
  */
 export class RazorpayService {
-    private razorpay: Razorpay | null = null;
+    private razorpay: any | null = null;
     private isInitialized: boolean = false;
     private circuitBreaker: CircuitBreaker;
     private rateLimiter: RateLimiter;

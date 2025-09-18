@@ -23,6 +23,9 @@ export async function createMinimalGym(
   input: z.infer<typeof createMinimalGymInput>
 ) {
   const { prisma, user } = ctx;
+  const startTime = Date.now();
+
+  console.log(`[createMinimalGym] Starting gym creation for user ${user?.id}`);
 
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: "User not authenticated" });
 
@@ -62,6 +65,8 @@ export async function createMinimalGym(
     slug = `${baseSlug}-${counter}`;
     counter++;
   }
+
+  console.log(`[createMinimalGym] Starting database transaction after ${Date.now() - startTime}ms`);
 
   const result = await prisma.$transaction(async (tx: any) => {
 
@@ -130,17 +135,22 @@ export async function createMinimalGym(
       update: {}, // If already exists, don't change anything
     });
 
-    // 7) Send gym registration notification to admin
+    return newGym;
+  }, {
+    timeout: 25000, // 25 second timeout for database transaction
+  });
+
+  console.log(`[createMinimalGym] Database transaction completed after ${Date.now() - startTime}ms`);
+
+  // 7) Send gym registration notification to admin (async, don't wait)
+  setImmediate(async () => {
     try {
       const emailService = getEmailNotificationService();
-      await emailService.sendGymRegistrationNotification(newGym.id);
+      await emailService.sendGymRegistrationNotification(result.id);
     } catch (error) {
       console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
     }
-    return newGym;
-  }, {
-    timeout: 10000, // 10 second timeout
   });
 
   // Final verification outside transaction
@@ -163,6 +173,7 @@ export async function createMinimalGym(
     });
   }
 
+  console.log(`[createMinimalGym] Gym creation completed successfully after ${Date.now() - startTime}ms`);
   return result;
 }
 
@@ -303,17 +314,20 @@ export async function createGym(
       update: {}, // If already exists, don't change anything
     });
 
-    // 9) Send gym registration notification to admin
-    try {
-      const emailService = getEmailNotificationService();
-      await emailService.sendGymRegistrationNotification(newGym.id);
-    } catch (error) {
+    // 9) Send gym registration notification to admin (async, don't wait)
+    setImmediate(async () => {
+      try {
+        const emailService = getEmailNotificationService();
+        await emailService.sendGymRegistrationNotification(newGym.id);
+      } catch (error) {
+        console.error("Failed to send gym registration notification:", error);
+        // Don't fail gym creation if email fails
+      }
+    });
 
-      // Don't fail gym creation if email fails
-    }
     return newGym;
   }, {
-    timeout: 10000, // 10 second timeout
+    timeout: 25000, // 25 second timeout for database transaction
   });
 
   // Final verification outside transaction

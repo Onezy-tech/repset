@@ -1,9 +1,9 @@
 import z from "zod";
 import { createPlatformPlan } from "../../../../services/superAdmin/plans/createPlan";
-import { protectedProcedure, router } from "../../../trpc";
+import { router, superAdminProcedure } from "../../../trpc";
 
 export const createPlatfromPlanRouter = router({
-    createPlatformPlan: protectedProcedure
+    createPlatformPlan: superAdminProcedure
         .input(z.object({
             name: z.string().min(3).max(100),
             description: z.string().min(10).max(500),

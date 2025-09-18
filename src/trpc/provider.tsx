@@ -1,5 +1,5 @@
 "use client";
-import { ErrorBoundary, errorLogger } from "@/lib/errors";
+import { ErrorBoundary, errorLogger, shouldRetryAuthError } from "@/lib/errors";
 import { DEFAULT_TIMEOUT_CONFIG, getOperationTimeout } from "@/lib/trpc/timeout-config";
 import type { AppRouter } from "@/server/api/root";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -14,25 +14,34 @@ import superjson from "superjson";
 function extractOperationName(url: string): string {
   try {
     const urlObj = new URL(url, window.location.origin);
-    const searchParams = urlObj.searchParams;
 
-    // Handle batched requests
+    // Extract operation name from URL path
+    // URL format: /api/trpc/gym.create.createMinimal?batch=1
+    const pathParts = urlObj.pathname.split('/');
+    const operationPath = pathParts[pathParts.length - 1]; // Get the last part
+
+    if (operationPath && operationPath !== 'trpc') {
+      console.log(`[tRPC] Extracted operation name: ${operationPath}`);
+      return operationPath;
+    }
+
+    // Fallback: try to extract from search params for batched requests
+    const searchParams = urlObj.searchParams;
     const batch = searchParams.get('batch');
     if (batch) {
-      const batchData = JSON.parse(batch);
-      if (Array.isArray(batchData) && batchData.length > 0) {
-        // Use the first operation in the batch for timeout
-        return batchData[0]?.path || 'unknown';
+      try {
+        const batchData = JSON.parse(batch);
+        if (Array.isArray(batchData) && batchData.length > 0) {
+          const operationName = batchData[0]?.path || 'unknown';
+          console.log(`[tRPC] Extracted operation name from batch: ${operationName}`);
+          return operationName;
+        }
+      } catch (batchError) {
+        console.warn('Failed to parse batch data:', batchError);
       }
     }
 
-    // Handle single requests
-    const input = searchParams.get('input');
-    if (input) {
-      const inputData = JSON.parse(input);
-      return inputData?.path || 'unknown';
-    }
-
+    console.warn(`[tRPC] Could not extract operation name from URL: ${url}`);
     return 'unknown';
   } catch (error) {
     console.warn('Failed to extract operation name from URL:', error);
@@ -65,7 +74,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
             refetchOnReconnect: true, // Refetch when network reconnects
             refetchOnMount: true, // Refetch when component mounts
 
-            // Enhanced retry configuration with timeout-specific handling
+            // Enhanced retry configuration with authentication-aware handling
             retry: (failureCount: number, error: any) => {
               // Don't retry on client configuration errors
               if (error?.message?.includes('procedureType') || error?.message?.includes('client[')) {
@@ -73,9 +82,8 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
                 return false;
               }
 
-              // Don't retry on 4xx errors (client errors)
-              const httpStatus = error?.data?.httpStatus;
-              if (httpStatus && httpStatus >= 400 && httpStatus < 500) {
+              // Use authentication-aware retry logic
+              if (!shouldRetryAuthError(failureCount, error)) {
                 return false;
               }
 
@@ -87,6 +95,12 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
                   return true;
                 }
                 console.error(`Max timeout retries (${maxRetries}) exceeded for operation`);
+                return false;
+              }
+
+              // Don't retry on server errors that are likely permanent
+              if (error?.data?.code === 'INTERNAL_SERVER_ERROR' && error?.message?.includes('database')) {
+                console.error('Database error, not retrying:', error.message);
                 return false;
               }
 

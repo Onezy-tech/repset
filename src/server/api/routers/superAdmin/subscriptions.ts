@@ -1,8 +1,7 @@
-import { verifySuperAdminAccess } from "@/lib/superAdminAuth";
 import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, router } from "../../trpc";
+import { router, superAdminProcedure } from "../../trpc";
 
 // Input schemas
 const subscriptionFiltersSchema = z.object({
@@ -22,17 +21,9 @@ const subscriptionUpdateSchema = z.object({
 
 export const superAdminSubscriptionsRouter = router({
     // Get all platform subscriptions with filtering and pagination
-    getAllSubscriptions: protectedProcedure
+    getAllSubscriptions: superAdminProcedure
         .input(subscriptionFiltersSchema)
         .query(async ({ ctx, input }) => {
-            // Verify SuperAdmin access
-            const { isAuthorized } = await verifySuperAdminAccess();
-            if (!isAuthorized) {
-                throw new TRPCError({
-                    code: "FORBIDDEN",
-                    message: "SuperAdmin access required",
-                });
-            }
 
             const { status, trialStatus, planId, search, limit, offset } = input;
 
@@ -204,15 +195,7 @@ export const superAdminSubscriptionsRouter = router({
         }),
 
     // Get subscription analytics
-    getSubscriptionAnalytics: protectedProcedure.query(async ({ ctx }) => {
-        // Verify SuperAdmin access
-        const { isAuthorized } = await verifySuperAdminAccess();
-        if (!isAuthorized) {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "SuperAdmin access required",
-            });
-        }
+    getSubscriptionAnalytics: superAdminProcedure.query(async ({ ctx }) => {
 
         try {
             const [
@@ -330,17 +313,9 @@ export const superAdminSubscriptionsRouter = router({
     }),
 
     // Get subscription details by ID
-    getSubscriptionById: protectedProcedure
+    getSubscriptionById: superAdminProcedure
         .input(z.object({ subscriptionId: z.string() }))
         .query(async ({ ctx, input }) => {
-            // Verify SuperAdmin access
-            const { isAuthorized } = await verifySuperAdminAccess();
-            if (!isAuthorized) {
-                throw new TRPCError({
-                    code: "FORBIDDEN",
-                    message: "SuperAdmin access required",
-                });
-            }
 
             try {
                 const subscription = await ctx.prisma.platformSubscription.findUnique({
@@ -469,17 +444,9 @@ export const superAdminSubscriptionsRouter = router({
         }),
 
     // Update subscription status (manual management)
-    updateSubscription: protectedProcedure
+    updateSubscription: superAdminProcedure
         .input(subscriptionUpdateSchema)
         .mutation(async ({ ctx, input }) => {
-            // Verify SuperAdmin access
-            const { isAuthorized } = await verifySuperAdminAccess();
-            if (!isAuthorized) {
-                throw new TRPCError({
-                    code: "FORBIDDEN",
-                    message: "SuperAdmin access required",
-                });
-            }
 
             try {
                 const { subscriptionId, status, notes } = input;
@@ -602,21 +569,13 @@ export const superAdminSubscriptionsRouter = router({
         }),
 
     // Get subscription revenue analytics
-    getRevenueAnalytics: protectedProcedure
+    getRevenueAnalytics: superAdminProcedure
         .input(
             z.object({
                 period: z.enum(["7d", "30d", "90d", "1y"]).default("30d"),
             })
         )
         .query(async ({ ctx, input }) => {
-            // Verify SuperAdmin access
-            const { isAuthorized } = await verifySuperAdminAccess();
-            if (!isAuthorized) {
-                throw new TRPCError({
-                    code: "FORBIDDEN",
-                    message: "SuperAdmin access required",
-                });
-            }
 
             try {
                 const { period } = input;
