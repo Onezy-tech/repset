@@ -52,7 +52,31 @@ export function useTRPCErrorHandler(options: TRPCErrorHandlerOptions = {}) {
         return authErrorInfo;
     }, [router, options]);
 
-    return { handleError };
+    const createQueryConfig = useCallback((
+        operation: string,
+        options: {
+            onAuthError?: (authErrorInfo: AuthErrorInfo) => void;
+            onError?: (error: unknown) => void;
+            enabled?: boolean;
+            staleTime?: number;
+            cacheTime?: number;
+        } = {}
+    ) => {
+        return createAuthAwareQueryConfig(operation, router, options);
+    }, [router]);
+
+    const createMutationConfig = useCallback((
+        operation: string,
+        options: {
+            onSuccess?: (data: any) => void;
+            onAuthError?: (authErrorInfo: AuthErrorInfo) => void;
+            onError?: (error: unknown) => void;
+        } = {}
+    ) => {
+        return createAuthAwareMutationConfig(operation, router, options);
+    }, [router]);
+
+    return { handleError, createQueryConfig, createMutationConfig };
 }
 
 /**
@@ -60,6 +84,7 @@ export function useTRPCErrorHandler(options: TRPCErrorHandlerOptions = {}) {
  */
 export function createAuthAwareQueryConfig(
     operation: string,
+    router: ReturnType<typeof useRouter>,
     options: {
         onAuthError?: (authErrorInfo: AuthErrorInfo) => void;
         onError?: (error: unknown) => void;
@@ -68,7 +93,6 @@ export function createAuthAwareQueryConfig(
         cacheTime?: number;
     } = {}
 ) {
-    const router = useRouter();
 
     return {
         enabled: options.enabled,
@@ -127,13 +151,13 @@ export function createAuthAwareQueryConfig(
  */
 export function createAuthAwareMutationConfig(
     operation: string,
+    router: ReturnType<typeof useRouter>,
     options: {
         onSuccess?: (data: any) => void;
         onAuthError?: (authErrorInfo: AuthErrorInfo) => void;
         onError?: (error: unknown) => void;
     } = {}
 ) {
-    const router = useRouter();
 
     return {
         onSuccess: options.onSuccess,

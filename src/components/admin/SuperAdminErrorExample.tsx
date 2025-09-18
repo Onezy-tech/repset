@@ -7,7 +7,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { createAuthAwareQueryConfig, useTRPCErrorHandler } from '@/hooks/useTRPCErrorHandler';
+import { useTRPCErrorHandler } from '@/hooks/useTRPCErrorHandler';
 import { AuthErrorBoundary } from '@/lib/errors/auth-error-boundary';
 import { api } from '@/trpc/provider';
 import { AlertCircle, Shield } from 'lucide-react';
@@ -20,7 +20,7 @@ function SuperAdminPlatformPlansComponent() {
     const [hasError, setHasError] = useState(false);
 
     // Use enhanced error handling hook
-    const { handleError } = useTRPCErrorHandler({
+    const { handleError, createQueryConfig } = useTRPCErrorHandler({
         operation: 'superAdmin.getPlatformPlans.getAllPlatformPlans',
         onAuthError: (authErrorInfo) => {
             console.log('Authentication error occurred:', authErrorInfo);
@@ -36,7 +36,7 @@ function SuperAdminPlatformPlansComponent() {
         refetch,
     } = api.superAdmin.getPlatformPlans.getAllPlatformPlans.useQuery(
         undefined,
-        createAuthAwareQueryConfig('superAdmin.getPlatformPlans.getAllPlatformPlans', {
+        createQueryConfig('superAdmin.getPlatformPlans.getAllPlatformPlans', {
             onAuthError: (authErrorInfo) => {
                 console.log('Query-level auth error:', authErrorInfo);
                 setHasError(true);

@@ -6,7 +6,7 @@ import type {
 } from "@/types/subscription";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback, useMemo } from "react";
-import { createAuthAwareMutationConfig, createAuthAwareQueryConfig } from "./useTRPCErrorHandler";
+import { useTRPCErrorHandler } from "./useTRPCErrorHandler";
 
 /**
  * Return type for the useSubscription hook
@@ -38,11 +38,14 @@ export interface UseSubscriptionReturn {
  * - 7.4: Implement retry logic with exponential backoff and timeout handling
  */
 export function useSubscription(gymId: string): UseSubscriptionReturn {
+  // Get error handler with query config
+  const { createQueryConfig } = useTRPCErrorHandler();
+
   // Main tRPC query with enhanced authentication-aware configuration
   const query = api.memberProfile.subscription.getCurrentSubscription.useQuery(
     { gymId },
     {
-      ...createAuthAwareQueryConfig('memberProfile.subscription.getCurrentSubscription', {
+      ...createQueryConfig('memberProfile.subscription.getCurrentSubscription', {
         enabled: !!gymId,
         staleTime: 5 * 60 * 1000, // 5 minutes - data is fresh for 5 minutes
         cacheTime: 10 * 60 * 1000, // 10 minutes - keep in cache for 10 minutes
@@ -228,8 +231,10 @@ export function useSubscriptionHistory(gymId: string, limit: number = 10) {
  * Requirement 5.5: Initiate cancellation flow with appropriate confirmations
  */
 export function useCancelSubscription() {
+  const { createMutationConfig } = useTRPCErrorHandler();
+
   const mutation = api.memberProfile.subscription.cancelSubscription.useMutation(
-    createAuthAwareMutationConfig('memberProfile.subscription.cancelSubscription')
+    createMutationConfig('memberProfile.subscription.cancelSubscription')
   );
 
   const cancelSubscription = useCallback(
