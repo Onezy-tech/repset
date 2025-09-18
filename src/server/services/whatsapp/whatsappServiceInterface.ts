@@ -37,6 +37,14 @@ export interface IWhatsAppService {
     // Utility Methods
     validateCredentials(credentials: WhatsAppCredentials): Promise<boolean>;
     isWhatsAppReady(adminId: string): Promise<boolean>;
+    clearCredentials(adminId: string): Promise<void>;
+    getHealthStatus(): Promise<{
+        service: 'healthy' | 'unhealthy';
+        database: 'healthy' | 'unhealthy';
+        api: 'healthy' | 'unhealthy';
+        config: 'valid' | 'invalid';
+        timestamp: string;
+    }>;
 }
 
 export interface IWhatsAppApiClient {

@@ -8,7 +8,8 @@
 import { WhatsAppConfigService } from './configService';
 import { WhatsAppError, WhatsAppErrorCode } from './types';
 import { WhatsAppApiClient } from './whatsappApiClient';
-import type { IWhatsAppApiClient, IWhatsAppServiceFactory } from './whatsappServiceInterface';
+import { WhatsAppService } from './whatsappService';
+import type { IWhatsAppApiClient, IWhatsAppService, IWhatsAppServiceFactory } from './whatsappServiceInterface';
 
 export class WhatsAppServiceFactory implements IWhatsAppServiceFactory {
     private static instance: WhatsAppServiceFactory;
@@ -42,11 +43,19 @@ export class WhatsAppServiceFactory implements IWhatsAppServiceFactory {
     }
 
     /**
-     * Create WhatsApp service instance (placeholder for future implementation)
-     * This will be implemented in Task 3
+     * Create WhatsApp service instance
+     * Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 10.3, 10.4
      */
-    createService(): any {
-        throw new Error('WhatsApp service implementation not yet available. Will be implemented in Task 3.');
+    createService(): IWhatsAppService {
+        // Validate configuration before creating service
+        if (!this.configService.isFeatureEnabled()) {
+            throw new WhatsAppError(
+                'WhatsApp feature is not enabled or properly configured',
+                WhatsAppErrorCode.ENVIRONMENT_CONFIG_ERROR
+            );
+        }
+
+        return new WhatsAppService();
     }
 
     /**

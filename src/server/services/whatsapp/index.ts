@@ -13,6 +13,7 @@ export { WhatsAppConfigService } from './configService';
 export { WhatsAppErrorHandler } from './errorHandler';
 export { PhoneNumberService } from './phoneNumberService';
 export { WhatsAppApiClient } from './whatsappApiClient';
+export { WhatsAppService } from './whatsappService';
 export { WhatsAppServiceFactory } from './whatsappServiceFactory';
 
 // Re-export commonly used types for convenience

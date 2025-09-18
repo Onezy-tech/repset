@@ -156,6 +156,22 @@ export class PhoneNumberService {
     }
 
     /**
+     * Mask phone number for logging (security)
+     * Requirements: 8.7
+     */
+    static maskPhoneNumber(number: string): string {
+        if (!number || number.length < 4) {
+            return '****';
+        }
+
+        const start = number.substring(0, 2);
+        const end = number.substring(number.length - 2);
+        const middle = '*'.repeat(number.length - 4);
+
+        return `${start}${middle}${end}`;
+    }
+
+    /**
      * Get formatting statistics for a list of phone numbers
      * Useful for debugging and validation
      */
