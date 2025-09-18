@@ -1,6 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { SingleMessageModal } from '../../whatsapp';
+import { useState } from 'react';
 
 interface MemberTableRowProps {
     member: {
@@ -30,6 +32,7 @@ interface MemberTableRowProps {
     onMemberClick: (memberId: string) => void;
     onSubscriptionManage?: (memberId: string) => void;
     onPaymentRecord?: (memberId: string) => void;
+    gymId: string;
     index: number;
 }
 
@@ -41,8 +44,10 @@ export default function MemberTableRow({
     onMemberClick,
     onSubscriptionManage,
     onPaymentRecord,
+    gymId,
     index
 }: MemberTableRowProps) {
+    const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
     const getStatusColor = (status: string) => {
         switch (status?.toLowerCase()) {
             case 'active': return 'bg-green-500/20 text-green-400 border-green-500/30';
@@ -219,7 +224,10 @@ export default function MemberTableRow({
                     )}
 
                     <button
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setIsMessageModalOpen(true);
+                        }}
                         className="p-1.5 text-gray-400 hover:text-blue-400 hover:bg-blue-500/10 rounded transition-all duration-200"
                         title="Send Message"
                     >
@@ -227,6 +235,16 @@ export default function MemberTableRow({
                     </button>
                 </div>
             </td>
+
+            {/* WhatsApp Message Modal */}
+            <SingleMessageModal
+                isOpen={isMessageModalOpen}
+                onClose={() => setIsMessageModalOpen(false)}
+                gymId={gymId}
+                memberId={member.id}
+                memberName={member.name}
+                memberPhone={member.phone}
+            />
         </motion.tr>
     );
 }

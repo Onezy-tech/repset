@@ -564,6 +564,7 @@ export default function MembersDirectory({
                         onMemberClick={onMemberSelect}
                         onSubscriptionManage={handleSubscriptionManage}
                         onPaymentRecord={handlePaymentRecord}
+                        gymId={gymId}
                         index={index}
                       />
                     ))}
@@ -593,6 +594,7 @@ export default function MembersDirectory({
                     onMemberClick={onMemberSelect}
                     onSubscriptionManage={handleSubscriptionManage}
                     onPaymentRecord={handlePaymentRecord}
+                    gymId={gymId}
                     index={index}
                   />
                 ))}
