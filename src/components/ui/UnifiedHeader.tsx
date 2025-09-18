@@ -63,6 +63,8 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import WhatsAppHeaderButton from "../admin/whatsapp/WhatsAppHeaderButton";
+import WhatsAppSetupModal from "../admin/whatsapp/WhatsAppSetupModal";
 
 
 
@@ -98,6 +100,9 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
 
   // Command palette state
   const [openCmd, setOpenCmd] = useState(false);
+
+  // WhatsApp modal state
+  const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
 
   // Keyboard shortcut for command palette
   useEffect(() => {
@@ -303,6 +308,7 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
             action: () => router.push(`/${gymId}/admin/support`),
             mobile: false,
           },
+          // WhatsApp button will be rendered separately
         ];
 
       case 'staff':
@@ -435,6 +441,14 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                     </Tooltip>
                   );
                 })}
+
+                {/* WhatsApp button for admin users */}
+                {role === 'admin' && gymId && (
+                  <WhatsAppHeaderButton
+                    gymId={gymId}
+                    onSetupClick={() => setWhatsappModalOpen(true)}
+                  />
+                )}
               </TooltipProvider>
 
               <Separator
@@ -545,6 +559,15 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
           </CommandList>
         </CommandRoot>
       </CommandDialog>
+
+      {/* WhatsApp Setup Modal */}
+      {role === 'admin' && gymId && (
+        <WhatsAppSetupModal
+          isOpen={whatsappModalOpen}
+          onClose={() => setWhatsappModalOpen(false)}
+          gymId={gymId}
+        />
+      )}
     </>
   );
 }
