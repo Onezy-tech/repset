@@ -93,23 +93,55 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
      */
     async getStatus(apiKey: string, clientId: string): Promise<{ ready: boolean; qr?: string; name?: string }> {
         return WhatsAppErrorHandler.withErrorHandling(async () => {
-            const response = await this.makeRequest(`/client/${clientId}/status`, {
-                method: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${apiKey}`,
-                },
-            });
+            // Use query parameters as expected by the BaaS service
+            const statusUrl = `/status?apiKey=${encodeURIComponent(apiKey)}&clientId=${encodeURIComponent(clientId)}`;
 
-            const data = await response.json() as BaaSStatusResponse;
-            this.validateResponse(data);
+            // Retry mechanism for newly created clients
+            const maxRetries = 3;
+            const retryDelay = 2000; // 2 seconds
 
-            return {
-                ready: data.ready,
-                qr: data.qr,
-                name: data.name,
-            };
+            for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await this.makeRequest(statusUrl, {
+                        method: 'GET',
+                        // No Authorization header needed since we're using query params
+                    });
+
+                    const responseText = await response.text();
+
+                    let data;
+                    try {
+                        data = JSON.parse(responseText) as BaaSStatusResponse;
+                    } catch (parseError) {
+                        throw new Error(`Invalid JSON response: ${responseText}`);
+                    }
+
+                    this.validateResponse(data);
+
+                    return {
+                        ready: data.ready,
+                        qr: data.qr,
+                        name: data.name,
+                    };
+                } catch (error) {
+                    // If it's a 404 and we have retries left, wait and retry
+                    if (error instanceof Error &&
+                        error.message.includes('404') &&
+                        attempt < maxRetries) {
+                        await new Promise(resolve => setTimeout(resolve, retryDelay));
+                        continue;
+                    }
+
+                    // If it's the last attempt or not a 404, throw the error
+                    throw error;
+                }
+            }
+
+            // This should never be reached, but just in case
+            throw new Error('All retry attempts failed');
         }, { operation: 'getStatus', clientId });
     }
+
 
     /**
      * Disconnect WhatsApp client

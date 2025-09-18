@@ -246,7 +246,7 @@ export default function WhatsAppSetupModal({
                     <div className="flex justify-center">
                         <div className="p-4 bg-white rounded-lg">
                             <Image
-                                src={`data:image/png;base64,${setupState.qrCode}`}
+                                src={setupState.qrCode}
                                 alt="WhatsApp QR Code"
                                 width={200}
                                 height={200}
