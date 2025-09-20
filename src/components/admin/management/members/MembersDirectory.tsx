@@ -113,6 +113,14 @@ export default function MembersDirectory({
   const params = useParams();
   const gymId = params.gymId as string;
 
+  // Check WhatsApp connection status
+  const { data: whatsappStatus } = api.admin.whatsapp.isReady.useQuery(
+    { gymId },
+    { enabled: !!gymId }
+  );
+
+  const isWhatsAppReady = whatsappStatus?.success && whatsappStatus.data.isReady;
+
   // Fetch members data from API
   const { data: membersData, isLoading, error } = api.gym.members.getMembers.useQuery(
     {
@@ -319,7 +327,7 @@ export default function MembersDirectory({
   };
 
   const handleBulkWhatsAppMessage = () => {
-    if (selectedMembers.length > 0) {
+    if (selectedMembers.length > 0 && isWhatsAppReady) {
       setShowBulkMessageModal(true);
     }
   };
@@ -481,7 +489,12 @@ export default function MembersDirectory({
                 </button>
                 <button
                   onClick={handleBulkWhatsAppMessage}
-                  className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                  disabled={!isWhatsAppReady}
+                  className={`px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${isWhatsAppReady
+                      ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
+                      : 'bg-gray-500/20 text-gray-500 cursor-not-allowed'
+                    }`}
+                  title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
                 >
                   <i className="ri-whatsapp-line mr-2"></i>
                   WhatsApp Message
