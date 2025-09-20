@@ -25,7 +25,7 @@ interface MembersFiltersProps {
 export default function MembersFilters({ filters, onFiltersChange }: MembersFiltersProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // Add safety check for filters
   if (!filters) {

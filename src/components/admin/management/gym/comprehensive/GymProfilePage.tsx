@@ -3,34 +3,34 @@
  * Provides responsive layout with gym switcher, section navigation, and dynamic content rendering
  */
 
-import React, { useState, useEffect, Suspense } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useSearchParams } from "next/navigation";
 import { pageVariants, slideVariants } from "@/lib/motion-config";
-import { GymSection, ErrorState, LoadingState } from "./types";
+import { AnimatePresence, motion } from "framer-motion";
+import { useSearchParams } from "next/navigation";
+import React, { Suspense, useEffect, useState } from "react";
+import { ErrorState, GymSection, LoadingState } from "./types";
 
 // Import core components
-import GymSwitcher from "./GymSwitcher";
 import GymHeader from "./GymHeader";
-import SectionNavigation from "./SectionNavigation";
 import GymQuickActions from "./GymQuickActions";
+import GymSwitcher from "./GymSwitcher";
+import SectionNavigation from "./SectionNavigation";
 
 // Import section components (lazy loaded for better performance)
-import GymBasicInfo from "./GymBasicInfo";
-import GymImageGallery from "./GymImageGallery";
-import GymWorkingHours from "./GymWorkingHours";
-import GymAmenities from "./GymAmenities";
-import GymLocation from "./GymLocation";
-import GymStaff from "./GymStaff";
-import GymMembers from "./GymMembers";
-import GymPlans from "./GymPlans";
-import GymAttendance from "./GymAttendance";
-import GymClasses from "./GymClasses";
-import GymPayments from "./GymPayments";
-import GymInvites from "./GymInvites";
-import { CircleAlert } from "lucide-react";
-import { api } from "@/trpc";
 import { isOpenNow } from "@/lib/time-utils";
+import { api } from "@/trpc";
+import { CircleAlert } from "lucide-react";
+import GymAmenities from "./GymAmenities";
+import GymAttendance from "./GymAttendance";
+import GymBasicInfo from "./GymBasicInfo";
+import GymClasses from "./GymClasses";
+import GymImageGallery from "./GymImageGallery";
+import GymInvites from "./GymInvites";
+import GymLocation from "./GymLocation";
+import GymMembers from "./GymMembers";
+import GymPayments from "./GymPayments";
+import GymPlans from "./GymPlans";
+import GymStaff from "./GymStaff";
+import GymWorkingHours from "./GymWorkingHours";
 
 interface GymProfilePageProps {
   initialGymId?: string;
@@ -81,7 +81,7 @@ const GymProfilePage: React.FC<GymProfilePageProps> = ({ initialGymId }) => {
 
   // Initialize section from URL params
   useEffect(() => {
-    const section = searchParams.get("section") as GymSection;
+    const section = searchParams?.get("section") as GymSection;
     if (section) {
       setActiveSection(section);
     }

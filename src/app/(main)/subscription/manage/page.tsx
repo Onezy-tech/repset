@@ -1,5 +1,5 @@
 import { PaymentMethodManager } from "@/components/payment/PaymentMethodManager";
-import { SubscriptionDashboard } from "@/components/subscription/SubscriptionDashboard";
+import { EnhancedSubscriptionDashboard } from "@/components/subscription/EnhancedSubscriptionDashboard";
 import { Separator } from "@/components/ui/separator";
 import { Metadata } from "next";
 
@@ -15,11 +15,11 @@ export default function ManageSubscriptionPage() {
                 <div>
                     <h1 className="text-3xl font-bold">Manage Subscription</h1>
                     <p className="text-muted-foreground mt-2">
-                        Update your subscription plan and manage payment methods
+                        Update your subscription plan, manage payment methods, and oversee your gym network
                     </p>
                 </div>
 
-                <SubscriptionDashboard />
+                <EnhancedSubscriptionDashboard />
 
                 <Separator />
 

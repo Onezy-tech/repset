@@ -8,12 +8,36 @@ import {
 import { TRPCError } from "@trpc/server";
 import { logger } from "../../../lib/logger";
 import { razorpayService } from "../../../lib/services/razorpay";
+import { getEnhancedCacheService } from "../cache/enhancedCacheService";
 import { createGymStatusManagementService } from "./gymStatusManagementService";
 import { createInvoiceNotificationService } from "./invoiceNotificationService";
 
 export interface CreatePlatformSubscriptionInput {
   planId: string;
   adminProfileId: string;
+}
+
+/**
+ * Helper function to invalidate subscription cache
+ */
+async function invalidateSubscriptionCache(adminProfileId: string): Promise<void> {
+  try {
+    const cacheService = getEnhancedCacheService();
+
+    // Invalidate both basic subscription and detailed subscription cache
+    await Promise.all([
+      cacheService.delete(`platform_subscription:${adminProfileId}`),
+      cacheService.delete(`platform_subscription_details:${adminProfileId}`)
+    ]);
+
+    logger.info('Subscription cache invalidated', { adminProfileId });
+  } catch (error) {
+    // Don't fail the operation if cache invalidation fails
+    logger.warn('Failed to invalidate subscription cache', {
+      adminProfileId,
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
 }
 
 // Extend to include plan details
@@ -187,6 +211,9 @@ export async function activatePlatformSubscription(
     SubscriptionStatus.ACTIVE,
     TrialStatus.CONVERTED
   );
+
+  // Invalidate subscription cache after activation
+  await invalidateSubscriptionCache(subscriptionWithAdmin.adminProfileId);
 
   logger.info("Platform subscription activated", {
     subscriptionId,
@@ -421,6 +448,9 @@ export async function cancelPlatformSubscription(
       );
     }
 
+    // Invalidate subscription cache after cancellation
+    await invalidateSubscriptionCache(subscription.adminProfileId);
+
     logger.info("Platform subscription cancelled", {
       subscriptionId,
       razorpaySubscriptionId: subscription.razorpaySubscriptionId,
@@ -515,6 +545,9 @@ export async function upgradePlatformSubscription(
       },
       include: { plan: true },
     });
+
+    // Invalidate subscription cache after upgrade
+    await invalidateSubscriptionCache(subscription.adminProfileId);
 
     logger.info("Platform subscription upgraded", {
       subscriptionId,
@@ -647,6 +680,16 @@ export async function createSubscriptionPaymentOrder(
 ): Promise<{ orderId: string; amount: number; currency: string }> {
   const { prisma } = ctx;
 
+  // Check if Razorpay service is healthy before proceeding
+  const healthStatus = razorpayService.getHealthStatus();
+  if (!healthStatus.initialized || !healthStatus.healthy) {
+    logger.error("Razorpay service is not healthy", { healthStatus });
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "Payment service is currently unavailable",
+    });
+  }
+
   const subscription = await prisma.platformSubscription.findUnique({
     where: { id: subscriptionId },
     include: { plan: true },
@@ -662,16 +705,27 @@ export async function createSubscriptionPaymentOrder(
   try {
     const amount = razorpayService.rupeesToPaise(subscription.plan.price.toNumber());
 
-    const order = await razorpayService.createOrder({
+    logger.info("Creating Razorpay order for subscription", {
+      subscriptionId,
+      planPrice: subscription.plan.price.toNumber(),
+      amount,
+      planId: subscription.planId,
+    });
+
+    const orderData = {
       amount,
       currency: "INR",
-      receipt: razorpayService.generateReceiptId(`sub_${subscriptionId}`),
+      receipt: razorpayService.generateReceiptId("sub"),
       notes: {
         subscription_id: subscriptionId,
         plan_id: subscription.planId,
         admin_profile_id: subscription.adminProfileId,
       },
-    });
+    };
+
+    logger.info("Razorpay order data prepared", { orderData });
+
+    const order = await razorpayService.createOrder(orderData);
 
     logger.info("Razorpay order created for subscription", {
       subscriptionId,
@@ -686,9 +740,32 @@ export async function createSubscriptionPaymentOrder(
     };
   } catch (error) {
     logger.error("Failed to create payment order", { error, subscriptionId });
+
+    // Handle Razorpay-specific error structure
+    let errorMessage = "Unknown error";
+    if (error && typeof error === 'object') {
+      if ('error' in error && error.error && typeof error.error === 'object') {
+        // Razorpay error structure: { error: { code, description, ... } }
+        const razorpayError = error.error as any;
+        errorMessage = razorpayError.description || razorpayError.message || razorpayError.code || "Razorpay API error";
+      } else if ('message' in error && typeof error.message === 'string') {
+        // Standard Error object
+        errorMessage = error.message;
+      } else {
+        // Try to stringify the error object
+        try {
+          errorMessage = JSON.stringify(error);
+        } catch {
+          errorMessage = String(error);
+        }
+      }
+    } else if (typeof error === 'string') {
+      errorMessage = error;
+    }
+
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
-      message: `Failed to create payment order: ${error instanceof Error ? error.message : "Unknown error"}`,
+      message: `Failed to create payment order: ${errorMessage}`,
     });
   }
 }
@@ -722,6 +799,16 @@ export async function verifySubscriptionPayment(
 
     // Get payment details from Razorpay
     const payment = await razorpayService.getPayment(input.razorpay_payment_id);
+
+    // Check if payment was actually successful (captured)
+    if (payment.status !== 'captured') {
+      logger.warn("Payment not captured, cannot activate subscription", {
+        paymentId: input.razorpay_payment_id,
+        paymentStatus: payment.status,
+        subscriptionId: input.subscriptionId
+      });
+      return { verified: false };
+    }
 
     // Get subscription details for invoice generation
     const subscription = await prisma.platformSubscription.findUnique({
@@ -762,10 +849,29 @@ export async function verifySubscriptionPayment(
       input.razorpay_signature
     );
 
-    // Activate subscription
+    // Create Razorpay subscription for recurring billing
+    let razorpaySubscriptionId: string | undefined;
+    try {
+      const razorpaySubscriptionResult = await createRazorpaySubscription(ctx, input.subscriptionId);
+      razorpaySubscriptionId = razorpaySubscriptionResult.razorpaySubscriptionId;
+
+      logger.info("Razorpay subscription created after payment verification", {
+        subscriptionId: input.subscriptionId,
+        razorpaySubscriptionId,
+      });
+    } catch (error) {
+      logger.warn("Failed to create Razorpay subscription, continuing with local activation", {
+        error,
+        subscriptionId: input.subscriptionId,
+      });
+      // Continue without Razorpay subscription - local subscription will still be activated
+    }
+
+    // Activate subscription (this will also invalidate cache)
     const activatedSubscription = await activatePlatformSubscription(
       ctx,
-      input.subscriptionId
+      input.subscriptionId,
+      razorpaySubscriptionId
     );
 
     // Generate invoice and send notification

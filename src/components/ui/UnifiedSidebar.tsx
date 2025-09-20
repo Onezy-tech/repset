@@ -526,7 +526,7 @@ export default function UnifiedSidebar({
   const toggleGroup = (label: string) =>
     setExpanded((prev) => ({ ...prev, [label]: !prev[label] }));
 
-  const isActive = (href: string) => pathname.startsWith(href);
+  const isActive = (href: string) => pathname?.startsWith(href) || false;
 
   // Focus management for accessibility
   const focusFirstMenuItem = () => {

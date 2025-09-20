@@ -109,7 +109,7 @@ export default function MembersDirectory({
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedMemberForPayment, setSelectedMemberForPayment] = useState<string | null>(null);
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // Fetch members data from API
   const { data: membersData, isLoading, error } = api.gym.members.getMembers.useQuery(

@@ -70,7 +70,7 @@ interface Member {
 export default function MemberProfile({ memberId, isOpen, onClose }: MemberProfileProps) {
   const [activeTab, setActiveTab] = useState('overview');
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // Fetch member data from API
   const { data: memberData, isLoading, error } = api.gym.members.getMemberById.useQuery(

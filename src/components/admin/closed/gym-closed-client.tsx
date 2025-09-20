@@ -1,24 +1,23 @@
 "use client";
 
-import * as React from "react";
-import {
-  Building,
-  XCircle,
-  Mail,
-  Phone,
-  Dumbbell,
-  Users,
-  Trophy,
-} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Building,
+  Dumbbell,
+  Mail,
+  Phone,
+  Trophy,
+  Users,
+  XCircle,
+} from "lucide-react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 
 export default function GymClosedClient() {
   const searchParams = useSearchParams();
-  const gymName = searchParams.get("gymName");
+  const gymName = searchParams?.get("gymName");
 
   return (
     <main

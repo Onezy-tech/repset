@@ -89,7 +89,7 @@ export default function SubscriptionManagementModal({
   });
 
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // API queries
   const { data: memberData, isLoading: memberLoading } = api.gym.members.getMemberById.useQuery(

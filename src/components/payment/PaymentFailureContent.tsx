@@ -25,10 +25,10 @@ export function PaymentFailureContent({
     const searchParams = useSearchParams();
 
     // Get data from URL params if not provided as props
-    const finalError = error || searchParams.get("error") || "Payment failed";
-    const finalSubscriptionId = subscriptionId || searchParams.get("subscriptionId");
-    const finalPlanName = planName || searchParams.get("planName");
-    const finalAmount = amount || Number(searchParams.get("amount"));
+    const finalError = error || searchParams?.get("error") || "Payment failed";
+    const finalSubscriptionId = subscriptionId || searchParams?.get("subscriptionId");
+    const finalPlanName = planName || searchParams?.get("planName");
+    const finalAmount = amount || Number(searchParams?.get("amount") || "0");
 
     const handleRetry = () => {
         if (onRetry) {

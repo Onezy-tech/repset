@@ -17,7 +17,7 @@ export function useSidebarContext(): SidebarContext {
   const pathname = usePathname();
 
   return useMemo(() => {
-    const segments = pathname.split("/").filter(Boolean);
+    const segments = (pathname || '').split("/").filter(Boolean);
 
     // SuperAdmin routes: /superadmin/*
     if (segments[0] === "superadmin") {

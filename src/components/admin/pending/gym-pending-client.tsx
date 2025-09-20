@@ -1,10 +1,12 @@
 "use client";
-
 import { api } from "@/trpc";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { getRazorpayClientConfig, logClientConfig } from "../../../lib/utils/clientConfig";
+import RazorpayDebug from "../../debug/RazorpayDebug";
+import { logRazorpayConfigStatus, validateClientRazorpayConfig } from "../../../lib/utils/razorpayValidation";
 
 // TypeScript interfaces
 interface VerificationStep {
@@ -35,12 +37,20 @@ interface ToastState {
   message: string;
 }
 
+// Declare Razorpay global type
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
 export default function GymPendingClient() {
   const searchParams = useSearchParams();
-  const gymId = searchParams.get("gymId") || "";
+  const gymId = searchParams?.get("gymId") || "";
   const [gymData, setGymData] = useState<GymData | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<string>("");
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
+  const [razorpayLoaded, setRazorpayLoaded] = useState(false);
   const [showToast, setShowToast] = useState<ToastState>({
     show: false,
     type: "info",
@@ -72,8 +82,10 @@ export default function GymPendingClient() {
 
   const createSubscriptionMutation =
     api.platform.subscription.create.useMutation();
-  const processPaymentMutation =
-    api.platform.subscription.processPayment.useMutation();
+  const createPaymentOrderMutation =
+    api.platform.subscription.createPaymentOrder.useMutation();
+  const verifyPaymentMutation =
+    api.platform.subscription.verifyPayment.useMutation();
 
   // Update gym data when query data changes
   useEffect(() => {
@@ -98,6 +110,51 @@ export default function GymPendingClient() {
     }
   }, [platformPlans, selectedPlan]);
 
+  // Helper function to show toast messages
+  const showToastMessage = useCallback(
+    (type: ToastState["type"], message: string) => {
+      setShowToast({ show: true, type, message });
+    },
+    []
+  );
+
+  // Load Razorpay script
+  useEffect(() => {
+    const loadRazorpayScript = () => {
+      return new Promise((resolve) => {
+        if (typeof window !== 'undefined' && window.Razorpay) {
+          console.log("Razorpay already loaded");
+          setRazorpayLoaded(true);
+          resolve(true);
+          return;
+        }
+
+        console.log("Loading Razorpay script...");
+
+        // Validate configuration before loading script
+        logRazorpayConfigStatus(false);
+        logClientConfig();
+
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.async = true;
+        script.onload = () => {
+          console.log("Razorpay script loaded successfully");
+          setRazorpayLoaded(true);
+          resolve(true);
+        };
+        script.onerror = (error) => {
+          console.error("Failed to load Razorpay script:", error);
+          showToastMessage("error", "Failed to load payment system. Please check your internet connection and try again.");
+          resolve(false);
+        };
+        document.body.appendChild(script);
+      });
+    };
+
+    loadRazorpayScript();
+  }, [showToastMessage]);
+
   // Handle status changes and show notifications
   useEffect(() => {
     if (gymData?.status === "ACTIVE") {
@@ -108,13 +165,7 @@ export default function GymPendingClient() {
     }
   }, [gymData?.status]);
 
-  // Helper function to show toast messages
-  const showToastMessage = useCallback(
-    (type: ToastState["type"], message: string) => {
-      setShowToast({ show: true, type, message });
-    },
-    []
-  );
+
 
   const handlePayment = async () => {
     if (
@@ -154,27 +205,116 @@ export default function GymPendingClient() {
         subscriptionId = subscriptionResult.data.id;
       }
 
-      // Process payment using new backend integration
-      const paymentResult = await processPaymentMutation.mutateAsync({
+      // Create Razorpay payment order
+      if (!subscriptionId) {
+        throw new Error("Subscription ID is required");
+      }
+
+      const orderResult = await createPaymentOrderMutation.mutateAsync({
         subscriptionId,
-        planId: selectedPlan,
-        amount: selectedPlanData.price,
       });
 
-      if (paymentResult.success) {
-        showToastMessage(
-          "success",
-          "🎉 Payment successful! Your gym has been submitted for approval and will be reviewed within 24-48 hours."
-        );
-        // Refetch gym status to get updated data
-        refetch();
-      } else {
-        throw new Error("Payment processing failed");
+      if (!orderResult.success || !orderResult.data) {
+        throw new Error("Failed to create payment order");
       }
+
+      const { orderId, amount, currency } = orderResult.data;
+
+      // Log client configuration for debugging
+      logClientConfig();
+
+      // Validate Razorpay configuration
+      const configValidation = validateClientRazorpayConfig();
+
+      if (!configValidation.isValid) {
+        console.error("Razorpay configuration errors:", configValidation.errors);
+        throw new Error(`Razorpay configuration error: ${configValidation.errors.join(', ')}`);
+      }
+
+      // Get Razorpay configuration using robust method
+      let razorpayConfig;
+      try {
+        razorpayConfig = getRazorpayClientConfig();
+      } catch (error) {
+        console.error("Failed to get Razorpay configuration:", error);
+        throw new Error("Razorpay is not properly configured. Please contact support.");
+      }
+
+      // Initialize Razorpay payment
+      const options = {
+        key: razorpayConfig.keyId,
+        amount: amount,
+        currency: currency,
+        name: "RepSet Platform",
+        description: `${selectedPlanData.name} Plan Subscription`,
+        order_id: orderId,
+        handler: async function (response: any) {
+          try {
+            // Ensure subscriptionId is defined
+            if (!subscriptionId) {
+              throw new Error("Subscription ID is missing");
+            }
+
+            // Verify payment
+            const verificationResult = await verifyPaymentMutation.mutateAsync({
+              subscriptionId,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+
+            if (verificationResult.success) {
+              showToastMessage(
+                "success",
+                "🎉 Payment successful! Your gym has been submitted for approval and will be reviewed within 24-48 hours."
+              );
+              // Refetch gym status to get updated data
+              refetch();
+            } else {
+              throw new Error("Payment verification failed");
+            }
+          } catch (verifyError) {
+            console.error("Payment verification failed:", verifyError);
+            showToastMessage("error", "Payment verification failed. Please contact support.");
+          } finally {
+            setIsPaymentLoading(false);
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            setIsPaymentLoading(false);
+            showToastMessage("info", "Payment cancelled by user.");
+          },
+        },
+        theme: {
+          color: "#dc2626", // red-600
+        },
+      };
+
+      // Check if Razorpay is loaded
+      if (!razorpayLoaded || !window.Razorpay) {
+        throw new Error("Razorpay SDK not loaded. Please refresh the page and try again.");
+      }
+
+      console.log("Initializing Razorpay with options:", {
+        ...options,
+        key: options.key ? `${options.key.substring(0, 8)}...` : 'undefined'
+      });
+
+      const rzp = new window.Razorpay(options);
+
+      // Add error handler for Razorpay initialization
+      rzp.on('payment.failed', function (response: any) {
+        console.error('Razorpay payment failed:', response);
+        showToastMessage("error", `Payment failed: ${response.error?.description || 'Unknown error'}`);
+        setIsPaymentLoading(false);
+      });
+
+      rzp.open();
+
     } catch (error) {
       console.error("Payment failed:", error);
       showToastMessage("error", "Payment failed. Please try again.");
-    } finally {
       setIsPaymentLoading(false);
     }
   };
@@ -455,7 +595,7 @@ export default function GymPendingClient() {
                   </div>
                   <button
                     onClick={handlePayment}
-                    disabled={isPaymentLoading}
+                    disabled={isPaymentLoading || !razorpayLoaded}
                     className="bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-3 rounded-lg font-semibold flex items-center gap-2 transition-colors whitespace-nowrap"
                   >
                     {isPaymentLoading ? (
@@ -465,12 +605,19 @@ export default function GymPendingClient() {
                         </div>
                         Processing...
                       </>
+                    ) : !razorpayLoaded ? (
+                      <>
+                        <div className="w-4 h-4 flex items-center justify-center">
+                          <i className="ri-loader-4-line animate-spin"></i>
+                        </div>
+                        Loading Payment...
+                      </>
                     ) : (
                       <>
                         <div className="w-4 h-4 flex items-center justify-center">
                           <i className="ri-bank-card-line"></i>
                         </div>
-                        Process Payment (Demo)
+                        Process Payment
                       </>
                     )}
                   </button>
@@ -778,6 +925,9 @@ export default function GymPendingClient() {
           </div>
         </div>
       </div>
+
+      {/* Debug Component */}
+      <RazorpayDebug />
     </div>
   );
 }

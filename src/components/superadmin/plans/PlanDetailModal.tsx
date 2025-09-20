@@ -73,22 +73,38 @@ export default function PlanDetailModal({ isOpen, onClose, plan }: PlanDetailMod
                                 <dl className="grid grid-cols-2 gap-4">
                                     <div>
                                         <dt className="text-sm text-gray-400">Price</dt>
-                                        <dd className="text-xl font-bold text-white">${plan.price}/{plan.duration}</dd>
+                                        <dd className="text-xl font-bold text-white">{plan.priceLabel}</dd>
+                                        <dd className="text-sm text-gray-400">{plan.durationLabel}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-sm text-gray-400">Trial Period</dt>
+                                        <dd className="text-lg text-white">{plan.trialDurationLabel}</dd>
                                     </div>
                                     <div>
                                         <dt className="text-sm text-gray-400">Gym Limit</dt>
-                                        <dd className="text-lg text-white">
-                                            {plan.gymLimit === -1 ? 'Unlimited' : plan.gymLimit} gyms
+                                        <dd className="text-lg text-white">{plan.gymLimitLabel}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-sm text-gray-400">Razorpay Integration</dt>
+                                        <dd className="text-sm text-white">
+                                            {plan.razorpayPlanId ? (
+                                                <div>
+                                                    <span className="text-green-400">✓ Integrated</span>
+                                                    <div className="text-xs text-gray-400 font-mono mt-1">{plan.razorpayPlanId}</div>
+                                                </div>
+                                            ) : (
+                                                <span className="text-gray-400">Not integrated</span>
+                                            )}
                                         </dd>
                                     </div>
                                     <div>
                                         <dt className="text-sm text-gray-400">Status</dt>
                                         <dd>
-                                            <span className={`px-2 py-1 rounded-full text-xs ${plan.status === 'active'
-                                                    ? 'bg-green-500/10 text-green-400'
-                                                    : 'bg-gray-500/10 text-gray-400'
+                                            <span className={`px-2 py-1 rounded-full text-xs ${plan.statusUi === 'active'
+                                                ? 'bg-green-500/10 text-green-400'
+                                                : 'bg-gray-500/10 text-gray-400'
                                                 }`}>
-                                                {plan.status}
+                                                {plan.statusUi}
                                             </span>
                                         </dd>
                                     </div>
@@ -202,8 +218,8 @@ export default function PlanDetailModal({ isOpen, onClose, plan }: PlanDetailMod
                                             </td>
                                             <td className="p-4">
                                                 <span className={`px-2 py-1 rounded-full text-xs ${sub.status === 'active'
-                                                        ? 'bg-green-500/10 text-green-400'
-                                                        : 'bg-red-500/10 text-red-400'
+                                                    ? 'bg-green-500/10 text-green-400'
+                                                    : 'bg-red-500/10 text-red-400'
                                                     }`}>
                                                     {sub.status}
                                                 </span>

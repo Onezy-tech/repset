@@ -17,49 +17,49 @@ export default function Sidebar({ isOpen, onClose, isMobile }: SidebarProps) {
       title: 'Dashboard',
       icon: 'ri-dashboard-line',
       href: '/admin/dashboard',
-      active: pathname.includes('/dashboard')
+      active: pathname?.includes('/dashboard') || false
     },
     {
       title: 'Members',
       icon: 'ri-group-line',
       href: '/admin/members',
-      active: pathname.includes('/members')
+      active: pathname?.includes('/members') || false
     },
     {
       title: 'Staff',
       icon: 'ri-user-star-line',
       href: '/admin/staff',
-      active: pathname.includes('/staff')
+      active: pathname?.includes('/staff') || false
     },
     {
       title: 'Plans',
       icon: 'ri-vip-crown-line',
       href: '/admin/plans',
-      active: pathname.includes('/plans')
+      active: pathname?.includes('/plans') || false
     },
     {
       title: 'Classes',
       icon: 'ri-calendar-event-line',
       href: '/admin/classes',
-      active: pathname.includes('/classes')
+      active: pathname?.includes('/classes') || false
     },
     {
       title: 'Equipment',
       icon: 'ri-tools-line',
       href: '/admin/equipment',
-      active: pathname.includes('/equipment')
+      active: pathname?.includes('/equipment') || false
     },
     {
       title: 'Reports',
       icon: 'ri-file-chart-line',
       href: '/admin/reports',
-      active: pathname.includes('/reports')
+      active: pathname?.includes('/reports') || false
     },
     {
       title: 'Settings',
       icon: 'ri-settings-3-line',
       href: '/admin/settings',
-      active: pathname.includes('/settings')
+      active: pathname?.includes('/settings') || false
     }
   ];
 
@@ -71,9 +71,8 @@ export default function Sidebar({ isOpen, onClose, isMobile }: SidebarProps) {
           x: isOpen || !isMobile ? 0 : -288,
         }}
         transition={{ duration: 0.3, ease: 'easeInOut' }}
-        className={`fixed left-0 top-0 h-full w-72 bg-gradient-to-b from-gray-900 to-gray-800 border-r border-gray-800/50 z-50 ${
-          isMobile ? 'lg:translate-x-0' : ''
-        }`}
+        className={`fixed left-0 top-0 h-full w-72 bg-gradient-to-b from-gray-900 to-gray-800 border-r border-gray-800/50 z-50 ${isMobile ? 'lg:translate-x-0' : ''
+          }`}
       >
         {/* Logo */}
         <div className="p-6 border-b border-gray-800/50">
@@ -100,11 +99,10 @@ export default function Sidebar({ isOpen, onClose, isMobile }: SidebarProps) {
               <Link
                 href={item.href}
                 onClick={() => isMobile && onClose()}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 group ${
-                  item.active
-                    ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                    : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
-                }`}
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 group ${item.active
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
+                  }`}
               >
                 <i className={`${item.icon} text-xl`}></i>
                 <span className="font-medium">{item.title}</span>

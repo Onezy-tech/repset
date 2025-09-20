@@ -202,7 +202,6 @@ export function cleanupTRPCRateLimiter(): void {
 export function getRateLimiterForProcedure(procedureName: string) {
     // Payment-related procedures
     if (procedureName.includes('payment') ||
-        procedureName.includes('processPayment') ||
         procedureName.includes('verifyPayment') ||
         procedureName.includes('createPaymentOrder')) {
         return paymentProcedureRateLimiter;

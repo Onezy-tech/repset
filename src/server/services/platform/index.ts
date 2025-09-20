@@ -2,7 +2,21 @@
 export * from "./gymStatusManagementService";
 export * from "./planService";
 export * from "./subscriptionService";
-export * from "./trialManagementService";
+
+// Trial management services (explicit exports to avoid conflicts)
+export {
+    createTrialManagementService,
+    type CreateTrialSubscriptionInput as BasicCreateTrialSubscriptionInput,
+    type TrialSubscriptionResult as BasicTrialSubscriptionResult
+} from "./trialManagementService";
+
+// Enhanced trial management services
+export {
+    createEnhancedTrialManagementService,
+    type CreateTrialSubscriptionInput as EnhancedCreateTrialSubscriptionInput,
+    type TrialSubscriptionResult as EnhancedTrialSubscriptionResult
+} from "./enhancedTrialManagementService";
+export * from "./multiGymManagementService";
 
 // Invoice services
 export * from "./invoiceNotificationService";
@@ -15,7 +29,6 @@ export * from "./webhookProcessorService";
 // Re-export Razorpay service for platform use
 export { RazorpayService, razorpayService } from "../../../lib/services/razorpay";
 export type {
-    OrderCreateInput, PaymentVerificationInput, PlatformPlan, RazorpayOrder, RazorpayPlan,
-    RazorpaySubscription, SubscriptionCreateInput
+    OrderCreateInput, PaymentVerificationInput, RazorpayOrder, RazorpayPlan, RazorpayPlatformPlanInput, RazorpaySubscription, SubscriptionCreateInput
 } from "../../../lib/services/razorpay";
 

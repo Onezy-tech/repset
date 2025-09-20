@@ -96,5 +96,6 @@
     "editor.wordWrap": "on"
 },
 "typescript.autoClosingTags": false,
-"references.preferredLocation": "view"
+"references.preferredLocation": "view",
+"html.autoClosingTags": false
 }

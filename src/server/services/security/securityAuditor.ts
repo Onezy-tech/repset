@@ -45,16 +45,114 @@ export class SecurityAuditor implements ISecurityAuditor {
     private getPrisma(): PrismaClientOrTransaction {
         return this.prismaClient || getDefaultPrisma();
     }
+
+    /**
+     * Resolve user ID to database ID, handling both database IDs and Clerk IDs
+     * @param userId User ID to resolve (could be database ID or Clerk ID)
+     * @returns Valid database user ID if exists, null otherwise
+     */
+    static async resolveUserId(userId: string): Promise<string | null> {
+        try {
+            // Skip validation for anonymous users
+            if (userId === 'anonymous' || !userId) {
+                return null;
+            }
+
+            const { prisma } = require("../../../db/index");
+
+            // First try to find by database ID (cuid format)
+            let user = await prisma.user.findUnique({
+                where: { id: userId },
+                select: { id: true }
+            });
+
+            if (user) {
+                return user.id;
+            }
+
+            // If not found, try to find by Clerk ID (in case userId is actually a clerkId)
+            if (userId.startsWith('user_')) {
+                user = await prisma.user.findUnique({
+                    where: { clerkId: userId },
+                    select: { id: true }
+                });
+
+                if (user) {
+                    return user.id;
+                }
+            }
+
+            return null;
+        } catch (error) {
+            console.error('Error resolving user ID:', error, { userId });
+            return null;
+        }
+    }
+
+    /**
+     * Validate that a user exists in the database
+     * @param userId User ID to validate (could be database ID or Clerk ID)
+     * @returns Valid database user ID if exists, null otherwise
+     */
+    private async validateUserId(userId: string): Promise<string | null> {
+        try {
+            // Skip validation for anonymous users
+            if (userId === 'anonymous' || !userId) {
+                return null;
+            }
+
+            const prisma = this.getPrisma();
+
+            // First try to find by database ID (cuid format)
+            let user = await prisma.user.findUnique({
+                where: { id: userId },
+                select: { id: true }
+            });
+
+            if (user) {
+                return user.id;
+            }
+
+            // If not found, try to find by Clerk ID (in case userId is actually a clerkId)
+            if (userId.startsWith('user_')) {
+                user = await prisma.user.findUnique({
+                    where: { clerkId: userId },
+                    select: { id: true }
+                });
+
+                if (user) {
+                    return user.id;
+                } else {
+                    console.warn(`User not found in database for Clerk ID: ${userId}. This may indicate the user exists in Clerk but hasn't been synced to the database yet.`);
+                }
+            }
+
+            return null;
+        } catch (error) {
+            console.error('Error validating user ID:', error, { userId });
+            return null;
+        }
+    }
+
+
     /**
      * Log a successful access event
      * @param event Security audit event details
      */
     async logAccess(event: SecurityAuditEvent): Promise<void> {
         try {
+            // Validate that the user exists before creating the audit log
+            const validUserId = await this.validateUserId(event.userId);
+            if (!validUserId) {
+                console.warn(`Security audit log skipped - user not found: ${event.userId}`);
+                console.warn('Event details:', JSON.stringify(event, null, 2));
+                return;
+            }
+
             const prisma = this.getPrisma();
             await prisma.securityAuditLog.create({
                 data: {
-                    userId: event.userId,
+                    userId: validUserId,
                     sessionId: this.extractSessionId(event),
                     action: event.action,
                     resource: event.resource,
@@ -90,10 +188,18 @@ export class SecurityAuditor implements ISecurityAuditor {
                 severity: this.escalateSeverity(event.severity)
             };
 
+            // Validate that the user exists before creating the audit log
+            const validUserId = await this.validateUserId(violationEvent.userId);
+            if (!validUserId) {
+                console.warn(`Security violation log skipped - user not found: ${violationEvent.userId}`);
+                console.warn('Event details:', JSON.stringify(violationEvent, null, 2));
+                return;
+            }
+
             const prisma = this.getPrisma();
             await prisma.securityAuditLog.create({
                 data: {
-                    userId: violationEvent.userId,
+                    userId: validUserId,
                     sessionId: this.extractSessionId(violationEvent),
                     action: violationEvent.action,
                     resource: violationEvent.resource,

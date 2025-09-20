@@ -1,4 +1,4 @@
-import { SubscriptionDashboard } from "@/components/subscription/SubscriptionDashboard";
+import { EnhancedSubscriptionDashboard } from "@/components/subscription/EnhancedSubscriptionDashboard";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -13,11 +13,11 @@ export default function SubscriptionDashboardPage() {
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold">Subscription Dashboard</h1>
                     <p className="text-muted-foreground mt-2">
-                        Manage your platform subscription, billing, and payment methods
+                        Manage your platform subscription, billing, and gym network
                     </p>
                 </div>
 
-                <SubscriptionDashboard />
+                <EnhancedSubscriptionDashboard />
             </div>
         </div>
     );

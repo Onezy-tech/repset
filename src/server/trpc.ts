@@ -527,9 +527,12 @@ const requireAdminRole = t.middleware(async ({ next, ctx, rawInput, path }) => {
   }
 
   // Log admin authentication attempt
+  // Use database user ID if available, otherwise use Clerk ID (validation will handle it)
+  const userId = ctx.user?.id || ctx.auth.userId || 'anonymous';
+
   await globalSecurityAuditor.logAccess({
     id: `admin_auth_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-    userId: ctx.auth.userId || 'anonymous',
+    userId,
     action: 'ADMIN_AUTH_ATTEMPT',
     resource: 'admin_endpoint',
     resourceId: path,
@@ -546,7 +549,7 @@ const requireAdminRole = t.middleware(async ({ next, ctx, rawInput, path }) => {
   if (!ctx.user) {
     await globalSecurityAuditor.logSecurityViolation({
       id: `admin_auth_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      userId: ctx.auth.userId || 'anonymous',
+      userId,
       action: 'ADMIN_AUTH_FAILED',
       resource: 'admin_endpoint',
       resourceId: path,
@@ -813,9 +816,12 @@ const securePermissionMiddleware = t.middleware(async ({ next, ctx, rawInput, pa
   }
 
   // Log authentication attempt with detailed context
+  // Use database user ID if available, otherwise use Clerk ID (validation will handle it)
+  const userId = ctx.user?.id || ctx.auth.userId || 'anonymous';
+
   await globalSecurityAuditor.logAccess({
     id: `auth_attempt_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-    userId: ctx.auth.userId || 'anonymous',
+    userId,
     action: 'AUTHENTICATION_ATTEMPT',
     resource: 'api_endpoint',
     resourceId: path,
@@ -833,7 +839,7 @@ const securePermissionMiddleware = t.middleware(async ({ next, ctx, rawInput, pa
     // Log authentication failure with detailed context
     await globalSecurityAuditor.logSecurityViolation({
       id: `auth_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      userId: ctx.auth.userId || 'anonymous',
+      userId,
       action: 'AUTHENTICATION_FAILED',
       resource: 'api_endpoint',
       resourceId: path,
@@ -1003,9 +1009,12 @@ export const secureSuperAdminProcedure = protectedProcedure
     const startTime = Date.now();
 
     // Log secure super admin authentication attempt
+    // Use database user ID if available, otherwise use Clerk ID (validation will handle it)
+    const userId = ctx.user?.id || ctx.auth.userId || 'anonymous';
+
     await globalSecurityAuditor.logAccess({
       id: `secure_superadmin_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      userId: ctx.auth.userId || 'anonymous',
+      userId,
       action: 'SECURE_SUPERADMIN_AUTH_ATTEMPT',
       resource: 'secure_superadmin_endpoint',
       resourceId: path,
@@ -1021,7 +1030,7 @@ export const secureSuperAdminProcedure = protectedProcedure
     if (!ctx.user) {
       await globalSecurityAuditor.logSecurityViolation({
         id: `secure_superadmin_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-        userId: ctx.auth.userId || 'anonymous',
+        userId,
         action: 'SECURE_SUPERADMIN_AUTH_FAILED',
         resource: 'secure_superadmin_endpoint',
         resourceId: path,

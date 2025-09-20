@@ -32,9 +32,12 @@ export class AuthenticationLogger {
     ): Promise<void> {
         const severity = this.getAttemptSeverity(procedureType);
 
+        // Use database user ID if available, otherwise use Clerk ID (validation will handle it)
+        const userId = context.userId || context.clerkId || 'anonymous';
+
         await this.securityAuditor.logAccess({
             id: `${procedureType.toLowerCase()}_attempt_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-            userId: context.clerkId || 'anonymous',
+            userId,
             action: `${procedureType}_AUTH_ATTEMPT`,
             resource: this.getResourceType(procedureType),
             resourceId: context.path,
@@ -87,9 +90,12 @@ export class AuthenticationLogger {
     ): Promise<void> {
         const severity = this.getFailureSeverity(procedureType, failureType);
 
+        // Use database user ID if available, otherwise use Clerk ID (validation will handle it)
+        const userId = context.userId || context.clerkId || 'anonymous';
+
         await this.securityAuditor.logSecurityViolation({
             id: `${procedureType.toLowerCase()}_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-            userId: context.userId || context.clerkId || 'anonymous',
+            userId,
             action: `${procedureType}_AUTH_FAILED`,
             resource: this.getResourceType(procedureType),
             resourceId: context.path,
@@ -118,9 +124,12 @@ export class AuthenticationLogger {
             this.securityAuditor.logSecurityViolation.bind(this.securityAuditor) :
             this.securityAuditor.logAccess.bind(this.securityAuditor);
 
+        // Use database user ID if available, otherwise use Clerk ID (validation will handle it)
+        const userId = context.userId || context.clerkId || 'anonymous';
+
         await logMethod({
             id: `session_${eventType.toLowerCase()}_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-            userId: context.userId || context.clerkId || 'anonymous',
+            userId,
             action: eventType,
             resource: 'session',
             resourceId: context.sessionId,
@@ -345,7 +354,10 @@ export class AuthenticationLogger {
     }
 }
 
+// Import security auditor
+import { securityAuditor } from "../services/security";
+
 // Export singleton instance
 export const authenticationLogger = new AuthenticationLogger(
-    require("../services/security").securityAuditor
+    securityAuditor
 );

@@ -21,7 +21,7 @@ import { CircuitBreaker, DEFAULT_RETRY_OPTIONS, RateLimiter, withRetry } from '.
 const Razorpay = require('razorpay');
 
 // Input types for service methods
-export interface PlatformPlan {
+export interface RazorpayPlatformPlanInput {
     id?: string;
     name: string;
     description?: string;
@@ -364,9 +364,41 @@ export class RazorpayService {
                 });
             });
         } catch (error) {
+            // Enhanced error logging for debugging
+            logger.error(`Razorpay ${operationName} operation failed`, {
+                error,
+                errorType: typeof error,
+                errorConstructor: error?.constructor?.name,
+                errorMessage: error instanceof Error ? error.message : String(error),
+                errorStack: error instanceof Error ? error.stack : undefined,
+                razorpayError: error && typeof error === 'object' && 'error' in error ? error.error : undefined,
+                context: fullContext
+            });
+
             const classification = ErrorClassifier.classifyRazorpayError(error);
+
+            // Better error message extraction
+            let errorMessage = "Unknown error";
+            if (error && typeof error === 'object') {
+                if ('error' in error && error.error && typeof error.error === 'object') {
+                    // Razorpay error structure
+                    const razorpayError = error.error as any;
+                    errorMessage = razorpayError.description || razorpayError.message || razorpayError.code || "Razorpay API error";
+                } else if ('message' in error && typeof error.message === 'string') {
+                    errorMessage = error.message;
+                } else {
+                    try {
+                        errorMessage = JSON.stringify(error);
+                    } catch {
+                        errorMessage = String(error);
+                    }
+                }
+            } else if (typeof error === 'string') {
+                errorMessage = error;
+            }
+
             const paymentError = new PaymentError(
-                `${operationName} failed: ${error instanceof Error ? error.message : String(error)}`,
+                `${operationName} failed: ${errorMessage}`,
                 classification.category,
                 classification.severity,
                 classification.retryable,
@@ -404,7 +436,7 @@ export class RazorpayService {
     /**
      * Create a subscription plan in Razorpay from PlatformPlan data
      */
-    async createPlan(planData: PlatformPlan): Promise<RazorpayPlan> {
+    async createPlan(planData: RazorpayPlatformPlanInput): Promise<RazorpayPlan> {
         this.ensureInitialized();
 
         return this.executeWithErrorHandling(
@@ -475,7 +507,7 @@ export class RazorpayService {
      * Update a subscription plan in Razorpay
      * Note: Razorpay doesn't support direct plan updates, so this creates a new plan
      */
-    async updatePlan(planId: string, updates: Partial<PlatformPlan>): Promise<RazorpayPlan> {
+    async updatePlan(planId: string, updates: Partial<RazorpayPlatformPlanInput>): Promise<RazorpayPlan> {
         this.ensureInitialized();
 
         return this.executeWithErrorHandling(
@@ -486,7 +518,7 @@ export class RazorpayService {
                 const existingPlan = await this.getPlan(planId);
 
                 // Create updated plan data by merging existing with updates
-                const updatedPlanData: PlatformPlan = {
+                const updatedPlanData: RazorpayPlatformPlanInput = {
                     name: updates.name || existingPlan.item.name,
                     description: updates.description || existingPlan.item.description,
                     price: updates.price !== undefined ? updates.price : (existingPlan.item.amount / 100),
@@ -558,9 +590,19 @@ export class RazorpayService {
 
         return this.executeWithErrorHandling(
             async () => {
-                logger.info('Creating Razorpay order', { amount: orderData.amount });
+                logger.info('Creating Razorpay order', {
+                    amount: orderData.amount,
+                    currency: orderData.currency,
+                    receipt: orderData.receipt,
+                    notes: orderData.notes
+                });
 
-                const order = await this.razorpay!.orders.create(orderData);
+                // Check if razorpay instance is available
+                if (!this.razorpay) {
+                    throw new Error('Razorpay instance is not initialized');
+                }
+
+                const order = await this.razorpay.orders.create(orderData);
 
                 logger.info('Razorpay order created successfully', { orderId: order.id });
                 return order as unknown as RazorpayOrder;
@@ -854,12 +896,20 @@ export class RazorpayService {
     }
 
     /**
-     * Generate a unique receipt ID for orders
+     * Generate a unique receipt ID for orders (max 40 characters for Razorpay)
      */
     generateReceiptId(prefix: string = 'order'): string {
-        const timestamp = Date.now();
+        const timestamp = Date.now().toString();
         const random = Math.random().toString(36).substring(2, 8);
-        return `${prefix}_${timestamp}_${random}`;
+
+        // Ensure total length doesn't exceed 40 characters
+        const maxPrefixLength = 40 - timestamp.length - random.length - 2; // 2 for underscores
+        const truncatedPrefix = prefix.length > maxPrefixLength ? prefix.substring(0, maxPrefixLength) : prefix;
+
+        const receiptId = `${truncatedPrefix}_${timestamp}_${random}`;
+
+        // Double-check length and truncate if necessary
+        return receiptId.length > 40 ? receiptId.substring(0, 40) : receiptId;
     }
 
     /**

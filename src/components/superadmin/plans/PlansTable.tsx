@@ -20,10 +20,12 @@ type ApiPlan = {
     id: string;
     name: string;
     price: string;                 // string from API
-    duration: number;              // months
+    duration: number;              // duration in days
+    trialDuration: number;         // trial duration in days
     description: string;
     gymLimit: number;              // -1 means unlimited
     features: string[];
+    razorpayPlanId: string | null; // Razorpay integration ID
     status: 'ACTIVE' | 'INACTIVE';
     activeSubscriptions: number;
     totalRevenue: number;
@@ -37,8 +39,10 @@ type UiPlan = {
     priceNumber: number;
     priceLabel: string;
     durationLabel: string;
+    trialDurationLabel: string;
     gymLimitLabel: string;
     features: string[];
+    razorpayPlanId: string | null;
     subscriptions: number;
     revenueLabel: string;
     statusRaw: 'ACTIVE' | 'INACTIVE';
@@ -65,15 +69,26 @@ export default function PlansTable() {
         const apiPlans: ApiPlan[] = data?.plans ?? [];
         return apiPlans.map((p) => {
             const priceNumber = Number(p.price) || 0;
+            const durationInDays = p.duration;
+            const trialDurationInDays = p.trialDuration || 0;
+
+            // Convert days to months for display (assuming 30 days = 1 month)
+            const durationInMonths = Math.round(durationInDays / 30);
+            const trialDurationInMonths = Math.round(trialDurationInDays / 30);
+
             return {
                 id: p.id,
                 name: p.name,
                 description: p.description,
                 priceNumber,
                 priceLabel: inr.format(priceNumber),
-                durationLabel: p.duration === 1 ? 'per month' : `per ${p.duration} months`,
+                durationLabel: durationInMonths === 1 ? 'per month' : `per ${durationInMonths} months`,
+                trialDurationLabel: trialDurationInDays === 0 ? 'No trial' :
+                    trialDurationInDays < 30 ? `${trialDurationInDays} days trial` :
+                        trialDurationInMonths === 1 ? '1 month trial' : `${trialDurationInMonths} months trial`,
                 gymLimitLabel: p.gymLimit === -1 ? 'Unlimited gyms' : `${p.gymLimit} gyms`,
                 features: p.features,
+                razorpayPlanId: p.razorpayPlanId,
                 subscriptions: p.activeSubscriptions ?? 0,
                 revenueLabel: inr.format(p.totalRevenue ?? 0),
                 statusRaw: p.status,
@@ -180,8 +195,9 @@ export default function PlansTable() {
                                     />
                                 </TableHead>
                                 <TableHead className="text-gray-300 font-medium">Plan Details</TableHead>
-                                <TableHead className="text-gray-300 font-medium">Pricing</TableHead>
+                                <TableHead className="text-gray-300 font-medium">Pricing & Trial</TableHead>
                                 <TableHead className="text-gray-300 font-medium">Limits</TableHead>
+                                <TableHead className="text-gray-300 font-medium">Integration</TableHead>
                                 <TableHead className="text-gray-300 font-medium">Subscriptions</TableHead>
                                 <TableHead className="text-gray-300 font-medium">Revenue</TableHead>
                                 <TableHead className="text-gray-300 font-medium">Status</TableHead>
@@ -229,10 +245,24 @@ export default function PlansTable() {
                                     <TableCell className="align-top">
                                         <div className="font-semibold text-white text-lg">{plan.priceLabel}</div>
                                         <div className="text-sm text-gray-400">{plan.durationLabel}</div>
+                                        <div className="text-xs text-blue-400 mt-1">{plan.trialDurationLabel}</div>
                                     </TableCell>
 
                                     <TableCell className="align-top">
                                         <div className="text-white">{plan.gymLimitLabel}</div>
+                                    </TableCell>
+
+                                    <TableCell className="align-top">
+                                        <div className="text-white">
+                                            {plan.razorpayPlanId ? (
+                                                <div>
+                                                    <div className="text-xs text-green-400">✓ Integrated</div>
+                                                    <div className="text-xs text-gray-400 font-mono">{plan.razorpayPlanId}</div>
+                                                </div>
+                                            ) : (
+                                                <div className="text-xs text-gray-400">Not integrated</div>
+                                            )}
+                                        </div>
                                     </TableCell>
 
                                     <TableCell className="align-top">
@@ -290,7 +320,7 @@ export default function PlansTable() {
 
                             {filteredPlans.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={8} className="p-8 text-center text-gray-400">
+                                    <TableCell colSpan={9} className="p-8 text-center text-gray-400">
                                         No plans found.
                                     </TableCell>
                                 </TableRow>

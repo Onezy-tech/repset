@@ -1,23 +1,34 @@
 import {
-  activatePlatformSubscription,
   cancelPlatformSubscription,
   createPlatformPayment,
-  createPlatformSubscription,
   createRazorpaySubscription,
-  createSubscriptionPaymentOrder,
   downgradePlatformSubscription,
   getPlatformSubscriptionByAdminId,
-  updatePaymentStatus,
-  upgradePlatformSubscription,
-  verifySubscriptionPayment
+  upgradePlatformSubscription
 } from "@/server/services/platform/subscriptionService";
-import { ApiResponse } from "@/types/types";
+import { ApiResponse, PlatformRole } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { getRateLimiterForProcedure } from "../../../../lib/middleware/tRPCRateLimiter";
 import { createAuditLogger } from "../../../../lib/security/auditLogger";
-import { createTrialManagementService } from "../../../services/platform";
+import { getEnhancedCacheService } from "../../../services/cache/enhancedCacheService";
+import { getCachedPermissionService } from "../../../services/permission/cachedPermissionService";
+import {
+  MultiGymManagementService,
+  createEnhancedTrialManagementService,
+  createTrialManagementService
+} from "../../../services/platform";
 import { protectedProcedure, router } from "../../trpc";
+
+// Helper function to validate platform admin role
+const validatePlatformAdmin = async (userId: string) => {
+  const permissionService = getCachedPermissionService();
+  try {
+    return await permissionService.validatePlatformRole(userId, PlatformRole.ADMIN);
+  } catch (error) {
+    return false;
+  }
+};
 
 // Helper function to create secured procedures with rate limiting and audit logging
 const createSecuredProcedure = (procedureName: string) => {
@@ -41,8 +52,46 @@ const createSecuredProcedure = (procedureName: string) => {
   });
 };
 
+// Helper function to create platform admin secured procedures
+const createPlatformAdminProcedure = (procedureName: string) => {
+  const rateLimiter = getRateLimiterForProcedure(procedureName);
+
+  return protectedProcedure.use(async (opts) => {
+    // Apply rate limiting
+    const rateLimitMiddleware = rateLimiter(opts);
+    await rateLimitMiddleware(() => Promise.resolve());
+
+    // Validate platform admin role
+    if (!opts.ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User not authenticated",
+      });
+    }
+
+    const isAdmin = await validatePlatformAdmin(opts.ctx.user.id);
+    if (!isAdmin) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Platform admin role required for subscription management",
+      });
+    }
+
+    // Create audit logger
+    const auditLogger = createAuditLogger(opts.ctx.prisma);
+
+    // Add audit logger to context
+    return opts.next({
+      ctx: {
+        ...opts.ctx,
+        auditLogger
+      }
+    });
+  });
+};
+
 export const subscriptionRouter = router({
-  create: createSecuredProcedure('create')
+  create: createPlatformAdminProcedure('create')
     .input(
       z.object({
         planId: z.string(),
@@ -67,19 +116,74 @@ export const subscriptionRouter = router({
         });
       }
 
-      const subscription = await createPlatformSubscription(ctx, {
-        planId: input.planId,
-        adminProfileId: adminProfile.id,
-      });
+      // Use enhanced trial management service for trial-first logic
+      const enhancedTrialService = createEnhancedTrialManagementService(ctx.prisma);
 
-      return {
-        success: true,
-        data: subscription,
-        message: "Platform subscription created successfully",
-      } as ApiResponse<typeof subscription>;
+      try {
+        // Log subscription creation attempt
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: 'pending',
+          action: 'CREATED',
+          performedBy: ctx.user.id,
+          reason: 'Platform subscription creation with trial-first logic',
+          metadata: {
+            procedure: 'create',
+            planId: input.planId,
+            adminProfileId: adminProfile.id,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        const subscription = await enhancedTrialService.createTrialSubscription({
+          planId: input.planId,
+          adminProfileId: adminProfile.id,
+        });
+
+        // Log successful subscription creation
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: subscription.id,
+          action: 'CREATED',
+          performedBy: ctx.user.id,
+          newValue: {
+            status: subscription.status,
+            trialStatus: subscription.trialStatus,
+            trialEndDate: subscription.trialEndDate
+          },
+          metadata: {
+            procedure: 'create',
+            planId: input.planId,
+            trialDuration: subscription.plan.trialDuration,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        return {
+          success: true,
+          data: subscription,
+          message: "Platform subscription created successfully with trial period",
+        } as ApiResponse<typeof subscription>;
+
+      } catch (error) {
+        // Log subscription creation failure
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: 'failed',
+          action: 'CREATED',
+          performedBy: ctx.user.id,
+          reason: `Subscription creation failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          metadata: {
+            procedure: 'create',
+            planId: input.planId,
+            adminProfileId: adminProfile.id,
+            error: error instanceof Error ? error.message : 'Unknown error',
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        throw error;
+      }
     }),
 
-  getMy: protectedProcedure.query(async ({ ctx }) => {
+  getMy: createPlatformAdminProcedure('getMy').query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new TRPCError({
         code: "UNAUTHORIZED",
@@ -98,15 +202,73 @@ export const subscriptionRouter = router({
       } as ApiResponse<null>;
     }
 
-    const subscription = await getPlatformSubscriptionByAdminId(
-      ctx,
-      adminProfile.id
-    );
+    // Use enhanced cache service with fallback to database query
+    const cacheService = getEnhancedCacheService();
+    const cacheKey = `platform_subscription:${adminProfile.id}`;
 
-    return {
-      success: true,
-      data: subscription,
-    } as ApiResponse<typeof subscription>;
+    try {
+      const result = await cacheService.get(
+        cacheKey,
+        async () => {
+          // Fallback function - direct database query
+          return await getPlatformSubscriptionByAdminId(ctx, adminProfile.id);
+        },
+        300 // 5 minutes TTL for subscription data
+      );
+
+      // Log cache performance for monitoring
+      if (result.fromCache) {
+        console.log('Platform subscription served from cache', {
+          adminProfileId: adminProfile.id,
+          cacheKey,
+          latency: result.latency
+        });
+      } else if (result.fromFallback) {
+        console.log('Platform subscription served from database fallback', {
+          adminProfileId: adminProfile.id,
+          cacheKey,
+          latency: result.latency,
+          redisAvailable: cacheService.isCacheAvailable()
+        });
+      }
+
+      return {
+        success: true,
+        data: result.data,
+      } as ApiResponse<typeof result.data>;
+
+    } catch (error) {
+      // Enhanced error handling for Redis failures
+      console.error('Platform subscription query failed', {
+        adminProfileId: adminProfile.id,
+        error: error instanceof Error ? error.message : 'Unknown error',
+        cacheAvailable: cacheService.isCacheAvailable()
+      });
+
+      // If cache service fails completely, fall back to direct database query
+      try {
+        const subscription = await getPlatformSubscriptionByAdminId(ctx, adminProfile.id);
+
+        console.warn('Platform subscription served via direct database query after cache failure', {
+          adminProfileId: adminProfile.id
+        });
+
+        return {
+          success: true,
+          data: subscription,
+        } as ApiResponse<typeof subscription>;
+      } catch (dbError) {
+        console.error('Database fallback also failed for platform subscription', {
+          adminProfileId: adminProfile.id,
+          dbError: dbError instanceof Error ? dbError.message : 'Unknown database error'
+        });
+
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve subscription data",
+        });
+      }
+    }
   }),
 
   // If you call this directly from FE, keep it strict (expects number)
@@ -140,8 +302,8 @@ export const subscriptionRouter = router({
       } as ApiResponse<typeof payment>;
     }),
 
-  // Create Razorpay payment order
-  createPaymentOrder: createSecuredProcedure('createPaymentOrder')
+  // Create Razorpay payment order (trial-aware)
+  createPaymentOrder: createPlatformAdminProcedure('createPaymentOrder')
     .input(
       z.object({
         subscriptionId: z.string(),
@@ -168,7 +330,9 @@ export const subscriptionRouter = router({
           }
         });
 
-        const order = await createSubscriptionPaymentOrder(ctx, input.subscriptionId);
+        // Use enhanced trial service for trial-aware payment order creation
+        const enhancedTrialService = createEnhancedTrialManagementService(ctx.prisma);
+        const order = await enhancedTrialService.createTrialPaymentOrder(input.subscriptionId);
 
         // Log successful payment order creation
         await ctx.auditLogger.logPaymentEvent({
@@ -182,6 +346,7 @@ export const subscriptionRouter = router({
           metadata: {
             procedure: 'createPaymentOrder',
             orderId: order.orderId,
+            trialAware: true,
             timestamp: new Date().toISOString()
           }
         });
@@ -189,7 +354,7 @@ export const subscriptionRouter = router({
         return {
           success: true,
           data: order,
-          message: "Payment order created successfully",
+          message: "Payment order created successfully for trial conversion",
         } as ApiResponse<typeof order>;
 
       } catch (error) {
@@ -210,8 +375,8 @@ export const subscriptionRouter = router({
       }
     }),
 
-  // Verify Razorpay payment and activate subscription
-  verifyPayment: createSecuredProcedure('verifyPayment')
+  // Verify Razorpay payment and activate subscription (trial-aware)
+  verifyPayment: createPlatformAdminProcedure('verifyPayment')
     .input(
       z.object({
         subscriptionId: z.string(),
@@ -240,12 +405,18 @@ export const subscriptionRouter = router({
             procedure: 'verifyPayment',
             orderId: input.razorpay_order_id,
             signature: input.razorpay_signature ? '[MASKED]' : undefined,
+            trialAware: true,
             timestamp: new Date().toISOString()
           }
         });
 
-        const result = await verifySubscriptionPayment(ctx, {
-          ...input,
+        // Use enhanced trial service for trial-aware payment verification
+        const enhancedTrialService = createEnhancedTrialManagementService(ctx.prisma);
+        const result = await enhancedTrialService.verifyTrialPayment({
+          subscriptionId: input.subscriptionId,
+          razorpay_order_id: input.razorpay_order_id,
+          razorpay_payment_id: input.razorpay_payment_id,
+          razorpay_signature: input.razorpay_signature,
         });
 
         if (!result.verified) {
@@ -260,6 +431,7 @@ export const subscriptionRouter = router({
             metadata: {
               procedure: 'verifyPayment',
               orderId: input.razorpay_order_id,
+              trialAware: true,
               timestamp: new Date().toISOString()
             }
           });
@@ -281,6 +453,7 @@ export const subscriptionRouter = router({
             procedure: 'verifyPayment',
             orderId: input.razorpay_order_id,
             subscriptionActivated: true,
+            trialConverted: true,
             timestamp: new Date().toISOString()
           }
         });
@@ -288,7 +461,7 @@ export const subscriptionRouter = router({
         return {
           success: true,
           data: result.subscription,
-          message: "Payment verified and subscription activated",
+          message: "Payment verified and trial converted to active subscription",
         } as ApiResponse<typeof result.subscription>;
 
       } catch (error) {
@@ -303,6 +476,7 @@ export const subscriptionRouter = router({
           metadata: {
             procedure: 'verifyPayment',
             orderId: input.razorpay_order_id,
+            trialAware: true,
             timestamp: new Date().toISOString()
           }
         });
@@ -336,7 +510,7 @@ export const subscriptionRouter = router({
     }),
 
   // Cancel subscription
-  cancelSubscription: createSecuredProcedure('cancelSubscription')
+  cancelSubscription: createPlatformAdminProcedure('cancelSubscription')
     .input(
       z.object({
         subscriptionId: z.string(),
@@ -469,75 +643,7 @@ export const subscriptionRouter = router({
       } as ApiResponse<typeof subscription>;
     }),
 
-  // Legacy processPayment method for backward compatibility (uses new Razorpay integration internally)
-  processPayment: protectedProcedure
-    .input(
-      z.object({
-        subscriptionId: z.string(),
-        planId: z.string(),
-        amount: z.coerce.number().finite().positive(),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      if (!ctx.user) {
-        throw new TRPCError({
-          code: "UNAUTHORIZED",
-          message: "User not authenticated",
-        });
-      }
 
-      try {
-        // Create Razorpay order
-        const order = await createSubscriptionPaymentOrder(ctx, input.subscriptionId);
-
-        // Simulate payment verification for backward compatibility
-        // In a real scenario, this would be called after actual Razorpay payment
-        const dummyPaymentId = `pay_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
-        const dummySignature = `sig_${Math.random().toString(36).slice(2, 18)}`;
-
-        // Create payment record
-        const payment = await createPlatformPayment(ctx, {
-          userId: ctx.user.id,
-          subscriptionId: input.subscriptionId,
-          amount: input.amount,
-          providerOrderId: order.orderId,
-          providerPaymentId: dummyPaymentId,
-          providerSignature: dummySignature,
-        });
-
-        // Mark payment as captured
-        await updatePaymentStatus(
-          ctx,
-          payment.id,
-          "CAPTURED",
-          dummyPaymentId,
-          dummySignature
-        );
-
-        // Activate subscription
-        const activatedSubscription = await activatePlatformSubscription(
-          ctx,
-          input.subscriptionId
-        );
-
-        return {
-          success: true,
-          data: {
-            payment: { ...payment, status: "CAPTURED" as const },
-            subscription: activatedSubscription,
-          },
-          message: "Payment processed successfully",
-        } as ApiResponse<{
-          payment: typeof payment & { status: "CAPTURED" };
-          subscription: typeof activatedSubscription;
-        }>;
-      } catch (error) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: `Payment processing failed: ${error instanceof Error ? error.message : "Unknown error"}`,
-        });
-      }
-    }),
 
   // Trial management endpoints
   startTrial: protectedProcedure
@@ -727,57 +833,160 @@ export const subscriptionRouter = router({
       } as ApiResponse<null>;
     }
 
-    const subscription = await ctx.prisma.platformSubscription.findUnique({
-      where: { adminProfileId: adminProfile.id },
-      include: {
-        plan: true,
-        payments: {
-          where: { status: "CAPTURED" },
-          orderBy: { createdAt: "desc" },
-          take: 5, // Last 5 payments
-        },
-      },
-    });
+    // Use enhanced cache service with fallback for subscription details
+    const cacheService = getEnhancedCacheService();
+    const cacheKey = `platform_subscription_details:${adminProfile.id}`;
 
-    if (!subscription) {
+    try {
+      const result = await cacheService.get(
+        cacheKey,
+        async () => {
+          // Fallback function - direct database query with includes
+          const subscription = await ctx.prisma.platformSubscription.findUnique({
+            where: { adminProfileId: adminProfile.id },
+            include: {
+              plan: true,
+              payments: {
+                where: { status: "CAPTURED" },
+                orderBy: { createdAt: "desc" },
+                take: 5, // Last 5 payments
+              },
+            },
+          });
+
+          if (!subscription) {
+            return null;
+          }
+
+          return {
+            id: subscription.id,
+            status: subscription.status,
+            trialStatus: subscription.trialStatus,
+            startDate: subscription.startDate,
+            trialEndDate: subscription.trialEndDate,
+            currentPeriodEnd: subscription.currentPeriodEnd,
+            nextBillingAt: subscription.nextBillingAt,
+            razorpaySubscriptionId: subscription.razorpaySubscriptionId,
+            plan: {
+              id: subscription.plan.id,
+              name: subscription.plan.name,
+              description: subscription.plan.description,
+              price: subscription.plan.price.toNumber().toString(),
+              duration: subscription.plan.duration,
+              trialDuration: subscription.plan.trialDuration,
+              gymLimit: subscription.plan.gymLimit,
+            },
+            recentPayments: subscription.payments.map((payment) => ({
+              id: payment.id,
+              amount: payment.amount,
+              finalAmount: payment.finalAmount,
+              status: payment.status,
+              createdAt: payment.createdAt,
+              providerPaymentId: payment.providerPaymentId,
+            })),
+          };
+        },
+        180 // 3 minutes TTL for detailed subscription data (shorter due to payment history)
+      );
+
+      // Log cache performance for monitoring
+      if (result.fromCache) {
+        console.log('Platform subscription details served from cache', {
+          adminProfileId: adminProfile.id,
+          cacheKey,
+          latency: result.latency
+        });
+      } else if (result.fromFallback) {
+        console.log('Platform subscription details served from database fallback', {
+          adminProfileId: adminProfile.id,
+          cacheKey,
+          latency: result.latency,
+          redisAvailable: cacheService.isCacheAvailable()
+        });
+      }
+
       return {
         success: true,
-        data: null,
-      } as ApiResponse<null>;
+        data: result.data,
+      } as ApiResponse<typeof result.data>;
+
+    } catch (error) {
+      // Enhanced error handling for Redis failures
+      console.error('Platform subscription details query failed', {
+        adminProfileId: adminProfile.id,
+        error: error instanceof Error ? error.message : 'Unknown error',
+        cacheAvailable: cacheService.isCacheAvailable()
+      });
+
+      // If cache service fails completely, fall back to direct database query
+      try {
+        const subscription = await ctx.prisma.platformSubscription.findUnique({
+          where: { adminProfileId: adminProfile.id },
+          include: {
+            plan: true,
+            payments: {
+              where: { status: "CAPTURED" },
+              orderBy: { createdAt: "desc" },
+              take: 5, // Last 5 payments
+            },
+          },
+        });
+
+        if (!subscription) {
+          return {
+            success: true,
+            data: null,
+          } as ApiResponse<null>;
+        }
+
+        const subscriptionDetails = {
+          id: subscription.id,
+          status: subscription.status,
+          trialStatus: subscription.trialStatus,
+          startDate: subscription.startDate,
+          trialEndDate: subscription.trialEndDate,
+          currentPeriodEnd: subscription.currentPeriodEnd,
+          nextBillingAt: subscription.nextBillingAt,
+          razorpaySubscriptionId: subscription.razorpaySubscriptionId,
+          plan: {
+            id: subscription.plan.id,
+            name: subscription.plan.name,
+            description: subscription.plan.description,
+            price: subscription.plan.price.toNumber().toString(),
+            duration: subscription.plan.duration,
+            trialDuration: subscription.plan.trialDuration,
+            gymLimit: subscription.plan.gymLimit,
+          },
+          recentPayments: subscription.payments.map((payment) => ({
+            id: payment.id,
+            amount: payment.amount,
+            finalAmount: payment.finalAmount,
+            status: payment.status,
+            createdAt: payment.createdAt,
+            providerPaymentId: payment.providerPaymentId,
+          })),
+        };
+
+        console.warn('Platform subscription details served via direct database query after cache failure', {
+          adminProfileId: adminProfile.id
+        });
+
+        return {
+          success: true,
+          data: subscriptionDetails,
+        } as ApiResponse<typeof subscriptionDetails>;
+      } catch (dbError) {
+        console.error('Database fallback also failed for platform subscription details', {
+          adminProfileId: adminProfile.id,
+          dbError: dbError instanceof Error ? dbError.message : 'Unknown database error'
+        });
+
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve subscription details",
+        });
+      }
     }
-
-    const subscriptionDetails = {
-      id: subscription.id,
-      status: subscription.status,
-      trialStatus: subscription.trialStatus,
-      startDate: subscription.startDate,
-      trialEndDate: subscription.trialEndDate,
-      currentPeriodEnd: subscription.currentPeriodEnd,
-      nextBillingAt: subscription.nextBillingAt,
-      razorpaySubscriptionId: subscription.razorpaySubscriptionId,
-      plan: {
-        id: subscription.plan.id,
-        name: subscription.plan.name,
-        description: subscription.plan.description,
-        price: subscription.plan.price.toNumber().toString(),
-        duration: subscription.plan.duration,
-        trialDuration: subscription.plan.trialDuration,
-        gymLimit: subscription.plan.gymLimit,
-      },
-      recentPayments: subscription.payments.map((payment) => ({
-        id: payment.id,
-        amount: payment.amount,
-        finalAmount: payment.finalAmount,
-        status: payment.status,
-        createdAt: payment.createdAt,
-        providerPaymentId: payment.providerPaymentId,
-      })),
-    };
-
-    return {
-      success: true,
-      data: subscriptionDetails,
-    } as ApiResponse<typeof subscriptionDetails>;
   }),
 
   // Check if user is eligible for trial
@@ -909,6 +1118,308 @@ export const subscriptionRouter = router({
       success: true,
       data: formattedPlans,
     } as ApiResponse<typeof formattedPlans>;
+  }),
+
+  // Multi-gym management endpoints
+  checkGymEligibility: createPlatformAdminProcedure('checkGymEligibility').query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User not authenticated",
+      });
+    }
+
+    const adminProfile = await ctx.prisma.adminProfile.findUnique({
+      where: { userId: ctx.user.id },
+    });
+
+    if (!adminProfile) {
+      return {
+        success: true,
+        data: {
+          canRegister: false,
+          hasActiveSubscription: false,
+          currentGymCount: 0,
+          gymLimit: 0,
+          reason: "No admin profile found",
+        },
+      } as ApiResponse<{
+        canRegister: boolean;
+        hasActiveSubscription: boolean;
+        currentGymCount: number;
+        gymLimit: number;
+        reason: string;
+      }>;
+    }
+
+    const multiGymService = new MultiGymManagementService(ctx.prisma);
+    const eligibility = await multiGymService.checkGymRegistrationEligibility(adminProfile.id);
+
+    return {
+      success: true,
+      data: eligibility,
+    } as ApiResponse<typeof eligibility>;
+  }),
+
+  registerGymUnderSubscription: createPlatformAdminProcedure('registerGymUnderSubscription')
+    .input(
+      z.object({
+        gymData: z.object({
+          name: z.string().min(1),
+          address: z.string().min(1),
+          phone: z.string().optional(),
+          email: z.string().email().optional(),
+          timezone: z.string(),
+          description: z.string().optional(),
+          latitude: z.number().optional(),
+          longitude: z.number().optional(),
+        }),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (!ctx.user) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "User not authenticated",
+        });
+      }
+
+      const adminProfile = await ctx.prisma.adminProfile.findUnique({
+        where: { userId: ctx.user.id },
+      });
+
+      if (!adminProfile) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Admin profile not found",
+        });
+      }
+
+      try {
+        // Log gym registration attempt
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: 'pending',
+          action: 'CREATED',
+          performedBy: ctx.user.id,
+          reason: 'Multi-gym registration under existing subscription',
+          metadata: {
+            procedure: 'registerGymUnderSubscription',
+            adminProfileId: adminProfile.id,
+            gymName: input.gymData.name,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        const multiGymService = new MultiGymManagementService(ctx.prisma);
+        const result = await multiGymService.registerGymUnderSubscription({
+          adminProfileId: adminProfile.id,
+          gymData: input.gymData,
+        });
+
+        // Log successful gym registration
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: result.subscriptionId || 'none',
+          action: 'CREATED',
+          performedBy: ctx.user.id,
+          newValue: {
+            gymId: result.gymId,
+            gymStatus: result.gymStatus,
+            inheritedFromSubscription: result.inheritedFromSubscription
+          },
+          metadata: {
+            procedure: 'registerGymUnderSubscription',
+            gymName: input.gymData.name,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        return {
+          success: true,
+          data: result,
+          message: result.message,
+        } as ApiResponse<typeof result>;
+
+      } catch (error) {
+        // Log gym registration failure
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: 'failed',
+          action: 'CREATED',
+          performedBy: ctx.user.id,
+          reason: `Gym registration failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          metadata: {
+            procedure: 'registerGymUnderSubscription',
+            adminProfileId: adminProfile.id,
+            gymName: input.gymData.name,
+            error: error instanceof Error ? error.message : 'Unknown error',
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        throw error;
+      }
+    }),
+
+  // Trial expiry management
+  handleTrialExpiry: createPlatformAdminProcedure('handleTrialExpiry')
+    .input(
+      z.object({
+        subscriptionId: z.string(),
+        gracePeriodDays: z.number().min(0).max(30).default(3),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (!ctx.user) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "User not authenticated",
+        });
+      }
+
+      try {
+        // Log trial expiry handling attempt
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: input.subscriptionId,
+          action: 'STATUS_CHANGED',
+          performedBy: ctx.user.id,
+          reason: 'Manual trial expiry handling',
+          metadata: {
+            procedure: 'handleTrialExpiry',
+            gracePeriodDays: input.gracePeriodDays,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        const enhancedTrialService = createEnhancedTrialManagementService(ctx.prisma);
+        const result = await enhancedTrialService.handleTrialExpiry(
+          input.subscriptionId,
+          input.gracePeriodDays
+        );
+
+        // Log trial expiry handling result
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: input.subscriptionId,
+          action: 'STATUS_CHANGED',
+          performedBy: ctx.user.id,
+          newValue: {
+            action: result.action,
+            paymentAttempted: result.paymentAttempted,
+            paymentSuccessful: result.paymentSuccessful
+          },
+          metadata: {
+            procedure: 'handleTrialExpiry',
+            message: result.message,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        return {
+          success: true,
+          data: result,
+          message: result.message,
+        } as ApiResponse<typeof result>;
+
+      } catch (error) {
+        // Log trial expiry handling failure
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: input.subscriptionId,
+          action: 'STATUS_CHANGED',
+          performedBy: ctx.user.id,
+          reason: `Trial expiry handling failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          metadata: {
+            procedure: 'handleTrialExpiry',
+            error: error instanceof Error ? error.message : 'Unknown error',
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        throw error;
+      }
+    }),
+
+  // Get multi-gym status for admin
+  getMultiGymStatus: createPlatformAdminProcedure('getMultiGymStatus').query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "User not authenticated",
+      });
+    }
+
+    const adminProfile = await ctx.prisma.adminProfile.findUnique({
+      where: { userId: ctx.user.id },
+    });
+
+    if (!adminProfile) {
+      return {
+        success: true,
+        data: {
+          gyms: [],
+          subscription: null,
+          totalGyms: 0,
+        },
+      } as ApiResponse<{
+        gyms: never[];
+        subscription: null;
+        totalGyms: number;
+      }>;
+    }
+
+    // Get subscription and associated gyms
+    const subscription = await ctx.prisma.platformSubscription.findUnique({
+      where: { adminProfileId: adminProfile.id },
+      include: { plan: true },
+    });
+
+    const gyms = await ctx.prisma.gym.findMany({
+      where: {
+        OR: [
+          {
+            creatorId: adminProfile.id
+          },
+          {
+            admins: {
+              some: {
+                id: adminProfile.id
+              }
+            }
+          }
+        ]
+      },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        createdAt: true,
+        address: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const subscriptionData = subscription ? {
+      id: subscription.id,
+      status: subscription.status,
+      trialStatus: subscription.trialStatus,
+      trialEndDate: subscription.trialEndDate,
+      plan: {
+        id: subscription.plan.id,
+        name: subscription.plan.name,
+        gymLimit: subscription.plan.gymLimit,
+        price: subscription.plan.price.toNumber().toString(),
+      },
+    } : null;
+
+    return {
+      success: true,
+      data: {
+        gyms,
+        subscription: subscriptionData,
+        totalGyms: gyms.length,
+      },
+    } as ApiResponse<{
+      gyms: typeof gyms;
+      subscription: typeof subscriptionData;
+      totalGyms: number;
+    }>;
   }),
 
 

@@ -27,7 +27,7 @@ import { ErrorState, LoadingSpinner } from "./ui";
 
 function ProfilePage() {
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<Profile | null>(null);
@@ -188,18 +188,18 @@ function ProfilePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {/* Check-in Status Card */}
                 <div className={`rounded-lg p-4 border transition-all duration-200 ${attendanceStats.todayCheckIn
-                    ? 'bg-green-500/10 border-green-500/30 hover:border-green-500/50'
-                    : 'bg-gray-800/30 border-gray-700/50 hover:border-gray-600/50'
+                  ? 'bg-green-500/10 border-green-500/30 hover:border-green-500/50'
+                  : 'bg-gray-800/30 border-gray-700/50 hover:border-gray-600/50'
                   }`}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${attendanceStats.todayCheckIn
-                          ? 'bg-green-500/10 border-green-500/20'
-                          : 'bg-gray-500/10 border-gray-500/20'
+                        ? 'bg-green-500/10 border-green-500/20'
+                        : 'bg-gray-500/10 border-gray-500/20'
                         }`}>
                         <i className={`text-lg ${attendanceStats.todayCheckIn
-                            ? 'ri-calendar-check-fill text-green-400'
-                            : 'ri-calendar-line text-gray-400'
+                          ? 'ri-calendar-check-fill text-green-400'
+                          : 'ri-calendar-line text-gray-400'
                           }`}></i>
                       </div>
                       <div>

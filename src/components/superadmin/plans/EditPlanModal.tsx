@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 interface EditPlanModalProps {
     isOpen: boolean;
@@ -15,8 +15,10 @@ export default function EditPlanModal({ isOpen, onClose, plan }: EditPlanModalPr
         description: '',
         price: '',
         duration: 'monthly',
+        trialDuration: '',
         gymLimit: '',
         features: [] as string[],
+        razorpayPlanId: '',
         status: 'active'
     });
 
@@ -45,11 +47,13 @@ export default function EditPlanModal({ isOpen, onClose, plan }: EditPlanModalPr
             setFormData({
                 name: plan.name || '',
                 description: plan.description || '',
-                price: plan.price?.toString() || '',
-                duration: plan.duration || 'monthly',
+                price: plan.priceNumber?.toString() || '',
+                duration: plan.durationLabel || 'monthly',
+                trialDuration: plan.trialDurationLabel || '',
                 gymLimit: plan.gymLimit === -1 ? '' : plan.gymLimit?.toString() || '',
                 features: plan.features || [],
-                status: plan.status || 'active'
+                razorpayPlanId: plan.razorpayPlanId || '',
+                status: plan.statusUi || 'active'
             });
         }
     }, [plan]);
@@ -143,6 +147,9 @@ export default function EditPlanModal({ isOpen, onClose, plan }: EditPlanModalPr
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
                             </select>
+                            <p className="text-xs text-gray-400 mt-1">
+                                Active plans are available for new subscriptions
+                            </p>
                         </div>
                     </div>
 
@@ -184,6 +191,19 @@ export default function EditPlanModal({ isOpen, onClose, plan }: EditPlanModalPr
                         </div>
                     </div>
 
+                    {/* Trial Duration */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">Trial Duration (days)</label>
+                        <input
+                            type="number"
+                            value={formData.trialDuration}
+                            onChange={(e) => setFormData(prev => ({ ...prev, trialDuration: e.target.value }))}
+                            className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400"
+                            min="0"
+                            placeholder="Enter trial duration in days (0 for no trial)"
+                        />
+                    </div>
+
                     {/* Gym Limit */}
                     <div>
                         <label className="block text-sm font-medium text-gray-300 mb-2">Gym Limit</label>
@@ -204,6 +224,22 @@ export default function EditPlanModal({ isOpen, onClose, plan }: EditPlanModalPr
                                 Unlimited
                             </button>
                         </div>
+                    </div>
+
+                    {/* Razorpay Integration */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">Razorpay Plan ID</label>
+                        <input
+                            type="text"
+                            value={formData.razorpayPlanId}
+                            onChange={(e) => setFormData(prev => ({ ...prev, razorpayPlanId: e.target.value }))}
+                            className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400"
+                            placeholder="Razorpay plan ID (auto-generated on creation)"
+                            readOnly
+                        />
+                        <p className="text-xs text-gray-400 mt-1">
+                            This field is automatically populated when the plan is created in Razorpay
+                        </p>
                     </div>
 
                     {/* Features */}

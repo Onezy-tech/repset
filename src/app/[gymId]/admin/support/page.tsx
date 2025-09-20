@@ -14,7 +14,7 @@ import { toast } from "sonner";
 export default function AdminSupportPage() {
   const params = useParams();
   const router = useRouter();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // State for filters and modal
   const [filters, setFilters] = useState({

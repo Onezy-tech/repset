@@ -363,6 +363,50 @@ describe('Subscription Service Integration Tests', () => {
             });
             expect(unchangedSubscription?.status).toBe(SubscriptionStatus.INACTIVE);
         });
+
+        it('should not activate subscription for failed payment', async () => {
+            const { razorpayService } = await import('@/lib/services/razorpay');
+
+            // Mock payment verification success but payment status as failed
+            vi.mocked(razorpayService.verifyPayment).mockResolvedValue(true);
+            vi.mocked(razorpayService.getPayment).mockResolvedValue({
+                id: 'pay_test123',
+                status: 'failed', // Payment failed
+                amount: 299900,
+                currency: 'INR',
+                order_id: 'order_test123'
+            });
+
+            // Create subscription
+            const subscription = await createPlatformSubscription(ctx, {
+                planId: basicPlanId,
+                adminProfileId: testAdminProfileId,
+            });
+
+            // Attempt payment verification
+            const verificationResult = await verifySubscriptionPayment(ctx, {
+                subscriptionId: subscription.id,
+                razorpay_order_id: 'order_test123',
+                razorpay_payment_id: 'pay_test123',
+                razorpay_signature: 'valid_sig',
+            });
+
+            expect(verificationResult.verified).toBe(false);
+
+            // Verify subscription remains inactive
+            const unchangedSubscription = await prisma.platformSubscription.findUnique({
+                where: { id: subscription.id },
+            });
+            expect(unchangedSubscription?.status).toBe(SubscriptionStatus.INACTIVE);
+
+            // Verify gym status remains pending
+            const gyms = await prisma.gym.findMany({
+                where: { creatorId: testAdminProfileId },
+            });
+            gyms.forEach(gym => {
+                expect(gym.status).not.toBe(GymStatus.ACTIVE);
+            });
+        });
     });
 
     describe('Subscription Cancellation Flow', () => {

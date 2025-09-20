@@ -13,7 +13,7 @@ import { useState } from "react";
 export function PaymentPageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const subscriptionId = searchParams.get("subscriptionId");
+    const subscriptionId = searchParams?.get("subscriptionId");
     const [paymentError, setPaymentError] = useState<string | null>(null);
 
     const { data: subscriptionData, isLoading } = api.platform.subscription.getSubscriptionDetails.useQuery(

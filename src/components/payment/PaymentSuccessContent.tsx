@@ -25,10 +25,10 @@ export function PaymentSuccessContent({
     const searchParams = useSearchParams();
 
     // Get data from URL params if not provided as props
-    const finalPaymentId = paymentId || searchParams.get("paymentId");
-    const finalSubscriptionId = subscriptionId || searchParams.get("subscriptionId");
-    const finalPlanName = planName || searchParams.get("planName");
-    const finalAmount = amount || Number(searchParams.get("amount"));
+    const finalPaymentId = paymentId || searchParams?.get("paymentId");
+    const finalSubscriptionId = subscriptionId || searchParams?.get("subscriptionId");
+    const finalPlanName = planName || searchParams?.get("planName");
+    const finalAmount = amount || Number(searchParams?.get("amount") || "0");
 
     useEffect(() => {
         // Trigger confetti animation

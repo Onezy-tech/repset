@@ -122,7 +122,7 @@ export const renderEmailTemplate = async (
   try {
     // If you're using @react-email/render, uncomment this:
     // const html = render(template);
-    
+
     // For now, we'll use a simple approach
     const html = template.toString();
     return {

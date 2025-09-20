@@ -3,6 +3,8 @@
  */
 import { AppRouter } from "@/server/api/root";
 // Removed unused imports: TicketNote, TicketParticipant, TicketPriority (replaced by simplified support system)
+import { PlatformPlanStatus } from "@prisma/client";
+import { Decimal } from "@prisma/client/runtime/library";
 import { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 
 /**
@@ -359,12 +361,13 @@ export interface PlatformPlan {
   id: string;
   name: string;
   description?: string;
-  price: number;
+  price: Decimal;
   duration: number;
   trialDuration: number;
   gymLimit: number;
   features: string[];
-  status: string;
+  razorpayPlanId?: string;
+  status: PlatformPlanStatus;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -10,8 +10,13 @@ export async function initializeCacheSystem(): Promise<void> {
     try {
         console.log('Initializing cache system...');
 
-        // Initialize Redis connection
-        await initializePermissionCache();
+        // Initialize Redis connection with timeout
+        const initPromise = initializePermissionCache();
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Redis connection timeout')), 5000)
+        );
+
+        await Promise.race([initPromise, timeoutPromise]);
         console.log('✓ Permission cache initialized');
 
         // Initialize cached permission service
@@ -29,6 +34,16 @@ export async function initializeCacheSystem(): Promise<void> {
         // Don't throw - the application should still work without cache
         // but log the error for monitoring
         console.warn('Application will continue without caching. Performance may be degraded.');
+
+        // Ensure the permission cache is marked as disconnected
+        try {
+            const { getPermissionCache } = await import('./permissionCache');
+            const cache = getPermissionCache();
+            // Force disconnect to ensure clean state
+            await cache.disconnect();
+        } catch (cleanupError) {
+            console.error('Error during cache cleanup:', cleanupError);
+        }
     }
 }
 

@@ -39,7 +39,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 }) => {
   const [showShareModal, setShowShareModal] = useState(false);
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // Get the most recent subscription (or the active one if it exists)
   const currentSubscription = subscriptions.find(
