@@ -5,6 +5,7 @@ import { api } from '@/trpc';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
+import { BulkMessageModal } from '../../whatsapp';
 import MemberCard from './MemberCard';
 import MemberTableRow from './MemberTableRow';
 import PaymentRecordingModal from './PaymentRecordingModal';
@@ -108,8 +109,17 @@ export default function MembersDirectory({
   const [selectedMemberForSubscription, setSelectedMemberForSubscription] = useState<string | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedMemberForPayment, setSelectedMemberForPayment] = useState<string | null>(null);
+  const [showBulkMessageModal, setShowBulkMessageModal] = useState(false);
   const params = useParams();
   const gymId = params.gymId as string;
+
+  // Check WhatsApp connection status
+  const { data: whatsappStatus } = api.admin.whatsapp.isReady.useQuery(
+    { gymId },
+    { enabled: !!gymId }
+  );
+
+  const isWhatsAppReady = whatsappStatus?.success && whatsappStatus.data.isReady;
 
   // Fetch members data from API
   const { data: membersData, isLoading, error } = api.gym.members.getMembers.useQuery(
@@ -134,7 +144,7 @@ export default function MembersDirectory({
       id: apiMember.id,
       name: apiMember.user?.name || 'Unknown',
       email: apiMember.user?.email || '',
-      phone: undefined, // Phone not available in current API response
+      phone: apiMember.user?.phone || undefined, // Get phone from user data
       avatar: apiMember.user?.imageUrl || apiMember.avatar || undefined,
       joinDate: apiMember.joinDate,
       plan: apiMember.plan ? {
@@ -316,6 +326,31 @@ export default function MembersDirectory({
     setSelectedMemberForPayment(null);
   };
 
+  const handleBulkWhatsAppMessage = () => {
+    if (selectedMembers.length > 0 && isWhatsAppReady) {
+      setShowBulkMessageModal(true);
+    }
+  };
+
+  const handleCloseBulkMessageModal = () => {
+    setShowBulkMessageModal(false);
+  };
+
+  // Get selected members data for bulk message modal
+  const selectedMembersData = useMemo(() => {
+    const result = allMembers
+      .filter(member => selectedMembers.includes(member.id))
+      .map(member => ({
+        id: member.id,
+        name: member.name,
+        phone: member.phone,
+      }));
+
+
+
+    return result;
+  }, [allMembers, selectedMembers]);
+
   // Loading state
   if (isLoading) {
     return (
@@ -452,9 +487,21 @@ export default function MembersDirectory({
                   <i className="ri-money-dollar-circle-line mr-2"></i>
                   Record Payments
                 </button>
+                <button
+                  onClick={handleBulkWhatsAppMessage}
+                  disabled={!isWhatsAppReady}
+                  className={`px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${isWhatsAppReady
+                      ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
+                      : 'bg-gray-500/20 text-gray-500 cursor-not-allowed'
+                    }`}
+                  title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
+                >
+                  <i className="ri-whatsapp-line mr-2"></i>
+                  WhatsApp Message
+                </button>
                 <button className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
                   <i className="ri-mail-send-line mr-2"></i>
-                  Send Notification
+                  Send Email
                 </button>
                 <button className="px-3 py-1.5 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
                   <i className="ri-download-line mr-2"></i>
@@ -564,6 +611,7 @@ export default function MembersDirectory({
                         onMemberClick={onMemberSelect}
                         onSubscriptionManage={handleSubscriptionManage}
                         onPaymentRecord={handlePaymentRecord}
+                        gymId={gymId}
                         index={index}
                       />
                     ))}
@@ -593,6 +641,7 @@ export default function MembersDirectory({
                     onMemberClick={onMemberSelect}
                     onSubscriptionManage={handleSubscriptionManage}
                     onPaymentRecord={handlePaymentRecord}
+                    gymId={gymId}
                     index={index}
                   />
                 ))}
@@ -658,6 +707,14 @@ export default function MembersDirectory({
         }
         onClose={handleClosePaymentModal}
         onSuccess={handlePaymentSuccess}
+      />
+
+      {/* Bulk WhatsApp Message Modal */}
+      <BulkMessageModal
+        isOpen={showBulkMessageModal}
+        onClose={handleCloseBulkMessageModal}
+        gymId={gymId}
+        selectedMembers={selectedMembersData}
       />
     </motion.div>
   );

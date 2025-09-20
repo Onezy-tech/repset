@@ -1,6 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { SingleMessageModal } from '../../whatsapp';
+import { api } from '../../../../trpc';
 
 interface MemberTableRowProps {
     member: {
@@ -30,6 +33,7 @@ interface MemberTableRowProps {
     onMemberClick: (memberId: string) => void;
     onSubscriptionManage?: (memberId: string) => void;
     onPaymentRecord?: (memberId: string) => void;
+    gymId: string;
     index: number;
 }
 
@@ -41,8 +45,19 @@ export default function MemberTableRow({
     onMemberClick,
     onSubscriptionManage,
     onPaymentRecord,
+    gymId,
     index
 }: MemberTableRowProps) {
+    const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
+
+    // Check WhatsApp connection status
+    const { data: whatsappStatus } = api.admin.whatsapp.isReady.useQuery(
+        { gymId },
+        { enabled: !!gymId }
+    );
+
+    const isWhatsAppReady = whatsappStatus?.success && whatsappStatus.data.isReady;
+
     const getStatusColor = (status: string) => {
         switch (status?.toLowerCase()) {
             case 'active': return 'bg-green-500/20 text-green-400 border-green-500/30';
@@ -219,14 +234,33 @@ export default function MemberTableRow({
                     )}
 
                     <button
-                        onClick={(e) => e.stopPropagation()}
-                        className="p-1.5 text-gray-400 hover:text-blue-400 hover:bg-blue-500/10 rounded transition-all duration-200"
-                        title="Send Message"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (isWhatsAppReady) {
+                                setIsMessageModalOpen(true);
+                            }
+                        }}
+                        disabled={!isWhatsAppReady}
+                        className={`p-1.5 rounded transition-all duration-200 ${isWhatsAppReady
+                                ? 'text-gray-400 hover:text-green-400 hover:bg-green-500/10'
+                                : 'text-gray-600 cursor-not-allowed'
+                            }`}
+                        title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
                     >
-                        <i className="ri-mail-line"></i>
+                        <i className="ri-whatsapp-line"></i>
                     </button>
                 </div>
             </td>
+
+            {/* WhatsApp Message Modal */}
+            <SingleMessageModal
+                isOpen={isMessageModalOpen}
+                onClose={() => setIsMessageModalOpen(false)}
+                gymId={gymId}
+                memberId={member.id}
+                memberName={member.name}
+                memberPhone={member.phone}
+            />
         </motion.tr>
     );
 }

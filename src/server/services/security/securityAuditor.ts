@@ -52,6 +52,19 @@ export class SecurityAuditor implements ISecurityAuditor {
     async logAccess(event: SecurityAuditEvent): Promise<void> {
         try {
             const prisma = this.getPrisma();
+
+            // Check if user exists before creating audit log
+            const userExists = await prisma.user.findUnique({
+                where: { id: event.userId },
+                select: { id: true }
+            });
+
+            if (!userExists) {
+                // Log the issue but don't fail the operation
+                console.warn(`Security audit log skipped: User ${event.userId} not found in database`);
+                return;
+            }
+
             await prisma.securityAuditLog.create({
                 data: {
                     userId: event.userId,
@@ -73,7 +86,6 @@ export class SecurityAuditor implements ISecurityAuditor {
         } catch (error) {
             // Log to console as fallback - don't throw to avoid breaking the main flow
             console.error('Failed to log security access event:', error);
-            console.error('Event details:', JSON.stringify(event, null, 2));
         }
     }
 
@@ -91,6 +103,19 @@ export class SecurityAuditor implements ISecurityAuditor {
             };
 
             const prisma = this.getPrisma();
+
+            // Check if user exists before creating audit log
+            const userExists = await prisma.user.findUnique({
+                where: { id: violationEvent.userId },
+                select: { id: true }
+            });
+
+            if (!userExists) {
+                // Log the issue but don't fail the operation
+                console.warn(`Security violation log skipped: User ${violationEvent.userId} not found in database`);
+                return;
+            }
+
             await prisma.securityAuditLog.create({
                 data: {
                     userId: violationEvent.userId,
@@ -124,7 +149,6 @@ export class SecurityAuditor implements ISecurityAuditor {
         } catch (error) {
             // Log to console as fallback - don't throw to avoid breaking the main flow
             console.error('Failed to log security violation event:', error);
-            console.error('Event details:', JSON.stringify(event, null, 2));
         }
     }
 

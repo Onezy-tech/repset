@@ -526,38 +526,31 @@ const requireAdminRole = t.middleware(async ({ next, ctx, rawInput, path }) => {
     gymId = input.gymId || input.id || input.gym?.id;
   }
 
-  // Log admin authentication attempt
-  await globalSecurityAuditor.logAccess({
-    id: `admin_auth_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-    userId: ctx.auth.userId || 'anonymous',
-    action: 'ADMIN_AUTH_ATTEMPT',
-    resource: 'admin_endpoint',
-    resourceId: path,
-    gymId,
-    result: 'ALLOWED', // Attempt is allowed to proceed
-    reason: `Admin authentication attempt for endpoint: ${path}${gymId ? ` (gym: ${gymId})` : ''}`,
-    ipAddress: 'unknown',
-    userAgent: 'unknown',
-    requestId: ctx.requestId,
-    timestamp: new Date(),
-    severity: 'MEDIUM'
-  });
-
-  if (!ctx.user) {
-    await globalSecurityAuditor.logSecurityViolation({
-      id: `admin_auth_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      userId: ctx.auth.userId || 'anonymous',
-      action: 'ADMIN_AUTH_FAILED',
+  // Log admin authentication attempt (only if user exists in database)
+  if (ctx.user?.id) {
+    await globalSecurityAuditor.logAccess({
+      id: `admin_auth_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      userId: ctx.user.id,
+      action: 'ADMIN_AUTH_ATTEMPT',
       resource: 'admin_endpoint',
       resourceId: path,
       gymId,
-      result: 'DENIED',
-      reason: 'User authentication required for admin access',
+      result: 'ALLOWED', // Attempt is allowed to proceed
+      reason: `Admin authentication attempt for endpoint: ${path}${gymId ? ` (gym: ${gymId})` : ''}`,
       ipAddress: 'unknown',
       userAgent: 'unknown',
       requestId: ctx.requestId,
       timestamp: new Date(),
-      severity: 'HIGH'
+      severity: 'MEDIUM'
+    });
+
+  }
+
+  if (!ctx.user) {
+    // Log authentication failure to console since user doesn't exist in database
+    console.warn(`Admin authentication failed - User profile not found in database`, {
+      clerkUserId: ctx.auth.userId,
+      timestamp: new Date().toISOString()
     });
 
     throw new TRPCError({
@@ -812,39 +805,31 @@ const securePermissionMiddleware = t.middleware(async ({ next, ctx, rawInput, pa
     resourceId = input.resourceId || input.id;
   }
 
-  // Log authentication attempt with detailed context
-  await globalSecurityAuditor.logAccess({
-    id: `auth_attempt_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-    userId: ctx.auth.userId || 'anonymous',
-    action: 'AUTHENTICATION_ATTEMPT',
-    resource: 'api_endpoint',
-    resourceId: path,
-    gymId,
-    result: 'ALLOWED', // Attempt is allowed to proceed
-    reason: `Authentication attempt for procedure: ${path}${gymId ? ` (gym: ${gymId})` : ''}`,
-    ipAddress: 'unknown', // Would be extracted from request in real implementation
-    userAgent: 'unknown', // Would be extracted from request in real implementation
-    requestId: ctx.requestId,
-    timestamp: new Date(),
-    severity: 'LOW'
-  });
-
-  if (!ctx.user) {
-    // Log authentication failure with detailed context
-    await globalSecurityAuditor.logSecurityViolation({
-      id: `auth_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      userId: ctx.auth.userId || 'anonymous',
-      action: 'AUTHENTICATION_FAILED',
+  // Log authentication attempt with detailed context (only if user exists in database)
+  if (ctx.user?.id) {
+    await globalSecurityAuditor.logAccess({
+      id: `auth_attempt_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      userId: ctx.user.id, // Use database user ID instead of Clerk ID
+      action: 'AUTHENTICATION_ATTEMPT',
       resource: 'api_endpoint',
       resourceId: path,
       gymId,
-      result: 'DENIED',
-      reason: `Authentication failed for procedure: ${path} - User profile not found in database`,
-      ipAddress: 'unknown',
-      userAgent: 'unknown',
+      result: 'ALLOWED', // Attempt is allowed to proceed
+      reason: `Authentication attempt for procedure: ${path}${gymId ? ` (gym: ${gymId})` : ''}`,
+      ipAddress: 'unknown', // Would be extracted from request in real implementation
+      userAgent: 'unknown', // Would be extracted from request in real implementation
       requestId: ctx.requestId,
       timestamp: new Date(),
-      severity: 'MEDIUM'
+      severity: 'LOW'
+    });
+  }
+
+  if (!ctx.user) {
+    // Log authentication failure to console since user doesn't exist in database
+    console.warn(`Authentication failed for procedure: ${path} - User profile not found in database`, {
+      clerkUserId: ctx.auth.userId,
+      requestId: ctx.requestId,
+      timestamp: new Date().toISOString()
     });
 
     throw new TRPCError({
@@ -1002,36 +987,29 @@ export const secureSuperAdminProcedure = protectedProcedure
   .use(async ({ next, ctx, path }) => {
     const startTime = Date.now();
 
-    // Log secure super admin authentication attempt
-    await globalSecurityAuditor.logAccess({
-      id: `secure_superadmin_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      userId: ctx.auth.userId || 'anonymous',
-      action: 'SECURE_SUPERADMIN_AUTH_ATTEMPT',
-      resource: 'secure_superadmin_endpoint',
-      resourceId: path,
-      result: 'ALLOWED', // Attempt is allowed to proceed
-      reason: `Secure super admin authentication attempt for endpoint: ${path}`,
-      ipAddress: 'unknown',
-      userAgent: 'unknown',
-      requestId: ctx.requestId,
-      timestamp: new Date(),
-      severity: 'HIGH'
-    });
-
-    if (!ctx.user) {
-      await globalSecurityAuditor.logSecurityViolation({
-        id: `secure_superadmin_fail_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-        userId: ctx.auth.userId || 'anonymous',
-        action: 'SECURE_SUPERADMIN_AUTH_FAILED',
+    // Log secure super admin authentication attempt (only if user exists in database)
+    if (ctx.user?.id) {
+      await globalSecurityAuditor.logAccess({
+        id: `secure_superadmin_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+        userId: ctx.user.id,
+        action: 'SECURE_SUPERADMIN_AUTH_ATTEMPT',
         resource: 'secure_superadmin_endpoint',
         resourceId: path,
-        result: 'DENIED',
-        reason: 'User authentication required for secure super admin access',
+        result: 'ALLOWED', // Attempt is allowed to proceed
+        reason: `Secure super admin authentication attempt for endpoint: ${path}`,
         ipAddress: 'unknown',
         userAgent: 'unknown',
         requestId: ctx.requestId,
         timestamp: new Date(),
-        severity: 'CRITICAL'
+        severity: 'HIGH'
+      });
+    }
+
+    if (!ctx.user) {
+      // Log authentication failure to console since user doesn't exist in database
+      console.warn(`Secure super admin authentication failed - User profile not found in database`, {
+        clerkUserId: ctx.auth.userId,
+        timestamp: new Date().toISOString()
       });
 
       throw new TRPCError({
