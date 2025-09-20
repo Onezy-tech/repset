@@ -59,6 +59,7 @@ export async function getMembers(
               id: true,
               name: true,
               email: true,
+              phone: true,
               imageUrl: true,
               createdAt: true,
               updatedAt: true,
@@ -219,28 +220,28 @@ export async function getMembers(
           averageSessionDuration: 60, // TODO: Calculate from actual session data
           plan: activeSubscription?.plan
             ? {
-                id: activeSubscription.plan.id,
-                name: activeSubscription.plan.name,
-                price: activeSubscription.plan.price,
-                gymId: activeSubscription.plan.gymId,
-                isActive: true,
-                createdAt: activeSubscription.plan.createdAt,
-                updatedAt: activeSubscription.plan.updatedAt,
-                benefits: activeSubscription.plan.benefits,
-              }
+              id: activeSubscription.plan.id,
+              name: activeSubscription.plan.name,
+              price: activeSubscription.plan.price,
+              gymId: activeSubscription.plan.gymId,
+              isActive: true,
+              createdAt: activeSubscription.plan.createdAt,
+              updatedAt: activeSubscription.plan.updatedAt,
+              benefits: activeSubscription.plan.benefits,
+            }
             : null,
           subscription: activeSubscription
             ? {
-                id: activeSubscription.id,
-                memberId: activeSubscription.memberProfileId,
-                planId: activeSubscription.planId,
-                status: activeSubscription.status,
-                startDate: activeSubscription.startDate,
-                endDate: activeSubscription.currentPeriodEnd,
-                autoRenew: true, // TODO: Add autoRenew field to schema
-                createdAt: activeSubscription.createdAt,
-                updatedAt: activeSubscription.updatedAt,
-              }
+              id: activeSubscription.id,
+              memberId: activeSubscription.memberProfileId,
+              planId: activeSubscription.planId,
+              status: activeSubscription.status,
+              startDate: activeSubscription.startDate,
+              endDate: activeSubscription.currentPeriodEnd,
+              autoRenew: true, // TODO: Add autoRenew field to schema
+              createdAt: activeSubscription.createdAt,
+              updatedAt: activeSubscription.updatedAt,
+            }
             : null,
           createdAt: profile.createdAt,
           updatedAt: profile.updatedAt,

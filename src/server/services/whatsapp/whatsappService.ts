@@ -344,34 +344,36 @@ export class WhatsAppService implements IWhatsAppService {
                 });
             }
 
-            // Send bulk messages if any are valid
+            // Send messages individually for better reliability and individual results
             if (validMessages.length > 0) {
-                try {
-                    const bulkResult = await this.apiClient.sendBulkMessages(
-                        credentials.apiKey,
-                        credentials.clientId,
-                        validMessages.map(m => ({ number: m.phone, message: m.message }))
-                    );
+                for (const validMessage of validMessages) {
+                    try {
+                        const messageResult = await this.apiClient.sendMessage(
+                            credentials.apiKey,
+                            credentials.clientId,
+                            validMessage.phone,
+                            validMessage.message
+                        );
 
-                    // Add success results for valid messages
-                    for (const validMessage of validMessages) {
                         results.push({
-                            success: bulkResult.success !== false,
-                            message: bulkResult.message,
+                            success: messageResult.success !== false,
+                            message: messageResult.message,
                             phone: validMessage.phone
                         });
-                    }
-                } catch (error) {
-                    // Add failure results for all valid messages
-                    let errorMessage = 'Failed to send bulk messages';
 
-                    if (error instanceof Error && error.message.includes('not ready')) {
-                        errorMessage = 'WhatsApp is not connected. Please scan the QR code to connect.';
-                    } else if (error instanceof Error) {
-                        errorMessage = error.message;
-                    }
+                        // Add small delay between messages to avoid rate limiting
+                        if (validMessages.length > 1) {
+                            await new Promise(resolve => setTimeout(resolve, 1000)); // 1 second delay
+                        }
+                    } catch (error) {
+                        let errorMessage = 'Failed to send message';
 
-                    for (const validMessage of validMessages) {
+                        if (error instanceof Error && error.message.includes('not ready')) {
+                            errorMessage = 'WhatsApp is not connected. Please scan the QR code to connect.';
+                        } else if (error instanceof Error) {
+                            errorMessage = error.message;
+                        }
+
                         results.push({
                             success: false,
                             error: errorMessage,
