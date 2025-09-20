@@ -98,7 +98,7 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
 
             // Retry mechanism for newly created clients
             const maxRetries = 3;
-            const retryDelay = 2000; // 2 seconds
+            const retryDelay = 20000; // 20 seconds
 
             for (let attempt = 1; attempt <= maxRetries; attempt++) {
                 try {
@@ -149,11 +149,15 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
      */
     async disconnect(apiKey: string, clientId: string): Promise<void> {
         return WhatsAppErrorHandler.withErrorHandling(async () => {
-            const response = await this.makeRequest(`/client/${clientId}/disconnect`, {
+            // Send apiKey and clientId in the request body (matching working pattern)
+            const requestBody = {
+                apiKey,
+                clientId,
+            };
+
+            const response = await this.makeRequest('/disconnect', {
                 method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${apiKey}`,
-                },
+                body: JSON.stringify(requestBody),
             });
 
             const data = await response.json();
@@ -172,15 +176,29 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
         message: string
     ): Promise<{ message: string; success?: boolean }> {
         return WhatsAppErrorHandler.withErrorHandling(async () => {
-            const response = await this.makeRequest(`/client/${clientId}/send`, {
+            // Send apiKey and clientId in the request body (matching working test)
+            const requestBody = {
+                apiKey,
+                clientId,
+                number,
+                message,
+            };
+
+            // Debug log the request details
+            console.log('WhatsApp API request:', {
+                url: '/send',
                 method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${apiKey}`,
-                },
-                body: JSON.stringify({
-                    number,
-                    message,
-                }),
+                body: {
+                    apiKey: 'wsa_' + '*'.repeat(Math.max(0, apiKey.length - 4)),
+                    clientId: clientId.substring(0, 8) + '...',
+                    number: number.replace(/\d(?=\d{2})/g, '*'),
+                    message: message.substring(0, 20) + '...'
+                }
+            });
+
+            const response = await this.makeRequest('/send', {
+                method: 'POST',
+                body: JSON.stringify(requestBody),
             });
 
             const data = await response.json() as BaaSMessageResponse;
@@ -208,14 +226,16 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
                 message: msg.message,
             }));
 
-            const response = await this.makeRequest(`/client/${clientId}/send-bulk`, {
+            // Send apiKey and clientId in the request body (matching working pattern)
+            const requestBody = {
+                apiKey,
+                clientId,
+                messages: bulkMessages,
+            };
+
+            const response = await this.makeRequest('/send-bulk', {
                 method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${apiKey}`,
-                },
-                body: JSON.stringify({
-                    messages: bulkMessages,
-                }),
+                body: JSON.stringify(requestBody),
             });
 
             const data = await response.json() as BaaSMessageResponse;

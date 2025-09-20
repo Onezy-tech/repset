@@ -229,6 +229,15 @@ export class WhatsAppService implements IWhatsAppService {
             }
 
             try {
+                // Debug log credentials (masked for security)
+                console.log('WhatsApp credentials check:', {
+                    hasApiKey: !!credentials.apiKey,
+                    apiKeyLength: credentials.apiKey?.length,
+                    apiKeyPrefix: credentials.apiKey?.substring(0, 8) + '...',
+                    hasClientId: !!credentials.clientId,
+                    clientIdLength: credentials.clientId?.length,
+                });
+
                 // Send message via API
                 const result = await this.apiClient.sendMessage(
                     credentials.apiKey,

@@ -11,6 +11,8 @@ import { WhatsAppError, WhatsAppErrorCode } from "../../../services/whatsapp/typ
 import { WhatsAppServiceFactory } from "../../../services/whatsapp/whatsappServiceFactory";
 import { router, secureAdminProcedure } from "../../trpc";
 
+// Fixed database query issue - using gymSubscriptions relationship
+
 // Initialize WhatsApp service factory
 const whatsappServiceFactory = WhatsAppServiceFactory.getInstance();
 
@@ -74,19 +76,32 @@ async function validateGymAccess(userId: string, gymId: string, prisma: any): Pr
 
 /**
  * Helper function to get member details for messaging
+ * Fixed: Uses gymSubscriptions relationship instead of direct gymId
  */
 async function getMemberDetails(memberId: string, gymId: string, prisma: any) {
-    const member = await prisma.memberProfile.findFirst({
+    // Query member through gym subscription relationship
+    const memberQuery = {
         where: {
             id: memberId,
-            gymId,
+            gymSubscriptions: {
+                some: {
+                    plan: {
+                        gymId: gymId,
+                    },
+                },
+            },
         },
-        select: {
-            id: true,
-            name: true,
-            phone: true,
+        include: {
+            user: {
+                select: {
+                    name: true,
+                    phone: true,
+                }
+            }
         }
-    });
+    };
+
+    const member = await prisma.memberProfile.findFirst(memberQuery);
 
     if (!member) {
         throw new TRPCError({
@@ -95,31 +110,50 @@ async function getMemberDetails(memberId: string, gymId: string, prisma: any) {
         });
     }
 
-    if (!member.phone) {
+    const phone = member.user.phone;
+    const name = member.user.name || `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Unknown';
+
+    if (!phone) {
         throw new TRPCError({
             code: "BAD_REQUEST",
-            message: `Member ${member.name || 'Unknown'} does not have a phone number.`,
+            message: `Member ${name} does not have a phone number.`,
         });
     }
 
-    return member;
+    return {
+        id: member.id,
+        name: name,
+        phone: phone,
+    };
 }
 
 /**
  * Helper function to get multiple member details for bulk messaging
  */
 async function getBulkMemberDetails(memberIds: string[], gymId: string, prisma: any) {
-    const members = await prisma.memberProfile.findMany({
+    // Query members through gym subscription relationship
+    const membersQuery = {
         where: {
             id: { in: memberIds },
-            gymId,
+            gymSubscriptions: {
+                some: {
+                    plan: {
+                        gymId: gymId,
+                    },
+                },
+            },
         },
-        select: {
-            id: true,
-            name: true,
-            phone: true,
+        include: {
+            user: {
+                select: {
+                    name: true,
+                    phone: true,
+                }
+            }
         }
-    });
+    };
+
+    const members = await prisma.memberProfile.findMany(membersQuery);
 
     if (members.length === 0) {
         throw new TRPCError({
@@ -128,8 +162,15 @@ async function getBulkMemberDetails(memberIds: string[], gymId: string, prisma: 
         });
     }
 
+    // Transform members to match expected format
+    const transformedMembers = members.map((member: { id: any; user: { name: any; phone: any; }; firstName: any; lastName: any; }) => ({
+        id: member.id,
+        name: member.user.name || `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Unknown',
+        phone: member.user.phone,
+    }));
+
     // Filter members with phone numbers
-    const membersWithPhone = members.filter((member: { phone: any; }) => member.phone);
+    const membersWithPhone = transformedMembers.filter((member: { phone: any; }) => member.phone);
 
     if (membersWithPhone.length === 0) {
         throw new TRPCError({
@@ -138,7 +179,7 @@ async function getBulkMemberDetails(memberIds: string[], gymId: string, prisma: 
         });
     }
 
-    return { allMembers: members, membersWithPhone };
+    return { allMembers: transformedMembers, membersWithPhone };
 }
 
 /**
@@ -155,7 +196,7 @@ function handleWhatsAppError(error: any): never {
             case WhatsAppErrorCode.CREDENTIALS_NOT_FOUND:
                 throw new TRPCError({
                     code: "PRECONDITION_FAILED",
-                    message: error.message,
+                    message: "WhatsApp is not set up. Please set up WhatsApp integration first by clicking the WhatsApp button in the header.",
                 });
             case WhatsAppErrorCode.WHATSAPP_NOT_CONNECTED:
                 throw new TRPCError({
@@ -177,6 +218,11 @@ function handleWhatsAppError(error: any): never {
                     code: "TOO_MANY_REQUESTS",
                     message: error.message,
                 });
+            case WhatsAppErrorCode.ENVIRONMENT_CONFIG_ERROR:
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: "WhatsApp service is not properly configured. Please contact your system administrator.",
+                });
             default:
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
@@ -186,9 +232,10 @@ function handleWhatsAppError(error: any): never {
     }
 
     // Handle other errors
+    console.error("Unhandled WhatsApp error:", error);
     throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: error instanceof Error ? error.message : "An unexpected error occurred",
+        message: error instanceof Error ? error.message : "An unexpected error occurred with WhatsApp integration.",
     });
 }
 
@@ -499,17 +546,39 @@ export const whatsappRouter = router({
                 // Validate gym access
                 await validateGymAccess(ctx.user!.id, input.gymId, ctx.prisma);
 
+                // Check configuration first
+                const configSummary = whatsappServiceFactory.getConfigurationSummary();
+
+                if (!configSummary.isValid || !configSummary.isEnabled) {
+                    return {
+                        success: false,
+                        data: {
+                            ...configSummary,
+                            error: "WhatsApp service is not properly configured"
+                        },
+                    };
+                }
+
                 // Get health status
                 const whatsappService = whatsappServiceFactory.createService();
                 const healthStatus = await whatsappService.getHealthStatus();
 
                 return {
                     success: true,
-                    data: healthStatus,
+                    data: {
+                        ...configSummary,
+                        ...healthStatus,
+                    },
                 };
             } catch (error) {
                 console.error("Error getting WhatsApp health status:", error);
-                handleWhatsAppError(error);
+                return {
+                    success: false,
+                    data: {
+                        error: error instanceof Error ? error.message : "Unknown error",
+                        configSummary: whatsappServiceFactory.getConfigurationSummary(),
+                    },
+                };
             }
         }),
 });
