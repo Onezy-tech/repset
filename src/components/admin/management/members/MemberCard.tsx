@@ -1,6 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { SingleMessageModal } from '../../whatsapp';
+import { api } from '../../../../trpc';
 
 interface MemberCardProps {
     member: {
@@ -33,6 +36,7 @@ interface MemberCardProps {
     onMemberClick: (memberId: string) => void;
     onSubscriptionManage?: (memberId: string) => void;
     onPaymentRecord?: (memberId: string) => void;
+    gymId: string;
     index: number;
 }
 
@@ -43,8 +47,19 @@ export default function MemberCard({
     onMemberClick,
     onSubscriptionManage,
     onPaymentRecord,
+    gymId,
     index
 }: MemberCardProps) {
+    const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
+
+    // Check WhatsApp connection status
+    const { data: whatsappStatus } = api.admin.whatsapp.isReady.useQuery(
+        { gymId },
+        { enabled: !!gymId }
+    );
+
+    const isWhatsAppReady = whatsappStatus?.success && whatsappStatus.data.isReady;
+
     const getStatusColor = (status: string) => {
         switch (status?.toLowerCase()) {
             case 'active': return 'bg-green-500/20 text-green-400 border-green-500/30';
@@ -261,11 +276,21 @@ export default function MemberCard({
                         View
                     </button>
                     <button
-                        onClick={(e) => e.stopPropagation()}
-                        className="flex-1 px-3 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (isWhatsAppReady) {
+                                setIsMessageModalOpen(true);
+                            }
+                        }}
+                        disabled={!isWhatsAppReady}
+                        className={`flex-1 px-3 py-2 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${isWhatsAppReady
+                                ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
+                                : 'bg-gray-500/20 text-gray-500 cursor-not-allowed'
+                            }`}
+                        title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
                     >
-                        <i className="ri-mail-line mr-2"></i>
-                        Message
+                        <i className={`${isWhatsAppReady ? 'ri-whatsapp-line' : 'ri-whatsapp-line'} mr-2`}></i>
+                        WhatsApp
                     </button>
                 </div>
 
@@ -299,6 +324,16 @@ export default function MemberCard({
                     </div>
                 )}
             </div>
+
+            {/* WhatsApp Message Modal */}
+            <SingleMessageModal
+                isOpen={isMessageModalOpen}
+                onClose={() => setIsMessageModalOpen(false)}
+                gymId={gymId}
+                memberId={member.id}
+                memberName={member.name}
+                memberPhone={member.phone}
+            />
         </motion.div >
     );
 }

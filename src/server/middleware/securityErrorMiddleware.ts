@@ -56,20 +56,32 @@ export class SecurityErrorMiddleware {
         try {
             const severity = this.getSecurityEventSeverity(error.code);
 
-            await this.securityAuditor.logSecurityViolation({
-                id: `sec_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-                userId: ctx.auth.userId || 'anonymous',
-                action: 'ACCESS_DENIED',
-                resource: error.resourceId || 'unknown',
-                resourceId: error.resourceId,
-                gymId: error.gymId,
-                result: 'DENIED',
-                reason: error.message,
-                ipAddress: this.getClientIP(ctx),
-                userAgent: this.getUserAgent(ctx),
-                timestamp: new Date(),
-                severity,
-            });
+            // Only log to SecurityAuditLog if user exists in database
+            if (ctx.user?.id) {
+                await this.securityAuditor.logSecurityViolation({
+                    id: `sec_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+                    userId: ctx.user.id,
+                    action: 'ACCESS_DENIED',
+                    resource: error.resourceId || 'unknown',
+                    resourceId: error.resourceId,
+                    gymId: error.gymId,
+                    result: 'DENIED',
+                    reason: error.message,
+                    ipAddress: this.getClientIP(ctx),
+                    userAgent: this.getUserAgent(ctx),
+                    timestamp: new Date(),
+                    severity,
+                });
+            } else {
+                // Log to console if user doesn't exist in database
+                console.warn('Security violation (user not in database):', {
+                    clerkUserId: ctx.auth.userId,
+                    action: 'ACCESS_DENIED',
+                    resource: error.resourceId || 'unknown',
+                    reason: error.message,
+                    timestamp: new Date().toISOString()
+                });
+            }
         } catch (auditError) {
             // Don't let audit logging failures prevent the security error from being thrown
             console.error('Failed to log security violation:', auditError);
@@ -85,23 +97,34 @@ export class SecurityErrorMiddleware {
             const isAuthenticationError = error.code === 'UNAUTHORIZED';
             const isAuthorizationError = error.code === 'FORBIDDEN';
 
-            // Create detailed audit log entry with enhanced context
-            const auditEvent = {
-                id: `trpc_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-                userId: ctx.auth.userId || 'anonymous',
-                action: isAuthenticationError ? 'AUTHENTICATION_FAILED' :
-                    isAuthorizationError ? 'AUTHORIZATION_FAILED' : 'ACCESS_DENIED',
-                resource: 'api_endpoint',
-                result: 'DENIED' as const,
-                reason: this.createDetailedErrorReason(error, ctx),
-                ipAddress: this.getClientIP(ctx),
-                userAgent: this.getUserAgent(ctx),
-                requestId: ctx.requestId,
-                timestamp: new Date(),
-                severity,
-            };
+            // Only log to SecurityAuditLog if user exists in database
+            if (ctx.user?.id) {
+                const auditEvent = {
+                    id: `trpc_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+                    userId: ctx.user.id,
+                    action: isAuthenticationError ? 'AUTHENTICATION_FAILED' :
+                        isAuthorizationError ? 'AUTHORIZATION_FAILED' : 'ACCESS_DENIED',
+                    resource: 'api_endpoint',
+                    result: 'DENIED' as const,
+                    reason: this.createDetailedErrorReason(error, ctx),
+                    ipAddress: this.getClientIP(ctx),
+                    userAgent: this.getUserAgent(ctx),
+                    requestId: ctx.requestId,
+                    timestamp: new Date(),
+                    severity,
+                };
 
-            await this.securityAuditor.logSecurityViolation(auditEvent);
+                await this.securityAuditor.logSecurityViolation(auditEvent);
+            } else {
+                // Log to console if user doesn't exist in database
+                console.warn('TRPC error (user not in database):', {
+                    clerkUserId: ctx.auth.userId,
+                    action: isAuthenticationError ? 'AUTHENTICATION_FAILED' :
+                        isAuthorizationError ? 'AUTHORIZATION_FAILED' : 'ACCESS_DENIED',
+                    reason: this.createDetailedErrorReason(error, ctx),
+                    timestamp: new Date().toISOString()
+                });
+            }
 
             // For authentication failures, also log session details if available
             if (isAuthenticationError && ctx.auth.sessionId) {

@@ -4,6 +4,7 @@ import { router, secureAdminProcedure } from "../../trpc";
 import { cleanupMaintenanceRouter } from "./cleanupMaintenance";
 import { inviteExpirationRouter } from "./inviteExpiration";
 import { monitoringRouter } from "./monitoring";
+import { whatsappRouter } from "./whatsapp";
 
 export const adminRouter = router({
   // Test procedure to verify admin router is working - ADMIN access
@@ -13,4 +14,5 @@ export const adminRouter = router({
   cleanupMaintenance: cleanupMaintenanceRouter,
   inviteExpiration: inviteExpirationRouter,
   monitoring: monitoringRouter,
+  whatsapp: whatsappRouter,
 });
