@@ -132,7 +132,6 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@rollup/rollup-win32-x64-msvc": "^4.50.2",
     "@testing-library/jest-dom": "^6.8.0",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
