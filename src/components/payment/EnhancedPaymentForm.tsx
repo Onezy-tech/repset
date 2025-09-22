@@ -180,7 +180,7 @@ export function EnhancedPaymentForm({
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        {(showAllMethods ? paymentMethods : [defaultMethod]).filter(Boolean).map((method) => (
+                        {(showAllMethods ? paymentMethods : [defaultMethod]).filter((method): method is NonNullable<typeof method> => Boolean(method)).map((method) => (
                             <div
                                 key={method.id}
                                 className={`p-4 border rounded-lg cursor-pointer transition-all ${

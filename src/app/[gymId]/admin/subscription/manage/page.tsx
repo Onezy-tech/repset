@@ -1,11 +1,12 @@
 "use client";
 
 import { UnifiedSubscriptionDashboard } from "@/components/subscription/UnifiedSubscriptionDashboard";
-import { SubscriptionDashboardSkeleton } from "@/components/subscription/SubscriptionLoadingStates";
+import { SubscriptionDashboardSkeleton, PaymentMethodSkeleton } from "@/components/subscription/SubscriptionLoadingStates";
 import ThemedSubscriptionWrapper from "@/components/subscription/ThemedSubscriptionWrapper";
 import { BreadcrumbItem } from "@/components/ui/SubscriptionBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { api } from "@/trpc";
 import { AlertCircle, CreditCard, RefreshCw, Settings } from "lucide-react";
 import Link from "next/link";

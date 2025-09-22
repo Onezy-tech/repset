@@ -8,8 +8,10 @@ import { logger } from '../logger';
 import {
     CustomerError,
     CustomerErrorContext,
-    CustomerErrorType
+    CustomerErrorType,
+    CustomerRecoveryStrategy
 } from './customer-error-handling';
+import { ErrorCategory, ErrorSeverity } from './errorHandling';
 import { CircuitBreaker } from './retry';
 
 export interface CustomerCircuitBreakerConfig {
@@ -191,13 +193,13 @@ export class CustomerCircuitBreaker extends CircuitBreaker {
             }
 
             throw new CustomerError(
-                CustomerErrorType.CUSTOMER_NOT_FOUND,
                 'Alternative customer lookup failed',
-                context,
-                {
-                    retryable: false,
-                    userMessage: 'Customer lookup is temporarily unavailable. Please try again later.'
-                }
+                CustomerErrorType.CUSTOMER_NOT_FOUND,
+                { canRecover: false, strategy: 'manual_intervention' } as CustomerRecoveryStrategy,
+                ErrorCategory.EXTERNAL_SERVICE,
+                ErrorSeverity.HIGH,
+                false,
+                context
             );
 
         } catch (error) {
@@ -254,14 +256,17 @@ export class CustomerCircuitBreaker extends CircuitBreaker {
 
         // Strategy 3: Throw user-friendly error with recovery instructions
         throw new CustomerError(
-            CustomerErrorType.CUSTOMER_CIRCUIT_BREAKER_OPEN,
             'Customer service is temporarily unavailable',
-            context,
-            {
-                retryable: true,
-                userMessage: 'Customer service is temporarily unavailable. Please try again in a few minutes.',
+            CustomerErrorType.CUSTOMER_CIRCUIT_BREAKER_OPEN,
+            { 
+                canRecover: true, 
+                strategy: 'circuit_breaker_wait',
                 estimatedRecoveryTime: this.config.recoveryTimeoutMs
-            }
+            } as CustomerRecoveryStrategy,
+            ErrorCategory.EXTERNAL_SERVICE,
+            ErrorSeverity.MEDIUM,
+            true,
+            context
         );
     }
 
@@ -500,6 +505,9 @@ export class CustomerCircuitBreaker extends CircuitBreaker {
 
     private redactEmail(email: string): string {
         const [local, domain] = email.split('@');
+        if (!local || !domain) {
+            return '***@***'; // Fallback for malformed emails
+        }
         return `${local.substring(0, 2)}***@${domain}`;
     }
 
@@ -602,6 +610,9 @@ export class AlternativeCustomerLookup {
 
     private redactEmail(email: string): string {
         const [local, domain] = email.split('@');
+        if (!local || !domain) {
+            return '***@***'; // Fallback for malformed emails
+        }
         return `${local.substring(0, 2)}***@${domain}`;
     }
 }

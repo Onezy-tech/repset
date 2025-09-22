@@ -1321,8 +1321,8 @@ export class CustomerErrorRecovery {
                 });
 
                 // Simulate step execution time if specified
-                if (step.estimatedTime && step.estimatedTime > 0) {
-                    await new Promise(resolve => setTimeout(resolve, Math.min(step.estimatedTime, 1000)));
+                if (step.estimatedTime != null && step.estimatedTime > 0) {
+                    await new Promise(resolve => setTimeout(resolve, Math.min(step.estimatedTime || 0, 1000)));
                 }
             } else {
                 logger.info('Manual recovery step required', {

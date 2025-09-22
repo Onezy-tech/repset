@@ -350,6 +350,17 @@ export class CustomerDataConsistencyService {
 
             const primaryCustomerId = razorpayCustomerIds[0];
 
+            if (!primaryCustomerId) {
+                errors.push('Primary customer ID is undefined');
+                return {
+                    success: false,
+                    customerId: '',
+                    changes,
+                    errors,
+                    warnings
+                };
+            }
+
             // Process each inconsistency
             for (const inconsistency of validation.inconsistencies) {
                 if (!autoResolve && inconsistency.canAutoResolve) {

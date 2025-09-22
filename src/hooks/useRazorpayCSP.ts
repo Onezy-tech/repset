@@ -131,7 +131,7 @@ export function useRazorpayCSP(options: UseRazorpayCSPOptions = {}): UseRazorpay
         onErrorRef.current = onError;
         onCSPViolationRef.current = onCSPViolation;
         updateStatusRef.current = updateStatus;
-    });
+    }, [onLoad, onError, onCSPViolation, updateStatus]);
 
     // Check if already loaded on mount
     useEffect(() => {
@@ -140,7 +140,10 @@ export function useRazorpayCSP(options: UseRazorpayCSPOptions = {}): UseRazorpay
             setIsLoaded(true);
             updateStatusRef.current();
             onLoadRef.current?.(true);
-        } else if (autoLoad) {
+            return; // Early return for clarity
+        }
+        
+        if (autoLoad) {
             // Use a stable reference to avoid infinite loops
             let cancelled = false;
             const load = async () => {
@@ -187,7 +190,10 @@ export function useRazorpayCSP(options: UseRazorpayCSPOptions = {}): UseRazorpay
                 cancelled = true;
             };
         }
-    }, [autoLoad]); // Only depend on autoLoad, not on the callback functions
+        
+        // Explicit return for the case when neither alreadyLoaded nor autoLoad is true
+        return undefined;
+    }, [autoLoad]);
 
     // Monitor status changes
     useEffect(() => {

@@ -39,9 +39,11 @@ declare global {
 
 interface PaymentMethodManagerProps {
     className?: string;
+    showAddButton?: boolean;
+    onPaymentMethodAdded?: () => void;
 }
 
-export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
+export function PaymentMethodManager({ className, showAddButton, onPaymentMethodAdded }: PaymentMethodManagerProps) {
     const [showAddDialog, setShowAddDialog] = useState(false);
     const [isAddingMethod, setIsAddingMethod] = useState(false);
     const [razorpayLoaded, setRazorpayLoaded] = useState(false);
@@ -184,6 +186,7 @@ export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
             setShowAddDialog(false);
             toast.success("Payment method added successfully");
             refetch();
+            onPaymentMethodAdded?.();
         },
         onError: (error) => {
             const classification = ErrorClassifier.classifyRazorpayError(error);
@@ -245,7 +248,7 @@ export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
             let customerId = null;
             
             // Check if user already has payment methods (indicating existing customer)
-            if (paymentMethods && paymentMethods.length > 0) {
+            if (paymentMethods && paymentMethods.length > 0 && paymentMethods[0]) {
                 customerId = paymentMethods[0].razorpayCustomerId;
             }
 
