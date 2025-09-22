@@ -2,11 +2,14 @@
 
 import { useState, useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function Pricing() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [isAnnual, setIsAnnual] = useState(true);
+  const router = useRouter();
 
   const plans = [
     {
@@ -24,6 +27,7 @@ export default function Pricing() {
       ],
       popular: false,
       cta: "Start Free Trial",
+      directPayment: true,
     },
     {
       name: "Professional",
@@ -41,6 +45,7 @@ export default function Pricing() {
       ],
       popular: true,
       cta: "Start Free Trial",
+      directPayment: true,
     },
     {
       name: "Enterprise",
@@ -58,8 +63,23 @@ export default function Pricing() {
       ],
       popular: false,
       cta: "Contact Sales",
+      directPayment: false,
     },
   ];
+
+  const handlePlanAction = (plan: any) => {
+    if (plan.directPayment) {
+      // Redirect to unified subscription dashboard for direct payment
+      router.push('/subscription/dashboard');
+      toast.success(`Redirecting to start your ${plan.name} trial...`);
+    } else if (plan.cta === "Contact Sales") {
+      // Handle contact sales action
+      window.open('mailto:sales@repset.com?subject=Enterprise Plan Inquiry', '_blank');
+    } else {
+      // Default action - redirect to subscription dashboard
+      router.push('/subscription/dashboard');
+    }
+  };
 
   return (
     <section
@@ -200,13 +220,14 @@ export default function Pricing() {
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
+                onClick={() => handlePlanAction(plan)}
                 className={`w-full py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 whitespace-nowrap ${
                   plan.popular
                     ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-xl"
                     : "bg-gray-700/50 hover:bg-gray-600/50 text-white border border-gray-600/50 hover:border-red-500/50"
                 }`}
               >
-                {plan.cta}
+                {plan.directPayment ? `⚡ ${plan.cta}` : plan.cta}
               </motion.button>
             </motion.div>
           ))}

@@ -1,9 +1,11 @@
 import { router } from "../trpc";
 import { adminRouter } from "./routers/admin";
+import { edgeCaseRecoveryRouter } from "./routers/edgeCaseRecovery";
 import { emailRouter } from "./routers/email";
 import { googleRouter } from "./routers/google";
 import { gymRouter } from "./routers/gym";
 import { memberProfileRouter } from "./routers/member/memberProfile";
+import { subscriptionGymMonitoringRouter } from "./routers/monitoring/subscriptionGymMonitoring";
 import { openaiRouter } from "./routers/openai";
 import { platformRouter } from "./routers/platform";
 import { simpleSupportRouter } from "./routers/simple-support";
@@ -27,6 +29,8 @@ export const appRouter = router({
   google: googleRouter,
   openai: openaiRouter,
   workout: workoutRouter,
+  subscriptionGymMonitoring: subscriptionGymMonitoringRouter,
+  edgeCaseRecovery: edgeCaseRecoveryRouter,
 });
 
 // export type definition of API

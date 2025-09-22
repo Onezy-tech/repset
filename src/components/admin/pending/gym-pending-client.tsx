@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getRazorpayClientConfig, logClientConfig } from "../../../lib/utils/clientConfig";
-import RazorpayDebug from "../../debug/RazorpayDebug";
 import { logRazorpayConfigStatus, validateClientRazorpayConfig } from "../../../lib/utils/razorpayValidation";
+import RazorpayDebug from "../../debug/RazorpayDebug";
 
 // TypeScript interfaces
 interface VerificationStep {
@@ -50,6 +50,7 @@ export default function GymPendingClient() {
   const [gymData, setGymData] = useState<GymData | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<string>("");
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
+  const [isTrialLoading, setIsTrialLoading] = useState(false);
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
   const [showToast, setShowToast] = useState<ToastState>({
     show: false,
@@ -166,6 +167,51 @@ export default function GymPendingClient() {
   }, [gymData?.status]);
 
 
+
+  const handleTrialActivation = async () => {
+    if (
+      !gymData ||
+      !selectedPlan ||
+      !platformPlans?.success ||
+      !platformPlans.data
+    )
+      return;
+
+    const selectedPlanData = platformPlans.data.find(
+      (plan: any) => plan.id === selectedPlan
+    );
+
+    if (!selectedPlanData) {
+      showToastMessage("error", "Please select a valid subscription plan.");
+      return;
+    }
+
+    setIsTrialLoading(true);
+
+    try {
+      // Create subscription with trial-first logic (this will start the trial)
+      const subscriptionResult = await createSubscriptionMutation.mutateAsync({
+        planId: selectedPlan,
+      });
+
+      if (!subscriptionResult.success || !subscriptionResult.data) {
+        throw new Error("Failed to create trial subscription");
+      }
+
+      showToastMessage(
+        "success",
+        `🎉 Trial activated! Your ${selectedPlanData.name} plan trial has started. You can pay anytime before the trial ends to continue with the same plan duration.`
+      );
+
+      // Refetch gym status to get updated data
+      refetch();
+    } catch (error) {
+      console.error("Trial activation failed:", error);
+      showToastMessage("error", "Failed to activate trial. Please try again.");
+    } finally {
+      setIsTrialLoading(false);
+    }
+  };
 
   const handlePayment = async () => {
     if (
@@ -340,6 +386,8 @@ export default function GymPendingClient() {
     switch (status) {
       case "ACTIVE":
         return "bg-green-500/20 text-green-400 border-green-500/30";
+      case "ON_TRIAL":
+        return "bg-blue-500/20 text-blue-400 border-blue-500/30";
       case "SUSPENDED":
         return "bg-red-500/20 text-red-400 border-red-500/30";
       case "CLOSED":
@@ -353,6 +401,8 @@ export default function GymPendingClient() {
     switch (status) {
       case "ACTIVE":
         return "Approved";
+      case "ON_TRIAL":
+        return "On Trial";
       case "SUSPENDED":
         return "Suspended";
       case "CLOSED":
@@ -526,11 +576,24 @@ export default function GymPendingClient() {
                   <div className="flex items-center gap-3 text-amber-400">
                     <i className="ri-information-line text-lg"></i>
                     <div>
-                      <p className="font-medium">Payment Required for Approval</p>
+                      <p className="font-medium">Choose Your Payment Timing</p>
                       <p className="text-sm text-amber-300/80">
-                        Your gym has been registered successfully! To proceed
-                        with the approval process, please select a subscription
-                        plan and complete payment.
+                        Your gym has been registered successfully! Select a plan and choose when to pay.
+                        Both options give you the same total plan duration.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Plan Duration Guarantee */}
+                <div className="mb-6 p-4 bg-blue-900/20 border border-blue-700/30 rounded-lg">
+                  <div className="flex items-center gap-3 text-blue-400">
+                    <i className="ri-shield-check-line text-lg"></i>
+                    <div>
+                      <p className="font-medium">Plan Duration Guarantee</p>
+                      <p className="text-sm text-blue-300/80">
+                        Whether you pay now or at the end of your trial, you'll receive the full plan duration.
+                        Trial users who pay later get the same subscription length as immediate payers.
                       </p>
                     </div>
                   </div>
@@ -565,6 +628,12 @@ export default function GymPendingClient() {
                             </span>
                             <span className="text-gray-400">/month</span>
                           </div>
+
+                          {/* Trial Information */}
+                          <div className="mb-3 px-2 py-1 bg-blue-600/20 text-blue-400 text-xs rounded-full border border-blue-600/30">
+                            Trial available
+                          </div>
+
                           <div className="text-xs text-gray-400 mb-4">
                             {plan.description}
                           </div>
@@ -586,41 +655,103 @@ export default function GymPendingClient() {
                     ))}
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-gray-800">
+                {/* Payment Options Section */}
+                <div className="bg-gray-800/50 rounded-lg p-4 mb-6">
+                  <h4 className="font-semibold text-white mb-3 flex items-center gap-2">
+                    <div className="w-5 h-5 flex items-center justify-center">
+                      <i className="ri-payment-line text-blue-400"></i>
+                    </div>
+                    Choose Your Payment Option
+                  </h4>
+                  <p className="text-sm text-gray-400 mb-4">
+                    Both options give you the same plan duration. Choose what works best for you.
+                  </p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Pay Now Option */}
+                    <div className="bg-gradient-to-br from-red-900/20 to-red-800/20 border border-red-600/30 rounded-lg p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-5 h-5 flex items-center justify-center">
+                          <i className="ri-bank-card-line text-red-400"></i>
+                        </div>
+                        <h5 className="font-semibold text-red-400">Pay Now</h5>
+                      </div>
+                      <p className="text-sm text-gray-300 mb-3">
+                        Complete payment immediately and get instant access to your full plan duration.
+                      </p>
+                      <button
+                        onClick={handlePayment}
+                        disabled={isPaymentLoading || !razorpayLoaded || isTrialLoading}
+                        className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors"
+                      >
+                        {isPaymentLoading ? (
+                          <>
+                            <div className="w-4 h-4 flex items-center justify-center">
+                              <i className="ri-loader-4-line animate-spin"></i>
+                            </div>
+                            Processing...
+                          </>
+                        ) : !razorpayLoaded ? (
+                          <>
+                            <div className="w-4 h-4 flex items-center justify-center">
+                              <i className="ri-loader-4-line animate-spin"></i>
+                            </div>
+                            Loading...
+                          </>
+                        ) : (
+                          <>
+                            <div className="w-4 h-4 flex items-center justify-center">
+                              <i className="ri-bank-card-line"></i>
+                            </div>
+                            Pay Now
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Pay at End of Trial Option */}
+                    <div className="bg-gradient-to-br from-blue-900/20 to-blue-800/20 border border-blue-600/30 rounded-lg p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-5 h-5 flex items-center justify-center">
+                          <i className="ri-time-line text-blue-400"></i>
+                        </div>
+                        <h5 className="font-semibold text-blue-400">Pay at End of Trial</h5>
+                      </div>
+                      <p className="text-sm text-gray-300 mb-3">
+                        Start your trial now and pay later. Same plan duration guaranteed.
+                      </p>
+                      <button
+                        onClick={handleTrialActivation}
+                        disabled={isTrialLoading || isPaymentLoading}
+                        className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors"
+                      >
+                        {isTrialLoading ? (
+                          <>
+                            <div className="w-4 h-4 flex items-center justify-center">
+                              <i className="ri-loader-4-line animate-spin"></i>
+                            </div>
+                            Starting Trial...
+                          </>
+                        ) : (
+                          <>
+                            <div className="w-4 h-4 flex items-center justify-center">
+                              <i className="ri-play-circle-line"></i>
+                            </div>
+                            Start Trial
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center gap-4 pt-4 border-t border-gray-800">
                   <div className="text-sm text-gray-400 flex items-center gap-2">
                     <div className="w-4 h-4 flex items-center justify-center">
                       <i className="ri-time-line"></i>
                     </div>
                     Typical review time: 24-48 hours
                   </div>
-                  <button
-                    onClick={handlePayment}
-                    disabled={isPaymentLoading || !razorpayLoaded}
-                    className="bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-3 rounded-lg font-semibold flex items-center gap-2 transition-colors whitespace-nowrap"
-                  >
-                    {isPaymentLoading ? (
-                      <>
-                        <div className="w-4 h-4 flex items-center justify-center">
-                          <i className="ri-loader-4-line animate-spin"></i>
-                        </div>
-                        Processing...
-                      </>
-                    ) : !razorpayLoaded ? (
-                      <>
-                        <div className="w-4 h-4 flex items-center justify-center">
-                          <i className="ri-loader-4-line animate-spin"></i>
-                        </div>
-                        Loading Payment...
-                      </>
-                    ) : (
-                      <>
-                        <div className="w-4 h-4 flex items-center justify-center">
-                          <i className="ri-bank-card-line"></i>
-                        </div>
-                        Process Payment
-                      </>
-                    )}
-                  </button>
                 </div>
               </motion.div>
             )}
@@ -736,28 +867,42 @@ export default function GymPendingClient() {
                     dashboard.
                   </p>
                 </div>
+              ) : gymData.status === "ON_TRIAL" ? (
+                <div className="bg-blue-500/20 border border-blue-500/30 rounded-lg p-4 mb-4">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-5 h-5 flex items-center justify-center">
+                      <i className="ri-time-line text-blue-400"></i>
+                    </div>
+                    <span className="font-semibold text-blue-400">
+                      Trial Active!
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-300">
+                    Your trial is active. You can access your dashboard and explore all features.
+                  </p>
+                </div>
               ) : null}
 
               <Link
                 href={
-                  gymData.status === "ACTIVE"
+                  gymData.status === "ACTIVE" || gymData.status === "ON_TRIAL"
                     ? `/${gymData.id}/admin/dashboard`
                     : "#"
                 }
               >
                 <button
-                  disabled={gymData.status !== "ACTIVE"}
-                  className={`w-full py-3 px-6 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors ${gymData.status === "ACTIVE"
+                  disabled={gymData.status !== "ACTIVE" && gymData.status !== "ON_TRIAL"}
+                  className={`w-full py-3 px-6 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors ${gymData.status === "ACTIVE" || gymData.status === "ON_TRIAL"
                     ? "bg-red-600 hover:bg-red-700 text-white"
                     : "bg-gray-800 text-gray-500 cursor-not-allowed"
                     }`}
                   title={
-                    gymData.status !== "ACTIVE"
-                      ? "Available after approval"
+                    gymData.status !== "ACTIVE" && gymData.status !== "ON_TRIAL"
+                      ? "Available after approval or trial activation"
                       : ""
                   }
                 >
-                  {gymData.status === "ACTIVE" ? (
+                  {gymData.status === "ACTIVE" || gymData.status === "ON_TRIAL" ? (
                     <>
                       Go to Dashboard
                       <div className="w-4 h-4 flex items-center justify-center">
@@ -879,21 +1024,25 @@ export default function GymPendingClient() {
                   </div>
                   <div className="flex items-center gap-2">
                     <div
-                      className={`w-2 h-2 rounded-full ${gymData.status === "PENDING_APPROVAL" ||
-                        gymData.status === "ACTIVE"
+                      className={`w-2 h-2 rounded-full ${gymData.status === "ON_TRIAL"
                         ? "bg-blue-400"
-                        : "bg-gray-600"
+                        : gymData.status === "PENDING_APPROVAL" ||
+                          gymData.status === "ACTIVE"
+                          ? "bg-blue-400"
+                          : "bg-gray-600"
                         }`}
                     />
                     <span
                       className={
-                        gymData.status === "PENDING_APPROVAL" ||
-                          gymData.status === "ACTIVE"
+                        gymData.status === "ON_TRIAL"
                           ? "text-blue-400"
-                          : "text-gray-400"
+                          : gymData.status === "PENDING_APPROVAL" ||
+                            gymData.status === "ACTIVE"
+                            ? "text-blue-400"
+                            : "text-gray-400"
                       }
                     >
-                      Under Review
+                      {gymData.status === "ON_TRIAL" ? "Trial Active" : "Under Review"}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">

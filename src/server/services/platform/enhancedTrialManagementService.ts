@@ -584,7 +584,17 @@ export class EnhancedTrialManagementService {
             }
 
             // Get payment details from Razorpay
-            const payment = await razorpayService.getPayment(input.razorpay_payment_id);
+            const paymentResult = await razorpayService.getPayment(input.razorpay_payment_id);
+
+            if (!paymentResult.success || !paymentResult.payment) {
+                logger.warn("Failed to retrieve payment details from Razorpay", {
+                    paymentId: input.razorpay_payment_id,
+                    subscriptionId: input.subscriptionId
+                });
+                return { verified: false };
+            }
+
+            const payment = paymentResult.payment;
 
             // Check if payment was actually successful (captured)
             if (payment.status !== 'captured') {

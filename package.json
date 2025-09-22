@@ -43,6 +43,8 @@
     "test:workout:load": "node scripts/test-workout.js load",
     "test:workout:e2e": "node scripts/test-workout.js e2e",
     "test:workout:all": "node scripts/test-workout.js all",
+    "test:csp": "node scripts/test-razorpay-csp.js",
+    "test:csp:dev": "TEST_URL=http://localhost:3000 node scripts/test-razorpay-csp.js",
     "postinstall": "prisma generate || echo 'Prisma generate skipped'",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

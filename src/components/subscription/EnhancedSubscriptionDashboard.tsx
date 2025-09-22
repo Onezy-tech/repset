@@ -8,7 +8,6 @@ import { format } from "date-fns";
 import {
     AlertCircle,
     Building2,
-    Calendar,
     CheckCircle,
     Clock,
     CreditCard,
@@ -35,26 +34,26 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
         data: subscriptionData,
         isLoading: subscriptionLoading,
         refetch: refetchSubscription
-    } = api.platform.subscription.getSubscriptionDetails.useQuery();
+    } = api.platform.subscription.getMy.useQuery();
+
+    const {
+        data: multiGymData,
+        isLoading: multiGymLoading,
+        refetch: refetchMultiGym
+    } = api.platform.subscription.getMultiGymStatus.useQuery();
 
     const {
         data: billingHistory,
         isLoading: billingLoading,
         refetch: refetchBilling
-    } = api.platform.subscription.getBillingHistory.useQuery({ limit: 10 });
-
-    const {
-        data: userGyms,
-        isLoading: gymsLoading,
-        refetch: refetchGyms
-    } = api.gym.my.getMyGyms.useQuery();
+    } = api.platform.invoice.getUserInvoices.useQuery({ limit: 10 });
 
     const cancelSubscriptionMutation = api.platform.subscription.cancelSubscription.useMutation();
 
     const handleRefresh = async () => {
         setIsRefreshing(true);
         try {
-            await Promise.all([refetchSubscription(), refetchBilling(), refetchGyms()]);
+            await Promise.all([refetchSubscription(), refetchBilling(), refetchMultiGym()]);
             toast.success("Dashboard refreshed");
         } catch (error) {
             toast.error("Failed to refresh dashboard");
@@ -142,7 +141,7 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
         }
     };
 
-    if (subscriptionLoading || gymsLoading) {
+    if (subscriptionLoading || multiGymLoading) {
         return (
             <div className="space-y-6">
                 <div className="h-48 bg-muted animate-pulse rounded-lg" />
@@ -152,7 +151,7 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
         );
     }
 
-    if (!subscriptionData?.data) {
+    if (!multiGymData?.data?.subscription) {
         return (
             <Card>
                 <CardHeader>
@@ -170,11 +169,23 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
         );
     }
 
-    const subscription = subscriptionData.data;
-    const gyms = userGyms?.data || [];
+    const subscription = multiGymData?.data?.subscription;
+    const gyms = multiGymData?.data?.gyms || [];
     const currentGymCount = gyms.length;
-    const gymLimit = subscription.plan.gymLimit;
+    const gymLimit = subscription?.plan?.gymLimit || 0;
     const isAtGymLimit = gymLimit !== -1 && currentGymCount >= gymLimit;
+
+    // Calculate trial remaining days
+    const trialEndDate = subscription?.trialEndDate ? new Date(subscription.trialEndDate) : null;
+    const today = new Date();
+    const trialRemainingDays = trialEndDate ? Math.max(0, Math.ceil((trialEndDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))) : 0;
+    const isTrialExpiringSoon = trialRemainingDays <= 3 && trialRemainingDays > 0;
+
+    // Calculate gym status breakdown
+    const gymStatusBreakdown = gyms.reduce((acc: Record<string, number>, gym: any) => {
+        acc[gym.status] = (acc[gym.status] || 0) + 1;
+        return acc;
+    }, {});
 
     return (
         <div className={`space-y-6 ${className}`}>
@@ -198,6 +209,43 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                     </Button>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                    {/* Trial Status Alert - Prominent Display */}
+                    {subscription?.trialStatus === "ACTIVE" && (
+                        <div className={`p-4 border rounded-lg ${isTrialExpiringSoon ? 'border-orange-200 bg-orange-50' : 'border-blue-200 bg-blue-50'}`}>
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center space-x-3">
+                                    <Clock className={`h-6 w-6 ${isTrialExpiringSoon ? 'text-orange-600' : 'text-blue-600'}`} />
+                                    <div>
+                                        <h3 className={`font-semibold text-lg ${isTrialExpiringSoon ? 'text-orange-800' : 'text-blue-800'}`}>
+                                            Trial Period Active
+                                        </h3>
+                                        <p className={`text-sm ${isTrialExpiringSoon ? 'text-orange-700' : 'text-blue-700'}`}>
+                                            {trialRemainingDays > 0
+                                                ? `${trialRemainingDays} day${trialRemainingDays === 1 ? '' : 's'} remaining`
+                                                : 'Trial expires today'
+                                            }
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    {isTrialExpiringSoon && (
+                                        <Badge variant="destructive" className="bg-orange-100 text-orange-800 mb-2">
+                                            Expiring Soon
+                                        </Badge>
+                                    )}
+                                    <div className="space-x-2">
+                                        <Button size="sm" asChild>
+                                            <Link href="/pricing">
+                                                <CreditCard className="h-4 w-4 mr-2" />
+                                                Upgrade Now
+                                            </Link>
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Current Plan */}
                     <div className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="flex items-center space-x-4">
@@ -205,7 +253,7 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                             <div>
                                 <h3 className="font-semibold text-lg">{subscription.plan.name}</h3>
                                 <p className="text-sm text-muted-foreground">
-                                    {subscription.plan.description}
+                                    Platform subscription plan
                                 </p>
                             </div>
                         </div>
@@ -214,7 +262,7 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                             <p className="text-2xl font-bold mt-1">
                                 ₹{Number(subscription.plan.price).toLocaleString()}
                                 <span className="text-sm font-normal text-muted-foreground">
-                                    /{subscription.plan.duration} days
+                                    /month
                                 </span>
                             </p>
                         </div>
@@ -224,11 +272,11 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="space-y-2">
                             <div className="flex items-center text-sm text-muted-foreground">
-                                <Calendar className="h-4 w-4 mr-2" />
-                                Start Date
+                                <CheckCircle className="h-4 w-4 mr-2" />
+                                Status
                             </div>
                             <p className="font-medium">
-                                {format(new Date(subscription.startDate), "MMM dd, yyyy")}
+                                {subscription.status}
                             </p>
                         </div>
 
@@ -238,23 +286,26 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                                     <Clock className="h-4 w-4 mr-2" />
                                     Trial Ends
                                 </div>
-                                <p className="font-medium">
+                                <p className={`font-medium ${isTrialExpiringSoon ? 'text-orange-600' : ''}`}>
                                     {format(new Date(subscription.trialEndDate), "MMM dd, yyyy")}
+                                    {subscription.trialStatus === "ACTIVE" && (
+                                        <span className={`text-xs block ${isTrialExpiringSoon ? 'text-orange-600' : 'text-blue-600'}`}>
+                                            {trialRemainingDays} day{trialRemainingDays === 1 ? '' : 's'} left
+                                        </span>
+                                    )}
                                 </p>
                             </div>
                         )}
 
-                        {subscription.nextBillingAt && (
-                            <div className="space-y-2">
-                                <div className="flex items-center text-sm text-muted-foreground">
-                                    <CreditCard className="h-4 w-4 mr-2" />
-                                    Next Billing
-                                </div>
-                                <p className="font-medium">
-                                    {format(new Date(subscription.nextBillingAt), "MMM dd, yyyy")}
-                                </p>
+                        <div className="space-y-2">
+                            <div className="flex items-center text-sm text-muted-foreground">
+                                <Building2 className="h-4 w-4 mr-2" />
+                                Gym Limit
                             </div>
-                        )}
+                            <p className="font-medium">
+                                {subscription.plan.gymLimit === -1 ? 'Unlimited' : subscription.plan.gymLimit}
+                            </p>
+                        </div>
                     </div>
 
                     {/* Plan Features */}
@@ -262,8 +313,8 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                         <h4 className="font-medium mb-2">Plan Features</h4>
                         <div className="text-sm text-muted-foreground">
                             <p>• Up to {subscription.plan.gymLimit === -1 ? 'Unlimited' : subscription.plan.gymLimit} gyms</p>
-                            {subscription.plan.trialDuration > 0 && (
-                                <p>• {subscription.plan.trialDuration} days free trial</p>
+                            {subscription.trialStatus === "ACTIVE" && (
+                                <p>• Free trial active</p>
                             )}
                         </div>
                     </div>
@@ -331,6 +382,48 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                             )}
                         </div>
                     </div>
+
+                    {/* Registration Status Breakdown */}
+                    {currentGymCount > 0 && (
+                        <div className="p-4 border rounded-lg">
+                            <h4 className="font-medium mb-3 flex items-center gap-2">
+                                <TrendingUp className="h-4 w-4" />
+                                Registration Status Breakdown
+                            </h4>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                {Object.entries(gymStatusBreakdown).map(([status, count]) => (
+                                    <div key={status} className="text-center p-2 bg-muted/30 rounded">
+                                        <div className="text-lg font-semibold">{count}</div>
+                                        <div className="text-xs text-muted-foreground">
+                                            {status.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Approaching Limit Warning */}
+                    {!isAtGymLimit && gymLimit !== -1 && currentGymCount >= gymLimit * 0.8 && (
+                        <div className="p-4 border border-yellow-200 bg-yellow-50 rounded-lg">
+                            <div className="flex items-start space-x-3">
+                                <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+                                <div className="flex-1">
+                                    <h4 className="font-medium text-yellow-800">Approaching Gym Limit</h4>
+                                    <p className="text-sm text-yellow-700 mt-1">
+                                        You're using {currentGymCount} of {gymLimit} available gyms.
+                                        Consider upgrading your plan to register more gyms.
+                                    </p>
+                                    <Button variant="outline" size="sm" className="mt-3" asChild>
+                                        <Link href="/pricing">
+                                            <TrendingUp className="h-4 w-4 mr-2" />
+                                            View Upgrade Options
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Gym List */}
                     {gyms.length > 0 ? (
@@ -425,11 +518,11 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                                 <div key={i} className="h-16 bg-muted animate-pulse rounded" />
                             ))}
                         </div>
-                    ) : billingHistory?.data && billingHistory.data.length > 0 ? (
+                    ) : billingHistory?.invoices && billingHistory.invoices.length > 0 ? (
                         <div className="space-y-4">
-                            {billingHistory.data.map((payment: any) => (
+                            {billingHistory.invoices.map((invoice: any) => (
                                 <div
-                                    key={payment.id}
+                                    key={invoice.id}
                                     className="flex items-center justify-between p-4 border rounded-lg"
                                 >
                                     <div className="flex items-center space-x-4">
@@ -438,20 +531,20 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                                         </div>
                                         <div>
                                             <p className="font-medium">
-                                                {payment.plan?.name || "Platform Subscription"}
+                                                {invoice.description || "Platform Subscription"}
                                             </p>
                                             <p className="text-sm text-muted-foreground">
-                                                {format(new Date(payment.createdAt), "MMM dd, yyyy 'at' h:mm a")}
+                                                {format(new Date(invoice.createdAt), "MMM dd, yyyy 'at' h:mm a")}
                                             </p>
                                         </div>
                                     </div>
                                     <div className="text-right">
                                         <p className="font-semibold">
-                                            ₹{Number(payment.finalAmount).toLocaleString()}
+                                            ₹{Number(invoice.totalAmount).toLocaleString()}
                                         </p>
                                         <div className="flex items-center space-x-2">
                                             <Badge variant="secondary" className="bg-green-100 text-green-800">
-                                                {payment.status}
+                                                {invoice.status}
                                             </Badge>
                                             <Button variant="ghost" size="sm">
                                                 <Download className="h-4 w-4" />
@@ -461,11 +554,11 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                                 </div>
                             ))}
 
-                            {billingHistory.data.length === 10 && (
+                            {billingHistory.invoices.length === 10 && (
                                 <div className="text-center pt-4">
                                     <Button variant="outline" size="sm">
                                         <ExternalLink className="h-4 w-4 mr-2" />
-                                        View All Payments
+                                        View All Invoices
                                     </Button>
                                 </div>
                             )}

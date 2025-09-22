@@ -25,11 +25,13 @@ export async function validateGymAccess(
         });
     }
 
-    // Check if gym exists and is active
+    // Check if gym exists and is active or on trial
     const gym = await ctx.prisma.gym.findFirst({
         where: {
             id: gymId,
-            status: "ACTIVE",
+            status: {
+                in: ["ACTIVE", "ON_TRIAL"]
+            },
             deletedAt: null,
         },
     });

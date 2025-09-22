@@ -121,11 +121,15 @@ export function extractAllUserGyms(userWithRoles: UserWithRoles): GymOption[] {
     });
   }
 
-  // Sort gyms: ACTIVE first, then by role priority (ADMIN > STAFF > MEMBER)
+  // Sort gyms: ACTIVE and ONTRIAL first, then by role priority (ADMIN > STAFF > MEMBER)
   return gyms.sort((a, b) => {
-    // First sort by status (ACTIVE first)
-    if (a.status === "ACTIVE" && b.status !== "ACTIVE") return -1;
-    if (b.status === "ACTIVE" && a.status !== "ACTIVE") return 1;
+    // First sort by status (ACTIVE and ONTRIAL first)
+    const activeStatuses = ["ACTIVE", "ONTRIAL"];
+    const aIsActive = activeStatuses.includes(a.status);
+    const bIsActive = activeStatuses.includes(b.status);
+
+    if (aIsActive && !bIsActive) return -1;
+    if (bIsActive && !aIsActive) return 1;
 
     // Then sort by role priority
     const rolePriority = { ADMIN: 3, STAFF: 2, MEMBER: 1 };
@@ -144,7 +148,7 @@ export function getPreferredGym(gyms: GymOption[]): GymOption | null {
     const lastSelectedGymId = localStorage.getItem("lastSelectedGym");
     if (lastSelectedGymId) {
       const lastGym = gyms.find((gym) => gym.id === lastSelectedGymId);
-      if (lastGym && lastGym.status === "ACTIVE") {
+      if (lastGym && (lastGym.status === "ACTIVE" || lastGym.status === "ONTRIAL")) {
         return lastGym;
       }
     }

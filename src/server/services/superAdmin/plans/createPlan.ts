@@ -1,7 +1,6 @@
 import { PlatformPlan, PlatformPlanStatus, PrismaClient } from "@prisma/client";
 import { Decimal } from "@prisma/client/runtime/library";
 import { TRPCError } from "@trpc/server";
-import { RazorpayService } from "../../../../lib/services/razorpay";
 import {
     PlatformPlanError,
     createAuthorizationError,
@@ -254,8 +253,6 @@ export async function createPlatformPlan(
 
     // Attempt to create Razorpay plan and update the platform plan
     try {
-        const razorpayService = new RazorpayService();
-
         const razorpayPlan = await razorpayService.createPlan({
             id: plan.id,
             name: plan.name,

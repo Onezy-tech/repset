@@ -127,7 +127,7 @@ export function StreamlinedGymRegistrationForm() {
           const sanitizedData = sanitizeFormData(formData);
           const apiData = convertToApiFormat(sanitizedData);
 
-          return mutation(
+          await mutation(
             'gym-creation-retry',
             () => createGymMutation.mutateAsync(apiData),
             apiData

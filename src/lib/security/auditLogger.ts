@@ -24,7 +24,7 @@ export interface AuditLogEntry {
 
 export interface SubscriptionAuditEntry {
     subscriptionId: string;
-    action: 'CREATED' | 'STATUS_CHANGED' | 'EXTENDED' | 'SUSPENDED' | 'CANCELLED' | 'PAYMENT_RECORDED' | 'DISCOUNT_APPLIED';
+    action: 'CREATED' | 'STATUS_CHANGED' | 'EXTENDED' | 'SUSPENDED' | 'CANCELLED' | 'PAYMENT_RECORDED' | 'DISCOUNT_APPLIED' | 'GYM_STATUS_SYNC' | 'UPGRADED' | 'DOWNGRADED';
     oldValue?: any;
     newValue?: any;
     reason?: string;

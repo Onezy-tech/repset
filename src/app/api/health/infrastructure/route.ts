@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
         // Get comprehensive infrastructure health
         const health = await infrastructureMonitor.checkInfrastructureHealth();
 
-        let responseData: any = {
+        const responseData: any = {
             status: health.overall,
             timestamp: health.lastChecked.toISOString(),
             uptime: health.uptime,

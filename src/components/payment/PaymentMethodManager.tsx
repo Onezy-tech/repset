@@ -4,20 +4,37 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { CheckCircle, CreditCard, Plus, Shield, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { ErrorClassifier, ErrorMonitor, PaymentError } from "@/lib/utils/errorHandling";
+import { api } from "@/trpc/provider";
+import { PaymentMethodType } from "@prisma/client";
+import { AlertCircle, CheckCircle, CreditCard, Plus, Shield, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
-interface PaymentMethod {
+interface PaymentMethodWithDetails {
     id: string;
-    type: "card" | "upi" | "netbanking";
-    last4?: string;
-    brand?: string;
-    expiryMonth?: number;
-    expiryYear?: number;
+    userId: string;
+    razorpayCustomerId: string | null;
+    razorpayTokenId: string | null;
+    methodType: PaymentMethodType;
+    lastFourDigits: string | null;
+    cardNetwork: string | null;
+    bankName: string | null;
+    upiId: string | null;
+    nickname: string | null;
+    expiryMonth: number | null;
+    expiryYear: number | null;
     isDefault: boolean;
-    upiId?: string;
-    bankName?: string;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+    lastUsedAt: Date | null;
+}
+
+declare global {
+    interface Window {
+        Razorpay: any;
+    }
 }
 
 interface PaymentMethodManagerProps {
@@ -25,102 +42,331 @@ interface PaymentMethodManagerProps {
 }
 
 export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
-    const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([
-        {
-            id: "pm_1",
-            type: "card",
-            last4: "4242",
-            brand: "visa",
-            expiryMonth: 12,
-            expiryYear: 2025,
-            isDefault: true,
-        },
-        {
-            id: "pm_2",
-            type: "upi",
-            upiId: "user@paytm",
-            isDefault: false,
-        },
-    ]);
-
-    const [isAddingMethod, setIsAddingMethod] = useState(false);
     const [showAddDialog, setShowAddDialog] = useState(false);
+    const [isAddingMethod, setIsAddingMethod] = useState(false);
+    const [razorpayLoaded, setRazorpayLoaded] = useState(false);
+    const errorMonitor = ErrorMonitor.getInstance();
+
+    // Load Razorpay script
+    const loadRazorpayScript = () => {
+        return new Promise<boolean>((resolve) => {
+            if (typeof window !== 'undefined' && window.Razorpay) {
+                setRazorpayLoaded(true);
+                resolve(true);
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.async = true;
+            script.onload = () => {
+                setRazorpayLoaded(true);
+                resolve(true);
+            };
+            script.onerror = () => {
+                resolve(false);
+            };
+            document.body.appendChild(script);
+        });
+    };
+
+    // Initialize Razorpay script on component mount
+    useEffect(() => {
+        loadRazorpayScript();
+    }, []);
+
+    // Fetch payment methods using tRPC
+    const {
+        data: paymentMethods = [],
+        isLoading,
+        error,
+        refetch
+    } = api.platform.paymentMethod.getAll.useQuery(undefined, {
+        retry: (failureCount, error) => {
+            const classification = ErrorClassifier.classifyRazorpayError(error);
+            return classification.retryable && failureCount < 2;
+        },
+        onError: (error) => {
+            const classification = ErrorClassifier.classifyRazorpayError(error);
+            const paymentError = new PaymentError(
+                error.message || 'Failed to fetch payment methods',
+                classification.category,
+                classification.severity,
+                classification.retryable,
+                {
+                    operation: 'fetch_payment_methods',
+                    component: 'PaymentMethodManager',
+                    timestamp: new Date()
+                },
+                error
+            );
+            errorMonitor.recordError(paymentError);
+            toast.error('Failed to load payment methods. Please try again.');
+        }
+    });
+
+    // Delete payment method mutation
+    const deletePaymentMethodMutation = api.platform.paymentMethod.delete.useMutation({
+        onSuccess: () => {
+            toast.success("Payment method removed successfully");
+            refetch();
+        },
+        onError: (error) => {
+            const classification = ErrorClassifier.classifyRazorpayError(error);
+            const paymentError = new PaymentError(
+                error.message || 'Failed to delete payment method',
+                classification.category,
+                classification.severity,
+                classification.retryable,
+                {
+                    operation: 'delete_payment_method',
+                    component: 'PaymentMethodManager',
+                    timestamp: new Date()
+                },
+                error
+            );
+            errorMonitor.recordError(paymentError);
+            toast.error('Failed to remove payment method. Please try again.');
+        }
+    });
+
+    // Set default payment method mutation
+    const setDefaultMutation = api.platform.paymentMethod.setDefault.useMutation({
+        onSuccess: () => {
+            toast.success("Default payment method updated");
+            refetch();
+        },
+        onError: (error) => {
+            const classification = ErrorClassifier.classifyRazorpayError(error);
+            const paymentError = new PaymentError(
+                error.message || 'Failed to set default payment method',
+                classification.category,
+                classification.severity,
+                classification.retryable,
+                {
+                    operation: 'set_default_payment_method',
+                    component: 'PaymentMethodManager',
+                    timestamp: new Date()
+                },
+                error
+            );
+            errorMonitor.recordError(paymentError);
+            toast.error('Failed to update default payment method. Please try again.');
+        }
+    });
+
+    // Create Razorpay customer mutation
+    const createRazorpayCustomerMutation = api.platform.paymentMethod.createRazorpayCustomer.useMutation({
+        onError: (error) => {
+            const classification = ErrorClassifier.classifyRazorpayError(error);
+            const paymentError = new PaymentError(
+                error.message || 'Failed to create Razorpay customer',
+                classification.category,
+                classification.severity,
+                classification.retryable,
+                {
+                    operation: 'create_razorpay_customer',
+                    component: 'PaymentMethodManager',
+                    timestamp: new Date()
+                },
+                error
+            );
+            errorMonitor.recordError(paymentError);
+            setIsAddingMethod(false);
+            toast.error('Failed to add payment method. Please try again.');
+        }
+    });
+
+    // Create payment method mutation
+    const createPaymentMethodMutation = api.platform.paymentMethod.create.useMutation({
+        onSuccess: () => {
+            setIsAddingMethod(false);
+            setShowAddDialog(false);
+            toast.success("Payment method added successfully");
+            refetch();
+        },
+        onError: (error) => {
+            const classification = ErrorClassifier.classifyRazorpayError(error);
+            const paymentError = new PaymentError(
+                error.message || 'Failed to create payment method',
+                classification.category,
+                classification.severity,
+                classification.retryable,
+                {
+                    operation: 'create_payment_method',
+                    component: 'PaymentMethodManager',
+                    timestamp: new Date()
+                },
+                error
+            );
+            errorMonitor.recordError(paymentError);
+            setIsAddingMethod(false);
+            toast.error('Failed to save payment method. Please try again.');
+        }
+    });
+
+    // Validate payment method ownership before operations
+    const validateOwnership = (methodId: string): boolean => {
+        const method = paymentMethods.find(m => m.id === methodId);
+        if (!method) {
+            toast.error('Payment method not found');
+            return false;
+        }
+        return true;
+    };
 
     const handleSetDefault = (methodId: string) => {
-        setPaymentMethods(methods =>
-            methods.map(method => ({
-                ...method,
-                isDefault: method.id === methodId,
-            }))
-        );
-        toast.success("Default payment method updated");
+        if (!validateOwnership(methodId)) return;
+        setDefaultMutation.mutate({ id: methodId });
     };
 
     const handleRemoveMethod = (methodId: string) => {
+        if (!validateOwnership(methodId)) return;
+
         const method = paymentMethods.find(m => m.id === methodId);
         if (method?.isDefault) {
             toast.error("Cannot remove default payment method");
             return;
         }
 
-        setPaymentMethods(methods => methods.filter(m => m.id !== methodId));
-        toast.success("Payment method removed");
+        deletePaymentMethodMutation.mutate({ id: methodId });
     };
 
-    const handleAddMethod = () => {
+    const handleAddMethod = async () => {
+        if (!razorpayLoaded) {
+            toast.error("Payment system not ready. Please try again.");
+            return;
+        }
+
         setIsAddingMethod(true);
-        // In a real implementation, this would integrate with Razorpay's
-        // payment method collection flow
-        setTimeout(() => {
-            const newMethod: PaymentMethod = {
-                id: `pm_${Date.now()}`,
-                type: "card",
-                last4: "1234",
-                brand: "mastercard",
-                expiryMonth: 6,
-                expiryYear: 2026,
-                isDefault: false,
+
+        try {
+            // First ensure we have a Razorpay customer
+            let customerId = null;
+            
+            // Check if user already has payment methods (indicating existing customer)
+            if (paymentMethods && paymentMethods.length > 0) {
+                customerId = paymentMethods[0].razorpayCustomerId;
+            }
+
+            // If no customer ID, create one
+            if (!customerId) {
+                const customerResult = await createRazorpayCustomerMutation.mutateAsync();
+                customerId = customerResult.customerId;
+            }
+
+            if (!customerId) {
+                throw new Error("Failed to create Razorpay customer");
+            }
+
+            // Create a minimal order for payment method collection
+            const options = {
+                key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+                amount: 100, // ₹1 for payment method tokenization
+                currency: 'INR',
+                name: "Add Payment Method",
+                description: "Save payment method for future use",
+                customer_id: customerId,
+                handler: async (response: any) => {
+                    try {
+                        // For demo purposes, create a mock payment method
+                        // In a real implementation, you would extract actual payment method details
+                        // from the Razorpay response and save them
+                        const mockPaymentMethodData = {
+                            methodType: PaymentMethodType.CARD,
+                            lastFourDigits: "1234", // This would come from Razorpay response
+                            cardNetwork: "VISA", // This would come from Razorpay response
+                            nickname: "Demo Card ****1234",
+                            razorpayTokenId: response.razorpay_payment_id,
+                            isDefault: paymentMethods.length === 0, // First method is default
+                        };
+
+                        await createPaymentMethodMutation.mutateAsync(mockPaymentMethodData);
+                        
+                    } catch (error) {
+                        console.error("Failed to save payment method:", error);
+                        setIsAddingMethod(false);
+                        toast.error("Failed to save payment method. Please try again.");
+                    }
+                },
+                modal: {
+                    ondismiss: () => {
+                        setIsAddingMethod(false);
+                        toast.info("Payment method addition cancelled");
+                    },
+                },
+                theme: {
+                    color: "#ef4444",
+                },
+                prefill: {
+                    name: "",
+                    email: "",
+                    contact: "",
+                },
+                notes: {
+                    purpose: "payment_method_tokenization",
+                },
             };
-            setPaymentMethods(methods => [...methods, newMethod]);
+
+            const razorpay = new window.Razorpay(options);
+            
+            razorpay.on('payment.failed', (response: any) => {
+                console.error("Payment method addition failed:", response.error);
+                toast.error("Failed to add payment method. Please try again.");
+                setIsAddingMethod(false);
+            });
+
+            razorpay.open();
+
+        } catch (error) {
+            console.error("Error adding payment method:", error);
+            toast.error("Failed to add payment method. Please try again.");
             setIsAddingMethod(false);
-            setShowAddDialog(false);
-            toast.success("Payment method added successfully");
-        }, 2000);
+        }
     };
 
-    const getMethodIcon = (method: PaymentMethod) => {
-        switch (method.type) {
-            case "card":
+    const getMethodIcon = (method: PaymentMethodWithDetails) => {
+        switch (method.methodType) {
+            case PaymentMethodType.CARD:
                 return <CreditCard className="h-5 w-5" />;
-            case "upi":
+            case PaymentMethodType.UPI:
                 return <div className="h-5 w-5 bg-orange-500 rounded text-white text-xs flex items-center justify-center font-bold">U</div>;
-            case "netbanking":
+            case PaymentMethodType.NETBANKING:
                 return <div className="h-5 w-5 bg-blue-500 rounded text-white text-xs flex items-center justify-center font-bold">B</div>;
+            case PaymentMethodType.WALLET:
+                return <div className="h-5 w-5 bg-purple-500 rounded text-white text-xs flex items-center justify-center font-bold">W</div>;
             default:
                 return <CreditCard className="h-5 w-5" />;
         }
     };
 
-    const getMethodDisplay = (method: PaymentMethod) => {
-        switch (method.type) {
-            case "card":
+    const getMethodDisplay = (method: PaymentMethodWithDetails) => {
+        switch (method.methodType) {
+            case PaymentMethodType.CARD:
                 return {
-                    title: `${method.brand?.toUpperCase()} •••• ${method.last4}`,
-                    subtitle: `Expires ${method.expiryMonth}/${method.expiryYear}`,
+                    title: method.nickname || `${method.cardNetwork?.toUpperCase()} •••• ${method.lastFourDigits}`,
+                    subtitle: method.expiryMonth && method.expiryYear
+                        ? `Expires ${method.expiryMonth}/${method.expiryYear}`
+                        : "Credit/Debit Card",
                 };
-            case "upi":
+            case PaymentMethodType.UPI:
                 return {
-                    title: method.upiId || "UPI",
+                    title: method.nickname || method.upiId || "UPI",
                     subtitle: "UPI Payment",
                 };
-            case "netbanking":
+            case PaymentMethodType.NETBANKING:
                 return {
-                    title: method.bankName || "Net Banking",
+                    title: method.nickname || method.bankName || "Net Banking",
                     subtitle: "Bank Account",
+                };
+            case PaymentMethodType.WALLET:
+                return {
+                    title: method.nickname || "Digital Wallet",
+                    subtitle: "Wallet Payment",
                 };
             default:
                 return {
-                    title: "Payment Method",
+                    title: method.nickname || "Payment Method",
                     subtitle: "",
                 };
         }
@@ -162,7 +408,7 @@ export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
                                 </div>
                                 <Button
                                     onClick={handleAddMethod}
-                                    disabled={isAddingMethod}
+                                    disabled={isAddingMethod || !razorpayLoaded}
                                     className="w-full"
                                 >
                                     {isAddingMethod ? (
@@ -170,6 +416,8 @@ export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
                                             <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-background border-t-transparent" />
                                             Adding Method...
                                         </>
+                                    ) : !razorpayLoaded ? (
+                                        "Loading Payment System..."
                                     ) : (
                                         "Add Payment Method"
                                     )}
@@ -180,7 +428,20 @@ export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
                 </div>
             </CardHeader>
             <CardContent>
-                {paymentMethods.length === 0 ? (
+                {isLoading ? (
+                    <div className="text-center py-8">
+                        <div className="h-8 w-8 mx-auto animate-spin rounded-full border-2 border-primary border-t-transparent mb-4" />
+                        <p className="text-muted-foreground">Loading payment methods...</p>
+                    </div>
+                ) : error ? (
+                    <div className="text-center py-8">
+                        <AlertCircle className="h-12 w-12 mx-auto text-red-500 mb-4" />
+                        <p className="text-red-600 mb-4">Failed to load payment methods</p>
+                        <Button onClick={() => refetch()} variant="outline">
+                            Try Again
+                        </Button>
+                    </div>
+                ) : paymentMethods.length === 0 ? (
                     <div className="text-center py-8">
                         <CreditCard className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                         <p className="text-muted-foreground mb-4">No payment methods saved</p>
@@ -214,6 +475,11 @@ export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
                                             </div>
                                             <p className="text-sm text-muted-foreground">
                                                 {display.subtitle}
+                                                {method.lastUsedAt && (
+                                                    <span className="ml-2">
+                                                        • Last used {new Date(method.lastUsedAt).toLocaleDateString()}
+                                                    </span>
+                                                )}
                                             </p>
                                         </div>
                                     </div>
@@ -224,8 +490,13 @@ export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() => handleSetDefault(method.id)}
+                                                disabled={setDefaultMutation.isLoading || deletePaymentMethodMutation.isLoading}
                                             >
-                                                Set Default
+                                                {setDefaultMutation.isLoading ? (
+                                                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                                                ) : (
+                                                    "Set Default"
+                                                )}
                                             </Button>
                                         )}
 
@@ -234,9 +505,14 @@ export function PaymentMethodManager({ className }: PaymentMethodManagerProps) {
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() => handleRemoveMethod(method.id)}
+                                                disabled={deletePaymentMethodMutation.isLoading || setDefaultMutation.isLoading}
                                                 className="text-red-600 hover:text-red-700 hover:bg-red-50"
                                             >
-                                                <Trash2 className="h-4 w-4" />
+                                                {deletePaymentMethodMutation.isLoading ? (
+                                                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                                                ) : (
+                                                    <Trash2 className="h-4 w-4" />
+                                                )}
                                             </Button>
                                         )}
                                     </div>

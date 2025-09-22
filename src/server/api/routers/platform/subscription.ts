@@ -18,6 +18,7 @@ import {
   createEnhancedTrialManagementService,
   createTrialManagementService
 } from "../../../services/platform";
+import { createSubscriptionSyncService } from "../../../services/platform/subscriptionSyncService";
 import { protectedProcedure, router } from "../../trpc";
 
 // Helper function to validate platform admin role
@@ -138,6 +139,40 @@ export const subscriptionRouter = router({
           planId: input.planId,
           adminProfileId: adminProfile.id,
         });
+
+        // Synchronize gym statuses after subscription creation
+        const syncService = createSubscriptionSyncService(ctx.prisma);
+        try {
+          const syncResult = await syncService.syncGymStatuses(adminProfile.id);
+
+          // Log gym status synchronization
+          await ctx.auditLogger.logSubscriptionEvent({
+            subscriptionId: subscription.id,
+            action: 'GYM_STATUS_SYNC',
+            performedBy: ctx.user.id,
+            reason: 'Gym status synchronization after subscription creation',
+            metadata: {
+              procedure: 'create',
+              gymsUpdated: syncResult.gymsUpdated,
+              newGymStatus: syncResult.newStatus,
+              syncReason: syncResult.reason,
+              timestamp: new Date().toISOString()
+            }
+          });
+        } catch (syncError) {
+          // Log sync failure but don't fail the subscription creation
+          await ctx.auditLogger.logSubscriptionEvent({
+            subscriptionId: subscription.id,
+            action: 'GYM_STATUS_SYNC',
+            performedBy: ctx.user.id,
+            reason: `Gym status sync failed: ${syncError instanceof Error ? syncError.message : 'Unknown error'}`,
+            metadata: {
+              procedure: 'create',
+              error: syncError instanceof Error ? syncError.message : 'Unknown error',
+              timestamp: new Date().toISOString()
+            }
+          });
+        }
 
         // Log successful subscription creation
         await ctx.auditLogger.logSubscriptionEvent({
@@ -442,6 +477,49 @@ export const subscriptionRouter = router({
           });
         }
 
+        // Get admin profile for gym status synchronization
+        const adminProfile = await ctx.prisma.adminProfile.findUnique({
+          where: { userId: ctx.user.id },
+        });
+
+        if (adminProfile) {
+          // Synchronize gym statuses after trial conversion to active
+          const syncService = createSubscriptionSyncService(ctx.prisma);
+          try {
+            const syncResult = await syncService.syncGymStatuses(adminProfile.id);
+
+            // Log gym status synchronization after trial conversion
+            await ctx.auditLogger.logSubscriptionEvent({
+              subscriptionId: input.subscriptionId,
+              action: 'GYM_STATUS_SYNC',
+              performedBy: ctx.user.id,
+              reason: 'Gym status synchronization after trial conversion to active',
+              metadata: {
+                procedure: 'verifyPayment',
+                gymsUpdated: syncResult.gymsUpdated,
+                newGymStatus: syncResult.newStatus,
+                syncReason: syncResult.reason,
+                trialConverted: true,
+                timestamp: new Date().toISOString()
+              }
+            });
+          } catch (syncError) {
+            // Log sync failure but don't fail the payment verification
+            await ctx.auditLogger.logSubscriptionEvent({
+              subscriptionId: input.subscriptionId,
+              action: 'GYM_STATUS_SYNC',
+              performedBy: ctx.user.id,
+              reason: `Gym status sync failed after trial conversion: ${syncError instanceof Error ? syncError.message : 'Unknown error'}`,
+              metadata: {
+                procedure: 'verifyPayment',
+                error: syncError instanceof Error ? syncError.message : 'Unknown error',
+                trialConverted: true,
+                timestamp: new Date().toISOString()
+              }
+            });
+          }
+        }
+
         // Log successful verification and subscription activation
         await ctx.auditLogger.logPaymentEvent({
           action: 'PAYMENT_COMPLETED',
@@ -545,6 +623,49 @@ export const subscriptionRouter = router({
           input.cancelAtCycleEnd
         );
 
+        // Get admin profile for gym status synchronization
+        const adminProfile = await ctx.prisma.adminProfile.findUnique({
+          where: { userId: ctx.user.id },
+        });
+
+        if (adminProfile) {
+          // Synchronize gym statuses after subscription cancellation
+          const syncService = createSubscriptionSyncService(ctx.prisma);
+          try {
+            const syncResult = await syncService.syncGymStatuses(adminProfile.id);
+
+            // Log gym status synchronization after cancellation
+            await ctx.auditLogger.logSubscriptionEvent({
+              subscriptionId: input.subscriptionId,
+              action: 'GYM_STATUS_SYNC',
+              performedBy: ctx.user.id,
+              reason: 'Gym status synchronization after subscription cancellation',
+              metadata: {
+                procedure: 'cancelSubscription',
+                gymsUpdated: syncResult.gymsUpdated,
+                newGymStatus: syncResult.newStatus,
+                syncReason: syncResult.reason,
+                cancelAtCycleEnd: input.cancelAtCycleEnd,
+                timestamp: new Date().toISOString()
+              }
+            });
+          } catch (syncError) {
+            // Log sync failure but don't fail the cancellation
+            await ctx.auditLogger.logSubscriptionEvent({
+              subscriptionId: input.subscriptionId,
+              action: 'GYM_STATUS_SYNC',
+              performedBy: ctx.user.id,
+              reason: `Gym status sync failed after cancellation: ${syncError instanceof Error ? syncError.message : 'Unknown error'}`,
+              metadata: {
+                procedure: 'cancelSubscription',
+                error: syncError instanceof Error ? syncError.message : 'Unknown error',
+                cancelAtCycleEnd: input.cancelAtCycleEnd,
+                timestamp: new Date().toISOString()
+              }
+            });
+          }
+        }
+
         // Log successful cancellation
         await ctx.auditLogger.logSubscriptionEvent({
           subscriptionId: input.subscriptionId,
@@ -586,7 +707,7 @@ export const subscriptionRouter = router({
     }),
 
   // Upgrade subscription
-  upgradeSubscription: protectedProcedure
+  upgradeSubscription: createPlatformAdminProcedure('upgradeSubscription')
     .input(
       z.object({
         subscriptionId: z.string(),
@@ -601,21 +722,112 @@ export const subscriptionRouter = router({
         });
       }
 
-      const subscription = await upgradePlatformSubscription(
-        ctx,
-        input.subscriptionId,
-        input.newPlanId
-      );
+      try {
+        // Log upgrade attempt
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: input.subscriptionId,
+          action: 'UPGRADED',
+          performedBy: ctx.user.id,
+          reason: 'Subscription upgrade initiated',
+          metadata: {
+            procedure: 'upgradeSubscription',
+            newPlanId: input.newPlanId,
+            timestamp: new Date().toISOString()
+          }
+        });
 
-      return {
-        success: true,
-        data: subscription,
-        message: "Subscription upgraded successfully",
-      } as ApiResponse<typeof subscription>;
+        const subscription = await upgradePlatformSubscription(
+          ctx,
+          input.subscriptionId,
+          input.newPlanId
+        );
+
+        // Get admin profile for gym status synchronization
+        const adminProfile = await ctx.prisma.adminProfile.findUnique({
+          where: { userId: ctx.user.id },
+        });
+
+        if (adminProfile) {
+          // Synchronize gym statuses after subscription upgrade
+          const syncService = createSubscriptionSyncService(ctx.prisma);
+          try {
+            const syncResult = await syncService.syncGymStatuses(adminProfile.id);
+
+            // Log gym status synchronization after upgrade
+            await ctx.auditLogger.logSubscriptionEvent({
+              subscriptionId: input.subscriptionId,
+              action: 'GYM_STATUS_SYNC',
+              performedBy: ctx.user.id,
+              reason: 'Gym status synchronization after subscription upgrade',
+              metadata: {
+                procedure: 'upgradeSubscription',
+                gymsUpdated: syncResult.gymsUpdated,
+                newGymStatus: syncResult.newStatus,
+                syncReason: syncResult.reason,
+                newPlanId: input.newPlanId,
+                timestamp: new Date().toISOString()
+              }
+            });
+          } catch (syncError) {
+            // Log sync failure but don't fail the upgrade
+            await ctx.auditLogger.logSubscriptionEvent({
+              subscriptionId: input.subscriptionId,
+              action: 'GYM_STATUS_SYNC',
+              performedBy: ctx.user.id,
+              reason: `Gym status sync failed after upgrade: ${syncError instanceof Error ? syncError.message : 'Unknown error'}`,
+              metadata: {
+                procedure: 'upgradeSubscription',
+                error: syncError instanceof Error ? syncError.message : 'Unknown error',
+                newPlanId: input.newPlanId,
+                timestamp: new Date().toISOString()
+              }
+            });
+          }
+        }
+
+        // Log successful upgrade
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: input.subscriptionId,
+          action: 'UPGRADED',
+          performedBy: ctx.user.id,
+          newValue: {
+            status: subscription.status,
+            planId: input.newPlanId
+          },
+          metadata: {
+            procedure: 'upgradeSubscription',
+            newPlanId: input.newPlanId,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        return {
+          success: true,
+          data: subscription,
+          message: "Subscription upgraded successfully",
+        } as ApiResponse<typeof subscription>;
+
+      } catch (error) {
+        // Log upgrade failure
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: input.subscriptionId,
+          action: 'UPGRADED',
+          performedBy: ctx.user.id,
+          reason: `Upgrade failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          metadata: {
+            procedure: 'upgradeSubscription',
+            error: error instanceof Error ? error.message : 'Unknown error',
+            newPlanId: input.newPlanId,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        throw error;
+      }
     }),
 
   // Downgrade subscription
-  downgradeSubscription: protectedProcedure
+  downgradeSubscription: createPlatformAdminProcedure('downgradeSubscription')
     .input(
       z.object({
         subscriptionId: z.string(),
@@ -630,17 +842,108 @@ export const subscriptionRouter = router({
         });
       }
 
-      const subscription = await downgradePlatformSubscription(
-        ctx,
-        input.subscriptionId,
-        input.newPlanId
-      );
+      try {
+        // Log downgrade attempt
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: input.subscriptionId,
+          action: 'DOWNGRADED',
+          performedBy: ctx.user.id,
+          reason: 'Subscription downgrade initiated',
+          metadata: {
+            procedure: 'downgradeSubscription',
+            newPlanId: input.newPlanId,
+            timestamp: new Date().toISOString()
+          }
+        });
 
-      return {
-        success: true,
-        data: subscription,
-        message: "Subscription downgrade scheduled successfully",
-      } as ApiResponse<typeof subscription>;
+        const subscription = await downgradePlatformSubscription(
+          ctx,
+          input.subscriptionId,
+          input.newPlanId
+        );
+
+        // Get admin profile for gym status synchronization
+        const adminProfile = await ctx.prisma.adminProfile.findUnique({
+          where: { userId: ctx.user.id },
+        });
+
+        if (adminProfile) {
+          // Synchronize gym statuses after subscription downgrade
+          const syncService = createSubscriptionSyncService(ctx.prisma);
+          try {
+            const syncResult = await syncService.syncGymStatuses(adminProfile.id);
+
+            // Log gym status synchronization after downgrade
+            await ctx.auditLogger.logSubscriptionEvent({
+              subscriptionId: input.subscriptionId,
+              action: 'GYM_STATUS_SYNC',
+              performedBy: ctx.user.id,
+              reason: 'Gym status synchronization after subscription downgrade',
+              metadata: {
+                procedure: 'downgradeSubscription',
+                gymsUpdated: syncResult.gymsUpdated,
+                newGymStatus: syncResult.newStatus,
+                syncReason: syncResult.reason,
+                newPlanId: input.newPlanId,
+                timestamp: new Date().toISOString()
+              }
+            });
+          } catch (syncError) {
+            // Log sync failure but don't fail the downgrade
+            await ctx.auditLogger.logSubscriptionEvent({
+              subscriptionId: input.subscriptionId,
+              action: 'GYM_STATUS_SYNC',
+              performedBy: ctx.user.id,
+              reason: `Gym status sync failed after downgrade: ${syncError instanceof Error ? syncError.message : 'Unknown error'}`,
+              metadata: {
+                procedure: 'downgradeSubscription',
+                error: syncError instanceof Error ? syncError.message : 'Unknown error',
+                newPlanId: input.newPlanId,
+                timestamp: new Date().toISOString()
+              }
+            });
+          }
+        }
+
+        // Log successful downgrade
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: input.subscriptionId,
+          action: 'DOWNGRADED',
+          performedBy: ctx.user.id,
+          newValue: {
+            status: subscription.status,
+            planId: input.newPlanId
+          },
+          metadata: {
+            procedure: 'downgradeSubscription',
+            newPlanId: input.newPlanId,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        return {
+          success: true,
+          data: subscription,
+          message: "Subscription downgrade scheduled successfully",
+        } as ApiResponse<typeof subscription>;
+
+      } catch (error) {
+        // Log downgrade failure
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: input.subscriptionId,
+          action: 'DOWNGRADED',
+          performedBy: ctx.user.id,
+          reason: `Downgrade failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          metadata: {
+            procedure: 'downgradeSubscription',
+            error: error instanceof Error ? error.message : 'Unknown error',
+            newPlanId: input.newPlanId,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        throw error;
+      }
     }),
 
 
@@ -811,6 +1114,86 @@ export const subscriptionRouter = router({
         success: true,
         data: formattedPayments,
       } as ApiResponse<typeof formattedPayments>;
+    }),
+
+  // Manual gym status synchronization endpoint
+  syncGymStatuses: createPlatformAdminProcedure('syncGymStatuses')
+    .mutation(async ({ ctx }) => {
+      if (!ctx.user) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "User not authenticated",
+        });
+      }
+
+      try {
+        // Get admin profile
+        const adminProfile = await ctx.prisma.adminProfile.findUnique({
+          where: { userId: ctx.user.id },
+        });
+
+        if (!adminProfile) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Admin profile not found",
+          });
+        }
+
+        // Log sync attempt
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: 'manual-sync',
+          action: 'GYM_STATUS_SYNC',
+          performedBy: ctx.user.id,
+          reason: 'Manual gym status synchronization requested',
+          metadata: {
+            procedure: 'syncGymStatuses',
+            adminProfileId: adminProfile.id,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        // Perform synchronization
+        const syncService = createSubscriptionSyncService(ctx.prisma);
+        const syncResult = await syncService.syncGymStatuses(adminProfile.id);
+
+        // Log successful sync
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: syncResult.subscriptionId || 'manual-sync',
+          action: 'GYM_STATUS_SYNC',
+          performedBy: ctx.user.id,
+          reason: 'Manual gym status synchronization completed',
+          metadata: {
+            procedure: 'syncGymStatuses',
+            gymsUpdated: syncResult.gymsUpdated,
+            newGymStatus: syncResult.newStatus,
+            syncReason: syncResult.reason,
+            adminProfileId: adminProfile.id,
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        return {
+          success: true,
+          data: syncResult,
+          message: `Gym status synchronization completed. ${syncResult.gymsUpdated} gyms updated.`,
+        } as ApiResponse<typeof syncResult>;
+
+      } catch (error) {
+        // Log sync failure
+        await ctx.auditLogger.logSubscriptionEvent({
+          subscriptionId: 'manual-sync',
+          action: 'GYM_STATUS_SYNC',
+          performedBy: ctx.user.id,
+          reason: `Manual gym status sync failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          metadata: {
+            procedure: 'syncGymStatuses',
+            error: error instanceof Error ? error.message : 'Unknown error',
+            timestamp: new Date().toISOString()
+          }
+        });
+
+        throw error;
+      }
     }),
 
   // Get subscription details with billing information

@@ -14,7 +14,7 @@ import { prisma } from "../../../../db";
 import { webhookRateLimiter } from "../../../../lib/middleware/rateLimiter";
 import { createAuditLogger } from "../../../../lib/security/auditLogger";
 import { razorpayWebhookSecurity } from "../../../../lib/security/webhookSecurity";
-import { webhookProcessorService } from "../../../../server/services/platform";
+import { backupPaymentVerificationService, webhookProcessorService, webhookRetryService } from "../../../../server/services/platform";
 
 // Configure the route segment to handle raw body
 export const runtime = "nodejs";
@@ -220,41 +220,88 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
         });
 
         // Process the webhook event based on type (Requirements 5.2, 5.3)
-        const result = await processWebhookEvent(webhookEvent);
+        let result;
+        try {
+            result = await processWebhookEvent(webhookEvent);
 
-        // Update audit logs with success
-        await webhookAuditService.updateWebhookEventStatus(auditLogId, {
-            processingStatus: WebhookProcessingStatus.SUCCESS,
-            result,
-            processingTimeMs: Date.now() - startTime
-        });
-
-        await auditLogger.logWebhookEvent({
-            source: "razorpay",
-            eventType: webhookEvent.event,
-            eventId: entityId,
-            processingResult: 'SUCCESS',
-            processingTimeMs: Date.now() - startTime,
-            ipAddress: ip,
-            metadata: {
+            // Update audit logs with success
+            await webhookAuditService.updateWebhookEventStatus(auditLogId, {
+                processingStatus: WebhookProcessingStatus.SUCCESS,
                 result,
-                auditLogId
+                processingTimeMs: Date.now() - startTime
+            });
+
+            await auditLogger.logWebhookEvent({
+                source: "razorpay",
+                eventType: webhookEvent.event,
+                eventId: entityId,
+                processingResult: 'SUCCESS',
+                processingTimeMs: Date.now() - startTime,
+                ipAddress: ip,
+                metadata: {
+                    result,
+                    auditLogId
+                }
+            });
+
+            logger.info("Razorpay webhook processed successfully", {
+                eventType: webhookEvent.event,
+                auditLogId,
+                enhancedAuditId,
+                processingTimeMs: Date.now() - startTime
+            });
+
+            return NextResponse.json({
+                success: true,
+                eventType: webhookEvent.event,
+                auditLogId,
+                processingTimeMs: Date.now() - startTime
+            });
+
+        } catch (processingError) {
+            // Update audit logs with failure
+            await webhookAuditService.updateWebhookEventStatus(auditLogId, {
+                processingStatus: WebhookProcessingStatus.FAILED,
+                error: processingError instanceof Error ? processingError.message : String(processingError),
+                processingTimeMs: Date.now() - startTime
+            });
+
+            // Schedule webhook retry with exponential backoff (Requirement 10.4)
+            const webhookId = `webhook_${auditLogId}`;
+            await webhookRetryService.scheduleWebhookRetry(
+                webhookId,
+                webhookEvent,
+                processingError instanceof Error ? processingError : new Error(String(processingError))
+            );
+
+            logger.warn("Webhook processing failed, scheduled for retry", {
+                eventType: webhookEvent.event,
+                auditLogId,
+                error: processingError instanceof Error ? processingError.message : String(processingError),
+                webhookId
+            });
+
+            // For payment-related events, also trigger backup verification (Requirement 10.1)
+            if (webhookEvent.event.includes('payment.') || webhookEvent.event.includes('order.')) {
+                try {
+                    await triggerBackupVerification(webhookEvent);
+                } catch (backupError) {
+                    logger.error("Backup verification also failed", {
+                        eventType: webhookEvent.event,
+                        backupError: backupError instanceof Error ? backupError.message : String(backupError)
+                    });
+                }
             }
-        });
 
-        logger.info("Razorpay webhook processed successfully", {
-            eventType: webhookEvent.event,
-            auditLogId,
-            enhancedAuditId,
-            processingTimeMs: Date.now() - startTime
-        });
-
-        return NextResponse.json({
-            success: true,
-            eventType: webhookEvent.event,
-            auditLogId,
-            processingTimeMs: Date.now() - startTime
-        });
+            // Still return success to Razorpay to prevent their retries (we handle our own)
+            return NextResponse.json({
+                success: true,
+                eventType: webhookEvent.event,
+                auditLogId,
+                processingTimeMs: Date.now() - startTime,
+                status: 'scheduled_for_retry'
+            });
+        }
 
     } catch (error) {
         const processingTimeMs = Date.now() - startTime;
@@ -292,6 +339,73 @@ export const POST = withWebhookErrorHandling(async (req: NextRequest) => {
         throw error;
     }
 });
+
+/**
+ * Trigger backup payment verification for payment-related events
+ * Implements requirement 10.1 - Backup verification process if webhook fails
+ */
+async function triggerBackupVerification(event: RazorpayWebhookEvent): Promise<void> {
+    try {
+        logger.info("Triggering backup verification for webhook event", {
+            eventType: event.event,
+            accountId: event.account_id
+        });
+
+        if (event.event.startsWith('payment.')) {
+            const payment = event.payload.payment?.entity;
+            if (payment) {
+                // Find related subscription or order context
+                let platformSubscriptionId: string | undefined;
+                let userId: string | undefined;
+
+                if (payment.subscription_id) {
+                    const subscription = await prisma.platformSubscription.findFirst({
+                        where: { razorpaySubscriptionId: payment.subscription_id },
+                        include: { adminProfile: true }
+                    });
+
+                    if (subscription) {
+                        platformSubscriptionId = subscription.id;
+                        userId = subscription.adminProfile.userId;
+                    }
+                }
+
+                if (userId) {
+                    const verificationContext = {
+                        paymentId: payment.id,
+                        orderId: payment.order_id,
+                        subscriptionId: payment.subscription_id,
+                        expectedAmount: payment.amount / 100, // Convert paise to rupees
+                        userId,
+                        platformSubscriptionId
+                    };
+
+                    await backupPaymentVerificationService.verifyPaymentStatus(verificationContext);
+                    logger.info("Backup verification completed for payment", {
+                        paymentId: payment.id,
+                        eventType: event.event
+                    });
+                }
+            }
+        } else if (event.event.startsWith('subscription.')) {
+            const subscription = event.payload.subscription?.entity;
+            if (subscription) {
+                await backupPaymentVerificationService.verifySubscriptionPayment(subscription.id);
+                logger.info("Backup verification completed for subscription", {
+                    subscriptionId: subscription.id,
+                    eventType: event.event
+                });
+            }
+        }
+
+    } catch (error) {
+        logger.error("Backup verification failed", {
+            error: error instanceof Error ? error.message : error,
+            eventType: event.event
+        });
+        throw error;
+    }
+}
 
 /**
  * Process webhook event based on event type

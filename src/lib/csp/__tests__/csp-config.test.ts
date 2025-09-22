@@ -1,7 +1,9 @@
 /**
  * Unit tests for CSP Configuration Manager
- * 
- * Tests kNextConfig = {
+ * Tests CSP header generation with custom Clerk domain integration
+ */
+
+const mockNextConfig = {
     async headers() {
         return [
             {
@@ -184,18 +186,18 @@ describe('CSP Configuration Tests', () => {
         it('should only include necessary Clerk domains', () => {
             // Verify we haven't accidentally added overly broad permissions
             const scriptSrcMatch = cspHeader.match(/script-src[^;]*/);
-if (scriptSrcMatch) {
-    const scriptSrc = scriptSrcMatch[0];
-    expect(scriptSrc).toContain('https://clerk.repset.onezy.in');
-    expect(scriptSrc).toContain('https://*.clerk.accounts.dev');
-    expect(scriptSrc).toContain('https://clerk.com');
-    // Should not contain overly broad clerk permissions (but *.clerk.accounts.dev is allowed)
-    expect(scriptSrc).not.toMatch(/https:\/\/\*\.clerk\.com/);
-}
+            if (scriptSrcMatch) {
+                const scriptSrc = scriptSrcMatch[0];
+                expect(scriptSrc).toContain('https://clerk.repset.onezy.in');
+                expect(scriptSrc).toContain('https://*.clerk.accounts.dev');
+                expect(scriptSrc).toContain('https://clerk.com');
+                // Should not contain overly broad clerk permissions (but *.clerk.accounts.dev is allowed)
+                expect(scriptSrc).not.toMatch(/https:\/\/\*\.clerk\.com/);
+            }
         });
     });
 
-describe('Custom Clerk Domain Integration', () => {
+    describe('Custom Clerk Domain Integration', () => {
     it('should include custom Clerk domain in all relevant CSP directives', () => {
         // Check script-src
         expect(cspHeader).toMatch(/script-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
@@ -228,7 +230,7 @@ describe('Custom Clerk Domain Integration', () => {
     });
 });
 
-describe('CSP Header Generation Validation', () => {
+    describe('CSP Header Generation Validation', () => {
     it('should generate a complete CSP header that includes the new Clerk domain', async () => {
         const headers = await mockNextConfig.headers();
         const cspHeaderObj = headers[0]?.headers.find(h => h.key === 'Content-Security-Policy');
@@ -278,7 +280,7 @@ describe('CSP Header Generation Validation', () => {
         const headerConfig = result[0];
         expect(headerConfig).toHaveProperty('source');
         expect(headerConfig).toHaveProperty('headers');
-        expect(headerConfig.source).toBe('/(.*)')
+        expect(headerConfig.source).toBe('/(.*)');
         expect(Array.isArray(headerConfig.headers)).toBe(true);
 
         const cspHeader = headerConfig.headers.find(h => h.key === 'Content-Security-Policy');
@@ -332,10 +334,9 @@ describe('CSP Header Generation Validation', () => {
         // Ensure the new domain is specifically listed, not through a wildcard
         expect(cspHeader).toContain('https://clerk.repset.onezy.in');
     });
-});
 
-describe('Integration Tests - Complete CSP Header Validation', () => {
-    it('should validate complete CSP header generation end-to-end', async () => {
+    describe('Integration Tests - Complete CSP Header Validation', () => {
+        it('should validate complete CSP header generation end-to-end', async () => {
         // This test validates the complete CSP header generation process
         const headers = await mockNextConfig.headers();
         const headerConfig = headers[0];
@@ -343,7 +344,7 @@ describe('Integration Tests - Complete CSP Header Validation', () => {
         const cspValue = cspHeaderObj?.value || '';
 
         // Validate header structure
-        expect(headerConfig).toHaveProperty('source', '/(.*)')
+        expect(headerConfig).toHaveProperty('source', '/(.*)');
         expect(headerConfig).toHaveProperty('headers');
         expect(Array.isArray(headerConfig.headers)).toBe(true);
         expect(cspHeaderObj).toBeDefined();
@@ -394,62 +395,62 @@ describe('Integration Tests - Complete CSP Header Validation', () => {
             expect(parts.length).toBeGreaterThanOrEqual(2);
             expect(parts[0]).toMatch(/^[a-z-]+$/);
         });
-    });
-
-    it('should maintain backward compatibility while adding new domain', () => {
-        // Verify that adding the custom domain doesn't break existing functionality
-        const requiredDirectives = [
-            'default-src',
-            'script-src',
-            'style-src',
-            'img-src',
-            'font-src',
-            'connect-src',
-            'frame-src',
-            'worker-src',
-            'object-src',
-            'base-uri',
-            'form-action'
-        ];
-
-        requiredDirectives.forEach(directive => {
-            expect(cspHeader).toContain(directive);
         });
 
-        // Verify existing domains are still present
-        const existingDomains = [
-            'https://maps.googleapis.com',
-            'https://maps.gstatic.com',
-            'https://*.clerk.accounts.dev',
-            'https://clerk.com'
-        ];
+        it('should maintain backward compatibility while adding new domain', () => {
+            // Verify that adding the custom domain doesn't break existing functionality
+            const requiredDirectives = [
+                'default-src',
+                'script-src',
+                'style-src',
+                'img-src',
+                'font-src',
+                'connect-src',
+                'frame-src',
+                'worker-src',
+                'object-src',
+                'base-uri',
+                'form-action'
+            ];
 
-        existingDomains.forEach(domain => {
+            requiredDirectives.forEach(directive => {
+                expect(cspHeader).toContain(directive);
+            });
+
+            // Verify existing domains are still present
+            const existingDomains = [
+                'https://maps.googleapis.com',
+                'https://maps.gstatic.com',
+                'https://*.clerk.accounts.dev',
+                'https://clerk.com'
+            ];
+
+            existingDomains.forEach(domain => {
+                expect(cspHeader).toContain(domain);
+            });
+        });
+
+        it('should generate CSP header that prevents the original error', () => {
+            // This test specifically validates that the CSP would allow the Clerk script
+            // that was previously being blocked
+            const blockedScript = 'https://clerk.repset.onezy.in/npm/@clerk/clerk-js@5/dist/clerk.browser.js';
+            const domain = 'https://clerk.repset.onezy.in';
+
+            // Verify the domain is in script-src
+            expect(cspHeader).toMatch(/script-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
+
+            // Verify the CSP would allow the specific script URL
             expect(cspHeader).toContain(domain);
+
+            // Verify script-src directive exists and is properly formatted
+            const scriptSrcMatch = cspHeader.match(/script-src[^;]*/);
+            expect(scriptSrcMatch).toBeTruthy();
+
+            if (scriptSrcMatch) {
+                const scriptSrc = scriptSrcMatch[0];
+                expect(scriptSrc).toContain(domain);
+                expect(scriptSrc).toContain("'self'");
+            }
         });
     });
-
-    it('should generate CSP header that prevents the original error', () => {
-        // This test specifically validates that the CSP would allow the Clerk script
-        // that was previously being blocked
-        const blockedScript = 'https://clerk.repset.onezy.in/npm/@clerk/clerk-js@5/dist/clerk.browser.js';
-        const domain = 'https://clerk.repset.onezy.in';
-
-        // Verify the domain is in script-src
-        expect(cspHeader).toMatch(/script-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
-
-        // Verify the CSP would allow the specific script URL
-        expect(cspHeader).toContain(domain);
-
-        // Verify script-src directive exists and is properly formatted
-        const scriptSrcMatch = cspHeader.match(/script-src[^;]*/);
-        expect(scriptSrcMatch).toBeTruthy();
-
-        if (scriptSrcMatch) {
-            const scriptSrc = scriptSrcMatch[0];
-            expect(scriptSrc).toContain(domain);
-            expect(scriptSrc).toContain("'self'");
-        }
-    });
-});
 });

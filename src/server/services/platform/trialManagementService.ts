@@ -598,11 +598,11 @@ export class TrialManagementService {
         }
 
         try {
-            // Update gym status to EXPIRED since trial ended without payment
+            // Update gym status to SUSPENDED since trial ended without payment
             const gymStatusService = createGymStatusManagementService(this.prisma);
             await gymStatusService.updateGymStatusForAdmin({
                 adminProfileId: subscription.adminProfileId,
-                newStatus: GymStatus.EXPIRED,
+                newStatus: GymStatus.SUSPENDED,
                 reason: "Trial period expired without payment",
                 subscriptionId: subscription.id,
             });
@@ -648,6 +648,10 @@ export class TrialManagementService {
                 adminProfile: {
                     include: {
                         user: true,
+                        createdGyms: {
+                            where: { deletedAt: null },
+                            select: { id: true, name: true, status: true }
+                        }
                     },
                 },
             },
@@ -665,8 +669,8 @@ export class TrialManagementService {
             },
         });
 
-        // Send expiring soon notification
-        await this.sendTrialExpiringSoonNotification(subscription);
+        // Send enhanced expiring soon notification with gym impact
+        await this.sendTrialExpiringSoonWithGymImpactNotification(subscription);
     }
 
     /**
@@ -852,6 +856,371 @@ export class TrialManagementService {
 
 
     /**
+     * Batch update gym statuses for multiple admins based on trial status changes
+     * Requirement 3.3, 3.5, 3.7
+     */
+    async batchUpdateGymStatusesForTrialChanges(
+        subscriptionUpdates: Array<{
+            subscriptionId: string;
+            adminProfileId: string;
+            newTrialStatus: TrialStatus;
+            reason: string;
+        }>
+    ): Promise<{
+        totalProcessed: number;
+        successfulUpdates: number;
+        failedUpdates: number;
+        errors: string[];
+        updatedGyms: number;
+    }> {
+        const result = {
+            totalProcessed: 0,
+            successfulUpdates: 0,
+            failedUpdates: 0,
+            errors: [] as string[],
+            updatedGyms: 0,
+        };
+
+        const gymStatusService = createGymStatusManagementService(this.prisma);
+
+        for (const update of subscriptionUpdates) {
+            result.totalProcessed++;
+
+            try {
+                // Determine appropriate gym status based on trial status
+                let gymStatus: GymStatus;
+                let statusReason: string;
+
+                switch (update.newTrialStatus) {
+                    case TrialStatus.ACTIVE:
+                    case TrialStatus.EXPIRING_SOON:
+                        gymStatus = GymStatus.ON_TRIAL;
+                        statusReason = `Trial ${update.newTrialStatus.toLowerCase()}: ${update.reason}`;
+                        break;
+                    case TrialStatus.CONVERTED:
+                        gymStatus = GymStatus.ACTIVE;
+                        statusReason = `Trial converted to active: ${update.reason}`;
+                        break;
+                    case TrialStatus.EXPIRED:
+                        gymStatus = GymStatus.SUSPENDED;
+                        statusReason = `Trial expired: ${update.reason}`;
+                        break;
+                    default:
+                        gymStatus = GymStatus.PENDING_APPROVAL;
+                        statusReason = `Trial status unknown: ${update.reason}`;
+                }
+
+                const updateResult = await gymStatusService.updateGymStatusForAdmin({
+                    adminProfileId: update.adminProfileId,
+                    newStatus: gymStatus,
+                    reason: statusReason,
+                    subscriptionId: update.subscriptionId,
+                });
+
+                if (updateResult.success) {
+                    result.successfulUpdates++;
+                    result.updatedGyms += updateResult.updatedGyms;
+                } else {
+                    result.failedUpdates++;
+                    result.errors.push(...updateResult.errors);
+                }
+
+                TrialOperationLogger.logTrialStatusChange({
+                    operation: 'batch_update_gym_statuses',
+                    subscriptionId: update.subscriptionId,
+                    adminProfileId: update.adminProfileId,
+                    fromStatus: TrialStatus.ACTIVE, // We don't have the old status in this context
+                    toStatus: update.newTrialStatus,
+                    reason: update.reason
+                });
+
+            } catch (error) {
+                result.failedUpdates++;
+                const errorMessage = `Failed to update gyms for subscription ${update.subscriptionId}: ${error instanceof Error ? error.message : 'Unknown error'}`;
+                result.errors.push(errorMessage);
+
+                TrialOperationLogger.logTrialError({
+                    operation: 'batch_update_gym_statuses',
+                    subscriptionId: update.subscriptionId,
+                    adminProfileId: update.adminProfileId,
+                    error: error as Error,
+                    errorCode: 'BATCH_GYM_STATUS_UPDATE_FAILED'
+                });
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Handle trial conversion to paid subscription with gym status updates
+     * Requirement 3.5, 3.7
+     */
+    async handleTrialConversionToPaid(
+        subscriptionId: string,
+        razorpaySubscriptionId?: string
+    ): Promise<{
+        success: boolean;
+        gymStatusUpdated: boolean;
+        updatedGyms: number;
+        errors: string[];
+    }> {
+        const loggingContext = createLoggingContext('handle_trial_conversion_to_paid');
+
+        try {
+            // First activate the trial subscription (existing logic)
+            await this.activateTrialSubscription(subscriptionId, razorpaySubscriptionId);
+
+            // Get subscription details for gym status update
+            const subscription = await this.prisma.platformSubscription.findUnique({
+                where: { id: subscriptionId },
+                include: { plan: true },
+            });
+
+            if (!subscription) {
+                throw new TrialError(
+                    "Subscription not found after activation",
+                    TrialErrorCode.TRIAL_NOT_FOUND,
+                    {
+                        subscriptionId,
+                        userMessage: "Trial subscription not found after activation.",
+                        requestId: loggingContext.requestId
+                    }
+                );
+            }
+
+            // Update gym status to ACTIVE using gym status management service
+            const gymStatusService = createGymStatusManagementService(this.prisma);
+            const statusResult = await gymStatusService.updateGymStatusForAdmin({
+                adminProfileId: subscription.adminProfileId,
+                newStatus: GymStatus.ACTIVE,
+                reason: "Trial successfully converted to paid subscription",
+                subscriptionId: subscription.id,
+            });
+
+            TrialOperationLogger.logTrialConversion({
+                operation: 'handle_trial_conversion_to_paid',
+                subscriptionId,
+                adminProfileId: subscription.adminProfileId,
+                razorpaySubscriptionId,
+                conversionType: 'early'
+            });
+
+            return {
+                success: true,
+                gymStatusUpdated: statusResult.success,
+                updatedGyms: statusResult.updatedGyms,
+                errors: statusResult.errors,
+            };
+
+        } catch (error) {
+            const trialError = error instanceof TrialError ? error : new TrialError(
+                "Failed to handle trial conversion to paid",
+                TrialErrorCode.TRIAL_CONVERSION_FAILED,
+                {
+                    cause: error as Error,
+                    subscriptionId,
+                    recoveryAction: TRIAL_RECOVERY_ACTIONS.TRIAL_CONVERSION_FAILED,
+                    userMessage: "Unable to complete trial conversion. Please contact support.",
+                    requestId: loggingContext.requestId
+                }
+            );
+
+            TrialOperationLogger.logTrialError({
+                operation: 'handle_trial_conversion_to_paid',
+                subscriptionId,
+                adminProfileId: '',
+                error: trialError,
+                errorCode: TrialErrorCode.TRIAL_CONVERSION_FAILED,
+                recoveryAction: TRIAL_RECOVERY_ACTIONS.TRIAL_CONVERSION_FAILED
+            });
+
+            return {
+                success: false,
+                gymStatusUpdated: false,
+                updatedGyms: 0,
+                errors: [trialError.message],
+            };
+        }
+    }
+
+    /**
+     * Handle trial expiration with enhanced gym impact notifications
+     * Requirement 3.1, 3.2, 3.3
+     */
+    async handleTrialExpirationWithGymImpact(subscriptionId: string): Promise<{
+        success: boolean;
+        gymStatusUpdated: boolean;
+        updatedGyms: number;
+        notificationSent: boolean;
+        errors: string[];
+    }> {
+        const loggingContext = createLoggingContext('handle_trial_expiration_with_gym_impact');
+
+        try {
+            // Get subscription and gym details
+            const subscription = await this.prisma.platformSubscription.findUnique({
+                where: { id: subscriptionId },
+                include: {
+                    plan: true,
+                    adminProfile: {
+                        include: {
+                            user: true,
+                            createdGyms: {
+                                where: { deletedAt: null },
+                                select: { id: true, name: true, status: true }
+                            }
+                        },
+                    },
+                },
+            });
+
+            if (!subscription) {
+                throw new TrialError(
+                    `Subscription ${subscriptionId} not found`,
+                    TrialErrorCode.TRIAL_NOT_FOUND,
+                    {
+                        subscriptionId,
+                        userMessage: "Trial subscription not found.",
+                        requestId: loggingContext.requestId
+                    }
+                );
+            }
+
+            // Handle the trial expiry (existing logic)
+            await this.handleTrialExpiry(subscriptionId);
+
+            // Update gym status to SUSPENDED
+            const gymStatusService = createGymStatusManagementService(this.prisma);
+            const statusResult = await gymStatusService.updateGymStatusForAdmin({
+                adminProfileId: subscription.adminProfileId,
+                newStatus: GymStatus.SUSPENDED,
+                reason: "Trial period expired - gyms suspended until payment",
+                subscriptionId: subscription.id,
+            });
+
+            // Send enhanced notification with gym impact details
+            let notificationSent = false;
+            try {
+                await this.sendTrialExpiredWithGymImpactNotification(subscription);
+                notificationSent = true;
+            } catch (error) {
+                console.error('Failed to send trial expired with gym impact notification:', error);
+            }
+
+            TrialOperationLogger.logTrialExpiry({
+                operation: 'handle_trial_expiration_with_gym_impact',
+                subscriptionId,
+                adminProfileId: subscription.adminProfileId,
+                trialEndDate: subscription.trialEndDate || new Date(),
+                hasPaymentMethod: false,
+                autoChargeAttempted: false,
+                autoChargeSuccess: false
+            });
+
+            return {
+                success: true,
+                gymStatusUpdated: statusResult.success,
+                updatedGyms: statusResult.updatedGyms,
+                notificationSent,
+                errors: statusResult.errors,
+            };
+
+        } catch (error) {
+            const trialError = error instanceof TrialError ? error : new TrialError(
+                "Failed to handle trial expiration with gym impact",
+                TrialErrorCode.TRIAL_INVALID_STATE,
+                {
+                    cause: error as Error,
+                    subscriptionId,
+                    userMessage: "Unable to process trial expiration. Please contact support.",
+                    requestId: loggingContext.requestId
+                }
+            );
+
+            TrialOperationLogger.logTrialError({
+                operation: 'handle_trial_expiration_with_gym_impact',
+                subscriptionId,
+                adminProfileId: '',
+                error: trialError,
+                errorCode: TrialErrorCode.TRIAL_INVALID_STATE
+            });
+
+            return {
+                success: false,
+                gymStatusUpdated: false,
+                updatedGyms: 0,
+                notificationSent: false,
+                errors: [trialError.message],
+            };
+        }
+    }
+
+    /**
+     * Send trial expired notification with gym impact warnings
+     * Requirement 3.1, 3.2
+     */
+    private async sendTrialExpiredWithGymImpactNotification(subscription: any): Promise<void> {
+        if (!subscription.adminProfile?.user) return;
+
+        const gymCount = subscription.adminProfile.createdGyms?.length || 0;
+        const gymNames = subscription.adminProfile.createdGyms?.map((gym: any) => gym.name).join(', ') || 'your gyms';
+
+        try {
+            await this.emailService.sendRawEmail({
+                to: subscription.adminProfile.user.email,
+                subject: `Your ${subscription.plan.name} trial has expired - ${gymCount} gym${gymCount === 1 ? '' : 's'} suspended`,
+                html: this.generateTrialExpiredWithGymImpactEmailHtml({
+                    userName: subscription.adminProfile.user.name || 'User',
+                    planName: subscription.plan.name,
+                    gymCount,
+                    gymNames,
+                    upgradeUrl: `${process.env.NEXTAUTH_URL}/billing/upgrade`,
+                }),
+                text: `Hi ${subscription.adminProfile.user.name || 'User'},\n\nYour ${subscription.plan.name} trial has expired. ${gymCount} gym${gymCount === 1 ? ' has' : 's have'} been suspended: ${gymNames}.\n\nUpgrade now to reactivate your gym${gymCount === 1 ? '' : 's'}: ${process.env.NEXTAUTH_URL}/billing/upgrade`,
+            });
+        } catch (error) {
+            console.error('Failed to send trial expired with gym impact notification:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Send trial expiring soon notification with gym impact warnings
+     * Requirement 3.1, 3.2
+     */
+    private async sendTrialExpiringSoonWithGymImpactNotification(subscription: any): Promise<void> {
+        if (!subscription.trialEndDate || !subscription.adminProfile?.user) return;
+
+        const daysRemaining = Math.ceil(
+            (subscription.trialEndDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        const gymCount = subscription.adminProfile.createdGyms?.length || 0;
+        const gymNames = subscription.adminProfile.createdGyms?.map((gym: any) => gym.name).join(', ') || 'your gyms';
+
+        try {
+            await this.emailService.sendRawEmail({
+                to: subscription.adminProfile.user.email,
+                subject: `Your ${subscription.plan.name} trial expires in ${daysRemaining} day${daysRemaining === 1 ? '' : 's'} - ${gymCount} gym${gymCount === 1 ? '' : 's'} will be affected`,
+                html: this.generateTrialExpiringSoonWithGymImpactEmailHtml({
+                    userName: subscription.adminProfile.user.name || 'User',
+                    planName: subscription.plan.name,
+                    daysRemaining,
+                    trialEndDate: subscription.trialEndDate.toLocaleDateString(),
+                    gymCount,
+                    gymNames,
+                    upgradeUrl: `${process.env.NEXTAUTH_URL}/billing/upgrade`,
+                }),
+                text: `Hi ${subscription.adminProfile.user.name || 'User'},\n\nYour ${subscription.plan.name} trial expires in ${daysRemaining} day${daysRemaining === 1 ? '' : 's'} on ${subscription.trialEndDate.toLocaleDateString()}.\n\n${gymCount} gym${gymCount === 1 ? ' will be' : 's will be'} suspended if not upgraded: ${gymNames}.\n\nUpgrade now: ${process.env.NEXTAUTH_URL}/billing/upgrade`,
+            });
+        } catch (error) {
+            console.error('Failed to send trial expiring soon with gym impact notification:', error);
+            throw error;
+        }
+    }
+
+    /**
      * Send trial expiring soon notification
      */
     private async sendTrialExpiringSoonNotification(subscription: any): Promise<void> {
@@ -952,6 +1321,91 @@ export class TrialManagementService {
     }
 
     /**
+     * Generate HTML for trial expired email with gym impact details
+     */
+    private generateTrialExpiredWithGymImpactEmailHtml(data: {
+        userName: string;
+        planName: string;
+        gymCount: number;
+        gymNames: string;
+        upgradeUrl: string;
+    }): string {
+        return `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #dc3545;">Trial Expired - Gyms Suspended</h2>
+        <p>Hi ${data.userName},</p>
+        <p>Your <strong>${data.planName}</strong> trial has expired.</p>
+        
+        <div style="background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; padding: 15px; margin: 20px 0;">
+          <h3 style="color: #721c24; margin-top: 0;">Gym Impact:</h3>
+          <p style="margin-bottom: 0;"><strong>${data.gymCount} gym${data.gymCount === 1 ? ' has' : 's have'} been suspended:</strong></p>
+          <p style="font-style: italic; color: #721c24;">${data.gymNames}</p>
+        </div>
+
+        <p>Your gym${data.gymCount === 1 ? '' : 's'} will remain suspended until you upgrade your subscription. All gym data is safely preserved.</p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="${data.upgradeUrl}" style="background-color: #dc3545; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">Reactivate Your Gym${data.gymCount === 1 ? '' : 's'} Now</a>
+        </div>
+        
+        <p><strong>What happens next?</strong></p>
+        <ul>
+          <li>Your gym${data.gymCount === 1 ? '' : 's'} will be immediately reactivated upon payment</li>
+          <li>All your data and settings are preserved</li>
+          <li>Members can resume using your gym${data.gymCount === 1 ? '' : 's'} right away</li>
+        </ul>
+        
+        <p>If you have any questions, please contact our support team.</p>
+        <p>Best regards,<br>The Repset Team</p>
+      </div>
+    `;
+    }
+
+    /**
+     * Generate HTML for trial expiring soon email with gym impact details
+     */
+    private generateTrialExpiringSoonWithGymImpactEmailHtml(data: {
+        userName: string;
+        planName: string;
+        daysRemaining: number;
+        trialEndDate: string;
+        gymCount: number;
+        gymNames: string;
+        upgradeUrl: string;
+    }): string {
+        return `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #856404;">Trial Expiring Soon</h2>
+        <p>Hi ${data.userName},</p>
+        <p>Your <strong>${data.planName}</strong> trial expires in <strong>${data.daysRemaining} day${data.daysRemaining === 1 ? '' : 's'}</strong> on ${data.trialEndDate}.</p>
+        
+        <div style="background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px; padding: 15px; margin: 20px 0;">
+          <h3 style="color: #856404; margin-top: 0;">Gym Impact Warning:</h3>
+          <p style="margin-bottom: 0;"><strong>${data.gymCount} gym${data.gymCount === 1 ? ' will be' : 's will be'} suspended if not upgraded:</strong></p>
+          <p style="font-style: italic; color: #856404;">${data.gymNames}</p>
+        </div>
+
+        <p>To keep your gym${data.gymCount === 1 ? '' : 's'} active and maintain uninterrupted service for your members, please upgrade before your trial expires.</p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="${data.upgradeUrl}" style="background-color: #007bff; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">Upgrade Now to Keep Gym${data.gymCount === 1 ? '' : 's'} Active</a>
+        </div>
+        
+        <p><strong>What happens if I don't upgrade?</strong></p>
+        <ul>
+          <li>Your gym${data.gymCount === 1 ? '' : 's'} will be suspended on ${data.trialEndDate}</li>
+          <li>Members won't be able to access gym features</li>
+          <li>All data is safely preserved for when you upgrade</li>
+          <li>You can reactivate anytime by upgrading your plan</li>
+        </ul>
+        
+        <p>If you have any questions, please contact our support team.</p>
+        <p>Best regards,<br>The Repset Team</p>
+      </div>
+    `;
+    }
+
+    /**
      * Get trial status for an admin
      */
     async getTrialStatus(adminProfileId: string): Promise<{
@@ -981,6 +1435,71 @@ export class TrialManagementService {
             daysRemaining: Math.max(0, daysRemaining),
             trialStatus: subscription.trialStatus,
             planName: subscription.plan.name,
+        };
+    }
+
+    /**
+     * Get trial status with gym information for enhanced monitoring
+     * Requirement 3.1, 3.2
+     */
+    async getTrialStatusWithGymInfo(adminProfileId: string): Promise<{
+        hasActiveTrial: boolean;
+        trialEndDate?: Date;
+        daysRemaining?: number;
+        trialStatus?: TrialStatus;
+        planName?: string;
+        gymCount: number;
+        gymNames: string[];
+        affectedGyms: Array<{ id: string; name: string; status: GymStatus }>;
+    }> {
+        const subscription = await this.prisma.platformSubscription.findUnique({
+            where: { adminProfileId },
+            include: {
+                plan: true,
+                adminProfile: {
+                    include: {
+                        createdGyms: {
+                            where: { deletedAt: null },
+                            select: { id: true, name: true, status: true }
+                        }
+                    }
+                }
+            },
+        });
+
+        const baseResult = {
+            hasActiveTrial: false,
+            gymCount: 0,
+            gymNames: [] as string[],
+            affectedGyms: [] as Array<{ id: string; name: string; status: GymStatus }>,
+        };
+
+        if (!subscription || !subscription.trialEndDate) {
+            // Still get gym info even if no trial
+            if (subscription?.adminProfile?.createdGyms) {
+                baseResult.gymCount = subscription.adminProfile.createdGyms.length;
+                baseResult.gymNames = subscription.adminProfile.createdGyms.map(gym => gym.name);
+                baseResult.affectedGyms = subscription.adminProfile.createdGyms;
+            }
+            return baseResult;
+        }
+
+        const now = new Date();
+        const daysRemaining = Math.ceil(
+            (subscription.trialEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        const gyms = subscription.adminProfile?.createdGyms || [];
+
+        return {
+            hasActiveTrial: subscription.trialStatus === TrialStatus.ACTIVE || subscription.trialStatus === TrialStatus.EXPIRING_SOON,
+            trialEndDate: subscription.trialEndDate,
+            daysRemaining: Math.max(0, daysRemaining),
+            trialStatus: subscription.trialStatus,
+            planName: subscription.plan.name,
+            gymCount: gyms.length,
+            gymNames: gyms.map(gym => gym.name),
+            affectedGyms: gyms,
         };
     }
 }

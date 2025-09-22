@@ -2,6 +2,7 @@
 export * from "./gymStatusManagementService";
 export * from "./planService";
 export * from "./subscriptionService";
+export * from "./subscriptionValidationService";
 
 // Trial management services (explicit exports to avoid conflicts)
 export {
@@ -23,8 +24,16 @@ export * from "./invoiceNotificationService";
 export * from "./invoiceService";
 
 // Webhook services
+export * from "./backupPaymentVerificationService";
 export * from "./webhookAuditService";
 export * from "./webhookProcessorService";
+
+// Enhanced payment processing services
+export * from "./duplicatePaymentDetectionService";
+export * from "./enhancedPaymentProcessingService";
+export * from "./paymentAuditService";
+export * from "./paymentRateLimitService";
+export * from "./webhookRetryService";
 
 // Re-export Razorpay service for platform use
 export { RazorpayService, razorpayService } from "../../../lib/services/razorpay";
