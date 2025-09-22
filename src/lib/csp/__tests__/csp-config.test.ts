@@ -198,37 +198,37 @@ describe('CSP Configuration Tests', () => {
     });
 
     describe('Custom Clerk Domain Integration', () => {
-    it('should include custom Clerk domain in all relevant CSP directives', () => {
-        // Check script-src
-        expect(cspHeader).toMatch(/script-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
+        it('should include custom Clerk domain in all relevant CSP directives', () => {
+            // Check script-src
+            expect(cspHeader).toMatch(/script-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
 
-        // Check connect-src
-        expect(cspHeader).toMatch(/connect-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
+            // Check connect-src
+            expect(cspHeader).toMatch(/connect-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
 
-        // Check img-src
-        expect(cspHeader).toMatch(/img-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
+            // Check img-src
+            expect(cspHeader).toMatch(/img-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
 
-        // Check frame-src
-        expect(cspHeader).toMatch(/frame-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
+            // Check frame-src
+            expect(cspHeader).toMatch(/frame-src[^;]*https:\/\/clerk\.repset\.onezy\.in/);
+        });
+
+        it('should preserve existing Clerk domains alongside custom domain', () => {
+            // Verify that adding the custom domain doesn't remove existing ones
+            expect(cspHeader).toContain('https://*.clerk.accounts.dev');
+            expect(cspHeader).toContain('https://clerk.com');
+            expect(cspHeader).toContain('https://clerk.repset.onezy.in');
+            expect(cspHeader).toContain('https://clerk-telemetry.com');
+        });
+
+        it('should maintain proper CSP syntax with custom domain', () => {
+            // Verify CSP header is properly formatted
+            expect(cspHeader).toMatch(/^[^;]+(; [^;]+)*$/);
+
+            // Verify no double spaces or malformed syntax
+            expect(cspHeader).not.toContain('  ');
+            expect(cspHeader).not.toContain(';;');
+        });
     });
-
-    it('should preserve existing Clerk domains alongside custom domain', () => {
-        // Verify that adding the custom domain doesn't remove existing ones
-        expect(cspHeader).toContain('https://*.clerk.accounts.dev');
-        expect(cspHeader).toContain('https://clerk.com');
-        expect(cspHeader).toContain('https://clerk.repset.onezy.in');
-        expect(cspHeader).toContain('https://clerk-telemetry.com');
-    });
-
-    it('should maintain proper CSP syntax with custom domain', () => {
-        // Verify CSP header is properly formatted
-        expect(cspHeader).toMatch(/^[^;]+(; [^;]+)*$/);
-
-        // Verify no double spaces or malformed syntax
-        expect(cspHeader).not.toContain('  ');
-        expect(cspHeader).not.toContain(';;');
-    });
-});
 
     describe('CSP Header Generation Validation', () => {
     it('should generate a complete CSP header that includes the new Clerk domain', async () => {
@@ -334,6 +334,7 @@ describe('CSP Configuration Tests', () => {
         // Ensure the new domain is specifically listed, not through a wildcard
         expect(cspHeader).toContain('https://clerk.repset.onezy.in');
     });
+});
 
     describe('Integration Tests - Complete CSP Header Validation', () => {
         it('should validate complete CSP header generation end-to-end', async () => {

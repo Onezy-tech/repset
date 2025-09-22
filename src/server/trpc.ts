@@ -849,7 +849,8 @@ const securePermissionMiddleware = t.middleware(async ({ next, ctx, rawInput, pa
       ipAddress: 'unknown',
       userAgent: 'unknown',
       requestId: ctx.requestId,
-      timestamp: new Date().toISOString()
+      timestamp: new Date(),
+      severity: 'HIGH'
     });
 
     throw new TRPCError({
