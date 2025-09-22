@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { api } from "@/trpc/provider";
 import {
-  shouldProtectRoute,
-  getProfileRedirectUrl,
   extractGymIdFromPath,
+  getProfileRedirectUrl,
+  shouldProtectRoute,
 } from "@/lib/member/route-protection";
+import { api } from "@/trpc/provider";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect } from "react";
 
 interface UseProfileCompletionProps {
   gymId?: string;
@@ -37,7 +37,7 @@ export function useProfileCompletion({
   const pathname = usePathname();
 
   // Auto-detect gymId from pathname if not provided
-  const detectedGymId = gymId || extractGymIdFromPath(pathname);
+  const detectedGymId = gymId || extractGymIdFromPath(pathname || '');
 
   const {
     data: completionData,
@@ -69,7 +69,7 @@ export function useProfileCompletion({
     if (!enabled || isLoading || error) return;
 
     // Don't redirect if route shouldn't be protected
-    if (!shouldProtectRoute(pathname)) return;
+    if (!shouldProtectRoute(pathname || '')) return;
 
     // Check if profile is incomplete and redirect
     if (completionData?.data && !completionData.data.isComplete) {
@@ -87,9 +87,9 @@ export function useProfileCompletion({
   ]);
 
   const isComplete = completionData?.data?.isComplete ?? false;
-  const shouldRedirect = completionData?.data && 
-    !completionData.data.isComplete && 
-    shouldProtectRoute(pathname);
+  const shouldRedirect = completionData?.data &&
+    !completionData.data.isComplete &&
+    shouldProtectRoute(pathname || '');
 
   const refreshCompletion = useCallback(() => {
     refetch();

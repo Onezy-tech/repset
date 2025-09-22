@@ -15,9 +15,9 @@ import { CircuitBreaker } from '../utils/retry';
 import {
     OrderCreateInput,
     PaymentVerificationInput,
-    PlatformPlan,
     RazorpayOrder,
     RazorpayPlan,
+    RazorpayPlatformPlanInput,
     RazorpaySubscription,
     SubscriptionCreateInput
 } from './razorpay';
@@ -61,7 +61,7 @@ export class RazorpayDegradationService {
      * Create plan with degradation handling
      */
     async createPlanWithDegradation(
-        planData: PlatformPlan,
+        planData: RazorpayPlatformPlanInput,
         primaryOperation: () => Promise<RazorpayPlan>
     ): Promise<DegradedServiceResponse<RazorpayPlan>> {
         if (this.currentMode === DegradationMode.MAINTENANCE) {
@@ -177,7 +177,7 @@ export class RazorpayDegradationService {
      * Handle plan creation fallback
      */
     private async handlePlanCreationFallback(
-        planData: PlatformPlan,
+        planData: RazorpayPlatformPlanInput,
         error: any
     ): Promise<DegradedServiceResponse<RazorpayPlan>> {
         // Create a mock plan response for graceful degradation

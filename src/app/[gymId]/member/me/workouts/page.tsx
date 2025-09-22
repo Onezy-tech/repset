@@ -1,9 +1,11 @@
 'use client';
 
 import { WorkoutComponentErrorBoundary, WorkoutSectionErrorBoundary } from '@/components/common/ErrorBoundary';
+import { TimeoutRecovery } from '@/components/common/TimeoutRecovery';
 import WorkoutFilters from '@/components/member/workouts/WorkoutFilters';
 import WorkoutStats from '@/components/member/workouts/WorkoutStats';
 import { useEnhancedWorkoutData } from '@/hooks/useEnhancedWorkoutData';
+import { useTRPCTest } from '@/hooks/useTRPCTest';
 import { useWorkoutFilters } from '@/hooks/useWorkoutFilters';
 import { safeInitializeMonitoring } from '@/lib/monitoring';
 import { useWorkoutMonitoring } from '@/lib/monitoring/hooks/useWorkoutMonitoring';
@@ -13,12 +15,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useTRPCTest } from '@/hooks/useTRPCTest';
-import { TimeoutRecovery } from '@/components/common/TimeoutRecovery';
 
 function ExercisesExplorerPageContent() {
   // Get gymId from URL params
-  const { gymId } = useParams<{ gymId: string }>();
+  const params = useParams<{ gymId: string }>();
+  const gymId = params?.gymId as string;
 
   // Test tRPC client availability (for debugging)
   const trpcTest = useTRPCTest();
@@ -438,7 +439,8 @@ function ExercisesExplorerPageContent() {
 
 /* ---------- Exercise Card ---------- */
 function ExerciseCard({ ex }: { ex: ExternalExercise }) {
-  const { gymId } = useParams<{ gymId: string }>();
+  const params = useParams<{ gymId: string }>();
+  const gymId = params?.gymId as string;
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
 

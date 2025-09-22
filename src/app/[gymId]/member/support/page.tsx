@@ -13,7 +13,7 @@ import { useState } from "react";
 export default function MemberSupportPage() {
   const params = useParams();
   const router = useRouter();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [filters, setFilters] = useState({
     status: "ALL",

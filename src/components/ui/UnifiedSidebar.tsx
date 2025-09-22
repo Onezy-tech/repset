@@ -28,6 +28,7 @@ import {
   Headphones,
   Heart,
   HeartPulse,
+  IndianRupeeIcon,
   LayoutDashboard,
   LineChart,
   Menu,
@@ -37,12 +38,15 @@ import {
   TrendingUp,
   UserCog,
   User as UserIcon,
-  Users
+  Users,
+  Zap
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSubscriptionStatus } from "@/hooks/useSubscriptionStatus";
+import { SidebarSubscriptionAlert } from "../subscription/SidebarSubscriptionAlert";
 import GymSwitcherWrapper from "../gym/GymSwitcherWrapper";
 
 const logo = "/Logo_No_Bg.png";
@@ -74,6 +78,7 @@ export default function UnifiedSidebar({
 }: UnifiedSidebarProps) {
   const pathname = usePathname();
   const sidebarRef = useRef<HTMLElement>(null);
+  const subscriptionStatus = useSubscriptionStatus();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -228,6 +233,12 @@ export default function UnifiedSidebar({
                 icon: CreditCard,
               },
               {
+                href: "/subscription/dashboard",
+                label: "My Subscription",
+                icon: Zap,
+                badge: "Direct",
+              },
+              {
                 href: "/superadmin/gyms",
                 label: "Gym Management",
                 icon: Building2,
@@ -361,6 +372,17 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/admin/reports/analytics`,
                 label: "Analytics",
                 icon: BarChart2,
+              },
+            ],
+          },
+          {
+            label: "Subscription",
+            items: [
+              {
+                href: `/${gymId}/admin/subscription/dashboard`,
+                label: "Subscription",
+                icon: Zap,
+                badge: subscriptionStatus.badgeText || "Unified",
               },
             ],
           },
@@ -526,7 +548,7 @@ export default function UnifiedSidebar({
   const toggleGroup = (label: string) =>
     setExpanded((prev) => ({ ...prev, [label]: !prev[label] }));
 
-  const isActive = (href: string) => pathname.startsWith(href);
+  const isActive = (href: string) => pathname?.startsWith(href) || false;
 
   // Focus management for accessibility
   const focusFirstMenuItem = () => {
@@ -800,8 +822,11 @@ export default function UnifiedSidebar({
                               {/* Right side: Badge */}
                               {item.badge && (
                                 <Badge
-                                  variant="secondary"
-                                  className="shrink-0 text-xs ml-auto"
+                                  variant={item.label === "Subscription" && subscriptionStatus.badgeVariant ? subscriptionStatus.badgeVariant : "secondary"}
+                                  className={cn(
+                                    "shrink-0 text-xs ml-auto",
+                                    item.label === "Subscription" && subscriptionStatus.urgencyLevel === "high" && "animate-pulse"
+                                  )}
                                 >
                                   {item.badge}
                                 </Badge>
@@ -960,8 +985,11 @@ export default function UnifiedSidebar({
                                         className="ml-auto"
                                       >
                                         <Badge
-                                          variant="secondary"
-                                          className="shrink-0 text-xs"
+                                          variant={item.label === "Subscription" && subscriptionStatus.badgeVariant ? subscriptionStatus.badgeVariant : "secondary"}
+                                          className={cn(
+                                            "shrink-0 text-xs",
+                                            item.label === "Subscription" && subscriptionStatus.urgencyLevel === "high" && "animate-pulse"
+                                          )}
                                         >
                                           {item.badge}
                                         </Badge>
@@ -991,6 +1019,11 @@ export default function UnifiedSidebar({
               </motion.nav>
             )}
           </TooltipProvider>
+
+          {/* Subscription Alert for Admin and SuperAdmin */}
+          {(role === "admin" || role === "superadmin") && (
+            <SidebarSubscriptionAlert gymId={gymId} collapsed={collapsed} />
+          )}
 
           {/* Motivational Quote for Member */}
           {role === "member" && !collapsed && (

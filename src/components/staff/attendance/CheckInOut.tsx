@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 export default function CheckInOut() {
   const params = useParams();
   const { user } = useUser();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   const [isCheckedIn, setIsCheckedIn] = useState(false);
   const [checkInTime, setCheckInTime] = useState<Date | null>(null);

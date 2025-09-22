@@ -8,18 +8,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
 import {
-    ChartBarIcon,
-    ClockIcon,
-    CreditCardIcon,
-    DumbbellIcon,
-    GalleryHorizontal,
-    HomeIcon,
-    IndianRupeeIcon,
-    Info,
-    Menu,
-    User2Icon,
-    UsersIcon,
-    X,
+  ChartBarIcon,
+  ClockIcon,
+  CreditCardIcon,
+  DumbbellIcon,
+  GalleryHorizontal,
+  HomeIcon,
+  IndianRupeeIcon,
+  Info,
+  Menu,
+  User2Icon,
+  UsersIcon,
+  X,
 } from "lucide-react";
 import { GymSection } from "./types";
 
@@ -110,7 +110,7 @@ const SectionNavigation: React.FC<SectionNavigationProps> = ({
 
   // Sync with URL parameters
   useEffect(() => {
-    const section = searchParams.get("section") as GymSection;
+    const section = searchParams?.get("section") as GymSection;
     if (
       section &&
       section !== activeSection &&
@@ -126,7 +126,7 @@ const SectionNavigation: React.FC<SectionNavigationProps> = ({
     setIsMobileMenuOpen(false);
 
     // Update URL without page reload
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(searchParams?.toString() || '');
     params.set("section", section);
     router.push(`?${params.toString()}`, { scroll: false });
   };
@@ -149,7 +149,7 @@ const SectionNavigation: React.FC<SectionNavigationProps> = ({
       document.addEventListener("click", handleClickOutside);
       return () => document.removeEventListener("click", handleClickOutside);
     }
-    
+
     return undefined;
   }, [isMobileMenuOpen]);
 
@@ -167,19 +167,17 @@ const SectionNavigation: React.FC<SectionNavigationProps> = ({
                 key={item.id}
                 onClick={() => handleSectionChange(item.id)}
                 onKeyDown={(e) => handleKeyDown(e, item.id)}
-                className={`relative flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                  isActive
-                    ? "text-blue-600 bg-blue-50"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                }`}
+                className={`relative flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap ${isActive
+                  ? "text-blue-600 bg-blue-50"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  }`}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 title={item.description}
               >
                 <Icon
-                  className={`w-4 h-4 ${
-                    isActive ? "text-blue-600" : "text-gray-400"
-                  }`}
+                  className={`w-4 h-4 ${isActive ? "text-blue-600" : "text-gray-400"
+                    }`}
                 />
                 <span>{item.label}</span>
 
@@ -260,24 +258,21 @@ const SectionNavigation: React.FC<SectionNavigationProps> = ({
                       key={item.id}
                       onClick={() => handleSectionChange(item.id)}
                       onKeyDown={(e) => handleKeyDown(e, item.id)}
-                      className={`flex items-center space-x-3 p-3 rounded-lg text-left transition-all duration-200 ${
-                        isActive
-                          ? "text-blue-600 bg-blue-50 border border-blue-200"
-                          : "text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-transparent"
-                      }`}
+                      className={`flex items-center space-x-3 p-3 rounded-lg text-left transition-all duration-200 ${isActive
+                        ? "text-blue-600 bg-blue-50 border border-blue-200"
+                        : "text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-transparent"
+                        }`}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                     >
                       <Icon
-                        className={`w-5 h-5 flex-shrink-0 ${
-                          isActive ? "text-blue-600" : "text-gray-400"
-                        }`}
+                        className={`w-5 h-5 flex-shrink-0 ${isActive ? "text-blue-600" : "text-gray-400"
+                          }`}
                       />
                       <div className="min-w-0">
                         <div
-                          className={`font-medium text-sm ${
-                            isActive ? "text-blue-600" : "text-gray-900"
-                          }`}
+                          className={`font-medium text-sm ${isActive ? "text-blue-600" : "text-gray-900"
+                            }`}
                         >
                           {item.label}
                         </div>
@@ -306,19 +301,17 @@ const SectionNavigation: React.FC<SectionNavigationProps> = ({
                 key={item.id}
                 onClick={() => handleSectionChange(item.id)}
                 onKeyDown={(e) => handleKeyDown(e, item.id)}
-                className={`relative flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                  isActive
-                    ? "text-blue-600 bg-blue-50"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                }`}
+                className={`relative flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap ${isActive
+                  ? "text-blue-600 bg-blue-50"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  }`}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 title={item.description}
               >
                 <Icon
-                  className={`w-4 h-4 ${
-                    isActive ? "text-blue-600" : "text-gray-400"
-                  }`}
+                  className={`w-4 h-4 ${isActive ? "text-blue-600" : "text-gray-400"
+                    }`}
                 />
                 <span className="hidden sm:inline">{item.label}</span>
 

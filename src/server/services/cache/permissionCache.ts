@@ -2,46 +2,139 @@ import { Permission } from '@/server/types/permission';
 import { GymRole, PlatformRole } from '@/types/types';
 import { RedisClientType, createClient } from 'redis';
 
+// Import Upstash Redis with type assertion to avoid module resolution issues
+let Redis: any = null;
+let upstashAvailable = false;
+
+try {
+    Redis = require('@upstash/redis').Redis;
+    upstashAvailable = true;
+} catch (error) {
+    // Upstash Redis not available, will use fallback mode
+    console.warn('Upstash Redis module not available, using fallback mode');
+    upstashAvailable = false;
+}
+
 /**
  * Redis-based permission caching system for performance optimization
  * Implements efficient caching, cache warming, and invalidation for permission validation
  */
 export class PermissionCache {
-    private client: RedisClientType;
+    private client: RedisClientType | any;
+    private isUpstash: boolean;
     private isConnected = false;
     private readonly keyPrefix = 'perm:';
     private readonly defaultTTL = 3600; // 1 hour in seconds
     private readonly warmupTTL = 7200; // 2 hours for warmed cache
 
     constructor() {
-        this.client = createClient({
-            url: process.env.REDIS_URL || 'redis://localhost:6379',
-            socket: {
-                reconnectStrategy: (retries) => Math.min(retries * 50, 500)
-            }
-        });
+        // Check if we should use Upstash Redis
+        if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN && upstashAvailable && Redis) {
+            this.isUpstash = true;
+            this.client = new Redis({
+                url: process.env.UPSTASH_REDIS_REST_URL,
+                token: process.env.UPSTASH_REDIS_REST_TOKEN,
+            });
+            this.isConnected = true; // Upstash is always "connected" via REST
+            console.log('Using Upstash Redis via REST API');
+        } else if (process.env.REDIS_URL) {
+            // Use standard Redis only if REDIS_URL is explicitly set
+            this.isUpstash = false;
+            this.client = createClient({
+                url: process.env.REDIS_URL,
+                socket: {
+                    reconnectStrategy: (retries) => Math.min(retries * 50, 500)
+                }
+            });
 
-        this.client.on('error', (err) => {
-            console.error('Redis Client Error:', err);
-        });
+            this.client.on('error', (err: Error) => {
+                console.error('Redis Client Error:', err);
+            });
 
-        this.client.on('connect', () => {
-            console.log('Redis Client Connected');
-            this.isConnected = true;
-        });
+            this.client.on('connect', () => {
+                console.log('Redis Client Connected');
+                this.isConnected = true;
+            });
 
-        this.client.on('disconnect', () => {
-            console.log('Redis Client Disconnected');
+            this.client.on('disconnect', () => {
+                console.log('Redis Client Disconnected');
+                this.isConnected = false;
+            });
+        } else {
+            // No Redis configuration available - use fallback mode
+            console.log('No Redis configuration found, running in fallback mode');
+            this.isUpstash = false;
+            this.client = null;
             this.isConnected = false;
-        });
+        }
     }
 
     /**
      * Initialize Redis connection
      */
     async connect(): Promise<void> {
+        if (this.isUpstash) {
+            // Upstash doesn't need explicit connection
+            this.isConnected = true;
+            return;
+        }
+
+        if (!this.client) {
+            // No client available - running in fallback mode
+            this.isConnected = false;
+            return;
+        }
+
         if (!this.isConnected) {
-            await this.client.connect();
+            try {
+                await (this.client as RedisClientType).connect();
+                this.isConnected = true;
+            } catch (error) {
+                console.error('Failed to connect to Redis:', error);
+                this.isConnected = false;
+                throw error;
+            }
+        }
+    }
+
+    /**
+     * Check connection and reconnect if needed
+     */
+    async ensureConnection(): Promise<boolean> {
+        if (!this.client) {
+            // No client available - running in fallback mode
+            return false;
+        }
+
+        if (this.isUpstash) {
+            // For Upstash, test with a simple ping
+            try {
+                await this.client.ping();
+                this.isConnected = true;
+                return true;
+            } catch (error) {
+                console.error('Upstash Redis ping failed:', error);
+                this.isConnected = false;
+                return false;
+            }
+        }
+
+        if (this.isConnected) {
+            try {
+                await (this.client as RedisClientType).ping();
+                return true;
+            } catch (error) {
+                console.warn('Redis ping failed, attempting to reconnect:', error);
+                this.isConnected = false;
+            }
+        }
+
+        try {
+            await this.connect();
+            return true;
+        } catch (error) {
+            console.error('Failed to reconnect to Redis:', error);
+            return false;
         }
     }
 
@@ -49,8 +142,14 @@ export class PermissionCache {
      * Disconnect from Redis
      */
     async disconnect(): Promise<void> {
+        if (this.isUpstash || !this.client) {
+            // Upstash doesn't need explicit disconnection, or no client available
+            this.isConnected = false;
+            return;
+        }
+
         if (this.isConnected) {
-            await this.client.disconnect();
+            await (this.client as RedisClientType).disconnect();
         }
     }
 
@@ -426,6 +525,13 @@ export class PermissionCache {
      */
     private async get<T>(key: string): Promise<T | null> {
         try {
+            // Ensure connection before attempting operation
+            const connected = await this.ensureConnection();
+            if (!connected) {
+                console.warn(`Redis connection failed, skipping cache get for key: ${key}`);
+                return null;
+            }
+
             const value = await this.client.get(key);
             if (value === null) return null;
 
@@ -441,6 +547,10 @@ export class PermissionCache {
             }
         } catch (error) {
             console.error(`Error getting cache key ${key}:`, error);
+            // Mark as disconnected if we get a client closed error
+            if (error instanceof Error && error.message.includes('client is closed')) {
+                this.isConnected = false;
+            }
             return null;
         }
     }
@@ -450,6 +560,13 @@ export class PermissionCache {
      */
     private async setWithTTL<T>(key: string, value: T, ttl?: number, isWarmup = false): Promise<void> {
         try {
+            // Ensure connection before attempting operation
+            const connected = await this.ensureConnection();
+            if (!connected) {
+                console.warn(`Redis connection failed, skipping cache set for key: ${key}`);
+                return;
+            }
+
             const effectiveTTL = ttl ?? this.defaultTTL;
 
             let serializedValue: string;
@@ -461,15 +578,27 @@ export class PermissionCache {
                 serializedValue = JSON.stringify(value);
             }
 
-            await this.client.setEx(key, effectiveTTL, serializedValue);
+            if (this.isUpstash) {
+                await this.client.setex(key, effectiveTTL, serializedValue);
+            } else {
+                await (this.client as RedisClientType).setEx(key, effectiveTTL, serializedValue);
+            }
 
             // Mark as warmed if this is a warmup operation
             if (isWarmup) {
                 const warmKey = `${key}:warmed`;
-                await this.client.setEx(warmKey, effectiveTTL, 'true');
+                if (this.isUpstash) {
+                    await this.client.setex(warmKey, effectiveTTL, 'true');
+                } else {
+                    await (this.client as RedisClientType).setEx(warmKey, effectiveTTL, 'true');
+                }
             }
         } catch (error) {
             console.error(`Error setting cache key ${key}:`, error);
+            // Mark as disconnected if we get a client closed error
+            if (error instanceof Error && error.message.includes('client is closed')) {
+                this.isConnected = false;
+            }
         }
     }
 
@@ -564,8 +693,8 @@ export class PermissionCache {
 
             const lines = info.split('\r\n');
 
-            const hitsLine = lines.find(line => line.startsWith('keyspace_hits:'));
-            const missesLine = lines.find(line => line.startsWith('keyspace_misses:'));
+            const hitsLine = lines.find((line: string) => line.startsWith('keyspace_hits:'));
+            const missesLine = lines.find((line: string) => line.startsWith('keyspace_misses:'));
 
             if (hitsLine && missesLine) {
                 const hitsParts = hitsLine.split(':');

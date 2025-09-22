@@ -29,7 +29,7 @@ export function useWorkoutFilters() {
 
     // Parse current filters from URL
     const currentFilters = useMemo((): ExerciseFilters => {
-        const params = new URLSearchParams(searchParams.toString());
+        const params = new URLSearchParams(searchParams?.toString() || '');
 
         return {
             // Search query
@@ -65,7 +65,7 @@ export function useWorkoutFilters() {
 
     // Update URL with new filters
     const updateFilters = useCallback((newFilters: Partial<ExerciseFilters>) => {
-        const params = new URLSearchParams(searchParams.toString());
+        const params = new URLSearchParams(searchParams?.toString() || '');
 
         // Merge with current filters
         const updatedFilters = { ...currentFilters, ...newFilters };

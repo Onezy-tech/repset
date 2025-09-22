@@ -111,7 +111,7 @@ export default function MembersDirectory({
   const [selectedMemberForPayment, setSelectedMemberForPayment] = useState<string | null>(null);
   const [showBulkMessageModal, setShowBulkMessageModal] = useState(false);
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // Check WhatsApp connection status
   const { data: whatsappStatus } = api.admin.whatsapp.isReady.useQuery(

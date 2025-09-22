@@ -85,7 +85,7 @@ export function useGymAccess({
 
     if (gymData?.success && gymData.data) {
       const gym = gymData.data;
-      const hasAccess = gym.status === GymStatus.ACTIVE;
+      const hasAccess = gym.status === GymStatus.ACTIVE || gym.status === GymStatus.ON_TRIAL;
 
       setState({
         isLoading: false,
@@ -106,6 +106,10 @@ export function useGymAccess({
 
           switch (gym.status) {
             case GymStatus.PENDING_APPROVAL:
+              redirectPath = '/gym/pending';
+              break;
+            case GymStatus.ON_TRIAL:
+              // ON_TRIAL gyms should have access, this case shouldn't be reached
               redirectPath = '/gym/pending';
               break;
             case GymStatus.SUSPENDED:

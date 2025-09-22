@@ -13,7 +13,7 @@ export default function MembersPage() {
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // Filters state
   const [filters, setFilters] = useState({

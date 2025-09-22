@@ -1,297 +1,559 @@
 /**
  * Webhook Retry Service
- * Handles retry logic for failed webhook processing with exponential backoff
- * Requirements: 5.4, 7.4 - Retry mechanisms for webhook processing failures
+ * Implements webhook retry mechanism with exponential backoff
+ * Requirements: 10.4 - Webhook retry mechanism with exponential backoff
  */
 
-import { PrismaClient } from "@prisma/client";
-import { logger } from "../../../lib/logger";
+import { logger } from "@/lib/logger";
+import { prisma } from "../../../db";
 import { RazorpayWebhookEvent } from "../../../lib/services/razorpay";
-import {
-    ErrorCategory,
-    ErrorMonitor,
-    ErrorSeverity,
-    PaymentError
-} from "../../../lib/utils/errorHandling";
-import { DEFAULT_RETRY_OPTIONS } from "../../../lib/utils/retry";
+import { withRetry } from "../../../lib/utils/retry";
+import { backupPaymentVerificationService } from "./backupPaymentVerificationService";
 import { webhookProcessorService } from "./webhookProcessorService";
 
-export interface WebhookRetryRecord {
-    id: string;
-    eventType: string;
-    eventId: string;
-    payload: any;
-    attempts: number;
+export interface WebhookRetryContext {
+    webhookId: string;
+    event: RazorpayWebhookEvent;
+    originalError: string;
+    attemptCount: number;
     maxAttempts: number;
     nextRetryAt: Date;
-    lastError?: string;
-    status: 'PENDING' | 'PROCESSING' | 'SUCCESS' | 'FAILED';
-    createdAt: Date;
-    updatedAt: Date;
+    lastAttemptAt: Date;
+}
+
+export interface RetryConfiguration {
+    maxAttempts: number;
+    baseDelayMs: number;
+    maxDelayMs: number;
+    backoffMultiplier: number;
+    jitterMs: number;
+    retryableErrors: string[];
 }
 
 /**
  * Webhook Retry Service Class
- * Manages failed webhook processing with intelligent retry mechanisms
+ * Manages failed webhook processing with intelligent retry logic
  */
 export class WebhookRetryService {
-    private errorMonitor: ErrorMonitor;
-    private isProcessing = false;
-    private retryIntervalMs = 30000; // 30 seconds
+    private readonly DEFAULT_RETRY_CONFIG: RetryConfiguration = {
+        maxAttempts: 5,
+        baseDelayMs: 2000, // 2 seconds
+        maxDelayMs: 300000, // 5 minutes
+        backoffMultiplier: 2,
+        jitterMs: 1000,
+        retryableErrors: [
+            'ECONNRESET',
+            'ETIMEDOUT',
+            'ENOTFOUND',
+            'Database connection error',
+            'Temporary service unavailable',
+            'Rate limit exceeded'
+        ]
+    };
 
-    constructor(private prisma: PrismaClient) {
-        this.errorMonitor = ErrorMonitor.getInstance();
-        this.startRetryProcessor();
-    }
-
-    /**
-     * Get webhook retry options with fallback defaults
-     */
-    private getWebhookOptions() {
-        return DEFAULT_RETRY_OPTIONS.webhookProcessing || {
-            maxAttempts: 5,
-            baseDelayMs: 2000,
-            maxDelayMs: 30000,
-            backoffMultiplier: 2,
-            jitterMs: 500,
-            retryCondition: () => true
-        };
-    }
+    private retryQueue: Map<string, WebhookRetryContext> = new Map();
+    private retryTimers: Map<string, NodeJS.Timeout> = new Map();
 
     /**
-     * Queue a webhook for retry processing
+     * Schedule webhook for retry with exponential backoff
      */
-    async queueWebhookForRetry(
+    async scheduleWebhookRetry(
+        webhookId: string,
         event: RazorpayWebhookEvent,
-        error: any,
-        attempts: number = 0
+        error: Error,
+        attemptCount: number = 1,
+        config: Partial<RetryConfiguration> = {}
     ): Promise<void> {
         try {
-            const webhookOptions = this.getWebhookOptions();
-            const maxAttempts = webhookOptions.maxAttempts;
-            const nextRetryDelay = this.calculateRetryDelay(attempts);
-            const nextRetryAt = new Date(Date.now() + nextRetryDelay);
+            const retryConfig = { ...this.DEFAULT_RETRY_CONFIG, ...config };
 
-            // Store webhook retry record in database (you'll need to create this table)
-            // For now, we'll use a simple in-memory approach or log-based approach
+            // Check if we should retry this error
+            if (!this.shouldRetryError(error, retryConfig)) {
+                logger.info("Error not retryable, skipping retry", {
+                    webhookId,
+                    error: error.message,
+                    eventType: event.event
+                });
 
-            logger.warn('Queueing webhook for retry', {
-                eventType: event.event,
-                eventId: event.account_id,
-                attempts,
-                maxAttempts,
+                // Trigger backup verification instead
+                await this.triggerBackupVerification(event);
+                return;
+            }
+
+            // Check if we've exceeded max attempts
+            if (attemptCount >= retryConfig.maxAttempts) {
+                logger.error("Webhook retry attempts exhausted", {
+                    webhookId,
+                    attemptCount,
+                    maxAttempts: retryConfig.maxAttempts,
+                    eventType: event.event
+                });
+
+                // Trigger backup verification as last resort
+                await this.triggerBackupVerification(event);
+                await this.handleExhaustedRetries(webhookId, event, error);
+                return;
+            }
+
+            // Calculate next retry delay with exponential backoff
+            const delay = this.calculateRetryDelay(attemptCount, retryConfig);
+            const nextRetryAt = new Date(Date.now() + delay);
+
+            const retryContext: WebhookRetryContext = {
+                webhookId,
+                event,
+                originalError: error.message,
+                attemptCount,
+                maxAttempts: retryConfig.maxAttempts,
                 nextRetryAt,
-                error: error instanceof Error ? error.message : String(error),
+                lastAttemptAt: new Date()
+            };
+
+            // Store retry context
+            this.retryQueue.set(webhookId, retryContext);
+
+            // Schedule the retry
+            const timer = setTimeout(async () => {
+                await this.executeWebhookRetry(webhookId);
+            }, delay);
+
+            this.retryTimers.set(webhookId, timer);
+
+            logger.info("Webhook retry scheduled", {
+                webhookId,
+                attemptCount,
+                nextRetryAt: nextRetryAt.toISOString(),
+                delayMs: delay,
+                eventType: event.event
             });
 
-            // In a production system, you would store this in a database table
-            // or use a proper queue system like Redis, Bull, or AWS SQS
-            setTimeout(() => {
-                this.retryWebhook(event, attempts + 1);
-            }, nextRetryDelay);
+            // Log retry attempt for audit
+            await this.logRetryAttempt(retryContext);
 
-        } catch (queueError) {
-            logger.error('Failed to queue webhook for retry', {
-                error: queueError instanceof Error ? queueError.message : String(queueError),
-                originalError: error instanceof Error ? error.message : String(error),
+        } catch (retryError) {
+            logger.error("Failed to schedule webhook retry", {
+                error: retryError instanceof Error ? retryError.message : retryError,
+                webhookId,
+                originalError: error.message
             });
         }
     }
 
     /**
-     * Retry processing a webhook
+     * Execute a scheduled webhook retry
      */
-    private async retryWebhook(event: RazorpayWebhookEvent, attempt: number): Promise<void> {
-        const webhookOptions = this.getWebhookOptions();
-        const maxAttempts = webhookOptions.maxAttempts;
+    private async executeWebhookRetry(webhookId: string): Promise<void> {
+        const retryContext = this.retryQueue.get(webhookId);
 
-        if (attempt > maxAttempts) {
-            logger.error('Webhook retry attempts exhausted', {
-                eventType: event.event,
-                eventId: event.account_id,
-                attempts: attempt,
-                maxAttempts,
-            });
-
-            // Record final failure
-            const paymentError = new PaymentError(
-                `Webhook processing failed after ${maxAttempts} attempts: ${event.event}`,
-                ErrorCategory.EXTERNAL_SERVICE,
-                ErrorSeverity.HIGH,
-                false,
-                {
-                    operation: `webhook-retry-${event.event}`,
-                    component: 'webhook-retry-service',
-                    timestamp: new Date(),
-                }
-            );
-            this.errorMonitor.recordError(paymentError);
+        if (!retryContext) {
+            logger.warn("Retry context not found for webhook", { webhookId });
             return;
         }
 
         try {
-            logger.info('Retrying webhook processing', {
-                eventType: event.event,
-                attempt,
-                maxAttempts,
+            logger.info("Executing webhook retry", {
+                webhookId,
+                attemptCount: retryContext.attemptCount + 1,
+                eventType: retryContext.event.event
             });
 
-            await this.processWebhookEvent(event);
+            // Process the webhook event with retry logic
+            const result = await withRetry(
+                () => this.processWebhookEvent(retryContext.event),
+                {
+                    maxAttempts: 1, // Single attempt here, we handle retries at higher level
+                    baseDelayMs: 0,
+                    maxDelayMs: 0,
+                    backoffMultiplier: 1
+                },
+                `webhook-retry-${webhookId}`
+            );
 
-            logger.info('Webhook retry successful', {
-                eventType: event.event,
-                attempt,
+            // Success - remove from retry queue
+            this.cleanupRetry(webhookId);
+
+            logger.info("Webhook retry successful", {
+                webhookId,
+                attemptCount: retryContext.attemptCount + 1,
+                eventType: retryContext.event.event,
+                result
             });
+
+            // Log successful retry
+            await this.logRetrySuccess(retryContext);
 
         } catch (error) {
-            logger.warn('Webhook retry failed', {
-                eventType: event.event,
-                attempt,
-                error: error instanceof Error ? error.message : String(error),
+            logger.warn("Webhook retry failed", {
+                webhookId,
+                attemptCount: retryContext.attemptCount + 1,
+                error: error instanceof Error ? error.message : error,
+                eventType: retryContext.event.event
             });
 
-            // Queue for next retry
-            await this.queueWebhookForRetry(event, error, attempt);
+            // Schedule next retry
+            await this.scheduleWebhookRetry(
+                webhookId,
+                retryContext.event,
+                error instanceof Error ? error : new Error(String(error)),
+                retryContext.attemptCount + 1
+            );
         }
     }
 
     /**
-     * Process webhook event using the main processor
+     * Process webhook event (wrapper for webhook processor)
      */
     private async processWebhookEvent(event: RazorpayWebhookEvent): Promise<any> {
+        // Use the existing webhook processor service
         switch (event.event) {
             case 'subscription.activated':
                 return await webhookProcessorService.handleSubscriptionActivated(event);
-
             case 'subscription.charged':
                 return await webhookProcessorService.handleSubscriptionCharged(event);
-
             case 'subscription.cancelled':
                 return await webhookProcessorService.handleSubscriptionCancelled(event);
-
             case 'subscription.completed':
                 return await webhookProcessorService.handleSubscriptionCompleted(event);
-
             case 'subscription.updated':
                 return await webhookProcessorService.handleSubscriptionUpdated(event);
-
             case 'subscription.paused':
                 return await webhookProcessorService.handleSubscriptionPaused(event);
-
             case 'subscription.resumed':
                 return await webhookProcessorService.handleSubscriptionResumed(event);
-
             case 'subscription.pending':
                 return await webhookProcessorService.handleSubscriptionPending(event);
-
             case 'subscription.halted':
                 return await webhookProcessorService.handleSubscriptionHalted(event);
-
             case 'payment.authorized':
                 return await webhookProcessorService.handlePaymentAuthorized(event);
-
             case 'payment.captured':
                 return await webhookProcessorService.handlePaymentCaptured(event);
-
             case 'payment.failed':
                 return await webhookProcessorService.handlePaymentFailed(event);
-
             case 'order.paid':
                 return await webhookProcessorService.handleOrderPaid(event);
-
             default:
-                logger.warn('Unknown webhook event type', { eventType: event.event });
-                throw new Error(`Unknown webhook event type: ${event.event}`);
+                throw new Error(`Unhandled webhook event type: ${event.event}`);
         }
     }
 
     /**
-     * Calculate retry delay with exponential backoff
+     * Trigger backup verification when webhook processing fails
      */
-    private calculateRetryDelay(attempt: number): number {
-        const webhookOptions = this.getWebhookOptions();
-        const baseDelay = webhookOptions.baseDelayMs;
-        const maxDelay = webhookOptions.maxDelayMs;
-        const backoffMultiplier = webhookOptions.backoffMultiplier;
-        const jitter = webhookOptions.jitterMs || 0;
-
-        const exponentialDelay = Math.min(
-            baseDelay * Math.pow(backoffMultiplier, attempt - 1),
-            maxDelay
-        );
-
-        const jitterAmount = Math.random() * jitter;
-        return exponentialDelay + jitterAmount;
-    }
-
-    /**
-     * Start the retry processor (in production, this would be a separate worker process)
-     */
-    private startRetryProcessor(): void {
-        // In a production system, this would be handled by a proper job queue
-        // For now, we'll just log that the retry processor is ready
-        logger.info('Webhook retry processor initialized', {
-            retryIntervalMs: this.retryIntervalMs,
-        });
-    }
-
-    /**
-     * Process webhook with automatic retry on failure
-     */
-    async processWebhookWithRetry(event: RazorpayWebhookEvent): Promise<any> {
+    private async triggerBackupVerification(event: RazorpayWebhookEvent): Promise<void> {
         try {
-            return await this.processWebhookEvent(event);
-        } catch (error) {
-            logger.warn('Initial webhook processing failed, queueing for retry', {
+            logger.info("Triggering backup verification for failed webhook", {
                 eventType: event.event,
-                error: error instanceof Error ? error.message : String(error),
+                accountId: event.account_id
             });
 
-            // Queue for retry
-            await this.queueWebhookForRetry(event, error, 0);
+            // Extract relevant information based on event type
+            if (event.event.startsWith('payment.')) {
+                const payment = event.payload.payment?.entity;
+                if (payment) {
+                    // Find related subscription or order
+                    let platformSubscriptionId: string | undefined;
+                    let userId: string | undefined;
 
-            // Re-throw the error so the webhook endpoint can return appropriate status
-            throw error;
+                    if (payment.subscription_id) {
+                        const subscription = await prisma.platformSubscription.findFirst({
+                            where: { razorpaySubscriptionId: payment.subscription_id },
+                            include: { adminProfile: true }
+                        });
+
+                        if (subscription) {
+                            platformSubscriptionId = subscription.id;
+                            userId = subscription.adminProfile.userId;
+                        }
+                    }
+
+                    if (userId) {
+                        const verificationContext = {
+                            paymentId: payment.id,
+                            orderId: payment.order_id,
+                            subscriptionId: payment.subscription_id,
+                            expectedAmount: payment.amount / 100, // Convert paise to rupees
+                            userId,
+                            platformSubscriptionId
+                        };
+
+                        await backupPaymentVerificationService.verifyPaymentStatus(verificationContext);
+                    }
+                }
+            } else if (event.event.startsWith('subscription.')) {
+                const subscription = event.payload.subscription?.entity;
+                if (subscription) {
+                    await backupPaymentVerificationService.verifySubscriptionPayment(subscription.id);
+                }
+            }
+
+        } catch (error) {
+            logger.error("Failed to trigger backup verification", {
+                error: error instanceof Error ? error.message : error,
+                eventType: event.event
+            });
         }
     }
 
     /**
-     * Get retry statistics for monitoring
+     * Calculate retry delay with exponential backoff and jitter
      */
-    getRetryStats(): {
-        totalRetries: number;
-        successfulRetries: number;
-        failedRetries: number;
-        pendingRetries: number;
-    } {
-        // In a production system, this would query the database
-        // For now, return placeholder values
-        return {
-            totalRetries: 0,
-            successfulRetries: 0,
-            failedRetries: 0,
-            pendingRetries: 0,
-        };
+    private calculateRetryDelay(attemptCount: number, config: RetryConfiguration): number {
+        const baseDelay = Math.min(
+            config.baseDelayMs * Math.pow(config.backoffMultiplier, attemptCount - 1),
+            config.maxDelayMs
+        );
+
+        // Add jitter to prevent thundering herd
+        const jitter = Math.random() * config.jitterMs;
+
+        return Math.floor(baseDelay + jitter);
     }
 
     /**
-     * Clean up old retry records
+     * Check if an error should be retried
      */
-    async cleanupOldRetries(maxAgeMs: number = 7 * 24 * 60 * 60 * 1000): Promise<void> {
-        // In a production system, this would clean up old records from the database
-        logger.info('Cleaning up old webhook retry records', { maxAgeMs });
+    private shouldRetryError(error: Error, config: RetryConfiguration): boolean {
+        const errorMessage = error.message.toLowerCase();
+
+        return config.retryableErrors.some(retryableError =>
+            errorMessage.includes(retryableError.toLowerCase())
+        );
+    }
+
+    /**
+     * Handle webhooks that have exhausted all retry attempts
+     */
+    private async handleExhaustedRetries(
+        webhookId: string,
+        event: RazorpayWebhookEvent,
+        error: Error
+    ): Promise<void> {
+        try {
+            logger.error("Webhook processing failed after all retries", {
+                webhookId,
+                eventType: event.event,
+                finalError: error.message,
+                accountId: event.account_id
+            });
+
+            // Clean up retry context
+            this.cleanupRetry(webhookId);
+
+            // Log to audit system
+            await this.logExhaustedRetries(webhookId, event, error);
+
+            // Alert administrators
+            await this.alertAdministrators(webhookId, event, error);
+
+            // Store failed webhook for manual review
+            await this.storeFailedWebhook(webhookId, event, error);
+
+        } catch (handlingError) {
+            logger.error("Failed to handle exhausted retries", {
+                error: handlingError instanceof Error ? handlingError.message : handlingError,
+                webhookId
+            });
+        }
+    }
+
+    /**
+     * Clean up retry context and timers
+     */
+    private cleanupRetry(webhookId: string): void {
+        // Clear timer
+        const timer = this.retryTimers.get(webhookId);
+        if (timer) {
+            clearTimeout(timer);
+            this.retryTimers.delete(webhookId);
+        }
+
+        // Remove from queue
+        this.retryQueue.delete(webhookId);
+    }
+
+    /**
+     * Cancel a scheduled retry
+     */
+    async cancelRetry(webhookId: string): Promise<boolean> {
+        const retryContext = this.retryQueue.get(webhookId);
+
+        if (retryContext) {
+            this.cleanupRetry(webhookId);
+
+            logger.info("Webhook retry cancelled", {
+                webhookId,
+                eventType: retryContext.event.event,
+                attemptCount: retryContext.attemptCount
+            });
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Get retry status for a webhook
+     */
+    getRetryStatus(webhookId: string): WebhookRetryContext | null {
+        return this.retryQueue.get(webhookId) || null;
+    }
+
+    /**
+     * Get all pending retries
+     */
+    getPendingRetries(): WebhookRetryContext[] {
+        return Array.from(this.retryQueue.values());
+    }
+
+    /**
+     * Log retry attempt for audit
+     */
+    private async logRetryAttempt(retryContext: WebhookRetryContext): Promise<void> {
+        try {
+            logger.info("Webhook retry attempt logged", {
+                webhookId: retryContext.webhookId,
+                attemptCount: retryContext.attemptCount,
+                nextRetryAt: retryContext.nextRetryAt.toISOString(),
+                eventType: retryContext.event.event,
+                originalError: retryContext.originalError
+            });
+
+            // In production, you might want to store this in a dedicated retry_log table
+        } catch (error) {
+            logger.error("Failed to log retry attempt", {
+                error: error instanceof Error ? error.message : error,
+                webhookId: retryContext.webhookId
+            });
+        }
+    }
+
+    /**
+     * Log successful retry
+     */
+    private async logRetrySuccess(retryContext: WebhookRetryContext): Promise<void> {
+        try {
+            logger.info("Webhook retry success logged", {
+                webhookId: retryContext.webhookId,
+                totalAttempts: retryContext.attemptCount + 1,
+                eventType: retryContext.event.event,
+                originalError: retryContext.originalError
+            });
+        } catch (error) {
+            logger.error("Failed to log retry success", {
+                error: error instanceof Error ? error.message : error,
+                webhookId: retryContext.webhookId
+            });
+        }
+    }
+
+    /**
+     * Log exhausted retries
+     */
+    private async logExhaustedRetries(
+        webhookId: string,
+        event: RazorpayWebhookEvent,
+        error: Error
+    ): Promise<void> {
+        try {
+            logger.error("Webhook retry exhaustion logged", {
+                webhookId,
+                eventType: event.event,
+                accountId: event.account_id,
+                finalError: error.message,
+                timestamp: new Date().toISOString()
+            });
+        } catch (logError) {
+            logger.error("Failed to log exhausted retries", {
+                error: logError instanceof Error ? logError.message : logError,
+                webhookId
+            });
+        }
+    }
+
+    /**
+     * Alert administrators about failed webhooks
+     */
+    private async alertAdministrators(
+        webhookId: string,
+        event: RazorpayWebhookEvent,
+        error: Error
+    ): Promise<void> {
+        try {
+            logger.error("ADMIN ALERT: Webhook processing failed after all retries", {
+                webhookId,
+                eventType: event.event,
+                accountId: event.account_id,
+                error: error.message,
+                timestamp: new Date().toISOString(),
+                action: "MANUAL_REVIEW_REQUIRED"
+            });
+
+            // In production, implement:
+            // 1. Email alerts to administrators
+            // 2. Slack notifications
+            // 3. PagerDuty alerts for critical events
+            // 4. Dashboard notifications
+
+        } catch (alertError) {
+            logger.error("Failed to alert administrators", {
+                error: alertError instanceof Error ? alertError.message : alertError,
+                webhookId
+            });
+        }
+    }
+
+    /**
+     * Store failed webhook for manual review
+     */
+    private async storeFailedWebhook(
+        webhookId: string,
+        event: RazorpayWebhookEvent,
+        error: Error
+    ): Promise<void> {
+        try {
+            // In production, you might want to create a failed_webhooks table
+            // For now, we'll use comprehensive logging
+
+            const failedWebhookRecord = {
+                webhookId,
+                eventType: event.event,
+                accountId: event.account_id,
+                payload: event,
+                error: error.message,
+                failedAt: new Date().toISOString(),
+                status: 'FAILED_AFTER_RETRIES'
+            };
+
+            logger.error("Failed webhook stored for manual review", failedWebhookRecord);
+
+            // You could store this in a database table for admin review:
+            // await prisma.failedWebhook.create({ data: failedWebhookRecord });
+
+        } catch (storeError) {
+            logger.error("Failed to store failed webhook", {
+                error: storeError instanceof Error ? storeError.message : storeError,
+                webhookId
+            });
+        }
+    }
+
+    /**
+     * Cleanup old retry contexts (should be called periodically)
+     */
+    cleanupOldRetries(): void {
+        const now = Date.now();
+        const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+
+        for (const [webhookId, context] of this.retryQueue.entries()) {
+            if (now - context.lastAttemptAt.getTime() > maxAge) {
+                this.cleanupRetry(webhookId);
+                logger.info("Cleaned up old retry context", { webhookId });
+            }
+        }
     }
 }
 
-/**
- * Create webhook retry service instance
- */
-export function createWebhookRetryService(prisma: PrismaClient): WebhookRetryService {
-    return new WebhookRetryService(prisma);
-}
-
-// Export singleton instance for convenience
-export const webhookRetryService = new WebhookRetryService(
-    // Note: In a real implementation, you'd inject the prisma instance properly
-    {} as PrismaClient
-);
+// Export singleton instance
+export const webhookRetryService = new WebhookRetryService();

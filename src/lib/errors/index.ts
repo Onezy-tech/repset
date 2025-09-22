@@ -41,3 +41,13 @@ export {
 // Export client initialization
 export { initializeClientErrorHandling } from './client-init';
 
+// Export infrastructure error handlers
+export {
+    CSPViolationHandler,
+    ConfigurationErrorHandler,
+    RedisErrorHandler,
+    infrastructureConfigurationErrorHandler as configurationErrorHandler,
+    infrastructureCspViolationHandler as cspViolationHandler, getInfrastructureErrorHandlers,
+    initializeInfrastructureErrorHandlers, infrastructureRedisErrorHandler as redisErrorHandler
+} from './infrastructure-error-handlers';
+

@@ -1,4 +1,6 @@
-export async function findPlatformPlans(ctx: { prisma: any }) {
+import { PrismaClient } from "@prisma/client";
+
+export async function findPlatformPlans(ctx: { prisma: PrismaClient }) {
     const plans = await ctx.prisma.platformPlan.findMany({
         orderBy: { price: "asc" },
         include: {
@@ -12,7 +14,7 @@ export async function findPlatformPlans(ctx: { prisma: any }) {
 
     const plansWithMetrics = plans.map((plan: any) => {
         const activeSubscriptions = plan._count.subscriptions;
-        const totalRevenue = plan.subscriptions.length * plan.price;
+        const totalRevenue = plan.subscriptions.length * plan.price.toNumber();
 
         const isPopular =
             plans.length > 0 &&
@@ -22,11 +24,13 @@ export async function findPlatformPlans(ctx: { prisma: any }) {
         return {
             id: plan.id,
             name: plan.name,
-            price: plan.price,
+            price: plan.price.toNumber(),
             duration: plan.duration,
+            trialDuration: plan.trialDuration,
             description: plan.description,
             gymLimit: plan.gymLimit,
             features: plan.features,
+            razorpayPlanId: plan.razorpayPlanId,
             status: plan.status,
             activeSubscriptions,
             totalRevenue,

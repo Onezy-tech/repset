@@ -18,6 +18,7 @@ export default function CreatePlanModal({ isOpen, onClose }: CreatePlanModalProp
         description: '',
         price: '',
         duration: 'monthly',
+        trialDuration: '',
         gymLimit: '',
         features: [] as string[],
         status: 'active'
@@ -66,8 +67,9 @@ export default function CreatePlanModal({ isOpen, onClose }: CreatePlanModalProp
                 name: formData.name.trim(),
                 description: formData.description.trim(),
                 price: Number(formData.price),
-                duration: formData.duration === 'monthly' ? 1 : 12,
-                gymLimit: formData.gymLimit ? Number(formData.gymLimit) : 0,
+                duration: formData.duration === 'monthly' ? 30 : 365, // Convert to days
+                trialDuration: formData.trialDuration ? Number(formData.trialDuration) : 0,
+                gymLimit: formData.gymLimit ? Number(formData.gymLimit) : 1,
                 features: formData.features,
                 status: statusMap[formData.status],
             });
@@ -186,6 +188,20 @@ export default function CreatePlanModal({ isOpen, onClose }: CreatePlanModalProp
                                 <option value="yearly">Yearly</option>
                             </select>
                         </div>
+                    </div>
+
+                    {/* Trial Duration */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">Trial Duration (days)</label>
+                        <input
+                            type="number"
+                            value={formData.trialDuration}
+                            onChange={(e) => setFormData(prev => ({ ...prev, trialDuration: e.target.value }))}
+                            className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400"
+                            placeholder="7"
+                            min="0"
+                        />
+                        <p className="text-xs text-gray-400 mt-1">Enter 0 for no trial period</p>
                     </div>
 
                     {/* Gym Limit */}

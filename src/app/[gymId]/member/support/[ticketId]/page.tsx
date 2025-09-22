@@ -13,8 +13,8 @@ export default function MemberTicketDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { user } = useUser();
-  const ticketId = params.ticketId as string;
-  const gymId = params.gymId as string;
+  const ticketId = params?.ticketId as string;
+  const gymId = params?.gymId as string;
 
   // Fetch ticket details
   const {

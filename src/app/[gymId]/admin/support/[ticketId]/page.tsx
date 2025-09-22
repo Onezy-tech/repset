@@ -10,8 +10,8 @@ import { toast } from "sonner";
 export default function AdminTicketDetailPage() {
   const params = useParams();
   const { user } = useUser();
-  const ticketId = params.ticketId as string;
-  const gymId = params.gymId as string;
+  const ticketId = params?.ticketId as string;
+  const gymId = params?.gymId as string;
 
   // Fetch ticket details
   const {

@@ -59,7 +59,7 @@ export async function checkGymAccess(gymId: string): Promise<GymAccessResult> {
     };
   }
 
-  const hasAccess = gym.status === GymStatus.ACTIVE;
+  const hasAccess = gym.status === GymStatus.ACTIVE || gym.status === GymStatus.ON_TRIAL;
   const reason = !hasAccess ? getAccessDeniedReason(gym.status as GymStatus) : undefined;
 
   return {
@@ -81,6 +81,8 @@ function getAccessDeniedReason(status: GymStatus): string {
   switch (status) {
     case GymStatus.PENDING_APPROVAL:
       return "This gym is pending approval and not yet accessible";
+    case GymStatus.ON_TRIAL:
+      return "This gym is on trial and has full access";
     case GymStatus.SUSPENDED:
       return "This gym has been temporarily suspended";
     case GymStatus.CLOSED:

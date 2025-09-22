@@ -9,17 +9,16 @@ import { createMockPrisma, mockExerciseApiResponse, mockFilterOptions } from './
 global.React = React;
 
 // Set up test environment variables before any imports
-Object.defineProperty(process.env, 'NODE_ENV', {
-  value: 'test',
-  writable: true,
-  configurable: true,
-});
+// Use direct assignment instead of Object.defineProperty to avoid descriptor issues
+// @ts-ignore - Setting NODE_ENV for test environment
+process.env.NODE_ENV = 'test';
 process.env.SUBSCRIPTION_ENCRYPTION_KEY = 'test-encryption-key-for-testing-32-chars';
 process.env.NEXTAUTH_SECRET = 'test-secret';
 process.env.DATABASE_URL = 'file:./test.db'; // Use SQLite for tests
 process.env.RAZORPAY_WEBHOOK_SECRET = 'test-webhook-secret';
-process.env.RAZORPAY_KEY_ID = 'test-key-id';
-process.env.RAZORPAY_KEY_SECRET = 'test-key-secret';
+process.env.RAZORPAY_KEY_ID = 'rzp_test_1234567890abcd';
+process.env.RAZORPAY_KEY_SECRET = 'test_key_secret_1234567890abcdef';
+process.env.NEXTAUTH_URL = 'http://localhost:3000';
 
 // Initialize test infrastructure
 // setupTestInfrastructure(); // TODO: Implement if needed

@@ -101,7 +101,7 @@ import { useMemo } from 'react';
 
 export default function TodaysActivity() {
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // Fetch real-time attendance data
   const { data: attendanceData, isLoading: attendanceLoading, error: attendanceError } = api.memberProfile.dashboard.getAttendanceStats.useQuery(

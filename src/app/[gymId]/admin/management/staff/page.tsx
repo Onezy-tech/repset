@@ -18,7 +18,7 @@ import { api } from '../../../../../trpc';
 
 export default function AdminStaffPage() {
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
@@ -218,143 +218,143 @@ export default function AdminStaffPage() {
         </div>
 
         {/* Stats */}
-            <StaffStats
-              staff={staff}
-              stats={staffStats}
-              loading={statsLoading}
-              error={!!statsError}
-              onRetry={() => window.location.reload()}
-            />
+        <StaffStats
+          staff={staff}
+          stats={staffStats}
+          loading={statsLoading}
+          error={!!statsError}
+          onRetry={() => window.location.reload()}
+        />
 
-            {/* Error State */}
-            {staffError && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <i className="ri-error-warning-line text-red-400 text-xl"></i>
-                    <div>
-                      <h3 className="text-red-400 font-semibold">Failed to load staff data</h3>
-                      <p className="text-red-300/80 text-sm">
-                        {staffError.message || 'An error occurred while fetching staff information.'}
-                      </p>
-                    </div>
-                  </div>
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => refetchStaff()}
-                    className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
-                  >
-                    <i className="ri-refresh-line mr-2"></i>
-                    Retry
-                  </motion.button>
+        {/* Error State */}
+        {staffError && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <i className="ri-error-warning-line text-red-400 text-xl"></i>
+                <div>
+                  <h3 className="text-red-400 font-semibold">Failed to load staff data</h3>
+                  <p className="text-red-300/80 text-sm">
+                    {staffError.message || 'An error occurred while fetching staff information.'}
+                  </p>
                 </div>
-              </motion.div>
-            )}
-
-            {/* Filters - Fixed positioning to prevent overlap */}
-            <div className="relative z-20">
-              <StaffFilters
-                searchTerm={searchTerm}
-                onSearchChange={setSearchTerm}
-                filters={filters}
-                onFiltersChange={setFilters}
-                staff={staff}
-              />
+              </div>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => refetchStaff()}
+                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
+              >
+                <i className="ri-refresh-line mr-2"></i>
+                Retry
+              </motion.button>
             </div>
+          </motion.div>
+        )}
 
-            {/* Bulk Actions Bar */}
-            <AnimatePresence>
-              {selectedStaff.length > 0 && (
-                <BulkActionsBar
-                  selectedCount={selectedStaff.length}
-                  onBulkAction={handleBulkAction}
-                  onClear={() => setSelectedStaff([])}
-                />
-              )}
-            </AnimatePresence>
+        {/* Filters - Fixed positioning to prevent overlap */}
+        <div className="relative z-20">
+          <StaffFilters
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            filters={filters}
+            onFiltersChange={setFilters}
+            staff={staff}
+          />
+        </div>
 
-            {/* Staff Table */}
-            <StaffTable
-              staff={filteredAndSortedStaff}
-              loading={staffLoading}
-              selectedStaff={selectedStaff}
-              onSelectionChange={setSelectedStaff}
-              sortBy={sortBy}
-              sortOrder={sortOrder}
-              onSort={(field) => {
-                if (sortBy === field) {
-                  setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-                } else {
-                  setSortBy(field as 'name' | 'role' | 'startDate' | 'salary');
-                  setSortOrder('asc');
-                }
-              }}
-              onStaffClick={(staff) => {
-                console.log('Staff clicked:', {
-                  id: staff.id,
-                  staffProfileId: staff.staffProfileId,
-                  userId: staff.user?.id,
-                  name: staff.user?.name || staff.user?.email,
-                  role: staff.role,
-                  status: staff.status
-                });
-                
-                // Try to open profile using staffProfileId first, then fallback to userId
-                if (staff.staffProfileId) {
-                  console.log('Using staffProfileId:', staff.staffProfileId);
-                  setSelectedStaffProfileId(staff.staffProfileId);
-                } else if (staff.user?.id) {
-                  // Use userId as fallback - the service will handle creating missing profiles
-                  console.log('Using userId as fallback:', staff.user.id);
-                  setSelectedStaffProfileId(staff.user.id);
-                } else {
-                  // No valid ID available
-                  toast.error('Unable to Open Profile', {
-                    description: `Could not open profile for ${staff.user?.name || staff.user?.email}. Missing user information.`,
-                    duration: 5000
-                  });
-                  console.log('No valid ID available for staff:', staff.user?.email);
-                }
-              }}
-              onStaffUpdate={handleStaffUpdate}
-              onViewAttendance={handleViewAttendance}
-              onViewPayroll={handleViewPayroll}
-              onEditEmployment={handleEditEmployment}
+        {/* Bulk Actions Bar */}
+        <AnimatePresence>
+          {selectedStaff.length > 0 && (
+            <BulkActionsBar
+              selectedCount={selectedStaff.length}
+              onBulkAction={handleBulkAction}
+              onClear={() => setSelectedStaff([])}
             />
+          )}
+        </AnimatePresence>
 
-            {/* Modals & Drawers */}
-            <InviteStaffModal
-              isOpen={showInviteModal}
-              onClose={() => setShowInviteModal(false)}
-              onSuccess={() => {
-                // Refresh staff data after successful invitation
-                refetchStaff();
-                toast.success('Staff data refreshed', {
-                  description: 'The staff list has been updated with the new invitation.',
-                  duration: 3000,
-                });
-              }}
-            />
+        {/* Staff Table */}
+        <StaffTable
+          staff={filteredAndSortedStaff}
+          loading={staffLoading}
+          selectedStaff={selectedStaff}
+          onSelectionChange={setSelectedStaff}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSort={(field) => {
+            if (sortBy === field) {
+              setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+            } else {
+              setSortBy(field as 'name' | 'role' | 'startDate' | 'salary');
+              setSortOrder('asc');
+            }
+          }}
+          onStaffClick={(staff) => {
+            console.log('Staff clicked:', {
+              id: staff.id,
+              staffProfileId: staff.staffProfileId,
+              userId: staff.user?.id,
+              name: staff.user?.name || staff.user?.email,
+              role: staff.role,
+              status: staff.status
+            });
 
-            <ImportStaffModal
-              isOpen={showImportModal}
-              onClose={() => setShowImportModal(false)}
-            />
+            // Try to open profile using staffProfileId first, then fallback to userId
+            if (staff.staffProfileId) {
+              console.log('Using staffProfileId:', staff.staffProfileId);
+              setSelectedStaffProfileId(staff.staffProfileId);
+            } else if (staff.user?.id) {
+              // Use userId as fallback - the service will handle creating missing profiles
+              console.log('Using userId as fallback:', staff.user.id);
+              setSelectedStaffProfileId(staff.user.id);
+            } else {
+              // No valid ID available
+              toast.error('Unable to Open Profile', {
+                description: `Could not open profile for ${staff.user?.name || staff.user?.email}. Missing user information.`,
+                duration: 5000
+              });
+              console.log('No valid ID available for staff:', staff.user?.email);
+            }
+          }}
+          onStaffUpdate={handleStaffUpdate}
+          onViewAttendance={handleViewAttendance}
+          onViewPayroll={handleViewPayroll}
+          onEditEmployment={handleEditEmployment}
+        />
 
-            <EnhancedStaffProfileDrawer
-              staffId={selectedStaffProfileId}
-              isOpen={!!selectedStaffProfileId}
-              onClose={() => setSelectedStaffProfileId(null)}
-              onUpdate={() => {
-                refetchStaff();
-                toast.success('Staff profile updated successfully');
-              }}
-            />
+        {/* Modals & Drawers */}
+        <InviteStaffModal
+          isOpen={showInviteModal}
+          onClose={() => setShowInviteModal(false)}
+          onSuccess={() => {
+            // Refresh staff data after successful invitation
+            refetchStaff();
+            toast.success('Staff data refreshed', {
+              description: 'The staff list has been updated with the new invitation.',
+              duration: 3000,
+            });
+          }}
+        />
+
+        <ImportStaffModal
+          isOpen={showImportModal}
+          onClose={() => setShowImportModal(false)}
+        />
+
+        <EnhancedStaffProfileDrawer
+          staffId={selectedStaffProfileId}
+          isOpen={!!selectedStaffProfileId}
+          onClose={() => setSelectedStaffProfileId(null)}
+          onUpdate={() => {
+            refetchStaff();
+            toast.success('Staff profile updated successfully');
+          }}
+        />
       </div>
     </div>
   );

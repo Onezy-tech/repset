@@ -15,7 +15,7 @@ import WorkoutRoutineModal from '../../../../../components/member/modals/Workout
 
 export default function MemberDashboardPage() {
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   // Modal states moved from ProgressSection
   const [showWorkoutModal, setShowWorkoutModal] = useState(false);

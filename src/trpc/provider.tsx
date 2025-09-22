@@ -147,9 +147,23 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
             url: "/api/trpc",
             // Optional: Headers to send with every request
             headers() {
-              return {
+              const baseHeaders = {
                 "x-trpc-source": "react",
               };
+
+              // Add ngrok authentication headers if running through ngrok
+              if (typeof window !== 'undefined' && window.location.hostname.includes('ngrok')) {
+                return {
+                  ...baseHeaders,
+                  "ngrok-skip-browser-warning": "true",
+                  // Add auth token from environment if available
+                  ...(process.env.NEXT_PUBLIC_NGROK_AUTH_TOKEN && {
+                    "Authorization": `Bearer ${process.env.NEXT_PUBLIC_NGROK_AUTH_TOKEN}`
+                  }),
+                };
+              }
+
+              return baseHeaders;
             },
             // Add error handling for fetch with operation-specific timeout
             fetch(url, options) {

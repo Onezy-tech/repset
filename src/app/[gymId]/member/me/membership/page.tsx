@@ -12,12 +12,12 @@ import { useEffect, useRef } from 'react';
 
 export default function SubscriptionPage() {
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
   const searchParams = useSearchParams();
   const billingRef = useRef<HTMLDivElement>(null);
-  
-  const action = searchParams.get('action');
-  const section = searchParams.get('section');
+
+  const action = searchParams?.get('action');
+  const section = searchParams?.get('section');
 
   // Get subscription data using tRPC
   const {
@@ -55,9 +55,9 @@ export default function SubscriptionPage() {
     // Handle section navigation
     if (section === 'billing' && billingRef.current) {
       // Scroll to billing history section
-      billingRef.current.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'start' 
+      billingRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
       });
     }
   }, [action, section]);
@@ -91,17 +91,17 @@ export default function SubscriptionPage() {
           className="space-y-8 p-6"
         >
           <motion.div variants={itemVariants}>
-            <SubscriptionHeader 
+            <SubscriptionHeader
               subscription={subscription}
               isLoading={isLoading}
               error={error}
               subscriptionProgress={subscriptionProgress}
             />
           </motion.div>
-          
+
           <div className="lg:col-span-2 space-y-6">
             <motion.div variants={itemVariants} id="current-plan">
-              <CurrentPlan 
+              <CurrentPlan
                 subscription={subscription}
                 isLoading={isLoading}
                 error={error}
@@ -111,9 +111,9 @@ export default function SubscriptionPage() {
                 gymId={gymId}
               />
             </motion.div>
-            
+
             <motion.div variants={itemVariants} id="plan-comparison">
-              <PlanComparison 
+              <PlanComparison
                 currentSubscription={subscription}
                 isLoading={isLoading}
                 gymId={gymId}

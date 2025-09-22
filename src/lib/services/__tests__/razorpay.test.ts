@@ -5,6 +5,16 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Mock crypto module FIRST before any imports that use it
+vi.mock('crypto', () => ({
+    createHmac: vi.fn().mockReturnValue({
+        update: vi.fn().mockReturnValue({
+            digest: vi.fn().mockReturnValue('expected_signature'),
+        }),
+    }),
+}));
+
 import { RazorpayService, type OrderCreateInput, type PaymentVerificationInput, type PlatformPlan, type SubscriptionCreateInput } from '../razorpay';
 
 // Mock the environment configuration
@@ -87,15 +97,7 @@ vi.mock('../../utils/retry', () => ({
     },
 }));
 
-// Mock crypto module
-const mockCrypto = {
-    createHmac: vi.fn().mockReturnValue({
-        update: vi.fn().mockReturnValue({
-            digest: vi.fn().mockReturnValue('expected_signature'),
-        }),
-    }),
-};
-vi.mock('crypto', () => mockCrypto);
+// Crypto module is already mocked above
 
 // Mock Razorpay SDK
 const mockRazorpayInstance = {

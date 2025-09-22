@@ -11,6 +11,6 @@ export async function register() {
         const { validateStartupConfiguration } = await import('./src/lib/startup-validation');
 
         // Run startup validation
-        validateStartupConfiguration();
+        await validateStartupConfiguration();
     }
 }

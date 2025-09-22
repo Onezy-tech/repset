@@ -49,6 +49,9 @@ model User {
   StaffInvite            StaffInvite[]
   Invoice                Invoice[]
 
+  // Payment methods
+  paymentMethods PaymentMethod[]
+
   @@index([email])
   @@index([clerkId])
   @@index([createdAt])
@@ -822,6 +825,49 @@ enum InvoiceStatus {
   REFUNDED // Invoice has been refunded
 }
 
+// Payment method model for managing saved payment methods
+model PaymentMethod {
+  id                 String  @id @default(cuid())
+  userId             String // User who owns this payment method
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  razorpayCustomerId String? // Razorpay customer ID
+  razorpayTokenId    String? // Razorpay token ID for saved payment method
+
+  // Method Details
+  methodType     PaymentMethodType // Type of payment method
+  lastFourDigits String? // Last 4 digits for cards
+  cardNetwork    String? // Visa, Mastercard, etc.
+  bankName       String? // Bank name for UPI/net banking
+  upiId          String? // UPI ID for UPI payments
+
+  // Status
+  isDefault Boolean @default(false) // Whether this is the default payment method
+  isActive  Boolean @default(true) // Whether this payment method is active
+
+  // Metadata
+  nickname    String? // User-friendly name for the payment method
+  expiryMonth Int? // Card expiry month
+  expiryYear  Int? // Card expiry year
+
+  // Timestamps
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  lastUsedAt DateTime? // When this payment method was last used
+
+  @@index([userId])
+  @@index([razorpayCustomerId])
+  @@index([isDefault])
+  @@index([isActive])
+}
+
+// Payment method types
+enum PaymentMethodType {
+  CARD // Credit/Debit card
+  UPI // UPI payment
+  NETBANKING // Net banking
+  WALLET // Digital wallet
+}
+
 model MemberInvite {
   id                      String       @id @default(cuid())
   gymId                   String // Which gym they're being invited to
@@ -977,6 +1023,9 @@ enum AuditAction {
   CANCELLED
   PAYMENT_RECORDED
   DISCOUNT_APPLIED
+  GYM_STATUS_SYNC
+  UPGRADED
+  DOWNGRADED
 }
 
 // Payment method configuration for gym-specific payment method setup

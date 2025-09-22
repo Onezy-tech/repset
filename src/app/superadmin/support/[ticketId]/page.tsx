@@ -13,7 +13,7 @@ export default function SuperAdminTicketDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { user } = useUser();
-  const ticketId = params.ticketId as string;
+  const ticketId = params?.ticketId as string;
 
   // Fetch ticket details
   const {

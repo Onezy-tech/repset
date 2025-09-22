@@ -269,6 +269,48 @@ export class ErrorClassifier {
             retryable: true,
         };
     }
+
+    /**
+     * Extract error message from various error formats
+     */
+    public static extractErrorMessage(error: any): string {
+        if (typeof error === 'string') {
+            return error;
+        }
+
+        if (error && typeof error === 'object') {
+            // Razorpay error structure
+            if (error.error && typeof error.error === 'object') {
+                const razorpayError = error.error;
+                return razorpayError.description || razorpayError.message || razorpayError.code || 'Razorpay API error';
+            }
+
+            // Standard Error object
+            if (error.message && typeof error.message === 'string') {
+                return error.message;
+            }
+
+            // Try to stringify the error
+            try {
+                return JSON.stringify(error);
+            } catch {
+                return String(error);
+            }
+        }
+
+        return 'Unknown error';
+    }
+
+    /**
+     * Check if error indicates customer already exists
+     */
+    public static isCustomerExistsError(errorMessage: string): boolean {
+        const lowerMessage = errorMessage.toLowerCase();
+        return lowerMessage.includes('customer already exists') ||
+            lowerMessage.includes('customer with the given email already exists') ||
+            lowerMessage.includes('duplicate customer') ||
+            (lowerMessage.includes('already exists') && lowerMessage.includes('customer'));
+    }
 }
 
 /**
