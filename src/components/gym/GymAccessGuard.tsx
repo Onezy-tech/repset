@@ -1,58 +1,134 @@
 "use client";
 
 import { useGymAccess } from "@/hooks/useGymAccess";
-import { Loader2 } from "lucide-react";
+import { FullscreenLoader } from "@/components/ui/UnifiedLoader";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 interface GymAccessGuardProps {
   gymId: string;
   children: React.ReactNode;
   fallback?: React.ReactNode;
+  // New prop to control redirection behavior
+  allowRedirection?: boolean;
 }
 
 export function GymAccessGuard({
   gymId,
   children,
-  fallback
+  fallback,
+  allowRedirection = false
 }: GymAccessGuardProps) {
-  const { isLoading, hasAccess, error } = useGymAccess({
+  const router = useRouter();
+  const [userDismissedError, setUserDismissedError] = useState(false);
+  
+  const { isLoading, hasAccess, error, gymStatus, gymName } = useGymAccess({
     gymId,
-    redirectOnDenied: true
+    redirectOnDenied: allowRedirection,
+    preventRedirection: !allowRedirection
   });
 
   // Show loading state
   if (isLoading) {
     return (
       fallback || (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
-            <p className="text-gray-600">Checking gym access...</p>
-          </div>
-        </div>
+        <FullscreenLoader 
+          customText="Checking gym access..."
+          textType="loading"
+          duration={0}
+        />
       )
     );
   }
 
-  // Show error state
-  if (error) {
+  // Show error state with user controls
+  if (error && !userDismissedError) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-600 mb-4">Error checking gym access</p>
-          <p className="text-gray-600 text-sm">{error}</p>
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center p-6">
+        <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 max-w-md w-full text-center">
+          <div className="mb-4">
+            <i className="ri-error-warning-line text-red-400 text-4xl mb-3"></i>
+            <h3 className="text-xl font-semibold text-white mb-2">Access Error</h3>
+            <p className="text-red-400 mb-4">Unable to verify gym access</p>
+            <p className="text-gray-400 text-sm mb-6">{error}</p>
+          </div>
+          
+          <div className="space-y-3">
+            <button
+              onClick={() => window.location.reload()}
+              className="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-medium"
+            >
+              <i className="ri-refresh-line mr-2"></i>
+              Retry
+            </button>
+            
+            <button
+              onClick={() => setUserDismissedError(true)}
+              className="w-full px-4 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-colors"
+            >
+              Continue Anyway
+            </button>
+            
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="w-full px-4 py-3 border border-gray-700 hover:bg-gray-800 text-gray-400 rounded-lg transition-colors text-sm"
+            >
+              Go to Dashboard
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
-  // If access is denied, the hook will handle redirection
-  // This component should only render children if access is granted
-  if (!hasAccess) {
+  // Show access denied state with user controls
+  if (!hasAccess && !userDismissedError) {
+    const getStatusMessage = () => {
+      switch (gymStatus) {
+        case 'PENDING_APPROVAL':
+          return 'This gym is pending approval';
+        case 'SUSPENDED':
+          return 'This gym is currently suspended';
+        case 'CLOSED':
+          return 'This gym is closed';
+        default:
+          return 'Access to this gym is restricted';
+      }
+    };
+
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
-          <p className="text-gray-600">Redirecting...</p>
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center p-6">
+        <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 max-w-md w-full text-center">
+          <div className="mb-4">
+            <i className="ri-lock-line text-yellow-400 text-4xl mb-3"></i>
+            <h3 className="text-xl font-semibold text-white mb-2">Access Restricted</h3>
+            <p className="text-yellow-400 mb-2">{getStatusMessage()}</p>
+            {gymName && <p className="text-gray-400 text-sm mb-6">Gym: {gymName}</p>}
+          </div>
+          
+          <div className="space-y-3">
+            <button
+              onClick={() => window.location.reload()}
+              className="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-medium"
+            >
+              <i className="ri-refresh-line mr-2"></i>
+              Retry
+            </button>
+            
+            <button
+              onClick={() => setUserDismissedError(true)}
+              className="w-full px-4 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-colors"
+            >
+              Continue Anyway
+            </button>
+            
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="w-full px-4 py-3 border border-gray-700 hover:bg-gray-800 text-gray-400 rounded-lg transition-colors text-sm"
+            >
+              Go to Dashboard
+            </button>
+          </div>
         </div>
       </div>
     );

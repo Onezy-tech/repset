@@ -35,7 +35,7 @@ export interface SubscriptionAuditEntry {
 export interface PaymentAuditEntry {
     paymentId?: string;
     subscriptionId?: string;
-    action: 'PAYMENT_INITIATED' | 'PAYMENT_COMPLETED' | 'PAYMENT_FAILED' | 'REFUND_INITIATED' | 'REFUND_COMPLETED';
+    action: 'PAYMENT_INITIATED' | 'PAYMENT_COMPLETED' | 'PAYMENT_FAILED' | 'REFUND_INITIATED' | 'REFUND_COMPLETED' | 'BILLING_VISIBILITY_SETUP';
     amount?: number;
     currency?: string;
     paymentMethod?: string;

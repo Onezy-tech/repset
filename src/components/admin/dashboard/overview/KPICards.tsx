@@ -128,7 +128,7 @@ export default function KPICards({ gymId }: KPICardsProps) {
           disabled={isLoading}
           className="px-3 py-1.5 bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700/50 hover:border-gray-600/50 text-gray-300 hover:text-white rounded-lg transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <i className={`ri-refresh-line mr-1 ${isLoading ? 'animate-spin' : ''}`}></i>
+          <i className={`ri-refresh-line mr-1 ${isLoading ? 'animate-spin text-red-500' : ''}`}></i>
           Refresh
         </motion.button>
       </div>

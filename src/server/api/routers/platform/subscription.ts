@@ -520,6 +520,44 @@ export const subscriptionRouter = router({
           }
         }
 
+        // Process early payment confirmation for immediate billing visibility
+        let paymentConfirmation = null;
+        try {
+          const { createTrialBillingVisibilityService } = await import('../../../services/platform/trialBillingVisibilityService');
+          const billingService = createTrialBillingVisibilityService(ctx.prisma);
+          
+          // Get the payment ID that was just verified
+          const payment = await ctx.prisma.payment.findFirst({
+            where: {
+              platformSubscriptionId: input.subscriptionId,
+              providerPaymentId: input.razorpay_payment_id,
+              status: 'CAPTURED'
+            }
+          });
+
+          if (payment) {
+            paymentConfirmation = await billingService.processEarlyPaymentConfirmation(
+              input.subscriptionId,
+              payment.id
+            );
+          }
+        } catch (billingError) {
+          // Log billing visibility error but don't fail the payment
+          await ctx.auditLogger.logPaymentEvent({
+            action: 'BILLING_VISIBILITY_SETUP',
+            subscriptionId: input.subscriptionId,
+            userId: ctx.user.id,
+            result: 'FAILURE',
+            reason: `Billing visibility setup failed: ${billingError instanceof Error ? billingError.message : 'Unknown error'}`,
+            providerTransactionId: input.razorpay_payment_id,
+            metadata: {
+              procedure: 'verifyPayment',
+              orderId: input.razorpay_order_id,
+              timestamp: new Date().toISOString()
+            }
+          });
+        }
+
         // Log successful verification and subscription activation
         await ctx.auditLogger.logPaymentEvent({
           action: 'PAYMENT_COMPLETED',
@@ -532,15 +570,21 @@ export const subscriptionRouter = router({
             orderId: input.razorpay_order_id,
             subscriptionActivated: true,
             trialConverted: true,
+            billingVisibilitySetup: !!paymentConfirmation,
             timestamp: new Date().toISOString()
           }
         });
 
         return {
           success: true,
-          data: result.subscription,
-          message: "Payment verified and trial converted to active subscription",
-        } as ApiResponse<typeof result.subscription>;
+          data: {
+            subscription: result.subscription,
+            billingConfirmation: paymentConfirmation
+          },
+          message: paymentConfirmation 
+            ? paymentConfirmation.adminMessage
+            : "Payment verified and trial converted to active subscription",
+        } as ApiResponse<{ subscription: typeof result.subscription; billingConfirmation: typeof paymentConfirmation }>;
 
       } catch (error) {
         // Log verification error
