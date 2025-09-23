@@ -30,7 +30,7 @@ import {
   RefreshCw,
   ArrowRight
 } from 'lucide-react';
-import { api } from '@/trpc/react';
+import { api } from '@/lib/api';
 import { formatCurrency } from '@/lib/utils';
 
 interface TrialBillingDashboardProps {
@@ -43,11 +43,11 @@ export function TrialBillingDashboard({ className }: TrialBillingDashboardProps)
     isLoading, 
     error,
     refetch 
-  } = api.trialBilling.getAdminBillingDashboard.useQuery();
+  } = api.platform.trialBilling.getAdminBillingDashboard.useQuery();
 
   const { 
     data: billingSummary 
-  } = api.trialBilling.getBillingSummary.useQuery();
+  } = api.platform.trialBilling.getBillingSummary.useQuery();
 
   if (isLoading) {
     return (
@@ -311,7 +311,7 @@ export function TrialBillingDashboard({ className }: TrialBillingDashboardProps)
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {subscription.billing.invoices.slice(0, 5).map((invoice) => (
+              {subscription.billing.invoices.slice(0, 5).map((invoice: any) => (
                 <div key={invoice.id} className="flex items-center justify-between p-3 border rounded-lg">
                   <div className="space-y-1">
                     <div className="font-medium text-sm">{invoice.number}</div>
@@ -354,7 +354,7 @@ export function TrialBillingDashboard({ className }: TrialBillingDashboardProps)
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {recentActivity.slice(0, 8).map((activity, index) => (
+              {recentActivity.slice(0, 8).map((activity: any, index: number) => (
                 <div key={index} className="flex items-start gap-3 p-2 border-l-2 border-muted pl-4">
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
@@ -418,7 +418,7 @@ export function TrialBillingDashboard({ className }: TrialBillingDashboardProps)
  * For use in headers or summary sections
  */
 export function TrialPaymentStatus({ className }: { className?: string }) {
-  const { data: summary } = api.trialBilling.getBillingSummary.useQuery();
+  const { data: summary } = api.platform.trialBilling.getBillingSummary.useQuery();
 
   if (!summary?.data?.hasSubscription) {
     return null;
@@ -428,12 +428,12 @@ export function TrialPaymentStatus({ className }: { className?: string }) {
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      {data.hasEarlyPayment ? (
+      {'hasEarlyPayment' in data && data.hasEarlyPayment ? (
         <>
           <CheckCircle className="h-4 w-4 text-green-500" />
           <span className="text-sm font-medium">Payment Secured</span>
         </>
-      ) : data.trialActive ? (
+      ) : 'trialActive' in data && data.trialActive ? (
         <>
           <Clock className="h-4 w-4 text-orange-500" />
           <span className="text-sm font-medium">Trial Active</span>
@@ -445,7 +445,7 @@ export function TrialPaymentStatus({ className }: { className?: string }) {
         </>
       )}
       <Badge variant="outline" className="text-xs">
-        {data.planName}
+        {'planName' in data ? data.planName : 'Subscription'}
       </Badge>
     </div>
   );

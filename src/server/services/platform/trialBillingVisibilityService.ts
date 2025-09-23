@@ -6,14 +6,14 @@
  * make early payments but don't see billing information until trial ends.
  */
 
-import { PlatformSubscriptionStatus, PaymentStatus, InvoiceStatus } from "@prisma/client";
+import { SubscriptionStatus, PaymentStatus, InvoiceStatus } from "@prisma/client";
 import { PrismaClient } from "@prisma/client";
 import { logger } from "../../../lib/logger";
 
 export interface TrialBillingInfo {
   subscription: {
     id: string;
-    status: PlatformSubscriptionStatus;
+    status: SubscriptionStatus;
     trialStatus: string | null;
     trialEndDate: Date | null;
     plan: {
@@ -227,15 +227,15 @@ export class TrialBillingVisibilityService {
         },
         billing: {
           hasVisibleBilling: hasEarlyPayment || !isTrialActive,
-          currentBillingCycle,
-          nextBilling,
+          currentBillingCycle: currentBillingCycle || undefined,
+          nextBilling: nextBilling || undefined,
           invoices: subscription.invoices.map(invoice => ({
             id: invoice.id,
-            number: invoice.number,
+            number: invoice.invoiceNumber,
             amount: invoice.totalAmount,
             status: invoice.status,
             createdAt: invoice.createdAt,
-            paidAt: invoice.paidAt
+            paidAt: invoice.status === 'PAID' ? invoice.createdAt : null
           }))
         },
         adminExperience: {
@@ -340,16 +340,16 @@ export class TrialBillingVisibilityService {
           // Generate invoice immediately
           const invoice = await this.prisma.invoice.create({
             data: {
-              number: `INV-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
+              invoiceNumber: `INV-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
               userId: subscription.adminProfile.userId,
-              platformSubscriptionId: subscriptionId,
               paymentId: paymentId,
+              planScope: 'PLATFORM',
+              platformSubscriptionId: subscriptionId,
+              subtotal: payment.finalAmount || payment.amount,
               totalAmount: payment.finalAmount || payment.amount,
               status: InvoiceStatus.PAID,
-              generatedAt: new Date(),
-              paidAt: payment.createdAt,
               dueDate: new Date(Date.now() + (30 * 24 * 60 * 60 * 1000)), // 30 days from now
-              invoiceData: {
+              metadata: {
                 planName: subscription.plan.name,
                 billingPeriod: 'Trial Early Payment',
                 amount: payment.finalAmount || payment.amount,
@@ -485,7 +485,7 @@ export class TrialBillingVisibilityService {
       const isTrialActive = subscription.trialEndDate && now < subscription.trialEndDate;
       const hasEarlyPayment = trialBillingInfo?.earlyPayment.made || false;
 
-      let currentStatus = subscription.status;
+      const currentStatus = subscription.status;
       let nextAction = undefined;
       let nextActionDate = undefined;
 
@@ -527,7 +527,7 @@ export class TrialBillingVisibilityService {
         })),
         ...recentInvoices.map(invoice => ({
           type: 'INVOICE' as const,
-          title: `Invoice ${invoice.number}`,
+          title: `Invoice ${invoice.invoiceNumber}`,
           description: `Invoice ${invoice.status.toLowerCase()}`,
           date: invoice.createdAt,
           amount: invoice.totalAmount,
@@ -536,7 +536,7 @@ export class TrialBillingVisibilityService {
         {
           type: 'SUBSCRIPTION' as const,
           title: 'Subscription created',
-          description: `${subscription.plan.name} subscription created`,
+          description: 'Platform subscription created',
           date: subscription.createdAt,
           status: subscription.status
         }
