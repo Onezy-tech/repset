@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, Send } from "lucide-react";
+import { Send } from "lucide-react";
+import { SmallLoader } from "@/components/ui/UnifiedLoader";
 import { SimpleSupportPriority, type CreateTicketInput } from "@/types/simple-support";
 
 interface TicketCreateFormProps {
@@ -154,7 +155,7 @@ export default function TicketCreateForm({
           >
             {isLoading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <SmallLoader size="xs" customText="" showText={false} duration={0} className="mr-2" />
                 Creating Ticket...
               </>
             ) : (

@@ -2,7 +2,7 @@
 
 import { api } from "@/trpc";
 import { useUser } from "@clerk/nextjs";
-import { Loader2 } from "lucide-react";
+import { FullscreenLoader } from "@/components/ui/UnifiedLoader";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -60,12 +60,11 @@ export function AdminAccessGuard({
     if (isLoading) {
         return (
             fallback || (
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                    <div className="text-center">
-                        <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
-                        <p className="text-gray-600">Checking admin access...</p>
-                    </div>
-                </div>
+                <FullscreenLoader 
+                    customText="Checking admin access..."
+                    textType="loading"
+                    duration={0}
+                />
             )
         );
     }
@@ -84,12 +83,11 @@ export function AdminAccessGuard({
 
     if (!hasAdminAccess) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="text-center">
-                    <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
-                    <p className="text-gray-600">Redirecting...</p>
-                </div>
-            </div>
+            <FullscreenLoader 
+                customText="Redirecting..."
+                textType="loading"
+                duration={0}
+            />
         );
     }
 

@@ -104,17 +104,21 @@ export function ApiErrorFallback({
 }
 
 export function LoadingSpinner({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
-    const sizeClasses = {
-        sm: 'w-4 h-4',
-        md: 'w-6 h-6',
-        lg: 'w-8 h-8'
+    // Map sizes to our unified loader sizes
+    const sizeMap = {
+        sm: 'xs' as const,
+        md: 'sm' as const,
+        lg: 'md' as const
     };
 
+    // Use dynamic import to avoid circular dependencies
     return (
-        <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-            className={`${sizeClasses[size]} border-2 border-gray-600 border-t-blue-500 rounded-full`}
-        />
+        <div className="flex items-center justify-center">
+            <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                className={`w-${size === 'sm' ? '4' : size === 'md' ? '6' : '8'} h-${size === 'sm' ? '4' : size === 'md' ? '6' : '8'} border-2 border-gray-600 border-t-red-500 rounded-full`}
+            />
+        </div>
     );
 }

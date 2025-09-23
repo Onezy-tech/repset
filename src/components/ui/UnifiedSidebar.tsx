@@ -8,6 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useSubscriptionStatus } from "@/hooks/useSubscriptionStatus";
 import { cn } from "@/lib/utils";
 import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
@@ -28,7 +29,6 @@ import {
   Headphones,
   Heart,
   HeartPulse,
-  IndianRupeeIcon,
   LayoutDashboard,
   LineChart,
   Menu,
@@ -45,9 +45,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSubscriptionStatus } from "@/hooks/useSubscriptionStatus";
-import { SidebarSubscriptionAlert } from "../subscription/SidebarSubscriptionAlert";
 import GymSwitcherWrapper from "../gym/GymSwitcherWrapper";
+import { SidebarSubscriptionAlert } from "../subscription/SidebarSubscriptionAlert";
 
 const logo = "/Logo_No_Bg.png";
 
@@ -382,7 +381,7 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/admin/subscription/dashboard`,
                 label: "Subscription",
                 icon: Zap,
-                badge: subscriptionStatus.badgeText || "Unified",
+                badge: subscriptionStatus.badgeText ?? undefined,
               },
             ],
           },

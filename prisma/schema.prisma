@@ -47,7 +47,6 @@ model User {
   SecurityAuditLog       SecurityAuditLog[]
   SubscriptionAuditLog   SubscriptionAuditLog[]
   StaffInvite            StaffInvite[]
-  Invoice                Invoice[]
 
   // Payment methods
   paymentMethods PaymentMethod[]
@@ -488,7 +487,6 @@ model PlatformSubscription {
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
-  Invoice   Invoice[]
 }
 
 // Possible subscription statuses
@@ -705,8 +703,6 @@ model Payment {
   updatedAt      DateTime       @updatedAt
   AdminProfile   AdminProfile?  @relation(fields: [adminProfileId], references: [id])
   adminProfileId String?
-  Invoice        Invoice?       @relation(fields: [invoiceId], references: [id])
-  invoiceId      String?
   MemberInvite   MemberInvite[]
 
   // Indexes
@@ -774,7 +770,7 @@ model Invoice {
 
   // --- PlatformSubscription (optional many-to-one) ---
   platformSubscriptionId String?
-  platformSubscription   PlatformSubscription? @relation(name: "PlatformSubscriptionInvoices", fields: [platformSubscriptionId], references: [id], onDelete: SetNull, map: "Invoice_platformSubscription_fkey")
+  platformSubscription   PlatformSubscription? @relation(name: "PlatformSubscriptionInvoices", fields: [platformSubscriptionId], references: [id], onDelete: SetNull)
 
   // Invoice details
   issueDate          DateTime  @default(now())
@@ -803,9 +799,6 @@ model Invoice {
 
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
-  User                 User                  @relation(fields: [userId], references: [id])
-  PlatformSubscription PlatformSubscription? @relation(fields: [platformSubscriptionId], references: [id])
-  Payment              Payment[]
 
   // Indexes for performance optimization
   @@index([userId, createdAt]) // User invoice history

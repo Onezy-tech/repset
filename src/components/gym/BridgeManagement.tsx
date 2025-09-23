@@ -7,7 +7,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/trpc/provider";
-import { Copy, Fingerprint, Loader2, Monitor, Plus, RefreshCw, Server, Smartphone, Trash2, Wifi, WifiOff } from "lucide-react";
+import { Copy, Fingerprint, Monitor, Plus, RefreshCw, Server, Smartphone, Trash2, Wifi, WifiOff } from "lucide-react";
+import { SmallLoader } from "@/components/ui/UnifiedLoader";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import FingerprintManagement from "./FingerprintManagement";
@@ -150,7 +151,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-8 w-8 animate-spin" />
+            <SmallLoader size="md" customText="Loading bridge devices..." duration={0} />
           </div>
         </CardContent>
       </Card>
@@ -185,7 +186,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
               <div className="space-y-4">
                 {pairCodeLoading ? (
                   <div className="flex items-center justify-center py-4">
-                    <Loader2 className="h-6 w-6 animate-spin" />
+                    <SmallLoader size="sm" customText="Loading pair code..." duration={0} />
                   </div>
                 ) : (
                   <div>
@@ -215,7 +216,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                             disabled={regeneratePairCodeMutation.isPending}
                           >
                             {regeneratePairCodeMutation.isPending ? (
-                              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                              <SmallLoader size="xs" duration={0} className="mr-2" />
                             ) : (
                               <RefreshCw className="h-4 w-4 mr-2" />
                             )}
@@ -228,7 +229,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                             disabled={clearPairCodeMutation.isPending}
                           >
                             {clearPairCodeMutation.isPending ? (
-                              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                              <SmallLoader size="xs" duration={0} className="mr-2" />
                             ) : (
                               <Trash2 className="h-4 w-4 mr-2" />
                             )}
@@ -246,7 +247,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                           disabled={generatePairCodeMutation.isPending}
                         >
                           {generatePairCodeMutation.isPending ? (
-                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                            <SmallLoader size="xs" duration={0} className="mr-2" />
                           ) : (
                             <Plus className="h-4 w-4 mr-2" />
                           )}
