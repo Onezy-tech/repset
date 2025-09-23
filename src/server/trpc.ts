@@ -994,11 +994,24 @@ export const secureAdminProcedure = protectedProcedure
       });
     }
 
+    // All admin operations require an adminProfile record
+    const adminProfile = await ctx.prisma.adminProfile.findUnique({
+      where: { userId: ctx.user.id }
+    });
+
+    if (!adminProfile) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Admin profile required for this operation",
+      });
+    }
+
     return next({
       ctx: {
         ...ctx,
         validatedGymId: gymId,
         isAdminValidated: true,
+        adminProfile,
       }
     });
   });

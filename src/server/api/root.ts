@@ -12,6 +12,7 @@ import { simpleSupportRouter } from "./routers/simple-support";
 import { superAdminRouter } from "./routers/superAdmin";
 import { userRouter } from "./routers/user/user";
 import { workoutRouter } from "./routers/workout";
+import { migrationRouter } from "./routers/migration";
 /**
  * This is the primary router for your server.
  *
@@ -29,6 +30,7 @@ export const appRouter = router({
   google: googleRouter,
   openai: openaiRouter,
   workout: workoutRouter,
+  migration: migrationRouter,
   subscriptionGymMonitoring: subscriptionGymMonitoringRouter,
   edgeCaseRecovery: edgeCaseRecoveryRouter,
 });
