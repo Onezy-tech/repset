@@ -4,21 +4,21 @@ import {
   deleteStaffInvite,
   getStaffInvites,
 } from "@/server/services/gym";
-import { createEnhancedStaffInvite } from "@/server/services/gym/staff/enhancedStaffInviteService";
+import { acceptStaffInvite, validateStaffInvitationToken } from "@/server/services/gym/staff/invites/acceptStaffInvite";
 import {
   createApiResponse,
   withServiceErrorHandling,
 } from "@/server/utils/errorHandling";
-import { GymRole } from "@/types/types";
-import { protectedProcedure, router } from "../../../trpc";
+import { z } from "zod";
+import { protectedProcedure, publicProcedure, router } from "../../../trpc";
 import {
-  createEnhancedStaffInviteInput,
   createStaffInviteInput,
   deleteStaffInviteInput,
   getStaffInvitesInput
 } from "../gymSchema";
 
 export const staffInvitesRouter = router({
+  // Comprehensive staff invite endpoint
   createStaffInvite: protectedProcedure
     .input(createStaffInviteInput)
     .mutation(async ({ ctx, input }) => {
@@ -36,62 +36,16 @@ export const staffInvitesRouter = router({
               prisma: ctx.prisma,
               user: { id: ctx.user.id },
             },
-            {
-              ...input,
-              gymId: String(input.gymId),
-              name: String(input.name),
-              email: String(input.email),
-              phone: String(input.phone),
-              role: input.role as GymRole,
-              startDate: new Date(input.startDate),
-              salary: Number(input.salary),
-              invitedByAdminProfileId: String(input.invitedByAdminProfileId),
-            }
+            input
           );
 
           return createApiResponse(
             staffInvite,
-            "Staff invite created successfully"
+            "Staff invitation created successfully"
           );
         },
         {
           operationName: "createStaffInvite",
-          userId: ctx.user?.id,
-          requestId: ctx.requestId,
-        }
-      );
-    }),
-
-  createEnhancedStaffInvite: protectedProcedure
-    .input(createEnhancedStaffInviteInput)
-    .mutation(async ({ ctx, input }) => {
-      return await withServiceErrorHandling(
-        async () => {
-          if (!ctx.user) {
-            throw new AuthenticationError("User not authenticated", {
-              requestId: ctx.requestId,
-              context: { operation: "createEnhancedStaffInvite" },
-            });
-          }
-
-          const staffInvite = await createEnhancedStaffInvite(
-            {
-              prisma: ctx.prisma,
-              user: { id: ctx.user.id },
-            },
-            {
-              ...input,
-              startDate: new Date(input.startDate),
-            }
-          );
-
-          return createApiResponse(
-            staffInvite,
-            "Enhanced staff invite created successfully"
-          );
-        },
-        {
-          operationName: "createEnhancedStaffInvite",
           userId: ctx.user?.id,
           requestId: ctx.requestId,
         }
@@ -158,6 +112,60 @@ export const staffInvitesRouter = router({
         },
         {
           operationName: "deleteStaffInvite",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
+        }
+      );
+    }),
+
+  // Validate staff invitation token (public endpoint for invitation acceptance page)
+  validateInvitationToken: publicProcedure
+    .input(z.object({
+      token: z.string(),
+    }))
+    .query(async ({ input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          const invitationDetails = await validateStaffInvitationToken(input.token);
+          return createApiResponse(
+            invitationDetails,
+            "Invitation token validated successfully"
+          );
+        },
+        {
+          operationName: "validateStaffInvitationToken",
+          requestId: "public",
+        }
+      );
+    }),
+
+  // Accept staff invitation (protected endpoint - user must be authenticated)
+  acceptInvitation: protectedProcedure
+    .input(z.object({
+      inviteId: z.string(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "acceptStaffInvitation" },
+            });
+          }
+
+          const result = await acceptStaffInvite({
+            inviteId: input.inviteId,
+            clerkUserId: ctx.user.id, // Use the authenticated user's Clerk ID
+          });
+
+          return createApiResponse(
+            result,
+            "Staff invitation accepted successfully"
+          );
+        },
+        {
+          operationName: "acceptStaffInvitation",
           userId: ctx.user?.id,
           requestId: ctx.requestId,
         }

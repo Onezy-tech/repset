@@ -50,7 +50,7 @@ model User {
 
   // Payment methods
   paymentMethods PaymentMethod[]
-  
+
   // Migration system relations
   migrationNotifications MigrationNotification[] // Notifications received about migrations
 
@@ -96,8 +96,9 @@ model AdminProfile {
   createdGyms          Gym[]                 @relation("GymCreator")
   managedGyms          Gym[]                 @relation("GymAdmins")
 
-  sentInvites      MemberInvite[]
-  recordedPayments Payment[]      @relation("AdminRecordedPayments")
+  sentInvites                MemberInvite[]
+  sentStaffInvites           StaffInvite[]  @relation("AdminStaffInvites")
+  recordedPayments           Payment[]      @relation("AdminRecordedPayments")
   unofficialWhatsappClientId String? // For WhatsApp integration
   unofficialWhatsappAPIKey   String?
 
@@ -105,11 +106,11 @@ model AdminProfile {
   updatedAt DateTime @updatedAt
 
   StaffRoleAssignment StaffRoleAssignment[]
-  StaffInvite         StaffInvite[]
   Payment             Payment[]
-  
+
   // Migration system relations
-  migrationRequests   MigrationRequest[] // Migration requests created by this admin
+  migrationRequests MigrationRequest[] // Migration requests created by this admin
+  StaffInvite       StaffInvite[]
 }
 
 // Member user profile - represents gym members/clients
@@ -271,7 +272,7 @@ model StaffProfile {
   employmentDetails Json? // Comprehensive employment details as JSON
   endDate           DateTime? // Employment end date
 
-  user            User                  @relation(fields: [userId], references: [id])
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   roleAssignments StaffRoleAssignment[] // Staff role assignments across gyms
   attendances     Attendance[] // Attendance records managed by this staff
 
@@ -281,16 +282,20 @@ model StaffProfile {
   payrollRecords   StaffPayroll[] // Payroll records
   paymentRecords   StaffPaymentRecord[] // Manual payment records
 
-  createdAt   DateTime      @default(now()) // Profile creation time
-  updatedAt   DateTime      @updatedAt // Last update time
-  classes     Class[] // Classes taught by this staff member
-  StaffInvite StaffInvite[]
+  createdAt     DateTime      @default(now()) // Profile creation time
+  updatedAt     DateTime      @updatedAt // Last update time
+  classes       Class[] // Classes taught by this staff member
+  StaffInvite   StaffInvite[]
+  staffInvite   StaffInvite?  @relation("StaffInviteProfiles", fields: [staffInviteId], references: [id])
+  staffInviteId String?
+  activatedAt   DateTime? // When profile was activated (temp ID replaced with real Clerk ID)
 
   // Indexes for performance optimization
   @@index([employeeId])
   @@index([status])
   @@index([roleType])
   @@index([department])
+  @@index([staffInviteId])
 }
 
 // Staff attendance tracking model
@@ -491,8 +496,8 @@ model PlatformSubscription {
   payments Payment[] @relation("PlatformSubscriptionPayments")
   invoices Invoice[] @relation("PlatformSubscriptionInvoices")
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // Possible subscription statuses
@@ -561,9 +566,9 @@ model Gym {
   StaffAttendance        StaffAttendance[]
   StaffPayroll           StaffPayroll[]
   StaffPaymentRecord     StaffPaymentRecord[]
-  
+
   // Migration system relations
-  migrationRequests      MigrationRequest[]      // Migration requests targeting this gym
+  migrationRequests MigrationRequest[] // Migration requests targeting this gym
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -806,8 +811,8 @@ model Invoice {
   emailSentAt    DateTime?
   emailSentTo    String?
 
-  createdAt            DateTime              @default(now())
-  updatedAt            DateTime              @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Indexes for performance optimization
   @@index([userId, createdAt]) // User invoice history
@@ -912,35 +917,51 @@ model StaffInvite {
   phone                   String       @db.VarChar(20) // Invitee's phone number (optional)
   email                   String       @db.VarChar(255) // Invitee's email
   role                    GymRole // ADMIN | STAFF | MEMBER
+  roleType                String?      @db.VarChar(50) // Staff role type (separate from GymRole)
+  department              String?      @db.VarChar(100) // Department assignment
   startDate               DateTime // Optional start date for the role
   salary                  Float // Optional salary for the staff role
   inviteStatus            InviteStatus @default(PENDING) // Status of the invite
   invitedByAdminProfileId String? // Admin who sent the invite
+  token                   String?      @unique @db.VarChar(255) // Unique invitation token
 
   // Enhanced employment details (JSON field)
-  enhancedEmploymentDetails String?   @db.Text // JSON string containing comprehensive employment details
+  enhancedEmploymentDetails Json?     @db.JsonB // JSON containing comprehensive employment details
+  employmentDetails         Json?     @db.JsonB // Structured employment details
   message                   String?   @db.Text // Optional message from admin
   expiresAt                 DateTime? // Invitation expiration date
   status                    String    @default("PENDING") // Enhanced status tracking
 
-  // New fields for pre-populated staff onboarding
-  createdUserId         String? // Reference to pre-created User
+  // Email delivery tracking fields
+  emailAttempts       Int?      @default(0) // Number of email send attempts
+  lastEmailAttemptAt  DateTime? // Timestamp of last email attempt
+  emailSentAt         DateTime? // Timestamp when email was successfully sent
+  emailDeliveryStatus String? // Current email delivery status (sending, delivered, failed)
+  lastEmailError      String?   @db.Text // Last email error message
+
+  // New fields for pre-populated staff onboarding (matching member invite pattern)
+  createdUserId         String? // Reference to pre-created User with temp Clerk ID
   createdStaffProfileId String? // Reference to pre-created StaffProfile
 
   // Relations
-  gym                   Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  invitedByAdminProfile AdminProfile? @relation(fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
-  createdUser           User?         @relation(fields: [createdUserId], references: [id], onDelete: SetNull)
-  createdStaffProfile   StaffProfile? @relation(fields: [createdStaffProfileId], references: [id], onDelete: SetNull)
+  gym                   Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  invitedByAdminProfile AdminProfile?  @relation("AdminStaffInvites", fields: [invitedByAdminProfileId], references: [id], onDelete: SetNull)
+  createdUser           User?          @relation(fields: [createdUserId], references: [id], onDelete: SetNull)
+  createdStaffProfile   StaffProfile?  @relation(fields: [createdStaffProfileId], references: [id], onDelete: SetNull)
+  staffProfiles         StaffProfile[] @relation("StaffInviteProfiles") // Staff profiles created from this invite
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  AdminProfile   AdminProfile? @relation(fields: [adminProfileId], references: [id])
+  adminProfileId String?
 
   @@unique([gymId, email])
   @@index([gymId])
   @@index([email])
+  @@index([token])
   @@index([invitedByAdminProfileId])
   @@index([createdUserId])
+  @@index([gymId, status])
 }
 
 enum InviteStatus {
@@ -1538,53 +1559,53 @@ enum MigrationPriority {
 
 // Main migration request model
 model MigrationRequest {
-  id          String            @id @default(cuid()) // Unique identifier
+  id          String       @id @default(cuid()) // Unique identifier
   requesterId String // Admin who created this migration request
-  requester   AdminProfile      @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  requester   AdminProfile @relation(fields: [requesterId], references: [id], onDelete: Cascade)
   gymId       String? // Target gym for migration (optional - can be created during migration)
-  gym         Gym?              @relation(fields: [gymId], references: [id], onDelete: SetNull)
-  
+  gym         Gym?         @relation(fields: [gymId], references: [id], onDelete: SetNull)
+
   // Request details
-  title                String            @db.VarChar(200) // Migration request title
-  description          String?           @db.Text // Description of the data being migrated
-  previousSoftwareName String?           @db.VarChar(100) // Name of the previous gym software
-  expectedMemberCount  Int?              // Estimated number of members to migrate
-  expectedPlanCount    Int?              // Estimated number of plans to migrate
-  additionalNotes      String?           @db.Text // Any additional context or requirements
-  
+  title                String  @db.VarChar(200) // Migration request title
+  description          String? @db.Text // Description of the data being migrated
+  previousSoftwareName String? @db.VarChar(100) // Name of the previous gym software
+  expectedMemberCount  Int? // Estimated number of members to migrate
+  expectedPlanCount    Int? // Estimated number of plans to migrate
+  additionalNotes      String? @db.Text // Any additional context or requirements
+
   // Status and priority
-  status              MigrationStatus   @default(PENDING)
-  priority            MigrationPriority @default(NORMAL)
-  
+  status   MigrationStatus   @default(PENDING)
+  priority MigrationPriority @default(NORMAL)
+
   // Processing metadata
-  processedBy         String?           // Superadmin who processed this
-  processedAt         DateTime?         // When processing started
-  completedAt         DateTime?         // When migration completed
-  errorMessage        String?           @db.Text // Error details if migration failed
-  
+  processedBy  String? // Superadmin who processed this
+  processedAt  DateTime? // When processing started
+  completedAt  DateTime? // When migration completed
+  errorMessage String?   @db.Text // Error details if migration failed
+
   // AI processing results
-  aiProcessingStartedAt DateTime?        // When AI processing began
-  aiProcessingEndedAt   DateTime?        // When AI processing completed
-  aiExtractedData       Json?            // Raw extracted data from AI
-  aiConfidence         Float?            // AI confidence score (0-1)
-  aiSummary           String?           @db.Text // AI-generated summary of extracted data
-  
+  aiProcessingStartedAt DateTime? // When AI processing began
+  aiProcessingEndedAt   DateTime? // When AI processing completed
+  aiExtractedData       Json? // Raw extracted data from AI
+  aiConfidence          Float? // AI confidence score (0-1)
+  aiSummary             String?   @db.Text // AI-generated summary of extracted data
+
   // Seeding results
-  seedGeneratedAt     DateTime?         // When database seed was generated
-  seedAppliedAt       DateTime?         // When seed was applied to database
-  createdMembersCount Int?              @default(0) // Number of members successfully created
-  createdPlansCount   Int?              @default(0) // Number of plans successfully created
-  createdPaymentsCount Int?             @default(0) // Number of payment records created
-  
+  seedGeneratedAt      DateTime? // When database seed was generated
+  seedAppliedAt        DateTime? // When seed was applied to database
+  createdMembersCount  Int?      @default(0) // Number of members successfully created
+  createdPlansCount    Int?      @default(0) // Number of plans successfully created
+  createdPaymentsCount Int?      @default(0) // Number of payment records created
+
   // Relations
-  uploadedFiles       MigrationFile[]   // Files uploaded for this migration
-  statusUpdates       MigrationStatusUpdate[] // Status change history
-  notifications       MigrationNotification[] // Notifications sent
-  
+  uploadedFiles MigrationFile[] // Files uploaded for this migration
+  statusUpdates MigrationStatusUpdate[] // Status change history
+  notifications MigrationNotification[] // Notifications sent
+
   // Audit
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
-  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   // Indexes
   @@index([status, priority, createdAt])
   @@index([requesterId, status])
@@ -1604,37 +1625,37 @@ enum MigrationFileType {
 
 // Files uploaded as part of migration request
 model MigrationFile {
-  id                String             @id @default(cuid())
-  migrationRequestId String            // Associated migration request
-  migrationRequest   MigrationRequest   @relation(fields: [migrationRequestId], references: [id], onDelete: Cascade)
-  
+  id                 String           @id @default(cuid())
+  migrationRequestId String // Associated migration request
+  migrationRequest   MigrationRequest @relation(fields: [migrationRequestId], references: [id], onDelete: Cascade)
+
   // File metadata
-  originalFileName   String             @db.VarChar(500) // Original file name
-  uploadedFileName   String             @db.VarChar(500) // Name after upload to storage
-  fileUrl           String             @db.Text // URL to access the file
-  fileType          MigrationFileType  // Type of file uploaded
-  fileSizeBytes     BigInt             // File size in bytes
-  mimeType          String             @db.VarChar(100) // MIME type
-  
+  originalFileName String            @db.VarChar(500) // Original file name
+  uploadedFileName String            @db.VarChar(500) // Name after upload to storage
+  fileUrl          String            @db.Text // URL to access the file
+  fileType         MigrationFileType // Type of file uploaded
+  fileSizeBytes    BigInt // File size in bytes
+  mimeType         String            @db.VarChar(100) // MIME type
+
   // Content description
-  description       String?            @db.Text // Admin's description of what this file contains
-  containsMembers   Boolean            @default(false) // Whether file contains member data
-  containsPlans     Boolean            @default(false) // Whether file contains plan data
-  containsPayments  Boolean            @default(false) // Whether file contains payment data
-  containsClasses   Boolean            @default(false) // Whether file contains class data
-  
+  description      String? @db.Text // Admin's description of what this file contains
+  containsMembers  Boolean @default(false) // Whether file contains member data
+  containsPlans    Boolean @default(false) // Whether file contains plan data
+  containsPayments Boolean @default(false) // Whether file contains payment data
+  containsClasses  Boolean @default(false) // Whether file contains class data
+
   // AI processing results
-  aiProcessed       Boolean            @default(false) // Whether AI has processed this file
-  aiProcessedAt     DateTime?          // When AI processing completed
-  aiExtractedText   String?            @db.Text // Text extracted from the file
-  aiExtractedData   Json?              // Structured data extracted by AI
-  aiConfidence      Float?             // AI confidence in extraction (0-1)
-  aiErrors          String?            @db.Text // Any errors during AI processing
-  
+  aiProcessed     Boolean   @default(false) // Whether AI has processed this file
+  aiProcessedAt   DateTime? // When AI processing completed
+  aiExtractedText String?   @db.Text // Text extracted from the file
+  aiExtractedData Json? // Structured data extracted by AI
+  aiConfidence    Float? // AI confidence in extraction (0-1)
+  aiErrors        String?   @db.Text // Any errors during AI processing
+
   // Audit
-  uploadedBy        String             // User who uploaded this file
-  uploadedAt        DateTime           @default(now())
-  
+  uploadedBy String // User who uploaded this file
+  uploadedAt DateTime @default(now())
+
   // Indexes
   @@index([migrationRequestId, fileType])
   @@index([uploadedBy, uploadedAt])
@@ -1644,19 +1665,19 @@ model MigrationFile {
 // Status change history for migration requests
 model MigrationStatusUpdate {
   id                 String           @id @default(cuid())
-  migrationRequestId String           // Associated migration request
+  migrationRequestId String // Associated migration request
   migrationRequest   MigrationRequest @relation(fields: [migrationRequestId], references: [id], onDelete: Cascade)
-  
+
   // Status change details
-  fromStatus         MigrationStatus? // Previous status (null for initial status)
-  toStatus           MigrationStatus  // New status
-  reason             String?          @db.Text // Reason for status change
-  notes              String?          @db.Text // Additional notes
-  
+  fromStatus MigrationStatus? // Previous status (null for initial status)
+  toStatus   MigrationStatus // New status
+  reason     String?          @db.Text // Reason for status change
+  notes      String?          @db.Text // Additional notes
+
   // Who made the change
-  changedBy          String           // User who changed the status
-  changedAt          DateTime         @default(now())
-  
+  changedBy String // User who changed the status
+  changedAt DateTime @default(now())
+
   // Indexes
   @@index([migrationRequestId, changedAt])
   @@index([changedBy, changedAt])
@@ -1665,25 +1686,25 @@ model MigrationStatusUpdate {
 // Notifications sent during migration process
 model MigrationNotification {
   id                 String           @id @default(cuid())
-  migrationRequestId String           // Associated migration request
+  migrationRequestId String // Associated migration request
   migrationRequest   MigrationRequest @relation(fields: [migrationRequestId], references: [id], onDelete: Cascade)
-  
+
   // Notification details
-  type               String           @db.VarChar(50) // Type of notification (status_change, file_processed, etc.)
-  title              String           @db.VarChar(200) // Notification title
-  message            String           @db.Text // Notification message
-  
+  type    String @db.VarChar(50) // Type of notification (status_change, file_processed, etc.)
+  title   String @db.VarChar(200) // Notification title
+  message String @db.Text // Notification message
+
   // Recipients
-  recipientId        String           // User who should receive notification
-  recipient          User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
-  
+  recipientId String // User who should receive notification
+  recipient   User   @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
   // Status
-  isRead             Boolean          @default(false)
-  readAt             DateTime?
-  
+  isRead Boolean   @default(false)
+  readAt DateTime?
+
   // Audit
-  createdAt          DateTime         @default(now())
-  
+  createdAt DateTime @default(now())
+
   // Indexes
   @@index([recipientId, isRead, createdAt])
   @@index([migrationRequestId, type])

@@ -38,6 +38,12 @@ export * from "./staff/invites/acceptStaffInvite";
 export * from "./staff/invites/createStaffInvite";
 export * from "./staff/invites/deleteStaffInvite";
 export * from "./staff/invites/getStaffInvites";
+export * from "./staff/invites/staffInviteDatabaseOperations";
+
+// Employment details processor (with explicit exports to avoid conflicts)
+export {
+    enhanceEmploymentDetailsWithDefaults, getDefaultBenefitsForRole, mapRoleTypeToDepartment, prepareEmploymentDetailsForStorage, processEmploymentDetails, retrieveEmploymentDetailsFromStorage, validateEmploymentDetails as validateEmploymentDetailsV2
+} from "./staff/invites/employmentDetailsProcessor";
 
 // Plan services
 export * from "./plan";
@@ -47,3 +53,4 @@ export * from "./dashboard";
 
 // Subscription services
 export * from "./subscription";
+

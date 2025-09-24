@@ -232,30 +232,23 @@ export const employmentDetailsSchema = z.object({
   noticePeriod: z.number().min(0).max(365).optional(),
 });
 
+// Comprehensive staff invite input with mandatory employment details
 export const createStaffInviteInput = z.object({
-  gymId: z.string(),
-  name: z.string().min(1, "Name is required"),
-  email: z.string().email(),
-  phone: z.string(),
-  startDate: z.string(),
-  salary: z.number(),
-  role: z.nativeEnum(GymRole),
-  invitedByAdminProfileId: z.string(),
-});
-
-// Enhanced staff invite input with mandatory employment details
-export const createEnhancedStaffInviteInput = z.object({
-  gymId: z.string(),
-  name: z.string().min(1, "Name is required"),
-  email: z.string().email(),
-  phone: z.string(),
+  gymId: z.string().min(1, "Gym ID is required"),
+  name: z.string().min(1, "Name is required").max(255, "Name must be less than 255 characters"),
+  email: z.string().email("Valid email is required"),
+  phone: z.string().min(1, "Phone is required"),
   roleType: z.nativeEnum(StaffRoleType),
   department: z.string().min(1, "Department is required"),
-  startDate: z.string(),
+  startDate: z.string().refine((date) => {
+    const parsedDate = new Date(date);
+    return !isNaN(parsedDate.getTime()) && parsedDate >= new Date(Date.now() - 24 * 60 * 60 * 1000); // Allow today or future dates
+  }, "Start date must be today or in the future"),
   employmentDetails: employmentDetailsSchema,
-  invitedByAdminProfileId: z.string(),
-  message: z.string().optional(),
+  invitedByAdminProfileId: z.string().min(1, "Admin profile ID is required"),
 });
+
+
 
 export const getStaffInvitesInput = z.object({
   gymId: z.string(),

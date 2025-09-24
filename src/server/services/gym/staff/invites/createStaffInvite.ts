@@ -1,16 +1,34 @@
+/**
+ * Comprehensive Staff Invitation Service
+ * Handles creation of staff invitations with complete employment details,
+ * proper validation, and comprehensive error handling
+ */
+
 import { prisma } from "@/db";
-import { generateUniqueTemporaryClerkId } from "@/lib/clerk-id-utils";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
-import { GymRole } from "@/types/types";
+import { StaffRoleType } from "@/types/staff-roles";
+import { randomBytes } from "crypto";
+import {
+  enhanceEmploymentDetailsWithDefaults,
+  mapRoleTypeToDepartment,
+  prepareEmploymentDetailsForStorage,
+  validateEmploymentDetails
+} from "./employmentDetailsProcessor";
+import {
+  createStaffInvitationTransaction,
+  getInvitationStats,
+  updateInvitationEmailStatus
+} from "./staffInviteDatabaseOperations";
 
 interface createStaffInviteData {
   gymId: string;
   name: string;
   email: string;
   phone: string;
-  role: GymRole;
-  startDate: Date;
-  salary: number;
+  roleType: StaffRoleType;
+  department: string;
+  startDate: string;
+  employmentDetails: any;
   invitedByAdminProfileId: string;
 }
 
@@ -21,6 +39,205 @@ interface ServiceContext {
   };
 }
 
+/**
+ * Generate a unique invitation token
+ */
+function generateInvitationToken(): string {
+  return randomBytes(32).toString('hex');
+}
+
+/**
+ * Generate a unique employee ID for the gym
+ */
+async function generateEmployeeId(gymId: string, prisma: typeof import("@/db").prisma): Promise<string> {
+  const gym = await prisma.gym.findUnique({
+    where: { id: gymId },
+    select: { name: true }
+  });
+
+  const gymPrefix = gym?.name.substring(0, 3).toUpperCase() || 'GYM';
+  const timestamp = Date.now().toString().slice(-6);
+  const random = Math.random().toString(36).substring(2, 5).toUpperCase();
+
+  return `${gymPrefix}${timestamp}${random}`;
+}
+
+/**
+ * Send staff invitation email with retry logic (simplified approach matching member invites)
+ */
+async function sendStaffInvitationEmailWithRetry(
+  ctx: ServiceContext,
+  inviteId: string,
+  token: string,
+  maxRetries: number = 3
+): Promise<{ success: boolean; error?: string; attempts: number }> {
+  const emailService = getEmailNotificationService();
+  const invitationLink = `${process.env.NEXT_PUBLIC_APP_URL}/invitations/staff/accept/${token}`;
+
+  let lastError: string = '';
+  let attempts = 0;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    attempts = attempt;
+
+    try {
+      console.log(`Attempting to send staff invitation email (attempt ${attempt}/${maxRetries})`, {
+        inviteId,
+        attempt,
+        timestamp: new Date().toISOString()
+      });
+
+      // Attempt to send email
+      const emailSent = await emailService.sendStaffInvitation({
+        inviteId,
+        acceptUrl: invitationLink,
+      });
+
+      if (emailSent) {
+        // Email sent successfully - update status to SENT
+        await updateInvitationEmailStatus(
+          {
+            prisma: ctx.prisma,
+            userId: ctx.user.id,
+          },
+          inviteId,
+          true
+        );
+
+        console.log(`Staff invitation email sent successfully on attempt ${attempt}`, {
+          inviteId,
+          attempt,
+          timestamp: new Date().toISOString()
+        });
+
+        return { success: true, attempts };
+      } else {
+        lastError = `Email service returned false on attempt ${attempt}`;
+        console.warn(lastError, { inviteId, attempt });
+      }
+    } catch (error) {
+      lastError = `Email sending failed on attempt ${attempt}: ${error instanceof Error ? error.message : String(error)}`;
+      console.error(lastError, {
+        inviteId,
+        attempt,
+        error: error instanceof Error ? error.stack : error
+      });
+    }
+
+    // Wait before retry (exponential backoff)
+    if (attempt < maxRetries) {
+      const delay = Math.min(1000 * Math.pow(2, attempt - 1), 10000); // Max 10 seconds
+      console.log(`Waiting ${delay}ms before retry...`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+
+  // All attempts failed - keep status as PENDING for manual retry
+  await updateInvitationEmailStatus(
+    {
+      prisma: ctx.prisma,
+      userId: ctx.user.id,
+    },
+    inviteId,
+    false
+  );
+
+  return { success: false, error: lastError, attempts };
+}
+
+/**
+ * Retry failed email delivery for existing invitation
+ */
+export async function retryStaffInvitationEmail(
+  ctx: ServiceContext,
+  inviteId: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    // Get invitation details
+    const invite = await ctx.prisma.staffInvite.findUnique({
+      where: { id: inviteId },
+      select: { token: true, status: true, expiresAt: true }
+    });
+
+    if (!invite) {
+      throw new Error('Invitation not found');
+    }
+
+    if (invite.status === 'SENT') {
+      return { success: true }; // Already sent
+    }
+
+    if (invite.expiresAt && invite.expiresAt < new Date()) {
+      throw new Error('Invitation has expired');
+    }
+
+    // Retry email sending
+    if (!invite.token) {
+      throw new Error('Invitation token is missing');
+    }
+    const result = await sendStaffInvitationEmailWithRetry(ctx, inviteId, invite.token);
+
+    return {
+      success: result.success,
+      error: result.error
+    };
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error('Failed to retry staff invitation email:', errorMessage);
+    return { success: false, error: errorMessage };
+  }
+}
+
+/**
+ * Get invitation statistics for a gym (simplified approach)
+ */
+export async function getGymInvitationStats(
+  ctx: ServiceContext,
+  gymId: string,
+  dateRange?: { from: Date; to: Date }
+) {
+  try {
+    // Verify gym access permissions
+    const adminProfile = await ctx.prisma.adminProfile.findFirst({
+      where: { userId: ctx.user.id },
+    });
+
+    if (!adminProfile) {
+      throw new Error("Admin profile not found");
+    }
+
+    const gymAccess = await ctx.prisma.gym.findFirst({
+      where: {
+        id: gymId,
+        OR: [
+          { creatorId: adminProfile.id },
+          { admins: { some: { id: adminProfile.id } } },
+        ],
+      },
+    });
+
+    if (!gymAccess) {
+      throw new Error("You don't have permission to view stats for this gym");
+    }
+
+    return await getInvitationStats(
+      {
+        prisma: ctx.prisma,
+        userId: ctx.user.id,
+      },
+      gymId,
+      dateRange
+    );
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error('Failed to get gym invitation stats:', errorMessage);
+    throw new Error(`Failed to get invitation stats: ${errorMessage}`);
+  }
+}
+
+/**
+ * Create comprehensive staff invitation with all required components
+ */
 export async function createStaffInvite(
   ctx: ServiceContext,
   data: createStaffInviteData
@@ -30,24 +247,23 @@ export async function createStaffInvite(
     name,
     email,
     phone,
-    role,
+    roleType,
+    department,
     startDate,
-    salary,
+    employmentDetails,
     invitedByAdminProfileId,
   } = data;
 
-  // Get the admin profile for the current user (who is making the request)
+  // Validate admin permissions
   const adminProfile = await ctx.prisma.adminProfile.findFirst({
-    where: {
-      userId: ctx.user.id,
-    },
+    where: { userId: ctx.user.id },
   });
 
   if (!adminProfile) {
     throw new Error("Admin profile not found");
   }
 
-  // Check if admin has permission to invite to this gym
+  // Check gym access permissions
   const gymAccess = await ctx.prisma.gym.findFirst({
     where: {
       id: gymId,
@@ -56,13 +272,18 @@ export async function createStaffInvite(
         { admins: { some: { id: adminProfile.id } } },
       ],
     },
+    include: {
+      creator: {
+        include: { user: true }
+      }
+    }
   });
 
   if (!gymAccess) {
-    throw new Error("You don't have permission to invite members to this gym");
+    throw new Error("You don't have permission to invite staff to this gym");
   }
 
-  // Check if user already has access to the gym
+  // Check for existing user with this email
   const existingUser = await ctx.prisma.user.findUnique({
     where: { email },
     include: {
@@ -76,135 +297,78 @@ export async function createStaffInvite(
     throw new Error("This user already has access to the gym");
   }
 
-  // Check if there's already a pending invite for this email and gym
-  const existingInvite = await ctx.prisma.staffInvite.findUnique({
+  // Check for existing pending invitation
+  const existingInvite = await ctx.prisma.staffInvite.findFirst({
     where: {
-      gymId_email: {
-        gymId,
-        email,
-      },
+      gymId,
+      email,
+      status: "PENDING",
     },
   });
 
   if (existingInvite) {
-    throw new Error("An invite for this email already exists for this gym");
+    throw new Error("A pending invitation already exists for this email");
   }
 
-  let staffInvite;
+  // Enhance employment details with role-specific defaults
+  const enhancedEmploymentDetails = enhanceEmploymentDetailsWithDefaults(employmentDetails, roleType);
 
-  try {
-    // Create staff invite with temporary user in a transaction
-    staffInvite = await ctx.prisma.$transaction(async (tx) => {
-      try {
-        // Get existing Clerk IDs to ensure uniqueness
-        const existingUsers = await tx.user.findMany({
-          select: { clerkId: true }
-        });
-        const existingClerkIds = new Set(existingUsers.map(u => u.clerkId));
+  // Validate employment details comprehensively
+  const validation = validateEmploymentDetails(enhancedEmploymentDetails);
+  if (!validation.isValid) {
+    throw new Error(`Employment details validation failed: ${validation.errors.join(", ")}`);
+  }
 
-        // Generate unique temporary Clerk ID
-        const tempClerkId = generateUniqueTemporaryClerkId(existingClerkIds);
+  // Process employment details for storage
+  const processedEmploymentDetails = prepareEmploymentDetailsForStorage(enhancedEmploymentDetails);
 
-        // 1. Create User record with temporary Clerk ID
-        const user = await tx.user.create({
-          data: {
-            clerkId: tempClerkId,
-            name,
-            email,
-            phone,
-          }
-        }).catch((error) => {
-          console.error("Failed to create User record:", error);
-          throw new Error("Failed to create user record. Please try again.");
-        });
+  // Generate required data
+  const token = generateInvitationToken();
+  const employeeId = await generateEmployeeId(gymId, ctx.prisma);
+  const finalDepartment = mapRoleTypeToDepartment(roleType, department);
 
-        // 2. Create StaffProfile
-        const staffProfile = await tx.staffProfile.create({
-          data: {
-            userId: user.id,
-          }
-        }).catch((error) => {
-          console.error("Failed to create StaffProfile record:", error);
-          throw new Error("Failed to create staff profile. Please try again.");
-        });
-
-        // 3. Create UserRole for gym access
-        await tx.userRole.create({
-          data: {
-            userId: user.id,
-            gymId,
-            role,
-          }
-        }).catch((error) => {
-          console.error("Failed to create UserRole record:", error);
-          throw new Error("Failed to assign gym role. Please try again.");
-        });
-
-        // 4. Create StaffInvite record with references to pre-created records
-        const invite = await tx.staffInvite.create({
-          data: {
-            gymId,
-            name,
-            email,
-            phone,
-            role,
-            startDate,
-            salary,
-            invitedByAdminProfileId: adminProfile.id,
-          },
-          include: {
-            gym: true,
-            invitedByAdminProfile: {
-              include: {
-                user: {
-                  select: {
-                    name: true,
-                    email: true,
-                  },
-                },
-              },
-            },
-          },
-        }).catch((error) => {
-          console.error("Failed to create StaffInvite record:", error);
-          throw new Error("Failed to create staff invite. Please try again.");
-        });
-
-        return invite;
-      } catch (error) {
-        console.error("Transaction failed, rolling back:", error);
-        throw error; // Re-throw to trigger transaction rollback
-      }
-    });
-  } catch (error) {
-    console.error("Staff invite creation transaction failed:", error);
-    // If it's already a user-friendly error, re-throw it
-    if (error instanceof Error && error.message.includes("Failed to")) {
-      throw error;
+  // Create invitation using comprehensive database operations
+  const result = await createStaffInvitationTransaction(
+    {
+      prisma: ctx.prisma,
+      requestId: `staff-invite-${Date.now()}`,
+      userId: ctx.user.id,
+    },
+    {
+      gymId,
+      name,
+      email,
+      phone,
+      roleType,
+      department: finalDepartment,
+      startDate: new Date(startDate),
+      employmentDetails: processedEmploymentDetails,
+      invitedByAdminProfileId: adminProfile.id,
+      token,
+      employeeId,
     }
-    // Otherwise, provide a generic error message
-    throw new Error("Failed to create staff invite. Please check your data and try again.");
-  }
+  );
 
   // Send invitation email (outside transaction to prevent rollback on email failure)
   try {
-    const emailService = getEmailNotificationService();
-    const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${staffInvite.id}`;
-    const emailSent = await emailService.sendStaffInvitation({
-      inviteId: staffInvite.id,
-      acceptUrl,
-    });
+    if (!result.staffInvite.token) {
+      throw new Error('Invitation token is missing');
+    }
 
-    if (emailSent) {
-      console.log('Staff invitation email sent successfully');
-    } else {
-      console.warn('Failed to send staff invitation email, but invite was created successfully');
+    const emailResult = await sendStaffInvitationEmailWithRetry(
+      ctx,
+      result.staffInvite.id,
+      result.staffInvite.token
+    );
+
+    if (!emailResult.success) {
+      console.warn('Failed to send staff invitation email after retries:', emailResult.error);
+      // Don't fail the invitation creation if email fails, but log the issue
     }
   } catch (error) {
     console.error('Failed to send staff invitation email:', error);
     // Don't fail the invitation creation if email fails
-    // The invite is still valid and can be resent later
   }
 
-  return staffInvite;
+  return result.staffInvite;
 }

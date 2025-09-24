@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { api } from "@/trpc";
+import { ContractType, SalaryType, ShiftType, StaffRoleType } from "@/types/staff-roles";
 import { Gym, GymRole } from "@/types/types";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -56,12 +57,12 @@ export default function AddStaffPage() {
 
   // Check if email already exists in gym (for staff, we can check members too)
   const { data: existingMembers } = api.gym.members.getMembers.useQuery(
-    { 
-      gymId, 
+    {
+      gymId,
       search: email.trim(),
-      limit: 1 
+      limit: 1
     },
-    { 
+    {
       enabled: !!gymId && !!email.trim() && email.includes('@'),
       refetchOnWindowFocus: false,
     }
@@ -83,7 +84,7 @@ export default function AddStaffPage() {
     onError: (err) => {
       console.error("Invite error:", err);
       const errorMessage = err.message || "Failed to send invitation";
-      
+
       if (errorMessage.includes("already has access to the gym")) {
         toast.error("User Already Has Access", {
           description: "This user is already a staff member of this gym. Check the staff list or use a different email address.",
@@ -138,23 +139,48 @@ export default function AddStaffPage() {
     });
 
     const isValid = validate();
-    
+
 
     if (!isValid || !adminProfile) {
-      
+
       return;
     }
 
-    
+
+
+    // Create minimal employment details for backward compatibility
+    const employmentDetails = {
+      baseSalary: salary!,
+      salaryType: SalaryType.MONTHLY,
+      currency: "INR",
+      workingHours: {
+        regularHoursPerWeek: 40,
+        regularHoursPerDay: 8,
+        workDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        startTime: "09:00",
+        endTime: "17:00",
+      },
+      shiftPattern: {
+        type: ShiftType.FIXED,
+      },
+      overtimeRate: 1.5,
+      annualLeaveEntitlement: 21,
+      sickLeaveEntitlement: 10,
+      paidHolidays: [],
+      deductionPolicies: [],
+      benefits: [],
+      contractType: ContractType.PERMANENT,
+    };
 
     invite.mutate({
       gymId,
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
-      role,
+      roleType: role === "STAFF" ? StaffRoleType.PERSONAL_TRAINER : StaffRoleType.FRONT_DESK_ASSOCIATE, // Map GymRole to StaffRoleType
+      department: role === "STAFF" ? "Training" : "Front Desk",
       startDate: startDate!.toISOString(),
-      salary: salary!,
+      employmentDetails,
       invitedByAdminProfileId: adminProfile.id,
     });
   };
@@ -254,13 +280,12 @@ export default function AddStaffPage() {
                   if (errors.email) setErrors((e) => ({ ...e, email: "" }));
                 }}
                 placeholder="member@example.com"
-                className={`text-black ${
-                  errors.email 
-                    ? "border-red-500" 
-                    : existingMembers?.data?.members && existingMembers.data.members.length > 0
+                className={`text-black ${errors.email
+                  ? "border-red-500"
+                  : existingMembers?.data?.members && existingMembers.data.members.length > 0
                     ? "border-yellow-500"
                     : ""
-                }`}
+                  }`}
               />
               {existingMembers?.data?.members && existingMembers.data.members.length > 0 && (
                 <div className="mt-2">
@@ -334,9 +359,8 @@ export default function AddStaffPage() {
                   if (errors.startDate)
                     setErrors((e) => ({ ...e, startDate: "" }));
                 }}
-                className={`text-black ${
-                  errors.startDate ? "border-red-500" : ""
-                }`}
+                className={`text-black ${errors.startDate ? "border-red-500" : ""
+                  }`}
               />
               {errors.startDate && (
                 <p className="mt-1 text-sm text-red-600">{errors.startDate}</p>
@@ -360,9 +384,8 @@ export default function AddStaffPage() {
                   if (errors.salary) setErrors((e) => ({ ...e, salary: "" }));
                 }}
                 placeholder="1000"
-                className={`text-black ${
-                  errors.salary ? "border-red-500" : ""
-                }`}
+                className={`text-black ${errors.salary ? "border-red-500" : ""
+                  }`}
               />
               {errors.salary && (
                 <p className="mt-1 text-sm text-red-600">{errors.salary}</p>
