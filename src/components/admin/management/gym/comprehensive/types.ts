@@ -88,6 +88,13 @@ export interface StaffMember {
 
   // Additional properties for UI compatibility (derived from user object)
   name?: string; // Derived from user.name
+
+  // Invitation properties (for pending staff)
+  invitationToken?: string | null;
+  invitationId?: string | null;
+  invitationStatus?: string | null;
+  inviteStatus?: string | null;
+  expiresAt?: Date | string | null;
   email?: string; // Derived from user.email
   phone?: string;
   joinedAt?: Date;

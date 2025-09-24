@@ -4,7 +4,7 @@ import {
   validateClerkIdFormat,
   validateClerkIdUpdate,
 } from "@/lib/clerk-id-utils";
-import { GymRole } from "@/types/types";
+import { GymRole, InviteStatus } from "@/types/types";
 
 interface AcceptStaffInviteData {
   inviteId: string;
@@ -37,7 +37,7 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
     throw new Error("Invitation not found or has expired");
   }
 
-  if (invite.status !== "PENDING") {
+  if (invite.inviteStatus !== InviteStatus.PENDING) {
     throw new Error("This invitation has already been processed");
   }
 
@@ -65,7 +65,7 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
       // User already has real Clerk ID - verify it matches the authenticated user
       if (targetUser.clerkId !== clerkUserId) {
         throw new Error(
-          "This invitation is linked to a different user account"
+          `This staff invitation was sent to ${invite.email}. Please sign in with the correct account or contact the gym administrator if you believe this is an error.`
         );
       }
     }
@@ -73,7 +73,7 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
     // Verify invitation email matches pre-created user email
     if (targetUser.email !== invite.email) {
       throw new Error(
-        "Data integrity error: invite email doesn't match pre-created user"
+        `This staff invitation was sent to ${invite.email}, but you're signed in as ${targetUser.email}. Please sign in with the correct account.`
       );
     }
   } else {
@@ -88,7 +88,9 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
 
     // Verify invitation email matches authenticated user email
     if (targetUser.email !== invite.email) {
-      throw new Error("This invitation was sent to a different email address");
+      throw new Error(
+        `This staff invitation was sent to ${invite.email}, but you're signed in as ${targetUser.email}. Please sign in with the correct account.`
+      );
     }
   }
 
@@ -195,7 +197,7 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
     const updatedInvite = await tx.staffInvite.update({
       where: { id: inviteId },
       data: {
-        status: "ACCEPTED",
+        inviteStatus: InviteStatus.ACCEPTED,
         // Add acceptance timestamp if the field exists
         // acceptedAt: new Date(),
       },
@@ -208,7 +210,7 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
       staffProfile: invite.createdStaffProfile,
       gymName: invite.gym?.name || "Unknown Gym",
       role: invite.role,
-      redirectUrl: `/gym/${invite.gymId}/staff/dashboard`, // Default staff dashboard URL
+      redirectUrl: `/${invite.gymId}/staff/dashboard`, // Default staff dashboard URL
     };
   });
 
@@ -236,7 +238,7 @@ export async function validateStaffInvitationToken(token: string) {
     throw new Error("Invalid invitation token");
   }
 
-  if (invite.status !== "PENDING") {
+  if (invite.inviteStatus !== InviteStatus.PENDING) {
     throw new Error("This invitation has already been processed");
   }
 

@@ -156,7 +156,7 @@ export const staffInvitesRouter = router({
 
           const result = await acceptStaffInvite({
             inviteId: input.inviteId,
-            clerkUserId: ctx.user.id, // Use the authenticated user's Clerk ID
+            clerkUserId: ctx.user.clerkId, // Use the authenticated user's Clerk ID
           });
 
           return createApiResponse(

@@ -166,7 +166,7 @@ export default function StaffTable({
     // Check for enhanced employment details first (from enhanced staff profile)
     const enhancedEmploymentDetails = (member as any)?.employmentDetails;
     const baseSalary = enhancedEmploymentDetails?.baseSalary || member.salary;
-    
+
     if (!baseSalary) return 'Not set';
 
     // Use enhanced employment details for currency and salary type if available
@@ -174,11 +174,11 @@ export default function StaffTable({
     const salaryType = (enhancedEmploymentDetails?.salaryType as SalaryType) || SalaryType.MONTHLY;
     const salaryTypeLabel = SALARY_TYPE_LABELS[salaryType];
 
-    const currencySymbol = currency === 'INR' ? '₹' : 
-                          currency === 'USD' ? '$' : 
-                          currency === 'EUR' ? '€' : 
-                          currency === 'GBP' ? '£' : 
-                          currency;
+    const currencySymbol = currency === 'INR' ? '₹' :
+      currency === 'USD' ? '$' :
+        currency === 'EUR' ? '€' :
+          currency === 'GBP' ? '£' :
+            currency;
 
     return `${currencySymbol}${baseSalary.toLocaleString()}/${salaryTypeLabel.toLowerCase()}`;
   };
@@ -239,7 +239,9 @@ export default function StaffTable({
   };
 
   const copyInviteLink = (staff: StaffMember) => {
-    const link = `${window.location.origin}/invitations/accept?token=${staff.id}`;
+    // Use the invitation token for pending staff, fallback to staff ID for active staff
+    const token = staff.invitationToken || staff.id;
+    const link = `${window.location.origin}/invitations/staff/accept/${token}`;
     navigator.clipboard.writeText(link).then(() => {
       toast.success('Invitation link copied', {
         description: 'The invitation link has been copied to your clipboard',

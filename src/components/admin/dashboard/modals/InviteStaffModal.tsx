@@ -304,8 +304,8 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
     onSuccess: (data: any) => {
       // Handle success - set invitation link and success state
       if (data?.success && data?.data) {
-        const inviteId = data.data.id;
-        const invitationUrl = `${window.location.origin}/invitations/accept/${inviteId}`;
+        const token = data.data.token;
+        const invitationUrl = `${window.location.origin}/invitations/staff/accept/${token}`;
         setInviteLink(invitationUrl);
         setIsSuccess(true);
         setHasSubmissionError(false);

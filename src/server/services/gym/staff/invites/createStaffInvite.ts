@@ -72,7 +72,7 @@ async function sendStaffInvitationEmailWithRetry(
   maxRetries: number = 3
 ): Promise<{ success: boolean; error?: string; attempts: number }> {
   const emailService = getEmailNotificationService();
-  const invitationLink = `${process.env.NEXT_PUBLIC_APP_URL}/invitations/staff/accept/${token}`;
+  const invitationLink = `${process.env.NEXTAUTH_URL}/invitations/staff/accept/${token}`;
 
   let lastError: string = '';
   let attempts = 0;

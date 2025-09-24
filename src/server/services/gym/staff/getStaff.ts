@@ -179,6 +179,7 @@ export async function getStaff(
           employmentDetails: employmentDetails,
           invitationStatus: invite.status,
           invitationId: invite.id,
+          invitationToken: invite.token,
           inviteStatus: invite.inviteStatus,
           expiresAt: invite.expiresAt
         };
