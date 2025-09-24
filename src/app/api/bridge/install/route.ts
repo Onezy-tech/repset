@@ -8,7 +8,7 @@ const WEB_INSTALLER_SCRIPT = `# ================================================
 
 param(
     [string]$Version = "latest",
-    [string]$ReleaseUrl = "https://github.com/YOUR-ORG/gym-door-bridge/releases/latest/download/GymDoorBridge-v1.0.0.zip",
+    [string]$ReleaseUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/latest/download/GymDoorBridge-v1.0.0.zip",
     [string]$PairCode = "",
     [switch]$Silent = $false
 )
@@ -82,7 +82,7 @@ try {
     if ($Version -eq "latest") {
         try {
             Write-Info "Resolving latest release URL..."
-            $apiUrl = "https://api.github.com/repos/YOUR-ORG/gym-door-bridge/releases/latest"
+            $apiUrl = "https://api.github.com/repos/MAnishSingh13275/repset_bridge/releases/latest"
             $releaseInfo = Invoke-RestMethod -Uri $apiUrl -UserAgent "GymDoorBridge-WebInstaller"
             
             # Find the ZIP asset
@@ -341,8 +341,13 @@ export async function GET(request: NextRequest) {
   const pairCode = searchParams.get('pairCode') || '';
   
   if (format === 'powershell' || format === 'ps1') {
+    // Inject the pairing code into the script if provided
+    const scriptWithPairCode = pairCode 
+      ? WEB_INSTALLER_SCRIPT.replace('    [string]$PairCode = "",', `    [string]$PairCode = "${pairCode}",`)
+      : WEB_INSTALLER_SCRIPT;
+    
     // Return the PowerShell script
-    return new NextResponse(WEB_INSTALLER_SCRIPT, {
+    return new NextResponse(scriptWithPairCode, {
       status: 200,
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
@@ -354,7 +359,7 @@ export async function GET(request: NextRequest) {
 
   if (format === 'oneliner') {
     // Return a one-liner command for easy copying
-    const baseUrl = process.env.NEXTAUTH_URL || request.nextUrl.origin;
+    const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
     const oneLiner = `iex (iwr -useb '${baseUrl}/api/bridge/install?format=powershell${pairCode ? `&pairCode=${pairCode}` : ''}').Content`;
     
     return new NextResponse(oneLiner, {
@@ -368,7 +373,7 @@ export async function GET(request: NextRequest) {
 
   if (format === 'batch' || format === 'bat') {
     // Return batch file that downloads and runs PowerShell
-    const baseUrl = process.env.NEXTAUTH_URL || request.nextUrl.origin;
+    const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
     const batchScript = `@echo off
 title Gym Door Bridge Installer
 
@@ -412,7 +417,7 @@ pause`;
   }
 
   // Return JSON with installation options
-  const baseUrl = process.env.NEXTAUTH_URL || request.nextUrl.origin;
+  const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
   
   return NextResponse.json({
     message: "Gym Door Bridge Web Installer",
@@ -445,7 +450,7 @@ export async function POST(request: NextRequest) {
     const { pairCode, format = 'powershell' } = await request.json();
     
     // Generate pairing code specific installer
-    const baseUrl = process.env.NEXTAUTH_URL || request.nextUrl.origin;
+    const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
     const urlWithPairCode = `${baseUrl}/api/bridge/install?format=${format}${pairCode ? `&pairCode=${pairCode}` : ''}`;
     
     return NextResponse.json({

@@ -1,3 +1,98 @@
+# Gym Door Bridge Installation - Admin Dashboard
+
+This document explains how to use the corrected Bridge Installation feature in the admin dashboard.
+
+## Overview
+
+The Bridge Installation page in the admin dashboard (`/[gymId]/admin/bridge`) allows gym administrators to generate and download installers for the Gym Door Bridge service. This service connects biometric door access hardware to the cloud-based gym management platform.
+
+## What Was Fixed
+
+### 1. GitHub Repository URLs
+- **Fixed**: Updated all placeholder URLs from `YOUR-ORG/gym-door-bridge` to `MAnishSingh13275/repset_bridge`
+- **Impact**: Installers now download from the correct GitHub repository
+- **Files Updated**:
+  - `src/app/api/bridge/install/route.ts`
+  - `src/components/admin/bridge/BridgeInstallation.tsx`
+  - Bridge repository files (`README.md`, `install.ps1`, etc.)
+
+### 2. Installer API Improvements
+- **Enhanced**: Better error handling in the API route
+- **Added**: Support for multiple base URL configurations (`NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL`)
+- **Improved**: Pairing code injection into PowerShell scripts
+- **Fixed**: Proper HTTP status code handling
+
+### 3. Component Error Handling
+- **Enhanced**: Better error messages in the React component
+- **Added**: Improved user feedback for failed operations
+- **Fixed**: Proper error type checking
+
+## How to Use (Admin Dashboard)
+
+### 1. Access the Bridge Installation Page
+Navigate to: `https://your-domain.com/[gymId]/admin/bridge`
+
+### 2. Generate Pairing Code
+- A unique pairing code is automatically generated for each session
+- This code will be embedded in the installer scripts
+- Copy the code for manual pairing if needed
+
+### 3. Choose Installation Method
+
+#### Option A: PowerShell One-Liner (Recommended)
+1. Click "Generate Command"
+2. Copy the generated PowerShell command
+3. Share with the gym location for installation
+
+#### Option B: Batch File Download
+1. Click "Download .bat"
+2. Share the downloaded file with the gym location
+3. They can double-click to install (requires admin rights)
+
+#### Option C: PowerShell Script Download
+1. Click "Download .ps1"
+2. Share the downloaded file with the gym location
+3. They can run it in PowerShell as admin
+
+### 4. Installation Instructions for End Users
+
+**Prerequisites:**
+- Windows 10 or Windows Server 2019+
+- Administrator privileges
+- Internet connection
+
+**Steps:**
+1. **Open PowerShell as Administrator**
+   - Press Win + X
+   - Select "Windows PowerShell (Admin)" or "Terminal (Admin)"
+
+2. **Run the installer command**
+   - Paste the generated command
+   - Press Enter and wait for completion
+
+3. **Verify installation**
+   - The service will be installed as "GymDoorBridge"
+   - Automatic device discovery will run
+   - Service starts automatically on boot
+
+## Features
+
+### Automatic Device Discovery
+- Supports ZKTeco, ESSL, Realtime, and generic biometric devices
+- Automatically scans network for compatible hardware
+- Configures device connections without manual setup
+
+### Windows Service Integration
+- Installs as a Windows service
+- Starts automatically on system boot
+- Includes Start Menu shortcuts for management
+- Logs available in Windows Event Viewer
+
+### Security Features
+- HMAC authentication for secure communication
+- Encrypted data transmission
+- Secure pairing process with unique codes
+
 # Bridge Installation Guide
 
 ## Overview
