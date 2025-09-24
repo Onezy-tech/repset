@@ -16,13 +16,14 @@ export const metadata: Metadata = {
   },
   description: "A modern, full-stack gym management platform built with Next.js 14. Manage memberships, classes, payments, and more.",
   keywords: ["gym management", "fitness", "membership", "workout tracking", "gym software"],
-  authors: [{ name: "MAnishSingh13275" }],
+  authors: [{ name: "Onezy-tech" }],
   creator: "MAnishSingh13275",
-  metadataBase: new URL("https://repset-rust.vercel.app"),
+  metadataBase: new URL("https://repset.onezy.in"),
+  manifest: "/manifest.json",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://repset-rust.vercel.app",
+    url: "https://repset.onezy.in",
     title: "Repset - Gym Management Platform",
     description: "A modern, full-stack gym management platform built with Next.js 14",
     siteName: "Repset",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Repset - Gym Management Platform",
     description: "A modern, full-stack gym management platform built with Next.js 14",
-    creator: "@MAnishSingh13275",
+    creator: "@Onezy-tech",
   },
   robots: {
     index: true,
@@ -54,6 +55,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <meta name="theme-color" content="#000000" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="RepSet" />
+        <link rel="apple-touch-icon" href="/Repset_logo.png" />
         <link
           href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css"
           rel="stylesheet"
