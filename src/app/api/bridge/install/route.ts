@@ -384,9 +384,8 @@ try {
         Write-Host "  ████████████████████████████████████████████████████████████████" -ForegroundColor Red
         Write-Host ""
         Write-Host "Error details: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "Error details: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host ""
-    Write-Host "Please try the following:" -ForegroundColor Yellow
+        Write-Host ""
+        Write-Host "Please try the following:" -ForegroundColor Yellow
     Write-Host "1. Check your internet connection" -ForegroundColor Gray
     Write-Host "2. Run PowerShell as Administrator" -ForegroundColor Gray
     Write-Host "3. Temporarily disable firewall/antivirus" -ForegroundColor Gray
@@ -407,6 +406,7 @@ finally {
             # Ignore cleanup errors
         }
     }
+}
 }`;
 
 export async function GET(request: NextRequest) {
