@@ -386,15 +386,16 @@ try {
         Write-Host "Error details: $($_.Exception.Message)" -ForegroundColor Red
         Write-Host ""
         Write-Host "Please try the following:" -ForegroundColor Yellow
-    Write-Host "1. Check your internet connection" -ForegroundColor Gray
-    Write-Host "2. Run PowerShell as Administrator" -ForegroundColor Gray
-    Write-Host "3. Temporarily disable firewall/antivirus" -ForegroundColor Gray
-    Write-Host "4. Download manually from GitHub Releases" -ForegroundColor Gray
-    Write-Host ""
-    if (-not $Silent) {
-        Read-Host "Press Enter to exit"
+        Write-Host "1. Check your internet connection" -ForegroundColor Gray
+        Write-Host "2. Run PowerShell as Administrator" -ForegroundColor Gray
+        Write-Host "3. Temporarily disable firewall/antivirus" -ForegroundColor Gray
+        Write-Host "4. Download manually from GitHub Releases" -ForegroundColor Gray
+        Write-Host ""
+        if (-not $Silent) {
+            Read-Host "Press Enter to exit"
+        }
+        exit 1
     }
-    exit 1
 }
 finally {
     # Cleanup temp directory
