@@ -3,7 +3,8 @@
 import { useGymAccess } from "@/hooks/useGymAccess";
 import { FullscreenLoader } from "@/components/ui/UnifiedLoader";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { GymStatus } from "@prisma/client";
 
 interface GymAccessGuardProps {
   gymId: string;
@@ -28,6 +29,13 @@ export function GymAccessGuard({
     preventRedirection: !allowRedirection
   });
 
+  // Automatically redirect pending gyms to the pending page
+  useEffect(() => {
+    if (!isLoading && !hasAccess && gymStatus === GymStatus.PENDING_APPROVAL && !userDismissedError) {
+      router.push(`/gym/pending?gymId=${gymId}`);
+    }
+  }, [isLoading, hasAccess, gymStatus, gymId, router, userDismissedError]);
+
   // Show loading state
   if (isLoading) {
     return (
@@ -38,6 +46,17 @@ export function GymAccessGuard({
           duration={0}
         />
       )
+    );
+  }
+
+  // Show loading state for pending gyms being redirected
+  if (!hasAccess && gymStatus === GymStatus.PENDING_APPROVAL && !userDismissedError) {
+    return (
+      <FullscreenLoader 
+        customText="Redirecting to pending page..."
+        textType="loading"
+        duration={0}
+      />
     );
   }
 
@@ -71,7 +90,7 @@ export function GymAccessGuard({
             
             <button
               onClick={() => {
-                if (gymStatus === 'PENDING_APPROVAL') {
+                if (gymStatus === GymStatus.PENDING_APPROVAL) {
                   router.push(`/gym/pending?gymId=${gymId}`);
                 } else {
                   router.push('/dashboard');
@@ -87,15 +106,15 @@ export function GymAccessGuard({
     );
   }
 
-  // Show access denied state with user controls
-  if (!hasAccess && !userDismissedError) {
+  // Show access denied state with user controls (but skip for pending gyms as they auto-redirect)
+  if (!hasAccess && !userDismissedError && gymStatus !== GymStatus.PENDING_APPROVAL) {
     const getStatusMessage = () => {
-      switch (gymStatus) {
-        case 'PENDING_APPROVAL':
+      switch (gymStatus as GymStatus) {
+        case GymStatus.PENDING_APPROVAL:
           return 'This gym is pending approval';
-        case 'SUSPENDED':
+        case GymStatus.SUSPENDED:
           return 'This gym is currently suspended';
-        case 'CLOSED':
+        case GymStatus.CLOSED:
           return 'This gym is closed';
         default:
           return 'Access to this gym is restricted';
@@ -130,7 +149,7 @@ export function GymAccessGuard({
             
             <button
               onClick={() => {
-                if (gymStatus === 'PENDING_APPROVAL') {
+                if ((gymStatus as GymStatus) === GymStatus.PENDING_APPROVAL) {
                   router.push(`/gym/pending?gymId=${gymId}`);
                 } else {
                   router.push('/dashboard');
