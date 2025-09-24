@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@/db';
 
 // PowerShell script for web installation
 const WEB_INSTALLER_SCRIPT = `# ================================================================
