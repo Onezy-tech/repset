@@ -23,6 +23,7 @@ import {
   Clock,
   Coffee,
   CreditCard,
+  Database,
   Dumbbell,
   FileText,
   Flag,
@@ -247,6 +248,11 @@ export default function UnifiedSidebar({
                 label: "Admin Management",
                 icon: UserCog,
               },
+              {
+                href: "/superadmin/migrations",
+                label: "Data Migrations",
+                icon: Database,
+              },
             ],
           },
           {
@@ -382,6 +388,21 @@ export default function UnifiedSidebar({
                 label: "Subscription",
                 icon: Zap,
                 badge: subscriptionStatus.badgeText ?? undefined,
+              },
+            ],
+          },
+          {
+            label: "Migration",
+            items: [
+              {
+                href: `/${gymId}/admin/migration`,
+                label: "Migrate Data",
+                icon: Database,
+              },
+              {
+                href: `/${gymId}/admin/migration/requests`,
+                label: "Migration Requests",
+                icon: FileText,
               },
             ],
           },
