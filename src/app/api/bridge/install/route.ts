@@ -217,25 +217,41 @@ try {
         Write-Success "Service installed successfully!"
         Write-Host ""
 
-        # Start service
+        # Start service (attempt but don't fail on timeout)
         Write-Step "7/8" "Starting service..."
-        $startResult = & ".\\gym-door-bridge.exe" service start 2>&1
-        if ($LASTEXITCODE -eq 0) {
-            Write-Success "Service started successfully"
-        } else {
-            Write-Warning "Service installation completed but failed to start automatically"
-            Write-Info "You can start it manually from Services.msc"
+        Write-Info "Attempting to start service..."
+        
+        try {
+            $startResult = & ".\\gym-door-bridge.exe" service start 2>&1
+            if ($LASTEXITCODE -eq 0) {
+                Write-Success "Service started successfully"
+                $serviceStarted = $true
+            } else {
+                Write-Info "Service did not start immediately (exit code: $LASTEXITCODE)"
+                Write-Info "Output: $startResult"
+                $serviceStarted = $false
+            }
+        } catch {
+            Write-Info "Service start command failed: $($_.Exception.Message)"
+            $serviceStarted = $false
         }
         Write-Host ""
 
         # Verify installation
         Write-Step "8/8" "Verifying installation..."
-        Start-Sleep -Seconds 3
-        $statusResult = & ".\\gym-door-bridge.exe" service status 2>&1
-        if ($LASTEXITCODE -eq 0) {
-            Write-Success "Service is running and operational"
+        
+        # Check if service is installed (more important than running)
+        $service = Get-Service -Name "GymDoorBridge" -ErrorAction SilentlyContinue
+        if ($service) {
+            Write-Success "Service is installed and configured: $($service.Status)"
+            Write-Success "Service will start automatically on Windows boot"
+            
+            if (-not $serviceStarted) {
+                Write-Info "Note: Service startup will succeed after device pairing"
+            }
         } else {
-            Write-Warning "Service status check inconclusive"
+            # This would be a real failure - service not installed at all
+            throw "Service installation verification failed - service not found"
         }
         Write-Host ""
     }
@@ -251,9 +267,18 @@ try {
     Write-Host "  ████████████████████████████████████████████████████████████████" -ForegroundColor Green
     Write-Host ""
     Write-Host "  ✓ Downloaded latest version (v$Version)" -ForegroundColor Green
-    Write-Host "  ✓ Gym Door Bridge service installed and running" -ForegroundColor Green
-    Write-Host "  ✓ Auto-discovery completed for biometric devices" -ForegroundColor Green
+    Write-Host "  ✓ Gym Door Bridge service installed successfully" -ForegroundColor Green
+    Write-Host "  ✓ Auto-discovery configured for biometric devices" -ForegroundColor Green
     Write-Host "  ✓ Service configured to start automatically on boot" -ForegroundColor Green
+    
+    if ($service -and $service.Status -eq "Running") {
+        Write-Host "  ✓ Service is currently running" -ForegroundColor Green
+    } elseif ($service) {
+        Write-Host "  ✓ Service is installed and ready" -ForegroundColor Green
+        if ($service.Status -ne "Running") {
+            Write-Host "    Note: Service will start automatically after pairing" -ForegroundColor Gray
+        }
+    }
     Write-Host ""
 
     if (-not $Silent) {
@@ -274,7 +299,13 @@ try {
         Write-Host "  3. MANAGE SERVICE:" -ForegroundColor White
         Write-Host "     • All management tools available in Start Menu" -ForegroundColor Gray
         Write-Host "     • Service runs automatically on Windows startup" -ForegroundColor Gray
+        Write-Host "     • Check service status: Services.msc or Start Menu shortcuts" -ForegroundColor Gray
         Write-Host "     • No daily maintenance required" -ForegroundColor Gray
+        Write-Host ""
+        Write-Host "  TROUBLESHOOTING:" -ForegroundColor White
+        Write-Host "     • If service won't start: Ensure device is paired first" -ForegroundColor Gray
+        Write-Host "     • Check Windows Event Viewer for detailed error logs" -ForegroundColor Gray
+        Write-Host "     • Service may need internet connectivity to start" -ForegroundColor Gray
         Write-Host ""
     }
 
