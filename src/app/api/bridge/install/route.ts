@@ -130,23 +130,56 @@ try {
     try {
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         [System.IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $extractDir)
+        Write-Info "Extraction to: $extractDir"
     }
     catch {
         throw "Failed to extract ZIP file: $($_.Exception.Message)"
     }
 
     # Find the installer files
-    $executable = Get-ChildItem -Path $extractDir -Name "gym-door-bridge.exe" -Recurse | Select-Object -First 1
-
-    if (-not $executable) {
+    Write-Info "Searching for executable in extracted files..."
+    
+    # Try multiple approaches to find the executable
+    $executableFile = $null
+    
+    # Method 1: Direct search with -Filter
+    try {
+        $executableFile = Get-ChildItem -Path $extractDir -Filter "gym-door-bridge.exe" -Recurse -File -ErrorAction Stop | Select-Object -First 1
+    } catch {}
+    
+    # Method 2: Search with -Name if Filter failed
+    if (-not $executableFile) {
+        try {
+            $found = Get-ChildItem -Path $extractDir -Name "gym-door-bridge.exe" -Recurse -ErrorAction Stop | Select-Object -First 1
+            if ($found) {
+                $executableFile = Get-Item (Join-Path $extractDir $found)
+            }
+        } catch {}
+    }
+    
+    # Method 3: Manual search through all files
+    if (-not $executableFile) {
+        $allFiles = Get-ChildItem -Path $extractDir -Recurse -File -ErrorAction SilentlyContinue
+        $executableFile = $allFiles | Where-Object { $_.Name -eq "gym-door-bridge.exe" } | Select-Object -First 1
+    }
+    
+    if (-not $executableFile) {
+        Write-Info "Listing extracted files for debugging:"
+        try {
+            Get-ChildItem -Path $extractDir -Recurse -ErrorAction SilentlyContinue | ForEach-Object { 
+                Write-Host "  Found: $($_.Name) (Type: $($_.GetType().Name))" 
+            }
+        } catch {}
         throw "gym-door-bridge.exe not found in downloaded package"
     }
+    
+    Write-Info "Found executable: $($executableFile.FullName)"
 
     Write-Success "Extraction completed"
     Write-Host ""
 
     # Change to extracted directory for installation
-    $installDir = Split-Path $executable.FullName -Parent
+    $installDir = Split-Path $executableFile.FullName -Parent
     Push-Location $installDir
 
     try {
