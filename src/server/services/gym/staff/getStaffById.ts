@@ -161,8 +161,63 @@ export async function getStaffById(
         }
       }
 
+      // If still not found, try to find by user ID in userRoles (for admin users or staff without profiles)
       if (!staffProfile) {
-        throw new NotFoundError("Staff member not found", {
+        const userWithRole = await ctx.prisma.user.findUnique({
+          where: { id: staffId },
+          include: {
+            userRoles: {
+              select: {
+                gymId: true,
+                role: true,
+                createdAt: true
+              }
+            }
+          }
+        });
+
+        // Check if this user has a staff-like role (ADMIN, STAFF, etc.)
+        if (userWithRole && userWithRole.userRoles.length > 0) {
+          const staffRole = userWithRole.userRoles.find(role =>
+            ['ADMIN', 'STAFF', 'TRAINER', 'MANAGER', 'RECEPTIONIST'].includes(role.role)
+          );
+
+          if (staffRole) {
+            // Create a virtual staff profile for users with staff roles but no dedicated profile
+            const virtualStaffProfile = {
+              id: userWithRole.id, // Use user ID as profile ID
+              userId: userWithRole.id,
+              employeeId: null,
+              roleType: staffRole.role,
+              department: "Administration", // Default for admin users
+              status: "ACTIVE" as const,
+              startDate: staffRole.createdAt,
+              endDate: null,
+              activatedAt: staffRole.createdAt,
+              employmentDetails: null,
+              createdAt: staffRole.createdAt,
+              updatedAt: userWithRole.updatedAt,
+              user: {
+                id: userWithRole.id,
+                clerkId: userWithRole.clerkId,
+                name: userWithRole.name,
+                email: userWithRole.email,
+                phone: userWithRole.phone,
+                imageUrl: userWithRole.imageUrl,
+                createdAt: userWithRole.createdAt,
+                updatedAt: userWithRole.updatedAt,
+                userRoles: userWithRole.userRoles
+              },
+              staffInvite: null
+            };
+
+            staffProfile = virtualStaffProfile as any;
+          }
+        }
+      }
+
+      if (!staffProfile) {
+        throw new NotFoundError("Staff member", {
           context: { staffId }
         });
       }
