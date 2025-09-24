@@ -7,7 +7,7 @@ export const APP_CONFIG = {
   name: 'Repset',
   description: 'A modern, full-stack gym management platform',
   version: '1.0.0',
-  url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+  url: process.env.NEXT_PUBLIC_APP_URL || 'https://repset.onezy.in',
   supportEmail: 'support@repset.com',
   securityEmail: 'security@repset.com',
 } as const;

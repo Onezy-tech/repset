@@ -8,7 +8,7 @@ const WEB_INSTALLER_SCRIPT = `# ================================================
 
 param(
     [string]$Version = "latest",
-    [string]$ReleaseUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/latest/download/GymDoorBridge-v1.0.0.zip",
+    [string]$ReleaseUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/latest/download/GymDoorBridge-v1.1.0.zip",
     [string]$PairCode = "",
     [switch]$Silent = $false
 )
@@ -321,8 +321,15 @@ try {
                 Write-Host "Your gym door bridge is now fully operational!" -ForegroundColor Green
             } else {
                 Write-Host ""
-                Write-Error "Pairing failed. You can try again later."
-                Write-Host "Pairing output: $pairResult" -ForegroundColor Red
+                if ($pairResult -match "already paired") {
+                    Write-Warning "Device is already paired with the platform"
+                    Write-Info "Installation completed successfully - device is ready to use"
+                    Write-Info "To use a new pairing code, first run: gym-door-bridge unpair"
+                } else {
+                    Write-Warning "Pairing failed. You can try again later."
+                    Write-Info "Pairing output: $pairResult"
+                    Write-Info "Installation was successful - you can pair manually later"
+                }
             }
         }
         finally {
@@ -357,23 +364,26 @@ try {
     }
 
     Write-Host ""
-    Write-Host "Web installation completed successfully!" -ForegroundColor Green
+    Write-Success "Web installation completed successfully!"
+    Write-Info "The Gym Door Bridge service is installed and ready to use"
     if (-not $Silent) {
         Write-Host "You can close this window now." -ForegroundColor Gray
         Write-Host ""
         Read-Host "Press Enter to exit"
     }
 
-}
-catch {
-    Write-Host ""
-    Write-Host "  ████████████████████████████████████████████████████████████████" -ForegroundColor Red
-    Write-Host "  █                        ERROR                                 █" -ForegroundColor Red
-    Write-Host "  █                                                              █" -ForegroundColor Red
-    Write-Host "  █                Web Installation Failed!                     █" -ForegroundColor Red
-    Write-Host "  █                                                              █" -ForegroundColor Red
-    Write-Host "  ████████████████████████████████████████████████████████████████" -ForegroundColor Red
-    Write-Host ""
+} catch {
+    # Only catch real installation failures, not pairing issues
+    if ($_.Exception.Message -notmatch "already paired" -and $_.Exception.Message -notmatch "pairing") {
+        Write-Host ""
+        Write-Host "  ████████████████████████████████████████████████████████████████" -ForegroundColor Red
+        Write-Host "  █                        ERROR                                 █" -ForegroundColor Red
+        Write-Host "  █                                                              █" -ForegroundColor Red
+        Write-Host "  █                Web Installation Failed!                     █" -ForegroundColor Red
+        Write-Host "  █                                                              █" -ForegroundColor Red
+        Write-Host "  ████████████████████████████████████████████████████████████████" -ForegroundColor Red
+        Write-Host ""
+        Write-Host "Error details: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host "Error details: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host ""
     Write-Host "Please try the following:" -ForegroundColor Yellow
