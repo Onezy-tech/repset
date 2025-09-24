@@ -70,7 +70,13 @@ export function GymAccessGuard({
             </button>
             
             <button
-              onClick={() => router.push('/dashboard')}
+              onClick={() => {
+                if (gymStatus === 'PENDING_APPROVAL') {
+                  router.push(`/gym/pending?gymId=${gymId}`);
+                } else {
+                  router.push('/dashboard');
+                }
+              }}
               className="w-full px-4 py-3 border border-gray-700 hover:bg-gray-800 text-gray-400 rounded-lg transition-colors text-sm"
             >
               Go to Dashboard
@@ -123,7 +129,13 @@ export function GymAccessGuard({
             </button>
             
             <button
-              onClick={() => router.push('/dashboard')}
+              onClick={() => {
+                if (gymStatus === 'PENDING_APPROVAL') {
+                  router.push(`/gym/pending?gymId=${gymId}`);
+                } else {
+                  router.push('/dashboard');
+                }
+              }}
               className="w-full px-4 py-3 border border-gray-700 hover:bg-gray-800 text-gray-400 rounded-lg transition-colors text-sm"
             >
               Go to Dashboard
