@@ -62,12 +62,12 @@ export async function POST(request: NextRequest) {
       success: true,
       deviceId,
       deviceKey,
-      serverUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+      serverUrl: process.env.NEXT_PUBLIC_APP_URL || "https://repset.onezy.in",
       config: {
         gymId: gym.id,
         gymName: gym.name,
         webhookUrl: `${
-          process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+          process.env.NEXT_PUBLIC_APP_URL || "https://repset.onezy.in"
         }/api/v1/bridge/events`,
       },
     });
