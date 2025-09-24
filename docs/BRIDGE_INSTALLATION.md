@@ -22,6 +22,11 @@ The Bridge Installation page in the admin dashboard (`/[gymId]/admin/bridge`) al
 - **Improved**: Pairing code injection into PowerShell scripts
 - **Fixed**: Proper HTTP status code handling
 
+### 4. Command Line Interface Fix
+- **Fixed**: Updated installer scripts to use correct command syntax
+- **Changed**: `gym-door-bridge.exe install` → `gym-door-bridge.exe service install`
+- **Impact**: Installer now uses the correct CLI commands supported by the executable
+
 ### 3. Component Error Handling
 - **Enhanced**: Better error messages in the React component
 - **Added**: Improved user feedback for failed operations
