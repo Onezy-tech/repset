@@ -306,7 +306,7 @@ export default function BridgeInstallation({ gymId }: BridgeInstallationProps) {
               variant="ghost"
               size="sm"
               className="text-gray-400 hover:text-white"
-              onClick={() => window.open('https://github.com/YOUR-ORG/gym-door-bridge/releases', '_blank')}
+              onClick={() => window.open('https://github.com/MAnishSingh13275/repset_bridge/releases', '_blank')}
             >
               <ExternalLink className="h-4 w-4 mr-2" />
               GitHub Releases
@@ -315,7 +315,7 @@ export default function BridgeInstallation({ gymId }: BridgeInstallationProps) {
               variant="ghost"
               size="sm"
               className="text-gray-400 hover:text-white"
-              onClick={() => window.open('https://github.com/YOUR-ORG/gym-door-bridge/blob/main/docs/README.md', '_blank')}
+              onClick={() => window.open('https://github.com/MAnishSingh13275/repset_bridge/blob/main/README.md', '_blank')}
             >
               <ExternalLink className="h-4 w-4 mr-2" />
               Documentation
