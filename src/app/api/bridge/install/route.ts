@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
 
 // PowerShell script for web installation
 const WEB_INSTALLER_SCRIPT = `# ================================================================
@@ -413,7 +414,33 @@ finally {
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const format = searchParams.get('format') || 'powershell';
-  const pairCode = searchParams.get('pairCode') || '';
+  const gymId = searchParams.get('gymId');
+  
+  // Fetch pair code from database if gymId is provided
+  let pairCode = '';
+  if (gymId) {
+    try {
+      const gym = await prisma.gym.findUnique({
+        where: { id: gymId },
+        select: { pairCode: true }
+      });
+      
+      if (gym && gym.pairCode) {
+        pairCode = gym.pairCode;
+      } else {
+        return NextResponse.json(
+          { error: 'Gym not found or no pairing code available' },
+          { status: 404 }
+        );
+      }
+    } catch (error) {
+      console.error('Error fetching gym pairCode:', error);
+      return NextResponse.json(
+        { error: 'Database error while fetching gym information' },
+        { status: 500 }
+      );
+    }
+  }
   
   if (format === 'powershell' || format === 'ps1') {
     // Inject the pairing code into the script if provided
@@ -435,7 +462,7 @@ export async function GET(request: NextRequest) {
   if (format === 'oneliner') {
     // Return a one-liner command for easy copying
     const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
-    const oneLiner = `iex (iwr -useb '${baseUrl}/api/bridge/install?format=powershell${pairCode ? `&pairCode=${pairCode}` : ''}').Content`;
+    const oneLiner = `iex (iwr -useb '${baseUrl}/api/bridge/install?format=powershell${gymId ? `&gymId=${gymId}` : ''}').Content`;
     
     return new NextResponse(oneLiner, {
       status: 200,
@@ -469,7 +496,7 @@ if %errorLevel% neq 0 (
 )
 
 REM Download and run PowerShell installer
-powershell -ExecutionPolicy Bypass -Command "iex (iwr -useb '${baseUrl}/api/bridge/install?format=powershell${pairCode ? `&pairCode=${pairCode}` : ''}').Content"
+powershell -ExecutionPolicy Bypass -Command "iex (iwr -useb '${baseUrl}/api/bridge/install?format=powershell${gymId ? `&gymId=${gymId}` : ''}').Content"
 
 if %errorLevel% equ 0 (
     echo.
@@ -498,41 +525,75 @@ pause`;
     message: "Gym Door Bridge Web Installer",
     options: {
       powershell: {
-        description: "PowerShell script for direct download",
-        url: `${baseUrl}/api/bridge/install?format=powershell`,
-        command: `iex (iwr -useb '${baseUrl}/api/bridge/install?format=powershell').Content`
+        description: "PowerShell script for direct download (requires gymId parameter)",
+        url: `${baseUrl}/api/bridge/install?format=powershell&gymId=YOUR_GYM_ID`,
+        command: `iex (iwr -useb '${baseUrl}/api/bridge/install?format=powershell&gymId=YOUR_GYM_ID').Content`
       },
       batch: {
-        description: "Batch file for Windows users",
-        url: `${baseUrl}/api/bridge/install?format=batch`,
+        description: "Batch file for Windows users (requires gymId parameter)",
+        url: `${baseUrl}/api/bridge/install?format=batch&gymId=YOUR_GYM_ID`,
         filename: "install-gym-bridge.bat"
       },
       oneliner: {
-        description: "One-line PowerShell command",
-        url: `${baseUrl}/api/bridge/install?format=oneliner`
+        description: "One-line PowerShell command (requires gymId parameter)",
+        url: `${baseUrl}/api/bridge/install?format=oneliner&gymId=YOUR_GYM_ID`
       }
     },
     instructions: [
+      "Replace YOUR_GYM_ID with the actual gym ID from your admin dashboard",
       "Option 1: Copy the PowerShell one-liner and run in elevated PowerShell",
       "Option 2: Download the batch file and run as Administrator",
       "Option 3: Download the PowerShell script and run manually"
-    ]
+    ],
+    note: "The pairing code is automatically fetched from the database using the provided gymId"
   });
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const { pairCode, format = 'powershell' } = await request.json();
+    const { gymId, format = 'powershell' } = await request.json();
+    
+    if (!gymId) {
+      return NextResponse.json(
+        { error: 'Gym ID is required' },
+        { status: 400 }
+      );
+    }
+    
+    // Fetch pair code from database
+    let pairCode = '';
+    try {
+      const gym = await prisma.gym.findUnique({
+        where: { id: gymId },
+        select: { pairCode: true }
+      });
+      
+      if (gym && gym.pairCode) {
+        pairCode = gym.pairCode;
+      } else {
+        return NextResponse.json(
+          { error: 'Gym not found or no pairing code available' },
+          { status: 404 }
+        );
+      }
+    } catch (dbError) {
+      console.error('Error fetching gym pairCode:', dbError);
+      return NextResponse.json(
+        { error: 'Database error while fetching gym information' },
+        { status: 500 }
+      );
+    }
     
     // Generate pairing code specific installer
     const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
-    const urlWithPairCode = `${baseUrl}/api/bridge/install?format=${format}${pairCode ? `&pairCode=${pairCode}` : ''}`;
+    const urlWithGymId = `${baseUrl}/api/bridge/install?format=${format}&gymId=${gymId}`;
     
     return NextResponse.json({
       success: true,
-      installerUrl: urlWithPairCode,
-      command: `iex (iwr -useb '${urlWithPairCode}').Content`,
-      pairCode: pairCode
+      installerUrl: urlWithGymId,
+      command: `iex (iwr -useb '${urlWithGymId}').Content`,
+      pairCode: pairCode,
+      gymId: gymId
     });
     
   } catch (error) {
