@@ -1,7 +1,7 @@
 "use client";
 
 import { useScrollDirection } from "@/hooks/useScrollDirection";
-import { SignInButton, SignUpButton, UserButton, useUser } from "@clerk/nextjs";
+import { SignInButton, UserButton, useUser } from "@clerk/nextjs";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -136,8 +136,8 @@ export default function Header() {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
-          ? "bg-gray-950/90 backdrop-blur-md border-b border-gray-800/50"
-          : "bg-transparent"
+        ? "bg-gray-950/90 backdrop-blur-md border-b border-gray-800/50"
+        : "bg-transparent"
         }`}
       style={{
         backgroundColor: isScrolled ? 'rgba(3, 7, 18, 0.9)' : 'transparent',
@@ -393,16 +393,16 @@ export default function Header() {
             <div className="pt-4 px-4 space-y-2 border-t border-gray-800/50">
               {!isSignedIn ? (
                 <>
-                  <SignInButton mode="modal">
+                  <SignInButton>
                     <button className="w-full text-left text-gray-300 hover:text-white py-2 font-medium cursor-pointer">
                       Login
                     </button>
                   </SignInButton>
-                  <SignUpButton mode="modal">
+                  <Link href="/gym/register">
                     <button className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer">
                       Free Trial
                     </button>
-                  </SignUpButton>
+                  </Link>
                 </>
               ) : (
                 <>
