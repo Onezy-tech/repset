@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "in.onezy.repset.twa",
+    "sha256_cert_fingerprints": ["FE:A7:E7:8B:02:82:F6:88:77:51:D3:32:00:1D:3C:27:C3:FD:71:E9:BD:6C:BC:19:34:5F:49:16:0A:28:A1:25"]
+  }
+}]
