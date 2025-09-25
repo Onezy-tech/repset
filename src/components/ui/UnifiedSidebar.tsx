@@ -17,13 +17,11 @@ import {
   Briefcase,
   Building,
   Building2,
-  Calendar as CalendarIcon,
   CheckSquare,
   ChevronRight,
-  Clock,
-  Coffee,
   CreditCard,
   Database,
+  DollarSign,
   Dumbbell,
   FileText,
   Flag,
@@ -78,7 +76,10 @@ export default function UnifiedSidebar({
 }: UnifiedSidebarProps) {
   const pathname = usePathname();
   const sidebarRef = useRef<HTMLElement>(null);
-  const subscriptionStatus = useSubscriptionStatus();
+  // Only fetch subscription status for admin and superadmin roles
+  const subscriptionStatus = useSubscriptionStatus({
+    enabled: role === 'admin'
+  });
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -421,52 +422,32 @@ export default function UnifiedSidebar({
       case "staff":
         return [
           {
-            label: "General",
-            items: [
-              {
-                href: `/${gymId}/staff/dashboard`,
-                label: "Dashboard",
-                icon: LayoutDashboard,
-              },
-            ],
-          },
-          {
             label: "Daily Operations",
             items: [
-              {
-                href: `/${gymId}/staff/members`,
-                label: "Members",
-                icon: Users,
-              },
-              {
-                href: `/${gymId}/staff/classes`,
-                label: "Classes",
-                icon: CalendarIcon,
-              },
               {
                 href: `/${gymId}/staff/attendance`,
                 label: "Attendance",
                 icon: CheckSquare,
               },
+            ],
+          },
+          {
+            label: "Salary",
+            items: [
               {
-                href: `/${gymId}/staff/equipment`,
-                label: "Equipment",
-                icon: Coffee,
+                href: `/${gymId}/staff/salary`,
+                label: "Salary",
+                icon: DollarSign,
               },
             ],
           },
           {
-            label: "Training",
+            label: "Profile",
             items: [
               {
-                href: `/${gymId}/staff/workouts`,
-                label: "Workout Plans",
-                icon: Dumbbell,
-              },
-              {
-                href: `/${gymId}/staff/diets`,
-                label: "Diet Plans",
-                icon: Heart,
+                href: `/${gymId}/staff/profile`,
+                label: "Profile",
+                icon: Users,
               },
             ],
           },
@@ -477,11 +458,6 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/staff/support`,
                 label: "Support",
                 icon: Headphones,
-              },
-              {
-                href: `/${gymId}/staff/schedule`,
-                label: "My Schedule",
-                icon: Clock,
               },
             ],
           },

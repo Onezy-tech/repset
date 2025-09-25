@@ -8,6 +8,7 @@ import {
     createLeaveRequest,
     getAttendanceSummary,
     getCurrentAttendanceStatus,
+    getStaffAttendanceHistory,
     getStaffAttendanceRecords,
     processLeaveRequest
 } from "@/server/services/gym/staff/attendanceService";
@@ -26,6 +27,7 @@ import {
     LeaveType
 } from "@/types/staff-attendance";
 import { z } from "zod";
+import { endStaffBreakWithRealtime, getLiveAttendanceStatus, getStaffAttendanceStatsWithRealtime, startStaffBreakWithRealtime, triggerAttendanceSync } from "../../../../services/gym/staff/realtimeAttendanceService";
 import { protectedProcedure, router } from "../../../trpc";
 
 // Input validation schemas
@@ -464,6 +466,133 @@ export const attendanceRouter = router({
             );
         }),
 
+    // Enhanced Staff Attendance Endpoints
+    getAttendanceStats: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            period: z.enum(['today', 'week', 'month'])
+        }))
+        .query(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Get staff profile for current user
+                    const staffProfile = await ctx.prisma.staffProfile.findFirst({
+                        where: { userId: ctx.user.id }
+                    });
+
+                    if (!staffProfile) {
+                        throw new Error("Staff profile not found");
+                    }
+
+                    const stats = await getStaffAttendanceStatsWithRealtime(ctx, staffProfile.id, input.gymId, input.period);
+                    return createApiResponse(stats, "Attendance statistics retrieved successfully");
+                },
+                {
+                    operationName: "getAttendanceStats",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    getAttendanceHistory: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            period: z.enum(['week', 'month', 'quarter'])
+        }))
+        .query(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Get staff profile for current user
+                    const staffProfile = await ctx.prisma.staffProfile.findFirst({
+                        where: { userId: ctx.user.id }
+                    });
+
+                    if (!staffProfile) {
+                        throw new Error("Staff profile not found");
+                    }
+
+                    const history = await getStaffAttendanceHistory(ctx, staffProfile.id, input.gymId, input.period);
+                    return createApiResponse(history, "Attendance history retrieved successfully");
+                },
+                {
+                    operationName: "getAttendanceHistory",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    startBreak: protectedProcedure
+        .input(z.object({
+            gymId: z.string()
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Get staff profile for current user
+                    const staffProfile = await ctx.prisma.staffProfile.findFirst({
+                        where: { userId: ctx.user.id }
+                    });
+
+                    if (!staffProfile) {
+                        throw new Error("Staff profile not found");
+                    }
+
+                    const breakSession = await startStaffBreakWithRealtime(ctx, staffProfile.id, input.gymId);
+                    return createApiResponse(breakSession, "Break started successfully");
+                },
+                {
+                    operationName: "startBreak",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    endBreak: protectedProcedure
+        .input(z.object({
+            gymId: z.string()
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Get staff profile for current user
+                    const staffProfile = await ctx.prisma.staffProfile.findFirst({
+                        where: { userId: ctx.user.id }
+                    });
+
+                    if (!staffProfile) {
+                        throw new Error("Staff profile not found");
+                    }
+
+                    const breakSession = await endStaffBreakWithRealtime(ctx, staffProfile.id, input.gymId);
+                    return createApiResponse(breakSession, "Break ended successfully");
+                },
+                {
+                    operationName: "endBreak",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
     // Live Status for Admin Dashboard
     getLiveStatus: protectedProcedure
         .input(z.object({
@@ -476,72 +605,35 @@ export const attendanceRouter = router({
                         throw new AuthenticationError("User not authenticated");
                     }
 
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-
-                    // Get today's attendance for all staff
-                    const todayAttendance = await ctx.prisma.staffAttendance.findMany({
-                        where: {
-                            gymId: input.gymId,
-                            date: today
-                        },
-                        include: {
-                            staff: {
-                                include: {
-                                    user: {
-                                        select: {
-                                            name: true
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    });
-
-                    // Get all active staff for the gym
-                    const allStaff = await ctx.prisma.staffProfile.findMany({
-                        where: {
-                            status: 'ACTIVE'
-                        },
-                        include: {
-                            user: {
-                                select: {
-                                    name: true
-                                }
-                            }
-                        }
-                    });
-
-                    // Calculate live status
-                    const liveStatus = allStaff.map(staff => {
-                        const attendance = todayAttendance.find(att => att.staffId === staff.id);
-                        return {
-                            staffId: staff.id,
-                            name: staff.user.name || 'Unknown',
-                            roleType: staff.roleType,
-                            isPresent: attendance?.attendanceStatus === 'PRESENT',
-                            checkInTime: attendance?.checkInTime,
-                            checkOutTime: attendance?.checkOutTime,
-                            status: attendance?.attendanceStatus || 'ABSENT',
-                            totalHours: attendance?.totalHours || 0
-                        };
-                    });
-
-                    const summary = {
-                        totalStaff: allStaff.length,
-                        presentStaff: liveStatus.filter(s => s.isPresent).length,
-                        absentStaff: liveStatus.filter(s => !s.isPresent).length,
-                        lateStaff: todayAttendance.filter(att => att.attendanceStatus === 'LATE').length
-                    };
-
-                    return createApiResponse({
-                        summary,
-                        staffStatus: liveStatus,
-                        lastUpdated: new Date()
-                    }, "Live attendance status retrieved successfully");
+                    const liveStatus = await getLiveAttendanceStatus(ctx, input.gymId);
+                    return createApiResponse(liveStatus, "Live attendance status retrieved successfully");
                 },
                 {
                     operationName: "getLiveAttendanceStatus",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    // Real-time Synchronization Endpoints
+    triggerSync: protectedProcedure
+        .input(z.object({
+            gymId: z.string(),
+            lastSyncTimestamp: z.date().optional()
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    await triggerAttendanceSync(ctx, input.gymId, input.lastSyncTimestamp);
+                    return createApiResponse(null, "Sync triggered successfully");
+                },
+                {
+                    operationName: "triggerAttendanceSync",
                     userId: ctx.user?.id,
                     requestId: ctx.requestId
                 }

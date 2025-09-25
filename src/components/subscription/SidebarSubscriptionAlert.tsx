@@ -14,10 +14,10 @@ interface SidebarSubscriptionAlertProps {
 }
 
 export function SidebarSubscriptionAlert({ gymId, collapsed }: SidebarSubscriptionAlertProps) {
-    const subscriptionStatus = useSubscriptionStatus();
+    const subscriptionStatus = useSubscriptionStatus({ enabled: true });
 
-    if (!subscriptionStatus.hasSubscription || 
-        subscriptionStatus.urgencyLevel === "none" || 
+    if (!subscriptionStatus.hasSubscription ||
+        subscriptionStatus.urgencyLevel === "none" ||
         subscriptionStatus.urgencyLevel === "low") {
         return null;
     }
@@ -31,7 +31,7 @@ export function SidebarSubscriptionAlert({ gymId, collapsed }: SidebarSubscripti
             icon: Crown,
             iconColor: "text-amber-400",
             title: subscriptionStatus.isTrialExpired ? "Trial Complete" : "Trial Ending",
-            subtitle: subscriptionStatus.isTrialExpired 
+            subtitle: subscriptionStatus.isTrialExpired
                 ? "Ready to unlock full access?"
                 : `${subscriptionStatus.trialRemainingDays} day${subscriptionStatus.trialRemainingDays === 1 ? '' : 's'} remaining`,
             buttonText: subscriptionStatus.isTrialExpired ? "Unlock Pro" : "Upgrade",
@@ -76,8 +76,8 @@ export function SidebarSubscriptionAlert({ gymId, collapsed }: SidebarSubscripti
                         <div className="flex items-center justify-center relative">
                             <div className={cn(
                                 "w-8 h-8 rounded-full flex items-center justify-center relative",
-                                subscriptionStatus.urgencyLevel === "high" 
-                                    ? "bg-amber-500/15" 
+                                subscriptionStatus.urgencyLevel === "high"
+                                    ? "bg-amber-500/15"
                                     : "bg-blue-500/15"
                             )}>
                                 <Icon className={cn("w-4 h-4", config.iconColor)} />
@@ -121,8 +121,8 @@ export function SidebarSubscriptionAlert({ gymId, collapsed }: SidebarSubscripti
                         <div className="relative">
                             <div className={cn(
                                 "w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 relative",
-                                subscriptionStatus.urgencyLevel === "high" 
-                                    ? "bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30" 
+                                subscriptionStatus.urgencyLevel === "high"
+                                    ? "bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30"
                                     : "bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-blue-500/30"
                             )}>
                                 <Icon className={cn("w-6 h-6", config.iconColor)} />
@@ -130,12 +130,12 @@ export function SidebarSubscriptionAlert({ gymId, collapsed }: SidebarSubscripti
                                     <>
                                         <motion.div
                                             className="absolute -top-1 -right-1"
-                                            animate={{ 
-                                                scale: [1, 1.3, 1], 
-                                                rotate: [0, 180, 360] 
+                                            animate={{
+                                                scale: [1, 1.3, 1],
+                                                rotate: [0, 180, 360]
                                             }}
-                                            transition={{ 
-                                                duration: 3, 
+                                            transition={{
+                                                duration: 3,
                                                 repeat: Infinity,
                                                 ease: "easeInOut"
                                             }}
@@ -144,12 +144,12 @@ export function SidebarSubscriptionAlert({ gymId, collapsed }: SidebarSubscripti
                                         </motion.div>
                                         <motion.div
                                             className="absolute -bottom-1 -left-1"
-                                            animate={{ 
-                                                scale: [1, 1.2, 1], 
+                                            animate={{
+                                                scale: [1, 1.2, 1],
                                                 opacity: [0.5, 1, 0.5]
                                             }}
-                                            transition={{ 
-                                                duration: 2, 
+                                            transition={{
+                                                duration: 2,
                                                 repeat: Infinity,
                                                 delay: 1
                                             }}
@@ -160,17 +160,17 @@ export function SidebarSubscriptionAlert({ gymId, collapsed }: SidebarSubscripti
                                 )}
                             </div>
                         </div>
-                        
+
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-2">
                                 <h4 className={cn("font-semibold text-sm", config.textColor)}>
                                     {config.title}
                                 </h4>
-                                <Badge 
+                                <Badge
                                     variant={subscriptionStatus.urgencyLevel === "high" ? "secondary" : "outline"}
                                     className={cn(
                                         "text-xs px-2 py-0.5 font-medium border-0",
-                                        subscriptionStatus.urgencyLevel === "high" 
+                                        subscriptionStatus.urgencyLevel === "high"
                                             ? "bg-amber-500/20 text-amber-300"
                                             : "bg-blue-500/20 text-blue-300"
                                     )}
@@ -188,8 +188,8 @@ export function SidebarSubscriptionAlert({ gymId, collapsed }: SidebarSubscripti
                                     "w-full h-9 text-xs font-medium rounded-lg transition-all duration-300 border-0 relative overflow-hidden group",
                                     config.accentColor,
                                     "hover:scale-[1.02] hover:shadow-lg",
-                                    subscriptionStatus.urgencyLevel === "high" 
-                                        ? "text-white shadow-amber-500/25" 
+                                    subscriptionStatus.urgencyLevel === "high"
+                                        ? "text-white shadow-amber-500/25"
                                         : "text-white shadow-blue-500/25"
                                 )}
                             >
