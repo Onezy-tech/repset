@@ -564,6 +564,9 @@ model Gym {
   
   // Migration system relations
   migrationRequests      MigrationRequest[]      // Migration requests targeting this gym
+  
+  // Enhanced Bridge system relations
+  bridgeDeployment       BridgeDeployment?       // Enhanced bridge deployment for this gym
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -1687,4 +1690,152 @@ model MigrationNotification {
   // Indexes
   @@index([recipientId, isRead, createdAt])
   @@index([migrationRequestId, type])
+}
+
+// === ENHANCED BRIDGE MANAGEMENT SYSTEM ===
+
+// Enhanced Bridge deployment status enum
+enum BridgeStatus {
+  pending
+  installed
+  active
+  offline
+  error
+}
+
+// Enhanced Bridge device status enum  
+enum DeviceStatus {
+  discovered
+  connected
+  offline
+  error
+}
+
+// Enhanced Bridge event status enum
+enum EventStatus {
+  success
+  failed
+  duplicate
+}
+
+// Enhanced Bridge deployment management for multi-tenant architecture
+model BridgeDeployment {
+  id              String        @id @default(cuid())
+  gymId           String        @unique @map("gym_id")
+  gym             Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  deviceId        String        @unique @map("device_id")
+  deviceKey       String        @map("device_key")
+  pairCode        String?       @map("pair_code")
+  status          BridgeStatus  @default(pending)
+  platform        String        @default("windows")
+  installedAt     DateTime?     @map("installed_at")
+  lastHeartbeat   DateTime?     @map("last_heartbeat")
+  version         String?
+  systemInfo      Json?         @map("system_info")
+  options         Json?
+  pendingActions  Json?         @map("pending_actions")
+  
+  // Relations
+  devices         BridgeDeviceNew[]
+  events          BridgeEventNew[]
+  analytics       BridgeAnalytics[]
+  
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  
+  @@map("bridge_deployments")
+  @@index([gymId])
+  @@index([status])
+  @@index([deviceId])
+  @@index([gymId, status])
+}
+
+// Enhanced Connected devices managed by bridge (discovered hardware)
+model BridgeDeviceNew {
+  id               String           @id @default(cuid())
+  deploymentId     String           @map("deployment_id")
+  deployment       BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  deviceType       String           @map("device_type")
+  deviceModel      String?          @map("device_model")
+  ipAddress        String?          @map("ip_address")
+  port             Int?
+  firmwareVersion  String?          @map("firmware_version")
+  capabilities     Json?
+  status           DeviceStatus     @default(discovered)
+  lastSeen         DateTime?        @map("last_seen")
+  
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  
+  @@map("bridge_devices_new")
+  @@index([deploymentId])
+  @@index([status])
+  @@index([ipAddress])
+}
+
+// Enhanced Events processed by bridge (access events from devices)
+model BridgeEventNew {
+  id               String           @id @default(cuid())
+  deploymentId     String           @map("deployment_id")
+  deployment       BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  eventType        String           @map("event_type")
+  userId           String?          @map("user_id")
+  externalUserId   String?          @map("external_user_id")
+  deviceInfo       Json?            @map("device_info")
+  rawData          Json?            @map("raw_data")
+  timestamp        DateTime
+  processedAt      DateTime         @default(now()) @map("processed_at")
+  status           EventStatus      @default(success)
+  errorMessage     String?          @map("error_message")
+  retryCount       Int?             @default(0) @map("retry_count")
+  
+  createdAt        DateTime         @default(now()) @map("created_at")
+  
+  @@map("bridge_events_new")
+  @@index([deploymentId])
+  @@index([timestamp])
+  @@index([userId])
+  @@index([status])
+  @@index([deploymentId, timestamp])
+}
+
+// Bridge analytics (aggregated metrics)
+model BridgeAnalytics {
+  id               String           @id @default(cuid())
+  deploymentId     String           @map("deployment_id")
+  deployment       BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  date             DateTime         @db.Date
+  hour             Int?             // 0-23 for hourly aggregation
+  totalEvents      Int              @default(0) @map("total_events")
+  successfulEvents Int              @default(0) @map("successful_events")
+  failedEvents     Int              @default(0) @map("failed_events")
+  duplicateEvents  Int              @default(0) @map("duplicate_events")
+  uniqueUsers      Int              @default(0) @map("unique_users")
+  deviceUptime     Int?             @default(0) @map("device_uptime") // in seconds
+  
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  
+  @@map("bridge_analytics")
+  @@unique([deploymentId, date, hour])
+  @@index([date])
+}
+
+// Bridge configuration templates
+model BridgeConfigTemplate {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  platform     String
+  configData   Json     @map("config_data")
+  isDefault    Boolean  @default(false) @map("is_default")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdBy    String?  @map("created_by")
+  
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  
+  @@map("bridge_config_templates")
+  @@index([platform])
+  @@index([isActive])
 }
