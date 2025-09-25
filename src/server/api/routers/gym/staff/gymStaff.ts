@@ -1,9 +1,10 @@
-import { z } from "zod";
-import { router, protectedProcedure } from "@/server/trpc";
 import { AuthenticationError } from "@/lib/errors";
 import { getStaff } from "@/server/services/gym/staff/getStaff";
-import { GymRole } from "@prisma/client";
+import { getStaffById } from "@/server/services/gym/staff/getStaffById";
+import { protectedProcedure, router } from "@/server/trpc";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
+import { GymRole } from "@prisma/client";
+import { z } from "zod";
 
 const getStaffInput = z.object({
   gymId: z.string(),
@@ -60,6 +61,35 @@ export const gymStaffRouter = router({
       );
     }),
 
+  // Get individual staff member details
+  getStaffById: protectedProcedure
+    .input(z.object({ staffId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "getStaffById" },
+            });
+          }
+
+          return await getStaffById(
+            {
+              prisma: ctx.prisma,
+              user: ctx.user,
+            },
+            input.staffId
+          );
+        },
+        {
+          operationName: "getStaffById",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
+        }
+      );
+    }),
+
   // Get staff statistics for a gym
   getStaffStats: protectedProcedure
     .input(z.object({ gymId: z.string() }))
@@ -98,9 +128,9 @@ export const gymStaffRouter = router({
           const avgSalary =
             staffWithSalary.length > 0
               ? Math.round(
-                  staffWithSalary.reduce((sum, s) => sum + (s.salary || 0), 0) /
-                    staffWithSalary.length
-                )
+                staffWithSalary.reduce((sum, s) => sum + (s.salary || 0), 0) /
+                staffWithSalary.length
+              )
               : 0;
 
           return {

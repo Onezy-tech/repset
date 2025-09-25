@@ -43,13 +43,13 @@ export default function EnhancedStaffProfileDrawer({
     const [isEditing, setIsEditing] = useState(false);
     const [editedStaff, setEditedStaff] = useState<Partial<ExtendedStaffProfileUpdateData>>({});
 
-    // Fetch staff profile data
+    // Fetch staff profile data using the improved staff API
     const {
         data: staffResponse,
         isLoading,
         error,
         refetch
-    } = api.gym.enhancedStaff.getStaffProfile.useQuery(
+    } = api.gym.staff.getStaffById.useQuery(
         { staffId: staffId! },
         {
             enabled: !!staffId && isOpen,
@@ -64,7 +64,7 @@ export default function EnhancedStaffProfileDrawer({
                     data: error.data
                 });
 
-                if (error.message?.includes('Staff profile not found') || error.message?.includes('not found')) {
+                if (error.message?.includes('Staff member not found') || error.message?.includes('not found')) {
                     toast.error('Staff profile not found', {
                         description: `Could not find staff profile for ID: ${staffId}. The staff member may not have a complete profile yet.`
                     });
@@ -163,7 +163,7 @@ export default function EnhancedStaffProfileDrawer({
         );
     }
 
-    const isPendingInvite = staff?.status === 'PENDING' && staff?.employeeId?.startsWith('INVITE-');
+    const isPendingInvite = staff?.status === 'pending' && staff?.isPending;
 
     const tabs = [
         { id: 'overview', label: 'Overview', icon: 'ri-user-line' },
@@ -227,26 +227,26 @@ export default function EnhancedStaffProfileDrawer({
                 toast.error('Base salary must be greater than 0');
                 return;
             }
-            
+
             // Working hours validation
             if (editedStaff.employmentDetails.workingHours) {
                 const workingHours = editedStaff.employmentDetails.workingHours;
-                
+
                 if (workingHours.regularHoursPerWeek && workingHours.regularHoursPerWeek <= 0) {
                     toast.error('Regular hours per week must be greater than 0');
                     return;
                 }
-                
+
                 if (workingHours.regularHoursPerDay && workingHours.regularHoursPerDay <= 0) {
                     toast.error('Regular hours per day must be greater than 0');
                     return;
                 }
-                
+
                 if (workingHours.workDays && workingHours.workDays.length === 0) {
                     toast.error('At least one work day must be selected');
                     return;
                 }
-                
+
                 // Time validation
                 if (workingHours.startTime && workingHours.endTime) {
                     const startTime = new Date(`1970-01-01T${workingHours.startTime}:00`);
@@ -257,23 +257,23 @@ export default function EnhancedStaffProfileDrawer({
                     }
                 }
             }
-            
+
             // Leave entitlements validation
             if (editedStaff.employmentDetails.annualLeaveEntitlement && editedStaff.employmentDetails.annualLeaveEntitlement < 0) {
                 toast.error('Annual leave entitlement cannot be negative');
                 return;
             }
-            
+
             if (editedStaff.employmentDetails.sickLeaveEntitlement && editedStaff.employmentDetails.sickLeaveEntitlement < 0) {
                 toast.error('Sick leave entitlement cannot be negative');
                 return;
             }
-            
+
             if (editedStaff.employmentDetails.personalLeaveEntitlement && editedStaff.employmentDetails.personalLeaveEntitlement < 0) {
                 toast.error('Personal leave entitlement cannot be negative');
                 return;
             }
-            
+
             if (editedStaff.employmentDetails.noticePeriod && editedStaff.employmentDetails.noticePeriod < 0) {
                 toast.error('Notice period cannot be negative');
                 return;
@@ -345,9 +345,9 @@ export default function EnhancedStaffProfileDrawer({
     const renderOverviewTab = () => {
         if (!staff) return null;
 
-        const employmentDetails = staff.employmentDetails as EmploymentDetails | null;
-        const isPendingInvite = staff.status === 'PENDING' && staff.employeeId?.startsWith('INVITE-');
-        const isInviteUser = staff.user?.clerkId?.startsWith('temp_invite_');
+        const employmentDetails = staff.fullEmploymentDetails as EmploymentDetails | null;
+        const isPendingInvite = staff.status === 'pending' && staff.isPending;
+        const isInviteUser = staff.clerkId?.startsWith('temp_invite_');
 
         return (
             <div className="space-y-6">
@@ -366,12 +366,18 @@ export default function EnhancedStaffProfileDrawer({
                                     <div className="flex items-center gap-2 text-xs text-yellow-300/60">
                                         <i className="ri-time-line"></i>
                                         <span>Invited on {formatDate(staff.createdAt)}</span>
+                                        {staff.invitationExpiresAt && (
+                                            <span className="ml-2">
+                                                • Expires {formatDate(staff.invitationExpiresAt)}
+                                            </span>
+                                        )}
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <button
                                             onClick={() => {
-                                                // Copy invitation link
-                                                const inviteLink = `${window.location.origin}/invite/accept?token=${staffId}`;
+                                                // Copy invitation link using the invitation token if available
+                                                const token = staff.invitationToken || staffId;
+                                                const inviteLink = `${window.location.origin}/invitations/staff/accept/${token}`;
                                                 navigator.clipboard.writeText(inviteLink).then(() => {
                                                     toast.success('Invitation link copied to clipboard');
                                                 }).catch(() => {
@@ -387,7 +393,7 @@ export default function EnhancedStaffProfileDrawer({
                                             onClick={() => {
                                                 // TODO: Implement resend invitation API
                                                 toast.success('Invitation resent', {
-                                                    description: `A new invitation has been sent to ${staff.user?.email}`
+                                                    description: `A new invitation has been sent to ${staff.email}`
                                                 });
                                             }}
                                             className="px-3 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 text-xs rounded transition-colors"
@@ -406,18 +412,26 @@ export default function EnhancedStaffProfileDrawer({
                 <div className="bg-gray-800/30 rounded-xl p-6">
                     <div className="flex items-center gap-4 mb-6">
                         <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center text-white text-2xl font-bold">
-                            {staff.user?.name?.charAt(0)?.toUpperCase() || staff.employeeId?.charAt(0) || 'E'}
+                            {staff.imageUrl ? (
+                                <img
+                                    src={staff.imageUrl}
+                                    alt={staff.name || 'Staff'}
+                                    className="w-full h-full rounded-xl object-cover"
+                                />
+                            ) : (
+                                staff.name?.charAt(0)?.toUpperCase() || staff.employeeId?.charAt(0) || 'E'
+                            )}
                         </div>
                         <div className="flex-1">
-                            <h3 className="text-2xl font-bold text-white">{staff.user?.name || 'Staff Member'}</h3>
-                            <p className="text-gray-400">Employee #{staff.employeeId}</p>
-                            <p className="text-gray-500 text-sm">{staff.user?.email}</p>
+                            <h3 className="text-2xl font-bold text-white">{staff.name || 'Staff Member'}</h3>
+                            <p className="text-gray-400">Employee #{staff.employeeId || 'N/A'}</p>
+                            <p className="text-gray-500 text-sm">{staff.email}</p>
                             <div className="flex items-center gap-3 mt-2">
                                 <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getRoleColor(staff.roleType as StaffRoleType)}`}>
-                                    {STAFF_ROLE_LABELS[staff.roleType as StaffRoleType]}
+                                    {STAFF_ROLE_LABELS[staff.roleType as StaffRoleType] || staff.roleType}
                                 </div>
                                 <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(staff.status as StaffStatus)}`}>
-                                    {STAFF_STATUS_LABELS[staff.status as StaffStatus]}
+                                    {STAFF_STATUS_LABELS[staff.status as StaffStatus] || staff.status.charAt(0).toUpperCase() + staff.status.slice(1)}
                                 </div>
                             </div>
                         </div>
@@ -445,18 +459,18 @@ export default function EnhancedStaffProfileDrawer({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label className="text-gray-400 text-sm">Full Name</label>
-                            <div className="text-white mt-1">{staff.user?.name || 'N/A'}</div>
+                            <div className="text-white mt-1">{staff.name || 'N/A'}</div>
                         </div>
                         <div>
                             <label className="text-gray-400 text-sm">Email Address</label>
-                            <div className="text-white mt-1">{staff.user?.email || 'N/A'}</div>
+                            <div className="text-white mt-1">{staff.email || 'N/A'}</div>
                         </div>
                         <div>
                             <label className="text-gray-400 text-sm">Employee ID</label>
                             {isEditing ? (
                                 <input
                                     type="text"
-                                    value={editedStaff.employeeId ?? staff.employeeId}
+                                    value={editedStaff.employeeId ?? staff.employeeId ?? ''}
                                     onChange={(e) => handleFieldChange('employeeId', e.target.value)}
                                     className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
                                     placeholder="Employee ID"
@@ -470,13 +484,13 @@ export default function EnhancedStaffProfileDrawer({
                             {isEditing ? (
                                 <input
                                     type="tel"
-                                    value={editedStaff.phoneNumber ?? staff.phoneNumber ?? ''}
+                                    value={editedStaff.phoneNumber ?? staff.phone ?? ''}
                                     onChange={(e) => handleFieldChange('phoneNumber', e.target.value)}
                                     className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
                                     placeholder="Phone number"
                                 />
                             ) : (
-                                <div className="text-white mt-1">{staff.phoneNumber || 'Not provided'}</div>
+                                <div className="text-white mt-1">{staff.phone || 'Not provided'}</div>
                             )}
                         </div>
                     </div>
@@ -782,16 +796,16 @@ export default function EnhancedStaffProfileDrawer({
                                     {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
                                         const currentWorkDays = editedStaff.employmentDetails?.workingHours?.workDays ?? employmentDetails?.workingHours?.workDays ?? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
                                         const isSelected = currentWorkDays.includes(day as any);
-                                        
+
                                         return (
                                             <button
                                                 key={day}
                                                 type="button"
                                                 onClick={() => {
-                                                    const newWorkDays = isSelected 
+                                                    const newWorkDays = isSelected
                                                         ? currentWorkDays.filter(d => d !== day)
                                                         : [...currentWorkDays, day];
-                                                    
+
                                                     setEditedStaff(prev => ({
                                                         ...prev,
                                                         employmentDetails: {
@@ -803,11 +817,10 @@ export default function EnhancedStaffProfileDrawer({
                                                         }
                                                     }));
                                                 }}
-                                                className={`px-3 py-2 text-sm rounded-lg border transition-colors ${
-                                                    isSelected
-                                                        ? 'bg-red-500/20 text-red-400 border-red-500/50'
-                                                        : 'bg-gray-700 text-gray-400 border-gray-600 hover:border-gray-500'
-                                                }`}
+                                                className={`px-3 py-2 text-sm rounded-lg border transition-colors ${isSelected
+                                                    ? 'bg-red-500/20 text-red-400 border-red-500/50'
+                                                    : 'bg-gray-700 text-gray-400 border-gray-600 hover:border-gray-500'
+                                                    }`}
                                             >
                                                 {day.substring(0, 3)}
                                             </button>
@@ -1112,13 +1125,13 @@ export default function EnhancedStaffProfileDrawer({
                                 {activeTab === 'attendance' && (
                                     <SimplifiedAttendanceView
                                         staffId={staffId}
-                                        gymId={staff.gymId}
+                                        gymId={staff.gymId || ''}
                                     />
                                 )}
                                 {activeTab === 'payments' && (
                                     <PaymentTrackingView
                                         staffId={staffId}
-                                        gymId={staff.gymId}
+                                        gymId={staff.gymId || ''}
                                     />
                                 )}
                             </motion.div>

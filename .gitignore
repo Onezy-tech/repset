@@ -143,3 +143,22 @@ docker-compose.override.yml
 
 # Built Visual Studio Code Extensions
 *.vsix
+
+# Android/TWA Build Artifacts
+*.keystore
+*.apk
+*.aab
+*.idsig
+twa-manifest.json
+manifest-checksum.txt
+store_icon.png
+
+# Android Project Files
+app/
+build.gradle
+settings.gradle
+gradle.properties
+gradle/
+gradlew
+gradlew.bat
+.gradle/

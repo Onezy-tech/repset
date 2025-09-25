@@ -1,22 +1,22 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { api } from "@/trpc";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
-import {
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  Building2,
-  UserPlus,
-  Clipboard,
-} from "lucide-react";
-import { useAuth, UserButton } from "@clerk/nextjs";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { api } from "@/trpc";
+import { useAuth, UserButton } from "@clerk/nextjs";
+import {
+  Building2,
+  CheckCircle2,
+  Clipboard,
+  Loader2,
+  UserPlus,
+  XCircle,
+} from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useMemo } from "react";
+import { toast } from "sonner";
 
 type InviteStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
 
@@ -72,7 +72,10 @@ export default function InvitationAcceptPage() {
   const acceptMutation = api.email.invitations.accept.useMutation({
     onSuccess: (result) => {
       if (result.success) {
-        toast.success(result.message || "Invitation accepted");
+        const successMessage = isStaffInvitation
+          ? `Welcome to the team! You've successfully joined ${invite?.gym?.name} as ${role}.`
+          : result.message || "Invitation accepted";
+        toast.success(successMessage);
         router.push(result.data?.redirectUrl || "/dashboard");
       } else {
         toast.error(result.message || "Failed to accept invitation");
@@ -80,17 +83,32 @@ export default function InvitationAcceptPage() {
     },
     onError: (error) => {
       if (error.message?.includes("already been accepted")) {
-        toast.error("This invitation has already been accepted");
-        // Refresh the page to show the "already accepted" state
+        const message = isStaffInvitation
+          ? "This staff invitation has already been accepted"
+          : "This invitation has already been accepted";
+        toast.error(message);
         refetch();
       } else if (error.message?.includes("expired")) {
-        toast.error("This invitation has expired");
+        const message = isStaffInvitation
+          ? "This staff invitation has expired. Please contact the gym administrator for a new invitation."
+          : "This invitation has expired";
+        toast.error(message);
         refetch();
       } else if (error.message?.includes("cancelled")) {
-        toast.error("This invitation has been cancelled");
+        const message = isStaffInvitation
+          ? "This staff invitation has been cancelled"
+          : "This invitation has been cancelled";
+        toast.error(message);
         refetch();
+      } else if (error.message?.includes("different email")) {
+        toast.error("This invitation was sent to a different email address. Please sign in with the correct account.");
+      } else if (error.message?.includes("linked to a different user")) {
+        toast.error("This invitation is linked to a different user account. Please contact the gym administrator.");
       } else {
-        toast.error(error.message || "Failed to accept invitation. Please try again.");
+        const message = isStaffInvitation
+          ? "Failed to accept staff invitation. Please try again or contact the gym administrator."
+          : "Failed to accept invitation. Please try again.";
+        toast.error(error.message || message);
       }
     },
   });
@@ -104,6 +122,8 @@ export default function InvitationAcceptPage() {
   const canAccept = status === "PENDING";
   const inviter = invite?.inviterName || "Admin";
   const role = (invite?.role || "").toLowerCase();
+  const inviteType = invite?.inviteType || "member";
+  const isStaffInvitation = inviteType === "staff";
 
   const createdAtLabel = useMemo(
     () =>
@@ -115,7 +135,10 @@ export default function InvitationAcceptPage() {
 
   const handleAccept = () => {
     if (!isSignedIn) {
-      toast.error("Please sign in to accept this invitation");
+      const message = isStaffInvitation
+        ? "Please sign in to join the team"
+        : "Please sign in to accept this invitation";
+      toast.error(message);
       router.push(
         `/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`
       );
@@ -132,7 +155,10 @@ export default function InvitationAcceptPage() {
       );
       return;
     }
-    if (window.confirm("Are you sure you want to decline this invitation?")) {
+    const confirmMessage = isStaffInvitation
+      ? "Are you sure you want to decline this staff invitation? You won't be able to join the team."
+      : "Are you sure you want to decline this invitation?";
+    if (window.confirm(confirmMessage)) {
       router.push("/"); // replace with decline mutation when available
     }
   };
@@ -284,7 +310,7 @@ export default function InvitationAcceptPage() {
                 <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-muted-foreground">Role</p>
-                    <p className="font-medium capitalize">{role || "member"}</p>
+                    <p className="font-medium capitalize">{role || (isStaffInvitation ? "staff member" : "member")}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Invited by</p>
@@ -295,10 +321,25 @@ export default function InvitationAcceptPage() {
 
               <div className="text-center">
                 <p className="text-foreground/90">
-                  Join{" "}
-                  <strong>{invite?.gym?.name}</strong> as a{" "}
-                  <strong className="capitalize">{role || "member"}</strong>.
+                  {isStaffInvitation ? (
+                    <>
+                      Join the team at{" "}
+                      <strong>{invite?.gym?.name}</strong> as a{" "}
+                      <strong className="capitalize">{role || "staff member"}</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Join{" "}
+                      <strong>{invite?.gym?.name}</strong> as a{" "}
+                      <strong className="capitalize">{role || "member"}</strong>.
+                    </>
+                  )}
                 </p>
+                {isStaffInvitation && (
+                  <p className="text-sm text-muted-foreground mt-2">
+                    You'll have access to staff features and can help manage gym operations.
+                  </p>
+                )}
               </div>
 
               <div className="flex gap-3">
@@ -317,7 +358,7 @@ export default function InvitationAcceptPage() {
                     className="flex-1"
                     aria-label="Sign in to accept invitation"
                   >
-                    Sign in to accept
+                    {isStaffInvitation ? "Sign in to join team" : "Sign in to accept"}
                   </Button>
                 ) : canAccept ? (
                   // Signed in and can accept
