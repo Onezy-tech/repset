@@ -1,5 +1,6 @@
 import { router } from "../trpc";
 import { adminRouter } from "./routers/admin";
+import { bridgeManagementRouter } from "./routers/bridge-management";
 import { edgeCaseRecoveryRouter } from "./routers/edgeCaseRecovery";
 import { emailRouter } from "./routers/email";
 import { googleRouter } from "./routers/google";
@@ -33,6 +34,7 @@ export const appRouter = router({
   migration: migrationRouter,
   subscriptionGymMonitoring: subscriptionGymMonitoringRouter,
   edgeCaseRecovery: edgeCaseRecoveryRouter,
+  bridgeManagement: bridgeManagementRouter,
 });
 
 // export type definition of API

@@ -558,7 +558,6 @@ model Gym {
   MemberInvite           MemberInvite[]
   StaffInvite            StaffInvite[]
   supportTickets         SupportTicket[]         @relation("GymSupportTickets") // Support tickets for this gym
-  bridgeDevices          BridgeDevice[] // Bridge devices associated with this gym
   fingerprintEnrollments FingerprintEnrollment[] // Fingerprint enrollments for this gym
   SecurityAuditLog       SecurityAuditLog[]
   PaymentMethodConfig    PaymentMethodConfig[]
@@ -568,7 +567,11 @@ model Gym {
   StaffPaymentRecord     StaffPaymentRecord[]
 
   // Migration system relations
-  migrationRequests MigrationRequest[] // Migration requests targeting this gym
+  migrationRequests  MigrationRequest[] // Migration requests targeting this gym
+  
+  // Enhanced Bridge system relations
+  bridgeDeployment BridgeDeployment? // Enhanced bridge deployment for this gym
+  bridgeDevices    BridgeDevice[]    // Bridge devices connected to this gym
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -1470,6 +1473,8 @@ model Attendance {
   classId           String? // Associated class (if applicable)
   userId_classId    String?            @db.VarChar(255) // Nullable composite reference
   classRegistration ClassRegistration? @relation(fields: [classId, userId], references: [classId, userId], onDelete: Restrict)
+  bridgeDeviceId    String? // Bridge device that recorded this attendance
+  bridgeDevice      BridgeDevice?      @relation("BridgeDeviceAttendance", fields: [bridgeDeviceId], references: [id], onDelete: SetNull)
   checkInAt         DateTime           @default(now()) // When member checked in
   checkOutAt        DateTime? // When member checked out
   source            AttendanceSource   @default(MANUAL) // How record was created
@@ -1477,8 +1482,6 @@ model Attendance {
   updatedAt         DateTime           @updatedAt // Last update time
   staffProfileId    String? // Staff who recorded this (if manual)
   StaffProfile      StaffProfile?      @relation(fields: [staffProfileId], references: [id])
-  bridgeDeviceId    String? // Bridge device that recorded this (if applicable)
-  bridgeDevice      BridgeDevice?      @relation(fields: [bridgeDeviceId], references: [id])
 
   // Indexes for performance optimization
   @@index([userId, checkInAt]) // Optimize member attendance history
@@ -1491,33 +1494,18 @@ model Attendance {
   @@index([checkInAt]) // Optimize time-based attendance queries for charts
 }
 
-model BridgeDevice {
-  id        String   @id @default(cuid())
-  deviceId  String   @unique
-  deviceKey String
-  hostname  String
-  platform  String
-  version   String
-  tier      String
-  status    String   @default("PAIRED")
-  gymId     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  gym                    Gym                     @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  events                 Attendance[]
-  fingerprintEnrollments FingerprintEnrollment[]
-}
 
 // Model to store fingerprint templates and associate them with users
 model FingerprintEnrollment {
-  id             String       @id @default(cuid())
+  id             String @id @default(cuid())
   userId         String // User who owns this fingerprint
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   gymId          String // Gym where this fingerprint is enrolled
-  gym            Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  bridgeDeviceId String // Device that enrolled this fingerprint
-  bridgeDevice   BridgeDevice @relation(fields: [bridgeDeviceId], references: [id], onDelete: Cascade)
+  gym            Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  deploymentId   String // Bridge deployment that enrolled this fingerprint
+  deployment     BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  bridgeDeviceId String // Bridge device that enrolled this fingerprint
+  bridgeDevice   BridgeDevice @relation("BridgeDeviceFingerprintEnrollments", fields: [bridgeDeviceId], references: [id], onDelete: Cascade)
 
   // Fingerprint data
   externalUserId      String // Hardware-specific user ID (from fingerprint device)
@@ -1531,10 +1519,12 @@ model FingerprintEnrollment {
   isActive   Boolean   @default(true)
   enrolledBy String? // Staff member who helped with enrollment
 
-  // Ensure unique fingerprint per device per gym
+  // Ensure unique fingerprint per deployment and bridge device
   @@unique([externalUserId, bridgeDeviceId])
   @@index([userId, gymId])
   @@index([externalUserId])
+  @@index([deploymentId])
+  @@index([bridgeDeviceId])
 }
 
 // === DATA MIGRATION SYSTEM ===
@@ -1708,4 +1698,172 @@ model MigrationNotification {
   // Indexes
   @@index([recipientId, isRead, createdAt])
   @@index([migrationRequestId, type])
+}
+
+// === ENHANCED BRIDGE MANAGEMENT SYSTEM ===
+
+// Enhanced Bridge deployment status enum
+enum BridgeStatus {
+  pending
+  installed
+  active
+  offline
+  error
+}
+
+// Enhanced Bridge device status enum  
+enum DeviceStatus {
+  DISCOVERED
+  PAIRED
+  CONNECTED
+  ONLINE
+  OFFLINE
+  MAINTENANCE
+  ERROR
+}
+
+// Enhanced Bridge event status enum
+enum EventStatus {
+  success
+  failed
+  duplicate
+}
+
+// Enhanced Bridge deployment management for multi-tenant architecture
+model BridgeDeployment {
+  id             String       @id @default(cuid())
+  gymId          String       @unique @map("gym_id")
+  gym            Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  deviceId       String       @unique @map("device_id")
+  deviceKey      String       @map("device_key")
+  pairCode       String?      @map("pair_code")
+  status         BridgeStatus @default(pending)
+  platform       String       @default("windows")
+  installedAt    DateTime?    @map("installed_at")
+  lastHeartbeat  DateTime?    @map("last_heartbeat")
+  version        String?
+  systemInfo     Json?        @map("system_info")
+  options        Json?
+  pendingActions Json?        @map("pending_actions")
+
+  // Relations
+  devices                BridgeDevice[]
+  events                 BridgeEvent[]
+  analytics              BridgeAnalytics[]
+  fingerprintEnrollments FingerprintEnrollment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([gymId])
+  @@index([status])
+  @@index([deviceId])
+  @@index([gymId, status])
+  @@map("bridge_deployments")
+}
+
+// Connected devices managed by bridge (discovered hardware)
+model BridgeDevice {
+  id              String           @id @default(cuid())
+  deploymentId    String           @map("deployment_id")
+  deployment      BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  deviceId        String           @unique @map("device_id") // External device identifier
+  deviceKey       String           @map("device_key") // Device authentication key
+  hostname        String?          @map("hostname") // Device hostname
+  deviceType      String           @map("device_type")
+  deviceModel     String?          @map("device_model")
+  ipAddress       String?          @map("ip_address")
+  port            Int?
+  firmwareVersion String?          @map("firmware_version")
+  version         String?          @map("version") // Device software version
+  platform        String?          @map("platform") // Device platform (windows, linux, etc.)
+  tier            String?          @map("tier") // Device tier/plan level
+  capabilities    Json?
+  status          DeviceStatus     @default(DISCOVERED)
+  lastSeen        DateTime?        @map("last_seen")
+  
+  // Gym relation
+  gymId           String           @map("gym_id")
+  gym             Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  
+  // Relations
+  attendances              Attendance[]             @relation("BridgeDeviceAttendance")
+  fingerprintEnrollments   FingerprintEnrollment[]  @relation("BridgeDeviceFingerprintEnrollments")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([deploymentId])
+  @@index([status])
+  @@index([ipAddress])
+  @@index([deviceId])
+  @@index([gymId])
+  @@map("bridge_devices")
+}
+
+// Events processed by bridge (access events from devices)
+model BridgeEvent {
+  id             String           @id @default(cuid())
+  deploymentId   String           @map("deployment_id")
+  deployment     BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  eventType      String           @map("event_type")
+  userId         String?          @map("user_id")
+  externalUserId String?          @map("external_user_id")
+  deviceInfo     Json?            @map("device_info")
+  rawData        Json?            @map("raw_data")
+  timestamp      DateTime
+  processedAt    DateTime         @default(now()) @map("processed_at")
+  status         EventStatus      @default(success)
+  errorMessage   String?          @map("error_message")
+  retryCount     Int?             @default(0) @map("retry_count")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([deploymentId])
+  @@index([timestamp])
+  @@index([userId])
+  @@index([status])
+  @@index([deploymentId, timestamp])
+  @@map("bridge_events")
+}
+
+// Bridge analytics (aggregated metrics)
+model BridgeAnalytics {
+  id               String           @id @default(cuid())
+  deploymentId     String           @map("deployment_id")
+  deployment       BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  date             DateTime         @db.Date
+  hour             Int? // 0-23 for hourly aggregation
+  totalEvents      Int              @default(0) @map("total_events")
+  successfulEvents Int              @default(0) @map("successful_events")
+  failedEvents     Int              @default(0) @map("failed_events")
+  duplicateEvents  Int              @default(0) @map("duplicate_events")
+  uniqueUsers      Int              @default(0) @map("unique_users")
+  deviceUptime     Int?             @default(0) @map("device_uptime") // in seconds
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([deploymentId, date, hour])
+  @@index([date])
+  @@map("bridge_analytics")
+}
+
+// Bridge configuration templates
+model BridgeConfigTemplate {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  platform    String
+  configData  Json    @map("config_data")
+  isDefault   Boolean @default(false) @map("is_default")
+  isActive    Boolean @default(true) @map("is_active")
+  createdBy   String? @map("created_by")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([platform])
+  @@index([isActive])
+  @@map("bridge_config_templates")
 }

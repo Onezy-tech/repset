@@ -11,6 +11,9 @@ param(
     [string]$Version = "latest",
     [string]$ReleaseUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/latest/download/GymDoorBridge-v1.1.0.zip",
     [string]$PairCode = "",
+    [string]$DeviceId = "",
+    [string]$DeviceKey = "",
+    [string]$GymId = "",
     [switch]$Silent = $false
 )
 
@@ -415,10 +418,40 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const format = searchParams.get('format') || 'powershell';
   const gymId = searchParams.get('gymId');
+  const deploymentId = searchParams.get('deploymentId');
   
-  // Fetch pair code from database if gymId is provided
+  // Fetch deployment info from database for enhanced configuration
   let pairCode = '';
-  if (gymId) {
+  let deviceId = '';
+  let deviceKey = '';
+  
+  if (deploymentId) {
+    // Use deployment-specific configuration (enhanced multi-tenant)
+    try {
+      const deployment = await prisma.bridgeDeployment.findUnique({
+        where: { id: deploymentId },
+        include: { gym: true }
+      });
+      
+      if (deployment) {
+        pairCode = deployment.pairCode || '';
+        deviceId = deployment.deviceId;
+        deviceKey = deployment.deviceKey;
+      } else {
+        return NextResponse.json(
+          { error: 'Bridge deployment not found' },
+          { status: 404 }
+        );
+      }
+    } catch (error) {
+      console.error('Error fetching bridge deployment:', error);
+      return NextResponse.json(
+        { error: 'Database error while fetching deployment information' },
+        { status: 500 }
+      );
+    }
+  } else if (gymId) {
+    // Fallback to gym-level configuration (legacy support)
     try {
       const gym = await prisma.gym.findUnique({
         where: { id: gymId },
@@ -443,13 +476,39 @@ export async function GET(request: NextRequest) {
   }
   
   if (format === 'powershell' || format === 'ps1') {
-    // Inject the pairing code into the script if provided
-    const scriptWithPairCode = pairCode 
-      ? WEB_INSTALLER_SCRIPT.replace('    [string]$PairCode = "",', `    [string]$PairCode = "${pairCode}",`)
-      : WEB_INSTALLER_SCRIPT;
+    // Inject deployment configuration into the script
+    let scriptWithConfig = WEB_INSTALLER_SCRIPT;
     
-    // Return the PowerShell script
-    return new NextResponse(scriptWithPairCode, {
+    if (pairCode) {
+      scriptWithConfig = scriptWithConfig.replace(
+        '    [string]$PairCode = "",', 
+        `    [string]$PairCode = "${pairCode}",`
+      );
+    }
+    
+    if (deviceId) {
+      scriptWithConfig = scriptWithConfig.replace(
+        '    [string]$DeviceId = "",', 
+        `    [string]$DeviceId = "${deviceId}",`
+      );
+    }
+    
+    if (deviceKey) {
+      scriptWithConfig = scriptWithConfig.replace(
+        '    [string]$DeviceKey = "",', 
+        `    [string]$DeviceKey = "${deviceKey}",`
+      );
+    }
+    
+    if (gymId) {
+      scriptWithConfig = scriptWithConfig.replace(
+        '    [string]$GymId = "",', 
+        `    [string]$GymId = "${gymId}",`
+      );
+    }
+    
+    // Return the PowerShell script with full deployment configuration
+    return new NextResponse(scriptWithConfig, {
       status: 200,
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',

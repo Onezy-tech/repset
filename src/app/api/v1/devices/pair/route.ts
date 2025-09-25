@@ -42,12 +42,33 @@ export async function POST(request: NextRequest) {
     const deviceId = generateDeviceId();
     const deviceKey = generateDeviceKey();
 
+    // First create or find a bridge deployment for this gym
+    let deployment = await prisma.bridgeDeployment.findUnique({
+      where: { gymId: gym.id }
+    });
+    
+    if (!deployment) {
+      deployment = await prisma.bridgeDeployment.create({
+        data: {
+          gymId: gym.id,
+          deviceId,
+          deviceKey,
+          pairCode: validatedData.pairCode,
+          status: 'active',
+          platform: validatedData.platform,
+          version: validatedData.version
+        }
+      });
+    }
+
     // Create bridge device record
     const bridgeDevice = await prisma.bridgeDevice.create({
       data: {
+        deploymentId: deployment.id,
         deviceId,
         deviceKey,
         hostname: validatedData.hostname,
+        deviceType: 'bridge',
         platform: validatedData.platform,
         version: validatedData.version,
         tier: validatedData.tier,

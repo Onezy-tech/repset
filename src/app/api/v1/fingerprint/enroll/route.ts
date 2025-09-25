@@ -115,6 +115,7 @@ export async function POST(request: NextRequest) {
       data: {
         userId: validatedData.userId,
         gymId: bridgeDevice.gymId,
+        deploymentId: bridgeDevice.deploymentId,
         bridgeDeviceId: bridgeDevice.id,
         externalUserId: validatedData.externalUserId,
         fingerIndex: validatedData.fingerIndex,
