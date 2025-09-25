@@ -13,18 +13,15 @@ import { cn } from "@/lib/utils";
 import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  DollarSign,
   BarChart2,
   Briefcase,
   Building,
   Building2,
-  Calendar as CalendarIcon,
   CheckSquare,
   ChevronRight,
-  Clock,
-  Coffee,
   CreditCard,
   Database,
+  DollarSign,
   Dumbbell,
   FileText,
   Flag,
@@ -424,16 +421,6 @@ export default function UnifiedSidebar({
 
       case "staff":
         return [
-          {
-            label: "General",
-            items: [
-              {
-                href: `/${gymId}/staff/dashboard`,
-                label: "Dashboard",
-                icon: LayoutDashboard,
-              },
-            ],
-          },
           {
             label: "Daily Operations",
             items: [

@@ -73,7 +73,7 @@ const page = async ({ searchParams }: PageProps) => {
           redirectUrl = `/${gym.id}/admin/dashboard`;
           break;
         case "STAFF":
-          redirectUrl = `/${gym.id}/staff/dashboard`;
+          redirectUrl = `/${gym.id}/staff/attendance`;
           break;
         case "MEMBER":
           redirectUrl = `/${gym.id}/member/me/dashboard`;

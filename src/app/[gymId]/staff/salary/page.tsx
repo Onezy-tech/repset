@@ -3,7 +3,6 @@ import BenefitsOverview from '@/components/staff/salary/BenefitsOverview';
 import PayrollHistory from '@/components/staff/salary/PayrollHistory';
 import SalaryHeader from '@/components/staff/salary/SalaryHeader';
 import SalaryOverview from '@/components/staff/salary/SalaryOverview';
-import TaxDocuments from '@/components/staff/salary/TaxDocuments';
 
 export default function SalaryPage() {
   return (
@@ -13,9 +12,8 @@ export default function SalaryPage() {
         <SalaryOverview />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <PayrollHistory />
-          <TaxDocuments />
+          <BenefitsOverview />
         </div>
-        <BenefitsOverview />
       </div>
     </div>
   );
