@@ -108,7 +108,7 @@ export class MigrationAIService {
         }
       });
 
-      let allExtractedData: ExtractedGymData = {
+      const allExtractedData: ExtractedGymData = {
         members: [],
         plans: [],
         payments: [],

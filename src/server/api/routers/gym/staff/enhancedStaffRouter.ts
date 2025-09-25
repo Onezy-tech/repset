@@ -12,10 +12,12 @@ import {
 } from "@/lib/validation/staff-validation";
 import {
     createLeaveRequest,
+    endStaffBreak,
     getAttendanceSummary,
     getCurrentAttendanceStatus,
     getStaffAttendanceRecords,
-    processLeaveRequest
+    processLeaveRequest,
+    startStaffBreak
 } from "@/server/services/gym/staff/attendanceService";
 import {
     createEnhancedStaffProfile,
@@ -2286,6 +2288,69 @@ export const enhancedStaffRouter = router({
                 },
                 {
                     operationName: "validateStaffProfileIntegrity",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    // Break Tracking
+    startBreak: protectedProcedure
+        .input(z.object({
+            gymId: z.string()
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Get staff profile for current user
+                    const staffProfile = await ctx.prisma.staffProfile.findFirst({
+                        where: { userId: ctx.user.id }
+                    });
+
+                    if (!staffProfile) {
+                        throw new Error("Staff profile not found");
+                    }
+
+                    const breakSession = await startStaffBreak(ctx, staffProfile.id, input.gymId);
+                    return createApiResponse(breakSession, "Break started successfully");
+                },
+                {
+                    operationName: "startBreak",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
+        }),
+
+    endBreak: protectedProcedure
+        .input(z.object({
+            gymId: z.string()
+        }))
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Get staff profile for current user
+                    const staffProfile = await ctx.prisma.staffProfile.findFirst({
+                        where: { userId: ctx.user.id }
+                    });
+
+                    if (!staffProfile) {
+                        throw new Error("Staff profile not found");
+                    }
+
+                    const breakSession = await endStaffBreak(ctx, staffProfile.id, input.gymId);
+                    return createApiResponse(breakSession, "Break ended successfully");
+                },
+                {
+                    operationName: "endBreak",
                     userId: ctx.user?.id,
                     requestId: ctx.requestId
                 }

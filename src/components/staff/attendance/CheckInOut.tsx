@@ -6,6 +6,9 @@ import { useUser } from '@clerk/nextjs';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { attendanceNotifications } from '../../../lib/attendance-notifications';
+import CheckInOutError from './CheckInOutError';
+import CheckInOutSkeleton from './CheckInOutSkeleton';
 
 export default function CheckInOut() {
   const params = useParams();
@@ -17,39 +20,123 @@ export default function CheckInOut() {
   const [breakTime, setBreakTime] = useState<Date | null>(null);
   const [isOnBreak, setIsOnBreak] = useState(false);
   const [todayHours, setTodayHours] = useState(0);
+  const [currentBreakDuration, setCurrentBreakDuration] = useState(0);
+  const [totalBreakTime, setTotalBreakTime] = useState(0);
+
+
 
   // Get current attendance status
-  const { data: attendanceStatus, refetch: refetchStatus } = api.gym.enhancedStaff.getCurrentAttendanceStatus.useQuery(
+  const {
+    data: attendanceStatus,
+    refetch: refetchStatus,
+    isLoading: isLoadingStatus,
+    error: statusError
+  } = api.gym.enhancedStaff.getCurrentAttendanceStatus.useQuery(
     { gymId },
-    { enabled: !!gymId && !!user }
+    {
+      enabled: !!gymId && !!user,
+      retry: (failureCount, error) => {
+        return failureCount < 2 && error.data?.code !== 'FORBIDDEN';
+      },
+      onError: (error) => {
+        attendanceNotifications.dataLoadError('attendance status', error.message);
+      }
+    }
   );
 
   // Check-in mutation
   const checkInMutation = api.gym.enhancedStaff.checkIn.useMutation({
-    onSuccess: (data: any) => {
+    onMutate: async () => {
+      // Optimistic update
       setIsCheckedIn(true);
-      setCheckInTime(data.attendanceRecord?.checkInTime || new Date());
-      toast.success('Successfully checked in');
+      setCheckInTime(new Date());
+    },
+    onSuccess: (data: any) => {
+      attendanceNotifications.checkInSuccess(data.attendanceRecord?.checkInTime || new Date());
       refetchStatus();
     },
     onError: (error: any) => {
-      toast.error(error.message || 'Failed to check in');
+      // Revert optimistic update
+      setIsCheckedIn(false);
+      setCheckInTime(null);
+      attendanceNotifications.checkInError(error.message);
     }
   });
 
   // Check-out mutation
   const checkOutMutation = api.gym.enhancedStaff.checkOut.useMutation({
+    onMutate: async () => {
+      // Store current state for potential rollback
+      return {
+        wasCheckedIn: isCheckedIn,
+        previousCheckInTime: checkInTime,
+        wasOnBreak: isOnBreak,
+        previousBreakTime: breakTime,
+      };
+    },
     onSuccess: (data: any) => {
       setIsCheckedIn(false);
       setCheckInTime(null);
       setIsOnBreak(false);
       setBreakTime(null);
       setTodayHours(data.workingSummary?.totalHours || 0);
-      toast.success(`Successfully checked out. Total hours: ${(data.workingSummary?.totalHours || 0).toFixed(2)}`);
+      attendanceNotifications.checkOutSuccess(data.workingSummary?.totalHours || 0);
+      refetchStatus();
+    },
+    onError: (error: any, variables, context) => {
+      // Revert optimistic update
+      if (context) {
+        setIsCheckedIn(context.wasCheckedIn);
+        setCheckInTime(context.previousCheckInTime);
+        setIsOnBreak(context.wasOnBreak);
+        setBreakTime(context.previousBreakTime);
+      }
+      attendanceNotifications.checkOutError(error.message);
+    }
+  });
+
+  // Start break mutation
+  const startBreakMutation = api.gym.enhancedStaff.startBreak.useMutation({
+    onMutate: async () => {
+      // Optimistic update
+      setIsOnBreak(true);
+      setBreakTime(new Date());
+    },
+    onSuccess: (data: any) => {
+      attendanceNotifications.breakStartSuccess();
       refetchStatus();
     },
     onError: (error: any) => {
-      toast.error(error.message || 'Failed to check out');
+      // Revert optimistic update
+      setIsOnBreak(false);
+      setBreakTime(null);
+      attendanceNotifications.breakStartError(error.message);
+    }
+  });
+
+  // End break mutation
+  const endBreakMutation = api.gym.enhancedStaff.endBreak.useMutation({
+    onMutate: async () => {
+      // Optimistic update - calculate duration before clearing
+      const duration = breakTime ? Math.floor((new Date().getTime() - breakTime.getTime()) / (1000 * 60)) : 0;
+      setTotalBreakTime(prev => prev + duration);
+      setIsOnBreak(false);
+      setBreakTime(null);
+      return { duration };
+    },
+    onSuccess: (data: any, variables, context) => {
+      const duration = data.data?.duration || context?.duration || 0;
+      attendanceNotifications.breakEndSuccess(duration);
+      refetchStatus();
+    },
+    onError: (error: any, variables, context) => {
+      // Revert optimistic update
+      if (context?.duration) {
+        setTotalBreakTime(prev => prev - context.duration);
+      }
+      setIsOnBreak(true);
+      setBreakTime(new Date());
+      attendanceNotifications.breakEndError(error.message);
     }
   });
 
@@ -59,8 +146,32 @@ export default function CheckInOut() {
       setIsCheckedIn(attendanceStatus.data.isCheckedIn);
       setCheckInTime(attendanceStatus.data.checkInTime || null);
       setTodayHours(attendanceStatus.data.todayHours);
+      setIsOnBreak(attendanceStatus.data.isOnBreak || false);
+      setBreakTime(attendanceStatus.data.currentBreakStartTime || null);
+      setTotalBreakTime(attendanceStatus.data.totalBreakTime || 0);
     }
   }, [attendanceStatus]);
+
+  // Real-time break duration update
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+
+    if (isOnBreak && breakTime) {
+      interval = setInterval(() => {
+        const now = new Date();
+        const duration = Math.floor((now.getTime() - breakTime.getTime()) / (1000 * 60));
+        setCurrentBreakDuration(duration);
+      }, 1000);
+    } else {
+      setCurrentBreakDuration(0);
+    }
+
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
+  }, [isOnBreak, breakTime]);
 
   const handleCheckIn = () => {
     if (!gymId) {
@@ -79,16 +190,27 @@ export default function CheckInOut() {
   };
 
   const handleBreak = () => {
+    if (!gymId) {
+      toast.error('Gym ID not found');
+      return;
+    }
+
     if (isOnBreak) {
-      setIsOnBreak(false);
-      setBreakTime(null);
-      toast.success('Break ended');
+      endBreakMutation.mutate({ gymId });
     } else {
-      setIsOnBreak(true);
-      setBreakTime(new Date());
-      toast.success('Break started');
+      startBreakMutation.mutate({ gymId });
     }
   };
+
+  // Handle loading state
+  if (isLoadingStatus) {
+    return <CheckInOutSkeleton />;
+  }
+
+  // Handle error state
+  if (statusError) {
+    return <CheckInOutError error={statusError} onRetry={() => refetchStatus()} />;
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
@@ -135,7 +257,9 @@ export default function CheckInOut() {
           {breakTime && (
             <div className="flex items-center justify-between p-4 bg-gray-800/30 rounded-lg">
               <div>
-                <p className="text-sm text-gray-400">Break Started</p>
+                <p className="text-sm text-gray-400">
+                  {isOnBreak ? 'Break Started' : 'Last Break'}
+                </p>
                 <p className="text-lg font-semibold text-white">
                   {breakTime.toLocaleTimeString('en-US', {
                     hour12: false,
@@ -143,6 +267,11 @@ export default function CheckInOut() {
                     minute: '2-digit'
                   })}
                 </p>
+                {isOnBreak && (
+                  <p className="text-sm text-yellow-400">
+                    Duration: {currentBreakDuration} min
+                  </p>
+                )}
               </div>
               <i className="ri-pause-circle-line text-xl text-yellow-400"></i>
             </div>
@@ -153,29 +282,59 @@ export default function CheckInOut() {
             {!isCheckedIn ? (
               <button
                 onClick={handleCheckIn}
-                className="w-full px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium whitespace-nowrap"
+                disabled={checkInMutation.isPending}
+                className="w-full px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <i className="ri-login-circle-line mr-2"></i>
-                Check In
+                {checkInMutation.isPending ? (
+                  <>
+                    <i className="ri-loader-4-line mr-2 animate-spin"></i>
+                    Checking In...
+                  </>
+                ) : (
+                  <>
+                    <i className="ri-login-circle-line mr-2"></i>
+                    Check In
+                  </>
+                )}
               </button>
             ) : (
               <div className="space-y-3">
                 <button
                   onClick={handleBreak}
-                  className={`w-full px-4 py-3 rounded-lg transition-colors font-medium whitespace-nowrap ${isOnBreak
+                  disabled={startBreakMutation.isPending || endBreakMutation.isPending}
+                  className={`w-full px-4 py-3 rounded-lg transition-colors font-medium whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${isOnBreak
                     ? 'bg-green-600 text-white hover:bg-green-700'
                     : 'bg-yellow-600 text-white hover:bg-yellow-700'
                     }`}
                 >
-                  <i className={`${isOnBreak ? 'ri-play-circle-line' : 'ri-pause-circle-line'} mr-2`}></i>
-                  {isOnBreak ? 'End Break' : 'Start Break'}
+                  {(startBreakMutation.isPending || endBreakMutation.isPending) ? (
+                    <>
+                      <i className="ri-loader-4-line mr-2 animate-spin"></i>
+                      {isOnBreak ? 'Ending...' : 'Starting...'}
+                    </>
+                  ) : (
+                    <>
+                      <i className={`${isOnBreak ? 'ri-play-circle-line' : 'ri-pause-circle-line'} mr-2`}></i>
+                      {isOnBreak ? 'End Break' : 'Start Break'}
+                    </>
+                  )}
                 </button>
                 <button
                   onClick={handleCheckOut}
-                  className="w-full px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium whitespace-nowrap"
+                  disabled={checkOutMutation.isPending}
+                  className="w-full px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <i className="ri-logout-circle-line mr-2"></i>
-                  Check Out
+                  {checkOutMutation.isPending ? (
+                    <>
+                      <i className="ri-loader-4-line mr-2 animate-spin"></i>
+                      Checking Out...
+                    </>
+                  ) : (
+                    <>
+                      <i className="ri-logout-circle-line mr-2"></i>
+                      Check Out
+                    </>
+                  )}
                 </button>
               </div>
             )}
@@ -207,7 +366,10 @@ export default function CheckInOut() {
             <div>
               <p className="text-sm text-gray-400">Break Time</p>
               <p className="text-lg font-semibold text-white">
-                {breakTime ? `${Math.floor((new Date().getTime() - breakTime.getTime()) / (1000 * 60))} min` : '0 min'}
+                {isOnBreak
+                  ? `${currentBreakDuration} min (active)`
+                  : `${totalBreakTime} min (total)`
+                }
               </p>
             </div>
             <i className="ri-pause-circle-line text-xl text-yellow-400"></i>

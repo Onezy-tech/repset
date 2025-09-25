@@ -3,13 +3,23 @@
 import { api } from "@/trpc";
 import { useMemo } from "react";
 
-export function useSubscriptionStatus() {
-    const { data: subscriptionData, isLoading } = api.platform.subscription.getMy.useQuery();
-    const { data: multiGymData } = api.platform.subscription.getMultiGymStatus.useQuery();
+interface UseSubscriptionStatusOptions {
+    enabled?: boolean;
+}
+
+export function useSubscriptionStatus(options: UseSubscriptionStatusOptions = {}) {
+    const { enabled = true } = options;
+
+    const { data: subscriptionData, isLoading } = api.platform.subscription.getMy.useQuery(undefined, {
+        enabled
+    });
+    const { data: multiGymData } = api.platform.subscription.getMultiGymStatus.useQuery(undefined, {
+        enabled
+    });
 
     const status = useMemo(() => {
         const subscription = multiGymData?.data?.subscription;
-        
+
         if (!subscription) {
             return {
                 hasSubscription: false,
@@ -26,9 +36,9 @@ export function useSubscriptionStatus() {
         // Calculate trial remaining days
         const trialEndDate = subscription.trialEndDate ? new Date(subscription.trialEndDate) : null;
         const today = new Date();
-        const trialRemainingDays = trialEndDate ? 
+        const trialRemainingDays = trialEndDate ?
             Math.max(0, Math.ceil((trialEndDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))) : 0;
-        
+
         const isTrialExpiring = subscription.trialStatus === "ACTIVE" && trialRemainingDays <= 3 && trialRemainingDays > 0;
         const isTrialExpired = subscription.trialStatus === "EXPIRED";
 

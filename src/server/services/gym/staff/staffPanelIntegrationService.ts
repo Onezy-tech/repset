@@ -6,7 +6,8 @@
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { ServiceContext } from "@/types/service";
 import { AttendanceCheckData, AttendanceRecord, AttendanceStatus } from "@/types/staff-attendance";
-import { getCurrentAttendanceStatus, recordCheckIn, recordCheckOut } from "./attendanceService";
+import { getCurrentAttendanceStatus } from "./attendanceService";
+import { recordCheckInWithRealtime, recordCheckOutWithRealtime } from "./realtimeAttendanceService";
 
 /**
  * Staff panel check-in with admin dashboard integration
@@ -31,7 +32,7 @@ export async function staffPanelCheckIn(
                 notes
             };
 
-            const attendanceRecord = await recordCheckIn(ctx, checkData);
+            const attendanceRecord = await recordCheckInWithRealtime(ctx, checkData);
 
             // Emit real-time update for admin dashboard
             await emitAttendanceUpdate(ctx, gymId, staffId, 'CHECK_IN', attendanceRecord);
@@ -77,7 +78,7 @@ export async function staffPanelCheckOut(
                 notes
             };
 
-            const attendanceRecord = await recordCheckOut(ctx, checkData);
+            const attendanceRecord = await recordCheckOutWithRealtime(ctx, checkData);
 
             // Emit real-time update for admin dashboard
             await emitAttendanceUpdate(ctx, gymId, staffId, 'CHECK_OUT', attendanceRecord);
