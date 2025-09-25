@@ -558,7 +558,6 @@ model Gym {
   MemberInvite           MemberInvite[]
   StaffInvite            StaffInvite[]
   supportTickets         SupportTicket[]         @relation("GymSupportTickets") // Support tickets for this gym
-  bridgeDevices          BridgeDevice[] // Bridge devices associated with this gym
   fingerprintEnrollments FingerprintEnrollment[] // Fingerprint enrollments for this gym
   SecurityAuditLog       SecurityAuditLog[]
   PaymentMethodConfig    PaymentMethodConfig[]
@@ -568,8 +567,8 @@ model Gym {
   StaffPaymentRecord     StaffPaymentRecord[]
 
   // Migration system relations
-  migrationRequests MigrationRequest[] // Migration requests targeting this gym
-
+  migrationRequests  MigrationRequest[] // Migration requests targeting this gym
+  
   // Enhanced Bridge system relations
   bridgeDeployment BridgeDeployment? // Enhanced bridge deployment for this gym
 
@@ -1480,47 +1479,27 @@ model Attendance {
   updatedAt         DateTime           @updatedAt // Last update time
   staffProfileId    String? // Staff who recorded this (if manual)
   StaffProfile      StaffProfile?      @relation(fields: [staffProfileId], references: [id])
-  bridgeDeviceId    String? // Bridge device that recorded this (if applicable)
-  bridgeDevice      BridgeDevice?      @relation(fields: [bridgeDeviceId], references: [id])
 
   // Indexes for performance optimization
   @@index([userId, checkInAt]) // Optimize member attendance history
   @@index([gymId, checkInAt]) // Optimize gym attendance reports
   @@index([classId, userId]) // Optimize class attendance lookup
   @@index([staffProfileId]) // Optimize staff-recorded attendance
-  @@index([bridgeDeviceId]) // Optimize bridge device attendance lookup
   // Dashboard performance indexes
   @@index([gymId, checkInAt, userId]) // Optimize daily attendance counts and patterns
   @@index([checkInAt]) // Optimize time-based attendance queries for charts
 }
 
-model BridgeDevice {
-  id        String   @id @default(cuid())
-  deviceId  String   @unique
-  deviceKey String
-  hostname  String
-  platform  String
-  version   String
-  tier      String
-  status    String   @default("PAIRED")
-  gymId     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  gym                    Gym                     @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  events                 Attendance[]
-  fingerprintEnrollments FingerprintEnrollment[]
-}
 
 // Model to store fingerprint templates and associate them with users
 model FingerprintEnrollment {
-  id             String       @id @default(cuid())
-  userId         String // User who owns this fingerprint
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gymId          String // Gym where this fingerprint is enrolled
-  gym            Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  bridgeDeviceId String // Device that enrolled this fingerprint
-  bridgeDevice   BridgeDevice @relation(fields: [bridgeDeviceId], references: [id], onDelete: Cascade)
+  id           String @id @default(cuid())
+  userId       String // User who owns this fingerprint
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymId        String // Gym where this fingerprint is enrolled
+  gym          Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  deploymentId String // Bridge deployment that enrolled this fingerprint
+  deployment   BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
 
   // Fingerprint data
   externalUserId      String // Hardware-specific user ID (from fingerprint device)
@@ -1534,10 +1513,11 @@ model FingerprintEnrollment {
   isActive   Boolean   @default(true)
   enrolledBy String? // Staff member who helped with enrollment
 
-  // Ensure unique fingerprint per device per gym
-  @@unique([externalUserId, bridgeDeviceId])
+  // Ensure unique fingerprint per deployment per gym
+  @@unique([externalUserId, deploymentId])
   @@index([userId, gymId])
   @@index([externalUserId])
+  @@index([deploymentId])
 }
 
 // === DATA MIGRATION SYSTEM ===
@@ -1757,9 +1737,10 @@ model BridgeDeployment {
   pendingActions Json?        @map("pending_actions")
 
   // Relations
-  devices   BridgeDeviceNew[]
-  events    BridgeEventNew[]
-  analytics BridgeAnalytics[]
+  devices                BridgeDevice[]
+  events                 BridgeEvent[]
+  analytics              BridgeAnalytics[]
+  fingerprintEnrollments FingerprintEnrollment[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1771,8 +1752,8 @@ model BridgeDeployment {
   @@map("bridge_deployments")
 }
 
-// Enhanced Connected devices managed by bridge (discovered hardware)
-model BridgeDeviceNew {
+// Connected devices managed by bridge (discovered hardware)
+model BridgeDevice {
   id              String           @id @default(cuid())
   deploymentId    String           @map("deployment_id")
   deployment      BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
@@ -1791,11 +1772,11 @@ model BridgeDeviceNew {
   @@index([deploymentId])
   @@index([status])
   @@index([ipAddress])
-  @@map("bridge_devices_new")
+  @@map("bridge_devices")
 }
 
-// Enhanced Events processed by bridge (access events from devices)
-model BridgeEventNew {
+// Events processed by bridge (access events from devices)
+model BridgeEvent {
   id             String           @id @default(cuid())
   deploymentId   String           @map("deployment_id")
   deployment     BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
@@ -1817,7 +1798,7 @@ model BridgeEventNew {
   @@index([userId])
   @@index([status])
   @@index([deploymentId, timestamp])
-  @@map("bridge_events_new")
+  @@map("bridge_events")
 }
 
 // Bridge analytics (aggregated metrics)
