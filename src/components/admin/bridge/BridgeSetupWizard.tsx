@@ -57,7 +57,7 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
   const createDeploymentMutation = api.bridgeManagement.createBridgeDeployment.useMutation({
     onSuccess: (data) => {
       setDeploymentId(data.deployment.id);
-      setPairCode(data.deployment.pairCode);
+      setPairCode(data.deployment.pairCode || "");
       setCurrentStep('installation');
       setProgress(60);
       toast.success("Bridge deployment created successfully!");

@@ -263,8 +263,28 @@ service:
         Push-Location $BridgeDir
         try {
             Write-Info "Pairing with code: $($PairCode.Substring(0,4))****"
+            
+            # First attempt to pair
             $PairOutput = & ".\gym-door-bridge.exe" pair --pair-code $PairCode --config ".\config.yaml" --timeout 90 2>&1
             
+            # If pairing fails because device is already paired, unpair first
+            if ($LASTEXITCODE -ne 0 -and $PairOutput -match "already paired") {
+                Write-Info "Device already paired - unpairing first..."
+                $UnpairOutput = & ".\gym-door-bridge.exe" unpair --force --config ".\config.yaml" 2>&1
+                
+                if ($LASTEXITCODE -eq 0) {
+                    Write-Success "Successfully unpaired existing connection"
+                    Start-Sleep -Seconds 2
+                    
+                    # Retry pairing after unpair
+                    Write-Info "Re-attempting pairing with fresh code..."
+                    $PairOutput = & ".\gym-door-bridge.exe" pair --pair-code $PairCode --config ".\config.yaml" --timeout 90 2>&1
+                } else {
+                    Write-Warning "Unpair failed: $UnpairOutput"
+                }
+            }
+            
+            # Check final pairing result
             if ($LASTEXITCODE -eq 0) {
                 Write-Success "Bridge paired successfully!"
                 Write-Info "Device ready for connection"

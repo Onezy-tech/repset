@@ -246,6 +246,24 @@ sc.exe failureflag $ServiceName 1
             Write-Info "Attempting to pair with code: $PairCode"
             $PairResult = & ".\gym-door-bridge.exe" pair --pair-code $PairCode --config ".\config.yaml" --timeout 60 2>&1
             
+            # If pairing fails because device is already paired, unpair first
+            if ($LASTEXITCODE -ne 0 -and $PairResult -match "already paired") {
+                Write-Info "Device already paired - unpairing first..."
+                $UnpairResult = & ".\gym-door-bridge.exe" unpair --force --config ".\config.yaml" 2>&1
+                
+                if ($LASTEXITCODE -eq 0) {
+                    Write-Success "Successfully unpaired existing connection"
+                    Start-Sleep -Seconds 2
+                    
+                    # Retry pairing after unpair
+                    Write-Info "Re-attempting pairing with fresh code..."
+                    $PairResult = & ".\gym-door-bridge.exe" pair --pair-code $PairCode --config ".\config.yaml" --timeout 60 2>&1
+                } else {
+                    Write-Warning "Unpair failed: $UnpairResult"
+                }
+            }
+            
+            # Check final pairing result
             if ($LASTEXITCODE -eq 0) {
                 Write-Success "Bridge paired successfully!"
                 Write-Info "Output: $PairResult"
