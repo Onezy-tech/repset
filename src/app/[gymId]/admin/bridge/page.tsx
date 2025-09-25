@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import SimpleBridgeManagement from '@/components/admin/bridge/SimpleBridgeManagement';
+import MasterBridgeManagement from '@/components/admin/bridge/MasterBridgeManagement';
 
 interface Props {
   params: Promise<{
@@ -17,7 +17,7 @@ export default async function BridgeManagementPage({ params }: Props) {
 
   return (
     <div className="container mx-auto py-6 px-4">
-      <SimpleBridgeManagement gymId={gymId} />
+      <MasterBridgeManagement gymId={gymId} />
     </div>
   );
 }
