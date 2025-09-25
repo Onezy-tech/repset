@@ -102,12 +102,12 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
   }, [bridgeDeployment, isWaiting, onComplete]);
 
   const steps = [
-    { key: 'welcome', title: 'Welcome', description: 'Introduction to bridge setup' },
-    { key: 'prerequisites', title: 'Prerequisites', description: 'System requirements' },
-    { key: 'deployment', title: 'Create Deployment', description: 'Generate bridge credentials' },
-    { key: 'installation', title: 'Install Bridge', description: 'Run installation command' },
-    { key: 'connection', title: 'Wait for Connection', description: 'Bridge connecting to platform' },
-    { key: 'complete', title: 'Complete', description: 'Setup finished successfully' }
+    { key: 'welcome', title: 'Step 1: Overview', description: 'What we\'ll set up together', number: 1 },
+    { key: 'prerequisites', title: 'Step 2: Requirements', description: 'Check you have everything needed', number: 2 },
+    { key: 'deployment', title: 'Step 3: Create Connection', description: 'Generate secure bridge credentials', number: 3 },
+    { key: 'installation', title: 'Step 4: Install Software', description: 'Get command to run on your computer', number: 4 },
+    { key: 'connection', title: 'Step 5: Connect Bridge', description: 'Wait for bridge to come online', number: 5 },
+    { key: 'complete', title: '✅ Setup Complete!', description: 'Your gym is now connected', number: 6 }
   ];
 
   const getStepProgress = (step: SetupStep) => {

@@ -161,221 +161,185 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
 
   return (
     <div className="space-y-6">
-      {/* Header with Real-time Status */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-white">Bridge Management</h2>
-          <p className="text-gray-400">Manage IoT bridge deployment and connected devices</p>
-        </div>
-        <div className="flex items-center gap-3">
+      {/* Simple Status Header */}
+      <div className="text-center space-y-3">
+        <div className="flex items-center justify-center gap-3">
           {bridgeDeployment?.deployment && (
             <>
-              <div className="flex items-center gap-2">
-                {getStatusIcon(bridgeDeployment.deployment.status)}
-                <Badge variant="outline" className={getStatusColor(bridgeDeployment.deployment.status)}>
-                  {bridgeDeployment.deployment.status?.toUpperCase()}
-                </Badge>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setAutoRefresh(!autoRefresh)}
-                className={autoRefresh ? "text-green-400 border-green-400" : "text-gray-400 border-gray-400"}
-              >
-                <Activity className="h-4 w-4 mr-1" />
-                {autoRefresh ? "Live" : "Paused"}
-              </Button>
+              {getStatusIcon(bridgeDeployment.deployment.status)}
+              <h2 className="text-2xl font-bold text-white">
+                Bridge is {bridgeDeployment.deployment.status?.toUpperCase()}
+              </h2>
             </>
           )}
         </div>
+        <p className="text-gray-400">
+          {bridgeDeployment?.deployment?.status === 'active' 
+            ? "Your gym is connected and ready for member check-ins"
+            : "Managing your bridge connection and devices"
+          }
+        </p>
+        
+        {bridgeDeployment?.deployment && (
+          <div className="flex items-center justify-center gap-4">
+            <Badge variant="outline" className={getStatusColor(bridgeDeployment.deployment.status)}>
+              {bridgeDeployment.deployment.status?.toUpperCase()}
+            </Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setAutoRefresh(!autoRefresh)}
+              className={autoRefresh ? "text-green-400 border-green-400" : "text-gray-400 border-gray-400"}
+            >
+              <Activity className="h-4 w-4 mr-1" />
+              {autoRefresh ? "Live Updates" : "Updates Paused"}
+            </Button>
+          </div>
+        )}
       </div>
 
-      <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 bg-gray-800">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="installation">Installation</TabsTrigger>
+      {/* Priority Actions Based on Status */}
+      {bridgeDeployment?.deployment?.status === 'active' && (
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Quick Actions */}
+          <Card className="bg-gray-900 border-gray-700">
+            <CardHeader>
+              <CardTitle className="text-white flex items-center gap-2">
+                <Settings className="h-5 w-5" />
+                Quick Actions
+              </CardTitle>
+              <CardDescription>Most common bridge management tasks</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button
+                onClick={() => handleBridgeAction('status')}
+                disabled={remoteBridgeActionMutation.isPending}
+                variant="outline"
+                className="w-full justify-start"
+              >
+                <Activity className="h-4 w-4 mr-2" />
+                Check Bridge Status
+              </Button>
+              
+              <Button
+                onClick={() => handleBridgeAction('restart')}
+                disabled={remoteBridgeActionMutation.isPending}
+                variant="outline"
+                className="w-full justify-start"
+              >
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Restart Bridge Service
+              </Button>
+              
+              <Button
+                onClick={handleGenerateInstaller}
+                disabled={isGenerating}
+                variant="outline"
+                className="w-full justify-start"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Generate New Installer
+              </Button>
+            </CardContent>
+          </Card>
+          
+          {/* Current Status */}
+          <Card className="bg-gray-900 border-gray-700">
+            <CardHeader>
+              <CardTitle className="text-white flex items-center gap-2">
+                <Monitor className="h-5 w-5" />
+                Current Status
+              </CardTitle>
+              <CardDescription>Real-time bridge information</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <div className="text-sm text-gray-400">Status</div>
+                  <Badge variant="outline" className={getStatusColor(bridgeDeployment.deployment.status)}>
+                    {bridgeDeployment.deployment.status?.toUpperCase()}
+                  </Badge>
+                </div>
+                
+                <div>
+                  <div className="text-sm text-gray-400">Last Seen</div>
+                  <div className="text-sm text-white">
+                    {bridgeDeployment.deployment.lastHeartbeat 
+                      ? new Date(bridgeDeployment.deployment.lastHeartbeat).toLocaleTimeString()
+                      : "Never"
+                    }
+                  </div>
+                </div>
+                
+                <div>
+                  <div className="text-sm text-gray-400">Device ID</div>
+                  <div className="flex items-center gap-2">
+                    <code className="text-xs text-gray-300 font-mono bg-gray-800 px-2 py-1 rounded">
+                      {bridgeDeployment.deployment.deviceId?.slice(-8)}
+                    </code>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard(bridgeDeployment.deployment?.deviceId || "", "Device ID")}
+                    >
+                      <Copy className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </div>
+                
+                <div>
+                  <div className="text-sm text-gray-400">Pair Code</div>
+                  <div className="flex items-center gap-2">
+                    <code className="text-xs text-blue-400 font-mono bg-gray-800 px-2 py-1 rounded">
+                      {bridgeDeployment.deployment.pairCode}
+                    </code>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard(bridgeDeployment.deployment?.pairCode || "", "Pair Code")}
+                    >
+                      <Copy className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+      
+      {/* Advanced Options - Expandable */}
+      <Tabs defaultValue="devices" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 bg-gray-800">
+          <TabsTrigger value="devices">Connected Devices</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="management">Management</TabsTrigger>
+          <TabsTrigger value="advanced">Advanced</TabsTrigger>
         </TabsList>
 
-        {/* Overview Tab */}
-        <TabsContent value="overview" className="space-y-6">
-          {!bridgeDeployment?.deployment ? (
-            // No deployment - Setup Flow
-            <div className="space-y-6">
-              <Alert className="border-blue-500/20 bg-blue-500/10">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>
-                  No bridge deployment found. Create one to connect your gym's biometric devices.
-                </AlertDescription>
-              </Alert>
-
-              <Card className="bg-gray-900 border-gray-700">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-white">
-                    <Server className="h-5 w-5" />
-                    Bridge Setup Wizard
-                  </CardTitle>
-                  <CardDescription>
-                    Follow these steps to deploy and configure your bridge
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${setupStep >= 1 ? 'bg-blue-600' : 'bg-gray-600'}`}>
-                        {setupStep > 1 ? <CheckCircle className="h-4 w-4" /> : "1"}
-                      </div>
-                      <span className={setupStep >= 1 ? 'text-white' : 'text-gray-400'}>Create Bridge Deployment</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${setupStep >= 2 ? 'bg-blue-600' : 'bg-gray-600'}`}>
-                        {setupStep > 2 ? <CheckCircle className="h-4 w-4" /> : "2"}
-                      </div>
-                      <span className={setupStep >= 2 ? 'text-white' : 'text-gray-400'}>Generate Installation Script</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${setupStep >= 3 ? 'bg-blue-600' : 'bg-gray-600'}`}>
-                        {setupStep > 3 ? <CheckCircle className="h-4 w-4" /> : "3"}
-                      </div>
-                      <span className={setupStep >= 3 ? 'text-white' : 'text-gray-400'}>Install and Connect Bridge</span>
-                    </div>
-                  </div>
-
-                  <Button 
-                    onClick={handleCreateDeployment}
-                    disabled={createDeploymentMutation.isPending}
-                    className="w-full bg-blue-600 hover:bg-blue-700"
-                    size="lg"
-                  >
-                    {createDeploymentMutation.isPending ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                        Creating Deployment...
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Bridge Setup
-                      </>
-                    )}
-                  </Button>
-
-                  <Button 
-                    variant="outline"
-                    onClick={() => setShowSetupGuide(true)}
-                    className="w-full"
-                  >
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    View Setup Guide
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
-          ) : (
-            // Bridge exists - Status Dashboard
-            <div className="grid gap-6">
-              {/* Main Status Card */}
-              <Card className="bg-gray-900 border-gray-700">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-white">Bridge Status</CardTitle>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => refetch()}
-                        disabled={isLoading}
-                      >
-                        <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-                      </Button>
-                    </div>
-                  </div>
-                  <CardDescription>
-                    Real-time status of your bridge deployment
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        {getStatusIcon(bridgeDeployment.deployment.status)}
-                        <span className="text-sm text-gray-400">Status</span>
-                      </div>
-                      <Badge variant="outline" className={getStatusColor(bridgeDeployment.deployment.status)}>
-                        {bridgeDeployment.deployment.status?.toUpperCase()}
-                      </Badge>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Monitor className="h-4 w-4 text-gray-400" />
-                        <span className="text-sm text-gray-400">Device ID</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <code className="text-xs text-gray-300 font-mono bg-gray-800 px-2 py-1 rounded">
-                          {bridgeDeployment.deployment.deviceId?.slice(-12)}
-                        </code>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => copyToClipboard(bridgeDeployment.deployment?.deviceId || "", "Device ID")}
-                        >
-                          <Copy className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Settings className="h-4 w-4 text-gray-400" />
-                        <span className="text-sm text-gray-400">Pair Code</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <code className="text-xs text-blue-400 font-mono bg-gray-800 px-2 py-1 rounded">
-                          {bridgeDeployment.deployment.pairCode}
-                        </code>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => copyToClipboard(bridgeDeployment.deployment?.pairCode || "", "Pair Code")}
-                        >
-                          <Copy className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4 text-gray-400" />
-                        <span className="text-sm text-gray-400">Last Seen</span>
-                      </div>
-                      <span className="text-sm text-white">
-                        {bridgeDeployment.deployment.lastHeartbeat 
-                          ? new Date(bridgeDeployment.deployment.lastHeartbeat).toLocaleTimeString()
-                          : "Never"
-                        }
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
+        {/* Connected Devices Tab */}
+        <TabsContent value="devices" className="space-y-6">
+          {bridgeDeployment?.deployment ? (
+            <>
               {/* Connected Devices */}
-              {bridgeDeployment.deployment.devices && bridgeDeployment.deployment.devices.length > 0 && (
+              {bridgeDeployment.deployment.devices && bridgeDeployment.deployment.devices.length > 0 ? (
                 <Card className="bg-gray-900 border-gray-700">
                   <CardHeader>
-                    <CardTitle className="text-white">Connected Devices</CardTitle>
+                    <CardTitle className="text-white flex items-center gap-2">
+                      <Monitor className="h-5 w-5" />
+                      Connected Devices ({bridgeDeployment.deployment.devices.length})
+                    </CardTitle>
                     <CardDescription>
-                      Biometric devices discovered by the bridge
+                      Biometric devices discovered and connected by your bridge
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
                       {bridgeDeployment.deployment.devices.map((device: any, index: number) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                        <div key={index} className="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
                           <div className="flex items-center gap-3">
-                            <Monitor className="h-5 w-5 text-blue-400" />
+                            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                              <Monitor className="h-5 w-5" />
+                            </div>
                             <div>
                               <div className="text-sm font-medium text-white">{device.deviceType}</div>
                               <div className="text-xs text-gray-400">{device.ipAddress}:{device.port}</div>
@@ -389,29 +353,49 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
                     </div>
                   </CardContent>
                 </Card>
-              )}
-
-              {/* No Devices Found - Helpful Message */}
-              {bridgeDeployment.deployment.status === 'active' && 
-               (!bridgeDeployment.deployment.devices || bridgeDeployment.deployment.devices.length === 0) && (
+              ) : (
                 <Card className="bg-gray-900 border-gray-700 border-dashed">
-                  <CardContent className="p-6 text-center">
-                    <Monitor className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-white mb-2">No Devices Found</h3>
-                    <p className="text-gray-400 mb-4">
-                      The bridge is active but hasn't discovered any biometric devices yet.
+                  <CardContent className="p-8 text-center">
+                    <Monitor className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-xl font-medium text-white mb-3">✨ No Devices Detected</h3>
+                    <p className="text-gray-400 mb-6 max-w-md mx-auto">
+                      Your bridge is active but hasn't discovered any biometric devices on your network yet.
                     </p>
-                    <div className="text-sm text-gray-500 space-y-1">
-                      <p>This is normal! Your gym can still operate with:</p>
-                      <ul className="list-disc list-inside space-y-1">
-                        <li>QR code check-ins via mobile app</li>
-                        <li>Manual staff check-ins</li>
-                        <li>Web portal member access</li>
-                      </ul>
+                    
+                    <div className="bg-blue-900/20 rounded-lg p-4 border border-blue-500/20 mb-4">
+                      <h4 className="font-medium text-blue-300 mb-2">💫 This is completely normal!</h4>
+                      <p className="text-sm text-blue-200">
+                        Your gym can operate perfectly with QR codes, web check-ins, and manual staff check-ins.
+                        Biometric devices will appear here automatically when connected.
+                      </p>
+                    </div>
+                    
+                    <div className="text-sm text-gray-500 space-y-2">
+                      <div className="font-medium text-gray-300 mb-2">Your members can check in using:</div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                          <span>QR codes on mobile app</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                          <span>Web portal access</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                          <span>Manual staff check-ins</span>
+                        </div>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
               )}
+            </>
+          ) : (
+            <div className="text-center py-8">
+              <Monitor className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-white mb-2">No Bridge Deployed</h3>
+              <p className="text-gray-400">Set up your bridge first to see connected devices</p>
             </div>
           )}
         </TabsContent>
@@ -564,8 +548,8 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
           )}
         </TabsContent>
 
-        {/* Management Tab */}
-        <TabsContent value="management" className="space-y-6">
+        {/* Advanced Tab */}
+        <TabsContent value="advanced" className="space-y-6">
           {bridgeDeployment?.deployment ? (
             <div className="space-y-4">
               <Card className="bg-gray-900 border-gray-700">

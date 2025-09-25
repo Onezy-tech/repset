@@ -10,7 +10,13 @@ import {
   Zap,
   BookOpen,
   RefreshCw,
-  ExternalLink
+  ExternalLink,
+  Download,
+  Monitor,
+  Play,
+  CheckCircle,
+  AlertCircle,
+  Clock
 } from "lucide-react";
 import { api } from "@/trpc";
 
@@ -47,113 +53,241 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
     );
   }
 
-  // Show setup wizard for first-time users
-  const shouldShowSetup = !bridgeDeployment?.deployment;
+  // Determine current status and what to show
+  const deployment = bridgeDeployment?.deployment;
+  const isFirstTime = !deployment;
+  const isPending = deployment?.status === 'pending';
+  const isActive = deployment?.status === 'active';
+  const hasIssues = deployment?.status === 'offline' || deployment?.status === 'error';
 
   return (
-    <div className="space-y-6">
-      {/* Header with Quick Actions */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-white">Bridge Management</h1>
-          <p className="text-gray-400">
-            Connect your gym's biometric devices to the RepSet platform
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          {shouldShowSetup ? (
-            <Button
-              onClick={() => setShowSetupWizard(true)}
-              className="bg-blue-600 hover:bg-blue-700"
-              size="lg"
-            >
-              <Zap className="h-4 w-4 mr-2" />
-              Quick Setup
-            </Button>
-          ) : (
-            <>
-              <Button
-                variant="outline"
-                onClick={() => setShowSetupWizard(true)}
-                size="sm"
-              >
-                <Settings className="h-4 w-4 mr-1" />
-                Setup Wizard
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setShowQuickActions(true)}
-                size="sm"
-              >
-                <BookOpen className="h-4 w-4 mr-1" />
-                Documentation
-              </Button>
-            </>
-          )}
-        </div>
+    <div className="space-y-8">
+      {/* Clear Status Header */}
+      <div className="text-center space-y-4">
+        <h1 className="text-3xl font-bold text-white">RepSet Bridge Setup</h1>
+        <p className="text-xl text-gray-300">
+          Connect your gym's devices to enable automated member check-ins
+        </p>
       </div>
 
-      {/* Real-time Notifications */}
-      <BridgeNotifications 
-        gymId={gymId}
-        bridgeStatus={bridgeDeployment?.deployment?.status}
-        lastHeartbeat={bridgeDeployment?.deployment?.lastHeartbeat?.toISOString()}
-        onStatusChange={(status) => {
-          console.log(`Bridge status changed to: ${status}`);
-          refetch();
-        }}
-      />
-
-      {/* Main Bridge Management Interface */}
-      {shouldShowSetup ? (
-        // First-time setup experience
-        <div className="space-y-6">
-          <Card className="bg-gradient-to-r from-blue-900/20 to-purple-900/20 border-blue-500/20">
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl text-white">
-                Welcome to RepSet Bridge
-              </CardTitle>
-              <CardDescription className="text-lg">
-                Let's get your gym connected in just a few minutes
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="text-center space-y-4">
-              <p className="text-gray-300">
-                The RepSet Bridge connects your biometric devices and enables automated member check-ins.
-                Even without biometric devices, you'll get QR code scanning and web portal access.
-              </p>
-              <div className="flex justify-center gap-4">
-                <Button
-                  onClick={() => setShowSetupWizard(true)}
-                  className="bg-blue-600 hover:bg-blue-700"
-                  size="lg"
-                >
-                  <Zap className="h-5 w-5 mr-2" />
-                  Start Setup Wizard
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowQuickActions(true)}
-                >
-                  <BookOpen className="h-4 w-4 mr-2" />
-                  View Documentation
-                </Button>
+      {/* Step-by-Step Status Display */}
+      {isFirstTime && (
+        <Card className="bg-gradient-to-r from-green-900/20 to-blue-900/20 border-green-500/30">
+          <CardHeader className="text-center pb-4">
+            <CardTitle className="text-2xl text-white flex items-center justify-center gap-3">
+              <Zap className="h-8 w-8 text-green-400" />
+              Step 1: Start Bridge Setup
+            </CardTitle>
+            <CardDescription className="text-lg text-gray-300">
+              Click the button below to begin the 3-step setup process
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-center space-y-6">
+            <div className="bg-gray-800/50 rounded-lg p-6 space-y-4">
+              <h3 className="text-lg font-semibold text-white">What this will do:</h3>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto">
+                    <Settings className="h-6 w-6" />
+                  </div>
+                  <p className="text-sm text-gray-300">Create secure connection</p>
+                </div>
+                <div className="space-y-2">
+                  <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto">
+                    <Download className="h-6 w-6" />
+                  </div>
+                  <p className="text-sm text-gray-300">Generate installer</p>
+                </div>
+                <div className="space-y-2">
+                  <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto">
+                    <Monitor className="h-6 w-6" />
+                  </div>
+                  <p className="text-sm text-gray-300">Connect your devices</p>
+                </div>
               </div>
-            </CardContent>
-          </Card>
-        </div>
-      ) : (
-        // Enhanced management interface for existing deployments
-        <EnhancedBridgeManagement gymId={gymId} />
+            </div>
+            
+            <Button
+              onClick={() => setShowSetupWizard(true)}
+              className="bg-green-600 hover:bg-green-700"
+              size="lg"
+            >
+              <Play className="h-5 w-5 mr-2" />
+              Start 3-Step Setup
+            </Button>
+            
+            <div className="text-sm text-gray-400">
+              Takes about 5 minutes • Works with or without biometric devices
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Pending Status - Clear Next Steps */}
+      {isPending && (
+        <Card className="bg-gradient-to-r from-yellow-900/20 to-orange-900/20 border-yellow-500/30">
+          <CardHeader className="text-center pb-4">
+            <CardTitle className="text-2xl text-white flex items-center justify-center gap-3">
+              <Clock className="h-8 w-8 text-yellow-400" />
+              Step 2: Install Bridge Software
+            </CardTitle>
+            <CardDescription className="text-lg text-gray-300">
+              Your bridge is ready - now install it on your gym's computer
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="bg-yellow-900/20 rounded-lg p-4 border border-yellow-500/20">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="h-5 w-5 text-yellow-400 mt-0.5 flex-shrink-0" />
+                <div>
+                  <h4 className="font-semibold text-yellow-300 mb-2">Ready for Installation</h4>
+                  <p className="text-sm text-gray-300 mb-3">
+                    Your bridge deployment is created and waiting for installation. Follow the steps below to complete setup.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white">📋 What You Need:</h3>
+                <ul className="space-y-2 text-sm text-gray-300">
+                  <li className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                    Windows computer at your gym
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                    Administrator access
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                    Internet connection
+                  </li>
+                </ul>
+              </div>
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white">⏱️ Time Required:</h3>
+                <p className="text-sm text-gray-300">About 2-3 minutes</p>
+                <p className="text-xs text-gray-400">
+                  The installer handles everything automatically including pairing and permissions
+                </p>
+              </div>
+            </div>
+
+            <div className="text-center">
+              <Button
+                onClick={() => setShowSetupWizard(true)}
+                className="bg-yellow-600 hover:bg-yellow-700"
+                size="lg"
+              >
+                <Download className="h-5 w-5 mr-2" />
+                Get Installation Command
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Active Status - Management Interface */}
+      {isActive && (
+        <Card className="bg-gradient-to-r from-green-900/20 to-emerald-900/20 border-green-500/30">
+          <CardHeader className="text-center pb-4">
+            <CardTitle className="text-2xl text-white flex items-center justify-center gap-3">
+              <CheckCircle className="h-8 w-8 text-green-400" />
+              ✅ Bridge Active & Connected
+            </CardTitle>
+            <CardDescription className="text-lg text-green-300">
+              Your gym is now connected to the RepSet platform
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="text-center space-y-4">
+              <div className="bg-green-900/20 rounded-lg p-4 border border-green-500/20">
+                <h4 className="font-semibold text-green-300 mb-2">🎉 Setup Complete!</h4>
+                <p className="text-sm text-gray-300">
+                  Your bridge is running and ready to handle member check-ins. 
+                  You can now manage devices and view analytics.
+                </p>
+              </div>
+              
+              <Button
+                onClick={() => setShowQuickActions(true)}
+                className="bg-green-600 hover:bg-green-700"
+                size="lg"
+              >
+                <Settings className="h-5 w-5 mr-2" />
+                Manage Bridge & Devices
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Issues Status - Troubleshooting */}
+      {hasIssues && (
+        <Card className="bg-gradient-to-r from-red-900/20 to-pink-900/20 border-red-500/30">
+          <CardHeader className="text-center pb-4">
+            <CardTitle className="text-2xl text-white flex items-center justify-center gap-3">
+              <AlertCircle className="h-8 w-8 text-red-400" />
+              Bridge Connection Issues
+            </CardTitle>
+            <CardDescription className="text-lg text-gray-300">
+              Your bridge needs attention to restore connectivity
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="bg-red-900/20 rounded-lg p-4 border border-red-500/20">
+              <h4 className="font-semibold text-red-300 mb-2">Current Status: {deployment?.status?.toUpperCase()}</h4>
+              <p className="text-sm text-gray-300">
+                The bridge is installed but not communicating properly. This usually means:
+              </p>
+              <ul className="text-sm text-gray-300 mt-2 space-y-1">
+                <li>• Internet connection issue at your gym</li>
+                <li>• Bridge software stopped running</li>
+                <li>• Computer was restarted</li>
+              </ul>
+            </div>
+            
+            <div className="text-center">
+              <Button
+                onClick={() => setShowQuickActions(true)}
+                className="bg-red-600 hover:bg-red-700"
+                size="lg"
+              >
+                <RefreshCw className="h-5 w-5 mr-2" />
+                Troubleshoot & Fix Issues
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Real-time Notifications - Only show for active bridges */}
+      {deployment && (
+        <BridgeNotifications 
+          gymId={gymId}
+          bridgeStatus={deployment.status}
+          lastHeartbeat={deployment.lastHeartbeat?.toISOString()}
+          onStatusChange={(status) => {
+            console.log(`Bridge status changed to: ${status}`);
+            refetch();
+          }}
+        />
       )}
 
       {/* Setup Wizard Dialog */}
       <Dialog open={showSetupWizard} onOpenChange={setShowSetupWizard}>
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto bg-gray-900 border-gray-700">
           <DialogHeader>
-            <DialogTitle className="text-white">Bridge Setup Wizard</DialogTitle>
+            <DialogTitle className="text-white">
+              {isFirstTime ? "Bridge Setup Wizard" : "Get Installation Command"}
+            </DialogTitle>
             <DialogDescription>
-              Follow the step-by-step guide to set up your RepSet Bridge
+              {isFirstTime 
+                ? "Follow the step-by-step guide to set up your RepSet Bridge" 
+                : "Get the command to install the bridge on your gym's computer"
+              }
             </DialogDescription>
           </DialogHeader>
           <BridgeSetupWizard 
@@ -163,23 +297,34 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
         </DialogContent>
       </Dialog>
 
-      {/* Documentation Dialog */}
+      {/* Management & Documentation Dialog */}
       <Dialog open={showQuickActions} onOpenChange={setShowQuickActions}>
-        <DialogContent className="max-w-4xl bg-gray-900 border-gray-700">
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto bg-gray-900 border-gray-700">
           <DialogHeader>
-            <DialogTitle className="text-white">Bridge Documentation & Resources</DialogTitle>
+            <DialogTitle className="text-white">
+              {isActive ? "Bridge Management" : hasIssues ? "Troubleshooting" : "Bridge Documentation"}
+            </DialogTitle>
             <DialogDescription>
-              Helpful resources for managing your RepSet Bridge
+              {isActive 
+                ? "Manage your bridge, view analytics, and control connected devices" 
+                : hasIssues 
+                ? "Tools and resources to fix bridge connection issues"
+                : "Resources and documentation for your RepSet Bridge"
+              }
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-6">
-            <Tabs defaultValue="overview" className="w-full">
-              <TabsList className="grid w-full grid-cols-4 bg-gray-800">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="setup">Setup Guide</TabsTrigger>
-                <TabsTrigger value="troubleshooting">Troubleshooting</TabsTrigger>
-                <TabsTrigger value="faq">FAQ</TabsTrigger>
-              </TabsList>
+          
+          {isActive ? (
+            <EnhancedBridgeManagement gymId={gymId} />
+          ) : (
+            <div className="space-y-6">
+              <Tabs defaultValue="overview" className="w-full">
+                <TabsList className="grid w-full grid-cols-4 bg-gray-800">
+                  <TabsTrigger value="overview">Overview</TabsTrigger>
+                  <TabsTrigger value="setup">Setup Guide</TabsTrigger>
+                  <TabsTrigger value="troubleshooting">Troubleshooting</TabsTrigger>
+                  <TabsTrigger value="faq">FAQ</TabsTrigger>
+                </TabsList>
 
               <TabsContent value="overview" className="space-y-4">
                 <Card className="bg-gray-800 border-gray-700">
@@ -328,7 +473,8 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
                 </div>
               </TabsContent>
             </Tabs>
-          </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
