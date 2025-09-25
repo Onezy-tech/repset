@@ -11,7 +11,7 @@ import { MigrationData, UploadedFile } from '../../../../types/migration';
 
 export default function MigrationPage() {
   const params = useParams();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   const [currentStep, setCurrentStep] = useState(1);
   const [migrationData, setMigrationData] = useState<MigrationData | null>(null);

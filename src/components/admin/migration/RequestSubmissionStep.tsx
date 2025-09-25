@@ -9,7 +9,7 @@ export default function RequestSubmissionStep({ migrationData, uploadedFiles, on
   const [isSubmitted, setIsSubmitted] = useState(false);
   const params = useParams();
   const router = useRouter();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   const handleSubmitRequest = async () => {
     setIsSubmitting(true);
