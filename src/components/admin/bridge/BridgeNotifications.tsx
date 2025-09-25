@@ -192,12 +192,37 @@ export default function BridgeNotifications({
         <Alert className="border-blue-500/20 bg-blue-500/10">
           <Activity className="h-4 w-4" />
           <AlertDescription>
-            <div className="space-y-2">
+            <div className="space-y-3">
               <p className="font-medium">Bridge deployment ready for installation</p>
-              <p className="text-sm">
-                Go to the Installation tab to get the setup command. After running it, 
-                the status will automatically change to "ACTIVE" within 1-2 minutes.
-              </p>
+              
+              <div className="space-y-2 text-sm">
+                <div>
+                  <p className="font-semibold text-blue-400">🚀 If you haven't installed yet:</p>
+                  <ul className="list-disc list-inside space-y-1 ml-4 mt-1">
+                    <li>Go to the Installation tab to get the setup command</li>
+                    <li>Run it on your gym's Windows computer as Administrator</li>
+                    <li>The new installer handles permissions and pairing automatically!</li>
+                  </ul>
+                </div>
+                
+                <div>
+                  <p className="font-semibold text-yellow-400">⏳ If you already ran the installer:</p>
+                  <ul className="list-disc list-inside space-y-1 ml-4 mt-1">
+                    <li>Wait 1-2 minutes for the bridge to connect automatically</li>
+                    <li>Status will change to "ACTIVE" when connection is established</li>
+                    <li>If still pending after 5 minutes, check Windows Event Viewer</li>
+                    <li>Verify the bridge service is running in Windows Services</li>
+                  </ul>
+                </div>
+                
+                <div className="bg-blue-900/30 p-3 rounded border border-blue-500/30">
+                  <p className="font-medium text-blue-300">✨ New & Improved!</p>
+                  <p className="text-blue-200">
+                    The latest installer automatically fixes common issues like database permissions 
+                    and handles the pairing process with retries, making setup much more reliable.
+                  </p>
+                </div>
+              </div>
             </div>
           </AlertDescription>
         </Alert>
