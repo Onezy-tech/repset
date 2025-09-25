@@ -466,7 +466,7 @@ export const bridgeManagementRouter = router({
       const duplicateEvents = deployment.events.filter(e => e.status === 'duplicate').length;
 
       const uniqueUsers = new Set(deployment.events.map(e => e.userId)).size;
-      const connectedDevices = deployment.devices.filter(d => d.status === 'connected').length;
+      const connectedDevices = deployment.devices.filter(d => d.status === 'CONNECTED').length;
 
       return {
         deployment: {
