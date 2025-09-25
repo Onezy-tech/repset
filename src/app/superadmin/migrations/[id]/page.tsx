@@ -112,7 +112,7 @@ const priorityConfig = {
 export default function MigrationDetailPage() {
   const router = useRouter();
   const params = useParams();
-  const migrationId = params.id as string;
+  const migrationId = params?.id as string;
 
   const [activeTab, setActiveTab] = useState("overview");
   const [statusUpdateReason, setStatusUpdateReason] = useState("");

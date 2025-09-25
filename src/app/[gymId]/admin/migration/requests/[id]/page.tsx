@@ -104,8 +104,8 @@ const priorityConfig = {
 export default function MigrationRequestDetailsPage() {
   const params = useParams();
   const router = useRouter();
-  const gymId = params.gymId as string;
-  const requestId = params.id as string;
+  const gymId = params?.gymId as string;
+  const requestId = params?.id as string;
 
   // Get request details from API
   const { data: request, isLoading, error } = api.migration.getById.useQuery({ id: requestId });

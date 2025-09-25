@@ -59,7 +59,7 @@ const priorityConfig = {
 export default function MigrationRequestsPage() {
   const params = useParams();
   const router = useRouter();
-  const gymId = params.gymId as string;
+  const gymId = params?.gymId as string;
 
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
