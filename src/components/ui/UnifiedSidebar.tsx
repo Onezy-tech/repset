@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  DollarSign,
   BarChart2,
   Briefcase,
   Building,
@@ -437,39 +438,19 @@ export default function UnifiedSidebar({
             label: "Daily Operations",
             items: [
               {
-                href: `/${gymId}/staff/members`,
-                label: "Members",
-                icon: Users,
-              },
-              {
-                href: `/${gymId}/staff/classes`,
-                label: "Classes",
-                icon: CalendarIcon,
-              },
-              {
                 href: `/${gymId}/staff/attendance`,
                 label: "Attendance",
                 icon: CheckSquare,
               },
-              {
-                href: `/${gymId}/staff/equipment`,
-                label: "Equipment",
-                icon: Coffee,
-              },
             ],
           },
           {
-            label: "Training",
+            label: "Salary",
             items: [
               {
-                href: `/${gymId}/staff/workouts`,
-                label: "Workout Plans",
-                icon: Dumbbell,
-              },
-              {
-                href: `/${gymId}/staff/diets`,
-                label: "Diet Plans",
-                icon: Heart,
+                href: `/${gymId}/staff/salary`,
+                label: "Salary",
+                icon: DollarSign,
               },
             ],
           },
@@ -480,11 +461,6 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/staff/support`,
                 label: "Support",
                 icon: Headphones,
-              },
-              {
-                href: `/${gymId}/staff/schedule`,
-                label: "My Schedule",
-                icon: Clock,
               },
             ],
           },
