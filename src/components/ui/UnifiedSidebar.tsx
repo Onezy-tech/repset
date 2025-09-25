@@ -78,7 +78,10 @@ export default function UnifiedSidebar({
 }: UnifiedSidebarProps) {
   const pathname = usePathname();
   const sidebarRef = useRef<HTMLElement>(null);
-  const subscriptionStatus = useSubscriptionStatus();
+  // Only fetch subscription status for admin and superadmin roles
+  const subscriptionStatus = useSubscriptionStatus({
+    enabled: role === 'admin'
+  });
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
