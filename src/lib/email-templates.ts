@@ -760,50 +760,129 @@ export const paymentFailureNotificationTemplate = (data: {
   };
 };
 
-// Staff invitation email template
+// Staff invitation email template (Enhanced)
 export const staffInvitationTemplate = (data: {
   inviteeName: string;
   gymName: string;
+  gymAddress?: string;
   role: string;
+  roleType?: string;
+  department?: string;
   inviterName: string;
   acceptUrl: string;
   startDate?: string;
   salary?: number;
   currency?: string;
+  employmentDetails?: {
+    baseSalary?: number;
+    salaryType?: string;
+    workingHours?: {
+      regularHoursPerWeek?: number;
+      regularHoursPerDay?: number;
+      workDays?: string[];
+      startTime?: string;
+      endTime?: string;
+    };
+    contractType?: string;
+    probationPeriod?: number;
+    noticePeriod?: number;
+    annualLeaveEntitlement?: number;
+    benefits?: string[];
+  };
+  message?: string;
+  expiryDate?: string;
 }): EmailTemplate => {
   const content = `
     <h2>You're Invited to Join ${data.gymName} Team! 🎯</h2>
     <p>Hi ${data.inviteeName},</p>
-    <p><strong>${data.inviterName}</strong> has invited you to join the <strong>${data.gymName}</strong> team as a <strong>${data.role.toLowerCase()}</strong>.</p>
+    <p><strong>${data.inviterName}</strong> has invited you to join the <strong>${data.gymName}</strong> team as a <strong>${data.roleType || data.role.toLowerCase()}</strong>.</p>
     
-    <div class="info-box" style="background-color: #e8f4fd; padding: 15px; border-radius: 5px; margin: 15px 0;">
-        <h4 style="color: #1e5a96; margin-top: 0;">🏋️ Staff Position Details</h4>
-        <p><strong>Position:</strong> ${data.role}</p>
+    ${data.message ? `
+    <div class="info-box" style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+        <h4 style="color: #495057; margin-top: 0;">💬 Personal Message</h4>
+        <p style="font-style: italic;">"${data.message}"</p>
+        <p style="text-align: right; margin-bottom: 0;"><strong>- ${data.inviterName}</strong></p>
+    </div>
+    ` : ""}
+    
+    <div class="success-box" style="background-color: #e8f4fd; padding: 15px; border-radius: 5px; margin: 15px 0;">
+        <h4 style="color: #1e5a96; margin-top: 0;">🏋️ Position Details</h4>
+        <p><strong>Position:</strong> ${data.roleType || data.role}</p>
         <p><strong>Gym:</strong> ${data.gymName}</p>
+        ${data.gymAddress ? `<p><strong>Location:</strong> ${data.gymAddress}</p>` : ""}
+        ${data.department ? `<p><strong>Department:</strong> ${data.department}</p>` : ""}
         ${data.startDate ? `<p><strong>Start Date:</strong> ${new Date(data.startDate).toLocaleDateString()}</p>` : ""}
-        ${data.salary && data.currency ? `<p><strong>Salary:</strong> ${data.currency} ${data.salary.toLocaleString()}/month</p>` : ""}
     </div>
     
-    <p>As a staff member, you'll have access to:</p>
-    <ul>
-        <li>Staff dashboard and management tools</li>
-        <li>Member management capabilities</li>
-        <li>Gym operations and reporting</li>
-        <li>Professional development opportunities</li>
-    </ul>
+    ${data.employmentDetails || data.salary ? `
+    <div class="info-box">
+        <h4>💼 Employment Details</h4>
+        ${data.employmentDetails?.baseSalary || data.salary ? `
+        <p><strong>Salary:</strong> ${data.currency || 'INR'} ${(data.employmentDetails?.baseSalary || data.salary)?.toLocaleString()}${data.employmentDetails?.salaryType ? `/${data.employmentDetails.salaryType.toLowerCase()}` : '/month'}</p>
+        ` : ""}
+        ${data.employmentDetails?.contractType ? `<p><strong>Contract Type:</strong> ${data.employmentDetails.contractType}</p>` : ""}
+        ${data.employmentDetails?.workingHours ? `
+        <p><strong>Working Hours:</strong> ${data.employmentDetails.workingHours.regularHoursPerWeek || data.employmentDetails.workingHours.regularHoursPerDay ?
+          `${data.employmentDetails.workingHours.regularHoursPerWeek ? data.employmentDetails.workingHours.regularHoursPerWeek + ' hours/week' : data.employmentDetails.workingHours.regularHoursPerDay + ' hours/day'}` :
+          'Standard hours'}</p>
+        ${data.employmentDetails.workingHours.startTime && data.employmentDetails.workingHours.endTime ?
+          `<p><strong>Shift Timing:</strong> ${data.employmentDetails.workingHours.startTime} - ${data.employmentDetails.workingHours.endTime}</p>` : ""}
+        ${data.employmentDetails.workingHours.workDays && data.employmentDetails.workingHours.workDays.length > 0 ?
+          `<p><strong>Work Days:</strong> ${data.employmentDetails.workingHours.workDays.join(', ')}</p>` : ""}
+        ` : ""}
+        ${data.employmentDetails?.probationPeriod ? `<p><strong>Probation Period:</strong> ${data.employmentDetails.probationPeriod} months</p>` : ""}
+        ${data.employmentDetails?.noticePeriod ? `<p><strong>Notice Period:</strong> ${data.employmentDetails.noticePeriod} days</p>` : ""}
+        ${data.employmentDetails?.annualLeaveEntitlement ? `<p><strong>Annual Leave:</strong> ${data.employmentDetails.annualLeaveEntitlement} days</p>` : ""}
+        ${data.employmentDetails?.benefits && data.employmentDetails.benefits.length > 0 ? `
+        <p><strong>Benefits:</strong></p>
+        <ul>
+            ${data.employmentDetails.benefits.map(benefit => `<li>${benefit}</li>`).join('')}
+        </ul>
+        ` : ""}
+    </div>
+    ` : ""}
     
-    <p>Click the button below to accept your invitation and join the team:</p>
+    <div class="info-box">
+        <h4>🚀 What You'll Get Access To</h4>
+        <ul>
+            <li><strong>Staff Dashboard:</strong> Comprehensive management tools and analytics</li>
+            <li><strong>Member Management:</strong> Handle member registrations, subscriptions, and support</li>
+            <li><strong>Class & Schedule Management:</strong> Create and manage fitness classes and schedules</li>
+            <li><strong>Reporting Tools:</strong> Access to gym performance metrics and reports</li>
+            <li><strong>Professional Development:</strong> Training resources and career growth opportunities</li>
+            <li><strong>Team Collaboration:</strong> Communication tools and team coordination features</li>
+        </ul>
+    </div>
+    
+    ${data.expiryDate ? `
+    <div class="warning-box">
+        <h4>⏰ Important</h4>
+        <p>This invitation expires on <strong>${new Date(data.expiryDate).toLocaleDateString()}</strong>. Please accept it before the expiry date to secure your position.</p>
+    </div>
+    ` : ""}
+    
+    <p>Ready to join our team? Click the button below to accept your invitation and get started:</p>
     <p style="text-align: center;">
         <a href="${data.acceptUrl}" class="button">Accept Staff Invitation</a>
     </p>
     
-    <p>If you have any questions about this position or need assistance, feel free to contact ${data.inviterName} or our support team.</p>
-    <p>We're excited to have you on board!</p>
+    <div class="info-box" style="background-color: #f8f9fa;">
+        <h4>Next Steps After Acceptance</h4>
+        <ol>
+            <li>Create your RepSet account or sign in with existing credentials</li>
+            <li>Complete your staff profile with additional details</li>
+            <li>Access your personalized staff dashboard</li>
+            <li>Connect with your team and start contributing!</li>
+        </ol>
+    </div>
+    
+    <p>If you have any questions about this position, employment terms, or need assistance with the invitation process, feel free to contact <strong>${data.inviterName}</strong> or our support team at support@repset.com.</p>
+    <p>We're excited to welcome you to the ${data.gymName} team and look forward to working with you!</p>
   `;
 
   return {
-    subject: `Staff Invitation: Join ${data.gymName} Team - RepSet`,
+    subject: `Staff Invitation: Join ${data.gymName} Team as ${data.roleType || data.role} - RepSet`,
     html: getBaseTemplate(content, `Staff Invitation - ${data.gymName}`),
-    text: `Hi ${data.inviteeName}, you've been invited to join ${data.gymName} as a ${data.role.toLowerCase()} by ${data.inviterName}. ${data.startDate ? `Start Date: ${new Date(data.startDate).toLocaleDateString()}. ` : ""}${data.salary && data.currency ? `Salary: ${data.currency} ${data.salary.toLocaleString()}/month. ` : ""}Accept your staff invitation at: ${data.acceptUrl}`,
+    text: `Hi ${data.inviteeName}, you've been invited to join ${data.gymName} as a ${data.roleType || data.role.toLowerCase()} by ${data.inviterName}. ${data.department ? `Department: ${data.department}. ` : ""}${data.startDate ? `Start Date: ${new Date(data.startDate).toLocaleDateString()}. ` : ""}${data.employmentDetails?.baseSalary || data.salary ? `Salary: ${data.currency || 'INR'} ${(data.employmentDetails?.baseSalary || data.salary)?.toLocaleString()}${data.employmentDetails?.salaryType ? `/${data.employmentDetails.salaryType.toLowerCase()}` : '/month'}. ` : ""}${data.employmentDetails?.workingHours?.regularHoursPerWeek ? `Working Hours: ${data.employmentDetails.workingHours.regularHoursPerWeek} hours/week. ` : ""}${data.expiryDate ? `Expires: ${new Date(data.expiryDate).toLocaleDateString()}. ` : ""}Accept your staff invitation at: ${data.acceptUrl}`,
   };
 };

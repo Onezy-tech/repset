@@ -61,7 +61,8 @@ export enum ContractType {
     PART_TIME = 'PART_TIME',
     CONTRACT = 'CONTRACT',
     INTERN = 'INTERN',
-    TEMPORARY = 'TEMPORARY'
+    TEMPORARY = 'TEMPORARY',
+    PERMANENT = "PERMANENT"
 }
 
 export const CONTRACT_TYPE_LABELS: Record<ContractType, string> = {
@@ -69,7 +70,8 @@ export const CONTRACT_TYPE_LABELS: Record<ContractType, string> = {
     [ContractType.PART_TIME]: 'Part Time',
     [ContractType.CONTRACT]: 'Contract',
     [ContractType.INTERN]: 'Intern',
-    [ContractType.TEMPORARY]: 'Temporary'
+    [ContractType.TEMPORARY]: 'Temporary',
+    [ContractType.PERMANENT]: 'Permanent'
 };
 
 /**

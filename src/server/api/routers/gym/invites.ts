@@ -1,27 +1,23 @@
-import { router, protectedProcedure } from "@/server/trpc";
-import { z } from "zod";
-import {
-  createMemberInviteInput,
-  getMemberInvitesInput,
-  deleteMemberInviteInput,
-  createStaffInviteInput,
-  getStaffInvitesInput,
-  deleteStaffInviteInput,
-} from "./gymSchema";
+import { AuthenticationError } from "@/lib/errors";
 import {
   createMemberInvite,
-  getMemberInvites,
-  deleteMemberInvite,
   createStaffInvite,
-  getStaffInvites,
+  deleteMemberInvite,
   deleteStaffInvite,
+  getMemberInvites,
+  getStaffInvites,
 } from "@/server/services/gym";
-import { ApiResponse, GymRole, InviteStatus } from "@/types/types";
+import { protectedProcedure, router } from "@/server/trpc";
 import {
   createApiResponse,
   withServiceErrorHandling,
 } from "@/server/utils/errorHandling";
-import { AuthenticationError } from "@/lib/errors";
+import { GymRole, InviteStatus } from "@/types/types";
+import { z } from "zod";
+import {
+  createMemberInviteInput,
+  createStaffInviteInput
+} from "./gymSchema";
 
 // Combined input for getting all invites
 const getAllInvitesInput = z.object({
@@ -242,14 +238,14 @@ export const invitesRouter = router({
               user: { id: ctx.user.id },
             },
             {
-              ...input,
               gymId: String(input.gymId),
               name: String(input.name),
               email: String(input.email),
               phone: String(input.phone),
-              role: input.role as GymRole,
-              startDate: new Date(input.startDate),
-              salary: Number(input.salary),
+              roleType: input.roleType,
+              department: String(input.department),
+              startDate: input.startDate,
+              employmentDetails: input.employmentDetails,
               invitedByAdminProfileId: String(input.invitedByAdminProfileId),
             }
           );

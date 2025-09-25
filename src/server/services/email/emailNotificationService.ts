@@ -114,7 +114,7 @@ export class EmailNotificationService {
     }
   }
 
-  // Send staff invitation email
+  // Send staff invitation email (Enhanced)
   async sendStaffInvitation(data: {
     inviteId: string;
     acceptUrl: string;
@@ -142,15 +142,31 @@ export class EmailNotificationService {
         return false;
       }
 
+      // Parse employment details from JSON if available
+      let employmentDetails;
+      if (invite.employmentDetails || invite.enhancedEmploymentDetails) {
+        try {
+          employmentDetails = invite.employmentDetails || invite.enhancedEmploymentDetails;
+        } catch (error) {
+          console.warn('Failed to parse employment details:', error);
+        }
+      }
+
       const template = staffInvitationTemplate({
         inviteeName: invite.name,
         gymName: invite.gym.name,
+        gymAddress: invite.gym.address,
         role: invite.role,
+        roleType: invite.roleType || undefined,
+        department: invite.department || undefined,
         inviterName: invite.invitedByAdminProfile?.user.name || 'Admin',
         acceptUrl: data.acceptUrl,
         startDate: invite.startDate?.toISOString(),
         salary: invite.salary || undefined,
         currency: 'INR', // Default currency, could be made configurable
+        employmentDetails: employmentDetails as any,
+        message: invite.message || undefined,
+        expiryDate: invite.expiresAt?.toISOString(),
       });
 
       return await this.emailService.sendEmail({
