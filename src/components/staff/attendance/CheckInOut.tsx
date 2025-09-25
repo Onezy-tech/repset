@@ -6,7 +6,6 @@ import { useUser } from '@clerk/nextjs';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { useStaffRealtimeAttendance } from '../../../hooks/useRealtimeAttendance';
 import { attendanceNotifications } from '../../../lib/attendance-notifications';
 import CheckInOutError from './CheckInOutError';
 import CheckInOutSkeleton from './CheckInOutSkeleton';
@@ -24,8 +23,7 @@ export default function CheckInOut() {
   const [currentBreakDuration, setCurrentBreakDuration] = useState(0);
   const [totalBreakTime, setTotalBreakTime] = useState(0);
 
-  // Initialize real-time attendance updates (for future WebSocket integration)
-  const realtimeState = useStaffRealtimeAttendance(gymId);
+
 
   // Get current attendance status
   const {

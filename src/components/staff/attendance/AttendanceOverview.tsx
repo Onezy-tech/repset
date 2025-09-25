@@ -4,7 +4,6 @@
 import { api } from '@/trpc';
 import { useUser } from '@clerk/nextjs';
 import { useParams } from 'next/navigation';
-import { useStaffRealtimeAttendance } from '../../../hooks/useRealtimeAttendance';
 import { attendanceNotifications } from '../../../lib/attendance-notifications';
 import AttendanceOverviewError from './AttendanceOverviewError';
 import AttendanceOverviewSkeleton from './AttendanceOverviewSkeleton';
@@ -25,8 +24,7 @@ export default function AttendanceOverview() {
   const { user } = useUser();
   const gymId = params?.gymId as string;
 
-  // Initialize real-time attendance updates (for future WebSocket integration)
-  const realtimeState = useStaffRealtimeAttendance(gymId);
+
 
   // Get attendance statistics
   const {

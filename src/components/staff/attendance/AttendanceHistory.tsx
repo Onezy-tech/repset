@@ -5,7 +5,6 @@ import { api } from '@/trpc';
 import { ATTENDANCE_STATUS_LABELS, AttendanceStatus } from '@/types/staff-attendance';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { useStaffRealtimeAttendance } from '../../../hooks/useRealtimeAttendance';
 import { attendanceNotifications } from '../../../lib/attendance-notifications';
 import AttendanceHistoryEmpty from './AttendanceHistoryEmpty';
 import AttendanceHistoryError from './AttendanceHistoryError';
@@ -16,8 +15,7 @@ export default function AttendanceHistory() {
   const gymId = params?.gymId as string;
   const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month' | 'quarter'>('week');
 
-  // Initialize real-time attendance updates (for future WebSocket integration)
-  const realtimeState = useStaffRealtimeAttendance(gymId);
+
 
   // Fetch attendance history from API
   const {
