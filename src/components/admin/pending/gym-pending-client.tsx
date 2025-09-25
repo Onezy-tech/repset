@@ -2,7 +2,7 @@
 import { api } from "@/trpc";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getRazorpayClientConfig, logClientConfig } from "../../../lib/utils/clientConfig";
 import { logRazorpayConfigStatus, validateClientRazorpayConfig } from "../../../lib/utils/razorpayValidation";
@@ -46,6 +46,8 @@ declare global {
 
 export default function GymPendingClient() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const utils = api.useUtils();
   const gymId = searchParams?.get("gymId") || "";
   const [gymData, setGymData] = useState<GymData | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<string>("");
@@ -163,8 +165,13 @@ export default function GymPendingClient() {
         "success",
         "🎉 Congratulations! Your gym has been approved!"
       );
+      
+      // Automatically redirect to dashboard after a short delay
+      setTimeout(() => {
+        router.push(`/${gymData.id}/admin/dashboard`);
+      }, 2000);
     }
-  }, [gymData?.status]);
+  }, [gymData?.status, gymData?.id, router]);
 
 
 
@@ -203,8 +210,17 @@ export default function GymPendingClient() {
         `🎉 Trial activated! Your ${selectedPlanData.name} plan trial has started. You can pay anytime before the trial ends to continue with the same plan duration.`
       );
 
-      // Refetch gym status to get updated data
-      refetch();
+      // Invalidate all relevant tRPC caches and refetch
+      await utils.gym.invalidate();
+      await utils.platform.subscription.invalidate();
+      // Specifically invalidate gym.byId queries which are used by useGymAccess
+      await utils.gym.byId.invalidate();
+      await refetch();
+      
+      // Small delay to ensure cache updates propagate
+      setTimeout(() => {
+        router.refresh();
+      }, 1000);
     } catch (error) {
       console.error("Trial activation failed:", error);
       showToastMessage("error", "Failed to activate trial. Please try again.");
@@ -314,8 +330,18 @@ export default function GymPendingClient() {
                 "success",
                 "🎉 Payment successful! Your gym has been submitted for approval and will be reviewed within 24-48 hours."
               );
-              // Refetch gym status to get updated data
-              refetch();
+              
+              // Invalidate all relevant tRPC caches and refetch
+              await utils.gym.invalidate();
+              await utils.platform.subscription.invalidate();
+              // Specifically invalidate gym.byId queries which are used by useGymAccess
+              await utils.gym.byId.invalidate();
+              await refetch();
+              
+              // Small delay to ensure cache updates propagate
+              setTimeout(() => {
+                router.refresh();
+              }, 1000);
             } else {
               throw new Error("Payment verification failed");
             }
