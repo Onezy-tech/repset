@@ -18,7 +18,6 @@ export default function StaffAttendancePage() {
             <CheckInOut />
             <AttendanceHistory />
           </div>
-
         </div>
       </div>
     </div>

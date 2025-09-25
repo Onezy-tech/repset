@@ -442,6 +442,16 @@ export default function UnifiedSidebar({
             ],
           },
           {
+            label: "Profile",
+            items: [
+              {
+                href: `/${gymId}/staff/profile`,
+                label: "Profile",
+                icon: Users,
+              },
+            ],
+          },
+          {
             label: "Support",
             items: [
               {
