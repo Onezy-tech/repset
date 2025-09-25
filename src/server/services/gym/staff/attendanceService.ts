@@ -22,6 +22,48 @@ import {
     ValidationError,
     ValidationErrorCode
 } from "@/types/staff-errors";
+import { getEnhancedCacheService } from "../../cache/enhancedCacheService";
+import { BreakSession, getBreakTrackingService } from "./breakTrackingService";
+
+/**
+ * Enhanced attendance statistics interface
+ */
+export interface AttendanceStats {
+    todayHours: number;
+    weekHours: number;
+    monthHours: number;
+    attendanceRate: number;
+    trends: {
+        todayTrend: string;
+        weekTrend: string;
+        monthTrend: string;
+        rateTrend: string;
+    };
+    breakTime: {
+        todayTotal: number; // minutes
+        currentBreak?: {
+            startTime: Date;
+            duration: number;
+        };
+    };
+}
+
+// BreakSession interface is now imported from breakTrackingService
+
+/**
+ * Enhanced attendance record for history display
+ */
+export interface EnhancedAttendanceRecord {
+    id: string;
+    date: Date;
+    day: string;
+    checkInTime?: Date;
+    checkOutTime?: Date;
+    totalHours: number;
+    breakTime: number; // in hours
+    status: AttendanceStatus;
+    notes?: string;
+}
 
 /**
  * Record staff check-in
@@ -212,6 +254,9 @@ export async function getCurrentAttendanceStatus(
     checkInTime?: Date;
     currentStatus: AttendanceStatus;
     todayHours: number;
+    isOnBreak?: boolean;
+    currentBreakStartTime?: Date;
+    totalBreakTime?: number;
 }> {
     return withServiceErrorHandling(
         async () => {
@@ -230,18 +275,44 @@ export async function getCurrentAttendanceStatus(
                 return {
                     isCheckedIn: false,
                     currentStatus: AttendanceStatus.ABSENT,
-                    todayHours: 0
+                    todayHours: 0,
+                    isOnBreak: false,
+                    totalBreakTime: 0
                 };
             }
 
             const isCheckedIn = !!todayRecord.checkInTime && !todayRecord.checkOutTime;
             const todayHours = todayRecord.totalHours?.toNumber() || 0;
 
+            // Get break status if checked in
+            let breakStatus = {
+                isOnBreak: false,
+                currentBreakStartTime: undefined as Date | undefined,
+                totalBreakTime: 0
+            };
+
+            if (isCheckedIn) {
+                try {
+                    const breakTrackingService = getBreakTrackingService();
+                    const currentBreakStatus = await breakTrackingService.getCurrentBreakStatus(ctx, staffId, gymId);
+
+                    breakStatus = {
+                        isOnBreak: currentBreakStatus.isOnBreak,
+                        currentBreakStartTime: currentBreakStatus.currentBreak?.startTime,
+                        totalBreakTime: currentBreakStatus.todayBreakTime
+                    };
+                } catch (error) {
+                    console.error('Failed to get break status:', error);
+                    // Continue without break status rather than failing the entire request
+                }
+            }
+
             return {
                 isCheckedIn,
                 checkInTime: todayRecord.checkInTime || undefined,
                 currentStatus: todayRecord.attendanceStatus as AttendanceStatus,
-                todayHours
+                todayHours,
+                ...breakStatus
             };
         },
         {
@@ -515,6 +586,242 @@ export async function getAttendanceSummary(
     );
 }
 
+/**
+ * Get staff attendance statistics for real-time display
+ */
+export async function getStaffAttendanceStats(
+    ctx: ServiceContext,
+    staffId: string,
+    gymId: string,
+    period: 'today' | 'week' | 'month'
+): Promise<AttendanceStats> {
+    return withServiceErrorHandling(
+        async () => {
+            const cacheService = getEnhancedCacheService();
+            const cacheKey = `attendance:stats:${staffId}:${gymId}:${period}:${new Date().toDateString()}`;
+
+            // Try to get from cache first
+            const cachedResult = await cacheService.get<AttendanceStats>(
+                cacheKey,
+                async () => {
+                    return await calculateAttendanceStats(ctx, staffId, gymId, period);
+                },
+                300 // 5 minutes TTL
+            );
+
+            return cachedResult.data!;
+        },
+        {
+            operationName: "getStaffAttendanceStats",
+            userId: ctx.user.id
+        }
+    );
+}
+
+/**
+ * Get staff attendance history with period filtering
+ */
+export async function getStaffAttendanceHistory(
+    ctx: ServiceContext,
+    staffId: string,
+    gymId: string,
+    period: 'week' | 'month' | 'quarter'
+): Promise<EnhancedAttendanceRecord[]> {
+    return withServiceErrorHandling(
+        async () => {
+            const cacheService = getEnhancedCacheService();
+            const cacheKey = `attendance:history:${staffId}:${gymId}:${period}:${new Date().toDateString()}`;
+
+            // Try to get from cache first
+            const cachedResult = await cacheService.get<EnhancedAttendanceRecord[]>(
+                cacheKey,
+                async () => {
+                    return await fetchAttendanceHistory(ctx, staffId, gymId, period);
+                },
+                1800 // 30 minutes TTL
+            );
+
+            return cachedResult.data!;
+        },
+        {
+            operationName: "getStaffAttendanceHistory",
+            userId: ctx.user.id
+        }
+    );
+}
+
+/**
+ * Start staff break session
+ */
+export async function startStaffBreak(
+    ctx: ServiceContext,
+    staffId: string,
+    gymId: string
+): Promise<BreakSession> {
+    const breakTrackingService = getBreakTrackingService();
+    return await breakTrackingService.startBreak(ctx, staffId, gymId);
+}
+
+/**
+ * End staff break session
+ */
+export async function endStaffBreak(
+    ctx: ServiceContext,
+    staffId: string,
+    gymId: string
+): Promise<BreakSession> {
+    const breakTrackingService = getBreakTrackingService();
+    return await breakTrackingService.endBreak(ctx, staffId, gymId);
+}
+
+// Helper functions
+
+/**
+ * Calculate attendance statistics from database
+ */
+async function calculateAttendanceStats(
+    ctx: ServiceContext,
+    staffId: string,
+    gymId: string,
+    period: 'today' | 'week' | 'month'
+): Promise<AttendanceStats> {
+    const now = new Date();
+    const today = new Date(now);
+    today.setHours(0, 0, 0, 0);
+
+    // Calculate date ranges
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - today.getDay());
+
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    // Get today's record
+    const todayRecord = await ctx.prisma.staffAttendance.findFirst({
+        where: { staffId, gymId, date: today }
+    });
+
+    // Get week records
+    const weekRecords = await ctx.prisma.staffAttendance.findMany({
+        where: {
+            staffId,
+            gymId,
+            date: { gte: weekStart, lte: today }
+        }
+    });
+
+    // Get month records
+    const monthRecords = await ctx.prisma.staffAttendance.findMany({
+        where: {
+            staffId,
+            gymId,
+            date: { gte: monthStart, lte: today }
+        }
+    });
+
+    // Calculate hours
+    const todayHours = todayRecord?.totalHours?.toNumber() || 0;
+    const weekHours = weekRecords.reduce((sum, record) => sum + (record.totalHours?.toNumber() || 0), 0);
+    const monthHours = monthRecords.reduce((sum, record) => sum + (record.totalHours?.toNumber() || 0), 0);
+
+    // Calculate attendance rate (simplified)
+    const workingDaysThisMonth = getWorkingDaysBetween(monthStart, today);
+    const presentDays = monthRecords.filter(r =>
+        [AttendanceStatus.PRESENT, AttendanceStatus.LATE].includes(r.attendanceStatus as AttendanceStatus)
+    ).length;
+    const attendanceRate = workingDaysThisMonth > 0 ? (presentDays / workingDaysThisMonth) * 100 : 0;
+
+    // Get break time information using break tracking service
+    const breakTrackingService = getBreakTrackingService();
+    const breakStatus = await breakTrackingService.getCurrentBreakStatus(ctx, staffId, gymId);
+
+    let currentBreakInfo;
+    if (breakStatus.currentBreak?.isActive) {
+        currentBreakInfo = {
+            startTime: breakStatus.currentBreak.startTime,
+            duration: breakStatus.currentBreak.duration
+        };
+    }
+
+    // Calculate trends (simplified - comparing with previous periods)
+    const trends = await calculateTrends(ctx, staffId, gymId, todayHours, weekHours, monthHours, attendanceRate);
+
+    return {
+        todayHours,
+        weekHours,
+        monthHours,
+        attendanceRate,
+        trends,
+        breakTime: {
+            todayTotal: breakStatus.todayBreakTime,
+            currentBreak: currentBreakInfo
+        }
+    };
+}
+
+/**
+ * Fetch attendance history with formatting
+ */
+async function fetchAttendanceHistory(
+    ctx: ServiceContext,
+    staffId: string,
+    gymId: string,
+    period: 'week' | 'month' | 'quarter'
+): Promise<EnhancedAttendanceRecord[]> {
+    const now = new Date();
+    let startDate: Date;
+
+    switch (period) {
+        case 'week':
+            startDate = new Date(now);
+            startDate.setDate(now.getDate() - 7);
+            break;
+        case 'month':
+            startDate = new Date(now);
+            startDate.setMonth(now.getMonth() - 1);
+            break;
+        case 'quarter':
+            startDate = new Date(now);
+            startDate.setMonth(now.getMonth() - 3);
+            break;
+    }
+
+    const records = await ctx.prisma.staffAttendance.findMany({
+        where: {
+            staffId,
+            gymId,
+            date: { gte: startDate, lte: now }
+        },
+        orderBy: { date: 'desc' }
+    });
+
+    return records.map(record => {
+        // Extract break time from notes
+        let breakTime = 0;
+        if (record.notes) {
+            try {
+                const breakData = JSON.parse(record.notes);
+                breakTime = (breakData.totalBreakTime || 0) / 60; // Convert minutes to hours
+            } catch {
+                // Ignore parsing errors
+            }
+        }
+
+        return {
+            id: record.id,
+            date: record.date,
+            day: record.date.toLocaleDateString('en-US', { weekday: 'long' }),
+            checkInTime: record.checkInTime || undefined,
+            checkOutTime: record.checkOutTime || undefined,
+            totalHours: record.totalHours?.toNumber() || 0,
+            breakTime,
+            status: record.attendanceStatus as AttendanceStatus,
+            notes: record.notes || undefined
+        };
+    });
+}
+
+
+
 // Helper functions
 
 function isCheckInLate(checkInTime: Date, employmentDetails: EmploymentDetails): boolean {
@@ -679,4 +986,185 @@ function mapToLeaveRequest(request: any): LeaveRequest {
         createdAt: request.createdAt,
         updatedAt: request.updatedAt
     };
+}
+
+
+
+/**
+ * Update attendance record with break time information
+ */
+async function updateAttendanceRecordWithBreakTime(
+    ctx: ServiceContext,
+    staffId: string,
+    gymId: string,
+    date: Date,
+    breakDuration: number
+): Promise<void> {
+    const existingRecord = await ctx.prisma.staffAttendance.findFirst({
+        where: { staffId, gymId, date }
+    });
+
+    if (!existingRecord) {
+        return; // No attendance record to update
+    }
+
+    // Get existing break data from notes
+    let breakData: {
+        breaks: Array<{
+            startTime: string;
+            endTime: string;
+            duration: number;
+        }>;
+        totalBreakTime: number;
+        originalNotes?: string;
+    } = { breaks: [], totalBreakTime: 0 };
+
+    if (existingRecord.notes) {
+        try {
+            const parsed = JSON.parse(existingRecord.notes);
+            if (parsed && typeof parsed === 'object') {
+                breakData = {
+                    breaks: parsed.breaks || [],
+                    totalBreakTime: parsed.totalBreakTime || 0,
+                    originalNotes: parsed.originalNotes
+                };
+            }
+        } catch {
+            // If notes aren't JSON, preserve them and add break data
+            breakData = {
+                originalNotes: existingRecord.notes,
+                breaks: [],
+                totalBreakTime: 0
+            };
+        }
+    }
+
+    // Add new break session
+    breakData.breaks.push({
+        startTime: new Date(Date.now() - breakDuration * 60 * 1000).toISOString(),
+        endTime: new Date().toISOString(),
+        duration: breakDuration
+    });
+
+    // Update total break time
+    breakData.totalBreakTime = (breakData.totalBreakTime || 0) + breakDuration;
+
+    // Update the attendance record
+    await ctx.prisma.staffAttendance.update({
+        where: { id: existingRecord.id },
+        data: {
+            notes: JSON.stringify(breakData),
+            updatedAt: new Date()
+        }
+    });
+}
+
+/**
+ * Calculate trends by comparing current period with previous periods
+ */
+async function calculateTrends(
+    ctx: ServiceContext,
+    staffId: string,
+    gymId: string,
+    todayHours: number,
+    weekHours: number,
+    monthHours: number,
+    attendanceRate: number
+): Promise<{
+    todayTrend: string;
+    weekTrend: string;
+    monthTrend: string;
+    rateTrend: string;
+}> {
+    try {
+        const now = new Date();
+
+        // Calculate previous day
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        yesterday.setHours(0, 0, 0, 0);
+
+        // Calculate previous week
+        const lastWeekStart = new Date(now);
+        lastWeekStart.setDate(now.getDate() - 14); // Two weeks ago
+        const lastWeekEnd = new Date(now);
+        lastWeekEnd.setDate(now.getDate() - 7); // One week ago
+
+        // Calculate previous month
+        const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+        const lastMonthEnd = new Date(now.getFullYear(), now.getMonth() - 1, 0);
+
+        // Get previous day's hours
+        const yesterdayRecord = await ctx.prisma.staffAttendance.findFirst({
+            where: { staffId, gymId, date: yesterday }
+        });
+        const yesterdayHours = yesterdayRecord?.totalHours?.toNumber() || 0;
+
+        // Get previous week's hours
+        const lastWeekRecords = await ctx.prisma.staffAttendance.findMany({
+            where: {
+                staffId,
+                gymId,
+                date: { gte: lastWeekStart, lte: lastWeekEnd }
+            }
+        });
+        const lastWeekHours = lastWeekRecords.reduce((sum, record) =>
+            sum + (record.totalHours?.toNumber() || 0), 0
+        );
+
+        // Get previous month's hours
+        const lastMonthRecords = await ctx.prisma.staffAttendance.findMany({
+            where: {
+                staffId,
+                gymId,
+                date: { gte: lastMonthStart, lte: lastMonthEnd }
+            }
+        });
+        const lastMonthHours = lastMonthRecords.reduce((sum, record) =>
+            sum + (record.totalHours?.toNumber() || 0), 0
+        );
+
+        // Calculate previous month's attendance rate
+        const lastMonthWorkingDays = getWorkingDaysBetween(lastMonthStart, lastMonthEnd);
+        const lastMonthPresentDays = lastMonthRecords.filter(r =>
+            [AttendanceStatus.PRESENT, AttendanceStatus.LATE].includes(r.attendanceStatus as AttendanceStatus)
+        ).length;
+        const lastMonthAttendanceRate = lastMonthWorkingDays > 0 ?
+            (lastMonthPresentDays / lastMonthWorkingDays) * 100 : 0;
+
+        // Calculate trends
+        const todayTrend = calculateTrendString(todayHours, yesterdayHours);
+        const weekTrend = calculateTrendString(weekHours, lastWeekHours);
+        const monthTrend = calculateTrendString(monthHours, lastMonthHours);
+        const rateTrend = calculateTrendString(attendanceRate, lastMonthAttendanceRate, '%');
+
+        return {
+            todayTrend,
+            weekTrend,
+            monthTrend,
+            rateTrend
+        };
+    } catch (error) {
+        // Return neutral trends if calculation fails
+        return {
+            todayTrend: '+0',
+            weekTrend: '+0',
+            monthTrend: '+0',
+            rateTrend: '+0%'
+        };
+    }
+}
+
+/**
+ * Calculate trend string with proper formatting
+ */
+function calculateTrendString(current: number, previous: number, suffix: string = ''): string {
+    if (previous === 0) {
+        return current > 0 ? `+${current.toFixed(1)}${suffix}` : '0';
+    }
+
+    const difference = current - previous;
+    const sign = difference >= 0 ? '+' : '';
+
+    return `${sign}${difference.toFixed(1)}${suffix}`;
 }
