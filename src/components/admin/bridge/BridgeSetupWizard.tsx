@@ -593,16 +593,16 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
   };
 
   return (
-    <Card className="bg-gray-900 border-gray-700 max-w-4xl mx-auto">
+    <Card className="bg-gray-900 border-gray-700 w-full max-w-5xl mx-auto">
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <CardTitle className="text-white">Bridge Setup Wizard</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-lg sm:text-xl text-white">Bridge Setup Wizard</CardTitle>
+            <CardDescription className="text-gray-300">
               Step {steps.findIndex(s => s.key === currentStep) + 1} of {steps.length}
             </CardDescription>
           </div>
-          <div className="text-right">
+          <div className="text-left sm:text-right">
             <div className="text-sm text-gray-400 mb-1">
               {Math.round(progress)}% Complete
             </div>
@@ -613,7 +613,7 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
 
       <CardContent className="space-y-6">
         {/* Step Indicators */}
-        <div className="flex items-center justify-between">
+        <div className="hidden sm:flex items-center justify-between mb-4">
           {steps.map((step, index) => {
             const isCompleted = steps.findIndex(s => s.key === currentStep) > index;
             const isCurrent = step.key === currentStep;
@@ -630,13 +630,32 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
                 </div>
                 {index < steps.length - 1 && (
                   <div className={`
-                    w-12 h-0.5 ml-2
+                    w-8 sm:w-12 h-0.5 ml-2
                     ${isCompleted ? 'bg-green-600' : 'bg-gray-600'}
                   `} />
                 )}
               </div>
             );
           })}
+        </div>
+        
+        {/* Mobile Step Indicator */}
+        <div className="sm:hidden mb-4">
+          <div className="flex items-center justify-between text-sm text-gray-400 mb-2">
+            <span>Current Step</span>
+            <span>{steps.findIndex(s => s.key === currentStep) + 1} of {steps.length}</span>
+          </div>
+          <div className="w-full bg-gray-700 rounded-full h-2">
+            <div 
+              className="bg-blue-600 h-2 rounded-full transition-all duration-500"
+              style={{ width: `${((steps.findIndex(s => s.key === currentStep) + 1) / steps.length) * 100}%` }}
+            />
+          </div>
+          <div className="text-center mt-2">
+            <span className="text-sm font-medium text-blue-400">
+              {steps.find(s => s.key === currentStep)?.title}
+            </span>
+          </div>
         </div>
 
         {/* Step Content */}

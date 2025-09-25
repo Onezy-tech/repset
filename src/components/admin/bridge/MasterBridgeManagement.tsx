@@ -278,33 +278,35 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
 
       {/* Setup Wizard Dialog */}
       <Dialog open={showSetupWizard} onOpenChange={setShowSetupWizard}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto bg-gray-900 border-gray-700">
-          <DialogHeader>
-            <DialogTitle className="text-white">
+        <DialogContent className="w-full max-w-7xl mx-4 my-4 max-h-[95vh] overflow-y-auto bg-gray-900 border-gray-700 shadow-2xl">
+          <DialogHeader className="sticky top-0 z-10 bg-gray-900 pb-4">
+            <DialogTitle className="text-xl font-bold text-white">
               {isFirstTime ? "Bridge Setup Wizard" : "Get Installation Command"}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-gray-300">
               {isFirstTime 
                 ? "Follow the step-by-step guide to set up your RepSet Bridge" 
                 : "Get the command to install the bridge on your gym's computer"
               }
             </DialogDescription>
           </DialogHeader>
-          <BridgeSetupWizard 
-            gymId={gymId}
-            onComplete={handleSetupComplete}
-          />
+          <div className="flex-1 overflow-y-auto">
+            <BridgeSetupWizard 
+              gymId={gymId}
+              onComplete={handleSetupComplete}
+            />
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Management & Documentation Dialog */}
       <Dialog open={showQuickActions} onOpenChange={setShowQuickActions}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto bg-gray-900 border-gray-700">
-          <DialogHeader>
-            <DialogTitle className="text-white">
+        <DialogContent className="w-full max-w-7xl mx-4 my-4 max-h-[95vh] overflow-hidden bg-gray-900 border-gray-700 shadow-2xl flex flex-col">
+          <DialogHeader className="flex-shrink-0 pb-4">
+            <DialogTitle className="text-xl font-bold text-white">
               {isActive ? "Bridge Management" : hasIssues ? "Troubleshooting" : "Bridge Documentation"}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-gray-300">
               {isActive 
                 ? "Manage your bridge, view analytics, and control connected devices" 
                 : hasIssues 
@@ -314,9 +316,10 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
             </DialogDescription>
           </DialogHeader>
           
-          {isActive ? (
-            <EnhancedBridgeManagement gymId={gymId} />
-          ) : (
+          <div className="flex-1 overflow-y-auto">
+            {isActive ? (
+              <EnhancedBridgeManagement gymId={gymId} />
+            ) : (
             <div className="space-y-6">
               <Tabs defaultValue="overview" className="w-full">
                 <TabsList className="grid w-full grid-cols-4 bg-gray-800">
@@ -475,6 +478,7 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
             </Tabs>
             </div>
           )}
+          </div>
         </DialogContent>
       </Dialog>
     </div>
