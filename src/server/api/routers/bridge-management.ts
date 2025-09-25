@@ -20,14 +20,27 @@ export const bridgeManagementRouter = router({
     .query(async ({ input, ctx }) => {
       const { gymId } = input;
 
+      // First resolve internal user ID from Clerk ID
+      const dbUser = await prisma.user.findUnique({
+        where: { clerkId: ctx.auth.userId! },
+        select: { id: true }
+      });
+
+      if (!dbUser) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "User not found in database"
+        });
+      }
+
       // Check if user has access to this gym
       const gym = await prisma.gym.findFirst({
         where: {
           id: gymId,
           OR: [
-            { creator: { userId: ctx.auth.userId! } },
-            { admins: { some: { userId: ctx.auth.userId! } } },
-            { userRoles: { some: { userId: ctx.auth.userId!, role: { in: ['ADMIN', 'STAFF'] } } } }
+            { creator: { userId: dbUser.id } },
+            { admins: { some: { userId: dbUser.id } } },
+            { userRoles: { some: { userId: dbUser.id, role: { in: ['ADMIN', 'STAFF'] } } } }
           ]
         }
       });
@@ -76,14 +89,27 @@ export const bridgeManagementRouter = router({
     .mutation(async ({ input, ctx }) => {
       const { gymId, platform, options } = input;
 
+      // First resolve internal user ID from Clerk ID
+      const dbUser = await prisma.user.findUnique({
+        where: { clerkId: ctx.auth.userId! },
+        select: { id: true }
+      });
+
+      if (!dbUser) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "User not found in database"
+        });
+      }
+
       // Verify gym access
       const gym = await prisma.gym.findFirst({
         where: {
           id: gymId,
           OR: [
-            { creator: { userId: ctx.auth.userId! } },
-            { admins: { some: { userId: ctx.auth.userId! } } },
-            { userRoles: { some: { userId: ctx.auth.userId!, role: 'ADMIN' } } }
+            { creator: { userId: dbUser.id } },
+            { admins: { some: { userId: dbUser.id } } },
+            { userRoles: { some: { userId: dbUser.id, role: 'ADMIN' } } }
           ]
         }
       });
