@@ -31,7 +31,7 @@ export default function AdminDashboard({ id }: { id: string }) {
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => window.open(`/${id}/admin/bridge`, '_blank')}
+              onClick={() => window.location.href = `/${id}/admin/bridge`}
               className="px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg transition-all duration-200 whitespace-nowrap"
             >
               <i className="ri-download-line mr-2"></i>

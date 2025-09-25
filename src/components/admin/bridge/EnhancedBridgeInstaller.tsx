@@ -245,7 +245,7 @@ export default function EnhancedBridgeInstaller({
           {/* Quick Actions */}
           <div className="flex flex-wrap gap-3">
             <Button
-              onClick={() => window.open('/docs/bridge-troubleshooting', '_blank')}
+              onClick={() => window.location.href = '/docs/bridge-troubleshooting'}
               variant="outline"
               size="sm"
               className="text-orange-300 border-orange-400 hover:bg-orange-900/30"

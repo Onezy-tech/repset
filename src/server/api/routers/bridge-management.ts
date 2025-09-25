@@ -121,7 +121,37 @@ export const bridgeManagementRouter = router({
         });
       }
 
-      // Generate secure device credentials
+      // Check if deployment already exists
+      let deployment = await prisma.bridgeDeployment.findFirst({
+        where: { gymId },
+        orderBy: { createdAt: 'desc' }
+      });
+
+      if (deployment) {
+        // Update existing deployment with new options if provided
+        deployment = await prisma.bridgeDeployment.update({
+          where: { id: deployment.id },
+          data: {
+            platform,
+            options: options as any,
+            version: '1.1.0',
+            updatedAt: new Date()
+          }
+        });
+        
+        return {
+          success: true,
+          deployment: {
+            id: deployment.id,
+            deviceId: deployment.deviceId,
+            pairCode: deployment.pairCode,
+            status: deployment.status
+          },
+          message: "Using existing bridge deployment"
+        };
+      }
+
+      // Generate secure device credentials for new deployment
       const deviceId = `bridge_${gymId}_${crypto.randomBytes(8).toString('hex')}`;
       const deviceKey = crypto.randomBytes(32).toString('hex');
 
@@ -135,8 +165,8 @@ export const bridgeManagementRouter = router({
         });
       }
 
-      // Create bridge deployment record
-      const deployment = await prisma.bridgeDeployment.create({
+      // Create new bridge deployment record
+      deployment = await prisma.bridgeDeployment.create({
         data: {
           gymId,
           deviceId,
