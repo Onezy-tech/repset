@@ -32,6 +32,7 @@ export * from "./staff/enhancedStaffService";
 export * from "./staff/payrollService";
 export * from "./staff/staffPanelIntegrationService";
 export * from "./staff/staffRoleService";
+export * from "./staff/staffSalaryService";
 
 // Staff invite services
 export * from "./staff/invites/acceptStaffInvite";

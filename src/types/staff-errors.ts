@@ -25,6 +25,7 @@ export enum StaffErrorCode {
     STAFF_NOT_FOUND = 'STAFF_NOT_FOUND',
     STAFF_ALREADY_EXISTS = 'STAFF_ALREADY_EXISTS',
     INVALID_STAFF_DATA = 'INVALID_STAFF_DATA',
+    ACCESS_DENIED = 'ACCESS_DENIED',
 
     // Employment Details Errors
     INVALID_EMPLOYMENT_DETAILS = 'INVALID_EMPLOYMENT_DETAILS',
@@ -212,6 +213,7 @@ export const STAFF_ERROR_MESSAGES: Record<StaffErrorCode, string> = {
     [StaffErrorCode.STAFF_NOT_FOUND]: 'Staff member not found',
     [StaffErrorCode.STAFF_ALREADY_EXISTS]: 'Staff member already exists',
     [StaffErrorCode.INVALID_STAFF_DATA]: 'Invalid staff data provided',
+    [StaffErrorCode.ACCESS_DENIED]: 'Access denied',
     [StaffErrorCode.INVALID_EMPLOYMENT_DETAILS]: 'Invalid employment details',
     [StaffErrorCode.MISSING_EMPLOYMENT_DETAILS]: 'Employment details are required',
     [StaffErrorCode.INVALID_SALARY_CONFIGURATION]: 'Invalid salary configuration',

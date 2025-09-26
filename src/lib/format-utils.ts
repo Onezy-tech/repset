@@ -13,15 +13,17 @@ export function formatNumber(num: number): string {
   return num.toString();
 }
 
-export function formatCurrency(amount: number, currency: string = 'USD'): string {
+export function formatCurrency(amount: number, currency: string = 'INR'): string {
   // Use basic formatting to avoid locale differences between server/client
+  const symbol = getCurrencySymbol(currency);
+
   if (amount >= 1000000) {
-    return `$${(amount / 1000000).toFixed(1)}M`;
+    return `${symbol}${(amount / 1000000).toFixed(1)}M`;
   }
   if (amount >= 1000) {
-    return `$${(amount / 1000).toFixed(1)}K`;
+    return `${symbol}${(amount / 1000).toFixed(1)}K`;
   }
-  return `$${amount}`;
+  return `${symbol}${amount.toLocaleString()}`;
 }
 
 export function formatPercentage(value: number): string {
@@ -35,4 +37,17 @@ export function formatDate(date: Date | string): string {
     month: 'short',
     day: 'numeric'
   });
+}
+
+function getCurrencySymbol(currency: string): string {
+  const symbols: Record<string, string> = {
+    'USD': '$',
+    'EUR': '€',
+    'GBP': '£',
+    'JPY': '¥',
+    'CAD': 'C$',
+    'AUD': 'A$',
+    'INR': '₹'
+  };
+  return symbols[currency] || '$';
 }
