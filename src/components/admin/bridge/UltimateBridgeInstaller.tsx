@@ -55,8 +55,6 @@ export default function UltimateBridgeInstaller({
     // Auto-hide after 30 seconds
     setTimeout(() => setShowInstructions(false), 30000);
   };
-    runStep();
-  };
 
   // Show post-copy instructions when command is copied
   if (showInstructions) {
