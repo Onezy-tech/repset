@@ -827,6 +827,16 @@ pause`;
       oneliner: {
         description: "One-line PowerShell command (requires gymId parameter)",
         url: `${baseUrl}/api/bridge/install?format=oneliner&gymId=YOUR_GYM_ID`
+      },
+      github: {
+        description: "GitHub-hosted installer with user config location (recommended)",
+        url: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1",
+        command: "Invoke-Expression \"& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1')} -PairCode 'YOUR_PAIR_CODE'\""
+      },
+      service_setup: {
+        description: "Service setup script for admin users (run after main installer)",
+        url: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1",
+        command: "Invoke-Expression \"& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1')}\""
       }
     },
     instructions: [
@@ -883,7 +893,13 @@ export async function POST(request: NextRequest) {
       installerUrl: urlWithGymId,
       command: `iex (iwr -useb '${urlWithGymId}').Content`,
       pairCode: pairCode,
-      gymId: gymId
+      gymId: gymId,
+      github: {
+        installerUrl: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1",
+        command: `Invoke-Expression "& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1')} -PairCode '${pairCode}'"`,
+        serviceSetupUrl: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1",
+        serviceSetupCommand: `Invoke-Expression "& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1')}"`
+      }
     });
     
   } catch (error) {
