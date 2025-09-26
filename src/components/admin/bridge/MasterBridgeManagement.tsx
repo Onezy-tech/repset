@@ -24,6 +24,7 @@ import { api } from "@/trpc";
 import EnhancedBridgeManagement from "./EnhancedBridgeManagement";
 import BridgeNotifications from "./BridgeNotifications";
 import BridgeSetupWizard from "./BridgeSetupWizard";
+import UltimateBridgeInstaller from "./UltimateBridgeInstaller";
 
 interface MasterBridgeManagementProps {
   gymId: string;
@@ -32,11 +33,19 @@ interface MasterBridgeManagementProps {
 export default function MasterBridgeManagement({ gymId }: MasterBridgeManagementProps) {
   const [showSetupWizard, setShowSetupWizard] = useState(false);
   const [showQuickActions, setShowQuickActions] = useState(false);
+  const [showUltimateInstaller, setShowUltimateInstaller] = useState(false);
 
-  // Query bridge deployment to determine if setup is needed
+  // Query bridge deployment with real-time monitoring for better UX
   const { data: bridgeDeployment, isLoading, refetch } = api.bridgeManagement.getBridgeDeployment.useQuery(
     { gymId },
-    { refetchInterval: 30000 } // Refresh every 30 seconds
+    { 
+      refetchInterval: (data) => {
+        const deployment = data?.deployment;
+        return deployment?.status === 'pending' ? 10000 : 30000; // Fast refresh when pending
+      },
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true
+    }
   );
 
   const handleSetupComplete = () => {
@@ -107,14 +116,26 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
               </div>
             </div>
             
-            <Button
-              onClick={() => setShowSetupWizard(true)}
-              className="bg-green-600 hover:bg-green-700"
-              size="lg"
-            >
-              <Play className="h-5 w-5 mr-2" />
-              Start 3-Step Setup
-            </Button>
+            <div className="space-y-3">
+              <Button
+                onClick={() => setShowUltimateInstaller(true)}
+                className="bg-green-600 hover:bg-green-700"
+                size="lg"
+              >
+                <Zap className="h-5 w-5 mr-2" />
+                Ultimate One-Click Install
+              </Button>
+              
+              <Button
+                onClick={() => setShowSetupWizard(true)}
+                className="bg-blue-600 hover:bg-blue-700"
+                size="sm"
+                variant="outline"
+              >
+                <Play className="h-4 w-4 mr-2" />
+                Advanced Setup
+              </Button>
+            </div>
             
             <div className="text-sm text-gray-400">
               Takes about 5 minutes • Works with or without biometric devices
@@ -175,14 +196,24 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
               </div>
             </div>
 
-            <div className="text-center">
+            <div className="text-center space-y-3">
+              <Button
+                onClick={() => setShowUltimateInstaller(true)}
+                className="bg-green-600 hover:bg-green-700"
+                size="lg"
+              >
+                <Zap className="h-5 w-5 mr-2" />
+                Ultimate One-Click Install
+              </Button>
+              
               <Button
                 onClick={() => setShowSetupWizard(true)}
                 className="bg-yellow-600 hover:bg-yellow-700"
-                size="lg"
+                size="sm"
+                variant="outline"
               >
-                <Download className="h-5 w-5 mr-2" />
-                Get Installation Command
+                <Download className="h-4 w-4 mr-2" />
+                Advanced Installation
               </Button>
             </div>
           </CardContent>
@@ -276,17 +307,42 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
         />
       )}
 
+      {/* Ultimate Installer Dialog */}
+      <Dialog open={showUltimateInstaller} onOpenChange={setShowUltimateInstaller}>
+        <DialogContent className="w-full max-w-6xl mx-4 my-4 max-h-[95vh] overflow-y-auto bg-gray-900 border-gray-700 shadow-2xl">
+          <DialogHeader className="sticky top-0 z-10 bg-gray-900 pb-4">
+            <DialogTitle className="text-xl font-bold text-white">
+              Ultimate Bridge Installer
+            </DialogTitle>
+            <DialogDescription className="text-gray-300">
+              One command installs everything automatically - zero technical knowledge required
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto">
+            <UltimateBridgeInstaller 
+              gymId={gymId}
+              pairCode={bridgeDeployment?.gym?.pairCode}
+              onClose={() => setShowUltimateInstaller(false)}
+              onInstallationComplete={() => {
+                setShowUltimateInstaller(false);
+                refetch();
+              }}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Setup Wizard Dialog */}
       <Dialog open={showSetupWizard} onOpenChange={setShowSetupWizard}>
         <DialogContent className="w-full max-w-7xl mx-4 my-4 max-h-[95vh] overflow-y-auto bg-gray-900 border-gray-700 shadow-2xl">
           <DialogHeader className="sticky top-0 z-10 bg-gray-900 pb-4">
             <DialogTitle className="text-xl font-bold text-white">
-              {isFirstTime ? "Bridge Setup Wizard" : "Get Installation Command"}
+              {isFirstTime ? "Bridge Setup Wizard" : "Advanced Installation"}
             </DialogTitle>
             <DialogDescription className="text-gray-300">
               {isFirstTime 
                 ? "Follow the step-by-step guide to set up your RepSet Bridge" 
-                : "Get the command to install the bridge on your gym's computer"
+                : "Get advanced installation options and commands"
               }
             </DialogDescription>
           </DialogHeader>
