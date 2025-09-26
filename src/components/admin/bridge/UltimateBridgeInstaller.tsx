@@ -5,18 +5,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { 
-  Download, 
   Copy, 
   Check, 
   Terminal, 
-  AlertCircle,
   CheckCircle,
   Zap,
-  RefreshCw,
-  Clock,
-  Wifi,
   Shield,
   Rocket
 } from "lucide-react";
@@ -35,9 +29,7 @@ export default function UltimateBridgeInstaller({
   onInstallationComplete
 }: UltimateBridgeInstallerProps) {
   const [copied, setCopied] = useState(false);
-  const [installationStep, setInstallationStep] = useState<'ready' | 'installing' | 'complete' | 'monitoring'>('ready');
-  const [progress, setProgress] = useState(0);
-  const [monitoringTime, setMonitoringTime] = useState(0);
+  // Remove installation simulation - users run actual PowerShell commands
 
   // Ultimate one-click installation command
   const ultimateCommand = `iwr https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/repset-ultimate-installer.ps1 -OutFile repset-ultimate.ps1; .\\repset-ultimate.ps1 -PairCode "${pairCode || 'YOUR-PAIR-CODE'}"`;
@@ -46,157 +38,73 @@ export default function UltimateBridgeInstaller({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 3000);
       
-      // Start installation simulation
-      setInstallationStep('installing');
-      simulateInstallation();
+      // Show instructions after copying
+      showPostCopyInstructions();
     } catch (err) {
       console.error('Failed to copy text: ', err);
     }
   };
 
-  const simulateInstallation = () => {
-    // Simulate 8-step installation process
-    const steps = [
-      { duration: 2000, progress: 12.5, message: "Verifying administrator privileges..." },
-      { duration: 1500, progress: 25, message: "Setting up installation workspace..." },
-      { duration: 4000, progress: 37.5, message: "Downloading RepSet Bridge v1.3.0..." },
-      { duration: 2000, progress: 50, message: "Extracting bridge components..." },
-      { duration: 2500, progress: 62.5, message: "Installing bridge to system..." },
-      { duration: 3000, progress: 75, message: "Pairing bridge with RepSet platform..." },
-      { duration: 3500, progress: 87.5, message: "Installing Windows service..." },
-      { duration: 2000, progress: 100, message: "Starting RepSet Bridge service..." }
-    ];
-
-    let currentStep = 0;
-    const runStep = () => {
-      if (currentStep < steps.length) {
-        const step = steps[currentStep];
-        if (step) {
-          setProgress(step.progress);
-          
-          setTimeout(() => {
-            currentStep++;
-            if (currentStep < steps.length) {
-              runStep();
-            } else {
-              setInstallationStep('complete');
-              setTimeout(() => {
-                setInstallationStep('monitoring');
-                startMonitoring();
-              }, 2000);
-            }
-          }, step.duration);
-        }
-      }
-    };
-
+  // Show post-copy instructions
+  const [showInstructions, setShowInstructions] = useState(false);
+  
+  const showPostCopyInstructions = () => {
+    setShowInstructions(true);
+    // Auto-hide after 30 seconds
+    setTimeout(() => setShowInstructions(false), 30000);
+  };
     runStep();
   };
 
-  const startMonitoring = () => {
-    const interval = setInterval(() => {
-      setMonitoringTime(prev => {
-        if (prev >= 120) { // 2 minutes
-          clearInterval(interval);
-          onInstallationComplete?.();
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 1000);
-  };
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  if (installationStep === 'installing') {
-    return (
-      <div className="space-y-6">
-        <div className="text-center space-y-4">
-          <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto">
-            <RefreshCw className="h-8 w-8 animate-spin text-white" />
-          </div>
-          <h2 className="text-2xl font-bold text-white">Installing RepSet Bridge</h2>
-          <p className="text-gray-300">Please wait while we set up your gym's bridge...</p>
-        </div>
-
-        <Card className="bg-gray-800 border-gray-600">
-          <CardContent className="pt-6">
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-300">Installation Progress</span>
-                <span className="text-sm font-mono text-green-400">{Math.round(progress)}%</span>
-              </div>
-              <Progress value={progress} className="h-3" />
-              <div className="bg-black rounded-lg p-4">
-                <div className="flex items-center gap-2 text-green-400 text-sm font-mono">
-                  <Terminal className="h-4 w-4" />
-                  <span>RepSet Bridge Ultimate Installer</span>
-                </div>
-                <div className="mt-2 text-xs text-gray-400 font-mono">
-                  [{Math.ceil(progress / 12.5)}/8] {
-                    progress <= 12.5 ? "Verifying administrator privileges..." :
-                    progress <= 25 ? "Setting up installation workspace..." :
-                    progress <= 37.5 ? "Downloading RepSet Bridge v1.3.0..." :
-                    progress <= 50 ? "Extracting bridge components..." :
-                    progress <= 62.5 ? "Installing bridge to system..." :
-                    progress <= 75 ? "Pairing bridge with RepSet platform..." :
-                    progress <= 87.5 ? "Installing Windows service..." :
-                    "Starting RepSet Bridge service..."
-                  }
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Alert className="border-blue-500 bg-blue-900/20">
-          <Zap className="h-4 w-4" />
-          <AlertDescription>
-            <strong>Installation in Progress</strong>
-            <br />
-            The installer is automatically handling all setup steps. This typically takes 2-3 minutes.
-          </AlertDescription>
-        </Alert>
-      </div>
-    );
-  }
-
-  if (installationStep === 'complete') {
+  // Show post-copy instructions when command is copied
+  if (showInstructions) {
     return (
       <div className="space-y-6">
         <div className="text-center space-y-4">
           <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle className="h-8 w-8 text-white" />
           </div>
-          <h2 className="text-2xl font-bold text-white">Installation Complete!</h2>
-          <p className="text-green-300">RepSet Bridge has been successfully installed and configured</p>
+          <h2 className="text-2xl font-bold text-white">Command Copied!</h2>
+          <p className="text-green-300">Now run the command in Administrator PowerShell</p>
         </div>
 
-        <Card className="bg-green-900/20 border-green-500/30">
-          <CardContent className="pt-6">
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-green-400" />
-                  <span className="text-gray-300">Bridge Installed</span>
+        <Card className="bg-blue-900/20 border-blue-500/30">
+          <CardHeader>
+            <CardTitle className="text-white flex items-center gap-2">
+              <Terminal className="h-5 w-5" />
+              Next Steps
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium flex-shrink-0">1</div>
+                <div>
+                  <p className="text-white font-medium">Open Administrator PowerShell</p>
+                  <p className="text-sm text-gray-300">Right-click Start → "Terminal (Admin)" or "PowerShell (Admin)"</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-green-400" />
-                  <span className="text-gray-300">Service Created</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium flex-shrink-0">2</div>
+                <div>
+                  <p className="text-white font-medium">Paste the command</p>
+                  <p className="text-sm text-gray-300">Press Ctrl+V and then Enter</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-green-400" />
-                  <span className="text-gray-300">Bridge Paired</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium flex-shrink-0">3</div>
+                <div>
+                  <p className="text-white font-medium">Wait for installation</p>
+                  <p className="text-sm text-gray-300">Installation takes 2-3 minutes and shows progress</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-green-400" />
-                  <span className="text-gray-300">Auto-Start Enabled</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-medium flex-shrink-0">✓</div>
+                <div>
+                  <p className="text-white font-medium">Bridge connects automatically</p>
+                  <p className="text-sm text-gray-300">Status will show "Active" in this dashboard within 1-2 minutes</p>
                 </div>
               </div>
             </div>
@@ -206,56 +114,20 @@ export default function UltimateBridgeInstaller({
         <Alert className="border-green-500 bg-green-900/20">
           <Rocket className="h-4 w-4" />
           <AlertDescription>
-            <strong>🎉 Success!</strong>
+            <strong>Installation Command Ready!</strong>
             <br />
-            Your gym is now connecting to the RepSet platform. The bridge will appear as "Active" within 1-2 minutes.
+            The command is copied to your clipboard. Run it in Administrator PowerShell to install the bridge.
           </AlertDescription>
         </Alert>
-      </div>
-    );
-  }
 
-  if (installationStep === 'monitoring') {
-    return (
-      <div className="space-y-6">
-        <div className="text-center space-y-4">
-          <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto">
-            <Wifi className="h-8 w-8 text-white animate-pulse" />
-          </div>
-          <h2 className="text-2xl font-bold text-white">Connecting to RepSet</h2>
-          <p className="text-gray-300">Waiting for bridge to establish connection...</p>
+        <div className="text-center">
+          <Button 
+            onClick={() => setShowInstructions(false)}
+            variant="outline"
+          >
+            Back to Installer
+          </Button>
         </div>
-
-        <Card className="bg-blue-900/20 border-blue-500/30">
-          <CardContent className="pt-6">
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="text-gray-300">Connection Time</span>
-                <Badge variant="outline" className="bg-blue-600 text-white">
-                  {formatTime(monitoringTime)}
-                </Badge>
-              </div>
-              <div className="bg-black rounded-lg p-4">
-                <div className="flex items-center gap-2 text-blue-400 text-sm">
-                  <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
-                  <span>Bridge sending heartbeat to https://repset.onezy.in</span>
-                </div>
-                <div className="mt-2 text-xs text-gray-400">
-                  Expected connection time: 30-120 seconds
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Alert className="border-blue-500 bg-blue-900/20">
-          <Clock className="h-4 w-4" />
-          <AlertDescription>
-            <strong>Connection in Progress</strong>
-            <br />
-            The bridge is establishing secure connection with RepSet servers. This page will update automatically when connected.
-          </AlertDescription>
-        </Alert>
       </div>
     );
   }
@@ -317,7 +189,7 @@ export default function UltimateBridgeInstaller({
                 size="sm"
               >
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                {copied ? 'Copied!' : 'Copy & Install'}
+                {copied ? 'Copied! Run in PowerShell' : 'Copy Installation Command'}
               </Button>
             </div>
           </div>
@@ -329,11 +201,11 @@ export default function UltimateBridgeInstaller({
               <div className="space-y-3">
                 <p className="font-medium">How to install (takes 2-3 minutes):</p>
                 <ol className="list-decimal list-inside space-y-2 text-sm">
-                  <li>Click "Copy & Install" button above</li>
+                  <li>Click "Copy Installation Command" button above</li>
                   <li>Right-click Start → "Terminal (Admin)" or "PowerShell (Admin)"</li>
                   <li>Paste the command (Ctrl+V) and press Enter</li>
-                  <li>Wait for automatic installation to complete</li>
-                  <li>Bridge will connect to RepSet within 1-2 minutes</li>
+                  <li>Watch the automated installation progress in PowerShell</li>
+                  <li>Bridge will connect to RepSet within 1-2 minutes after installation</li>
                 </ol>
               </div>
             </AlertDescription>
