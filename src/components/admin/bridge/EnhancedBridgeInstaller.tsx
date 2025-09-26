@@ -32,7 +32,7 @@ export default function EnhancedBridgeInstaller({
   const [selectedMethod, setSelectedMethod] = useState<'enhanced' | 'standard'>('enhanced');
 
   // Enhanced installer command with auto-pairing (using fixed installer)
-  const enhancedCommand = `irm https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/repset-final-installer.ps1 | iex${pairCode ? ` -PairCode "${pairCode}"` : ' -PairCode "MANUAL_PAIRING_REQUIRED"'}`;
+  const enhancedCommand = `$script = irm https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/repset-final-installer.ps1; & ([scriptblock]::Create($script.Content))${pairCode ? ` -PairCode "${pairCode}"` : ' -PairCode "MANUAL_PAIRING_REQUIRED"'}`;
   
   // Standard installer command (fallback to web installer)
   const standardCommand = `irm https://repset.onezy.in/install-bridge.ps1 | iex${pairCode ? ` -PairCode "${pairCode}"` : ''}`;
