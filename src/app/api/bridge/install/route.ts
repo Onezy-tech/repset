@@ -397,9 +397,7 @@ try {
         Write-Host "🌐 Server: https://repset.onezy.in" -ForegroundColor Cyan
         Write-Host ""
         
-        Push-Location $finalInstallDir
-        try {
-            # Enhanced smart pairing function with auto-unpair capability
+        # Enhanced smart pairing function with auto-unpair capability
             function Invoke-SmartPairing {
                 param([string]$Code, [string]$ExePath)
                 
@@ -452,7 +450,8 @@ try {
             }
 
             # Use smart pairing instead of retry loop
-            $pairingSuccess = Invoke-SmartPairing -Code $PairCode -ExePath ".\gym-door-bridge.exe"
+            $finalExePath = Join-Path $finalInstallDir "gym-door-bridge.exe"
+            $pairingSuccess = Invoke-SmartPairing -Code $PairCode -ExePath $finalExePath
             
             if (-not $pairingSuccess) {
                 Write-Host ""
@@ -501,10 +500,6 @@ try {
                     Write-Host "💡 Service should start automatically on next system boot" -ForegroundColor Gray
                 }
             }
-        }
-        finally {
-            Pop-Location
-        }
     } elseif (-not $Silent) {
         Write-Host ""
         $pairNow = Read-Host "Would you like to pair your device now? (Y/n)"
@@ -513,9 +508,9 @@ try {
             if ($inputCode.Trim()) {
                 Write-Host ""
                 Write-Host "Pairing device..." -ForegroundColor Yellow
-                Push-Location $finalInstallDir
+                $finalExePath = Join-Path $finalInstallDir "gym-door-bridge.exe"
                 try {
-                    $pairResult = & ".\gym-door-bridge.exe" pair --pair-code $inputCode 2>&1
+                    $pairResult = & $finalExePath pair --pair-code $inputCode 2>&1
                     if ($LASTEXITCODE -eq 0) {
                         Write-Host ""
                         Write-Success "Device paired successfully!"
@@ -525,9 +520,6 @@ try {
                         Write-Error "Pairing failed. You can try again later using:"
                         Write-Host "Start Menu > Gym Door Bridge > Pair Device" -ForegroundColor Cyan
                     }
-                }
-                finally {
-                    Pop-Location
                 }
             }
         }
