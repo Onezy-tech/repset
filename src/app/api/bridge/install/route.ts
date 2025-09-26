@@ -212,32 +212,60 @@ try {
         }
         Write-Host ""
 
+        # Copy executable to final installation directory first
+        Write-Step "6/9" "Copying executable to installation directory..."
+        $finalInstallDir = "C:\Program Files\GymDoorBridge"
+        
+        # Ensure the final installation directory exists
+        if (-not (Test-Path $finalInstallDir)) {
+            New-Item -ItemType Directory -Path $finalInstallDir -Force | Out-Null
+            Write-Info "Created installation directory: $finalInstallDir"
+        }
+        
+        # Copy the executable to the final location
+        $finalExePath = Join-Path $finalInstallDir "gym-door-bridge.exe"
+        Copy-Item -Path $executableFile.FullName -Destination $finalExePath -Force
+        Write-Success "Executable copied to: $finalExePath"
+        
+        # Verify the copy was successful
+        if (-not (Test-Path $finalExePath)) {
+            throw "Failed to copy executable to final installation directory"
+        }
+        Write-Host ""
+
         # Install service with better error handling
-        Write-Step "6/8" "Installing Windows service..."
+        Write-Step "7/9" "Installing Windows service..."
         Write-Info "This will automatically discover your biometric devices..."
         Write-Info "Please wait while scanning network (this may take 1-2 minutes)..."
         Write-Host ""
         
-        $installOutput = & ".\\gym-door-bridge.exe" service install 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            Write-Warning "Initial service installation failed, trying alternative approach..."
-            # Sometimes the service install fails due to timing issues, try again
-            Start-Sleep -Seconds 3
-            $installOutput = & ".\\gym-door-bridge.exe" service install 2>&1
+        # Change to final installation directory for service installation
+        Push-Location $finalInstallDir
+        try {
+            $installOutput = & ".\gym-door-bridge.exe" service install 2>&1
             if ($LASTEXITCODE -ne 0) {
-                throw "Service installation failed after retry: $installOutput"
+                Write-Warning "Initial service installation failed, trying alternative approach..."
+                # Sometimes the service install fails due to timing issues, try again
+                Start-Sleep -Seconds 3
+                $installOutput = & ".\gym-door-bridge.exe" service install 2>&1
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Service installation failed after retry: $installOutput"
+                }
             }
+            Write-Success "Service installed successfully!"
         }
-        Write-Success "Service installed successfully!"
+        finally {
+            Pop-Location
+        }
         Write-Host ""
 
         # Fix database and directory permissions proactively
-        Write-Step "7/8" "Configuring service permissions..."
+        Write-Step "8/9" "Configuring service permissions..."
         Write-Info "Setting up database and directory permissions..."
         
         try {
-            # Get the final installation directory (where service will run from)
-            $finalInstallDir = "C:\Program Files\GymDoorBridge"
+            # Use the same final installation directory variable
+            # $finalInstallDir already defined above
             
             # Fix directory permissions
             if (Test-Path $finalInstallDir) {
@@ -285,7 +313,7 @@ try {
         Write-Host ""
 
         # Verify installation
-        Write-Step "8/8" "Verifying installation..."
+        Write-Step "9/9" "Verifying installation..."
         
         # Check if service is installed (more important than running)
         $service = Get-Service -Name "GymDoorBridge" -ErrorAction SilentlyContinue
@@ -367,7 +395,7 @@ try {
         Write-Host "🌐 Server: https://repset.onezy.in" -ForegroundColor Cyan
         Write-Host ""
         
-        Push-Location $installDir
+        Push-Location $finalInstallDir
         try {
             # Enhanced smart pairing function with auto-unpair capability
             function Invoke-SmartPairing {
@@ -422,7 +450,7 @@ try {
             }
 
             # Use smart pairing instead of retry loop
-            $pairingSuccess = Invoke-SmartPairing -Code $PairCode -ExePath ".\\gym-door-bridge.exe"
+            $pairingSuccess = Invoke-SmartPairing -Code $PairCode -ExePath ".\gym-door-bridge.exe"
             
             if (-not $pairingSuccess) {
                 Write-Host ""
@@ -483,9 +511,9 @@ try {
             if ($inputCode.Trim()) {
                 Write-Host ""
                 Write-Host "Pairing device..." -ForegroundColor Yellow
-                Push-Location $installDir
+                Push-Location $finalInstallDir
                 try {
-                    $pairResult = & ".\\gym-door-bridge.exe" pair --pair-code $inputCode 2>&1
+                    $pairResult = & ".\gym-door-bridge.exe" pair --pair-code $inputCode 2>&1
                     if ($LASTEXITCODE -eq 0) {
                         Write-Host ""
                         Write-Success "Device paired successfully!"
