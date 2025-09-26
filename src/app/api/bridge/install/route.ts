@@ -214,7 +214,7 @@ try {
 
         # Copy executable to final installation directory first
         Write-Step "6/9" "Copying executable to installation directory..."
-        $finalInstallDir = "C:\Program Files\GymDoorBridge"
+        $finalInstallDir = "C:\\Program Files\\GymDoorBridge"
         
         # Ensure the final installation directory exists
         if (-not (Test-Path $finalInstallDir)) {
@@ -242,7 +242,7 @@ try {
         # Change to final installation directory for service installation
         Push-Location $finalInstallDir
         try {
-            $installOutput = & ".\gym-door-bridge.exe" service install 2>&1
+            $installOutput = & ".\\gym-door-bridge.exe" service install 2>&1
             if ($LASTEXITCODE -ne 0) {
                 Write-Warning "Initial service installation failed, trying alternative approach..."
                 # Sometimes the service install fails due to timing issues, try again
@@ -454,7 +454,7 @@ try {
             
             if (-not $pairingSuccess) {
                 Write-Host ""
-                Write-Host "⚠️ PAIRING UNSUCCESSFUL AFTER $maxRetries ATTEMPTS" -ForegroundColor Yellow
+                Write-Host "⚠️ PAIRING UNSUCCESSFUL - Smart pairing retry failed" -ForegroundColor Yellow
                 Write-Host ""
                 Write-Host "💡 TROUBLESHOOTING STEPS:" -ForegroundColor Cyan
                 Write-Host "  1. Check internet connectivity" -ForegroundColor Gray
