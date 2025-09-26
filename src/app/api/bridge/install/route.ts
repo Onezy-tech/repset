@@ -369,50 +369,60 @@ try {
         
         Push-Location $installDir
         try {
-            # Try pairing with increased timeout and retry logic
-            $maxRetries = 3
-            $pairingSuccess = $false
-            
-            for ($attempt = 1; $attempt -le $maxRetries; $attempt++) {
-                Write-Host "🔄 Pairing attempt $attempt of $maxRetries..." -ForegroundColor Yellow
+            # Enhanced smart pairing function with auto-unpair capability
+            function Invoke-SmartPairing {
+                param([string]$Code, [string]$ExePath)
                 
-                try {
-                    # Use longer timeout for pairing
-                    $pairResult = & ".\\gym-door-bridge.exe" pair --pair-code $PairCode --timeout 90 2>&1
+                Write-Host "🔄 Smart Pairing: Attempting to pair device with code: $Code" -ForegroundColor Yellow
+                $pairResult = & $ExePath pair --pair-code $Code 2>&1
+                
+                if ($LASTEXITCODE -eq 0) {
+                    Write-Host ""
+                    Write-Host "🎉 DEVICE PAIRED SUCCESSFULLY!" -ForegroundColor Green
+                    Write-Host "✅ Your gym door bridge is now fully operational!" -ForegroundColor Green
+                    Write-Host ""
+                    return $true
+                } elseif ($pairResult -match "already paired|device is already paired") {
+                    Write-Host ""
+                    Write-Host "⚠️ Device is already paired - initiating smart re-pairing process..." -ForegroundColor Yellow
+                    
+                    # Attempt to unpair with force flag
+                    Write-Host "🔧 Running unpair command with --force flag..." -ForegroundColor Cyan
+                    $unpairResult = & $ExePath unpair --force 2>&1
                     
                     if ($LASTEXITCODE -eq 0) {
-                        Write-Host ""
-                        Write-Host "🎉 DEVICE PAIRED SUCCESSFULLY!" -ForegroundColor Green
-                        Write-Host "✅ Your gym door bridge is now fully operational!" -ForegroundColor Green
-                        Write-Host ""
-                        $pairingSuccess = $true
-                        break
-                    } else {
-                        Write-Host "⚠️ Pairing attempt $attempt failed" -ForegroundColor Yellow
-                        Write-Host "📄 Output: $pairResult" -ForegroundColor Gray
+                        Write-Host "✅ Device unpaired successfully" -ForegroundColor Green
+                        Write-Host "🔄 Retrying pairing with current code..." -ForegroundColor Cyan
                         
-                        if ($pairResult -match "already paired") {
+                        # Retry pairing
+                        $retryResult = & $ExePath pair --pair-code $Code 2>&1
+                        if ($LASTEXITCODE -eq 0) {
                             Write-Host ""
-                            Write-Host "ℹ️ Device is already paired with the platform" -ForegroundColor Cyan
-                            Write-Host "✅ Installation completed successfully - device is ready to use" -ForegroundColor Green
-                            Write-Host "💡 To use a new pairing code, first run: gym-door-bridge unpair" -ForegroundColor Gray
-                            $pairingSuccess = $true
-                            break
+                            Write-Host "🎉 DEVICE RE-PAIRED SUCCESSFULLY!" -ForegroundColor Green
+                            Write-Host "✅ Bridge is now connected to your dashboard with updated pairing!" -ForegroundColor Green
+                            Write-Host ""
+                            return $true
+                        } else {
+                            Write-Host "❌ Re-pairing failed after unpair" -ForegroundColor Red
+                            Write-Host "📄 Retry output: $retryResult" -ForegroundColor Gray
+                            return $false
                         }
-                        
-                        if ($attempt -lt $maxRetries) {
-                            Write-Host "⏳ Waiting 5 seconds before retry..." -ForegroundColor Yellow
-                            Start-Sleep -Seconds 5
-                        }
+                    } else {
+                        Write-Host "❌ Failed to unpair existing device" -ForegroundColor Red
+                        Write-Host "📄 Unpair output: $unpairResult" -ForegroundColor Gray
+                        Write-Host "💡 You may need to unpair manually from the admin portal" -ForegroundColor Cyan
+                        return $false
                     }
-                } catch {
-                    Write-Host "❌ Pairing command failed: $($_.Exception.Message)" -ForegroundColor Red
-                    if ($attempt -lt $maxRetries) {
-                        Write-Host "⏳ Waiting 5 seconds before retry..." -ForegroundColor Yellow
-                        Start-Sleep -Seconds 5
-                    }
+                } else {
+                    Write-Host "❌ Pairing failed for unknown reason" -ForegroundColor Red
+                    Write-Host "📄 Pairing output: $pairResult" -ForegroundColor Red
+                    Write-Host "💡 Please verify your pairing code and network connectivity" -ForegroundColor Cyan
+                    return $false
                 }
             }
+
+            # Use smart pairing instead of retry loop
+            $pairingSuccess = Invoke-SmartPairing -Code $PairCode -ExePath ".\\gym-door-bridge.exe"
             
             if (-not $pairingSuccess) {
                 Write-Host ""
