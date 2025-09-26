@@ -266,10 +266,10 @@ export const bridgeManagementRouter = router({
 
       switch (format) {
         case 'powershell':
-          // Use ultimate one-click installer for zero-friction installation
-          const ultimateInstallerUrl = 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/repset-ultimate-installer.ps1';
-          installCommand = `iwr '${ultimateInstallerUrl}' -OutFile repset-ultimate.ps1; .\repset-ultimate.ps1 -PairCode "${deployment.pairCode}"`;
-          downloadUrl = ultimateInstallerUrl;
+          // Use working simple installer for zero-friction installation
+          const workingInstallerUrl = 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1';
+          installCommand = `Invoke-Expression "& {$(Invoke-RestMethod '${workingInstallerUrl}')} -PairCode '${deployment.pairCode}'";
+          downloadUrl = workingInstallerUrl;
           break;
 
         case 'batch':

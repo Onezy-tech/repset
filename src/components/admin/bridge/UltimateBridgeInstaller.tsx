@@ -31,8 +31,8 @@ export default function UltimateBridgeInstaller({
   const [copied, setCopied] = useState(false);
   // Remove installation simulation - users run actual PowerShell commands
 
-  // Ultimate one-click installation command
-  const ultimateCommand = `iwr https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/repset-ultimate-installer.ps1 -OutFile repset-ultimate.ps1; .\\repset-ultimate.ps1 -PairCode "${pairCode || 'YOUR-PAIR-CODE'}"`;
+  // Ultimate one-click installation command - Fixed to use working installer
+  const ultimateCommand = `Invoke-Expression "& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1')} -PairCode '${pairCode || 'YOUR-PAIR-CODE'}'"`;
 
   const copyToClipboard = async (text: string) => {
     try {
