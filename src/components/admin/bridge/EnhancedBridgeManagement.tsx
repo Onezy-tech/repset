@@ -35,6 +35,8 @@ interface EnhancedBridgeManagementProps {
   gymId: string;
 }
 
+// Main Component
+
 export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManagementProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [showSetupGuide, setShowSetupGuide] = useState(false);
@@ -44,7 +46,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
   // Queries with auto-refresh for real-time status
   const { data: bridgeDeployment, isLoading, refetch } = api.bridgeManagement.getBridgeDeployment.useQuery(
     { gymId },
-    { 
+    {
       refetchInterval: autoRefresh ? 10000 : false, // Auto-refresh every 10 seconds
       refetchOnWindowFocus: true
     }
@@ -52,7 +54,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
 
   const { data: bridgeAnalytics } = api.bridgeManagement.getBridgeAnalytics.useQuery(
     { gymId, timeRange: '1h' },
-    { 
+    {
       enabled: bridgeDeployment?.deployment?.status === 'active',
       refetchInterval: 30000 // Refresh analytics every 30 seconds
     }
@@ -99,7 +101,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
       }, 10000);
       return () => clearInterval(interval);
     }
-    return () => {}; // Return empty cleanup function for other code paths
+    return () => { }; // Return empty cleanup function for other code paths
   }, [autoRefresh, bridgeDeployment, refetch]);
 
   const handleCreateDeployment = () => {
@@ -174,12 +176,12 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
           )}
         </div>
         <p className="text-gray-400">
-          {bridgeDeployment?.deployment?.status === 'active' 
+          {bridgeDeployment?.deployment?.status === 'active'
             ? "Your gym is connected and ready for member check-ins"
             : "Managing your bridge connection and devices"
           }
         </p>
-        
+
         {bridgeDeployment?.deployment && (
           <div className="flex items-center justify-center gap-4">
             <Badge variant="outline" className={getStatusColor(bridgeDeployment.deployment.status)}>
@@ -220,7 +222,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
                 <Activity className="h-4 w-4 mr-2" />
                 Check Bridge Status
               </Button>
-              
+
               <Button
                 onClick={() => handleBridgeAction('restart')}
                 disabled={remoteBridgeActionMutation.isPending}
@@ -230,7 +232,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Restart Bridge Service
               </Button>
-              
+
               <Button
                 onClick={handleGenerateInstaller}
                 disabled={isGenerating}
@@ -242,7 +244,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
               </Button>
             </CardContent>
           </Card>
-          
+
           {/* Current Status */}
           <Card className="bg-gray-900 border-gray-700">
             <CardHeader>
@@ -260,17 +262,17 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
                     {bridgeDeployment.deployment.status?.toUpperCase()}
                   </Badge>
                 </div>
-                
+
                 <div>
                   <div className="text-sm text-gray-400">Last Seen</div>
                   <div className="text-sm text-white">
-                    {bridgeDeployment.deployment.lastHeartbeat 
+                    {bridgeDeployment.deployment.lastHeartbeat
                       ? new Date(bridgeDeployment.deployment.lastHeartbeat).toLocaleTimeString()
                       : "Never"
                     }
                   </div>
                 </div>
-                
+
                 <div>
                   <div className="text-sm text-gray-400">Device ID</div>
                   <div className="flex items-center gap-2">
@@ -286,7 +288,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
                     </Button>
                   </div>
                 </div>
-                
+
                 <div>
                   <div className="text-sm text-gray-400">Pair Code</div>
                   <div className="flex items-center gap-2">
@@ -307,7 +309,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
           </Card>
         </div>
       )}
-      
+
       {/* Advanced Options - Expandable */}
       <Tabs defaultValue="devices" className="w-full">
         <TabsList className="grid w-full grid-cols-3 bg-gray-800">
@@ -361,7 +363,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
                     <p className="text-gray-400 mb-6 max-w-md mx-auto">
                       Your bridge is active but hasn't discovered any biometric devices on your network yet.
                     </p>
-                    
+
                     <div className="bg-blue-900/20 rounded-lg p-4 border border-blue-500/20 mb-4">
                       <h4 className="font-medium text-blue-300 mb-2">💫 This is completely normal!</h4>
                       <p className="text-sm text-blue-200">
@@ -369,7 +371,7 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
                         Biometric devices will appear here automatically when connected.
                       </p>
                     </div>
-                    
+
                     <div className="text-sm text-gray-500 space-y-2">
                       <div className="font-medium text-gray-300 mb-2">Your members can check in using:</div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
