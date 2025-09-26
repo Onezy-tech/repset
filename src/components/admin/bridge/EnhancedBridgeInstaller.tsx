@@ -31,11 +31,11 @@ export default function EnhancedBridgeInstaller({
   const [copied, setCopied] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState<'enhanced' | 'standard'>('enhanced');
 
-  // Enhanced installer command with auto-pairing
-  const enhancedCommand = `irm https://repset.onezy.in/install-bridge.ps1 | iex${pairCode ? ` -PairCode "${pairCode}"` : ''}`;
+  // Enhanced installer command with auto-pairing (using fixed installer)
+  const enhancedCommand = `irm https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/repset-final-installer.ps1 | iex${pairCode ? ` -PairCode "${pairCode}"` : ' -PairCode "MANUAL_PAIRING_REQUIRED"'}`;
   
-  // Standard installer command
-  const standardCommand = `irm https://repset.onezy.in/install-bridge-standard.ps1 | iex`;
+  // Standard installer command (fallback to web installer)
+  const standardCommand = `irm https://repset.onezy.in/install-bridge.ps1 | iex${pairCode ? ` -PairCode "${pairCode}"` : ''}`;
 
   // Manual installation steps
   const manualSteps = [
@@ -85,26 +85,26 @@ export default function EnhancedBridgeInstaller({
               </Badge>
             </CardTitle>
             <CardDescription>
-              Automatically fixes common issues, sets proper permissions, and pairs the bridge
+              Direct working installer - no Unicode issues, reliable pairing, proper permissions
             </CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2 text-sm text-gray-300">
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Auto-pairing included
+                No Unicode encoding issues
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Fixes permissions automatically
+                Reliable pairing with timeout
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Enhanced error handling
+                Proper Windows service setup
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Service recovery configuration
+                Direct from GitHub (latest)
               </li>
             </ul>
           </CardContent>
@@ -124,22 +124,22 @@ export default function EnhancedBridgeInstaller({
               Standard Installer
             </CardTitle>
             <CardDescription>
-              Basic installation - requires manual pairing and troubleshooting
+              Uses platform web installer - downloads the working installer automatically
             </CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2 text-sm text-gray-300">
               <li className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-yellow-400" />
-                Manual pairing required
-              </li>
-              <li className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-yellow-400" />
-                May need permission fixes
+                <CheckCircle className="h-4 w-4 text-green-400" />
+                Uses platform hosting
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Smaller download
+                Downloads working installer
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-400" />
+                Same reliability as Enhanced
               </li>
             </ul>
           </CardContent>
