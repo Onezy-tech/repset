@@ -29,13 +29,16 @@ export default function EnhancedBridgeInstaller({
   onClose 
 }: EnhancedBridgeInstallerProps) {
   const [copied, setCopied] = useState(false);
-  const [selectedMethod, setSelectedMethod] = useState<'enhanced' | 'standard'>('enhanced');
+  const [selectedMethod, setSelectedMethod] = useState<'enhanced' | 'standard' | 'simple'>('simple');
 
-  // Enhanced installer command with auto-pairing (using fixed installer)
-  const enhancedCommand = `$script = irm https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/repset-final-installer.ps1; & ([scriptblock]::Create($script.Content))${pairCode ? ` -PairCode "${pairCode}"` : ' -PairCode "MANUAL_PAIRING_REQUIRED"'}`;
+  // Simple installer command - easiest option for customers
+  const simpleCommand = `iwr https://repset.onezy.in/simple-install.ps1 -OutFile simple-install.ps1; .\simple-install.ps1${pairCode ? ` -PairCode "${pairCode}"` : ' -PairCode "YOUR-PAIR-CODE"'}`;
   
-  // Standard installer command (fallback to web installer)
-  const standardCommand = `irm https://repset.onezy.in/install-bridge.ps1 | iex${pairCode ? ` -PairCode "${pairCode}"` : ''}`;
+  // Enhanced installer command - direct from GitHub
+  const enhancedCommand = `iwr https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/repset-final-installer.ps1 -OutFile repset-installer.ps1; .\repset-installer.ps1${pairCode ? ` -PairCode "${pairCode}"` : ' -PairCode "MANUAL_PAIRING_REQUIRED"'}`;
+  
+  // Standard installer command - using platform web installer  
+  const standardCommand = `iwr https://repset.onezy.in/install-bridge.ps1 -OutFile web-installer.ps1; .\web-installer.ps1${pairCode ? ` -PairCode "${pairCode}"` : ''}`;
 
   // Manual installation steps
   const manualSteps = [
@@ -67,22 +70,61 @@ export default function EnhancedBridgeInstaller({
       </div>
 
       {/* Method Selection */}
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-3 gap-4">
+        <Card 
+          className={`cursor-pointer transition-all ${
+            selectedMethod === 'simple' 
+              ? 'border-green-500 bg-green-900/20' 
+              : 'border-gray-600 hover:border-green-400'
+          }`}
+          onClick={() => setSelectedMethod('simple')}
+        >
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-white">
+              <CheckCircle className="h-5 w-5 text-green-400" />
+              Simple Installer
+              <Badge variant="outline" className="bg-green-600 text-white border-green-400">
+                Recommended
+              </Badge>
+            </CardTitle>
+            <CardDescription>
+              One command does everything - perfect for most customers
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2 text-sm text-gray-300">
+              <li className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-400" />
+                Single command install
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-400" />
+                Automatic cleanup
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-400" />
+                Works on all Windows
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-green-400" />
+                Perfect for beginners
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+
         <Card 
           className={`cursor-pointer transition-all ${
             selectedMethod === 'enhanced' 
-              ? 'border-green-500 bg-green-900/20' 
-              : 'border-gray-600 hover:border-green-400'
+              ? 'border-blue-500 bg-blue-900/20' 
+              : 'border-gray-600 hover:border-blue-400'
           }`}
           onClick={() => setSelectedMethod('enhanced')}
         >
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-white">
-              <Wrench className="h-5 w-5 text-green-400" />
+              <Wrench className="h-5 w-5 text-blue-400" />
               Enhanced Installer
-              <Badge variant="outline" className="bg-green-600 text-white border-green-400">
-                Recommended
-              </Badge>
             </CardTitle>
             <CardDescription>
               Direct working installer - no Unicode issues, reliable pairing, proper permissions
@@ -92,19 +134,19 @@ export default function EnhancedBridgeInstaller({
             <ul className="space-y-2 text-sm text-gray-300">
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                No Unicode encoding issues
+                Simple download and run
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Reliable pairing with timeout
+                Works on all Windows versions
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Proper Windows service setup
+                No complex PowerShell syntax
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Direct from GitHub (latest)
+                Always gets the latest version
               </li>
             </ul>
           </CardContent>
@@ -131,15 +173,15 @@ export default function EnhancedBridgeInstaller({
             <ul className="space-y-2 text-sm text-gray-300">
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Uses platform hosting
+                Hosted on your domain
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Downloads working installer
+                Downloads the working installer
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-400" />
-                Same reliability as Enhanced
+                Same end result as Enhanced
               </li>
             </ul>
           </CardContent>
@@ -154,9 +196,11 @@ export default function EnhancedBridgeInstaller({
             Installation Command
           </CardTitle>
           <CardDescription>
-            {selectedMethod === 'enhanced' 
-              ? "Copy and paste this command into PowerShell (as Administrator)" 
-              : "Copy and paste this command into PowerShell (as Administrator)"}
+            {selectedMethod === 'simple'
+              ? "Perfect for customers: One simple command does everything automatically"
+              : selectedMethod === 'enhanced' 
+              ? "Advanced: Direct from GitHub with 2-step download and run" 
+              : "Alternative: Platform-hosted installer downloads working version"}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -164,11 +208,11 @@ export default function EnhancedBridgeInstaller({
           <div className="relative">
             <div className="bg-black/50 rounded-lg p-4 font-mono text-sm text-green-300 border border-gray-600">
               <pre className="whitespace-pre-wrap break-all">
-                {selectedMethod === 'enhanced' ? enhancedCommand : standardCommand}
+                {selectedMethod === 'simple' ? simpleCommand : selectedMethod === 'enhanced' ? enhancedCommand : standardCommand}
               </pre>
             </div>
             <Button
-              onClick={() => copyToClipboard(selectedMethod === 'enhanced' ? enhancedCommand : standardCommand)}
+              onClick={() => copyToClipboard(selectedMethod === 'simple' ? simpleCommand : selectedMethod === 'enhanced' ? enhancedCommand : standardCommand)}
               className="absolute top-2 right-2"
               size="sm"
               variant="outline"
@@ -177,13 +221,50 @@ export default function EnhancedBridgeInstaller({
             </Button>
           </div>
 
-          {/* Enhanced Benefits */}
-          {selectedMethod === 'enhanced' && pairCode && (
+          {/* Installation Steps */}
+          <Alert className="border-blue-500/20 bg-blue-500/10">
+            <Terminal className="h-4 w-4" />
+            <AlertDescription>
+              <div className="space-y-3">
+                <p className="font-medium">How to install:</p>
+                <ol className="list-decimal list-inside space-y-2 text-sm">
+                  <li>Copy the command above</li>
+                  <li>Right-click Start → select "Windows PowerShell (Admin)" or "Terminal (Admin)"</li>
+                  <li>Paste the command and press Enter</li>
+                  <li>Wait 1-2 minutes for installation to complete</li>
+                  <li>Bridge will automatically connect to your gym</li>
+                </ol>
+              </div>
+            </AlertDescription>
+          </Alert>
+
+          {/* Benefits for different methods */}
+          {selectedMethod === 'simple' && pairCode && (
             <Alert className="border-green-500 bg-green-900/20">
               <CheckCircle className="h-4 w-4 text-green-400" />
               <AlertDescription className="text-green-300">
-                <strong>Auto-pairing enabled!</strong> This command includes your pair code and will automatically
-                connect the bridge to your gym without manual intervention.
+                <strong>Perfect choice!</strong> This is the easiest installer for your customers. 
+                One command downloads, installs, pairs, and cleans up automatically.
+              </AlertDescription>
+            </Alert>
+          )}
+          
+          {selectedMethod === 'enhanced' && pairCode && (
+            <Alert className="border-blue-500 bg-blue-900/20">
+              <CheckCircle className="h-4 w-4 text-blue-400" />
+              <AlertDescription className="text-blue-300">
+                <strong>Direct approach!</strong> This downloads the installer directly from GitHub and runs it.
+                Good for users who want the latest version immediately.
+              </AlertDescription>
+            </Alert>
+          )}
+          
+          {selectedMethod === 'standard' && pairCode && (
+            <Alert className="border-purple-500 bg-purple-900/20">
+              <CheckCircle className="h-4 w-4 text-purple-400" />
+              <AlertDescription className="text-purple-300">
+                <strong>Platform hosted!</strong> This uses your RepSet domain to download the working installer.
+                Good for customers who prefer your branded installation.
               </AlertDescription>
             </Alert>
           )}
