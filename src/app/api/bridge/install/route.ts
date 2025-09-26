@@ -229,6 +229,29 @@ try {
         Copy-Item -Path $executableFile.FullName -Destination $finalExePath -Force
         Write-Success "Executable copied to: $finalExePath"
         
+        # Create configuration file with correct server URL
+        Write-Info "Creating configuration file..."
+        $configContent = @"
+# Gym Door Bridge Configuration
+server:
+  url: https://repset.onezy.in/api/bridge
+  timeout: 30s
+
+logging:
+  level: info
+  
+device:
+  scan_interval: 10s
+  discovery_timeout: 120s
+
+auth:
+  retry_attempts: 3
+  retry_delay: 5s
+"@
+        $configPath = Join-Path $finalInstallDir "config.yaml"
+        $configContent | Out-File -FilePath $configPath -Encoding UTF8 -Force
+        Write-Success "Configuration file created: $configPath"
+        
         # Verify the copy was successful
         if (-not (Test-Path $finalExePath)) {
             throw "Failed to copy executable to final installation directory"
