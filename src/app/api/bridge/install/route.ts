@@ -521,6 +521,11 @@ try {
                         Write-Host "Start Menu > Gym Door Bridge > Pair Device" -ForegroundColor Cyan
                     }
                 }
+                catch {
+                    Write-Host ""
+                    Write-Error "Pairing command failed: $($_.Exception.Message)"
+                    Write-Host "You can try again later using the admin dashboard" -ForegroundColor Cyan
+                }
             }
         }
     }
