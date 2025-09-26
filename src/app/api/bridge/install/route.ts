@@ -186,6 +186,9 @@ try {
     $installDir = Split-Path $executableFile.FullName -Parent
     Push-Location $installDir
 
+    # Define final installation directory for use throughout script
+    $finalInstallDir = "C:\\Program Files\\GymDoorBridge"
+    
     try {
         # Check existing installation
         Write-Step "5/8" "Checking existing installation..."
@@ -214,7 +217,6 @@ try {
 
         # Copy executable to final installation directory first
         Write-Step "6/9" "Copying executable to installation directory..."
-        $finalInstallDir = "C:\\Program Files\\GymDoorBridge"
         
         # Ensure the final installation directory exists
         if (-not (Test-Path $finalInstallDir)) {
