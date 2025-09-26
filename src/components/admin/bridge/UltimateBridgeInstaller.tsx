@@ -73,20 +73,22 @@ export default function UltimateBridgeInstaller({
     const runStep = () => {
       if (currentStep < steps.length) {
         const step = steps[currentStep];
-        setProgress(step.progress);
-        
-        setTimeout(() => {
-          currentStep++;
-          if (currentStep < steps.length) {
-            runStep();
-          } else {
-            setInstallationStep('complete');
-            setTimeout(() => {
-              setInstallationStep('monitoring');
-              startMonitoring();
-            }, 2000);
-          }
-        }, step.duration);
+        if (step) {
+          setProgress(step.progress);
+          
+          setTimeout(() => {
+            currentStep++;
+            if (currentStep < steps.length) {
+              runStep();
+            } else {
+              setInstallationStep('complete');
+              setTimeout(() => {
+                setInstallationStep('monitoring');
+                startMonitoring();
+              }, 2000);
+            }
+          }, step.duration);
+        }
       }
     };
 

@@ -321,7 +321,7 @@ export default function MasterBridgeManagement({ gymId }: MasterBridgeManagement
           <div className="flex-1 overflow-y-auto">
             <UltimateBridgeInstaller 
               gymId={gymId}
-              pairCode={bridgeDeployment?.gym?.pairCode}
+              pairCode={bridgeDeployment?.gym?.pairCode || undefined}
               onClose={() => setShowUltimateInstaller(false)}
               onInstallationComplete={() => {
                 setShowUltimateInstaller(false);
