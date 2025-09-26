@@ -266,8 +266,10 @@ export const bridgeManagementRouter = router({
 
       switch (format) {
         case 'powershell':
-          installCommand = `iex (iwr -useb '${installerUrl}').Content`;
-          downloadUrl = `${installerUrl}`;
+          // Use the fixed installer directly from GitHub for PowerShell
+          const directInstallerUrl = 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/repset-final-installer.ps1';
+          installCommand = `iwr '${directInstallerUrl}' | iex -PairCode "${deployment.pairCode}"`;
+          downloadUrl = directInstallerUrl;
           break;
 
         case 'batch':
