@@ -90,7 +90,7 @@ try {
             $releaseInfo = Invoke-RestMethod -Uri $apiUrl -UserAgent "GymDoorBridge-WebInstaller"
             
             # Find the ZIP asset
-            $zipAsset = $releaseInfo.assets | Where-Object { $_.name -match "GymDoorBridge-v.*\\.zip" } | Select-Object -First 1
+            $zipAsset = $releaseInfo.assets | Where-Object { $_.name -like "GymDoorBridge-v*.zip" } | Select-Object -First 1
             if (-not $zipAsset) {
                 throw "No ZIP asset found in latest release"
             }
