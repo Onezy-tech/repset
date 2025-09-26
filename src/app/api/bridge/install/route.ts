@@ -9,7 +9,7 @@ const WEB_INSTALLER_SCRIPT = `# ================================================
 
 param(
     [string]$Version = "latest",
-    [string]$ReleaseUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/latest/download/GymDoorBridge-v1.1.0.zip",
+    [string]$ReleaseUrl = "",
     [string]$PairCode = "",
     [string]$DeviceId = "",
     [string]$DeviceKey = "",
@@ -82,10 +82,10 @@ try {
     Write-Step "3/8" "Downloading latest release..."
     Write-Info "Downloading from GitHub..."
     
-    # If version is "latest", resolve the actual download URL
-    if ($Version -eq "latest") {
+    # Always resolve the latest release URL dynamically (unless specific URL provided)
+    if (-not $ReleaseUrl -or $Version -eq "latest") {
         try {
-            Write-Info "Resolving latest release URL..."
+            Write-Info "Resolving latest release URL from GitHub..."
             $apiUrl = "https://api.github.com/repos/MAnishSingh13275/repset_bridge/releases/latest"
             $releaseInfo = Invoke-RestMethod -Uri $apiUrl -UserAgent "GymDoorBridge-WebInstaller"
             
@@ -97,10 +97,10 @@ try {
             
             $ReleaseUrl = $zipAsset.browser_download_url
             $Version = $releaseInfo.tag_name -replace "^v", ""
-            Write-Success "Latest version: v$Version"
+            Write-Success "Latest version resolved: v$Version"
         }
         catch {
-            Write-Warning "Failed to resolve latest version, using provided URL"
+            throw "Failed to resolve latest release from GitHub. Please check your internet connection and GitHub access. Error: $($_.Exception.Message)"
         }
     }
 
