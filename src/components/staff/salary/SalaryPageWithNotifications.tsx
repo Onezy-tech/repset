@@ -398,8 +398,6 @@ function SalaryHeaderIntegration() {
         <SalaryHeader
             selectedPeriod={selectedPeriod}
             onPeriodChange={handlePeriodChange}
-            currentPayrollRecord={currentPayrollRecord}
-            isLoading={isLoadingCurrentPayroll}
         />
     );
 }

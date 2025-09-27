@@ -102,8 +102,6 @@ export default function SalaryPageWithHeader() {
                     <SalaryHeader
                         selectedPeriod={selectedPeriod}
                         onPeriodChange={handlePeriodChange}
-                        currentPayrollRecord={currentPayrollRecord}
-                        isLoading={isLoadingCurrentPayroll}
                     />
                 </div>
 
