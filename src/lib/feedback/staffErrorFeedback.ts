@@ -265,6 +265,20 @@ const STAFF_ERROR_FEEDBACK: Record<StaffErrorCode, Partial<ErrorFeedback>> = {
         contactSupport: false
     },
 
+    [StaffErrorCode.ACCESS_DENIED]: {
+        title: 'Access Denied',
+        message: 'You do not have permission to access this resource.',
+        type: 'error',
+        actionable: false,
+        suggestions: [
+            'Contact your administrator for access',
+            'Verify you have the correct permissions',
+            'Check if your session has expired'
+        ],
+        retryable: false,
+        contactSupport: true
+    },
+
     [StaffErrorCode.INVALID_STAFF_DATA]: {
         title: 'Invalid Staff Data',
         message: 'The staff information provided contains errors.',

@@ -20,11 +20,12 @@ import { getGymPlansRouter } from "./plans/getGymPlans";
 import { attendanceRouter as staffAttendanceRouter } from "./staff/attendanceRouter";
 import { enhancedStaffRouter } from "./staff/enhancedStaffRouter";
 import { gymStaffRouter } from "./staff/gymStaff";
-import { payrollRouter } from "./staff/payrollRouter";
-import { simplifiedAttendanceRouter } from "./staff/simplifiedAttendanceRouter";
 import { paymentTrackingRouter } from "./staff/paymentTrackingRouter";
+import { payrollRouter } from "./staff/payrollRouter";
 import { roleRouter } from "./staff/roleRouter";
+import { simplifiedAttendanceRouter } from "./staff/simplifiedAttendanceRouter";
 import { staffInvitesRouter } from "./staff/staffInvites";
+import { staffSalaryRouter } from "./staff/staffSalaryRouter";
 import { gymStatusRouter } from "./status";
 import { financialAnalyticsRouter } from "./subscription/financialAnalytics";
 import { paymentManagementRouter } from "./subscription/paymentManagement";
@@ -51,6 +52,7 @@ export const gymRouter = router({
   simplifiedAttendance: simplifiedAttendanceRouter,
   paymentTracking: paymentTrackingRouter,
   payroll: payrollRouter,
+  staffSalary: staffSalaryRouter,
   roles: roleRouter,
   invites: invitesRouter,
   status: gymStatusRouter,
