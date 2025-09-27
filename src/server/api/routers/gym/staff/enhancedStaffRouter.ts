@@ -2355,6 +2355,72 @@ export const enhancedStaffRouter = router({
                     requestId: ctx.requestId
                 }
             );
+        }),
+
+    // Get current staff member's profile
+    getCurrentStaffProfile: protectedProcedure
+        .query(async ({ ctx }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated");
+                    }
+
+                    // Find staff profile for current user
+                    const staffProfile = await ctx.prisma.staffProfile.findUnique({
+                        where: { userId: ctx.user.id },
+                        include: {
+                            user: {
+                                select: {
+                                    id: true,
+                                    clerkId: true,
+                                    name: true,
+                                    email: true,
+                                    phone: true,
+                                    imageUrl: true,
+                                    createdAt: true,
+                                    updatedAt: true,
+                                    userRoles: true
+                                }
+                            }
+                        }
+                    });
+
+                    if (!staffProfile) {
+                        throw new Error("Staff profile not found for current user");
+                    }
+
+                    // Get gym ID from user roles
+                    const gymId = staffProfile.user?.userRoles?.[0]?.gymId;
+                    
+                    if (!gymId) {
+                        throw new Error("Gym not found for staff profile");
+                    }
+
+                    // Get enhanced staff profile data
+                    const profileData = await getEnhancedStaffProfile(ctx, staffProfile.id);
+                    
+                    // Add basic staff information to the response
+                    const enhancedData = {
+                        ...profileData,
+                        gymId,
+                        // Add user information from the staffProfile query
+                        name: staffProfile.user?.name || profileData.name,
+                        email: staffProfile.user?.email || profileData.email,
+                        phone: staffProfile.user?.phone || profileData.phone,
+                        imageUrl: staffProfile.user?.imageUrl || profileData.imageUrl,
+                        // Performance metrics placeholder - will be implemented later
+                        performanceMetrics: null
+                    };
+
+                    return createApiResponse(enhancedData, "Staff profile retrieved successfully");
+                },
+                {
+                    operationName: "getCurrentStaffProfile",
+                    userId: ctx.user?.id,
+                    requestId: ctx.requestId
+                }
+            );
         })
 });
 

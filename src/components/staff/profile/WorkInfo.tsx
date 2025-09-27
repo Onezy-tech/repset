@@ -1,7 +1,88 @@
 
 'use client';
 
+import { api } from '@/trpc';
+import { toast } from 'sonner';
+
 export default function WorkInfo() {
+  // Fetch current staff profile
+  const { data: profileResponse, isLoading, error, refetch } = api.gym.enhancedStaff.getCurrentStaffProfile.useQuery(undefined, {
+    onError: (error) => {
+      toast.error('Failed to load work information', {
+        description: error.message
+      });
+    }
+  });
+
+  const profile = profileResponse?.data;
+
+  // Format role type display
+  const formatRoleType = (roleType: string) => {
+    return roleType?.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Staff Member';
+  };
+
+  // Format currency
+  const formatCurrency = (amount: number, currency: string = 'INR') => {
+    if (!amount) return 'Not specified';
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(amount);
+  };
+
+  // Format working hours
+  const formatWorkingHours = (details: any) => {
+    if (!details?.workingHours) return 'Not specified';
+    const { workDays, startTime, endTime } = details.workingHours;
+    if (!workDays || !startTime || !endTime) return 'Not specified';
+    return `${workDays.join(', ')} ${startTime} - ${endTime}`;
+  };
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6">
+        <div className="animate-pulse">
+          <div className="h-6 bg-gray-700 rounded w-48 mb-6"></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i}>
+                <div className="h-4 bg-gray-700 rounded w-24 mb-2"></div>
+                <div className="h-6 bg-gray-700 rounded w-full"></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error && !profile) {
+    return (
+      <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6">
+        <div className="text-center py-8">
+          <i className="ri-error-warning-line text-4xl text-red-400 mb-4"></i>
+          <h3 className="text-white font-semibold mb-2">Failed to Load Work Information</h3>
+          <p className="text-gray-400 mb-4">{error.message}</p>
+          <button 
+            onClick={() => refetch()} 
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return null;
+  }
+  const employmentDetails = profile.employmentDetails;
+
   return (
     <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6">
       <h2 className="text-xl font-semibold text-white mb-6">Work Information</h2>
@@ -11,132 +92,122 @@ export default function WorkInfo() {
           <label className="block text-sm font-medium text-gray-300 mb-2">
             Employee ID
           </label>
-          <p className="text-white py-2">#EMP-2024</p>
+          <p className="text-white py-2">{profile.employeeId || 'Not assigned'}</p>
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">
-            Job Title
+            Role
           </label>
-          <p className="text-white py-2">Senior Fitness Trainer</p>
+          <p className="text-white py-2">{formatRoleType(profile.roleType)}</p>
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">
             Department
           </label>
-          <p className="text-white py-2">Training & Fitness</p>
+          <p className="text-white py-2">{profile.department || 'Not specified'}</p>
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">
-            Hire Date
+            Start Date
           </label>
-          <p className="text-white py-2">January 15, 2019</p>
+          <p className="text-white py-2">{profile.startDate ? new Date(profile.startDate).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          }) : 'Not specified'}</p>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Employment Type
-          </label>
-          <p className="text-white py-2">Full-time</p>
-        </div>
+        {employmentDetails?.contractType && (
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Employment Type
+            </label>
+            <p className="text-white py-2">{employmentDetails.contractType.replace(/_/g, ' ')}</p>
+          </div>
+        )}
 
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Salary
-          </label>
-          <p className="text-white py-2">$65,000 / year</p>
-        </div>
+        {employmentDetails?.baseSalary && (
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Salary
+            </label>
+            <p className="text-white py-2">{formatCurrency(employmentDetails.baseSalary, employmentDetails.currency)} / {employmentDetails.salaryType?.toLowerCase() || 'month'}</p>
+          </div>
+        )}
 
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">
             Work Schedule
           </label>
-          <p className="text-white py-2">Monday - Friday, 6:00 AM - 2:00 PM</p>
+          <p className="text-white py-2">{formatWorkingHours(employmentDetails)}</p>
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">
-            Reporting Manager
+            Status
           </label>
-          <p className="text-white py-2">David Wilson</p>
+          <p className="text-white py-2">{profile.status?.charAt(0)?.toUpperCase() + profile.status?.slice(1) || 'Unknown'}</p>
         </div>
 
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Certifications
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <span className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm border border-blue-500/30">
-              NASM-CPT
-            </span>
-            <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm border border-green-500/30">
-              Yoga Alliance RYT-200
-            </span>
-            <span className="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-full text-sm border border-purple-500/30">
-              First Aid/CPR
-            </span>
-            <span className="px-3 py-1 bg-orange-500/20 text-orange-400 rounded-full text-sm border border-orange-500/30">
-              TRX Certification
-            </span>
-          </div>
-        </div>
+        {employmentDetails && (
+          <>
+            {employmentDetails.annualLeaveEntitlement && (
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Annual Leave Entitlement
+                </label>
+                <p className="text-white py-2">{employmentDetails.annualLeaveEntitlement} days</p>
+              </div>
+            )}
 
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Specializations
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <span className="px-3 py-1 bg-gray-700 text-gray-300 rounded-full text-sm">
-              Weight Training
-            </span>
-            <span className="px-3 py-1 bg-gray-700 text-gray-300 rounded-full text-sm">
-              HIIT
-            </span>
-            <span className="px-3 py-1 bg-gray-700 text-gray-300 rounded-full text-sm">
-              Functional Training
-            </span>
-            <span className="px-3 py-1 bg-gray-700 text-gray-300 rounded-full text-sm">
-              Rehabilitation
-            </span>
-            <span className="px-3 py-1 bg-gray-700 text-gray-300 rounded-full text-sm">
-              Nutrition Coaching
-            </span>
-          </div>
-        </div>
+            {employmentDetails.probationPeriod && (
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Probation Period
+                </label>
+                <p className="text-white py-2">{employmentDetails.probationPeriod} days</p>
+              </div>
+            )}
+          </>
+        )}
 
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-300 mb-4">
-            Performance Metrics
-          </label>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-400">4.9</div>
-                <div className="text-sm text-gray-400">Client Rating</div>
-              </div>
-            </div>
-            <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-400">98%</div>
-                <div className="text-sm text-gray-400">Attendance</div>
-              </div>
-            </div>
-            <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-purple-400">32</div>
-                <div className="text-sm text-gray-400">Active Clients</div>
-              </div>
-            </div>
-            <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-yellow-400">5.2</div>
-                <div className="text-sm text-gray-400">Years Experience</div>
-              </div>
+        {/* Additional Employment Information - only show if data exists */}
+        {(employmentDetails?.workingHours?.regularHoursPerWeek || employmentDetails?.workingHours?.regularHoursPerDay) && (
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-gray-300 mb-4">
+              Work Schedule Details
+            </label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {employmentDetails?.workingHours?.regularHoursPerWeek && (
+                <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-400">{employmentDetails.workingHours.regularHoursPerWeek}h</div>
+                    <div className="text-sm text-gray-400">Hours/Week</div>
+                  </div>
+                </div>
+              )}
+              {employmentDetails?.workingHours?.regularHoursPerDay && (
+                <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-400">{employmentDetails.workingHours.regularHoursPerDay}h</div>
+                    <div className="text-sm text-gray-400">Hours/Day</div>
+                  </div>
+                </div>
+              )}
+              {employmentDetails?.workingHours?.workDays && (
+                <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-purple-400">{employmentDetails.workingHours.workDays.length}</div>
+                    <div className="text-sm text-gray-400">Work Days</div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
