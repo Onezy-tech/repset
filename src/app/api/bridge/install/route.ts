@@ -9,7 +9,7 @@ const WEB_INSTALLER_SCRIPT = `# ================================================
 
 param(
     [string]$Version = "latest",
-    [string]$ReleaseUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/latest/download/GymDoorBridge-v1.1.0.zip",
+    [string]$ReleaseUrl = "",
     [string]$PairCode = "",
     [string]$DeviceId = "",
     [string]$DeviceKey = "",
@@ -82,25 +82,25 @@ try {
     Write-Step "3/8" "Downloading latest release..."
     Write-Info "Downloading from GitHub..."
     
-    # If version is "latest", resolve the actual download URL
-    if ($Version -eq "latest") {
+    # Always resolve the latest release URL dynamically (unless specific URL provided)
+    if (-not $ReleaseUrl -or $Version -eq "latest") {
         try {
-            Write-Info "Resolving latest release URL..."
+            Write-Info "Resolving latest release URL from GitHub..."
             $apiUrl = "https://api.github.com/repos/MAnishSingh13275/repset_bridge/releases/latest"
             $releaseInfo = Invoke-RestMethod -Uri $apiUrl -UserAgent "GymDoorBridge-WebInstaller"
             
             # Find the ZIP asset
-            $zipAsset = $releaseInfo.assets | Where-Object { $_.name -match "GymDoorBridge-v.*\\.zip" } | Select-Object -First 1
+            $zipAsset = $releaseInfo.assets | Where-Object { $_.name -like "GymDoorBridge-v*.zip" } | Select-Object -First 1
             if (-not $zipAsset) {
                 throw "No ZIP asset found in latest release"
             }
             
             $ReleaseUrl = $zipAsset.browser_download_url
             $Version = $releaseInfo.tag_name -replace "^v", ""
-            Write-Success "Latest version: v$Version"
+            Write-Success "Latest version resolved: v$Version"
         }
         catch {
-            Write-Warning "Failed to resolve latest version, using provided URL"
+            throw "Failed to resolve latest release from GitHub. Please check your internet connection and GitHub access. Error: $($_.Exception.Message)"
         }
     }
 
@@ -186,6 +186,9 @@ try {
     $installDir = Split-Path $executableFile.FullName -Parent
     Push-Location $installDir
 
+    # Define final installation directory for use throughout script
+    $finalInstallDir = "C:\\Program Files\\GymDoorBridge"
+    
     try {
         # Check existing installation
         Write-Step "5/8" "Checking existing installation..."
@@ -214,7 +217,6 @@ try {
 
         # Copy executable to final installation directory first
         Write-Step "6/9" "Copying executable to installation directory..."
-        $finalInstallDir = "C:\Program Files\GymDoorBridge"
         
         # Ensure the final installation directory exists
         if (-not (Test-Path $finalInstallDir)) {
@@ -226,6 +228,29 @@ try {
         $finalExePath = Join-Path $finalInstallDir "gym-door-bridge.exe"
         Copy-Item -Path $executableFile.FullName -Destination $finalExePath -Force
         Write-Success "Executable copied to: $finalExePath"
+        
+        # Create configuration file with correct server URL
+        Write-Info "Creating configuration file..."
+        $configContent = @"
+# Gym Door Bridge Configuration
+server:
+  url: https://repset.onezy.in/api/bridge
+  timeout: 30s
+
+logging:
+  level: info
+  
+device:
+  scan_interval: 10s
+  discovery_timeout: 120s
+
+auth:
+  retry_attempts: 3
+  retry_delay: 5s
+"@
+        $configPath = Join-Path $finalInstallDir "config.yaml"
+        $configContent | Out-File -FilePath $configPath -Encoding UTF8 -Force
+        Write-Success "Configuration file created: $configPath"
         
         # Verify the copy was successful
         if (-not (Test-Path $finalExePath)) {
@@ -242,7 +267,7 @@ try {
         # Change to final installation directory for service installation
         Push-Location $finalInstallDir
         try {
-            $installOutput = & ".\gym-door-bridge.exe" service install 2>&1
+            $installOutput = & ".\\gym-door-bridge.exe" service install 2>&1
             if ($LASTEXITCODE -ne 0) {
                 Write-Warning "Initial service installation failed, trying alternative approach..."
                 # Sometimes the service install fails due to timing issues, try again
@@ -395,9 +420,7 @@ try {
         Write-Host "🌐 Server: https://repset.onezy.in" -ForegroundColor Cyan
         Write-Host ""
         
-        Push-Location $finalInstallDir
-        try {
-            # Enhanced smart pairing function with auto-unpair capability
+        # Enhanced smart pairing function with auto-unpair capability
             function Invoke-SmartPairing {
                 param([string]$Code, [string]$ExePath)
                 
@@ -450,11 +473,12 @@ try {
             }
 
             # Use smart pairing instead of retry loop
-            $pairingSuccess = Invoke-SmartPairing -Code $PairCode -ExePath ".\gym-door-bridge.exe"
+            $finalExePath = Join-Path $finalInstallDir "gym-door-bridge.exe"
+            $pairingSuccess = Invoke-SmartPairing -Code $PairCode -ExePath $finalExePath
             
             if (-not $pairingSuccess) {
                 Write-Host ""
-                Write-Host "⚠️ PAIRING UNSUCCESSFUL AFTER $maxRetries ATTEMPTS" -ForegroundColor Yellow
+                Write-Host "⚠️ PAIRING UNSUCCESSFUL - Smart pairing retry failed" -ForegroundColor Yellow
                 Write-Host ""
                 Write-Host "💡 TROUBLESHOOTING STEPS:" -ForegroundColor Cyan
                 Write-Host "  1. Check internet connectivity" -ForegroundColor Gray
@@ -499,10 +523,6 @@ try {
                     Write-Host "💡 Service should start automatically on next system boot" -ForegroundColor Gray
                 }
             }
-        }
-        finally {
-            Pop-Location
-        }
     } elseif (-not $Silent) {
         Write-Host ""
         $pairNow = Read-Host "Would you like to pair your device now? (Y/n)"
@@ -511,9 +531,9 @@ try {
             if ($inputCode.Trim()) {
                 Write-Host ""
                 Write-Host "Pairing device..." -ForegroundColor Yellow
-                Push-Location $finalInstallDir
+                $finalExePath = Join-Path $finalInstallDir "gym-door-bridge.exe"
                 try {
-                    $pairResult = & ".\gym-door-bridge.exe" pair --pair-code $inputCode 2>&1
+                    $pairResult = & $finalExePath pair --pair-code $inputCode 2>&1
                     if ($LASTEXITCODE -eq 0) {
                         Write-Host ""
                         Write-Success "Device paired successfully!"
@@ -524,8 +544,10 @@ try {
                         Write-Host "Start Menu > Gym Door Bridge > Pair Device" -ForegroundColor Cyan
                     }
                 }
-                finally {
-                    Pop-Location
+                catch {
+                    Write-Host ""
+                    Write-Error "Pairing command failed: $($_.Exception.Message)"
+                    Write-Host "You can try again later using the admin dashboard" -ForegroundColor Cyan
                 }
             }
         }
@@ -805,6 +827,16 @@ pause`;
       oneliner: {
         description: "One-line PowerShell command (requires gymId parameter)",
         url: `${baseUrl}/api/bridge/install?format=oneliner&gymId=YOUR_GYM_ID`
+      },
+      github: {
+        description: "GitHub-hosted installer with user config location (recommended)",
+        url: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1",
+        command: "Invoke-Expression \"& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1')} -PairCode 'YOUR_PAIR_CODE'\""
+      },
+      service_setup: {
+        description: "Service setup script for admin users (run after main installer)",
+        url: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1",
+        command: "Invoke-Expression \"& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1')}\""
       }
     },
     instructions: [
@@ -861,7 +893,13 @@ export async function POST(request: NextRequest) {
       installerUrl: urlWithGymId,
       command: `iex (iwr -useb '${urlWithGymId}').Content`,
       pairCode: pairCode,
-      gymId: gymId
+      gymId: gymId,
+      github: {
+        installerUrl: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1",
+        command: `Invoke-Expression "& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1')} -PairCode '${pairCode}'"`,
+        serviceSetupUrl: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1",
+        serviceSetupCommand: `Invoke-Expression "& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1')}"`
+      }
     });
     
   } catch (error) {
