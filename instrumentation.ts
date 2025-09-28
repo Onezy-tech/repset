@@ -9,8 +9,12 @@ export async function register() {
     if (typeof window === 'undefined') {
         // Dynamic import to avoid loading on client side
         const { validateStartupConfiguration } = await import('./src/lib/startup-validation');
+        const { initializeInstallationCommandJobs } = await import('./src/server/cron/scheduler');
 
         // Run startup validation
         await validateStartupConfiguration();
+
+        // Initialize installation command background jobs
+        initializeInstallationCommandJobs();
     }
 }
