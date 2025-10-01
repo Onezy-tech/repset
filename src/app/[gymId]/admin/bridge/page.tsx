@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import MasterBridgeManagement from '@/components/admin/bridge/MasterBridgeManagement';
+import ResponsiveBridgeManagement from '@/components/admin/bridge/ResponsiveBridgeManagement';
 
 interface Props {
   params: Promise<{
@@ -8,16 +8,12 @@ interface Props {
 }
 
 export const metadata: Metadata = {
-  title: 'Bridge Management | Gym Admin',
-  description: 'Manage IoT bridge deployment and connected devices',
+  title: 'Bridge Management | RepSet Admin',
+  description: 'Comprehensive bridge management dashboard with device monitoring, analytics, and remote control',
 };
 
 export default async function BridgeManagementPage({ params }: Props) {
   const { gymId } = await params;
 
-  return (
-    <div className="container mx-auto py-6 px-4">
-      <MasterBridgeManagement gymId={gymId} />
-    </div>
-  );
+  return <ResponsiveBridgeManagement gymId={gymId} />;
 }
