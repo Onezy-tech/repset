@@ -1,156 +1,200 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/db';
-import { z } from 'zod';
 
-const heartbeatSchema = z.object({
-  status: z.enum(['ONLINE', 'OFFLINE', 'ERROR', 'MAINTENANCE']).default('ONLINE'),
-  version: z.string().optional(),
-  uptime: z.number().optional(),
-  lastSeen: z.string().optional(),
-  metadata: z.record(z.any()).optional(),
-});
+interface DeviceHeartbeatRequest {
+  device_id: string;
+  device_key: string;
+  status: {
+    version: string;
+    uptime: number;
+    connected_devices: number;
+    last_event_time?: string;
+    system_info?: {
+      platform: string;
+      arch: string;
+      memory: number;
+      cpu: number;
+    };
+  };
+  discovered_devices?: Array<{
+    deviceType: string;
+    deviceModel?: string;
+    ipAddress?: string;
+    port?: number;
+    firmwareVersion?: string;
+    capabilities?: any;
+  }>;
+}
 
-// Device heartbeat endpoint - v1 API
 export async function POST(request: NextRequest) {
   try {
-    // Extract device authentication from headers
-    const deviceId = request.headers.get('X-Device-ID');
-    const deviceKey = request.headers.get('X-Device-Key');
+    const body: DeviceHeartbeatRequest = await request.json();
+    const { device_id, device_key, status, discovered_devices } = body;
 
-    if (!deviceId || !deviceKey) {
-      return NextResponse.json({ 
-        error: 'Missing device credentials',
-        message: 'Device ID and Device Key are required in headers'
-      }, { status: 401 });
-    }
-
-    // Verify device credentials
-    const bridgeDevice = await prisma.bridgeDevice.findUnique({
-      where: { deviceId },
-      include: { gym: true }
-    });
-
-    if (!bridgeDevice || bridgeDevice.deviceKey !== deviceKey) {
-      return NextResponse.json({ 
-        error: 'Invalid device credentials',
-        message: 'Device not found or invalid credentials'
-      }, { status: 403 });
-    }
-
-    const body = await request.json();
-    console.log('Heartbeat received from device:', deviceId);
-
-    const validatedData = heartbeatSchema.parse(body);
-    const timestamp = validatedData.lastSeen ? new Date(validatedData.lastSeen) : new Date();
-
-    // Update device status and last seen timestamp
-    const updatedDevice = await prisma.bridgeDevice.update({
-      where: { deviceId },
-      data: {
-        status: validatedData.status,
-        version: validatedData.version || bridgeDevice.version,
-        updatedAt: timestamp,
-        // You may want to add a metadata field to store additional info
-      }
-    });
-
-    // Optional: Log heartbeat for monitoring
-    console.log(`Heartbeat processed for device ${deviceId}: status=${validatedData.status}, uptime=${validatedData.uptime}s`);
-
-    return NextResponse.json({
-      success: true,
-      message: 'Heartbeat received',
-      serverTime: new Date().toISOString(),
-      deviceStatus: updatedDevice.status,
-      config: {
-        heartbeatInterval: 60, // seconds
-        updateCheckInterval: 300, // 5 minutes
-        // Add any dynamic config updates here
-      }
-    });
-
-  } catch (error) {
-    console.error('Error processing heartbeat:', error);
-
-    if (error instanceof z.ZodError) {
+    if (!device_id || !device_key) {
       return NextResponse.json({
-        error: 'Invalid heartbeat data',
-        details: error.errors
+        success: false,
+        error: 'device_id and device_key are required'
       }, { status: 400 });
     }
 
-    return NextResponse.json({
-      error: 'Internal server error',
-      message: 'Failed to process heartbeat'
-    }, { status: 500 });
-  }
-}
+    // Find and verify the bridge deployment
+    const deployment = await prisma.bridgeDeployment.findUnique({
+      where: { deviceId: device_id },
+      include: { gym: true }
+    });
 
-// Get device heartbeat status
-export async function GET(request: NextRequest) {
-  try {
-    // Extract device authentication from headers
-    const deviceId = request.headers.get('X-Device-ID');
-    const deviceKey = request.headers.get('X-Device-Key');
+    if (!deployment) {
+      return NextResponse.json({
+        success: false,
+        error: 'Bridge deployment not found'
+      }, { status: 404 });
+    }
 
-    if (!deviceId || !deviceKey) {
-      return NextResponse.json({ 
-        error: 'Missing device credentials',
-        message: 'Device ID and Device Key are required in headers'
+    // Verify device key
+    if (deployment.deviceKey !== device_key) {
+      return NextResponse.json({
+        success: false,
+        error: 'Invalid device key'
       }, { status: 401 });
     }
 
-    // Verify device credentials
-    const bridgeDevice = await prisma.bridgeDevice.findUnique({
-      where: { deviceId },
-      include: { 
-        gym: {
-          select: {
-            id: true,
-            name: true
+    // Update deployment status and heartbeat
+    await prisma.bridgeDeployment.update({
+      where: { deviceId: device_id },
+      data: {
+        status: 'active',
+        lastHeartbeat: new Date(),
+        version: status.version,
+        systemInfo: status.system_info as any
+      }
+    });
+
+    // Register/update discovered devices if provided
+    let devicesRegistered = 0;
+    if (discovered_devices && Array.isArray(discovered_devices)) {
+      for (const device of discovered_devices) {
+        try {
+          // Generate unique device ID for this physical device
+          const physicalDeviceId = `${device.deviceType}_${device.ipAddress}_${deployment.gymId}`;
+          
+          // Check if device already exists
+          const existingDevice = await prisma.bridgeDevice.findFirst({
+            where: {
+              deploymentId: deployment.id,
+              ipAddress: device.ipAddress,
+              deviceType: device.deviceType
+            }
+          });
+
+          if (existingDevice) {
+            // Update existing device
+            await prisma.bridgeDevice.update({
+              where: { id: existingDevice.id },
+              data: {
+                status: 'ONLINE',
+                lastSeen: new Date(),
+                firmwareVersion: device.firmwareVersion,
+                capabilities: device.capabilities as any,
+                port: device.port
+              }
+            });
+          } else {
+            // Create new device entry
+            await prisma.bridgeDevice.create({
+              data: {
+                deploymentId: deployment.id,
+                gymId: deployment.gymId,
+                deviceId: physicalDeviceId,
+                deviceKey: `${device_key}_${physicalDeviceId}`, // Derive device key
+                deviceType: device.deviceType,
+                deviceModel: device.deviceModel,
+                ipAddress: device.ipAddress,
+                port: device.port,
+                firmwareVersion: device.firmwareVersion,
+                capabilities: device.capabilities as any,
+                status: 'ONLINE',
+                lastSeen: new Date()
+              }
+            });
           }
+          devicesRegistered++;
+        } catch (deviceError) {
+          console.error(`Failed to register device ${device.deviceType}:`, deviceError);
+          // Continue with other devices
+        }
+      }
+    }
+
+    // If no devices were discovered/registered, create a simulator device
+    if (devicesRegistered === 0) {
+      // Check if simulator device already exists
+      const existingSimulator = await prisma.bridgeDevice.findFirst({
+        where: {
+          deploymentId: deployment.id,
+          deviceType: 'simulator'
+        }
+      });
+
+      if (!existingSimulator) {
+        // Create simulator device
+        const simulatorDeviceId = `simulator_${deployment.gymId}_${Date.now()}`;
+        await prisma.bridgeDevice.create({
+          data: {
+            deploymentId: deployment.id,
+            gymId: deployment.gymId,
+            deviceId: simulatorDeviceId,
+            deviceKey: `${device_key}_simulator`,
+            deviceType: 'simulator',
+            deviceModel: 'Virtual Simulator',
+            ipAddress: '127.0.0.1',
+            port: 8080,
+            firmwareVersion: '1.0.0',
+            capabilities: {
+              fingerprint: true,
+              rfid: true,
+              face: true,
+              card: true,
+              pin: true,
+              simulation: true
+            } as any,
+            status: 'ONLINE',
+            lastSeen: new Date()
+          }
+        });
+        console.log(`Created simulator device for deployment ${deployment.id}`);
+      } else {
+        // Update existing simulator status
+        await prisma.bridgeDevice.update({
+          where: { id: existingSimulator.id },
+          data: {
+            status: 'ONLINE',
+            lastSeen: new Date()
+          }
+        });
+      }
+    }
+
+    // Return configuration (compatible with bridge client expectations)
+    return NextResponse.json({
+      success: true,
+      configuration: {
+        gym_id: deployment.gymId,
+        gym_name: deployment.gym.name,
+        server_url: process.env.NEXT_PUBLIC_APP_URL || 'https://repset.onezy.in',
+        features: {
+          telemetry_enabled: true,
+          auto_updates_enabled: true,
+          analytics_enabled: true
         }
       }
     });
 
-    if (!bridgeDevice || bridgeDevice.deviceKey !== deviceKey) {
-      return NextResponse.json({ 
-        error: 'Invalid device credentials',
-        message: 'Device not found or invalid credentials'
-      }, { status: 403 });
-    }
-
-    // Calculate time since last heartbeat
-    const now = new Date();
-    const lastSeen = bridgeDevice.updatedAt;
-    const secondsSinceLastSeen = Math.round((now.getTime() - lastSeen.getTime()) / 1000);
-    
-    // Consider device offline if no heartbeat for more than 5 minutes
-    const isOnline = secondsSinceLastSeen < 300;
-
-    return NextResponse.json({
-      success: true,
-      device: {
-        id: bridgeDevice.deviceId,
-        hostname: bridgeDevice.hostname,
-        status: bridgeDevice.status,
-        version: bridgeDevice.version,
-        platform: bridgeDevice.platform,
-        tier: bridgeDevice.tier,
-        gym: bridgeDevice.gym,
-        lastSeen: lastSeen.toISOString(),
-        secondsSinceLastSeen,
-        isOnline,
-        createdAt: bridgeDevice.createdAt.toISOString(),
-      },
-      serverTime: now.toISOString(),
-    });
-
   } catch (error) {
-    console.error('Error getting device status:', error);
+    console.error('Device heartbeat error:', error);
     return NextResponse.json({
-      error: 'Internal server error',
-      message: 'Failed to get device status'
+      success: false,
+      error: 'Internal server error during heartbeat'
     }, { status: 500 });
   }
 }
