@@ -7,7 +7,7 @@ param(
 )
 
 Write-Host "🔍 RepSet Bridge Heartbeat Troubleshooting" -ForegroundColor Cyan
-Write-Host "=" * 50
+Write-Host ("=" * 50)
 
 # 1. Check if bridge service is running
 Write-Host "`n1. Checking Bridge Service Status..." -ForegroundColor Yellow
@@ -166,4 +166,4 @@ Write-Host "   • If config issues: Verify device_id and device_key are correct
 Write-Host "   • Check Windows Event Logs for additional errors" -ForegroundColor Cyan
 
 Write-Host "`n✅ Troubleshooting complete!" -ForegroundColor Green
-Write-Host "=" * 50
+Write-Host ("=" * 50)

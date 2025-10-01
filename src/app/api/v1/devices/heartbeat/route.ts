@@ -135,6 +135,9 @@ export async function POST(request: NextRequest) {
       }, { status: 401 });
     }
 
+    // Check if this is the first heartbeat (deployment was just paired)
+    const isFirstHeartbeat = deployment.status === 'installed';
+
     // Update deployment status and heartbeat
     await prisma.bridgeDeployment.update({
       where: { deviceId: device_id },
@@ -145,6 +148,10 @@ export async function POST(request: NextRequest) {
         systemInfo: statusInfo.system_info as any
       }
     });
+
+    if (isFirstHeartbeat) {
+      console.log(`First heartbeat received for deployment ${deployment.id} - bridge is now active`);
+    }
 
     // Register/update discovered devices if provided
     let devicesRegistered = 0;

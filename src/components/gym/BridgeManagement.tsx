@@ -37,6 +37,8 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   const [showFingerprintManagement, setShowFingerprintManagement] = useState(false);
   const [recentEvents, setRecentEvents] = useState<any[]>([]);
   const [eventsLoading, setEventsLoading] = useState(false);
+  const [statusChecking, setStatusChecking] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   // tRPC hooks for pair code management
   const { data: pairCodeData, isLoading: pairCodeLoading, refetch: refetchPairCode } = api.gym.pairCode.getPairCode.useQuery(
@@ -238,6 +240,75 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
     }
   };
 
+  const checkDeviceStatus = async (deviceId?: string) => {
+    setStatusChecking(true);
+    try {
+      const response = await fetch('/api/v1/devices/status', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          gymId,
+          deviceId
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        toast.success(data.message || "Status check completed");
+        await loadDevices(); // Refresh device list
+      } else {
+        const error = await response.json();
+        toast.error(error.error || "Failed to check device status");
+      }
+    } catch (error) {
+      console.error("Error checking device status:", error);
+      toast.error("Failed to check device status");
+    } finally {
+      setStatusChecking(false);
+    }
+  };
+
+  const refreshDevices = async () => {
+    setRefreshing(true);
+    try {
+      await loadDevices();
+      toast.success("Device list refreshed");
+    } catch (error) {
+      toast.error("Failed to refresh devices");
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const triggerHeartbeat = async () => {
+    setStatusChecking(true);
+    try {
+      const response = await fetch('/api/v1/devices/heartbeat/trigger', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ gymId }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        toast.success("Heartbeat triggered successfully");
+        await loadDevices(); // Refresh device list
+      } else {
+        const error = await response.json();
+        toast.error(error.error || "Failed to trigger heartbeat");
+      }
+    } catch (error) {
+      console.error("Error triggering heartbeat:", error);
+      toast.error("Failed to trigger heartbeat");
+    } finally {
+      setStatusChecking(false);
+    }
+  };
+
   if (loading) {
     return (
       <Card>
@@ -265,14 +336,55 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                 Hardware access control bridges for door systems, fingerprint readers, and RFID
               </CardDescription>
             </div>
-          <Dialog open={pairDialogOpen} onOpenChange={setPairDialogOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Bridge
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
+            <div className="flex items-center space-x-2">
+              {devices.length > 0 && (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={() => checkDeviceStatus()}
+                    disabled={statusChecking}
+                  >
+                    {statusChecking ? (
+                      <SmallLoader size="xs" duration={0} className="mr-2" />
+                    ) : (
+                      <Activity className="h-4 w-4 mr-2" />
+                    )}
+                    Check Status
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={triggerHeartbeat}
+                    disabled={statusChecking}
+                  >
+                    {statusChecking ? (
+                      <SmallLoader size="xs" duration={0} className="mr-2" />
+                    ) : (
+                      <Activity className="h-4 w-4 mr-2" />
+                    )}
+                    Trigger Heartbeat
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={refreshDevices}
+                    disabled={refreshing}
+                  >
+                    {refreshing ? (
+                      <SmallLoader size="xs" duration={0} className="mr-2" />
+                    ) : (
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                    )}
+                    Refresh
+                  </Button>
+                </>
+              )}
+              <Dialog open={pairDialogOpen} onOpenChange={setPairDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Bridge
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
               <DialogHeader>
                 <DialogTitle>Pair New Bridge Device</DialogTitle>
                 <DialogDescription>
@@ -366,7 +478,8 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
               </div>
             </DialogContent>
           </Dialog>
-        </div>
+            </div>
+          </div>
       </CardHeader>
       <CardContent>
         {devices.length === 0 ? (
@@ -436,6 +549,21 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                           </Button>
                         </div>
                       )}
+                      
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => checkDeviceStatus(device.deviceId)}
+                        disabled={statusChecking}
+                        title="Check device status"
+                      >
+                        {statusChecking ? (
+                          <SmallLoader size="xs" duration={0} />
+                        ) : (
+                          <Activity className="h-3 w-3 mr-1" />
+                        )}
+                        Status
+                      </Button>
                       
                       <Button 
                         variant="outline" 
