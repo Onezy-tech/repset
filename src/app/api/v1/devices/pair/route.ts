@@ -140,6 +140,42 @@ export async function POST(request: NextRequest) {
       console.log(`Created simulator device during pairing for deployment ${deployment.id}`);
     }
 
+    // Send immediate heartbeat after successful pairing
+    try {
+      // Simulate immediate heartbeat by updating deployment status
+      await prisma.bridgeDeployment.update({
+        where: { id: deployment.id },
+        data: {
+          status: 'active',
+          lastHeartbeat: new Date(),
+          version: device_info?.version || '1.1.0'
+        }
+      });
+
+      // Update simulator device status to ONLINE immediately
+      const simulatorDevice = await prisma.bridgeDevice.findFirst({
+        where: {
+          deploymentId: deployment.id,
+          deviceType: 'simulator'
+        }
+      });
+
+      if (simulatorDevice) {
+        await prisma.bridgeDevice.update({
+          where: { id: simulatorDevice.id },
+          data: {
+            status: 'ONLINE',
+            lastSeen: new Date()
+          }
+        });
+      }
+
+      console.log(`Immediate heartbeat sent for deployment ${deployment.id}`);
+    } catch (heartbeatError) {
+      console.error('Failed to send immediate heartbeat:', heartbeatError);
+      // Don't fail the pairing if heartbeat fails
+    }
+
     // Return successful pairing response (compatible with bridge client expectations)
     return NextResponse.json({
       success: true,
@@ -147,7 +183,8 @@ export async function POST(request: NextRequest) {
       device_key: deployment.deviceKey,
       gym_id: gym.id,
       gym_name: gym.name,
-      server_url: process.env.NEXT_PUBLIC_APP_URL || 'https://repset.onezy.in'
+      server_url: process.env.NEXT_PUBLIC_APP_URL || 'https://repset.onezy.in',
+      immediate_heartbeat: true
     });
 
   } catch (error) {
