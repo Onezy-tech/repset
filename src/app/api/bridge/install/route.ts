@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/db';
+import * as crypto from 'crypto';
 
 // PowerShell script for web installation
 const WEB_INSTALLER_SCRIPT = `# ================================================================
@@ -860,26 +861,66 @@ export async function POST(request: NextRequest) {
       );
     }
     
-    // Fetch pair code from database
+    // Fetch or create bridge deployment with device credentials
     let pairCode = '';
+    let deviceId = '';
+    let deviceKey = '';
+    
     try {
       const gym = await prisma.gym.findUnique({
         where: { id: gymId },
         select: { pairCode: true }
       });
       
-      if (gym && gym.pairCode) {
-        pairCode = gym.pairCode;
-      } else {
+      if (!gym) {
         return NextResponse.json(
-          { error: 'Gym not found or no pairing code available' },
+          { error: 'Gym not found' },
           { status: 404 }
         );
       }
+      
+      pairCode = gym.pairCode || '';
+      if (!pairCode) {
+        // Generate new pair code if none exists
+        pairCode = crypto.randomBytes(4).toString('hex').toUpperCase();
+        await prisma.gym.update({
+          where: { id: gymId },
+          data: { pairCode }
+        });
+      }
+      
+      // Get or create bridge deployment with device credentials
+      let deployment = await prisma.bridgeDeployment.findFirst({
+        where: { gymId },
+        orderBy: { createdAt: 'desc' }
+      });
+      
+      if (!deployment) {
+        // Generate device credentials
+        deviceId = `bridge_${gymId}_${crypto.randomBytes(8).toString('hex')}`;
+        deviceKey = crypto.randomBytes(32).toString('hex');
+        
+        // Create new deployment
+        deployment = await prisma.bridgeDeployment.create({
+          data: {
+            gymId,
+            deviceId,
+            deviceKey,
+            pairCode,
+            status: 'pending',
+            platform: 'windows',
+            version: '1.4.0'
+          }
+        });
+      } else {
+        deviceId = deployment.deviceId;
+        deviceKey = deployment.deviceKey;
+      }
+      
     } catch (dbError) {
-      console.error('Error fetching gym pairCode:', dbError);
+      console.error('Error fetching/creating bridge deployment:', dbError);
       return NextResponse.json(
-        { error: 'Database error while fetching gym information' },
+        { error: 'Database error while setting up bridge deployment' },
         { status: 500 }
       );
     }
@@ -896,9 +937,14 @@ export async function POST(request: NextRequest) {
       gymId: gymId,
       github: {
         installerUrl: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1",
-        command: `Invoke-Expression "& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1')} -PairCode '${pairCode}'"`,
+        command: `Invoke-Expression "& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1')} -PairCode '${pairCode}' -DeviceId '${deviceId}' -DeviceKey '${deviceKey}'"`,
         serviceSetupUrl: "https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1",
         serviceSetupCommand: `Invoke-Expression "& {$(Invoke-RestMethod 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/service-setup.ps1')}"`
+      },
+      deviceCredentials: {
+        deviceId,
+        deviceKey,
+        pairCode
       }
     });
     
