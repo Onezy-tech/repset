@@ -47,14 +47,14 @@ try {
 
     # Download RepSet Bridge
     Write-Step "3/6" "Downloading RepSet Bridge"
-    $releaseUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/download/v1.4.0/GymDoorBridge-v1.4.0.zip"
-    $zipPath = "$WorkspaceDir\GymDoorBridge.zip"
+    $releaseUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/download/v1.4.0/gym-door-bridge.exe"
+    $exePath = "$WorkspaceDir\gym-door-bridge.exe"
     
     try {
-        Invoke-WebRequest -Uri $releaseUrl -OutFile $zipPath -UseBasicParsing
-        $zipInfo = Get-Item $zipPath
-        $sizeMB = [math]::Round($zipInfo.Length / 1MB, 1)
-        Write-Success "Downloaded v1.3.0 ($sizeMB MB)"
+        Invoke-WebRequest -Uri $releaseUrl -OutFile $exePath -UseBasicParsing
+        $exeInfo = Get-Item $exePath
+        $sizeMB = [math]::Round($exeInfo.Length / 1MB, 1)
+        Write-Success "Downloaded v1.4.0 ($sizeMB MB)"
     } catch {
         Write-Error "Download failed: $($_.Exception.Message)"
         throw "Failed to download RepSet Bridge"
@@ -89,15 +89,12 @@ try {
         # Direct installation without platform installer
         Write-Info "Performing direct installation..."
         
-        # Extract and install directly
-        $extractDir = "$WorkspaceDir\extracted"
-        Add-Type -AssemblyName System.IO.Compression.FileSystem
-        [System.IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $extractDir)
-        
-        $executableFile = Get-ChildItem -Path $extractDir -Filter "gym-door-bridge.exe" -Recurse -File | Select-Object -First 1
-        if (-not $executableFile) {
-            throw "Executable not found in package"
+        # Use downloaded executable directly
+        if (-not (Test-Path $exePath)) {
+            throw "Executable not found after download"
         }
+        
+        $executableFile = Get-Item $exePath
 
         $installDir = Join-Path ${env:ProgramFiles} "GymDoorBridge"
         $targetExe = Join-Path $installDir "gym-door-bridge.exe"

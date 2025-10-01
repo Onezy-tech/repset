@@ -51,17 +51,18 @@ try {
 
     # Download RepSet Bridge with fallback strategy
     Write-Step "3/6" "Downloading RepSet Bridge"
-    $zipPath = Join-Path $TempDir "GymDoorBridge.zip"
+    $exePath = Join-Path $TempDir "gym-door-bridge.exe"
+    $installerPath = Join-Path $TempDir "repset-bridge-installer-FIXED.ps1"
     $downloadSuccess = $false
     
     # Try RepSet platform first
-    $bridgeUrl = "https://repset.onezy.in/downloads/GymDoorBridge-latest.zip"
+    $bridgeUrl = "https://repset.onezy.in/downloads/gym-door-bridge.exe"
     try {
         Write-Info "Trying RepSet platform download..."
-        Invoke-WebRequest -Uri $bridgeUrl -OutFile $zipPath -UseBasicParsing -TimeoutSec 15
-        $zipInfo = Get-Item $zipPath
-        if ($zipInfo.Length -gt 0) {
-            $sizeMB = [math]::Round($zipInfo.Length / 1MB, 1)
+        Invoke-WebRequest -Uri $bridgeUrl -OutFile $exePath -UseBasicParsing -TimeoutSec 15
+        $exeInfo = Get-Item $exePath
+        if ($exeInfo.Length -gt 0) {
+            $sizeMB = [math]::Round($exeInfo.Length / 1MB, 1)
             Write-Success "Downloaded latest version ($sizeMB MB) from RepSet platform"
             $downloadSuccess = $true
         }
@@ -72,12 +73,12 @@ try {
     # Fallback to GitHub if RepSet platform fails
     if (-not $downloadSuccess) {
         Write-Info "Using GitHub fallback..."
-        $fallbackUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/download/v1.4.0/GymDoorBridge-v1.4.0.zip"
+        $fallbackUrl = "https://github.com/MAnishSingh13275/repset_bridge/releases/download/v1.4.0/gym-door-bridge.exe"
         try {
-            Invoke-WebRequest -Uri $fallbackUrl -OutFile $zipPath -UseBasicParsing
-            $zipInfo = Get-Item $zipPath
-            $sizeMB = [math]::Round($zipInfo.Length / 1MB, 1)
-            Write-Success "Downloaded v1.3.0 ($sizeMB MB) from GitHub"
+            Invoke-WebRequest -Uri $fallbackUrl -OutFile $exePath -UseBasicParsing
+            $exeInfo = Get-Item $exePath
+            $sizeMB = [math]::Round($exeInfo.Length / 1MB, 1)
+            Write-Success "Downloaded v1.4.0 ($sizeMB MB) from GitHub"
             $downloadSuccess = $true
         } catch {
             throw "Failed to download from both RepSet platform and GitHub: $($_.Exception.Message)"
@@ -91,19 +92,12 @@ try {
     # Install bridge
     Write-Step "4/6" "Installing bridge"
     
-    # Extract files
-    $extractDir = Join-Path $TempDir "extracted"
-    try {
-        Add-Type -AssemblyName System.IO.Compression.FileSystem
-        [System.IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $extractDir)
-        
-        $executableFile = Get-ChildItem -Path $extractDir -Filter "gym-door-bridge.exe" -Recurse -File | Select-Object -First 1
-        if (-not $executableFile) {
-            throw "Executable not found in package"
-        }
-    } catch {
-        throw "Failed to extract: $($_.Exception.Message)"
+    # Verify executable was downloaded
+    if (-not (Test-Path $exePath)) {
+        throw "Executable not found after download"
     }
+    
+    $executableFile = Get-Item $exePath
 
     # Set up installation directory with proper path handling
     $ProgramFilesPath = ${env:ProgramFiles}
