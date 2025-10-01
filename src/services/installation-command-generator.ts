@@ -147,13 +147,53 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
       }
     });
 
-    // Generate PowerShell command with embedded credentials
+    // Generate device credentials for the bridge
+    const deviceId = generateBridgeDeviceId(gymId);
+    const deviceKey = generateBridgeApiKey(gymId, deviceId);
+
+    // Create or update bridge deployment with pre-generated credentials
+    let deployment = await prisma.bridgeDeployment.findFirst({
+      where: { gymId }
+    });
+
+    if (deployment) {
+      // Update existing deployment with new credentials
+      deployment = await prisma.bridgeDeployment.update({
+        where: { id: deployment.id },
+        data: {
+          deviceId,
+          deviceKey,
+          pairCode,
+          status: 'pending',
+          platform: options.platform || 'windows',
+          version: '1.4.0',
+          updatedAt: new Date()
+        }
+      });
+    } else {
+      // Create new deployment with pre-generated credentials
+      deployment = await prisma.bridgeDeployment.create({
+        data: {
+          gymId,
+          deviceId,
+          deviceKey,
+          pairCode,
+          status: 'pending',
+          platform: options.platform || 'windows',
+          version: '1.4.0'
+        }
+      });
+    }
+
+    // Generate PowerShell command with embedded device credentials
     const powershellCommand = generatePowerShellCommand({
       pairCode,
       signature,
       nonce,
       gymId,
-      expiresAt
+      expiresAt,
+      deviceId,
+      deviceKey
     });
 
     return {

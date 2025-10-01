@@ -99,7 +99,7 @@ export function isInstallationCommandExpired(expiresAt: Date): boolean {
 }
 
 /**
- * Generate PowerShell installation command
+ * Generate PowerShell installation command with device credentials
  */
 export function generatePowerShellCommand(data: {
   pairCode: string;
@@ -107,27 +107,31 @@ export function generatePowerShellCommand(data: {
   nonce: string;
   gymId: string;
   expiresAt: Date;
+  deviceId?: string;
+  deviceKey?: string;
 }): string {
   const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://repset.onezy.in';
   const installerUrl = 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1';
   
-  // Encode parameters for PowerShell
-  const params = new URLSearchParams({
-    pairCode: data.pairCode,
-    signature: data.signature,
-    nonce: data.nonce,
-    gymId: data.gymId,
-    expiresAt: data.expiresAt.toISOString(),
-    platformEndpoint: baseUrl
-  });
+  // Build the PowerShell command with device credentials if provided
+  let commandParams = `-PairCode '${data.pairCode}'`;
+  
+  // Add device credentials if provided
+  if (data.deviceId && data.deviceKey) {
+    commandParams += ` -DeviceId '${data.deviceId}' -DeviceKey '${data.deviceKey}'`;
+  }
+  
+  // Add other parameters for validation (optional for now)
+  commandParams += ` -Signature '${data.signature}' -Nonce '${data.nonce}' -GymId '${data.gymId}' -ExpiresAt '${data.expiresAt.toISOString()}' -PlatformEndpoint '${baseUrl}'`;
 
   return `# RepSet Bridge Automated Installation Command
 # Generated: ${new Date().toISOString()}
 # Expires: ${data.expiresAt.toISOString()}
 # Gym ID: ${data.gymId}
+${data.deviceId ? `# Device ID: ${data.deviceId}` : '# Device credentials will be auto-generated'}
 
 # Run this command in PowerShell as Administrator
-Invoke-Expression "& {$(Invoke-RestMethod '${installerUrl}')} -PairCode '${data.pairCode}' -Signature '${data.signature}' -Nonce '${data.nonce}' -GymId '${data.gymId}' -ExpiresAt '${data.expiresAt.toISOString()}' -PlatformEndpoint '${baseUrl}'"`;
+Invoke-Expression "& {$(Invoke-RestMethod '${installerUrl}')} ${commandParams}"`;
 }
 
 /**

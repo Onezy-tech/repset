@@ -578,9 +578,9 @@ export const bridgeManagementRouter = router({
 
       switch (format) {
         case 'powershell':
-          // Use working simple installer for zero-friction installation
+          // Use working simple installer with device credentials for zero-friction installation
           const workingInstallerUrl = 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1';
-          installCommand = `Invoke-Expression "& {$(Invoke-RestMethod '${workingInstallerUrl}')} -PairCode '${deployment.pairCode}'"`;
+          installCommand = `Invoke-Expression "& {$(Invoke-RestMethod '${workingInstallerUrl}')} -PairCode '${deployment.pairCode}' -DeviceId '${deployment.deviceId}' -DeviceKey '${deployment.deviceKey}'"`;
           downloadUrl = workingInstallerUrl;
           break;
 
