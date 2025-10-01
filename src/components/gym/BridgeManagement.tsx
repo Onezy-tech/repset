@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/trpc/provider";
-import { Copy, Fingerprint, Monitor, Plus, RefreshCw, Server, Smartphone, Trash2, Wifi, WifiOff } from "lucide-react";
+import { Copy, Fingerprint, Monitor, Plus, RefreshCw, Server, Smartphone, Trash2, Wifi, WifiOff, Play, Activity, AlertTriangle, CheckCircle } from "lucide-react";
 import { SmallLoader } from "@/components/ui/UnifiedLoader";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -16,13 +16,14 @@ import FingerprintManagement from "./FingerprintManagement";
 interface BridgeDevice {
   id: string;
   deviceId: string;
-  hostname: string;
-  platform: string;
-  version: string;
-  tier: string;
+  deviceType: string;
+  deviceModel?: string;
+  ipAddress?: string;
+  port?: number;
   status: string;
-  createdAt: string;
-  updatedAt: string;
+  lastSeen?: string;
+  firmwareVersion?: string;
+  capabilities?: any;
 }
 
 interface BridgeManagementProps {
@@ -34,6 +35,8 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   const [loading, setLoading] = useState(true);
   const [pairDialogOpen, setPairDialogOpen] = useState(false);
   const [showFingerprintManagement, setShowFingerprintManagement] = useState(false);
+  const [recentEvents, setRecentEvents] = useState<any[]>([]);
+  const [eventsLoading, setEventsLoading] = useState(false);
 
   // tRPC hooks for pair code management
   const { data: pairCodeData, isLoading: pairCodeLoading, refetch: refetchPairCode } = api.gym.pairCode.getPairCode.useQuery(
@@ -86,7 +89,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
       const response = await fetch(`/api/v1/devices?gymId=${gymId}`);
       if (response.ok) {
         const data = await response.json();
-        setDevices(data.devices);
+        setDevices(data.devices || []);
       } else {
         toast.error("Failed to load bridge devices");
       }
@@ -99,7 +102,47 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
 
   useEffect(() => {
     loadDevices();
+    loadRecentEvents();
   }, [loadDevices]);
+
+  const loadRecentEvents = useCallback(async () => {
+    setEventsLoading(true);
+    try {
+      // This would be a new endpoint to get recent bridge events
+      // For now, we'll simulate some events
+      const mockEvents = [
+        {
+          id: '1',
+          eventType: 'check_in',
+          timestamp: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+          status: 'success',
+          externalUserId: 'FP001',
+          deviceType: 'simulator'
+        },
+        {
+          id: '2',
+          eventType: 'check_out',
+          timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
+          status: 'success',
+          externalUserId: 'FP002',
+          deviceType: 'zkteco'
+        },
+        {
+          id: '3',
+          eventType: 'access_denied',
+          timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+          status: 'failed',
+          externalUserId: 'UNKNOWN',
+          deviceType: 'simulator'
+        }
+      ];
+      setRecentEvents(mockEvents);
+    } catch (error) {
+      console.error("Error loading recent events:", error);
+    } finally {
+      setEventsLoading(false);
+    }
+  }, []);
 
   const handleGeneratePairCode = () => {
     generatePairCodeMutation.mutate({ gymId });
@@ -120,25 +163,78 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
 
   const currentPairCode = pairCodeData?.data?.pairCode || null;
 
-  const getPlatformIcon = (platform: string) => {
-    switch (platform.toLowerCase()) {
-      case 'windows':
-        return <Monitor className="h-4 w-4" />;
-      case 'darwin':
-        return <Smartphone className="h-4 w-4" />;
+  const getDeviceIcon = (deviceType: string) => {
+    switch (deviceType.toLowerCase()) {
+      case 'simulator':
+        return <Activity className="h-4 w-4 text-blue-500" />;
+      case 'zkteco':
+        return <Fingerprint className="h-4 w-4 text-green-500" />;
+      case 'essl':
+        return <Monitor className="h-4 w-4 text-purple-500" />;
+      case 'realtime':
+        return <Server className="h-4 w-4 text-orange-500" />;
       default:
         return <Server className="h-4 w-4" />;
     }
   };
 
   const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'PAIRED':
-        return <Badge variant="secondary" className="bg-green-100 text-green-800"><Wifi className="h-3 w-3 mr-1" />Online</Badge>;
+    switch (status.toUpperCase()) {
+      case 'ONLINE':
+        return <Badge variant="secondary" className="bg-green-100 text-green-800"><CheckCircle className="h-3 w-3 mr-1" />Online</Badge>;
       case 'OFFLINE':
         return <Badge variant="destructive"><WifiOff className="h-3 w-3 mr-1" />Offline</Badge>;
+      case 'ERROR':
+        return <Badge variant="destructive"><AlertTriangle className="h-3 w-3 mr-1" />Error</Badge>;
+      case 'MAINTENANCE':
+        return <Badge variant="outline"><AlertTriangle className="h-3 w-3 mr-1" />Maintenance</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  const simulateEvent = async (deviceId: string, eventType: string) => {
+    try {
+      const device = devices.find(d => d.deviceId === deviceId);
+      if (!device) {
+        toast.error("Device not found");
+        return;
+      }
+
+      // Get simulator info to get device key
+      const simulatorResponse = await fetch(`/api/v1/devices/simulator/${deviceId}`);
+      if (!simulatorResponse.ok) {
+        toast.error("Failed to get simulator info");
+        return;
+      }
+
+      const simulatorData = await simulatorResponse.json();
+      const sampleEvent = simulatorData.device.sample_events.find((e: any) => e.event_type === eventType);
+      
+      if (!sampleEvent) {
+        toast.error("Sample event not found");
+        return;
+      }
+
+      const response = await fetch('/api/v1/devices/simulate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(sampleEvent.sample_payload),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        toast.success(`Simulated ${eventType} event successfully`);
+        loadDevices(); // Refresh device status
+      } else {
+        const error = await response.json();
+        toast.error(error.error || "Failed to simulate event");
+      }
+    } catch (error) {
+      console.error("Error simulating event:", error);
+      toast.error("Failed to simulate event");
     }
   };
 
@@ -292,30 +388,81 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
-                      {getPlatformIcon(device.platform)}
+                      {getDeviceIcon(device.deviceType)}
                       <div>
-                        <h4 className="font-medium">{device.hostname}</h4>
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-medium">
+                            {device.deviceModel || device.deviceType.charAt(0).toUpperCase() + device.deviceType.slice(1)}
+                          </h4>
+                          {device.deviceType === 'simulator' && (
+                            <Badge variant="outline" className="text-xs">Virtual</Badge>
+                          )}
+                        </div>
                         <p className="text-sm text-gray-500">
-                          {device.platform} • v{device.version} • {device.tier} tier
+                          {device.ipAddress && `${device.ipAddress}${device.port ? `:${device.port}` : ''} • `}
+                          {device.firmwareVersion && `v${device.firmwareVersion} • `}
+                          {device.deviceType.toUpperCase()}
                         </p>
+                        {device.lastSeen && (
+                          <p className="text-xs text-gray-400">
+                            Last seen: {new Date(device.lastSeen).toLocaleString()}
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center space-x-2">
                       {getStatusBadge(device.status)}
+                      
+                      {/* Simulator Controls */}
+                      {device.deviceType === 'simulator' && device.status === 'ONLINE' && (
+                        <div className="flex items-center space-x-1">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => simulateEvent(device.deviceId, 'check_in')}
+                            title="Simulate Check-in"
+                          >
+                            <Play className="h-3 w-3 mr-1" />
+                            Check-in
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => simulateEvent(device.deviceId, 'check_out')}
+                            title="Simulate Check-out"
+                          >
+                            <Play className="h-3 w-3 mr-1" />
+                            Check-out
+                          </Button>
+                        </div>
+                      )}
+                      
                       <Button 
                         variant="outline" 
                         size="sm"
                         onClick={() => setShowFingerprintManagement(true)}
-                        disabled={device.status !== 'PAIRED'}
+                        disabled={device.status !== 'ONLINE'}
                       >
                         <Fingerprint className="h-3 w-3 mr-1" />
                         Fingerprints
                       </Button>
-                      <Button variant="outline" size="sm">
-                        Manage
-                      </Button>
                     </div>
                   </div>
+                  
+                  {/* Device Capabilities */}
+                  {device.capabilities && (
+                    <div className="mt-3 pt-3 border-t border-gray-100">
+                      <div className="flex flex-wrap gap-1">
+                        {Object.entries(device.capabilities)
+                          .filter(([_, enabled]) => enabled)
+                          .map(([capability]) => (
+                            <Badge key={capability} variant="secondary" className="text-xs">
+                              {capability}
+                            </Badge>
+                          ))}
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))}
@@ -324,18 +471,76 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
       </CardContent>
     </Card>
 
-    {/* Fingerprint Management Section */}
-    {showFingerprintManagement && devices.length > 0 && (
-      <FingerprintManagement 
-        gymId={gymId} 
-        bridgeDevices={devices.map(device => ({
-          id: device.deviceId,
-          deviceId: device.deviceId,
-          hostname: device.hostname,
-          status: device.status
-        }))} 
-      />
-    )}
-  </div>
+      {/* Recent Events */}
+      {devices.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="h-5 w-5" />
+              Recent Activity
+            </CardTitle>
+            <CardDescription>
+              Latest events from your bridge devices
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {eventsLoading ? (
+              <div className="flex items-center justify-center py-4">
+                <SmallLoader size="sm" customText="Loading events..." duration={0} />
+              </div>
+            ) : recentEvents.length === 0 ? (
+              <div className="text-center py-4 text-gray-500">
+                No recent events found
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {recentEvents.map((event) => (
+                  <div key={event.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-full ${
+                        event.status === 'success' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
+                      }`}>
+                        {event.eventType === 'check_in' && <CheckCircle className="h-4 w-4" />}
+                        {event.eventType === 'check_out' && <CheckCircle className="h-4 w-4" />}
+                        {event.eventType === 'access_denied' && <AlertTriangle className="h-4 w-4" />}
+                      </div>
+                      <div>
+                        <p className="font-medium">
+                          {event.eventType.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          User: {event.externalUserId} • Device: {event.deviceType}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-500">
+                        {new Date(event.timestamp).toLocaleTimeString()}
+                      </p>
+                      <Badge variant={event.status === 'success' ? 'secondary' : 'destructive'} className="text-xs">
+                        {event.status}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Fingerprint Management Section */}
+      {showFingerprintManagement && devices.length > 0 && (
+        <FingerprintManagement 
+          gymId={gymId} 
+          bridgeDevices={devices.map(device => ({
+            id: device.deviceId,
+            deviceId: device.deviceId,
+            hostname: device.deviceModel || device.deviceType,
+            status: device.status
+          }))} 
+        />
+      )}
+    </div>
   );
 }

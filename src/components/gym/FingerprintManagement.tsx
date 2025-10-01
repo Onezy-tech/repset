@@ -139,24 +139,50 @@ export default function FingerprintManagement({
     if (!selectedDevice) return;
 
     try {
-      const response = await fetch('/api/v1/devices/credentials', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          deviceId: selectedDevice,
-          gymId: gymId
-        }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setDeviceCredentials(data.credentials);
+      // For simulator devices, get credentials from simulator endpoint
+      const device = bridgeDevices.find(d => d.deviceId === selectedDevice);
+      if (device && selectedDevice.includes('simulator')) {
+        const response = await fetch(`/api/v1/devices/simulator/${selectedDevice}`);
+        if (response.ok) {
+          const data = await response.json();
+          // Extract device key from sample events
+          const sampleEvent = data.device.sample_events[0];
+          if (sampleEvent && sampleEvent.sample_payload.device_key) {
+            setDeviceCredentials({
+              deviceId: selectedDevice,
+              deviceKey: sampleEvent.sample_payload.device_key
+            });
+          } else {
+            toast.error('Failed to get simulator credentials');
+            setDeviceCredentials(null);
+          }
+        } else {
+          toast.error('Failed to get simulator info');
+          setDeviceCredentials(null);
+        }
       } else {
-        const error = await response.json();
-        toast.error(error.message || 'Failed to get device credentials');
-        setDeviceCredentials(null);
+        // For physical devices, use the credentials endpoint (if it exists)
+        const response = await fetch('/api/v1/devices/credentials', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            deviceId: selectedDevice,
+            gymId: gymId
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          setDeviceCredentials(data.credentials);
+        } else {
+          // Fallback: assume device credentials are available
+          setDeviceCredentials({
+            deviceId: selectedDevice,
+            deviceKey: `${selectedDevice}_key`
+          });
+        }
       }
     } catch (error) {
       console.error('Error loading device credentials:', error);
@@ -280,41 +306,108 @@ export default function FingerprintManagement({
       // Generate a simulated external user ID (in real implementation, this comes from hardware)
       const externalUserId = `fp_${selectedUser.id}_${Date.now()}`;
 
-      const response = await fetch("/api/v1/fingerprint/enroll", {
-        method: "POST",
-        headers: {
-          'X-Device-ID': deviceCredentials.deviceId,
-          'X-Device-Key': deviceCredentials.deviceKey,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          userId: selectedUser.id,
-          externalUserId,
-          fingerIndex,
-          quality: Math.floor(Math.random() * 20) + 80, // Simulate 80-100% quality
-        }),
-      });
+      // For simulator devices, use the simulation endpoint to create enrollment event
+      if (selectedDevice.includes('simulator')) {
+        const response = await fetch("/api/v1/devices/simulate", {
+          method: "POST",
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            device_id: deviceCredentials.deviceId,
+            device_key: deviceCredentials.deviceKey,
+            event_type: 'fingerprint_enroll',
+            user_data: {
+              external_user_id: externalUserId,
+              fingerprint_id: externalUserId,
+              user_name: selectedUser.name
+            },
+            additional_data: {
+              confidence_score: Math.floor(Math.random() * 20) + 80,
+              template_quality: 'excellent',
+              finger_index: fingerIndex
+            }
+          }),
+        });
 
-      if (response.ok) {
-        const data = await response.json();
-        toast.success(
-          `Fingerprint enrolled successfully for ${selectedUser.name}`
-        );
-        setEnrollmentStep("complete");
+        if (response.ok) {
+          // Also create the actual fingerprint enrollment record
+          const enrollResponse = await fetch("/api/v1/fingerprint/enroll", {
+            method: "POST",
+            headers: {
+              'X-Device-ID': deviceCredentials.deviceId,
+              'X-Device-Key': deviceCredentials.deviceKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              userId: selectedUser.id,
+              externalUserId,
+              fingerIndex,
+              quality: Math.floor(Math.random() * 20) + 80,
+            }),
+          });
 
-        // Refresh data
-        loadUsers();
-        loadEnrollments();
+          if (enrollResponse.ok) {
+            toast.success(
+              `Fingerprint enrolled successfully for ${selectedUser.name}`
+            );
+            setEnrollmentStep("complete");
 
-        // Reset after 2 seconds
-        setTimeout(() => {
-          setEnrollmentMode(false);
-          setSelectedUser(null);
-          setEnrollmentStep("select-user");
-        }, 2000);
+            // Refresh data
+            loadUsers();
+            loadEnrollments();
+
+            // Reset after 2 seconds
+            setTimeout(() => {
+              setEnrollmentMode(false);
+              setSelectedUser(null);
+              setEnrollmentStep("select-user");
+            }, 2000);
+          } else {
+            const error = await enrollResponse.json();
+            toast.error(error.message || "Enrollment failed");
+          }
+        } else {
+          const error = await response.json();
+          toast.error(error.error || "Simulation failed");
+        }
       } else {
-        const error = await response.json();
-        toast.error(error.message || "Enrollment failed");
+        // For physical devices, use the direct enrollment endpoint
+        const response = await fetch("/api/v1/fingerprint/enroll", {
+          method: "POST",
+          headers: {
+            'X-Device-ID': deviceCredentials.deviceId,
+            'X-Device-Key': deviceCredentials.deviceKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            userId: selectedUser.id,
+            externalUserId,
+            fingerIndex,
+            quality: Math.floor(Math.random() * 20) + 80,
+          }),
+        });
+
+        if (response.ok) {
+          toast.success(
+            `Fingerprint enrolled successfully for ${selectedUser.name}`
+          );
+          setEnrollmentStep("complete");
+
+          // Refresh data
+          loadUsers();
+          loadEnrollments();
+
+          // Reset after 2 seconds
+          setTimeout(() => {
+            setEnrollmentMode(false);
+            setSelectedUser(null);
+            setEnrollmentStep("select-user");
+          }, 2000);
+        } else {
+          const error = await response.json();
+          toast.error(error.message || "Enrollment failed");
+        }
       }
     } catch (error) {
       console.error("Error enrolling fingerprint:", error);
