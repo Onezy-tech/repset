@@ -9,10 +9,10 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { api } from "@/trpc";
-import { CheckCircle, Loader2, MessageCircle, QrCode, Smartphone, Wifi, WifiOff } from "lucide-react";
+import { CheckCircle, Loader2, MessageCircle, QrCode, RefreshCw, Smartphone, Wifi, WifiOff } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface WhatsAppSetupModalProps {
@@ -26,6 +26,7 @@ type SetupStep = 'credentials' | 'connection' | 'connected';
 interface SetupState {
     step: SetupStep;
     isLoading: boolean;
+    isInitializing: boolean;
     error?: string;
     qrCode?: string;
     clientName?: string;
@@ -40,7 +41,13 @@ export default function WhatsAppSetupModal({
     const [setupState, setSetupState] = useState<SetupState>({
         step: 'credentials',
         isLoading: false,
+        isInitializing: true,
     });
+
+    // Refs to prevent multiple simultaneous queries
+    const isInitializingRef = useRef(false);
+    const lastQrCodeRef = useRef<string | undefined>();
+    const connectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
     // API mutations
     const setupCredentialsMutation = api.admin.whatsapp.setupCredentials.useMutation();
@@ -61,41 +68,89 @@ export default function WhatsAppSetupModal({
     } = api.admin.whatsapp.getConnectionStatus.useQuery(
         { gymId },
         {
-            enabled: isOpen && setupState.step === 'connection',
-            refetchInterval: setupState.step === 'connection' ? 3000 : false,
+            enabled: false, // We'll manually control when this runs
+            refetchOnWindowFocus: false,
+            refetchOnReconnect: false,
         }
     );
 
     // Initialize setup state when modal opens
     useEffect(() => {
-        if (isOpen) {
+        if (isOpen && !isInitializingRef.current) {
             initializeSetupState();
         }
-    }, [isOpen, credentialsData, connectionData]);
 
-    // Update setup state based on connection status
-    useEffect(() => {
-        if (connectionData?.success && setupState.step === 'connection') {
-            const { ready, qr, name } = connectionData.data;
-
-            if (ready && name) {
-                setSetupState(prev => ({
-                    ...prev,
-                    step: 'connected',
-                    clientName: name,
-                    qrCode: undefined,
-                }));
-            } else if (qr) {
-                setSetupState(prev => ({
-                    ...prev,
-                    qrCode: qr,
-                }));
-            }
+        // Cleanup on modal close
+        if (!isOpen) {
+            clearConnectionPolling();
+            isInitializingRef.current = false;
+            lastQrCodeRef.current = undefined;
         }
-    }, [connectionData, setupState.step]);
+    }, [isOpen, credentialsData]);
+
+    // Start connection polling when we reach connection step
+    useEffect(() => {
+        if (setupState.step === 'connection' && isOpen) {
+            startConnectionPolling();
+        } else {
+            clearConnectionPolling();
+        }
+
+        return () => clearConnectionPolling();
+    }, [setupState.step, isOpen]);
+
+    const clearConnectionPolling = () => {
+        if (connectionIntervalRef.current) {
+            clearInterval(connectionIntervalRef.current);
+            connectionIntervalRef.current = null;
+        }
+    };
+
+    const startConnectionPolling = () => {
+        clearConnectionPolling();
+
+        const pollConnection = async () => {
+            try {
+                const result = await refetchConnection();
+                if (result.data?.success) {
+                    const { ready, qr, name } = result.data.data;
+
+                    if (ready && name) {
+                        clearConnectionPolling();
+                        setSetupState(prev => ({
+                            ...prev,
+                            step: 'connected',
+                            clientName: name,
+                            qrCode: undefined,
+                        }));
+                    } else if (qr && qr !== lastQrCodeRef.current) {
+                        // Only update QR code if it's different to prevent unnecessary re-renders
+                        lastQrCodeRef.current = qr;
+                        setSetupState(prev => ({
+                            ...prev,
+                            qrCode: qr,
+                        }));
+                    }
+                }
+            } catch (error) {
+                console.error('Error polling connection status:', error);
+            }
+        };
+
+        // Initial poll
+        pollConnection();
+
+        // Set up interval for subsequent polls (every 5 seconds to reduce load)
+        connectionIntervalRef.current = setInterval(pollConnection, 5000);
+    };
 
     const initializeSetupState = async () => {
+        if (isInitializingRef.current) return; // Prevent multiple simultaneous initializations
+
         try {
+            isInitializingRef.current = true;
+            setSetupState(prev => ({ ...prev, isInitializing: true }));
+
             // Check if credentials exist
             const hasCredentials = credentialsData?.success && credentialsData.data.hasCredentials;
 
@@ -103,25 +158,33 @@ export default function WhatsAppSetupModal({
                 setSetupState({
                     step: 'credentials',
                     isLoading: false,
+                    isInitializing: false,
                 });
                 return;
             }
 
-            // Check connection status
+            // Check connection status once
             const connectionResult = await refetchConnection();
             if (connectionResult.data?.success) {
-                const { ready, name } = connectionResult.data.data;
+                const { ready, name, qr } = connectionResult.data.data;
 
                 if (ready && name) {
                     setSetupState({
                         step: 'connected',
                         isLoading: false,
+                        isInitializing: false,
                         clientName: name,
                     });
                 } else {
+                    // Store initial QR code if available
+                    if (qr) {
+                        lastQrCodeRef.current = qr;
+                    }
                     setSetupState({
                         step: 'connection',
                         isLoading: false,
+                        isInitializing: false,
+                        qrCode: qr,
                     });
                 }
             }
@@ -130,8 +193,11 @@ export default function WhatsAppSetupModal({
             setSetupState({
                 step: 'credentials',
                 isLoading: false,
+                isInitializing: false,
                 error: 'Failed to check WhatsApp status',
             });
+        } finally {
+            isInitializingRef.current = false;
         }
     };
 
@@ -147,6 +213,7 @@ export default function WhatsAppSetupModal({
                 setSetupState({
                     step: 'connection',
                     isLoading: false,
+                    isInitializing: false,
                 });
             } else {
                 throw new Error("Failed to generate credentials");
@@ -172,10 +239,35 @@ export default function WhatsAppSetupModal({
             setSetupState({
                 step: 'connection',
                 isLoading: false,
+                isInitializing: false,
             });
         } catch (error: any) {
             console.error('Error disconnecting WhatsApp:', error);
             toast.error(error.message || "Failed to disconnect WhatsApp");
+            setSetupState(prev => ({ ...prev, isLoading: false }));
+        }
+    };
+
+    const handleRefreshQR = async () => {
+        setSetupState(prev => ({ ...prev, isLoading: true, qrCode: undefined }));
+        lastQrCodeRef.current = undefined;
+
+        try {
+            const result = await refetchConnection();
+            if (result.data?.success) {
+                const { qr } = result.data.data;
+                if (qr) {
+                    lastQrCodeRef.current = qr;
+                    setSetupState(prev => ({
+                        ...prev,
+                        qrCode: qr,
+                        isLoading: false,
+                    }));
+                }
+            }
+        } catch (error) {
+            console.error('Error refreshing QR code:', error);
+            toast.error('Failed to refresh QR code');
             setSetupState(prev => ({ ...prev, isLoading: false }));
         }
     };
@@ -255,7 +347,7 @@ export default function WhatsAppSetupModal({
                         </div>
                     </div>
 
-                    <div className="text-center space-y-2">
+                    <div className="text-center space-y-3">
                         <div className="flex items-center justify-center gap-2 text-blue-400">
                             <Smartphone className="w-4 h-4" />
                             <span className="text-sm">Waiting for WhatsApp connection...</span>
@@ -263,6 +355,20 @@ export default function WhatsAppSetupModal({
                         <p className="text-xs text-gray-500">
                             Open WhatsApp on your phone → Settings → Linked Devices → Link a Device
                         </p>
+                        <Button
+                            onClick={handleRefreshQR}
+                            disabled={setupState.isLoading}
+                            variant="outline"
+                            size="sm"
+                            className="border-gray-600 text-gray-400 hover:bg-gray-800"
+                        >
+                            {setupState.isLoading ? (
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            ) : (
+                                <RefreshCw className="w-4 h-4 mr-2" />
+                            )}
+                            Refresh QR Code
+                        </Button>
                     </div>
                 </div>
             ) : (
@@ -319,7 +425,25 @@ export default function WhatsAppSetupModal({
         </div>
     );
 
+    const renderInitializingStep = () => (
+        <div className="space-y-6">
+            <div className="text-center py-8">
+                <Loader2 className="w-8 h-8 mx-auto mb-4 animate-spin text-blue-500" />
+                <h3 className="text-lg font-semibold text-white mb-2">
+                    Checking WhatsApp Status
+                </h3>
+                <p className="text-gray-400 text-sm">
+                    Please wait while we check your WhatsApp integration status...
+                </p>
+            </div>
+        </div>
+    );
+
     const renderCurrentStep = () => {
+        if (setupState.isInitializing) {
+            return renderInitializingStep();
+        }
+
         switch (setupState.step) {
             case 'credentials':
                 return renderCredentialsStep();

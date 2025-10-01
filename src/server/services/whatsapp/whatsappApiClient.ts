@@ -98,7 +98,7 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
 
             // Retry mechanism for newly created clients
             const maxRetries = 3;
-            const retryDelay = 20000; // 20 seconds
+            const retryDelay = 30000; // 30 seconds
 
             for (let attempt = 1; attempt <= maxRetries; attempt++) {
                 try {
