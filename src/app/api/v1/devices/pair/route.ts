@@ -1,125 +1,160 @@
-import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
-import { prisma } from "@/db";
-import { z } from "zod";
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/db';
+import crypto from 'crypto';
 
-const pairDeviceSchema = z.object({
-  pairCode: z.string().min(6),
-  hostname: z.string().optional().default("unknown-bridge"),
-  platform: z.string().optional().default("unknown"),
-  version: z.string().optional().default("1.0.0"),
-  tier: z.string().optional().default("normal"),
-});
+interface DevicePairRequest {
+  pair_code: string;
+  device_info?: {
+    platform?: string;
+    arch?: string;
+    version?: string;
+  };
+}
 
-// Bridge device pairing endpoint - v1 API
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    console.log("Raw pairing request received:", JSON.stringify(body, null, 2));
+    const body: DevicePairRequest = await request.json();
+    const { pair_code, device_info } = body;
 
-    const validatedData = pairDeviceSchema.parse(body);
-    console.log("Validated data:", JSON.stringify(validatedData, null, 2));
+    if (!pair_code) {
+      return NextResponse.json({
+        success: false,
+        error: 'pair_code is required'
+      }, { status: 400 });
+    }
 
-    // Find the gym using the pair code
+    // Clean up the pair code format (remove dashes and handle different formats)
+    let cleanPairCode = pair_code.replace(/[-\s]/g, '').toUpperCase();
+    
+    // Handle different pair code formats
+    if (cleanPairCode.length === 12) {
+      // Format: 0A9903C86460 -> 0A99-03C8-6460
+      cleanPairCode = cleanPairCode.match(/.{1,4}/g)?.join('-') || cleanPairCode;
+    }
+
+    // Find gym with matching pair code
     const gym = await prisma.gym.findFirst({
       where: {
-        pairCode: validatedData.pairCode,
+        pairCode: {
+          equals: cleanPairCode,
+          mode: 'insensitive'
+        }
       },
+      select: {
+        id: true,
+        name: true,
+        pairCode: true
+      }
     });
 
     if (!gym) {
-      console.log("Invalid pair code:", validatedData.pairCode);
-      return NextResponse.json(
-        {
-          error: "Invalid pair code",
-          message: "The provided pair code does not match any gym",
-        },
-        { status: 404 }
-      );
+      return NextResponse.json({
+        success: false,
+        error: 'Invalid or expired pair code'
+      }, { status: 404 });
     }
 
-    // Generate device credentials
-    const deviceId = generateDeviceId();
-    const deviceKey = generateDeviceKey();
-
-    // First create or find a bridge deployment for this gym
-    let deployment = await prisma.bridgeDeployment.findUnique({
-      where: { gymId: gym.id }
+    // Check if there's already a bridge deployment for this gym
+    let deployment = await prisma.bridgeDeployment.findFirst({
+      where: { gymId: gym.id },
+      orderBy: { createdAt: 'desc' }
     });
-    
-    if (!deployment) {
+
+    if (deployment) {
+      // If already paired and active, return existing credentials
+      if (deployment.status === 'active') {
+        return NextResponse.json({
+          success: true,
+          device_id: deployment.deviceId,
+          device_key: deployment.deviceKey,
+          gym_id: gym.id,
+          gym_name: gym.name,
+          server_url: process.env.NEXT_PUBLIC_APP_URL || 'https://repset.onezy.in'
+        });
+      }
+
+      // Update existing deployment
+      deployment = await prisma.bridgeDeployment.update({
+        where: { id: deployment.id },
+        data: {
+          status: 'installed',
+          installedAt: new Date(),
+          lastHeartbeat: new Date(),
+          systemInfo: device_info as any
+        }
+      });
+    } else {
+      // Create new bridge deployment
+      const deviceId = `bridge_${gym.id}_${crypto.randomBytes(8).toString('hex')}`;
+      const deviceKey = crypto.randomBytes(32).toString('hex');
+
       deployment = await prisma.bridgeDeployment.create({
         data: {
           gymId: gym.id,
           deviceId,
           deviceKey,
-          pairCode: validatedData.pairCode,
-          status: 'active',
-          platform: validatedData.platform,
-          version: validatedData.version
+          pairCode: cleanPairCode,
+          status: 'installed',
+          installedAt: new Date(),
+          lastHeartbeat: new Date(),
+          platform: device_info?.platform || 'windows',
+          version: device_info?.version || '1.1.0',
+          systemInfo: device_info as any
         }
       });
     }
 
-    // Create bridge device record
-    const bridgeDevice = await prisma.bridgeDevice.create({
-      data: {
+    // Create a simulator device immediately after pairing (since no physical devices are discovered yet)
+    const existingSimulator = await prisma.bridgeDevice.findFirst({
+      where: {
         deploymentId: deployment.id,
-        deviceId,
-        deviceKey,
-        hostname: validatedData.hostname,
-        deviceType: 'bridge',
-        platform: validatedData.platform,
-        version: validatedData.version,
-        tier: validatedData.tier,
-        gymId: gym.id,
-        status: "PAIRED",
-      },
+        deviceType: 'simulator'
+      }
     });
 
-    console.log("Device paired successfully:", bridgeDevice.deviceId);
-
-    return NextResponse.json({
-      success: true,
-      deviceId,
-      deviceKey,
-      serverUrl: process.env.NEXT_PUBLIC_APP_URL || "https://repset.onezy.in",
-      config: {
-        gymId: gym.id,
-        gymName: gym.name,
-        webhookUrl: `${
-          process.env.NEXT_PUBLIC_APP_URL || "https://repset.onezy.in"
-        }/api/v1/bridge/events`,
-      },
-    });
-  } catch (error) {
-    console.error("Error pairing device:", error);
-
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          error: "Invalid request data",
-          details: error.errors,
-        },
-        { status: 400 }
-      );
+    if (!existingSimulator) {
+      const simulatorDeviceId = `simulator_${deployment.gymId}_${Date.now()}`;
+      await prisma.bridgeDevice.create({
+        data: {
+          deploymentId: deployment.id,
+          gymId: deployment.gymId,
+          deviceId: simulatorDeviceId,
+          deviceKey: `${deployment.deviceKey}_simulator`,
+          deviceType: 'simulator',
+          deviceModel: 'Virtual Simulator',
+          ipAddress: '127.0.0.1',
+          port: 8080,
+          firmwareVersion: '1.0.0',
+          capabilities: {
+            fingerprint: true,
+            rfid: true,
+            face: true,
+            card: true,
+            pin: true,
+            simulation: true
+          } as any,
+          status: 'ONLINE',
+          lastSeen: new Date()
+        }
+      });
+      console.log(`Created simulator device during pairing for deployment ${deployment.id}`);
     }
 
-    return NextResponse.json(
-      {
-        error: "Internal server error",
-        message: "An unexpected error occurred during device pairing",
-      },
-      { status: 500 }
-    );
+    // Return successful pairing response (compatible with bridge client expectations)
+    return NextResponse.json({
+      success: true,
+      device_id: deployment.deviceId,
+      device_key: deployment.deviceKey,
+      gym_id: gym.id,
+      gym_name: gym.name,
+      server_url: process.env.NEXT_PUBLIC_APP_URL || 'https://repset.onezy.in'
+    });
+
+  } catch (error) {
+    console.error('Device pairing error:', error);
+    return NextResponse.json({
+      success: false,
+      error: 'Internal server error during pairing'
+    }, { status: 500 });
   }
-}
-
-function generateDeviceId(): string {
-  return `bridge_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-}
-
-function generateDeviceKey(): string {
-  const crypto = require("crypto");
-  return crypto.randomBytes(32).toString("hex");
 }
