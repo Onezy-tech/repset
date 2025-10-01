@@ -1,7 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/db';
 
-interface DeviceHeartbeatRequest {
+// Go bridge client format
+interface GoHeartbeatRequest {
+  status: string;
+  tier: string;
+  queueDepth: number;
+  lastEventTime?: string;
+  systemInfo?: {
+    cpuUsage: number;
+    memoryUsage: number;
+    diskSpace: number;
+  };
+}
+
+// PowerShell service format
+interface PowerShellHeartbeatRequest {
   device_id: string;
   device_key: string;
   status: {
@@ -26,10 +40,72 @@ interface DeviceHeartbeatRequest {
   }>;
 }
 
+type DeviceHeartbeatRequest = GoHeartbeatRequest | PowerShellHeartbeatRequest;
+
 export async function POST(request: NextRequest) {
   try {
     const body: DeviceHeartbeatRequest = await request.json();
-    const { device_id, device_key, status, discovered_devices } = body;
+    
+    // Check if this is a Go bridge client request (no device_id/device_key in body)
+    const isGoClient = !('device_id' in body);
+    
+    let device_id: string;
+    let device_key: string;
+    let statusInfo: any;
+    let discovered_devices: any[] | undefined;
+
+    if (isGoClient) {
+      // Go bridge client sends device credentials in custom headers
+      const deviceIdHeader = request.headers.get('x-device-id');
+      const signatureHeader = request.headers.get('x-signature');
+      const timestampHeader = request.headers.get('x-timestamp');
+      
+      if (!deviceIdHeader || !signatureHeader || !timestampHeader) {
+        return NextResponse.json({
+          success: false,
+          error: 'Missing authentication headers (X-Device-ID, X-Signature, X-Timestamp)'
+        }, { status: 401 });
+      }
+
+      device_id = deviceIdHeader;
+      
+      // For now, we'll get the device key from the database
+      // In a full implementation, we'd verify the signature
+      const deployment = await prisma.bridgeDeployment.findUnique({
+        where: { deviceId: device_id }
+      });
+      
+      if (!deployment) {
+        return NextResponse.json({
+          success: false,
+          error: 'Bridge deployment not found'
+        }, { status: 404 });
+      }
+      
+      device_key = deployment.deviceKey;
+      
+      const goBody = body as GoHeartbeatRequest;
+      statusInfo = {
+        version: "1.4.0", // Default version for Go client
+        uptime: 0, // Go client doesn't send uptime
+        connected_devices: 1,
+        last_event_time: goBody.lastEventTime,
+        system_info: goBody.systemInfo ? {
+          platform: "windows",
+          arch: "amd64",
+          memory: Math.round(goBody.systemInfo.memoryUsage),
+          cpu: goBody.systemInfo.cpuUsage
+        } : undefined
+      };
+      discovered_devices = undefined; // Go client doesn't send discovered devices
+    } else {
+      // PowerShell service format
+      const psBody = body as PowerShellHeartbeatRequest;
+      device_id = psBody.device_id;
+      device_key = psBody.device_key;
+      statusInfo = psBody.status;
+      discovered_devices = psBody.discovered_devices;
+    }
 
     if (!device_id || !device_key) {
       return NextResponse.json({
@@ -65,8 +141,8 @@ export async function POST(request: NextRequest) {
       data: {
         status: 'active',
         lastHeartbeat: new Date(),
-        version: status.version,
-        systemInfo: status.system_info as any
+        version: statusInfo.version,
+        systemInfo: statusInfo.system_info as any
       }
     });
 

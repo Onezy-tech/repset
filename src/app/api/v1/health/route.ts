@@ -1,16 +1,21 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-// Health check endpoint for bridge devices
-export async function GET() {
-  return NextResponse.json({
-    status: 'ok',
-    message: 'Repset API is healthy',
-    timestamp: new Date().toISOString(),
-    version: '1.0.0',
-    services: {
-      database: 'ok',
-      authentication: 'ok',
-      fingerprint: 'ok'
-    }
-  });
+export async function GET(request: NextRequest) {
+  try {
+    // Simple health check endpoint
+    return NextResponse.json({
+      status: 'healthy',
+      timestamp: new Date().toISOString(),
+      service: 'RepSet Platform API',
+      version: '1.0.0'
+    });
+
+  } catch (error) {
+    console.error('Health check error:', error);
+    return NextResponse.json({
+      status: 'unhealthy',
+      timestamp: new Date().toISOString(),
+      error: 'Internal server error'
+    }, { status: 500 });
+  }
 }
