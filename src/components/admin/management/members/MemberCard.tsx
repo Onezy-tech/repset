@@ -351,10 +351,10 @@ export default function MemberCard({
                                 {(() => {
                                     try {
                                         // Use the correctly calculated outstanding amount from the service with enhanced validation
-                                        const outstandingAmount = typeof member.outstandingAmount === 'number' 
-                                            ? Math.max(0, member.outstandingAmount) 
+                                        const outstandingAmount = typeof member.outstandingAmount === 'number'
+                                            ? Math.max(0, member.outstandingAmount)
                                             : 0;
-                                        
+
                                         // Additional validation: check if the value is a valid number
                                         const validOutstandingAmount = isNaN(outstandingAmount) ? 0 : outstandingAmount;
 
@@ -407,45 +407,6 @@ export default function MemberCard({
                 </div>
             </div>
 
-            {/* Features Indicators */}
-            <div className="flex items-center justify-center gap-4 mb-4">
-                <div className={`flex items-center gap-1 text-xs ${member.hasMeasurements ? 'text-green-400' : 'text-gray-500'
-                    }`}>
-                    <i className="ri-ruler-line"></i>
-                    <span>Body</span>
-                </div>
-                <div className={`flex items-center gap-1 text-xs ${member.hasDietPlan ? 'text-blue-400' : 'text-gray-500'
-                    }`}>
-                    <i className="ri-restaurant-line"></i>
-                    <span>Diet</span>
-                </div>
-                <div className={`flex items-center gap-1 text-xs ${member.hasRoutine ? 'text-purple-400' : 'text-gray-500'
-                    }`}>
-                    <i className="ri-heart-pulse-line"></i>
-                    <span>Routine</span>
-                </div>
-            </div>
-
-            {/* Tags */}
-            {
-                member.tags && member.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mb-4">
-                        {member.tags.slice(0, 2).map((tag, tagIndex) => (
-                            <span
-                                key={tagIndex}
-                                className="px-2 py-0.5 bg-red-500/10 text-red-400 rounded-full text-xs border border-red-500/20"
-                            >
-                                {tag}
-                            </span>
-                        ))}
-                        {member.tags.length > 2 && (
-                            <span className="px-2 py-0.5 bg-gray-800/50 text-gray-400 rounded-full text-xs">
-                                +{member.tags.length - 2}
-                            </span>
-                        )}
-                    </div>
-                )
-            }
 
             {/* Action Buttons */}
             <div className="space-y-2">

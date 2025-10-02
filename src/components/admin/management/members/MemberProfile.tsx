@@ -264,10 +264,6 @@ export default function MemberProfile({ memberId, isOpen, onClose }: MemberProfi
                       <div className="text-gray-400 text-sm">Total Visits</div>
                     </div>
                     <div className="bg-gray-800/30 rounded-xl p-4">
-                      <div className="text-2xl font-bold text-green-400">{member.classesThisWeek}</div>
-                      <div className="text-gray-400 text-sm">Classes/Week</div>
-                    </div>
-                    <div className="bg-gray-800/30 rounded-xl p-4">
                       <div className="text-2xl font-bold text-blue-400">{formatDateTime(member.lastCheckIn)}</div>
                       <div className="text-gray-400 text-sm">Last Check-in</div>
                     </div>
@@ -308,39 +304,6 @@ export default function MemberProfile({ memberId, isOpen, onClose }: MemberProfi
                     </div>
                   </div>
 
-                  {/* Current Programs */}
-                  <div className="bg-gray-800/30 rounded-xl p-6">
-                    <h4 className="text-white font-bold mb-4 flex items-center gap-2">
-                      <i className="ri-heart-pulse-line text-red-400"></i>
-                      Current Programs
-                    </h4>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center">
-                            <i className="ri-heart-pulse-line text-red-400"></i>
-                          </div>
-                          <div>
-                            <div className="text-white font-medium">Strength Training Routine</div>
-                            <div className="text-gray-400 text-sm">4 weeks, 3x per week</div>
-                          </div>
-                        </div>
-                        <div className="text-green-400 text-sm">Active</div>
-                      </div>
-                      <div className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-orange-500/20 rounded-lg flex items-center justify-center">
-                            <i className="ri-restaurant-line text-orange-400"></i>
-                          </div>
-                          <div>
-                            <div className="text-white font-medium">High Protein Diet Plan</div>
-                            <div className="text-gray-400 text-sm">2400 kcal, 180g protein</div>
-                          </div>
-                        </div>
-                        <div className="text-green-400 text-sm">Active</div>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               )}
 
@@ -373,16 +336,8 @@ export default function MemberProfile({ memberId, isOpen, onClose }: MemberProfi
                       </div>
                       <div>
                         <div className="text-gray-400 text-sm">Next Billing</div>
-                        <div className="text-white font-medium">{formatDate(member.subscription?.nextBilling)}</div>
+                        <div className="text-white font-medium">{formatDate(member.subscription?.currentPeriodEnd)}</div>
                       </div>
-                    </div>
-                    <div className="flex gap-3 mt-4">
-                      <button className="px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                        Change Plan
-                      </button>
-                      <button className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                        Cancel Subscription
-                      </button>
                     </div>
                   </div>
 

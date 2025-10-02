@@ -366,16 +366,6 @@ export default function MembersDirectory({
         return false;
       }
 
-      // Measurements filter
-      if (filters.hasMeasurements === 'yes' && !member.hasMeasurements) return false;
-      if (filters.hasMeasurements === 'no' && member.hasMeasurements) return false;
-
-      // Diet/Routine filter
-      if (filters.hasDietRoutine === 'both' && (!member.hasDietPlan || !member.hasRoutine)) return false;
-      if (filters.hasDietRoutine === 'diet' && !member.hasDietPlan) return false;
-      if (filters.hasDietRoutine === 'routine' && !member.hasRoutine) return false;
-      if (filters.hasDietRoutine === 'none' && (member.hasDietPlan || member.hasRoutine)) return false;
-
       // Date range filter
       if (filters.joinDateRange?.start || filters.joinDateRange?.end) {
         const joinDate = member.joinDate ? new Date(member.joinDate) : null;
@@ -725,14 +715,6 @@ export default function MembersDirectory({
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button className="px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                    <i className="ri-vip-crown-line mr-2"></i>
-                    Manage Subscriptions
-                  </button>
-                  <button className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                    <i className="ri-money-dollar-circle-line mr-2"></i>
-                    Record Payments
-                  </button>
                   <button
                     onClick={handleBulkWhatsAppMessage}
                     disabled={!isWhatsAppReady}
@@ -744,14 +726,6 @@ export default function MembersDirectory({
                   >
                     <i className="ri-whatsapp-line mr-2"></i>
                     WhatsApp Message
-                  </button>
-                  <button className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                    <i className="ri-mail-send-line mr-2"></i>
-                    Send Email
-                  </button>
-                  <button className="px-3 py-1.5 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                    <i className="ri-download-line mr-2"></i>
-                    Export CSV
                   </button>
                   <button
                     onClick={() => setSelectedMembers([])}

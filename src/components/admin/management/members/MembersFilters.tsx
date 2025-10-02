@@ -265,36 +265,6 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
                   </select>
                 </div>
 
-                {/* Has Measurements */}
-                <div>
-                  <label className="block text-gray-400 text-sm mb-2">Body Measurements</label>
-                  <select
-                    value={filters.hasMeasurements || ''}
-                    onChange={(e) => updateFilter('hasMeasurements', e.target.value)}
-                    className="w-full px-3 py-2 pr-8 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
-                  >
-                    <option value="">All members</option>
-                    <option value="yes">Has measurements</option>
-                    <option value="no">No measurements</option>
-                    <option value="recent">Updated recently</option>
-                  </select>
-                </div>
-
-                {/* Has Diet/Routine */}
-                <div>
-                  <label className="block text-gray-400 text-sm mb-2">Diet & Routine</label>
-                  <select
-                    value={filters.hasDietRoutine || ''}
-                    onChange={(e) => updateFilter('hasDietRoutine', e.target.value)}
-                    className="w-full px-3 py-2 pr-8 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
-                  >
-                    <option value="">All members</option>
-                    <option value="both">Has both</option>
-                    <option value="diet">Has diet plan</option>
-                    <option value="routine">Has routine</option>
-                    <option value="none">No assignments</option>
-                  </select>
-                </div>
 
                 {/* Outstanding Amount */}
                 <div>
