@@ -228,15 +228,20 @@ export default function MemberTableRow({
                 <div className="flex items-center gap-2">
                     {(() => {
                         try {
-                            // Use the correctly calculated outstanding amount from the service
-                            const outstandingAmount = typeof member.outstandingAmount === 'number' ? member.outstandingAmount : 0;
+                            // Use the correctly calculated outstanding amount from the service with enhanced validation
+                            const outstandingAmount = typeof member.outstandingAmount === 'number' 
+                                ? Math.max(0, member.outstandingAmount) 
+                                : 0;
+                            
+                            // Additional validation: check if the value is a valid number
+                            const validOutstandingAmount = isNaN(outstandingAmount) ? 0 : outstandingAmount;
 
-                            if (outstandingAmount > 0) {
+                            if (validOutstandingAmount > 0) {
                                 return (
                                     <div className="flex items-center gap-1.5 group relative">
                                         <i className="ri-error-warning-line text-red-400 text-sm"></i>
                                         <span className="text-red-400 font-medium">
-                                            {safeFormatCurrency(outstandingAmount)}
+                                            {safeFormatCurrency(validOutstandingAmount)}
                                         </span>
                                         {/* Tooltip */}
                                         <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">

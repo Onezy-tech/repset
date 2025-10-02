@@ -228,50 +228,97 @@ export async function getMembers(
           (att) => att.userId === profile.user.id
         );
 
-        // Calculate financial information with error handling
+        // Calculate financial information with enhanced error handling
         let planPrice = 0;
         let totalPaid = 0;
         let outstandingAmount = 0;
 
         try {
+          // Get plan price (original price before any discounts)
           planPrice = typeof activeSubscription?.plan?.price === 'number' ? activeSubscription.plan.price : 0;
 
-          // Always recalculate outstanding amount to ensure accuracy
           if (activeSubscription?.payments && activeSubscription.payments.length > 0) {
-            // Calculate from payments
+            // Calculate total paid from CAPTURED payments only (using actual payment amounts)
             totalPaid = activeSubscription.payments
               .filter(payment => payment.status === 'CAPTURED')
               .reduce((sum, payment) => {
-                // Use finalAmount if available (after discount), otherwise use amount
-                const paymentAmount = payment.finalAmount || payment.amount;
-                return sum + (typeof paymentAmount === 'number' ? paymentAmount : 0);
+                // Use finalAmount (after discount) if available, otherwise fall back to amount
+                const paymentAmount = typeof payment.finalAmount === 'number' 
+                  ? payment.finalAmount 
+                  : typeof payment.amount === 'number' 
+                  ? payment.amount 
+                  : 0;
+                return sum + paymentAmount;
               }, 0);
 
-            // Calculate the actual amount the member owes (after discounts)
-            let actualAmountDue = planPrice;
-
+            // For outstanding calculation, compare total payments against plan price
+            // This matches the subscription management service logic
+            // If payments (including discounted amounts) >= plan price, then fully paid
+            outstandingAmount = Math.max(0, planPrice - totalPaid);
+            
+            // Handle the case where the member got a discount but paid the discounted amount
+            // Check if there's a discount and if payments cover the discounted amount
             const latestPayment = activeSubscription.payments[0];
-            if (latestPayment && latestPayment.discountAmount !== null && typeof latestPayment.discountAmount === 'number' && latestPayment.discountAmount > 0) {
-              // If there's a discount, use the discounted amount
-              if (typeof latestPayment.originalAmount === 'number') {
-                actualAmountDue = latestPayment.originalAmount - latestPayment.discountAmount;
-              } else if (typeof latestPayment.finalAmount === 'number') {
-                actualAmountDue = latestPayment.finalAmount;
+            if (latestPayment && 
+                typeof latestPayment.discountAmount === 'number' && 
+                latestPayment.discountAmount > 0) {
+              
+              // Calculate what the member actually owes after discount
+              let discountedPrice = planPrice;
+              
+              if (typeof latestPayment.finalAmount === 'number' && latestPayment.finalAmount > 0) {
+                // If finalAmount exists, that's what the member owes
+                discountedPrice = latestPayment.finalAmount;
+              } else if (typeof latestPayment.originalAmount === 'number') {
+                // Calculate discounted price from original amount minus discount
+                discountedPrice = Math.max(0, latestPayment.originalAmount - latestPayment.discountAmount);
               } else {
                 // Fallback: subtract discount from plan price
-                actualAmountDue = planPrice - latestPayment.discountAmount;
+                discountedPrice = Math.max(0, planPrice - latestPayment.discountAmount);
               }
+              
+              // Outstanding = discounted price - total paid
+              // If member paid the discounted amount, outstanding should be 0
+              outstandingAmount = Math.max(0, discountedPrice - totalPaid);
             }
-
-            // Outstanding = actual amount due (after discount) - total paid
-            outstandingAmount = Math.max(0, actualAmountDue - totalPaid);
           } else {
-            // No payments exist, use subscription totalPaid or calculate from plan price
+            // No payments recorded yet
+            // Use subscription's totalPaid field if available
             totalPaid = typeof activeSubscription?.totalPaid === 'number' ? activeSubscription.totalPaid : 0;
-            outstandingAmount = Math.max(0, planPrice - totalPaid);
+            
+            // Prefer the subscription's stored outstanding amount if it exists and is valid
+            // This handles cases where the subscription was manually adjusted or recalculated
+            if (activeSubscription && 
+                typeof activeSubscription.outstandingAmount === 'number' && 
+                !isNaN(activeSubscription.outstandingAmount)) {
+              outstandingAmount = Math.max(0, activeSubscription.outstandingAmount);
+            } else {
+              // Calculate as plan price minus any recorded payments
+              outstandingAmount = Math.max(0, planPrice - totalPaid);
+            }
           }
+          
+          // Final validation: if subscription has stored outstanding amount that differs significantly
+          // from our calculation, prefer the stored value (it might have been manually adjusted)
+          if (activeSubscription && 
+              typeof activeSubscription.outstandingAmount === 'number' && 
+              !isNaN(activeSubscription.outstandingAmount) &&
+              Math.abs(outstandingAmount - activeSubscription.outstandingAmount) > 0.01) {
+            
+            // Log the discrepancy for debugging
+            console.warn(`Outstanding amount discrepancy for member ${profile.id}: calculated=${outstandingAmount}, stored=${activeSubscription.outstandingAmount}`);
+            
+            // Use stored value if it seems more accurate (e.g., manually adjusted)
+            outstandingAmount = Math.max(0, activeSubscription.outstandingAmount);
+          }
+
+          // Ensure all values are valid numbers
+          planPrice = isNaN(planPrice) ? 0 : Math.max(0, planPrice);
+          totalPaid = isNaN(totalPaid) ? 0 : Math.max(0, totalPaid);
+          outstandingAmount = isNaN(outstandingAmount) ? 0 : Math.max(0, outstandingAmount);
+          
         } catch (error) {
-          console.warn(`Error calculating financial data for member ${profile.id}:`, error);
+          console.error(`Error calculating financial data for member ${profile.id}:`, error);
           planPrice = 0;
           totalPaid = 0;
           outstandingAmount = 0;

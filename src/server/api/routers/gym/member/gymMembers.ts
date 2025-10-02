@@ -301,9 +301,15 @@ export const gymMembersRouter = router({
               )
               : 0;
 
-          // Calculate new statistics
-          const totalOutstandingAmount = members.reduce((sum, m) => sum + (m.outstandingAmount || 0), 0);
-          const membersWithOutstanding = members.filter((m) => (m.outstandingAmount || 0) > 0).length;
+          // Calculate new statistics with enhanced validation
+          const totalOutstandingAmount = members.reduce((sum, m) => {
+            const outstanding = typeof m.outstandingAmount === 'number' ? m.outstandingAmount : 0;
+            return sum + Math.max(0, outstanding);
+          }, 0);
+          const membersWithOutstanding = members.filter((m) => {
+            const outstanding = typeof m.outstandingAmount === 'number' ? m.outstandingAmount : 0;
+            return outstanding > 0;
+          }).length;
 
           // Invite statistics - only count pending invites for "Invited Members"
           const invitedMembers = members.filter((m) => m.inviteStatus === "pending").length; // Only pending invites

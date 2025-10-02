@@ -350,14 +350,19 @@ export default function MemberCard({
                                 <div className="text-gray-400 text-xs">Outstanding Amount</div>
                                 {(() => {
                                     try {
-                                        // Use the correctly calculated outstanding amount from the service
-                                        const outstandingAmount = typeof member.outstandingAmount === 'number' ? member.outstandingAmount : 0;
+                                        // Use the correctly calculated outstanding amount from the service with enhanced validation
+                                        const outstandingAmount = typeof member.outstandingAmount === 'number' 
+                                            ? Math.max(0, member.outstandingAmount) 
+                                            : 0;
+                                        
+                                        // Additional validation: check if the value is a valid number
+                                        const validOutstandingAmount = isNaN(outstandingAmount) ? 0 : outstandingAmount;
 
-                                        if (outstandingAmount > 0) {
+                                        if (validOutstandingAmount > 0) {
                                             return (
                                                 <div className="font-bold text-sm flex items-center gap-1 text-red-400">
                                                     <i className="ri-error-warning-line text-xs"></i>
-                                                    {safeFormatCurrency(outstandingAmount)}
+                                                    {safeFormatCurrency(validOutstandingAmount)}
                                                 </div>
                                             );
                                         } else {
