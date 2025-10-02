@@ -350,11 +350,8 @@ export default function MemberCard({
                                 <div className="text-gray-400 text-xs">Outstanding Amount</div>
                                 {(() => {
                                     try {
-                                        const outstandingAmount = safeCalculateOutstanding(
-                                            member.originalPlanPrice || member.plan?.price,
-                                            member.totalPaid,
-                                            0
-                                        );
+                                        // Use the correctly calculated outstanding amount from the service
+                                        const outstandingAmount = typeof member.outstandingAmount === 'number' ? member.outstandingAmount : 0;
 
                                         if (outstandingAmount > 0) {
                                             return (

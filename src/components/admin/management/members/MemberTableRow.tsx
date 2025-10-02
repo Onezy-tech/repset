@@ -228,12 +228,8 @@ export default function MemberTableRow({
                 <div className="flex items-center gap-2">
                     {(() => {
                         try {
-                            // Safely calculate outstanding amount with error handling
-                            const outstandingAmount = safeCalculateOutstanding(
-                                member.originalPlanPrice || member.plan?.price,
-                                member.totalPaid,
-                                0
-                            );
+                            // Use the correctly calculated outstanding amount from the service
+                            const outstandingAmount = typeof member.outstandingAmount === 'number' ? member.outstandingAmount : 0;
 
                             if (outstandingAmount > 0) {
                                 return (

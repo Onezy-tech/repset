@@ -100,6 +100,7 @@ export async function getMembers(
                   discountType: true,
                   originalAmount: true,
                   finalAmount: true,
+                  metadata: true,
                   createdAt: true,
                 },
               },
@@ -235,8 +236,9 @@ export async function getMembers(
         try {
           planPrice = typeof activeSubscription?.plan?.price === 'number' ? activeSubscription.plan.price : 0;
 
+          // Always recalculate outstanding amount to ensure accuracy
           if (activeSubscription?.payments && activeSubscription.payments.length > 0) {
-            // Calculate total amount paid from captured payments
+            // Calculate from payments
             totalPaid = activeSubscription.payments
               .filter(payment => payment.status === 'CAPTURED')
               .reduce((sum, payment) => {
@@ -245,27 +247,24 @@ export async function getMembers(
                 return sum + (typeof paymentAmount === 'number' ? paymentAmount : 0);
               }, 0);
 
-            // Calculate the total amount that should be paid (before any payments)
-            // This should be the original subscription amount, considering any discounts applied
-            let totalAmountDue = 0;
+            // Calculate the actual amount the member owes (after discounts)
+            let actualAmountDue = planPrice;
 
-            // Check if there are any payment records that define the expected amount
-            const paymentsWithOriginalAmount = activeSubscription.payments.filter(p =>
-              p.originalAmount && typeof p.originalAmount === 'number'
-            );
-
-            if (paymentsWithOriginalAmount.length > 0 && paymentsWithOriginalAmount[0]) {
-              // Use the originalAmount from the first payment as the total due
-              // This represents the amount before discount
-              const firstPayment = paymentsWithOriginalAmount[0];
-              const originalAmount = firstPayment.originalAmount;
-              totalAmountDue = typeof originalAmount === 'number' ? originalAmount : planPrice;
-            } else {
-              // Fallback to plan price if no payment records with originalAmount
-              totalAmountDue = planPrice;
+            const latestPayment = activeSubscription.payments[0];
+            if (latestPayment && latestPayment.discountAmount !== null && typeof latestPayment.discountAmount === 'number' && latestPayment.discountAmount > 0) {
+              // If there's a discount, use the discounted amount
+              if (typeof latestPayment.originalAmount === 'number') {
+                actualAmountDue = latestPayment.originalAmount - latestPayment.discountAmount;
+              } else if (typeof latestPayment.finalAmount === 'number') {
+                actualAmountDue = latestPayment.finalAmount;
+              } else {
+                // Fallback: subtract discount from plan price
+                actualAmountDue = planPrice - latestPayment.discountAmount;
+              }
             }
 
-            outstandingAmount = Math.max(0, totalAmountDue - totalPaid);
+            // Outstanding = actual amount due (after discount) - total paid
+            outstandingAmount = Math.max(0, actualAmountDue - totalPaid);
           } else {
             // No payments exist, use subscription totalPaid or calculate from plan price
             totalPaid = typeof activeSubscription?.totalPaid === 'number' ? activeSubscription.totalPaid : 0;
