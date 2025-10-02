@@ -101,19 +101,19 @@ export default function SupportKPICards({ tickets, loading }: SupportKPICardsPro
         >
           {/* Background Gradient */}
           <div className={`absolute inset-0 bg-gradient-to-br ${card.color} opacity-5 group-hover:opacity-10 transition-opacity`} />
-          
+
           <div className="relative">
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
-              <motion.div 
+              <motion.div
                 whileHover={{ rotate: 10 }}
                 className={`w-12 h-12 rounded-lg bg-gradient-to-br ${card.color} flex items-center justify-center shadow-lg`}
               >
                 <i className={`${card.icon} text-white text-xl`}></i>
               </motion.div>
-              
+
               {card.badge && (
-                <motion.span 
+                <motion.span
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   className="px-2 py-1 bg-red-500/20 text-red-400 text-xs font-medium rounded-full animate-pulse"
@@ -129,7 +129,7 @@ export default function SupportKPICards({ tickets, loading }: SupportKPICardsPro
                 {loading ? (
                   <div className="w-16 h-8 bg-gray-800/50 rounded animate-pulse"></div>
                 ) : (
-                  <motion.span 
+                  <motion.span
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     className="text-2xl font-bold text-white"
@@ -137,17 +137,6 @@ export default function SupportKPICards({ tickets, loading }: SupportKPICardsPro
                     {card.value.toLocaleString()}
                   </motion.span>
                 )}
-                <motion.span 
-                  whileHover={{ scale: 1.1 }}
-                  className={`text-xs font-medium ${card.trendUp ? 'text-green-400' : 'text-red-400'} flex items-center gap-1`}
-                >
-                  <motion.i 
-                    animate={{ y: card.trendUp ? [0, -2, 0] : [0, 2, 0] }}
-                    transition={{ repeat: Infinity, duration: 1.5 }}
-                    className={`${card.trendUp ? 'ri-arrow-up-line' : 'ri-arrow-down-line'} text-xs`}
-                  ></motion.i>
-                  {card.trend}
-                </motion.span>
               </div>
               <p className="text-sm text-gray-400 font-medium">{card.title}</p>
             </div>
