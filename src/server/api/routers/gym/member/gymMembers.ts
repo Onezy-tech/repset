@@ -305,8 +305,8 @@ export const gymMembersRouter = router({
           const totalOutstandingAmount = members.reduce((sum, m) => sum + (m.outstandingAmount || 0), 0);
           const membersWithOutstanding = members.filter((m) => (m.outstandingAmount || 0) > 0).length;
 
-          // Invite statistics
-          const invitedMembers = members.filter((m) => m.inviteStatus !== "direct").length;
+          // Invite statistics - only count pending invites for "Invited Members"
+          const invitedMembers = members.filter((m) => m.inviteStatus === "pending").length; // Only pending invites
           const pendingInvites = members.filter((m) => m.inviteStatus === "pending").length;
           const acceptedInvites = members.filter((m) => m.inviteStatus === "accepted").length;
           const expiredInvites = members.filter((m) => m.inviteStatus === "expired").length;

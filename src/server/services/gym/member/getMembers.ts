@@ -108,6 +108,18 @@ export async function getMembers(
               createdAt: "desc",
             },
           },
+          // Include member invites directly in the query
+          memberInvites: {
+            select: {
+              inviteStatus: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+            take: 1,
+            orderBy: {
+              createdAt: "desc",
+            },
+          },
         },
         skip: offset,
         take: limit,
@@ -118,16 +130,28 @@ export async function getMembers(
       let memberInvites: any[] = [];
 
       try {
-        // Try to fetch member invites if the model exists
-        memberInvites = await ctx.prisma.$queryRaw`
-          SELECT 
-            "createdMemberProfileId" as "memberProfileId",
-            "inviteStatus",
-            "createdAt" as "inviteDate",
-            "acceptedAt" as "inviteAcceptedDate"
-          FROM "MemberInvite" 
-          WHERE "createdMemberProfileId" = ANY(${memberIds})
-        `;
+        // Try to fetch member invites using Prisma ORM
+        memberInvites = await ctx.prisma.memberInvite.findMany({
+          where: {
+            createdMemberProfileId: {
+              in: memberIds
+            }
+          },
+          select: {
+            createdMemberProfileId: true,
+            inviteStatus: true,
+            createdAt: true,
+            updatedAt: true,
+          }
+        });
+
+        // Transform to match expected format
+        memberInvites = memberInvites.map(invite => ({
+          memberProfileId: invite.createdMemberProfileId,
+          inviteStatus: invite.inviteStatus,
+          inviteDate: invite.createdAt,
+          inviteAcceptedDate: invite.inviteStatus === 'ACCEPTED' ? invite.updatedAt : null,
+        }));
       } catch (error) {
         // MemberInvite model doesn't exist or query failed, continue without invite data
         console.warn("Could not fetch member invite data:", error);
@@ -210,8 +234,43 @@ export async function getMembers(
 
         try {
           planPrice = typeof activeSubscription?.plan?.price === 'number' ? activeSubscription.plan.price : 0;
-          totalPaid = typeof activeSubscription?.totalPaid === 'number' ? activeSubscription.totalPaid : 0;
-          outstandingAmount = Math.max(0, planPrice - totalPaid);
+
+          if (activeSubscription?.payments && activeSubscription.payments.length > 0) {
+            // Calculate total amount paid from captured payments
+            totalPaid = activeSubscription.payments
+              .filter(payment => payment.status === 'CAPTURED')
+              .reduce((sum, payment) => {
+                // Use finalAmount if available (after discount), otherwise use amount
+                const paymentAmount = payment.finalAmount || payment.amount;
+                return sum + (typeof paymentAmount === 'number' ? paymentAmount : 0);
+              }, 0);
+
+            // Calculate the total amount that should be paid (before any payments)
+            // This should be the original subscription amount, considering any discounts applied
+            let totalAmountDue = 0;
+
+            // Check if there are any payment records that define the expected amount
+            const paymentsWithOriginalAmount = activeSubscription.payments.filter(p =>
+              p.originalAmount && typeof p.originalAmount === 'number'
+            );
+
+            if (paymentsWithOriginalAmount.length > 0 && paymentsWithOriginalAmount[0]) {
+              // Use the originalAmount from the first payment as the total due
+              // This represents the amount before discount
+              const firstPayment = paymentsWithOriginalAmount[0];
+              const originalAmount = firstPayment.originalAmount;
+              totalAmountDue = typeof originalAmount === 'number' ? originalAmount : planPrice;
+            } else {
+              // Fallback to plan price if no payment records with originalAmount
+              totalAmountDue = planPrice;
+            }
+
+            outstandingAmount = Math.max(0, totalAmountDue - totalPaid);
+          } else {
+            // No payments exist, use subscription totalPaid or calculate from plan price
+            totalPaid = typeof activeSubscription?.totalPaid === 'number' ? activeSubscription.totalPaid : 0;
+            outstandingAmount = Math.max(0, planPrice - totalPaid);
+          }
         } catch (error) {
           console.warn(`Error calculating financial data for member ${profile.id}:`, error);
           planPrice = 0;
@@ -252,28 +311,25 @@ export async function getMembers(
         let inviteAcceptedDate = null;
 
         try {
-          const memberInvite = memberInvites.find(
+          // Use the included memberInvites relation first, fallback to separate query
+          const memberInvite = (profile as any).memberInvites?.[0] || memberInvites.find(
             (invite: any) => invite.memberProfileId === profile.id
           );
 
           if (memberInvite) {
-            inviteDate = memberInvite.inviteDate;
-            inviteAcceptedDate = memberInvite.inviteAcceptedDate;
+            inviteDate = memberInvite.createdAt || memberInvite.inviteDate;
+
+
 
             switch (memberInvite.inviteStatus) {
               case "PENDING":
-                // Check if invite is expired (older than 7 days)
-                try {
-                  const daysSinceInvite = (Date.now() - new Date(memberInvite.inviteDate).getTime()) / (1000 * 60 * 60 * 24);
-                  inviteStatus = daysSinceInvite > 7 ? "expired" : "pending";
-                } catch (dateError) {
-                  console.warn(`Error calculating invite age for member ${profile.id}:`, dateError);
-                  inviteStatus = "pending"; // Default to pending if date calculation fails
-                }
+                inviteStatus = "pending";
                 break;
               case "ACCEPTED":
                 inviteStatus = "accepted";
+                inviteAcceptedDate = memberInvite.updatedAt || memberInvite.inviteAcceptedDate;
                 break;
+              case "DECLINED":
               case "EXPIRED":
                 inviteStatus = "expired";
                 break;
@@ -342,7 +398,7 @@ export async function getMembers(
           // Financial information
           outstandingAmount,
           totalPaid,
-          originalPlanPrice: planPrice,
+          originalPlanPrice: discountInfo.originalAmount || planPrice,
           hasDiscount: discountInfo.hasDiscount,
           discountAmount: discountInfo.discountAmount,
           discountType: discountInfo.discountType,

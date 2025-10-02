@@ -169,7 +169,12 @@ export default function MembersDirectory({
       limit: 100,
       offset: 0,
     },
-    { enabled: !!gymId }
+    {
+      enabled: !!gymId,
+      // Refresh data on mount to ensure latest data
+      refetchOnMount: true,
+      refetchOnWindowFocus: false,
+    }
   );
 
   // Transform API data to match Member interface
@@ -179,43 +184,48 @@ export default function MembersDirectory({
     try {
       return membersData.data.members.map((apiMember: any) => {
         try {
-          // Calculate financial information with error handling
+          // Use financial information directly from API (already calculated correctly)
           const planPrice = typeof apiMember.plan?.price === 'number' ? apiMember.plan.price : 0;
-          const totalPaid = typeof apiMember.subscription?.totalPaid === 'number' ? apiMember.subscription.totalPaid : 0;
-          const outstandingAmount = Math.max(0, planPrice - totalPaid);
+          const totalPaid = typeof apiMember.totalPaid === 'number' ? apiMember.totalPaid : 0;
+          const outstandingAmount = typeof apiMember.outstandingAmount === 'number' ? apiMember.outstandingAmount : 0;
 
-          // Extract discount information from payment data with error handling
-          const latestPayment = apiMember.payments?.[0];
-          const discountAmount = typeof latestPayment?.discountAmount === 'number' ? latestPayment.discountAmount : 0;
-          const hasDiscount = discountAmount > 0;
-          const originalPlanPrice = typeof latestPayment?.originalAmount === 'number' ? latestPayment.originalAmount : planPrice;
+          // Extract discount information from API data (already calculated correctly)
+          const discountAmount = typeof apiMember.discountAmount === 'number' ? apiMember.discountAmount : 0;
+          const hasDiscount = typeof apiMember.hasDiscount === 'boolean' ? apiMember.hasDiscount : discountAmount > 0;
+          const originalPlanPrice = typeof apiMember.originalPlanPrice === 'number' ? apiMember.originalPlanPrice : planPrice;
 
           // Determine invite status with error handling
-          const memberInvite = apiMember.memberInvites?.[0];
           let inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct' = 'direct';
           let inviteDate: string | Date | undefined;
           let inviteAcceptedDate: string | Date | undefined;
 
-          if (memberInvite) {
-            try {
-              inviteDate = memberInvite.createdAt;
-              inviteAcceptedDate = memberInvite.acceptedAt;
-
-              if (memberInvite.inviteStatus === 'ACCEPTED') {
-                inviteStatus = 'accepted';
-              } else if (memberInvite.inviteStatus === 'PENDING') {
-                // Check if invite has expired (7 days)
-                const inviteCreatedAt = new Date(memberInvite.createdAt);
-                const now = new Date();
-                const daysSinceInvite = Math.floor((now.getTime() - inviteCreatedAt.getTime()) / (1000 * 60 * 60 * 24));
-                inviteStatus = daysSinceInvite > 7 ? 'expired' : 'pending';
-              } else {
-                inviteStatus = 'expired';
+          try {
+            // Use the invite status directly from the API member object and convert to lowercase
+            const rawInviteStatus = apiMember.inviteStatus;
+            if (rawInviteStatus) {
+              // Convert database enum values to lowercase for frontend
+              switch (rawInviteStatus.toUpperCase()) {
+                case 'PENDING':
+                  inviteStatus = 'pending';
+                  break;
+                case 'ACCEPTED':
+                  inviteStatus = 'accepted';
+                  break;
+                case 'DECLINED':
+                case 'EXPIRED':
+                  inviteStatus = 'expired';
+                  break;
+                default:
+                  inviteStatus = 'direct';
               }
-            } catch (inviteError) {
-              handleFinancialError(inviteError, 'invite status processing');
+            } else {
               inviteStatus = 'direct';
             }
+            inviteDate = apiMember.inviteDate;
+            inviteAcceptedDate = apiMember.inviteAcceptedDate;
+          } catch (inviteError) {
+            handleFinancialError(inviteError, 'invite status processing');
+            inviteStatus = 'direct';
           }
 
           // Transform payment history with error handling
@@ -269,7 +279,7 @@ export default function MembersDirectory({
             totalPaid,
             originalPlanPrice,
             discountAmount: hasDiscount ? discountAmount : undefined,
-            discountType: latestPayment?.discountType as 'PERCENTAGE' | 'FIXED' | undefined,
+            discountType: apiMember.discountType as 'PERCENTAGE' | 'FIXED' | undefined,
             hasDiscount,
 
             // New invite fields
