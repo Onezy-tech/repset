@@ -337,21 +337,6 @@ export default function UnifiedSidebar({
             ],
           },
           {
-            label: "Invites",
-            items: [
-              {
-                href: `/${gymId}/admin/invites/members`,
-                label: "Member Invites",
-                icon: Users,
-              },
-              {
-                href: `/${gymId}/admin/invites/staff`,
-                label: "Staff Invites",
-                icon: UserIcon,
-              },
-            ],
-          },
-          {
             label: "Plans & Tracking",
             items: [
               {

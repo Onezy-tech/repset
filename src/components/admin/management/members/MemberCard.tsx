@@ -2,8 +2,17 @@
 
 import { motion } from 'framer-motion';
 import { useState } from 'react';
-import { SingleMessageModal } from '../../whatsapp';
 import { api } from '../../../../trpc';
+import { SingleMessageModal } from '../../whatsapp';
+import { MemberErrorBoundary, useFinancialDataErrorHandler } from './MemberErrorBoundary';
+
+interface PaymentSummary {
+    id: string;
+    amount: number;
+    date: string | Date;
+    status: string;
+    method?: string;
+}
 
 interface MemberCardProps {
     member: {
@@ -30,6 +39,24 @@ interface MemberCardProps {
         hasDietPlan?: boolean;
         hasRoutine?: boolean;
         tags?: string[];
+
+        // New financial fields
+        outstandingAmount: number;
+        totalPaid: number;
+        originalPlanPrice: number;
+        discountAmount?: number;
+        discountType?: 'PERCENTAGE' | 'FIXED';
+        hasDiscount: boolean;
+
+        // New invite fields
+        inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct';
+        inviteDate?: string | Date;
+        inviteAcceptedDate?: string | Date;
+
+        // Updated payment info
+        paymentHistory?: PaymentSummary[];
+        lastPaymentDate?: string | Date;
+        nextBillingDate?: string | Date;
     };
     isSelected: boolean;
     onSelect: (memberId: string) => void;
@@ -51,6 +78,15 @@ export default function MemberCard({
     index
 }: MemberCardProps) {
     const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
+
+    // Error handling hooks
+    const {
+        safeCalculateOutstanding,
+        safeFormatCurrency,
+        safeGetDiscountInfo,
+        safeGetInviteStatus,
+        handleFinancialError
+    } = useFinancialDataErrorHandler();
 
     // Check WhatsApp connection status
     const { data: whatsappStatus } = api.admin.whatsapp.isReady.useQuery(
@@ -80,6 +116,26 @@ export default function MemberCard({
             case 'suspended': return 'ri-forbid-line';
             case 'cancelled': return 'ri-close-circle-line';
             case 'pending': return 'ri-time-line';
+            default: return 'ri-question-line';
+        }
+    };
+
+    const getInviteStatusColor = (status: string) => {
+        switch (status?.toLowerCase()) {
+            case 'accepted': return 'bg-green-500/20 text-green-400 border-green-500/30';
+            case 'pending': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+            case 'expired': return 'bg-red-500/20 text-red-400 border-red-500/30';
+            case 'direct': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+            default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+        }
+    };
+
+    const getInviteStatusIcon = (status: string) => {
+        switch (status?.toLowerCase()) {
+            case 'accepted': return 'ri-check-line';
+            case 'pending': return 'ri-time-line';
+            case 'expired': return 'ri-close-line';
+            case 'direct': return 'ri-user-add-line';
             default: return 'ri-question-line';
         }
     };
@@ -149,12 +205,33 @@ export default function MemberCard({
                 />
             </div>
 
-            {/* Status Badge */}
-            <div className="absolute top-4 right-4">
+            {/* Status Badges */}
+            <div className="absolute top-4 right-4 flex flex-col gap-2 items-end">
                 <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
                     <i className={getStatusIcon(member.subscription?.status || 'expired')}></i>
                     {member.subscription?.status || 'expired'}
                 </div>
+
+                {/* Invite Status Badge */}
+                {(() => {
+                    try {
+                        const inviteInfo = safeGetInviteStatus(member);
+                        return (
+                            <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium ${getInviteStatusColor(inviteInfo.status)}`}>
+                                <i className={getInviteStatusIcon(inviteInfo.status)}></i>
+                                {inviteInfo.status}
+                            </div>
+                        );
+                    } catch (error) {
+                        handleFinancialError(error, 'MemberCard invite status badge');
+                        return (
+                            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium bg-gray-500/20 text-gray-400 border-gray-500/30">
+                                <i className="ri-question-line"></i>
+                                Unknown
+                            </div>
+                        );
+                    }
+                })()}
             </div>
             {/* Member Avatar & Info */}
             <div className="text-center mb-4 mt-8">
@@ -177,32 +254,138 @@ export default function MemberCard({
             </div>
 
             {/* Plan Info */}
-            <div className="bg-gray-800/30 rounded-xl p-4 mb-4">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <div className="text-white font-medium">{member.plan?.name || 'No Plan'}</div>
-                        <div className="text-green-400 font-bold">
-                            ₹{member.plan?.price?.toLocaleString() || '0'}
+            <MemberErrorBoundary
+                fallback={
+                    <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-4">
+                        <div className="flex items-center gap-2">
+                            <i className="ri-error-warning-line text-red-400"></i>
+                            <span className="text-red-400 text-sm">Error loading plan information</span>
                         </div>
                     </div>
-                    <div className="text-right">
-                        <div className="text-gray-400 text-xs flex items-center gap-1">
-                            Next Billing
+                }
+            >
+                <div className="bg-gray-800/30 rounded-xl p-4 mb-4">
+                    <div className="flex items-center justify-between mb-3">
+                        <div>
+                            <div className="flex items-center gap-2 mb-1">
+                                <div className="text-white font-medium">{member.plan?.name || 'No Plan'}</div>
+                                {(() => {
+                                    try {
+                                        const discountInfo = safeGetDiscountInfo(member);
+                                        if (discountInfo.hasDiscount && discountInfo.discountAmount > 0) {
+                                            return (
+                                                <span className="px-2 py-0.5 bg-orange-500/20 text-orange-400 rounded-full text-xs border border-orange-500/30 font-medium">
+                                                    {safeFormatCurrency(discountInfo.discountAmount)} off
+                                                </span>
+                                            );
+                                        }
+                                        return null;
+                                    } catch (error) {
+                                        handleFinancialError(error, 'MemberCard discount badge');
+                                        return null;
+                                    }
+                                })()}
+                            </div>
+                            <div className="text-green-400 font-bold">
+                                {safeFormatCurrency(member.plan?.price)}
+                            </div>
+                            {(() => {
+                                try {
+                                    const discountInfo = safeGetDiscountInfo(member);
+                                    if (discountInfo.hasDiscount) {
+                                        return (
+                                            <div className="text-xs text-gray-400 mt-1">
+                                                <span className="line-through">{safeFormatCurrency(discountInfo.originalPrice)}</span>
+                                                <span className="ml-2 text-orange-400">
+                                                    Final: {safeFormatCurrency(discountInfo.originalPrice - discountInfo.discountAmount)}
+                                                </span>
+                                            </div>
+                                        );
+                                    }
+                                    return null;
+                                } catch (error) {
+                                    handleFinancialError(error, 'MemberCard discount display');
+                                    return null;
+                                }
+                            })()}
+                        </div>
+                        <div className="text-right">
+                            <div className="text-gray-400 text-xs flex items-center gap-1">
+                                Next Billing
+                                {paymentStatus && (
+                                    <i className={`${paymentStatus.icon} ${paymentStatus.color} text-xs`}></i>
+                                )}
+                            </div>
+                            <div className="text-white text-sm">
+                                {formatDate(member.subscription?.nextBilling)}
+                            </div>
                             {paymentStatus && (
-                                <i className={`${paymentStatus.icon} ${paymentStatus.color} text-xs`}></i>
+                                <div className={`text-xs ${paymentStatus.color} capitalize`}>
+                                    {paymentStatus.status.replace('-', ' ')}
+                                </div>
                             )}
                         </div>
-                        <div className="text-white text-sm">
-                            {formatDate(member.subscription?.nextBilling)}
-                        </div>
-                        {paymentStatus && (
-                            <div className={`text-xs ${paymentStatus.color} capitalize`}>
-                                {paymentStatus.status.replace('-', ' ')}
+                    </div>
+
+                    {/* Financial Information */}
+                    <div className="border-t border-gray-700/50 pt-3">
+                        <div className="grid grid-cols-2 gap-3 text-sm">
+                            <div>
+                                <div className="text-gray-400 text-xs">Original Price</div>
+                                <div className="text-white font-medium">
+                                    {safeFormatCurrency(member.originalPlanPrice || member.plan?.price)}
+                                </div>
                             </div>
-                        )}
+                            <div>
+                                <div className="text-gray-400 text-xs">Amount Paid</div>
+                                <div className="text-blue-400 font-medium">
+                                    {safeFormatCurrency(member.totalPaid)}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Outstanding Amount */}
+                        <div className="mt-3 pt-2 border-t border-gray-700/30">
+                            <div className="flex items-center justify-between">
+                                <div className="text-gray-400 text-xs">Outstanding Amount</div>
+                                {(() => {
+                                    try {
+                                        const outstandingAmount = safeCalculateOutstanding(
+                                            member.originalPlanPrice || member.plan?.price,
+                                            member.totalPaid,
+                                            0
+                                        );
+
+                                        if (outstandingAmount > 0) {
+                                            return (
+                                                <div className="font-bold text-sm flex items-center gap-1 text-red-400">
+                                                    <i className="ri-error-warning-line text-xs"></i>
+                                                    {safeFormatCurrency(outstandingAmount)}
+                                                </div>
+                                            );
+                                        } else {
+                                            return (
+                                                <div className="font-bold text-sm flex items-center gap-1 text-green-400">
+                                                    <i className="ri-check-line text-xs"></i>
+                                                    Paid
+                                                </div>
+                                            );
+                                        }
+                                    } catch (error) {
+                                        handleFinancialError(error, 'MemberCard outstanding amount');
+                                        return (
+                                            <div className="font-bold text-sm flex items-center gap-1 text-yellow-400">
+                                                <i className="ri-error-warning-line text-xs"></i>
+                                                <span className="text-xs">Data Error</span>
+                                            </div>
+                                        );
+                                    }
+                                })()}
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </MemberErrorBoundary>
 
             {/* Activity Stats */}
             <div className="grid grid-cols-3 gap-3 mb-4">
@@ -284,8 +467,8 @@ export default function MemberCard({
                         }}
                         disabled={!isWhatsAppReady}
                         className={`flex-1 px-3 py-2 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${isWhatsAppReady
-                                ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
-                                : 'bg-gray-500/20 text-gray-500 cursor-not-allowed'
+                            ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
+                            : 'bg-gray-500/20 text-gray-500 cursor-not-allowed'
                             }`}
                         title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
                     >

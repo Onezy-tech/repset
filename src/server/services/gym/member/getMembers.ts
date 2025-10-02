@@ -10,6 +10,11 @@ export interface GetMembersOptions {
   sortOrder?: "asc" | "desc";
   limit?: number;
   offset?: number;
+
+  // New filter options
+  outstandingAmountFilter?: "all" | "has_outstanding" | "no_outstanding" | "high_amount";
+  inviteStatusFilter?: "all" | "pending" | "accepted" | "expired" | "direct";
+  hasDiscount?: boolean;
 }
 
 export async function getMembers(
@@ -50,7 +55,7 @@ export async function getMembers(
         };
       }
 
-      // Get member profiles with subscriptions
+      // Get member profiles with subscriptions and invite data
       let memberProfiles = await ctx.prisma.memberProfile.findMany({
         where: whereClause,
         include: {
@@ -86,7 +91,17 @@ export async function getMembers(
                 orderBy: {
                   createdAt: "desc",
                 },
-                take: 1,
+                take: 5, // Get more payment history for better financial calculations
+                select: {
+                  id: true,
+                  amount: true,
+                  status: true,
+                  discountAmount: true,
+                  discountType: true,
+                  originalAmount: true,
+                  finalAmount: true,
+                  createdAt: true,
+                },
               },
             },
             orderBy: {
@@ -97,6 +112,28 @@ export async function getMembers(
         skip: offset,
         take: limit,
       });
+
+      // Get invite data for all members (if MemberInvite model exists)
+      const memberIds = memberProfiles.map(profile => profile.id);
+      let memberInvites: any[] = [];
+
+      try {
+        // Try to fetch member invites if the model exists
+        memberInvites = await ctx.prisma.$queryRaw`
+          SELECT 
+            "createdMemberProfileId" as "memberProfileId",
+            "inviteStatus",
+            "createdAt" as "inviteDate",
+            "acceptedAt" as "inviteAcceptedDate"
+          FROM "MemberInvite" 
+          WHERE "createdMemberProfileId" = ANY(${memberIds})
+        `;
+      } catch (error) {
+        // MemberInvite model doesn't exist or query failed, continue without invite data
+        console.warn("Could not fetch member invite data:", error);
+        // Set all members to 'direct' invite status as fallback
+        memberInvites = [];
+      }
 
       // Filter by subscription status if provided
       if (status && status.length > 0) {
@@ -166,6 +203,89 @@ export async function getMembers(
           (att) => att.userId === profile.user.id
         );
 
+        // Calculate financial information with error handling
+        let planPrice = 0;
+        let totalPaid = 0;
+        let outstandingAmount = 0;
+
+        try {
+          planPrice = typeof activeSubscription?.plan?.price === 'number' ? activeSubscription.plan.price : 0;
+          totalPaid = typeof activeSubscription?.totalPaid === 'number' ? activeSubscription.totalPaid : 0;
+          outstandingAmount = Math.max(0, planPrice - totalPaid);
+        } catch (error) {
+          console.warn(`Error calculating financial data for member ${profile.id}:`, error);
+          planPrice = 0;
+          totalPaid = 0;
+          outstandingAmount = 0;
+        }
+
+        // Extract discount information from latest payment with error handling
+        let discountInfo = {
+          hasDiscount: false,
+          discountAmount: 0,
+          discountType: null as string | null,
+          originalAmount: planPrice,
+          finalAmount: planPrice,
+        };
+
+        try {
+          if (activeSubscription?.payments && activeSubscription.payments.length > 0) {
+            const latestPayment = activeSubscription.payments[0];
+            if (latestPayment?.discountAmount && typeof latestPayment.discountAmount === 'number' && latestPayment.discountAmount > 0) {
+              discountInfo = {
+                hasDiscount: true,
+                discountAmount: latestPayment.discountAmount,
+                discountType: latestPayment.discountType || null,
+                originalAmount: typeof latestPayment.originalAmount === 'number' ? latestPayment.originalAmount : latestPayment.amount,
+                finalAmount: typeof latestPayment.finalAmount === 'number' ? latestPayment.finalAmount : latestPayment.amount,
+              };
+            }
+          }
+        } catch (error) {
+          console.warn(`Error processing discount information for member ${profile.id}:`, error);
+          // Keep default discountInfo values
+        }
+
+        // Determine invite status with error handling
+        let inviteStatus = "direct";
+        let inviteDate = null;
+        let inviteAcceptedDate = null;
+
+        try {
+          const memberInvite = memberInvites.find(
+            (invite: any) => invite.memberProfileId === profile.id
+          );
+
+          if (memberInvite) {
+            inviteDate = memberInvite.inviteDate;
+            inviteAcceptedDate = memberInvite.inviteAcceptedDate;
+
+            switch (memberInvite.inviteStatus) {
+              case "PENDING":
+                // Check if invite is expired (older than 7 days)
+                try {
+                  const daysSinceInvite = (Date.now() - new Date(memberInvite.inviteDate).getTime()) / (1000 * 60 * 60 * 24);
+                  inviteStatus = daysSinceInvite > 7 ? "expired" : "pending";
+                } catch (dateError) {
+                  console.warn(`Error calculating invite age for member ${profile.id}:`, dateError);
+                  inviteStatus = "pending"; // Default to pending if date calculation fails
+                }
+                break;
+              case "ACCEPTED":
+                inviteStatus = "accepted";
+                break;
+              case "EXPIRED":
+                inviteStatus = "expired";
+                break;
+              default:
+                inviteStatus = "direct";
+            }
+          }
+        } catch (error) {
+          console.warn(`Error processing invite status for member ${profile.id}:`, error);
+          inviteStatus = "direct"; // Default to direct if invite processing fails
+        }
+
         // Determine member status based on subscription
         let memberStatus = "expired";
         if (activeSubscription) {
@@ -218,6 +338,23 @@ export async function getMembers(
           paymentStatus,
           monthlyVisits: monthlyAttendance?._count?.id || 0,
           averageSessionDuration: 60, // TODO: Calculate from actual session data
+
+          // Financial information
+          outstandingAmount,
+          totalPaid,
+          originalPlanPrice: planPrice,
+          hasDiscount: discountInfo.hasDiscount,
+          discountAmount: discountInfo.discountAmount,
+          discountType: discountInfo.discountType,
+          originalAmount: discountInfo.originalAmount,
+          finalAmount: discountInfo.finalAmount,
+          lastPaymentDate: activeSubscription?.lastPaymentDate || null,
+
+          // Invite information
+          inviteStatus,
+          inviteDate,
+          inviteAcceptedDate,
+
           plan: activeSubscription?.plan
             ? {
               id: activeSubscription.plan.id,
@@ -248,8 +385,36 @@ export async function getMembers(
         };
       });
 
+      // Apply new filters
+      let filteredMembers = members;
+
+      // Filter by outstanding amount
+      if (options.outstandingAmountFilter && options.outstandingAmountFilter !== "all") {
+        switch (options.outstandingAmountFilter) {
+          case "has_outstanding":
+            filteredMembers = filteredMembers.filter(member => member.outstandingAmount > 0);
+            break;
+          case "no_outstanding":
+            filteredMembers = filteredMembers.filter(member => member.outstandingAmount === 0);
+            break;
+          case "high_amount":
+            filteredMembers = filteredMembers.filter(member => member.outstandingAmount > 5000);
+            break;
+        }
+      }
+
+      // Filter by invite status
+      if (options.inviteStatusFilter && options.inviteStatusFilter !== "all") {
+        filteredMembers = filteredMembers.filter(member => member.inviteStatus === options.inviteStatusFilter);
+      }
+
+      // Filter by discount status
+      if (options.hasDiscount !== undefined) {
+        filteredMembers = filteredMembers.filter(member => member.hasDiscount === options.hasDiscount);
+      }
+
       // Sort members
-      members.sort((a, b) => {
+      filteredMembers.sort((a, b) => {
         let aValue: any, bValue: any;
 
         switch (sortBy) {
@@ -290,12 +455,12 @@ export async function getMembers(
       });
 
       return {
-        members,
+        members: filteredMembers,
         pagination: {
-          total: totalCount,
+          total: filteredMembers.length, // Update total to reflect filtered count
           limit,
           offset,
-          hasMore: offset + limit < totalCount,
+          hasMore: offset + limit < filteredMembers.length,
         },
       };
     },

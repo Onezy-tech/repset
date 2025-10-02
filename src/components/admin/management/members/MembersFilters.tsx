@@ -15,6 +15,8 @@ interface FiltersType {
   hasMeasurements: string;
   hasDietRoutine: string;
   segment: string;
+  outstandingAmount: string;
+  inviteStatus: string;
 }
 
 interface MembersFiltersProps {
@@ -77,7 +79,9 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
       lastCheckIn: '',
       hasMeasurements: '',
       hasDietRoutine: '',
-      segment: ''
+      segment: '',
+      outstandingAmount: '',
+      inviteStatus: ''
     });
   };
 
@@ -223,7 +227,7 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
                 Advanced Filters
               </h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
                 {/* Join Date Range */}
                 <div>
                   <label className="block text-gray-400 text-sm mb-2">Join Date Range</label>
@@ -289,6 +293,37 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
                     <option value="diet">Has diet plan</option>
                     <option value="routine">Has routine</option>
                     <option value="none">No assignments</option>
+                  </select>
+                </div>
+
+                {/* Outstanding Amount */}
+                <div>
+                  <label className="block text-gray-400 text-sm mb-2">Outstanding Amount</label>
+                  <select
+                    value={filters.outstandingAmount || ''}
+                    onChange={(e) => updateFilter('outstandingAmount', e.target.value)}
+                    className="w-full px-3 py-2 pr-8 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
+                  >
+                    <option value="">All Members</option>
+                    <option value="has_outstanding">Has Outstanding</option>
+                    <option value="no_outstanding">No Outstanding</option>
+                    <option value="high_amount">High Amount (&gt;₹5000)</option>
+                  </select>
+                </div>
+
+                {/* Invite Status */}
+                <div>
+                  <label className="block text-gray-400 text-sm mb-2">Invite Status</label>
+                  <select
+                    value={filters.inviteStatus || ''}
+                    onChange={(e) => updateFilter('inviteStatus', e.target.value)}
+                    className="w-full px-3 py-2 pr-8 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="expired">Expired</option>
+                    <option value="direct">Direct</option>
                   </select>
                 </div>
               </div>

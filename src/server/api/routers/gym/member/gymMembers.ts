@@ -15,6 +15,11 @@ const getMembersInput = z.object({
   sortOrder: z.enum(["asc", "desc"]).optional(),
   limit: z.number().min(1).max(100).optional(),
   offset: z.number().min(0).optional(),
+
+  // New filter parameters
+  outstandingAmountFilter: z.enum(["all", "has_outstanding", "no_outstanding", "high_amount"]).optional(),
+  inviteStatusFilter: z.enum(["all", "pending", "accepted", "expired", "direct"]).optional(),
+  hasDiscount: z.boolean().optional(),
 });
 
 export const gymMembersRouter = router({
@@ -44,6 +49,9 @@ export const gymMembersRouter = router({
               sortOrder: input.sortOrder,
               limit: input.limit,
               offset: input.offset,
+              outstandingAmountFilter: input.outstandingAmountFilter,
+              inviteStatusFilter: input.inviteStatusFilter,
+              hasDiscount: input.hasDiscount,
             }
           );
 
@@ -293,6 +301,21 @@ export const gymMembersRouter = router({
               )
               : 0;
 
+          // Calculate new statistics
+          const totalOutstandingAmount = members.reduce((sum, m) => sum + (m.outstandingAmount || 0), 0);
+          const membersWithOutstanding = members.filter((m) => (m.outstandingAmount || 0) > 0).length;
+
+          // Invite statistics
+          const invitedMembers = members.filter((m) => m.inviteStatus !== "direct").length;
+          const pendingInvites = members.filter((m) => m.inviteStatus === "pending").length;
+          const acceptedInvites = members.filter((m) => m.inviteStatus === "accepted").length;
+          const expiredInvites = members.filter((m) => m.inviteStatus === "expired").length;
+
+          // Discount statistics
+          const membersWithDiscounts = members.filter((m) => m.hasDiscount).length;
+          const totalDiscountAmount = members.reduce((sum, m) => sum + (m.discountAmount || 0), 0);
+          const averageDiscount = membersWithDiscounts > 0 ? totalDiscountAmount / membersWithDiscounts : 0;
+
           return {
             success: true,
             data: {
@@ -304,6 +327,16 @@ export const gymMembersRouter = router({
                 .length,
               suspendedMembers: members.filter((m) => m.status === "suspended")
                 .length,
+
+              // New statistics
+              totalOutstandingAmount,
+              membersWithOutstanding,
+              invitedMembers,
+              pendingInvites,
+              acceptedInvites,
+              expiredInvites,
+              membersWithDiscounts,
+              averageDiscount,
             },
           };
         },
