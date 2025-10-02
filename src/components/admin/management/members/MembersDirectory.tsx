@@ -7,6 +7,12 @@ import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { BulkMessageModal } from '../../whatsapp';
 import MemberCard from './MemberCard';
+import {
+  MemberCardSkeleton,
+  MemberErrorBoundary,
+  MemberTableRowSkeleton,
+  useFinancialDataErrorHandler
+} from './MemberErrorBoundary';
 import MemberTableRow from './MemberTableRow';
 import PaymentRecordingModal from './PaymentRecordingModal';
 import SubscriptionManagementModal from './SubscriptionManagementModal';
@@ -37,6 +43,32 @@ interface Member {
   hasDietPlan?: boolean;
   hasRoutine?: boolean;
   tags?: string[];
+
+  // New financial fields
+  outstandingAmount: number;
+  totalPaid: number;
+  originalPlanPrice: number;
+  discountAmount?: number;
+  discountType?: 'PERCENTAGE' | 'FIXED';
+  hasDiscount: boolean;
+
+  // New invite fields
+  inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct';
+  inviteDate?: string | Date;
+  inviteAcceptedDate?: string | Date;
+
+  // Updated payment info
+  paymentHistory?: PaymentSummary[];
+  lastPaymentDate?: string | Date;
+  nextBillingDate?: string | Date;
+}
+
+interface PaymentSummary {
+  id: string;
+  amount: number;
+  date: string | Date;
+  status: string;
+  method?: string;
 }
 
 
@@ -110,8 +142,12 @@ export default function MembersDirectory({
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedMemberForPayment, setSelectedMemberForPayment] = useState<string | null>(null);
   const [showBulkMessageModal, setShowBulkMessageModal] = useState(false);
+  const [dataProcessingError, setDataProcessingError] = useState<string | null>(null);
   const params = useParams();
   const gymId = params?.gymId as string;
+
+  // Error handling hooks
+  const { handleFinancialError } = useFinancialDataErrorHandler();
 
   // Check WhatsApp connection status
   const { data: whatsappStatus } = api.admin.whatsapp.isReady.useQuery(
@@ -133,45 +169,163 @@ export default function MembersDirectory({
       limit: 100,
       offset: 0,
     },
-    { enabled: !!gymId }
+    {
+      enabled: !!gymId,
+      // Refresh data on mount to ensure latest data
+      refetchOnMount: true,
+      refetchOnWindowFocus: false,
+    }
   );
 
   // Transform API data to match Member interface
   const allMembers: Member[] = useMemo(() => {
     if (!membersData?.data?.members) return [];
 
-    return membersData.data.members.map((apiMember: any) => ({
-      id: apiMember.id,
-      name: apiMember.user?.name || 'Unknown',
-      email: apiMember.user?.email || '',
-      phone: apiMember.user?.phone || undefined, // Get phone from user data
-      avatar: apiMember.user?.imageUrl || apiMember.avatar || undefined,
-      joinDate: apiMember.joinDate,
-      plan: apiMember.plan ? {
-        id: apiMember.plan.id,
-        name: apiMember.plan.name,
-        price: apiMember.plan.price,
-        duration: '30 days', // Default duration since durationDays not available
-      } : undefined,
-      subscription: apiMember.subscription ? {
-        id: apiMember.subscription.id,
-        status: apiMember.subscription.status.toLowerCase(),
-        currentPeriodEnd: apiMember.subscription.endDate,
-        nextBilling: apiMember.subscription.endDate,
-      } : {
-        status: apiMember.status?.toLowerCase() || 'expired',
-        currentPeriodEnd: apiMember.renewalDate,
-        nextBilling: apiMember.renewalDate,
-      },
-      lastCheckIn: apiMember.lastCheckIn,
-      classesThisWeek: Math.floor((apiMember.monthlyVisits || 0) / 4), // Estimate weekly from monthly
-      totalVisits: apiMember.totalVisits || 0,
-      hasMeasurements: false, // TODO: Add measurements data
-      hasDietPlan: false, // TODO: Add diet plan data
-      hasRoutine: false, // TODO: Add routine data
-      tags: generateMemberTags(apiMember), // Generate tags based on member data
-    }));
-  }, [membersData]);
+    try {
+      return membersData.data.members.map((apiMember: any) => {
+        try {
+          // Use financial information directly from API (already calculated correctly)
+          const planPrice = typeof apiMember.plan?.price === 'number' ? apiMember.plan.price : 0;
+          const totalPaid = typeof apiMember.totalPaid === 'number' ? apiMember.totalPaid : 0;
+          const outstandingAmount = typeof apiMember.outstandingAmount === 'number' ? apiMember.outstandingAmount : 0;
+
+          // Extract discount information from API data (already calculated correctly)
+          const discountAmount = typeof apiMember.discountAmount === 'number' ? apiMember.discountAmount : 0;
+          const hasDiscount = typeof apiMember.hasDiscount === 'boolean' ? apiMember.hasDiscount : discountAmount > 0;
+          const originalPlanPrice = typeof apiMember.originalPlanPrice === 'number' ? apiMember.originalPlanPrice : planPrice;
+
+          // Determine invite status with error handling
+          let inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct' = 'direct';
+          let inviteDate: string | Date | undefined;
+          let inviteAcceptedDate: string | Date | undefined;
+
+          try {
+            // Use the invite status directly from the API member object and convert to lowercase
+            const rawInviteStatus = apiMember.inviteStatus;
+            if (rawInviteStatus) {
+              // Convert database enum values to lowercase for frontend
+              switch (rawInviteStatus.toUpperCase()) {
+                case 'PENDING':
+                  inviteStatus = 'pending';
+                  break;
+                case 'ACCEPTED':
+                  inviteStatus = 'accepted';
+                  break;
+                case 'DECLINED':
+                case 'EXPIRED':
+                  inviteStatus = 'expired';
+                  break;
+                default:
+                  inviteStatus = 'direct';
+              }
+            } else {
+              inviteStatus = 'direct';
+            }
+            inviteDate = apiMember.inviteDate;
+            inviteAcceptedDate = apiMember.inviteAcceptedDate;
+          } catch (inviteError) {
+            handleFinancialError(inviteError, 'invite status processing');
+            inviteStatus = 'direct';
+          }
+
+          // Transform payment history with error handling
+          let paymentHistory: PaymentSummary[] = [];
+          try {
+            paymentHistory = (apiMember.payments || []).map((payment: any) => ({
+              id: payment.id || 'unknown',
+              amount: typeof payment.amount === 'number' ? payment.amount : 0,
+              date: payment.createdAt || new Date(),
+              status: payment.status || 'unknown',
+              method: payment.paymentMethod || undefined,
+            }));
+          } catch (paymentError) {
+            handleFinancialError(paymentError, 'payment history processing');
+            paymentHistory = [];
+          }
+
+          return {
+            id: apiMember.id || 'unknown',
+            name: apiMember.user?.name || 'Unknown',
+            email: apiMember.user?.email || '',
+            phone: apiMember.user?.phone || undefined,
+            avatar: apiMember.user?.imageUrl || apiMember.avatar || undefined,
+            joinDate: apiMember.joinDate,
+            plan: apiMember.plan ? {
+              id: apiMember.plan.id,
+              name: apiMember.plan.name || 'Unknown Plan',
+              price: planPrice,
+              duration: '30 days', // Default duration since durationDays not available
+            } : undefined,
+            subscription: apiMember.subscription ? {
+              id: apiMember.subscription.id,
+              status: (apiMember.subscription.status || 'expired').toLowerCase(),
+              currentPeriodEnd: apiMember.subscription.endDate,
+              nextBilling: apiMember.subscription.endDate,
+            } : {
+              status: (apiMember.status || 'expired').toLowerCase(),
+              currentPeriodEnd: apiMember.renewalDate,
+              nextBilling: apiMember.renewalDate,
+            },
+            lastCheckIn: apiMember.lastCheckIn,
+            classesThisWeek: Math.floor((apiMember.monthlyVisits || 0) / 4),
+            totalVisits: apiMember.totalVisits || 0,
+            hasMeasurements: false, // TODO: Add measurements data
+            hasDietPlan: false, // TODO: Add diet plan data
+            hasRoutine: false, // TODO: Add routine data
+            tags: generateMemberTags(apiMember),
+
+            // New financial fields
+            outstandingAmount,
+            totalPaid,
+            originalPlanPrice,
+            discountAmount: hasDiscount ? discountAmount : undefined,
+            discountType: apiMember.discountType as 'PERCENTAGE' | 'FIXED' | undefined,
+            hasDiscount,
+
+            // New invite fields
+            inviteStatus,
+            inviteDate,
+            inviteAcceptedDate,
+
+            // Updated payment info
+            paymentHistory,
+            lastPaymentDate: paymentHistory[0]?.date,
+            nextBillingDate: apiMember.subscription?.endDate || apiMember.renewalDate,
+          };
+        } catch (memberError) {
+          handleFinancialError(memberError, `member processing for ${apiMember.id}`);
+          // Return a minimal member object to prevent complete failure
+          return {
+            id: apiMember.id || 'unknown',
+            name: apiMember.user?.name || 'Unknown',
+            email: apiMember.user?.email || '',
+            phone: apiMember.user?.phone || undefined,
+            avatar: apiMember.user?.imageUrl || apiMember.avatar || undefined,
+            joinDate: apiMember.joinDate,
+            plan: undefined,
+            subscription: { status: 'expired' },
+            lastCheckIn: apiMember.lastCheckIn,
+            classesThisWeek: 0,
+            totalVisits: 0,
+            hasMeasurements: false,
+            hasDietPlan: false,
+            hasRoutine: false,
+            tags: [],
+            outstandingAmount: 0,
+            totalPaid: 0,
+            originalPlanPrice: 0,
+            hasDiscount: false,
+            inviteStatus: 'direct' as const,
+            paymentHistory: [],
+          };
+        }
+      });
+    } catch (error) {
+      handleFinancialError(error, 'members data transformation');
+      setDataProcessingError('Failed to process member data. Some information may be incomplete.');
+      return [];
+    }
+  }, [membersData, handleFinancialError]);
 
   // Filter and sort members (additional client-side filtering)
   const filteredMembers = useMemo(() => {
@@ -212,16 +366,6 @@ export default function MembersDirectory({
         return false;
       }
 
-      // Measurements filter
-      if (filters.hasMeasurements === 'yes' && !member.hasMeasurements) return false;
-      if (filters.hasMeasurements === 'no' && member.hasMeasurements) return false;
-
-      // Diet/Routine filter
-      if (filters.hasDietRoutine === 'both' && (!member.hasDietPlan || !member.hasRoutine)) return false;
-      if (filters.hasDietRoutine === 'diet' && !member.hasDietPlan) return false;
-      if (filters.hasDietRoutine === 'routine' && !member.hasRoutine) return false;
-      if (filters.hasDietRoutine === 'none' && (member.hasDietPlan || member.hasRoutine)) return false;
-
       // Date range filter
       if (filters.joinDateRange?.start || filters.joinDateRange?.end) {
         const joinDate = member.joinDate ? new Date(member.joinDate) : null;
@@ -251,6 +395,32 @@ export default function MembersDirectory({
           case 'never':
             if (lastCheckIn) return false;
             break;
+        }
+      }
+
+      // Outstanding amount filter
+      if (filters.outstandingAmount) {
+        const outstandingAmount = member.outstandingAmount || 0;
+
+        switch (filters.outstandingAmount) {
+          case 'has_outstanding':
+            if (outstandingAmount <= 0) return false;
+            break;
+          case 'no_outstanding':
+            if (outstandingAmount > 0) return false;
+            break;
+          case 'high_amount':
+            if (outstandingAmount <= 5000) return false;
+            break;
+        }
+      }
+
+      // Invite status filter
+      if (filters.inviteStatus) {
+        const inviteStatus = member.inviteStatus || 'direct';
+
+        if (inviteStatus !== filters.inviteStatus) {
+          return false;
         }
       }
 
@@ -351,7 +521,7 @@ export default function MembersDirectory({
     return result;
   }, [allMembers, selectedMembers]);
 
-  // Loading state
+  // Loading state with skeleton
   if (isLoading) {
     return (
       <motion.div
@@ -359,9 +529,46 @@ export default function MembersDirectory({
         animate={{ opacity: 1 }}
         className="space-y-6"
       >
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin w-8 h-8 border-2 border-gray-600 border-t-red-400 rounded-full"></div>
-          <span className="ml-3 text-gray-400">Loading members...</span>
+        {/* Loading Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="animate-pulse">
+            <div className="w-32 h-6 bg-gray-700 rounded mb-2"></div>
+            <div className="w-48 h-4 bg-gray-800 rounded"></div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="w-24 h-8 bg-gray-700 rounded animate-pulse"></div>
+            <div className="w-32 h-8 bg-gray-700 rounded animate-pulse"></div>
+          </div>
+        </div>
+
+        {/* Loading Content */}
+        <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl overflow-hidden">
+          {viewMode === 'table' ? (
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-800/30 border-b border-gray-700/50">
+                  <tr>
+                    {['', 'Member', 'Plan', 'Status', 'Outstanding', 'Invite Status', 'Next Billing', 'Last Check-in', 'Classes/Week', 'Actions'].map((header, i) => (
+                      <th key={i} className="px-6 py-4 text-left">
+                        <div className="w-16 h-4 bg-gray-700 rounded animate-pulse"></div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...Array(5)].map((_, i) => (
+                    <MemberTableRowSkeleton key={i} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-6">
+              {[...Array(8)].map((_, i) => (
+                <MemberCardSkeleton key={i} />
+              ))}
+            </div>
+          )}
         </div>
       </motion.div>
     );
@@ -393,220 +600,315 @@ export default function MembersDirectory({
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="space-y-6"
-    >
-      {/* Directory Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="flex items-center gap-4">
-          <h2 className="text-xl font-bold text-white">
-            {filteredMembers.length} Members
-            {selectedMembers.length > 0 && (
-              <span className="ml-2 text-red-400">({selectedMembers.length} selected)</span>
-            )}
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* View Mode Toggle */}
-          <div className="flex bg-gray-800/50 rounded-lg p-1">
-            <button
-              onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 rounded-md text-sm transition-all duration-200 whitespace-nowrap ${viewMode === 'table'
-                ? 'bg-red-500 text-white'
-                : 'text-gray-400 hover:text-white'
-                }`}
-            >
-              <i className="ri-table-line mr-2"></i>
-              Table
-            </button>
-            <button
-              onClick={() => setViewMode('cards')}
-              className={`px-3 py-1.5 rounded-md text-sm transition-all duration-200 whitespace-nowrap ${viewMode === 'cards'
-                ? 'bg-red-500 text-white'
-                : 'text-gray-400 hover:text-white'
-                }`}
-            >
-              <i className="ri-grid-line mr-2"></i>
-              Cards
-            </button>
-          </div>
-
-          {/* Sort */}
-          <select
-            value={`${sortBy}-${sortOrder}`}
-            onChange={(e) => {
-              const parts = e.target.value.split('-');
-              const field = parts[0];
-              const order = parts[1];
-
-              if (field) {
-                setSortBy(field);
-              }
-              if (order && (order === 'asc' || order === 'desc')) {
-                setSortOrder(order);
-              }
-            }}
-            className="px-3 py-2 pr-8 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
-          >
-            <option value="name-asc">Name A-Z</option>
-            <option value="name-desc">Name Z-A</option>
-            <option value="joinDate-desc">Newest First</option>
-            <option value="joinDate-asc">Oldest First</option>
-            <option value="lastCheckIn-desc">Recent Check-in</option>
-            <option value="plan-desc">Highest Plan</option>
-            <option value="status-asc">Status</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Bulk Actions */}
-      <AnimatePresence>
-        {selectedMembers.length > 0 && (
+    <MemberErrorBoundary>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="space-y-6"
+      >
+        {/* Data Processing Error Alert */}
+        {dataProcessingError && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="bg-red-500/10 border border-red-500/20 rounded-xl p-4"
+            className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4"
           >
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div className="flex items-center gap-3">
-                <i className="ri-checkbox-multiple-line text-red-400"></i>
-                <span className="text-white font-medium">
-                  {selectedMembers.length} member{selectedMembers.length > 1 ? 's' : ''} selected
-                </span>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-yellow-500/20 rounded-full flex items-center justify-center">
+                <i className="ri-alert-line text-yellow-400"></i>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button className="px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                  <i className="ri-vip-crown-line mr-2"></i>
-                  Manage Subscriptions
-                </button>
-                <button className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                  <i className="ri-money-dollar-circle-line mr-2"></i>
-                  Record Payments
-                </button>
-                <button
-                  onClick={handleBulkWhatsAppMessage}
-                  disabled={!isWhatsAppReady}
-                  className={`px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${isWhatsAppReady
-                      ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
-                      : 'bg-gray-500/20 text-gray-500 cursor-not-allowed'
-                    }`}
-                  title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
-                >
-                  <i className="ri-whatsapp-line mr-2"></i>
-                  WhatsApp Message
-                </button>
-                <button className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                  <i className="ri-mail-send-line mr-2"></i>
-                  Send Email
-                </button>
-                <button className="px-3 py-1.5 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap">
-                  <i className="ri-download-line mr-2"></i>
-                  Export CSV
-                </button>
-                <button
-                  onClick={() => setSelectedMembers([])}
-                  className="px-3 py-1.5 bg-gray-700/50 hover:bg-gray-700 text-gray-300 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
-                >
-                  <i className="ri-close-line mr-2"></i>
-                  Clear
-                </button>
+              <div>
+                <div className="text-yellow-400 font-medium">Data Processing Warning</div>
+                <div className="text-gray-400 text-sm">{dataProcessingError}</div>
               </div>
+              <button
+                onClick={() => setDataProcessingError(null)}
+                className="ml-auto p-1 text-gray-400 hover:text-white transition-colors"
+              >
+                <i className="ri-close-line"></i>
+              </button>
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+        {/* Directory Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex items-center gap-4">
+            <h2 className="text-xl font-bold text-white">
+              {filteredMembers.length} Members
+              {selectedMembers.length > 0 && (
+                <span className="ml-2 text-red-400">({selectedMembers.length} selected)</span>
+              )}
+            </h2>
+          </div>
 
-      {/* Content Container */}
-      <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl overflow-hidden">
-        <AnimatePresence mode="wait">
-          {/* Table View */}
-          {viewMode === 'table' && (
+          <div className="flex items-center gap-3">
+            {/* View Mode Toggle */}
+            <div className="flex bg-gray-800/50 rounded-lg p-1">
+              <button
+                onClick={() => setViewMode('table')}
+                className={`px-3 py-1.5 rounded-md text-sm transition-all duration-200 whitespace-nowrap ${viewMode === 'table'
+                  ? 'bg-red-500 text-white'
+                  : 'text-gray-400 hover:text-white'
+                  }`}
+              >
+                <i className="ri-table-line mr-2"></i>
+                Table
+              </button>
+              <button
+                onClick={() => setViewMode('cards')}
+                className={`px-3 py-1.5 rounded-md text-sm transition-all duration-200 whitespace-nowrap ${viewMode === 'cards'
+                  ? 'bg-red-500 text-white'
+                  : 'text-gray-400 hover:text-white'
+                  }`}
+              >
+                <i className="ri-grid-line mr-2"></i>
+                Cards
+              </button>
+            </div>
+
+            {/* Sort */}
+            <select
+              value={`${sortBy}-${sortOrder}`}
+              onChange={(e) => {
+                const parts = e.target.value.split('-');
+                const field = parts[0];
+                const order = parts[1];
+
+                if (field) {
+                  setSortBy(field);
+                }
+                if (order && (order === 'asc' || order === 'desc')) {
+                  setSortOrder(order);
+                }
+              }}
+              className="px-3 py-2 pr-8 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
+            >
+              <option value="name-asc">Name A-Z</option>
+              <option value="name-desc">Name Z-A</option>
+              <option value="joinDate-desc">Newest First</option>
+              <option value="joinDate-asc">Oldest First</option>
+              <option value="lastCheckIn-desc">Recent Check-in</option>
+              <option value="plan-desc">Highest Plan</option>
+              <option value="outstandingAmount-desc">Highest Outstanding</option>
+              <option value="outstandingAmount-asc">Lowest Outstanding</option>
+              <option value="inviteStatus-asc">Invite Status A-Z</option>
+              <option value="inviteStatus-desc">Invite Status Z-A</option>
+              <option value="status-asc">Status</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Bulk Actions */}
+        <AnimatePresence>
+          {selectedMembers.length > 0 && (
             <motion.div
-              key="table"
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
+              className="bg-red-500/10 border border-red-500/20 rounded-xl p-4"
             >
-              {/* Desktop Table */}
-              <div className="hidden lg:block overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-800/30 border-b border-gray-700/50">
-                    <tr>
-                      <th className="px-6 py-4 text-left">
-                        <input
-                          type="checkbox"
-                          checked={selectedMembers.length === filteredMembers.length && filteredMembers.length > 0}
-                          onChange={handleSelectAll}
-                          className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 text-red-500"
-                        />
-                      </th>
-                      <th className="px-6 py-4 text-left">
-                        <button
-                          onClick={() => handleSort('name')}
-                          className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="flex items-center gap-3">
+                  <i className="ri-checkbox-multiple-line text-red-400"></i>
+                  <span className="text-white font-medium">
+                    {selectedMembers.length} member{selectedMembers.length > 1 ? 's' : ''} selected
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={handleBulkWhatsAppMessage}
+                    disabled={!isWhatsAppReady}
+                    className={`px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${isWhatsAppReady
+                      ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
+                      : 'bg-gray-500/20 text-gray-500 cursor-not-allowed'
+                      }`}
+                    title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
+                  >
+                    <i className="ri-whatsapp-line mr-2"></i>
+                    WhatsApp Message
+                  </button>
+                  <button
+                    onClick={() => setSelectedMembers([])}
+                    className="px-3 py-1.5 bg-gray-700/50 hover:bg-gray-700 text-gray-300 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                  >
+                    <i className="ri-close-line mr-2"></i>
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Content Container */}
+        <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl overflow-hidden">
+          <AnimatePresence mode="wait">
+            {/* Table View */}
+            {viewMode === 'table' && (
+              <motion.div
+                key="table"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3 }}
+              >
+                {/* Desktop Table */}
+                <div className="hidden lg:block overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-800/30 border-b border-gray-700/50">
+                      <tr>
+                        <th className="px-6 py-4 text-left">
+                          <input
+                            type="checkbox"
+                            checked={selectedMembers.length === filteredMembers.length && filteredMembers.length > 0}
+                            onChange={handleSelectAll}
+                            className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 text-red-500"
+                          />
+                        </th>
+                        <th className="px-6 py-4 text-left">
+                          <button
+                            onClick={() => handleSort('name')}
+                            className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                          >
+                            Member
+                            {sortBy === 'name' && (
+                              <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                            )}
+                          </button>
+                        </th>
+                        <th className="px-6 py-4 text-left">
+                          <button
+                            onClick={() => handleSort('plan')}
+                            className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                          >
+                            Plan
+                            {sortBy === 'plan' && (
+                              <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                            )}
+                          </button>
+                        </th>
+                        <th className="px-6 py-4 text-left">
+                          <button
+                            onClick={() => handleSort('status')}
+                            className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                          >
+                            Status
+                            {sortBy === 'status' && (
+                              <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                            )}
+                          </button>
+                        </th>
+                        <th className="px-6 py-4 text-left">
+                          <button
+                            onClick={() => handleSort('outstandingAmount')}
+                            className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                          >
+                            Outstanding Amount
+                            {sortBy === 'outstandingAmount' && (
+                              <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                            )}
+                          </button>
+                        </th>
+                        <th className="px-6 py-4 text-left">
+                          <button
+                            onClick={() => handleSort('inviteStatus')}
+                            className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                          >
+                            Invite Status
+                            {sortBy === 'inviteStatus' && (
+                              <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                            )}
+                          </button>
+                        </th>
+                        <th className="px-6 py-4 text-left">
+                          <span className="text-gray-300 font-medium text-sm">Next Billing</span>
+                        </th>
+                        <th className="px-6 py-4 text-left">
+                          <button
+                            onClick={() => handleSort('lastCheckIn')}
+                            className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                          >
+                            Last Check-in
+                            {sortBy === 'lastCheckIn' && (
+                              <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                            )}
+                          </button>
+                        </th>
+                        <th className="px-6 py-4 text-left">
+                          <span className="text-gray-300 font-medium text-sm">Classes/Week</span>
+                        </th>
+                        <th className="px-6 py-4 text-left">
+                          <span className="text-gray-300 font-medium text-sm">Actions</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredMembers.map((member, index) => (
+                        <MemberErrorBoundary
+                          key={member.id}
+                          fallback={
+                            <tr className="border-b border-gray-800/30">
+                              <td colSpan={10} className="px-6 py-4">
+                                <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
+                                  <div className="flex items-center gap-2">
+                                    <i className="ri-error-warning-line text-red-400"></i>
+                                    <span className="text-red-400 text-sm">Error loading member data</span>
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          }
                         >
-                          Member
-                          {sortBy === 'name' && (
-                            <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                          )}
-                        </button>
-                      </th>
-                      <th className="px-6 py-4 text-left">
-                        <button
-                          onClick={() => handleSort('plan')}
-                          className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
-                        >
-                          Plan
-                          {sortBy === 'plan' && (
-                            <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                          )}
-                        </button>
-                      </th>
-                      <th className="px-6 py-4 text-left">
-                        <button
-                          onClick={() => handleSort('status')}
-                          className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
-                        >
-                          Status
-                          {sortBy === 'status' && (
-                            <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                          )}
-                        </button>
-                      </th>
-                      <th className="px-6 py-4 text-left">
-                        <span className="text-gray-300 font-medium text-sm">Next Billing</span>
-                      </th>
-                      <th className="px-6 py-4 text-left">
-                        <button
-                          onClick={() => handleSort('lastCheckIn')}
-                          className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
-                        >
-                          Last Check-in
-                          {sortBy === 'lastCheckIn' && (
-                            <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                          )}
-                        </button>
-                      </th>
-                      <th className="px-6 py-4 text-left">
-                        <span className="text-gray-300 font-medium text-sm">Classes/Week</span>
-                      </th>
-                      <th className="px-6 py-4 text-left">
-                        <span className="text-gray-300 font-medium text-sm">Actions</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredMembers.map((member, index) => (
-                      <MemberTableRow
-                        key={member.id}
+                          <MemberTableRow
+                            member={member}
+                            isSelected={selectedMembers.includes(member.id)}
+                            selectedMemberId={selectedMemberId}
+                            onSelect={handleSelectMember}
+                            onMemberClick={onMemberSelect}
+                            onSubscriptionManage={handleSubscriptionManage}
+                            onPaymentRecord={handlePaymentRecord}
+                            gymId={gymId}
+                            index={index}
+                          />
+                        </MemberErrorBoundary>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Cards View */}
+            {viewMode === 'cards' && (
+              <motion.div
+                key="cards"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3 }}
+                className="p-6"
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+                  {filteredMembers.map((member, index) => (
+                    <MemberErrorBoundary
+                      key={member.id}
+                      fallback={
+                        <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 bg-red-500/20 rounded-full flex items-center justify-center">
+                              <i className="ri-error-warning-line text-red-400"></i>
+                            </div>
+                            <div>
+                              <div className="text-red-400 font-medium">Error Loading Member</div>
+                              <div className="text-gray-400 text-sm">Unable to display member information</div>
+                            </div>
+                          </div>
+                        </div>
+                      }
+                    >
+                      <MemberCard
                         member={member}
                         isSelected={selectedMembers.includes(member.id)}
-                        selectedMemberId={selectedMemberId}
                         onSelect={handleSelectMember}
                         onMemberClick={onMemberSelect}
                         onSubscriptionManage={handleSubscriptionManage}
@@ -614,108 +916,80 @@ export default function MembersDirectory({
                         gymId={gymId}
                         index={index}
                       />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </motion.div>
-          )}
+                    </MemberErrorBoundary>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
-          {/* Cards View */}
-          {viewMode === 'cards' && (
-            <motion.div
-              key="cards"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="p-6"
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
-                {filteredMembers.map((member, index) => (
-                  <MemberCard
-                    key={member.id}
-                    member={member}
-                    isSelected={selectedMembers.includes(member.id)}
-                    onSelect={handleSelectMember}
-                    onMemberClick={onMemberSelect}
-                    onSubscriptionManage={handleSubscriptionManage}
-                    onPaymentRecord={handlePaymentRecord}
-                    gymId={gymId}
-                    index={index}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+        {/* No Results */}
+        {filteredMembers.length === 0 && !isLoading && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center py-12 bg-gray-900/30 rounded-2xl border border-gray-800/50"
+          >
+            <div className="w-20 h-20 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i className="ri-user-search-line text-3xl text-gray-600"></i>
+            </div>
+            <h3 className="text-xl font-bold text-white mb-2">No Members Found</h3>
+            <p className="text-gray-400 mb-6">No members match your current search and filters.</p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={clearAllFilters}
+                className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200"
+              >
+                Clear Filters
+              </button>
+              <button
+                onClick={() => setShowInviteModal(true)}
+                className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200"
+              >
+                <i className="ri-user-add-line mr-2"></i>
+                Invite First Member
+              </button>
+            </div>
+          </motion.div>
+        )}
 
-      {/* No Results */}
-      {filteredMembers.length === 0 && !isLoading && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center py-12 bg-gray-900/30 rounded-2xl border border-gray-800/50"
-        >
-          <div className="w-20 h-20 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i className="ri-user-search-line text-3xl text-gray-600"></i>
-          </div>
-          <h3 className="text-xl font-bold text-white mb-2">No Members Found</h3>
-          <p className="text-gray-400 mb-6">No members match your current search and filters.</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button
-              onClick={clearAllFilters}
-              className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200"
-            >
-              Clear Filters
-            </button>
-            <button
-              onClick={() => setShowInviteModal(true)}
-              className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200"
-            >
-              <i className="ri-user-add-line mr-2"></i>
-              Invite First Member
-            </button>
-          </div>
-        </motion.div>
-      )}
+        {/* Invite Member Modal */}
+        <InviteMemberModal
+          isOpen={showInviteModal}
+          onClose={() => setShowInviteModal(false)}
+          onSuccess={handleInviteSuccess}
+        />
 
-      {/* Invite Member Modal */}
-      <InviteMemberModal
-        isOpen={showInviteModal}
-        onClose={() => setShowInviteModal(false)}
-        onSuccess={handleInviteSuccess}
-      />
+        {/* Subscription Management Modal */}
+        <SubscriptionManagementModal
+          isOpen={showSubscriptionModal}
+          memberId={selectedMemberForSubscription}
+          onClose={handleCloseSubscriptionModal}
+          onSuccess={handleSubscriptionSuccess}
+        />
 
-      {/* Subscription Management Modal */}
-      <SubscriptionManagementModal
-        isOpen={showSubscriptionModal}
-        memberId={selectedMemberForSubscription}
-        onClose={handleCloseSubscriptionModal}
-        onSuccess={handleSubscriptionSuccess}
-      />
+        {/* Payment Recording Modal */}
+        <PaymentRecordingModal
+          isOpen={showPaymentModal}
+          memberId={selectedMemberForPayment}
+          subscriptionId={
+            selectedMemberForPayment
+              ? allMembers.find(m => m.id === selectedMemberForPayment)?.subscription?.id
+              : null
+          }
+          onClose={handleClosePaymentModal}
+          onSuccess={handlePaymentSuccess}
+        />
 
-      {/* Payment Recording Modal */}
-      <PaymentRecordingModal
-        isOpen={showPaymentModal}
-        memberId={selectedMemberForPayment}
-        subscriptionId={
-          selectedMemberForPayment
-            ? allMembers.find(m => m.id === selectedMemberForPayment)?.subscription?.id
-            : null
-        }
-        onClose={handleClosePaymentModal}
-        onSuccess={handlePaymentSuccess}
-      />
-
-      {/* Bulk WhatsApp Message Modal */}
-      <BulkMessageModal
-        isOpen={showBulkMessageModal}
-        onClose={handleCloseBulkMessageModal}
-        gymId={gymId}
-        selectedMembers={selectedMembersData}
-      />
-    </motion.div>
+        {/* Bulk WhatsApp Message Modal */}
+        <BulkMessageModal
+          isOpen={showBulkMessageModal}
+          onClose={handleCloseBulkMessageModal}
+          gymId={gymId}
+          selectedMembers={selectedMembersData}
+        />
+      </motion.div>
+    </MemberErrorBoundary>
   );
 }

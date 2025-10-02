@@ -2,8 +2,9 @@
 
 import { motion } from 'framer-motion';
 import { useState } from 'react';
-import { SingleMessageModal } from '../../whatsapp';
 import { api } from '../../../../trpc';
+import { SingleMessageModal } from '../../whatsapp';
+import { useFinancialDataErrorHandler } from './MemberErrorBoundary';
 
 interface MemberTableRowProps {
     member: {
@@ -26,6 +27,26 @@ interface MemberTableRowProps {
         lastCheckIn?: string | Date;
         classesThisWeek?: number;
         totalVisits?: number;
+        // New financial fields
+        outstandingAmount: number;
+        totalPaid: number;
+        originalPlanPrice: number;
+        discountAmount?: number;
+        hasDiscount: boolean;
+        // Payment history for tooltips
+        paymentHistory?: Array<{
+            id: string;
+            amount: number;
+            date: string | Date;
+            status: string;
+            method?: string;
+        }>;
+        lastPaymentDate?: string | Date;
+        nextBillingDate?: string | Date;
+        // New invite fields
+        inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct';
+        inviteDate?: string | Date;
+        inviteAcceptedDate?: string | Date;
     };
     isSelected: boolean;
     selectedMemberId: string | null;
@@ -49,6 +70,16 @@ export default function MemberTableRow({
     index
 }: MemberTableRowProps) {
     const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
+    const [financialDataError, setFinancialDataError] = useState<string | null>(null);
+
+    // Error handling hooks
+    const {
+        safeCalculateOutstanding,
+        safeFormatCurrency,
+        safeGetDiscountInfo,
+        safeGetInviteStatus,
+        handleFinancialError
+    } = useFinancialDataErrorHandler();
 
     // Check WhatsApp connection status
     const { data: whatsappStatus } = api.admin.whatsapp.isReady.useQuery(
@@ -78,6 +109,26 @@ export default function MemberTableRow({
             case 'suspended': return 'ri-forbid-line';
             case 'cancelled': return 'ri-close-circle-line';
             case 'pending': return 'ri-time-line';
+            default: return 'ri-question-line';
+        }
+    };
+
+    const getInviteStatusColor = (status: 'pending' | 'accepted' | 'expired' | 'direct') => {
+        switch (status) {
+            case 'accepted': return 'bg-green-500/20 text-green-400 border-green-500/30';
+            case 'pending': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+            case 'expired': return 'bg-red-500/20 text-red-400 border-red-500/30';
+            case 'direct': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+            default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+        }
+    };
+
+    const getInviteStatusIcon = (status: 'pending' | 'accepted' | 'expired' | 'direct') => {
+        switch (status) {
+            case 'accepted': return 'ri-check-line';
+            case 'pending': return 'ri-time-line';
+            case 'expired': return 'ri-close-line';
+            case 'direct': return 'ri-user-add-line';
             default: return 'ri-question-line';
         }
     };
@@ -174,6 +225,122 @@ export default function MemberTableRow({
                 </div>
             </td>
             <td className="px-6 py-4">
+                <div className="flex items-center gap-2">
+                    {(() => {
+                        try {
+                            // Use the correctly calculated outstanding amount from the service with enhanced validation
+                            const outstandingAmount = typeof member.outstandingAmount === 'number' 
+                                ? Math.max(0, member.outstandingAmount) 
+                                : 0;
+                            
+                            // Additional validation: check if the value is a valid number
+                            const validOutstandingAmount = isNaN(outstandingAmount) ? 0 : outstandingAmount;
+
+                            if (validOutstandingAmount > 0) {
+                                return (
+                                    <div className="flex items-center gap-1.5 group relative">
+                                        <i className="ri-error-warning-line text-red-400 text-sm"></i>
+                                        <span className="text-red-400 font-medium">
+                                            {safeFormatCurrency(validOutstandingAmount)}
+                                        </span>
+                                        {/* Tooltip */}
+                                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                                            <div className="text-center">
+                                                <div className="font-medium">Outstanding Amount</div>
+                                                <div className="text-gray-300 mt-1">
+                                                    Plan: {safeFormatCurrency(member.originalPlanPrice || member.plan?.price)}
+                                                </div>
+                                                <div className="text-gray-300">
+                                                    Paid: {safeFormatCurrency(member.totalPaid)}
+                                                </div>
+                                                {member.lastPaymentDate && (
+                                                    <div className="text-gray-300 mt-1">
+                                                        Last Payment: {formatDate(member.lastPaymentDate)}
+                                                    </div>
+                                                )}
+                                                {member.nextBillingDate && (
+                                                    <div className="text-gray-300">
+                                                        Next Due: {formatDate(member.nextBillingDate)}
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-800"></div>
+                                        </div>
+                                    </div>
+                                );
+                            } else {
+                                return (
+                                    <div className="flex items-center gap-1.5">
+                                        <i className="ri-check-line text-green-400 text-sm"></i>
+                                        <span className="text-green-400 font-medium">Paid</span>
+                                    </div>
+                                );
+                            }
+                        } catch (error) {
+                            handleFinancialError(error, 'MemberTableRow outstanding amount');
+                            return (
+                                <div className="flex items-center gap-1.5">
+                                    <i className="ri-error-warning-line text-yellow-400 text-sm"></i>
+                                    <span className="text-yellow-400 font-medium text-xs">Data Error</span>
+                                </div>
+                            );
+                        }
+                    })()}
+                </div>
+            </td>
+            <td className="px-6 py-4">
+                <div className="flex items-center gap-2 group relative">
+                    {(() => {
+                        try {
+                            const inviteInfo = safeGetInviteStatus(member);
+                            return (
+                                <>
+                                    <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium ${getInviteStatusColor(inviteInfo.status)}`}>
+                                        <i className={getInviteStatusIcon(inviteInfo.status)}></i>
+                                        {inviteInfo.status.charAt(0).toUpperCase() + inviteInfo.status.slice(1)}
+                                    </div>
+                                    {/* Tooltip */}
+                                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                                        <div className="text-center">
+                                            <div className="font-medium">Invite Status</div>
+                                            {inviteInfo.date && (
+                                                <div className="text-gray-300 mt-1">
+                                                    Invited: {formatDate(inviteInfo.date)}
+                                                </div>
+                                            )}
+                                            {inviteInfo.acceptedDate && (
+                                                <div className="text-gray-300">
+                                                    Accepted: {formatDate(inviteInfo.acceptedDate)}
+                                                </div>
+                                            )}
+                                            {inviteInfo.status === 'direct' && (
+                                                <div className="text-gray-300 mt-1">
+                                                    Added directly without invitation
+                                                </div>
+                                            )}
+                                            {inviteInfo.status === 'expired' && (
+                                                <div className="text-gray-300 mt-1">
+                                                    Invitation expired after 7 days
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-800"></div>
+                                    </div>
+                                </>
+                            );
+                        } catch (error) {
+                            handleFinancialError(error, 'MemberTableRow invite status');
+                            return (
+                                <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium bg-gray-500/20 text-gray-400 border-gray-500/30">
+                                    <i className="ri-question-line"></i>
+                                    Unknown
+                                </div>
+                            );
+                        }
+                    })()}
+                </div>
+            </td>
+            <td className="px-6 py-4">
                 <div className="flex flex-col">
                     <div className="text-white text-sm">{formatDate(member.subscription?.nextBilling)}</div>
                     {paymentStatus && (
@@ -242,8 +409,8 @@ export default function MemberTableRow({
                         }}
                         disabled={!isWhatsAppReady}
                         className={`p-1.5 rounded transition-all duration-200 ${isWhatsAppReady
-                                ? 'text-gray-400 hover:text-green-400 hover:bg-green-500/10'
-                                : 'text-gray-600 cursor-not-allowed'
+                            ? 'text-gray-400 hover:text-green-400 hover:bg-green-500/10'
+                            : 'text-gray-600 cursor-not-allowed'
                             }`}
                         title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
                     >

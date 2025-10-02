@@ -10,6 +10,11 @@ export interface GetMembersOptions {
   sortOrder?: "asc" | "desc";
   limit?: number;
   offset?: number;
+
+  // New filter options
+  outstandingAmountFilter?: "all" | "has_outstanding" | "no_outstanding" | "high_amount";
+  inviteStatusFilter?: "all" | "pending" | "accepted" | "expired" | "direct";
+  hasDiscount?: boolean;
 }
 
 export async function getMembers(
@@ -50,7 +55,7 @@ export async function getMembers(
         };
       }
 
-      // Get member profiles with subscriptions
+      // Get member profiles with subscriptions and invite data
       let memberProfiles = await ctx.prisma.memberProfile.findMany({
         where: whereClause,
         include: {
@@ -86,9 +91,32 @@ export async function getMembers(
                 orderBy: {
                   createdAt: "desc",
                 },
-                take: 1,
+                take: 5, // Get more payment history for better financial calculations
+                select: {
+                  id: true,
+                  amount: true,
+                  status: true,
+                  discountAmount: true,
+                  discountType: true,
+                  originalAmount: true,
+                  finalAmount: true,
+                  metadata: true,
+                  createdAt: true,
+                },
               },
             },
+            orderBy: {
+              createdAt: "desc",
+            },
+          },
+          // Include member invites directly in the query
+          memberInvites: {
+            select: {
+              inviteStatus: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+            take: 1,
             orderBy: {
               createdAt: "desc",
             },
@@ -97,6 +125,40 @@ export async function getMembers(
         skip: offset,
         take: limit,
       });
+
+      // Get invite data for all members (if MemberInvite model exists)
+      const memberIds = memberProfiles.map(profile => profile.id);
+      let memberInvites: any[] = [];
+
+      try {
+        // Try to fetch member invites using Prisma ORM
+        memberInvites = await ctx.prisma.memberInvite.findMany({
+          where: {
+            createdMemberProfileId: {
+              in: memberIds
+            }
+          },
+          select: {
+            createdMemberProfileId: true,
+            inviteStatus: true,
+            createdAt: true,
+            updatedAt: true,
+          }
+        });
+
+        // Transform to match expected format
+        memberInvites = memberInvites.map(invite => ({
+          memberProfileId: invite.createdMemberProfileId,
+          inviteStatus: invite.inviteStatus,
+          inviteDate: invite.createdAt,
+          inviteAcceptedDate: invite.inviteStatus === 'ACCEPTED' ? invite.updatedAt : null,
+        }));
+      } catch (error) {
+        // MemberInvite model doesn't exist or query failed, continue without invite data
+        console.warn("Could not fetch member invite data:", error);
+        // Set all members to 'direct' invite status as fallback
+        memberInvites = [];
+      }
 
       // Filter by subscription status if provided
       if (status && status.length > 0) {
@@ -166,6 +228,166 @@ export async function getMembers(
           (att) => att.userId === profile.user.id
         );
 
+        // Calculate financial information with enhanced error handling
+        let planPrice = 0;
+        let totalPaid = 0;
+        let outstandingAmount = 0;
+
+        try {
+          // Get plan price (original price before any discounts)
+          planPrice = typeof activeSubscription?.plan?.price === 'number' ? activeSubscription.plan.price : 0;
+
+          if (activeSubscription?.payments && activeSubscription.payments.length > 0) {
+            // Calculate total paid from CAPTURED payments only (using actual payment amounts)
+            totalPaid = activeSubscription.payments
+              .filter(payment => payment.status === 'CAPTURED')
+              .reduce((sum, payment) => {
+                // Use finalAmount (after discount) if available, otherwise fall back to amount
+                const paymentAmount = typeof payment.finalAmount === 'number' 
+                  ? payment.finalAmount 
+                  : typeof payment.amount === 'number' 
+                  ? payment.amount 
+                  : 0;
+                return sum + paymentAmount;
+              }, 0);
+
+            // For outstanding calculation, compare total payments against plan price
+            // This matches the subscription management service logic
+            // If payments (including discounted amounts) >= plan price, then fully paid
+            outstandingAmount = Math.max(0, planPrice - totalPaid);
+            
+            // Handle the case where the member got a discount but paid the discounted amount
+            // Check if there's a discount and if payments cover the discounted amount
+            const latestPayment = activeSubscription.payments[0];
+            if (latestPayment && 
+                typeof latestPayment.discountAmount === 'number' && 
+                latestPayment.discountAmount > 0) {
+              
+              // Calculate what the member actually owes after discount
+              let discountedPrice = planPrice;
+              
+              if (typeof latestPayment.finalAmount === 'number' && latestPayment.finalAmount > 0) {
+                // If finalAmount exists, that's what the member owes
+                discountedPrice = latestPayment.finalAmount;
+              } else if (typeof latestPayment.originalAmount === 'number') {
+                // Calculate discounted price from original amount minus discount
+                discountedPrice = Math.max(0, latestPayment.originalAmount - latestPayment.discountAmount);
+              } else {
+                // Fallback: subtract discount from plan price
+                discountedPrice = Math.max(0, planPrice - latestPayment.discountAmount);
+              }
+              
+              // Outstanding = discounted price - total paid
+              // If member paid the discounted amount, outstanding should be 0
+              outstandingAmount = Math.max(0, discountedPrice - totalPaid);
+            }
+          } else {
+            // No payments recorded yet
+            // Use subscription's totalPaid field if available
+            totalPaid = typeof activeSubscription?.totalPaid === 'number' ? activeSubscription.totalPaid : 0;
+            
+            // Prefer the subscription's stored outstanding amount if it exists and is valid
+            // This handles cases where the subscription was manually adjusted or recalculated
+            if (activeSubscription && 
+                typeof activeSubscription.outstandingAmount === 'number' && 
+                !isNaN(activeSubscription.outstandingAmount)) {
+              outstandingAmount = Math.max(0, activeSubscription.outstandingAmount);
+            } else {
+              // Calculate as plan price minus any recorded payments
+              outstandingAmount = Math.max(0, planPrice - totalPaid);
+            }
+          }
+          
+          // Final validation: if subscription has stored outstanding amount that differs significantly
+          // from our calculation, prefer the stored value (it might have been manually adjusted)
+          if (activeSubscription && 
+              typeof activeSubscription.outstandingAmount === 'number' && 
+              !isNaN(activeSubscription.outstandingAmount) &&
+              Math.abs(outstandingAmount - activeSubscription.outstandingAmount) > 0.01) {
+            
+            // Log the discrepancy for debugging
+            console.warn(`Outstanding amount discrepancy for member ${profile.id}: calculated=${outstandingAmount}, stored=${activeSubscription.outstandingAmount}`);
+            
+            // Use stored value if it seems more accurate (e.g., manually adjusted)
+            outstandingAmount = Math.max(0, activeSubscription.outstandingAmount);
+          }
+
+          // Ensure all values are valid numbers
+          planPrice = isNaN(planPrice) ? 0 : Math.max(0, planPrice);
+          totalPaid = isNaN(totalPaid) ? 0 : Math.max(0, totalPaid);
+          outstandingAmount = isNaN(outstandingAmount) ? 0 : Math.max(0, outstandingAmount);
+          
+        } catch (error) {
+          console.error(`Error calculating financial data for member ${profile.id}:`, error);
+          planPrice = 0;
+          totalPaid = 0;
+          outstandingAmount = 0;
+        }
+
+        // Extract discount information from latest payment with error handling
+        let discountInfo = {
+          hasDiscount: false,
+          discountAmount: 0,
+          discountType: null as string | null,
+          originalAmount: planPrice,
+          finalAmount: planPrice,
+        };
+
+        try {
+          if (activeSubscription?.payments && activeSubscription.payments.length > 0) {
+            const latestPayment = activeSubscription.payments[0];
+            if (latestPayment?.discountAmount && typeof latestPayment.discountAmount === 'number' && latestPayment.discountAmount > 0) {
+              discountInfo = {
+                hasDiscount: true,
+                discountAmount: latestPayment.discountAmount,
+                discountType: latestPayment.discountType || null,
+                originalAmount: typeof latestPayment.originalAmount === 'number' ? latestPayment.originalAmount : latestPayment.amount,
+                finalAmount: typeof latestPayment.finalAmount === 'number' ? latestPayment.finalAmount : latestPayment.amount,
+              };
+            }
+          }
+        } catch (error) {
+          console.warn(`Error processing discount information for member ${profile.id}:`, error);
+          // Keep default discountInfo values
+        }
+
+        // Determine invite status with error handling
+        let inviteStatus = "direct";
+        let inviteDate = null;
+        let inviteAcceptedDate = null;
+
+        try {
+          // Use the included memberInvites relation first, fallback to separate query
+          const memberInvite = (profile as any).memberInvites?.[0] || memberInvites.find(
+            (invite: any) => invite.memberProfileId === profile.id
+          );
+
+          if (memberInvite) {
+            inviteDate = memberInvite.createdAt || memberInvite.inviteDate;
+
+
+
+            switch (memberInvite.inviteStatus) {
+              case "PENDING":
+                inviteStatus = "pending";
+                break;
+              case "ACCEPTED":
+                inviteStatus = "accepted";
+                inviteAcceptedDate = memberInvite.updatedAt || memberInvite.inviteAcceptedDate;
+                break;
+              case "DECLINED":
+              case "EXPIRED":
+                inviteStatus = "expired";
+                break;
+              default:
+                inviteStatus = "direct";
+            }
+          }
+        } catch (error) {
+          console.warn(`Error processing invite status for member ${profile.id}:`, error);
+          inviteStatus = "direct"; // Default to direct if invite processing fails
+        }
+
         // Determine member status based on subscription
         let memberStatus = "expired";
         if (activeSubscription) {
@@ -218,6 +440,23 @@ export async function getMembers(
           paymentStatus,
           monthlyVisits: monthlyAttendance?._count?.id || 0,
           averageSessionDuration: 60, // TODO: Calculate from actual session data
+
+          // Financial information
+          outstandingAmount,
+          totalPaid,
+          originalPlanPrice: discountInfo.originalAmount || planPrice,
+          hasDiscount: discountInfo.hasDiscount,
+          discountAmount: discountInfo.discountAmount,
+          discountType: discountInfo.discountType,
+          originalAmount: discountInfo.originalAmount,
+          finalAmount: discountInfo.finalAmount,
+          lastPaymentDate: activeSubscription?.lastPaymentDate || null,
+
+          // Invite information
+          inviteStatus,
+          inviteDate,
+          inviteAcceptedDate,
+
           plan: activeSubscription?.plan
             ? {
               id: activeSubscription.plan.id,
@@ -248,8 +487,36 @@ export async function getMembers(
         };
       });
 
+      // Apply new filters
+      let filteredMembers = members;
+
+      // Filter by outstanding amount
+      if (options.outstandingAmountFilter && options.outstandingAmountFilter !== "all") {
+        switch (options.outstandingAmountFilter) {
+          case "has_outstanding":
+            filteredMembers = filteredMembers.filter(member => member.outstandingAmount > 0);
+            break;
+          case "no_outstanding":
+            filteredMembers = filteredMembers.filter(member => member.outstandingAmount === 0);
+            break;
+          case "high_amount":
+            filteredMembers = filteredMembers.filter(member => member.outstandingAmount > 5000);
+            break;
+        }
+      }
+
+      // Filter by invite status
+      if (options.inviteStatusFilter && options.inviteStatusFilter !== "all") {
+        filteredMembers = filteredMembers.filter(member => member.inviteStatus === options.inviteStatusFilter);
+      }
+
+      // Filter by discount status
+      if (options.hasDiscount !== undefined) {
+        filteredMembers = filteredMembers.filter(member => member.hasDiscount === options.hasDiscount);
+      }
+
       // Sort members
-      members.sort((a, b) => {
+      filteredMembers.sort((a, b) => {
         let aValue: any, bValue: any;
 
         switch (sortBy) {
@@ -290,12 +557,12 @@ export async function getMembers(
       });
 
       return {
-        members,
+        members: filteredMembers,
         pagination: {
-          total: totalCount,
+          total: filteredMembers.length, // Update total to reflect filtered count
           limit,
           offset,
-          hasMore: offset + limit < totalCount,
+          hasMore: offset + limit < filteredMembers.length,
         },
       };
     },

@@ -24,13 +24,19 @@ export default function MembersPage() {
     lastCheckIn: '',
     hasMeasurements: '',
     hasDietRoutine: '',
-    segment: ''
+    segment: '',
+    outstandingAmount: '',
+    inviteStatus: ''
   });
 
-  // Fetch member stats
-  const { data: memberStats } = api.gym.members.getMemberStats.useQuery(
+  // Fetch member stats with error handling
+  const { data: memberStats, error: statsError, isLoading: statsLoading } = api.gym.members.getMemberStats.useQuery(
     { gymId },
-    { enabled: !!gymId }
+    {
+      enabled: !!gymId,
+      retry: 3,
+      retryDelay: 1000,
+    }
   );
 
   const handleInviteSuccess = () => {
@@ -47,7 +53,9 @@ export default function MembersPage() {
       lastCheckIn: '',
       hasMeasurements: '',
       hasDietRoutine: '',
-      segment: ''
+      segment: '',
+      outstandingAmount: '',
+      inviteStatus: ''
     });
   };
 
@@ -86,8 +94,22 @@ export default function MembersPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6"
           >
+            {/* Stats Error Handling */}
+            {statsError && (
+              <div className="col-span-full bg-red-500/10 border border-red-500/20 rounded-2xl p-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
+                    <i className="ri-error-warning-line text-2xl text-red-400"></i>
+                  </div>
+                  <div>
+                    <div className="text-red-400 font-medium">Error Loading Statistics</div>
+                    <div className="text-gray-400 text-sm">Unable to load member statistics. Some data may be unavailable.</div>
+                  </div>
+                </div>
+              </div>
+            )}
             {/* Total Members */}
             <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
               <div className="flex items-center justify-between mb-4">
@@ -96,7 +118,13 @@ export default function MembersPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold text-white">
-                    {memberStats?.data?.totalMembers || 0}
+                    {statsLoading ? (
+                      <div className="w-12 h-8 bg-gray-700 rounded animate-pulse"></div>
+                    ) : statsError ? (
+                      <span className="text-red-400 text-lg">--</span>
+                    ) : (
+                      memberStats?.data?.totalMembers || 0
+                    )}
                   </div>
                   <div className="text-gray-400 text-sm">Total Members</div>
                 </div>
@@ -104,7 +132,13 @@ export default function MembersPage() {
               <div className="flex items-center gap-2">
                 <div className="text-gray-400 text-sm">
                   <i className="ri-bar-chart-line"></i>
-                  {memberStats?.data?.activeMembers || 0} active
+                  {statsLoading ? (
+                    <div className="w-8 h-4 bg-gray-700 rounded animate-pulse inline-block ml-1"></div>
+                  ) : statsError ? (
+                    <span className="text-red-400">--</span>
+                  ) : (
+                    `${memberStats?.data?.activeMembers || 0} active`
+                  )}
                 </div>
                 <div className="text-gray-500 text-sm">members</div>
               </div>
@@ -118,7 +152,13 @@ export default function MembersPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold text-white">
-                    {memberStats?.data?.activeMembers || 0}
+                    {statsLoading ? (
+                      <div className="w-12 h-8 bg-gray-700 rounded animate-pulse"></div>
+                    ) : statsError ? (
+                      <span className="text-red-400 text-lg">--</span>
+                    ) : (
+                      memberStats?.data?.activeMembers || 0
+                    )}
                   </div>
                   <div className="text-gray-400 text-sm">Active Members</div>
                 </div>
@@ -126,7 +166,13 @@ export default function MembersPage() {
               <div className="flex items-center gap-2">
                 <div className="text-gray-400 text-sm">
                   <i className="ri-user-unfollow-line"></i>
-                  {memberStats?.data?.expiredMembers || 0} expired
+                  {statsLoading ? (
+                    <div className="w-8 h-4 bg-gray-700 rounded animate-pulse inline-block ml-1"></div>
+                  ) : statsError ? (
+                    <span className="text-red-400">--</span>
+                  ) : (
+                    `${memberStats?.data?.expiredMembers || 0} expired`
+                  )}
                 </div>
                 <div className="text-gray-500 text-sm">members</div>
               </div>
@@ -140,7 +186,13 @@ export default function MembersPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold text-white">
-                    ₹{(memberStats?.data?.monthlyRevenue || 0).toLocaleString()}
+                    {statsLoading ? (
+                      <div className="w-16 h-8 bg-gray-700 rounded animate-pulse"></div>
+                    ) : statsError ? (
+                      <span className="text-red-400 text-lg">₹--</span>
+                    ) : (
+                      `₹${(memberStats?.data?.monthlyRevenue || 0).toLocaleString()}`
+                    )}
                   </div>
                   <div className="text-gray-400 text-sm">Monthly Revenue</div>
                 </div>
@@ -162,7 +214,13 @@ export default function MembersPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold text-white">
-                    {memberStats?.data?.avgVisitsPerMonth || 0}
+                    {statsLoading ? (
+                      <div className="w-12 h-8 bg-gray-700 rounded animate-pulse"></div>
+                    ) : statsError ? (
+                      <span className="text-red-400 text-lg">--</span>
+                    ) : (
+                      memberStats?.data?.avgVisitsPerMonth || 0
+                    )}
                   </div>
                   <div className="text-gray-400 text-sm">Avg Visits/Month</div>
                 </div>
@@ -173,6 +231,74 @@ export default function MembersPage() {
                   Per member
                 </div>
                 <div className="text-gray-500 text-sm">average</div>
+              </div>
+            </div>
+
+            {/* Outstanding Amount */}
+            <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
+                  <i className="ri-money-rupee-circle-line text-2xl text-red-400"></i>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-white">
+                    {statsLoading ? (
+                      <div className="w-16 h-8 bg-gray-700 rounded animate-pulse"></div>
+                    ) : statsError ? (
+                      <span className="text-red-400 text-lg">₹--</span>
+                    ) : (
+                      `₹${(memberStats?.data?.totalOutstandingAmount || 0).toLocaleString()}`
+                    )}
+                  </div>
+                  <div className="text-gray-400 text-sm">Outstanding Amount</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="text-gray-400 text-sm">
+                  <i className="ri-alert-line"></i>
+                  {statsLoading ? (
+                    <div className="w-8 h-4 bg-gray-700 rounded animate-pulse inline-block ml-1"></div>
+                  ) : statsError ? (
+                    <span className="text-red-400">--</span>
+                  ) : (
+                    `${memberStats?.data?.membersWithOutstanding || 0} members`
+                  )}
+                </div>
+                <div className="text-gray-500 text-sm">with dues</div>
+              </div>
+            </div>
+
+            {/* Invited Members */}
+            <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center">
+                  <i className="ri-user-add-line text-2xl text-blue-400"></i>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-white">
+                    {statsLoading ? (
+                      <div className="w-12 h-8 bg-gray-700 rounded animate-pulse"></div>
+                    ) : statsError ? (
+                      <span className="text-red-400 text-lg">--</span>
+                    ) : (
+                      memberStats?.data?.invitedMembers || 0
+                    )}
+                  </div>
+                  <div className="text-gray-400 text-sm">Invited Members</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="text-gray-400 text-sm">
+                  <i className="ri-time-line"></i>
+                  {statsLoading ? (
+                    <div className="w-8 h-4 bg-gray-700 rounded animate-pulse inline-block ml-1"></div>
+                  ) : statsError ? (
+                    <span className="text-red-400">--</span>
+                  ) : (
+                    `${memberStats?.data?.pendingInvites || 0} pending`
+                  )}
+                </div>
+                <div className="text-gray-500 text-sm">invites</div>
               </div>
             </div>
           </motion.div>
