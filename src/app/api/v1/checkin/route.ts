@@ -1,6 +1,6 @@
 import { prisma } from '@/db';
-import { createHmac, timingSafeEqual } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { authenticateDevice } from '../../../../lib/middleware/device-auth';
 
 interface CheckinEvent {
   eventId: string;
@@ -15,73 +15,32 @@ interface CheckinRequest {
   events: CheckinEvent[];
 }
 
-function verifyHMACSignature(payload: string, signature: string | undefined, deviceKey: string): boolean {
-  try {
-    if (!signature) return false;
-
-    const expectedSignature = createHmac('sha256', deviceKey)
-      .update(payload)
-      .digest('hex');
-
-    // Remove any prefix from signature (e.g., "HMAC-SHA256 device_id:")
-    const cleanSignature = signature.includes(':') ? signature.split(':')[1] : signature;
-
-    if (!cleanSignature) return false;
-
-    return timingSafeEqual(
-      Buffer.from(expectedSignature, 'hex'),
-      Buffer.from(cleanSignature, 'hex')
-    );
-  } catch (error) {
-    console.error('HMAC verification error:', error);
-    return false;
-  }
-}
-
 export async function POST(request: NextRequest) {
   try {
-    // Get authentication headers
-    const authHeader = request.headers.get('authorization');
+    // Authenticate device using HMAC signature
+    const authResult = await authenticateDevice(request);
 
-    if (!authHeader || !authHeader.startsWith('HMAC-SHA256 ')) {
+    if (!authResult.success) {
       return NextResponse.json({
-        error: 'Missing or invalid authorization header'
+        error: authResult.error
+      }, { status: authResult.status || 401 });
+    }
+
+    const { device } = authResult;
+    if (!device) {
+      return NextResponse.json({
+        error: 'Authentication failed'
       }, { status: 401 });
     }
 
-    // Parse Authorization header: "HMAC-SHA256 device_id:signature"
-    const authParts = authHeader.replace('HMAC-SHA256 ', '').split(':');
-    if (authParts.length !== 2) {
+    const { body: bodyText } = authResult;
+    if (!bodyText) {
       return NextResponse.json({
-        error: 'Invalid authorization header format'
-      }, { status: 401 });
+        error: 'Missing request body'
+      }, { status: 400 });
     }
 
-    const [deviceId, signature] = authParts;
-
-    // Find and verify the bridge deployment
-    const deployment = await prisma.bridgeDeployment.findUnique({
-      where: { deviceId },
-      include: { gym: true }
-    });
-
-    if (!deployment) {
-      return NextResponse.json({
-        error: 'Bridge deployment not found'
-      }, { status: 404 });
-    }
-
-    // Get request body for signature verification
-    const bodyText = await request.text();
-
-    // Verify HMAC signature
-    if (!verifyHMACSignature(bodyText, signature, deployment.deviceKey)) {
-      return NextResponse.json({
-        error: 'Invalid signature'
-      }, { status: 401 });
-    }
-
-    // Parse the verified body
+    // Parse request body
     const body: CheckinRequest = JSON.parse(bodyText);
     const { events } = body;
 
@@ -97,9 +56,9 @@ export async function POST(request: NextRequest) {
     for (const event of events) {
       try {
         // Create bridge event
-        const bridgeEvent = await prisma.bridgeEvent.create({
+        await prisma.bridgeEvent.create({
           data: {
-            deploymentId: deployment.id,
+            deploymentId: device.deployment.id,
             eventType: event.eventType,
             externalUserId: event.externalUserId,
             deviceInfo: {
@@ -123,7 +82,7 @@ export async function POST(request: NextRequest) {
           const fingerprint = await prisma.fingerprintEnrollment.findFirst({
             where: {
               externalUserId: event.externalUserId,
-              gymId: deployment.gymId
+              gymId: device.gymId
             },
             include: { user: true }
           });
@@ -134,7 +93,7 @@ export async function POST(request: NextRequest) {
               const existingAttendance = await prisma.attendance.findFirst({
                 where: {
                   userId: fingerprint.userId,
-                  gymId: deployment.gymId,
+                  gymId: device.gymId,
                   checkOutAt: null
                 },
                 orderBy: { checkInAt: 'desc' }
@@ -144,7 +103,7 @@ export async function POST(request: NextRequest) {
                 await prisma.attendance.create({
                   data: {
                     userId: fingerprint.userId,
-                    gymId: deployment.gymId,
+                    gymId: device.gymId,
                     checkInAt: new Date(event.timestamp),
                     source: 'MANUAL' // Using valid enum value
                   }
@@ -155,7 +114,7 @@ export async function POST(request: NextRequest) {
               const existingAttendance = await prisma.attendance.findFirst({
                 where: {
                   userId: fingerprint.userId,
-                  gymId: deployment.gymId,
+                  gymId: device.gymId,
                   checkOutAt: null
                 },
                 orderBy: { checkInAt: 'desc' }

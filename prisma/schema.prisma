@@ -578,6 +578,7 @@ model Gym {
   installationTelemetry InstallationTelemetry[] // Telemetry data for installations
   installationProgress  InstallationProgress[] // Real-time installation progress
   installationMetrics   InstallationMetrics[] // Installation analytics and metrics
+  PairCode              PairCode[]
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -1871,6 +1872,27 @@ model BridgeConfigTemplate {
   @@index([platform])
   @@index([isActive])
   @@map("bridge_config_templates")
+}
+
+// Pair codes for device pairing - enhanced security model
+model PairCode {
+  id        String    @id @default(cuid())
+  code      String    @unique @db.VarChar(20) // Format: ABC1-DEF2-GHI3
+  gymId     String    @map("gym_id")
+  gym       Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  createdBy String?   @map("created_by") // User who generated it
+  createdAt DateTime  @default(now()) @map("created_at")
+  expiresAt DateTime  @map("expires_at")
+  used      Boolean   @default(false)
+  usedAt    DateTime? @map("used_at")
+  deviceId  String?   @map("device_id") // Device that used this code
+
+  @@index([code])
+  @@index([gymId])
+  @@index([used])
+  @@index([expiresAt])
+  @@index([gymId, used])
+  @@map("pair_codes")
 }
 
 // Installation command status enum
