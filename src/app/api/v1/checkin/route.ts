@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/db';
+import { NextRequest, NextResponse } from 'next/server';
 
 interface CheckinEvent {
   eventId: string;
@@ -14,39 +14,75 @@ interface CheckinRequest {
   events: CheckinEvent[];
 }
 
+function verifyHMACSignature(payload: string, signature: string, deviceKey: string): boolean {
+  try {
+    const expectedSignature = crypto
+      .createHmac('sha256', deviceKey)
+      .update(payload)
+      .digest('hex');
+
+    // Remove any prefix from signature (e.g., "HMAC-SHA256 device_id:")
+    const cleanSignature = signature.includes(':') ? signature.split(':')[1] : signature;
+
+    return crypto.timingSafeEqual(
+      Buffer.from(expectedSignature, 'hex'),
+      Buffer.from(cleanSignature, 'hex')
+    );
+  } catch (error) {
+    console.error('HMAC verification error:', error);
+    return false;
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     // Get authentication headers
-    const deviceIdHeader = request.headers.get('x-device-id');
-    const signatureHeader = request.headers.get('x-signature');
-    const timestampHeader = request.headers.get('x-timestamp');
-    
-    if (!deviceIdHeader || !signatureHeader || !timestampHeader) {
+    const authHeader = request.headers.get('authorization');
+
+    if (!authHeader || !authHeader.startsWith('HMAC-SHA256 ')) {
       return NextResponse.json({
-        success: false,
-        error: 'Missing authentication headers'
+        error: 'Missing or invalid authorization header'
       }, { status: 401 });
     }
 
+    // Parse Authorization header: "HMAC-SHA256 device_id:signature"
+    const authParts = authHeader.replace('HMAC-SHA256 ', '').split(':');
+    if (authParts.length !== 2) {
+      return NextResponse.json({
+        error: 'Invalid authorization header format'
+      }, { status: 401 });
+    }
+
+    const [deviceId, signature] = authParts;
+
     // Find and verify the bridge deployment
     const deployment = await prisma.bridgeDeployment.findUnique({
-      where: { deviceId: deviceIdHeader },
+      where: { deviceId },
       include: { gym: true }
     });
 
     if (!deployment) {
       return NextResponse.json({
-        success: false,
         error: 'Bridge deployment not found'
       }, { status: 404 });
     }
 
-    const body: CheckinRequest = await request.json();
+    // Get request body for signature verification
+    const bodyText = await request.text();
+
+    // Verify HMAC signature
+    if (!verifyHMACSignature(bodyText, signature, deployment.deviceKey)) {
+      return NextResponse.json({
+        error: 'Invalid signature'
+      }, { status: 401 });
+    }
+
+    // Parse the verified body
+    const body: CheckinRequest = JSON.parse(bodyText);
     const { events } = body;
 
     if (!events || !Array.isArray(events)) {
       return NextResponse.json({
-        success: false,
         error: 'events array is required'
       }, { status: 400 });
     }
@@ -141,7 +177,6 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({
-      success: true,
       processed_events: processedEvents,
       total_events: events.length
     });
@@ -149,7 +184,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Checkin processing error:', error);
     return NextResponse.json({
-      success: false,
       error: 'Internal server error during checkin processing'
     }, { status: 500 });
   }
