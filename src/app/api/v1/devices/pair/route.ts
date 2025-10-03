@@ -1,31 +1,31 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/db';
 import crypto from 'crypto';
+import { NextRequest, NextResponse } from 'next/server';
 
 interface DevicePairRequest {
-  pair_code: string;
-  device_info?: {
+  pairCode: string;
+  deviceInfo?: {
+    hostname?: string;
     platform?: string;
-    arch?: string;
     version?: string;
+    tier?: string;
   };
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body: DevicePairRequest = await request.json();
-    const { pair_code, device_info } = body;
+    const { pairCode, deviceInfo } = body;
 
-    if (!pair_code) {
+    if (!pairCode) {
       return NextResponse.json({
-        success: false,
-        error: 'pair_code is required'
+        error: 'Invalid or expired pair code'
       }, { status: 400 });
     }
 
     // Clean up the pair code format (remove dashes and handle different formats)
-    let cleanPairCode = pair_code.replace(/[-\s]/g, '').toUpperCase();
-    
+    let cleanPairCode = pairCode.replace(/[-\s]/g, '').toUpperCase();
+
     // Handle different pair code formats
     if (cleanPairCode.length === 12) {
       // Format: 0A9903C86460 -> 0A99-03C8-6460
@@ -43,15 +43,25 @@ export async function POST(request: NextRequest) {
       select: {
         id: true,
         name: true,
-        pairCode: true
+        pairCode: true,
+        updatedAt: true
       }
     });
 
     if (!gym) {
       return NextResponse.json({
-        success: false,
         error: 'Invalid or expired pair code'
-      }, { status: 404 });
+      }, { status: 400 });
+    }
+
+    // Check if pair code is expired (30 minutes from last update)
+    const pairCodeAge = Date.now() - gym.updatedAt.getTime();
+    const thirtyMinutes = 30 * 60 * 1000; // 30 minutes in milliseconds
+
+    if (pairCodeAge > thirtyMinutes) {
+      return NextResponse.json({
+        error: 'Invalid or expired pair code'
+      }, { status: 400 });
     }
 
     // Check if there's already a bridge deployment for this gym
@@ -64,12 +74,13 @@ export async function POST(request: NextRequest) {
       // If already paired and active, return existing credentials
       if (deployment.status === 'active') {
         return NextResponse.json({
-          success: true,
-          device_id: deployment.deviceId,
-          device_key: deployment.deviceKey,
-          gym_id: gym.id,
-          gym_name: gym.name,
-          server_url: process.env.NEXT_PUBLIC_APP_URL || 'https://repset.onezy.in'
+          deviceId: deployment.deviceId,
+          deviceKey: deployment.deviceKey,
+          config: {
+            heartbeatInterval: 60,
+            queueMaxSize: 10000,
+            unlockDuration: 3000
+          }
         });
       }
 
@@ -80,13 +91,13 @@ export async function POST(request: NextRequest) {
           status: 'installed',
           installedAt: new Date(),
           lastHeartbeat: new Date(),
-          systemInfo: device_info as any
+          systemInfo: deviceInfo as any
         }
       });
     } else {
       // Create new bridge deployment
-      const deviceId = `bridge_${gym.id}_${crypto.randomBytes(8).toString('hex')}`;
-      const deviceKey = crypto.randomBytes(32).toString('hex');
+      const deviceId = `gym_${gym.id}_bridge_${crypto.randomBytes(4).toString('hex')}`;
+      const deviceKey = `sk_live_${crypto.randomBytes(16).toString('hex')}`;
 
       deployment = await prisma.bridgeDeployment.create({
         data: {
@@ -97,9 +108,9 @@ export async function POST(request: NextRequest) {
           status: 'installed',
           installedAt: new Date(),
           lastHeartbeat: new Date(),
-          platform: device_info?.platform || 'windows',
-          version: device_info?.version || '1.1.0',
-          systemInfo: device_info as any
+          platform: deviceInfo?.platform || 'windows',
+          version: deviceInfo?.version || '1.1.0',
+          systemInfo: deviceInfo as any
         }
       });
     }
@@ -148,7 +159,7 @@ export async function POST(request: NextRequest) {
         data: {
           status: 'active',
           lastHeartbeat: new Date(),
-          version: device_info?.version || '1.1.0'
+          version: deviceInfo?.version || '1.1.0'
         }
       });
 
@@ -176,21 +187,20 @@ export async function POST(request: NextRequest) {
       // Don't fail the pairing if heartbeat fails
     }
 
-    // Return successful pairing response (compatible with bridge client expectations)
+    // Return successful pairing response (matches your specification)
     return NextResponse.json({
-      success: true,
-      device_id: deployment.deviceId,
-      device_key: deployment.deviceKey,
-      gym_id: gym.id,
-      gym_name: gym.name,
-      server_url: process.env.NEXT_PUBLIC_APP_URL || 'https://repset.onezy.in',
-      immediate_heartbeat: true
+      deviceId: deployment.deviceId,
+      deviceKey: deployment.deviceKey,
+      config: {
+        heartbeatInterval: 60,
+        queueMaxSize: 10000,
+        unlockDuration: 3000
+      }
     });
 
   } catch (error) {
     console.error('Device pairing error:', error);
     return NextResponse.json({
-      success: false,
       error: 'Internal server error during pairing'
     }, { status: 500 });
   }
