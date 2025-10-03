@@ -126,33 +126,6 @@ export default function Hero() {
               </motion.div>
             </Link>
           </motion.div>
-
-          {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.9 }}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 max-w-4xl mx-auto px-4"
-          >
-            {[
-              { number: "500+", label: "Gyms Powered" },
-              { number: "1M+", label: "Members Managed" },
-              { number: "99.9%", label: "Uptime SLA" },
-            ].map((s, i) => (
-              <motion.div
-                key={i}
-                whileHover={{ scale: 1.05 }}
-                className="bg-gray-800/30 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-4 sm:p-6 hover:border-red-500/30 transition-all duration-300"
-              >
-                <div className="text-2xl sm:text-3xl md:text-4xl font-black text-red-500 mb-2">
-                  {s.number}
-                </div>
-                <div className="text-gray-400 font-medium text-sm sm:text-base">
-                  {s.label}
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
         </div>
       </motion.div>
 

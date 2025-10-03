@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
 import { api } from "@/trpc/provider";
 import { GymStatus } from "@prisma/client";
+import { useMemo } from "react";
 
 export function useGyms({
   page,
@@ -28,7 +28,7 @@ export function useGyms({
   const stats = useMemo(() => {
     const total = pagination?.total ?? 0;
     const pending = gyms.filter(
-      (g) => g.status === GymStatus.PENDING_APPROVAL
+      (g) => g.status === GymStatus.PENDING
     ).length;
     const active = gyms.filter((g) => g.status === GymStatus.ACTIVE).length;
     const suspended = gyms.filter(

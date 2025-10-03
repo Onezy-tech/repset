@@ -91,7 +91,7 @@ export class ErrorHandlingService {
             errorType: ErrorType.SUBSCRIPTION_SERVICE_UNAVAILABLE,
             timestamp: new Date(),
             retryable: true,
-            fallbackAction: 'default_to_pending_approval'
+            fallbackAction: 'default_to_pending'
         };
 
         logger.error('Subscription service unavailable - applying fallback logic', errorContext);
@@ -100,11 +100,11 @@ export class ErrorHandlingService {
             // Fallback: Default to pending approval with admin notification
             return {
                 success: true,
-                action: 'default_to_pending_approval',
+                action: 'default_to_pending',
                 requiresManualReview: true,
-                message: 'Subscription service unavailable. Gym registration set to pending approval for manual review.',
+                message: 'Subscription service unavailable. Gym registration set to pending for manual review.',
                 data: {
-                    gymStatus: 'PENDING_APPROVAL',
+                    gymStatus: 'PENDING',
                     requiresManualReview: true,
                     fallbackReason: 'subscription_service_unavailable'
                 }
@@ -148,7 +148,7 @@ export class ErrorHandlingService {
                 requiresManualReview: true,
                 message: 'Plan limits could not be determined. Registration allowed with manual review flag.',
                 data: {
-                    gymStatus: 'PENDING_APPROVAL',
+                    gymStatus: 'PENDING',
                     requiresManualReview: true,
                     fallbackReason: 'plan_limits_undetermined',
                     manualReviewRequired: true
@@ -199,7 +199,7 @@ export class ErrorHandlingService {
                 requiresManualReview: false,
                 message: 'Payment processing failed. Status maintained as pending with retry options available.',
                 data: {
-                    gymStatus: 'PENDING_APPROVAL',
+                    gymStatus: 'PENDING',
                     paymentRetryAvailable: true,
                     fallbackReason: 'payment_processing_failed',
                     retryConfig: {

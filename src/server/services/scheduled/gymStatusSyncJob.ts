@@ -187,7 +187,7 @@ export class GymStatusSyncJob {
                     (ps."trialStatus" = 'EXPIRED' AND g.status != 'EXPIRED')
                     OR
                     -- Case 5: No subscription but gym not pending approval
-                    (ps.id IS NULL AND g.status != 'PENDING_APPROVAL')
+                    (ps.id IS NULL AND g.status != 'PENDING')
                 )
             `;
 

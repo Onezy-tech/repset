@@ -105,7 +105,7 @@ export function useGymAccess({
           let redirectPath = '/gym/pending';
 
           switch (gym.status) {
-            case GymStatus.PENDING_APPROVAL:
+            case GymStatus.PENDING:
               redirectPath = '/gym/pending';
               break;
             case GymStatus.ON_TRIAL:

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import { GymStatus } from "@prisma/client";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { GymStatus } from "@prisma/client";
+import React, { useEffect, useMemo, useState } from "react";
 
 type Gym = {
   id: string;
@@ -31,7 +31,7 @@ const getStatusClasses = (status?: GymStatus) => {
   switch (status) {
     case GymStatus.ACTIVE:
       return "bg-green-500/20 text-green-400 border-green-500/30";
-    case GymStatus.PENDING_APPROVAL:
+    case GymStatus.PENDING:
       return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
     case GymStatus.SUSPENDED:
       return "bg-orange-500/20 text-orange-400 border-orange-500/30";
@@ -69,12 +69,12 @@ export const GymHeader: React.FC<Props> = ({
     !isClient || !d
       ? "—"
       : d.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        });
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
 
   // Derive metrics safely
   const totalMembers = useMemo(() => {

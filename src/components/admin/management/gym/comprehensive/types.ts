@@ -10,13 +10,14 @@ import {
   GymImage,
   GymPlan,
   GymRole,
-  GymStatus,
+
   GymSubscription,
   InviteStatus,
   MemberProfile,
   User,
   WorkingHour
 } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 
 // =====================================
 // Enhanced Gym Management Types

@@ -23,7 +23,7 @@
 
   - Modify `src/server/services/gym/createGym.ts` to integrate subscription validation
   - Add subscription status checking before gym creation in `createMinimalGym` function
-  - Implement logic to set appropriate gym status based on user's plan (PENDING_APPROVAL, ON_TRIAL, ACTIVE)
+  - Implement logic to set appropriate gym status based on user's plan (PENDING, ON_TRIAL, ACTIVE)
   - Add plan limit enforcement with clear error messages for limit exceeded scenarios
   - Write unit tests for enhanced gym creation logic
   - _Requirements: 1.1, 2.1, 2.2, 2.3_

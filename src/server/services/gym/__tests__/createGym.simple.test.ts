@@ -23,7 +23,7 @@ describe('Enhanced Gym Creation Service - Simple Tests', () => {
 
     it('should have proper gym status enum values', () => {
         // Verify that all required gym statuses are available
-        expect(GymStatus.PENDING_APPROVAL).toBeDefined();
+        expect(GymStatus.PENDING).toBeDefined();
         expect(GymStatus.ON_TRIAL).toBeDefined();
         expect(GymStatus.ACTIVE).toBeDefined();
     });

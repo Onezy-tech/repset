@@ -336,7 +336,7 @@ export function StreamlinedGymRegistrationForm() {
       {/* Network Status Indicator */}
       <NetworkStatus />
 
-      <div className="w-full px-6 py-12">
+      <div className="w-full px-3 py-12">
         <div className="mx-auto max-w-4xl">
           {/* Header Section */}
           <motion.div
@@ -372,10 +372,10 @@ export function StreamlinedGymRegistrationForm() {
             <form onSubmit={handleFormSubmit} className="space-y-8">
               {/* Gym Name Section */}
               <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-6">
-                <h3 className="text-white font-bold mb-4 flex items-center gap-2">
+                <div className="text-white font-bold mb-4 flex items-center gap-2">
                   <i className="ri-building-line text-red-400"></i>
                   Gym Information
-                </h3>
+                </div>
 
                 <div>
                   <label htmlFor="gymName" className="block text-white font-semibold text-sm mb-2">
@@ -406,11 +406,11 @@ export function StreamlinedGymRegistrationForm() {
 
               {/* Address & Location Section */}
               <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-white font-bold flex items-center gap-2">
+                <div className="mb-4">
+                  <div className="text-white font-bold flex items-center mb-2">
                     <i className="ri-map-pin-line text-red-400"></i>
                     Address & Location
-                  </h3>
+                  </div>
                   <button
                     type="button"
                     onClick={getCurrentLocation}
@@ -601,10 +601,10 @@ export function StreamlinedGymRegistrationForm() {
 
               {/* Contact Information Section */}
               <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-6">
-                <h3 className="text-white font-bold mb-4 flex items-center gap-2">
+                <div className="text-white font-bold mb-4 flex items-center gap-2">
                   <i className="ri-phone-line text-red-400"></i>
                   Contact Information
-                </h3>
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Phone Number */}

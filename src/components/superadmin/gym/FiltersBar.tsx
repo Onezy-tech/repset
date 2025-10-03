@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -9,9 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Filter } from "lucide-react";
-import { GymStatus } from "@prisma/client";
 import { cn } from "@/lib/utils";
+import { GymStatus } from "@prisma/client";
+import { Filter, Search } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export type Filters = { search: string; status: string };
 
@@ -57,7 +57,7 @@ export function FiltersBar({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value={GymStatus.PENDING_APPROVAL}>Pending</SelectItem>
+            <SelectItem value={GymStatus.PENDING}>Pending</SelectItem>
             <SelectItem value={GymStatus.ACTIVE}>Active</SelectItem>
             <SelectItem value={GymStatus.SUSPENDED}>Suspended</SelectItem>
             <SelectItem value={GymStatus.CLOSED}>Closed</SelectItem>

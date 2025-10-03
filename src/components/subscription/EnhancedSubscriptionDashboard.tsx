@@ -134,8 +134,8 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                 return <Badge variant="destructive">Expired</Badge>;
             case "SUSPENDED":
                 return <Badge variant="destructive" className="bg-orange-100 text-orange-800">Suspended</Badge>;
-            case "PENDING_APPROVAL":
-                return <Badge variant="secondary">Pending Approval</Badge>;
+            case "PENDING":
+                return <Badge variant="secondary">Pending </Badge>;
             default:
                 return <Badge variant="secondary">{status}</Badge>;
         }

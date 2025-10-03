@@ -17,7 +17,6 @@ import type { AmenityObject } from "@/server/utils/amenities-parser";
 import { api } from "@/trpc/provider";
 import { GymStatus } from "@prisma/client";
 import {
-  AlertCircle,
   AlertCircleIcon,
   AlertTriangle,
   ArrowLeft,
@@ -33,7 +32,7 @@ import {
   Star,
   UserCheck,
   Users,
-  XCircle,
+  XCircle
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -50,8 +49,8 @@ type StatusConfig = Record<
 >;
 
 const statusConfig: StatusConfig = {
-  [GymStatus.PENDING_APPROVAL]: {
-    label: "Pending Approval",
+  [GymStatus.PENDING]: {
+    label: "Pending ",
     color: "bg-yellow-100 text-yellow-800 border-yellow-200",
     icon: AlertTriangle,
   },
@@ -137,7 +136,7 @@ export default function SuperAdminGymDetailsPage() {
     if (!gym) return [];
     const actions: React.ReactNode[] = [];
 
-    if (gym.gym.status === GymStatus.PENDING_APPROVAL) {
+    if (gym.gym.status === GymStatus.PENDING) {
       actions.push(
         <Button
           key="approve"

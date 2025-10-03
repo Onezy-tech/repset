@@ -4,7 +4,7 @@
  */
 
 import { prisma } from "@/db";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 
 export interface GymAccessResult {
@@ -38,7 +38,7 @@ export async function checkGymAccess(gymId: string): Promise<GymAccessResult> {
       gym: {
         id: gymId,
         name: "Unknown",
-        status: GymStatus.PENDING_APPROVAL,
+        status: GymStatus.PENDING,
         slug: "",
       },
       hasAccess: false,
@@ -79,7 +79,7 @@ export async function checkGymAccess(gymId: string): Promise<GymAccessResult> {
  */
 function getAccessDeniedReason(status: GymStatus): string {
   switch (status) {
-    case GymStatus.PENDING_APPROVAL:
+    case GymStatus.PENDING:
       return "This gym is pending approval and not yet accessible";
     case GymStatus.ON_TRIAL:
       return "This gym is on trial and has full access";

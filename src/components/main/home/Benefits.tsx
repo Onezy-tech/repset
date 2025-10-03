@@ -181,30 +181,6 @@ export default function Benefits() {
                 </motion.div>
               ))}
             </div>
-
-            {/* Stats */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="grid grid-cols-3 gap-3 sm:gap-6"
-            >
-              {Object.entries(benefits[activeTab]?.stats || {}).map(
-                ([key, value], index) => (
-                  <div
-                    key={index}
-                    className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 rounded-xl p-3 sm:p-4 text-center hover:border-red-500/30 transition-colors duration-300"
-                  >
-                    <div className="text-xl sm:text-2xl lg:text-3xl font-black text-red-500 mb-1">
-                      {value}
-                    </div>
-                    <div className="text-gray-400 text-xs sm:text-sm capitalize">
-                      {key}
-                    </div>
-                  </div>
-                )
-              )}
-            </motion.div>
           </div>
 
           {/* Image */}

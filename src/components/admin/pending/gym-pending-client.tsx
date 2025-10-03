@@ -2,7 +2,7 @@
 import { api } from "@/trpc";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getRazorpayClientConfig, logClientConfig } from "../../../lib/utils/clientConfig";
 import { logRazorpayConfigStatus, validateClientRazorpayConfig } from "../../../lib/utils/razorpayValidation";
@@ -20,7 +20,7 @@ interface GymData {
   id: string;
   name: string;
   city: string;
-  status: "PENDING_APPROVAL" | "ON_TRIAL" | "ACTIVE" | "SUSPENDED" | "EXPIRED" | "CLOSED";
+  status: "PENDING" | "ON_TRIAL" | "ACTIVE" | "SUSPENDED" | "EXPIRED" | "CLOSED";
   completeness: number;
   hasActiveSubscription: boolean;
   paymentStatus: string | null;
@@ -165,7 +165,7 @@ export default function GymPendingClient() {
         "success",
         "🎉 Congratulations! Your gym has been approved!"
       );
-      
+
       // Automatically redirect to dashboard after a short delay
       setTimeout(() => {
         router.push(`/${gymData.id}/admin/dashboard`);
@@ -216,7 +216,7 @@ export default function GymPendingClient() {
       // Specifically invalidate gym.byId queries which are used by useGymAccess
       await utils.gym.byId.invalidate();
       await refetch();
-      
+
       // Small delay to ensure cache updates propagate
       setTimeout(() => {
         router.refresh();
@@ -330,14 +330,14 @@ export default function GymPendingClient() {
                 "success",
                 "🎉 Payment successful! Your gym has been submitted for approval and will be reviewed within 24-48 hours."
               );
-              
+
               // Invalidate all relevant tRPC caches and refetch
               await utils.gym.invalidate();
               await utils.platform.subscription.invalidate();
               // Specifically invalidate gym.byId queries which are used by useGymAccess
               await utils.gym.byId.invalidate();
               await refetch();
-              
+
               // Small delay to ensure cache updates propagate
               setTimeout(() => {
                 router.refresh();
@@ -434,7 +434,7 @@ export default function GymPendingClient() {
       case "CLOSED":
         return "Closed";
       default:
-        return "Pending Approval";
+        return "Pending ";
     }
   };
 
@@ -494,7 +494,7 @@ export default function GymPendingClient() {
   }
 
   return (
-    <div className="relative min-h-screen bg-gray-950 text-white">
+    <div className="relative min-h-screen bg-gray-950 text-white overflow-x-hidden">
       {/* Toast */}
       {showToast.show && (
         <motion.div
@@ -544,7 +544,7 @@ export default function GymPendingClient() {
               <i className="ri-error-warning-line text-amber-400 text-xl"></i>
             </div>
             <h1 className="text-3xl md:text-4xl font-bold">
-              Your gym is {`${gymData.status}`}
+              Your gym is {getStatusText(gymData.status)}
             </h1>
             <button
               onClick={() => refetch()}
@@ -577,7 +577,7 @@ export default function GymPendingClient() {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div>
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
             {/* Step 1: Subscription & Payment */}
@@ -961,146 +961,8 @@ export default function GymPendingClient() {
               </div>
             </motion.div>
           </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Support Card */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4 }}
-              className="bg-gray-900 rounded-xl p-6 border border-gray-800"
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-5 h-5 flex items-center justify-center">
-                  <i className="ri-question-line text-blue-400"></i>
-                </div>
-                <h3 className="font-bold">Need Help?</h3>
-              </div>
-              <p className="text-gray-400 text-sm mb-4">
-                We respond within one business day to all support requests.
-              </p>
-              <div className="space-y-3">
-                <button
-                  onClick={handleSupportTicket}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg font-medium flex items-center gap-2 transition-colors"
-                >
-                  <div className="w-4 h-4 flex items-center justify-center">
-                    <i className="ri-message-3-line"></i>
-                  </div>
-                  Create Support Ticket
-                </button>
-                <a
-                  href="tel:+911234567890"
-                  className="w-full bg-gray-800 hover:bg-gray-700 text-white py-2 px-4 rounded-lg font-medium flex items-center gap-2 transition-colors"
-                >
-                  <div className="w-4 h-4 flex items-center justify-center">
-                    <i className="ri-phone-line"></i>
-                  </div>
-                  Call Support
-                </a>
-              </div>
-            </motion.div>
-
-            {/* Progress Card */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.5 }}
-              className="bg-gray-900 rounded-xl p-6 border border-gray-800"
-            >
-              <h3 className="font-bold mb-4">Setup Progress</h3>
-              <div className="space-y-4">
-                <div className="flex justify-between text-sm">
-                  <span>Profile Complete</span>
-                  <span>{gymData.completeness}%</span>
-                </div>
-                <div className="w-full bg-gray-800 rounded-full h-2">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${gymData.completeness}%` }}
-                    transition={{ duration: 1, delay: 0.5 }}
-                    className={`h-2 rounded-full ${gymData.completeness >= 100
-                      ? "bg-green-600"
-                      : gymData.completeness >= 75
-                        ? "bg-blue-600"
-                        : "bg-red-600"
-                      }`}
-                  />
-                </div>
-
-                {/* Progress Steps */}
-                <div className="space-y-2 text-xs">
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={`w-2 h-2 rounded-full ${gymData.hasActiveSubscription
-                        ? "bg-green-400"
-                        : "bg-gray-600"
-                        }`}
-                    />
-                    <span
-                      className={
-                        gymData.hasActiveSubscription
-                          ? "text-green-400"
-                          : "text-gray-400"
-                      }
-                    >
-                      Subscription Active
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={`w-2 h-2 rounded-full ${gymData.status === "ON_TRIAL"
-                        ? "bg-blue-400"
-                        : gymData.status === "PENDING_APPROVAL" ||
-                          gymData.status === "ACTIVE"
-                          ? "bg-blue-400"
-                          : "bg-gray-600"
-                        }`}
-                    />
-                    <span
-                      className={
-                        gymData.status === "ON_TRIAL"
-                          ? "text-blue-400"
-                          : gymData.status === "PENDING_APPROVAL" ||
-                            gymData.status === "ACTIVE"
-                            ? "text-blue-400"
-                            : "text-gray-400"
-                      }
-                    >
-                      {gymData.status === "ON_TRIAL" ? "Trial Active" : "Under Review"}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={`w-2 h-2 rounded-full ${gymData.status === "ACTIVE"
-                        ? "bg-green-400"
-                        : "bg-gray-600"
-                        }`}
-                    />
-                    <span
-                      className={
-                        gymData.status === "ACTIVE"
-                          ? "text-green-400"
-                          : "text-gray-400"
-                      }
-                    >
-                      Approved & Active
-                    </span>
-                  </div>
-                </div>
-
-                <div className="text-xs text-gray-400 pt-2 border-t border-gray-800">
-                  {gymData.completeness >= 100
-                    ? "Profile complete! Waiting for approval."
-                    : "Complete your profile to speed up the review process."}
-                </div>
-              </div>
-            </motion.div>
-          </div>
         </div>
       </div>
-
       {/* Debug Component */}
       <RazorpayDebug />
     </div>

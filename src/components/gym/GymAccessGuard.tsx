@@ -1,10 +1,10 @@
 "use client";
 
-import { useGymAccess } from "@/hooks/useGymAccess";
 import { FullscreenLoader } from "@/components/ui/UnifiedLoader";
-import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useGymAccess } from "@/hooks/useGymAccess";
 import { GymStatus } from "@prisma/client";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface GymAccessGuardProps {
   gymId: string;
@@ -22,7 +22,7 @@ export function GymAccessGuard({
 }: GymAccessGuardProps) {
   const router = useRouter();
   const [userDismissedError, setUserDismissedError] = useState(false);
-  
+
   const { isLoading, hasAccess, error, gymStatus, gymName } = useGymAccess({
     gymId,
     redirectOnDenied: allowRedirection,
@@ -31,7 +31,7 @@ export function GymAccessGuard({
 
   // Automatically redirect pending gyms to the pending page
   useEffect(() => {
-    if (!isLoading && !hasAccess && gymStatus === GymStatus.PENDING_APPROVAL && !userDismissedError) {
+    if (!isLoading && !hasAccess && gymStatus === GymStatus.PENDING && !userDismissedError) {
       router.push(`/gym/pending?gymId=${gymId}`);
     }
   }, [isLoading, hasAccess, gymStatus, gymId, router, userDismissedError]);
@@ -40,7 +40,7 @@ export function GymAccessGuard({
   if (isLoading) {
     return (
       fallback || (
-        <FullscreenLoader 
+        <FullscreenLoader
           customText="Checking gym access..."
           textType="loading"
           duration={0}
@@ -50,9 +50,9 @@ export function GymAccessGuard({
   }
 
   // Show loading state for pending gyms being redirected
-  if (!hasAccess && gymStatus === GymStatus.PENDING_APPROVAL && !userDismissedError) {
+  if (!hasAccess && gymStatus === GymStatus.PENDING && !userDismissedError) {
     return (
-      <FullscreenLoader 
+      <FullscreenLoader
         customText="Redirecting to pending page..."
         textType="loading"
         duration={0}
@@ -71,7 +71,7 @@ export function GymAccessGuard({
             <p className="text-red-400 mb-4">Unable to verify gym access</p>
             <p className="text-gray-400 text-sm mb-6">{error}</p>
           </div>
-          
+
           <div className="space-y-3">
             <button
               onClick={() => window.location.reload()}
@@ -80,17 +80,17 @@ export function GymAccessGuard({
               <i className="ri-refresh-line mr-2"></i>
               Retry
             </button>
-            
+
             <button
               onClick={() => setUserDismissedError(true)}
               className="w-full px-4 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-colors"
             >
               Continue Anyway
             </button>
-            
+
             <button
               onClick={() => {
-                if (gymStatus === GymStatus.PENDING_APPROVAL) {
+                if (gymStatus === GymStatus.PENDING) {
                   router.push(`/gym/pending?gymId=${gymId}`);
                 } else {
                   router.push('/dashboard');
@@ -107,10 +107,10 @@ export function GymAccessGuard({
   }
 
   // Show access denied state with user controls (but skip for pending gyms as they auto-redirect)
-  if (!hasAccess && !userDismissedError && gymStatus !== GymStatus.PENDING_APPROVAL) {
+  if (!hasAccess && !userDismissedError && gymStatus !== GymStatus.PENDING) {
     const getStatusMessage = () => {
       switch (gymStatus as GymStatus) {
-        case GymStatus.PENDING_APPROVAL:
+        case GymStatus.PENDING:
           return 'This gym is pending approval';
         case GymStatus.SUSPENDED:
           return 'This gym is currently suspended';
@@ -130,7 +130,7 @@ export function GymAccessGuard({
             <p className="text-yellow-400 mb-2">{getStatusMessage()}</p>
             {gymName && <p className="text-gray-400 text-sm mb-6">Gym: {gymName}</p>}
           </div>
-          
+
           <div className="space-y-3">
             <button
               onClick={() => window.location.reload()}
@@ -139,17 +139,17 @@ export function GymAccessGuard({
               <i className="ri-refresh-line mr-2"></i>
               Retry
             </button>
-            
+
             <button
               onClick={() => setUserDismissedError(true)}
               className="w-full px-4 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-colors"
             >
               Continue Anyway
             </button>
-            
+
             <button
               onClick={() => {
-                if ((gymStatus as GymStatus) === GymStatus.PENDING_APPROVAL) {
+                if ((gymStatus as GymStatus) === GymStatus.PENDING) {
                   router.push(`/gym/pending?gymId=${gymId}`);
                 } else {
                   router.push('/dashboard');

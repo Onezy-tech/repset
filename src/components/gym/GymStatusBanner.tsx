@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertCircle, CheckCircle, XCircle, Shield } from "lucide-react";
 import { GymStatus } from "@prisma/client";
+import { AlertCircle, CheckCircle, Shield, XCircle } from "lucide-react";
 import { Alert, AlertDescription } from "../ui/alert";
 
 interface GymStatusBannerProps {
@@ -21,11 +21,11 @@ export function GymStatusBanner({ status, gymName, className }: GymStatusBannerP
           description: "This gym is fully operational and accessible.",
           className: "border-green-200 bg-green-50 text-green-800",
         };
-      case GymStatus.PENDING_APPROVAL:
+      case GymStatus.PENDING:
         return {
           icon: AlertCircle,
           variant: "destructive" as const,
-          title: "Pending Approval",
+          title: "Pending ",
           description: "This gym is awaiting approval and is not yet accessible.",
           className: "border-yellow-200 bg-yellow-50 text-yellow-800",
         };
