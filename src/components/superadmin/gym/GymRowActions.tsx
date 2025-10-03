@@ -6,9 +6,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CheckCircle, Pause, MoreHorizontal } from "lucide-react";
 import { Gym } from "@/types/types";
 import { GymStatus } from "@prisma/client";
+import { CheckCircle, MoreHorizontal, Pause } from "lucide-react";
 
 export function GymRowActions({
   gym,
@@ -27,7 +27,7 @@ export function GymRowActions({
     cls: string;
   }> = [];
 
-  if (gym.status === GymStatus.PENDING_APPROVAL) {
+  if (gym.status === GymStatus.PENDING) {
     actions.push({
       key: "approve",
       label: "Approve",

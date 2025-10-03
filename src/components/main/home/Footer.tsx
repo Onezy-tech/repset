@@ -127,39 +127,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Newsletter Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="py-6 sm:py-8 border-t border-gray-800/50"
-        >
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
-              <h3 className="text-white font-bold text-lg sm:text-xl mb-2">
-                Stay Updated
-              </h3>
-              <p className="text-gray-400 text-sm sm:text-base">
-                Get the latest features and fitness industry insights.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="bg-gray-800/50 border border-gray-700/50 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-red-500/50 transition-colors duration-300 w-full sm:w-80"
-              />
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-3 rounded-lg font-bold transition-all duration-300 whitespace-nowrap"
-              >
-                Subscribe
-              </motion.button>
-            </div>
-          </div>
-        </motion.div>
-
         {/* Bottom Bar */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -169,17 +136,8 @@ export default function Footer() {
         >
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="text-gray-400 text-sm text-center sm:text-left">
-              © 2024 Repset. All rights reserved. Built for the future of
+              © 2025 Repset. All rights reserved. Built for the future of
               fitness.
-            </div>
-            <div className="flex items-center gap-6 text-sm">
-              <span className="text-gray-400">
-                Trusted by 500+ gyms worldwide
-              </span>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-gray-400">All systems operational</span>
-              </div>
             </div>
           </div>
         </motion.div>

@@ -39,23 +39,16 @@ export default function RegisterGymLayout({
             </p>
             <div className="flex items-center justify-center gap-6">
               <a
-                href="mailto:support@repset.com"
-                className="text-gray-400 hover:text-red-400 transition-colors duration-200 flex items-center gap-2"
+                href="mailto:repset.onezy@gmail.com"
+                className="text-gray-400 hover:text-red-400 transition-colors duration-200 flex items-center"
               >
-                <i className="ri-mail-line"></i>
-                support@repset.com
-              </a>
-              <a
-                href="tel:+1-555-0123"
-                className="text-gray-400 hover:text-red-400 transition-colors duration-200 flex items-center gap-2"
-              >
-                <i className="ri-phone-line"></i>
-                +1 (555) 012-3456
+                <i className="ri-mail-line pr-1"></i>
+                repset.onezy@gmail.com
               </a>
             </div>
             <div className="mt-6 pt-6 border-t border-gray-800">
               <p className="text-gray-500 text-xs">
-                © 2024 Repset. All rights reserved. | Privacy Policy | Terms of
+                © 2025 Repset. All rights reserved. | Privacy Policy | Terms of
                 Service
               </p>
             </div>

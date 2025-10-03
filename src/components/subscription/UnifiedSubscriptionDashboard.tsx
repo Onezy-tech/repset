@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/trpc";
 import { format } from "date-fns";
@@ -20,7 +19,6 @@ import {
     ExternalLink,
     Plus,
     RefreshCw,
-    Settings,
     TrendingUp,
     Users,
     X,
@@ -159,8 +157,8 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
                 return <Badge variant="destructive">Expired</Badge>;
             case "SUSPENDED":
                 return <Badge variant="destructive" className="bg-orange-100 text-orange-800">Suspended</Badge>;
-            case "PENDING_APPROVAL":
-                return <Badge variant="secondary">Pending Approval</Badge>;
+            case "PENDING":
+                return <Badge variant="secondary">Pending </Badge>;
             default:
                 return <Badge variant="secondary">{status}</Badge>;
         }
@@ -583,22 +581,22 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
                             <div>
                                 <DialogTitle>Complete Payment</DialogTitle>
                                 <DialogDescription>
-                                    {subscription?.trialStatus === "ACTIVE" 
+                                    {subscription?.trialStatus === "ACTIVE"
                                         ? "Convert your trial to an active subscription"
                                         : "Activate your subscription"
                                     }
                                 </DialogDescription>
                             </div>
-                            <Button 
-                                variant="ghost" 
-                                size="sm" 
+                            <Button
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => setShowDirectPayment(false)}
                             >
                                 <X className="h-4 w-4" />
                             </Button>
                         </div>
                     </DialogHeader>
-                    
+
                     {subscription && (
                         <RazorpayPaymentForm
                             subscriptionId={subscription.id}

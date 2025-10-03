@@ -5,7 +5,7 @@ import {
   staggerContainer,
   staggerItem,
 } from "@/lib/motion-config";
-import { GymStatus } from "@/types/types";
+import { GymStatus } from "@prisma/client";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -57,13 +57,13 @@ export default function GymSwitcher({
       ? open
         ? "bg-green-500"
         : "bg-yellow-500"
-      : status === GymStatus.PENDING_APPROVAL
-      ? "bg-amber-500"
-      : status === GymStatus.SUSPENDED
-      ? "bg-orange-500"
-      : status === GymStatus.CLOSED
-      ? "bg-red-500"
-      : "bg-gray-500";
+      : status === GymStatus.PENDING
+        ? "bg-amber-500"
+        : status === GymStatus.SUSPENDED
+          ? "bg-orange-500"
+          : status === GymStatus.CLOSED
+            ? "bg-red-500"
+            : "bg-gray-500";
 
   // Lightweight skeleton if list is empty and nothing selected yet
   if (!items.length && !selected) {
@@ -170,11 +170,10 @@ export default function GymSwitcher({
                         setIsOpen(false);
                         setSearch("");
                       }}
-                      className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition ${
-                        g.id === selectedGymId
-                          ? "border border-red-500/30 bg-red-500/15"
-                          : "hover:bg-white/[0.06]"
-                      }`}
+                      className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition ${g.id === selectedGymId
+                        ? "border border-red-500/30 bg-red-500/15"
+                        : "hover:bg-white/[0.06]"
+                        }`}
                       role="option"
                       aria-selected={g.id === selectedGymId}
                     >
@@ -184,8 +183,8 @@ export default function GymSwitcher({
                           alt={g.name}
                           className="h-8 w-8 rounded-md object-cover"
                           onError={(e) =>
-                            ((e.target as HTMLImageElement).src =
-                              "/gym-placeholder.svg")
+                          ((e.target as HTMLImageElement).src =
+                            "/gym-placeholder.svg")
                           }
                         />
                         <span

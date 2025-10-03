@@ -408,7 +408,7 @@ export class GymStatusManagementService {
 
         // Default case - subscription inactive
         return {
-            gymStatus: GymStatus.PENDING_APPROVAL,
+            gymStatus: GymStatus.PENDING,
             reason: "Subscription inactive",
         };
     }
@@ -444,7 +444,7 @@ export class GymStatusManagementService {
                     };
                 } else {
                     return {
-                        gymStatus: GymStatus.PENDING_APPROVAL,
+                        gymStatus: GymStatus.PENDING,
                         reason: "Trial converted but subscription not yet active",
                     };
                 }
@@ -457,7 +457,7 @@ export class GymStatusManagementService {
 
             default:
                 return {
-                    gymStatus: GymStatus.PENDING_APPROVAL,
+                    gymStatus: GymStatus.PENDING,
                     reason: "Unknown trial status",
                 };
         }
@@ -671,7 +671,7 @@ export class GymStatusManagementService {
             let reason: string;
 
             if (!subscription) {
-                targetStatus = GymStatus.PENDING_APPROVAL;
+                targetStatus = GymStatus.PENDING;
                 reason = "No active subscription found";
             } else {
                 const statusResult = this.determineGymStatus(
@@ -776,7 +776,7 @@ export class GymStatusManagementService {
                 // No subscription - set gyms to pending approval
                 return await this.updateGymStatusForAdmin({
                     adminProfileId,
-                    newStatus: GymStatus.PENDING_APPROVAL,
+                    newStatus: GymStatus.PENDING,
                     reason: "No active subscription found",
                 });
             }

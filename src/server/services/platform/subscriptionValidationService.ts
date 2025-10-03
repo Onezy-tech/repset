@@ -487,7 +487,7 @@ export class SubscriptionValidationService {
                         deletedAt: null,
                         // Count gyms with statuses that count against the limit
                         status: {
-                            in: [GymStatus.PENDING_APPROVAL, GymStatus.ON_TRIAL, GymStatus.ACTIVE]
+                            in: [GymStatus.PENDING, GymStatus.ON_TRIAL, GymStatus.ACTIVE]
                         }
                     }
                 });

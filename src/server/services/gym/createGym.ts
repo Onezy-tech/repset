@@ -246,8 +246,8 @@ async function performMinimalGymCreation(
     let gymStatus: GymStatus;
     if (!gymCreationPermission.hasActivePlan) {
       // No plan - gym goes to pending approval
-      gymStatus = GymStatus.PENDING_APPROVAL;
-      console.log(`[createMinimalGym] No active plan - setting gym status to PENDING_APPROVAL`);
+      gymStatus = GymStatus.PENDING;
+      console.log(`[createMinimalGym] No active plan - setting gym status to PENDING`);
     } else if (gymCreationPermission.planType === 'trial') {
       // Trial plan - gym gets trial status
       gymStatus = GymStatus.ON_TRIAL;
@@ -258,8 +258,8 @@ async function performMinimalGymCreation(
       console.log(`[createMinimalGym] Active plan detected - setting gym status to ACTIVE`);
     } else {
       // Fallback to pending approval
-      gymStatus = GymStatus.PENDING_APPROVAL;
-      console.log(`[createMinimalGym] Unknown plan type - defaulting to PENDING_APPROVAL`);
+      gymStatus = GymStatus.PENDING;
+      console.log(`[createMinimalGym] Unknown plan type - defaulting to PENDING`);
     }
 
     // 5) create the Gym with minimal data and appropriate status
@@ -390,7 +390,7 @@ async function performMinimalGymCreation(
   let message: string;
   let requiresPayment: boolean;
 
-  if (result.gym.status === GymStatus.PENDING_APPROVAL) {
+  if (result.gym.status === GymStatus.PENDING) {
     redirectTo = '/gym/pending';
     message = 'Gym registered successfully! Please select a plan to activate your gym.';
     requiresPayment = true;
@@ -499,13 +499,13 @@ export async function createGym(
     // 4) Determine gym status based on subscription context
     let gymStatus: GymStatus;
     if (!gymCreationPermission.hasActivePlan) {
-      gymStatus = GymStatus.PENDING_APPROVAL;
+      gymStatus = GymStatus.PENDING;
     } else if (gymCreationPermission.planType === 'trial') {
       gymStatus = GymStatus.ON_TRIAL;
     } else if (gymCreationPermission.planType === 'active') {
       gymStatus = GymStatus.ACTIVE;
     } else {
-      gymStatus = GymStatus.PENDING_APPROVAL;
+      gymStatus = GymStatus.PENDING;
     }
 
     // 5) create the Gym with working hours and amenities as JSON
@@ -628,7 +628,7 @@ export async function createGym(
   let message: string;
   let requiresPayment: boolean;
 
-  if (result.gym.status === GymStatus.PENDING_APPROVAL) {
+  if (result.gym.status === GymStatus.PENDING) {
     redirectTo = '/gym/pending';
     message = 'Gym registered successfully! Please select a plan to activate your gym.';
     requiresPayment = true;

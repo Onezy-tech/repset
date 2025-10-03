@@ -84,14 +84,14 @@ describe('Enhanced Gym Creation Service', () => {
             timezone: 'America/New_York'
         };
 
-        it('should create gym with PENDING_APPROVAL status when user has no plan', async () => {
+        it('should create gym with PENDING status when user has no plan', async () => {
             // Arrange
             const mockAdminProfile = { id: 'admin-123', userId: 'user-123' };
             const mockGym = {
                 id: 'gym-123',
                 name: 'Test Gym',
                 slug: 'test-gym',
-                status: GymStatus.PENDING_APPROVAL,
+                status: GymStatus.PENDING,
                 createdAt: new Date(),
                 creatorId: 'admin-123'
             };
@@ -384,7 +384,7 @@ describe('Enhanced Gym Creation Service', () => {
                 id: 'gym-123',
                 name: 'Test Gym',
                 slug: 'test-gym-1', // Should get incremented slug
-                status: GymStatus.PENDING_APPROVAL,
+                status: GymStatus.PENDING,
                 createdAt: new Date(),
                 creatorId: 'admin-123'
             };

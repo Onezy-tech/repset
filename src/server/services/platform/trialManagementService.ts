@@ -906,7 +906,7 @@ export class TrialManagementService {
                         statusReason = `Trial expired: ${update.reason}`;
                         break;
                     default:
-                        gymStatus = GymStatus.PENDING_APPROVAL;
+                        gymStatus = GymStatus.PENDING;
                         statusReason = `Trial status unknown: ${update.reason}`;
                 }
 

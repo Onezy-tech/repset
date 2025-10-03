@@ -248,7 +248,7 @@ export class MultiGymManagementService {
         } else if (subscription.status === SubscriptionStatus.ACTIVE) {
             inheritedStatus = GymStatus.ACTIVE; // Active subscriptions get "active" status
         } else {
-            inheritedStatus = GymStatus.PENDING_APPROVAL;
+            inheritedStatus = GymStatus.PENDING;
         }
 
         // Log successful eligibility check
@@ -916,7 +916,7 @@ export class MultiGymManagementService {
             gymStatus = GymStatus.EXPIRED;
             reason = "Subscription expired or cancelled";
         } else {
-            gymStatus = GymStatus.PENDING_APPROVAL;
+            gymStatus = GymStatus.PENDING;
             reason = "Subscription inactive";
         }
 

@@ -2,7 +2,7 @@ import { GymStatus } from "@prisma/client";
 import { AlertCircle, AlertTriangle, CheckCircle, Clock, Pause, XCircle } from "lucide-react";
 
 export const statusConfig = {
-  [GymStatus.PENDING_APPROVAL]: {
+  [GymStatus.PENDING]: {
     label: "Pending",
     badgeClass: "border-yellow-300 text-yellow-300",
     icon: AlertTriangle,

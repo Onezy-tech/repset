@@ -539,7 +539,7 @@ model Gym {
   coverImageUrl          String? // Cover image URL from UploadThing
   workingHours           Json? // Operating hours as JSON object: [{day: string, openTime: string, closeTime: string, isOpen: boolean}]
   amenitiesJson          Json? // Amenities as JSON array of strings
-  status                 GymStatus               @default(PENDING_APPROVAL) // Current operational status
+  status                 GymStatus               @default(PENDING) // Current operational status
   deletedAt              DateTime? // Soft delete timestamp (if deleted)
   deletedByAdminId       String? // Admin who deleted this gym
   creatorId              String // Admin who created this gym
@@ -567,17 +567,17 @@ model Gym {
   StaffPaymentRecord     StaffPaymentRecord[]
 
   // Migration system relations
-  migrationRequests  MigrationRequest[] // Migration requests targeting this gym
-  
+  migrationRequests MigrationRequest[] // Migration requests targeting this gym
+
   // Enhanced Bridge system relations
-  bridgeDeployment BridgeDeployment? // Enhanced bridge deployment for this gym
-  bridgeDevices    BridgeDevice[]    // Bridge devices connected to this gym
+  bridgeDeployment     BridgeDeployment? // Enhanced bridge deployment for this gym
+  bridgeDevices        BridgeDevice[] // Bridge devices connected to this gym
   installationCommands InstallationCommand[] // Installation commands for this gym
-  
+
   // Installation telemetry and monitoring relations
   installationTelemetry InstallationTelemetry[] // Telemetry data for installations
-  installationProgress  InstallationProgress[]  // Real-time installation progress
-  installationMetrics   InstallationMetrics[]   // Installation analytics and metrics
+  installationProgress  InstallationProgress[] // Real-time installation progress
+  installationMetrics   InstallationMetrics[] // Installation analytics and metrics
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -586,7 +586,7 @@ model Gym {
 
 // Possible operational statuses for a gym
 enum GymStatus {
-  PENDING_APPROVAL // Newly created, awaiting platform approval
+  PENDING // Newly created, awaiting platform approval
   ON_TRIAL // Gym is in trial period
   ACTIVE // Fully operational
   SUSPENDED // Temporarily inactive due to policy violations or payment issues
@@ -1500,18 +1500,17 @@ model Attendance {
   @@index([checkInAt]) // Optimize time-based attendance queries for charts
 }
 
-
 // Model to store fingerprint templates and associate them with users
 model FingerprintEnrollment {
-  id             String @id @default(cuid())
+  id             String           @id @default(cuid())
   userId         String // User who owns this fingerprint
-  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   gymId          String // Gym where this fingerprint is enrolled
-  gym            Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  gym            Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
   deploymentId   String // Bridge deployment that enrolled this fingerprint
   deployment     BridgeDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
   bridgeDeviceId String // Bridge device that enrolled this fingerprint
-  bridgeDevice   BridgeDevice @relation("BridgeDeviceFingerprintEnrollments", fields: [bridgeDeviceId], references: [id], onDelete: Cascade)
+  bridgeDevice   BridgeDevice     @relation("BridgeDeviceFingerprintEnrollments", fields: [bridgeDeviceId], references: [id], onDelete: Cascade)
 
   // Fingerprint data
   externalUserId      String // Hardware-specific user ID (from fingerprint device)
@@ -1787,14 +1786,14 @@ model BridgeDevice {
   capabilities    Json?
   status          DeviceStatus     @default(DISCOVERED)
   lastSeen        DateTime?        @map("last_seen")
-  
+
   // Gym relation
-  gymId           String           @map("gym_id")
-  gym             Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  
+  gymId String @map("gym_id")
+  gym   Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
   // Relations
-  attendances              Attendance[]             @relation("BridgeDeviceAttendance")
-  fingerprintEnrollments   FingerprintEnrollment[]  @relation("BridgeDeviceFingerprintEnrollments")
+  attendances            Attendance[]            @relation("BridgeDeviceAttendance")
+  fingerprintEnrollments FingerprintEnrollment[] @relation("BridgeDeviceFingerprintEnrollments")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1902,21 +1901,21 @@ enum InstallationLogStatus {
 
 // Installation commands for automated bridge installation
 model InstallationCommand {
-  id               String                     @id @default(cuid())
-  gymId            String                     @map("gym_id")
-  gym              Gym                        @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  pairCode         String                     @map("pair_code")
-  platformEndpoint String                     @map("platform_endpoint")
-  signature        String                     @map("signature")
-  nonce            String                     @unique @map("nonce")
+  id               String                    @id @default(cuid())
+  gymId            String                    @map("gym_id")
+  gym              Gym                       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  pairCode         String                    @map("pair_code")
+  platformEndpoint String                    @map("platform_endpoint")
+  signature        String                    @map("signature")
+  nonce            String                    @unique @map("nonce")
   status           InstallationCommandStatus @default(ACTIVE)
-  expiresAt        DateTime                   @map("expires_at")
-  usedAt           DateTime?                  @map("used_at")
-  ipAddress        String?                    @map("ip_address")
-  userAgent        String?                    @map("user_agent")
+  expiresAt        DateTime                  @map("expires_at")
+  usedAt           DateTime?                 @map("used_at")
+  ipAddress        String?                   @map("ip_address")
+  userAgent        String?                   @map("user_agent")
 
   // Relations
-  logs InstallationLog[]
+  logs      InstallationLog[]
   telemetry InstallationTelemetry[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -1932,16 +1931,16 @@ model InstallationCommand {
 
 // Installation logs for tracking installation progress
 model InstallationLog {
-  id                   String                @id @default(cuid())
+  id                    String                @id @default(cuid())
   installationCommandId String                @map("installation_command_id")
   installationCommand   InstallationCommand   @relation(fields: [installationCommandId], references: [id], onDelete: Cascade)
-  gymId                String                @map("gym_id")
-  step                 InstallationStep
-  status               InstallationLogStatus
-  message              String
-  errorDetails         String?               @map("error_details")
-  systemInfo           Json?                 @map("system_info")
-  timestamp            DateTime              @default(now())
+  gymId                 String                @map("gym_id")
+  step                  InstallationStep
+  status                InstallationLogStatus
+  message               String
+  errorDetails          String?               @map("error_details")
+  systemInfo            Json?                 @map("system_info")
+  timestamp             DateTime              @default(now())
 
   @@index([installationCommandId])
   @@index([gymId])
@@ -1954,21 +1953,21 @@ model InstallationLog {
 
 // Installation telemetry for comprehensive monitoring and analytics
 model InstallationTelemetry {
-  id                   String   @id @default(cuid())
-  installationCommandId String?  @map("installation_command_id")
+  id                    String               @id @default(cuid())
+  installationCommandId String?              @map("installation_command_id")
   installationCommand   InstallationCommand? @relation(fields: [installationCommandId], references: [id], onDelete: Cascade)
-  
-  installationId       String   @map("installation_id") // Unique ID for each installation attempt
-  gymId                String   @map("gym_id")
-  gym                  Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  
-  eventType            String   @map("event_type") // TelemetryInitialized, StepPerformance, DownloadMetrics, etc.
-  timestamp            DateTime
-  data                 Json     // Flexible JSON data for different event types
-  critical             Boolean  @default(false) // Whether this is a critical event
-  
-  createdAt            DateTime @default(now()) @map("created_at")
-  
+
+  installationId String @map("installation_id") // Unique ID for each installation attempt
+  gymId          String @map("gym_id")
+  gym            Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  eventType String   @map("event_type") // TelemetryInitialized, StepPerformance, DownloadMetrics, etc.
+  timestamp DateTime
+  data      Json // Flexible JSON data for different event types
+  critical  Boolean  @default(false) // Whether this is a critical event
+
+  createdAt DateTime @default(now()) @map("created_at")
+
   @@index([installationId])
   @@index([gymId])
   @@index([eventType])
@@ -1981,25 +1980,25 @@ model InstallationTelemetry {
 
 // Installation progress tracking for real-time monitoring
 model InstallationProgress {
-  id               String   @id @default(cuid())
-  installationId   String   @map("installation_id")
-  gymId            String   @map("gym_id")
-  gym              Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  
-  timestamp        DateTime
-  step             String   // Step name
-  stepNumber       Int      @map("step_number")
-  totalSteps       Int      @map("total_steps")
-  status           String   // In Progress, Completed, Failed
-  percentComplete  Int      @map("percent_complete")
-  
+  id             String @id @default(cuid())
+  installationId String @map("installation_id")
+  gymId          String @map("gym_id")
+  gym            Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  timestamp       DateTime
+  step            String // Step name
+  stepNumber      Int      @map("step_number")
+  totalSteps      Int      @map("total_steps")
+  status          String // In Progress, Completed, Failed
+  percentComplete Int      @map("percent_complete")
+
   // Sub-step tracking
-  subStep          String?  @map("sub_step")
-  subStepNumber    Int?     @map("sub_step_number")
-  totalSubSteps    Int?     @map("total_sub_steps")
-  
-  createdAt        DateTime @default(now()) @map("created_at")
-  
+  subStep       String? @map("sub_step")
+  subStepNumber Int?    @map("sub_step_number")
+  totalSubSteps Int?    @map("total_sub_steps")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
   @@index([installationId])
   @@index([gymId])
   @@index([timestamp])
@@ -2012,27 +2011,27 @@ model InstallationProgress {
 
 // Installation metrics summary for analytics dashboard
 model InstallationMetrics {
-  id                   String   @id @default(cuid())
-  installationId       String   @unique @map("installation_id")
-  gymId                String   @map("gym_id")
-  gym                  Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  
-  success              Boolean
-  totalDuration        Float    @map("total_duration") // Duration in seconds
-  errorCode            Int      @default(0) @map("error_code")
-  
+  id             String @id @default(cuid())
+  installationId String @unique @map("installation_id")
+  gymId          String @map("gym_id")
+  gym            Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  success       Boolean
+  totalDuration Float   @map("total_duration") // Duration in seconds
+  errorCode     Int     @default(0) @map("error_code")
+
   // System information
-  systemInfo           Json     @map("system_info")
-  
+  systemInfo Json @map("system_info")
+
   // Performance metrics
-  performanceMetrics   Json     @map("performance_metrics")
-  
+  performanceMetrics Json @map("performance_metrics")
+
   // Installation step metrics
-  installationMetrics  Json     @map("installation_metrics")
-  
-  createdAt            DateTime @default(now()) @map("created_at")
-  updatedAt            DateTime @updatedAt @map("updated_at")
-  
+  installationMetrics Json @map("installation_metrics")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
   @@index([gymId])
   @@index([success])
   @@index([totalDuration])

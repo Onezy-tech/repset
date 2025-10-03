@@ -2,8 +2,8 @@ import { GymStatus, PrismaClient, SubscriptionStatus, TrialStatus } from "@prism
 import { TRPCError } from "@trpc/server";
 import { logger } from "../../../lib/logger";
 import { getEnhancedCacheService } from "../cache/enhancedCacheService";
-import { ErrorType, getErrorHandlingService } from "./errorHandlingService";
 import { getDistributedLockService } from "./distributedLockService";
+import { ErrorType, getErrorHandlingService } from "./errorHandlingService";
 
 /**
  * Interface for subscription synchronization result
@@ -137,7 +137,7 @@ export class SubscriptionSyncService {
                         adminProfileId,
                         gymsUpdated: 0,
                         previousStatus: [],
-                        newStatus: GymStatus.PENDING_APPROVAL,
+                        newStatus: GymStatus.PENDING,
                         reason: fallbackResult.message
                     };
                 }
@@ -164,7 +164,7 @@ export class SubscriptionSyncService {
                     adminProfileId,
                     gymsUpdated: 0,
                     previousStatus: [],
-                    newStatus: GymStatus.PENDING_APPROVAL,
+                    newStatus: GymStatus.PENDING,
                     reason: 'No gyms found for synchronization'
                 };
             }
@@ -175,7 +175,7 @@ export class SubscriptionSyncService {
 
             // Determine target status based on subscription state
             if (!subscription) {
-                targetStatus = GymStatus.PENDING_APPROVAL;
+                targetStatus = GymStatus.PENDING;
                 reason = 'No platform subscription found';
             } else {
                 const { status, trialStatus } = subscription;
@@ -201,7 +201,7 @@ export class SubscriptionSyncService {
                     targetStatus = GymStatus.SUSPENDED;
                     reason = 'Subscription cancelled';
                 } else {
-                    targetStatus = GymStatus.PENDING_APPROVAL;
+                    targetStatus = GymStatus.PENDING;
                     reason = `Inactive subscription status: ${status}`;
                 }
             }

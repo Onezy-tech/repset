@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import Link from "next/link";
+import { useRef } from "react";
 
 export default function Features() {
   const ref = useRef(null);
@@ -95,8 +96,8 @@ export default function Features() {
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white mb-4 sm:mb-6 leading-tight px-4">
-             Everything You Need to {" "}
-         
+            Everything You Need to {" "}
+
             <span className="bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
               Scale Your Gym
             </span>
@@ -163,17 +164,19 @@ export default function Features() {
           transition={{ duration: 0.8, delay: 0.8 }}
           className="text-center mt-12 sm:mt-16 lg:mt-20 px-4"
         >
-          <motion.button
-            whileHover={{
-              scale: 1.05,
-              boxShadow: "0 20px 40px rgba(239, 68, 68, 0.3)",
-            }}
-            whileTap={{ scale: 0.95 }}
-            className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-8 sm:px-10 py-3 sm:py-4 rounded-xl text-base sm:text-lg font-bold transition-all duration-300 shadow-xl whitespace-nowrap"
-          >
-            Explore All Features
-            <i className="ri-arrow-right-line ml-2" />
-          </motion.button>
+          <Link href="/features">
+            <motion.div
+              whileHover={{
+                scale: 1.05,
+                boxShadow: "0 20px 40px rgba(239, 68, 68, 0.3)",
+              }}
+              whileTap={{ scale: 0.95 }}
+              className="inline-block bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-8 sm:px-10 py-3 sm:py-4 rounded-xl text-base sm:text-lg font-bold transition-all duration-300 shadow-xl whitespace-nowrap cursor-pointer"
+            >
+              Explore All Features
+              <i className="ri-arrow-right-line ml-2" />
+            </motion.div>
+          </Link>
         </motion.div>
       </div>
     </section>

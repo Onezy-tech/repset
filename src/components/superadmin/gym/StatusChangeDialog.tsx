@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -6,10 +7,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { statusConfig } from "./statusConfig";
 import { Gym } from "@/types/types";
 import { GymStatus } from "@prisma/client";
+import { statusConfig } from "./statusConfig";
 
 export function StatusChangeDialog({
   open,

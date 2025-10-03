@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Building2, AlertTriangle, CheckCircle, Pause } from "lucide-react";
+import { AlertTriangle, Building2, CheckCircle, Pause } from "lucide-react";
 
 type Stats = {
   total: number;
@@ -30,7 +30,7 @@ export function StatsGrid({ stats }: { stats: Stats }) {
       <Card className="shadow-lg bg-white" style={cardStyle}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">
-            Pending Approval
+            Pending
           </CardTitle>
           <AlertTriangle className="h-4 w-4 text-yellow-300" />
         </CardHeader>

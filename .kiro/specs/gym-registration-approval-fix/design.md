@@ -8,7 +8,7 @@ The design builds upon the existing architecture including:
 - Current gym creation flow (`createMinimalGym`, `createGym`)
 - Platform subscription system with trial management
 - Existing `/subscription` route for gym creators (admin role)
-- Current gym status management (`PENDING_APPROVAL`, `ON_TRIAL`, `ACTIVE`, `SUSPENDED`, `EXPIRED`)
+- Current gym status management (`PENDING`, `ON_TRIAL`, `ACTIVE`, `SUSPENDED`, `EXPIRED`)
 
 ## Architecture
 
@@ -17,7 +17,7 @@ The design builds upon the existing architecture including:
 ```mermaid
 graph TD
     A[Gym Creator Registers Gym] --> B{Has Platform Plan?}
-    B -->|No| C[Set Status: PENDING_APPROVAL]
+    B -->|No| C[Set Status: PENDING]
     B -->|Yes| D{Within Plan Limits?}
     D -->|No| E[Reject with Upgrade Prompt]
     D -->|Yes| F{Plan Type?}
@@ -138,12 +138,12 @@ interface SubscriptionSyncService {
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PENDING_APPROVAL : No Plan
+    [*] --> PENDING : No Plan
     [*] --> ON_TRIAL : Has Trial Plan
     [*] --> ACTIVE : Has Active Plan
     
-    PENDING_APPROVAL --> ON_TRIAL : Choose Trial
-    PENDING_APPROVAL --> ACTIVE : Pay Now
+    PENDING --> ON_TRIAL : Choose Trial
+    PENDING --> ACTIVE : Pay Now
     
     ON_TRIAL --> ACTIVE : Complete Payment
     ON_TRIAL --> SUSPENDED : Trial Expires
@@ -173,7 +173,7 @@ erDiagram
     PlatformSubscription ||--|| PlatformPlan : references
     AdminProfile ||--o{ Gym : creates
     Gym {
-        enum status "PENDING_APPROVAL, ON_TRIAL, ACTIVE, SUSPENDED, EXPIRED"
+        enum status "PENDING, ON_TRIAL, ACTIVE, SUSPENDED, EXPIRED"
     }
     PlatformSubscription {
         enum status "ACTIVE, INACTIVE, CANCELLED, EXPIRED"

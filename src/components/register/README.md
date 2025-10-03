@@ -62,7 +62,7 @@ interface MinimalGymData {
 The form submits to the `api.gym.create.createMinimal` tRPC endpoint, which:
 
 1. Validates the minimal required data
-2. Creates a gym with `PENDING_APPROVAL` status
+2. Creates a gym with `PENDING` status
 3. Assigns the user as gym admin
 4. Redirects to the gym dashboard
 

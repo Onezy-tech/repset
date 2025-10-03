@@ -53,7 +53,7 @@ export enum TrialStatus {
  * Possible operational statuses for a gym
  */
 export enum GymStatus {
-  PENDING_APPROVAL = "PENDING_APPROVAL",
+  PENDING = "PENDING",
   ON_TRIAL = "ON_TRIAL",
   ACTIVE = "ACTIVE",
   SUSPENDED = "SUSPENDED",

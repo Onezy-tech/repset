@@ -25,7 +25,7 @@ type Props = {
 
 const statusConfig = {
   ACTIVE: { label: "Active", color: "green" },
-  PENDING_APPROVAL: { label: "Pending", color: "yellow" },
+  PENDING: { label: "Pending", color: "yellow" },
   ON_TRIAL: { label: "On Trial", color: "blue" },
   SUSPENDED: { label: "Suspended", color: "orange" },
   EXPIRED: { label: "Expired", color: "red" },

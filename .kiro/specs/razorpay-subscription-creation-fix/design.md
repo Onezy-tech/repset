@@ -185,7 +185,7 @@ The existing Gym model already supports the required status values:
 
 ```typescript
 enum GymStatus {
-  PENDING_APPROVAL
+  PENDING
   ON_TRIAL      // Used during trial period
   ACTIVE        // Used for active subscriptions
   SUSPENDED     // Used for payment issues

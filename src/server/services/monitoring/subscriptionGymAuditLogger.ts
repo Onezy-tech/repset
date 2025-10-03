@@ -518,7 +518,7 @@ export class SubscriptionGymAuditLogger {
         return {
             activeGyms: statusDistribution[GymStatus.ACTIVE] || 0,
             trialGyms: statusDistribution[GymStatus.ON_TRIAL] || 0,
-            pendingGyms: statusDistribution[GymStatus.PENDING_APPROVAL] || 0,
+            pendingGyms: statusDistribution[GymStatus.PENDING] || 0,
             suspendedGyms: statusDistribution[GymStatus.SUSPENDED] || 0,
 
             recentGymCreations,
@@ -829,7 +829,7 @@ export class SubscriptionGymAuditLogger {
             averagePaymentProcessingTime: 0,
 
             gymStatusDistribution: {
-                [GymStatus.PENDING_APPROVAL]: 0,
+                [GymStatus.PENDING]: 0,
                 [GymStatus.ON_TRIAL]: 0,
                 [GymStatus.ACTIVE]: 0,
                 [GymStatus.SUSPENDED]: 0,

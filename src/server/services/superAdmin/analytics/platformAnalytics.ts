@@ -43,14 +43,14 @@ export async function getPlatformStats(): Promise<PlatformStats> {
     ] = await Promise.all([
       // Total users
       prisma.user.count(),
-      
+
       // Total gyms (not deleted)
       prisma.gym.count({
         where: {
           deletedAt: null
         }
       }),
-      
+
       // Total revenue
       prisma.payment.aggregate({
         where: {
@@ -60,7 +60,7 @@ export async function getPlatformStats(): Promise<PlatformStats> {
           amount: true
         }
       }),
-      
+
       // Role statistics
       prisma.user.groupBy({
         by: ['platformRoles'],
@@ -68,7 +68,7 @@ export async function getPlatformStats(): Promise<PlatformStats> {
           platformRoles: true
         }
       }),
-      
+
       // Gym status statistics
       prisma.gym.groupBy({
         by: ['status'],
@@ -79,7 +79,7 @@ export async function getPlatformStats(): Promise<PlatformStats> {
           status: true
         }
       }),
-      
+
       // Recent registrations (last 7 days)
       prisma.user.count({
         where: {
@@ -117,7 +117,7 @@ export async function getPlatformStats(): Promise<PlatformStats> {
       totalAdmins: roleMap.ADMIN || 0,
       totalStaff: roleMap.USER || 0, // Staff are typically USER role with gym-specific roles
       activeGyms: gymStatusMap.ACTIVE || 0,
-      pendingGyms: gymStatusMap.PENDING_APPROVAL || 0,
+      pendingGyms: gymStatusMap.PENDING || 0,
       suspendedGyms: gymStatusMap.SUSPENDED || 0,
       recentRegistrations: recentUsers,
       systemHealth: 98.5 // Mock system health - replace with actual monitoring
@@ -134,7 +134,7 @@ export async function getPlatformStats(): Promise<PlatformStats> {
 export async function getRevenueAnalytics(days: number = 30): Promise<RevenueData[]> {
   try {
     const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-    
+
     const payments = await prisma.payment.findMany({
       where: {
         status: 'CAPTURED',
@@ -181,7 +181,7 @@ export async function getRevenueAnalytics(days: number = 30): Promise<RevenueDat
 export async function getUserGrowthAnalytics(days: number = 30): Promise<UserGrowthData[]> {
   try {
     const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-    
+
     const [users, gyms] = await Promise.all([
       prisma.user.findMany({
         where: {
@@ -214,7 +214,7 @@ export async function getUserGrowthAnalytics(days: number = 30): Promise<UserGro
 
     // Group by date
     const dataByDate: Record<string, { users: number; gyms: number }> = {};
-    
+
     users.forEach(user => {
       const date = user.createdAt.toISOString().split('T')[0];
       if (!date) return;
@@ -223,7 +223,7 @@ export async function getUserGrowthAnalytics(days: number = 30): Promise<UserGro
       }
       dataByDate[date]!.users += 1;
     });
-    
+
     gyms.forEach(gym => {
       const date = gym.createdAt.toISOString().split('T')[0];
       if (!date) return;
@@ -264,7 +264,7 @@ export async function getRecentActivities(limit: number = 20) {
           platformRoles: true
         }
       }),
-      
+
       // Recent gym registrations
       prisma.gym.findMany({
         take: limit / 3,
@@ -291,7 +291,7 @@ export async function getRecentActivities(limit: number = 20) {
           }
         }
       }),
-      
+
       // Recent payments
       prisma.payment.findMany({
         take: limit / 3,
@@ -350,7 +350,7 @@ export async function getRecentActivities(limit: number = 20) {
       .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
       .slice(0, limit);
   } catch (error) {
-    
+
     throw new Error("Failed to fetch recent activities");
   }
 }

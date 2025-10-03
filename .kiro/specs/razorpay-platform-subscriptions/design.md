@@ -194,7 +194,7 @@ enum TrialStatus {
 }
 
 enum GymStatus {
-  PENDING_APPROVAL = "PENDING_APPROVAL"  // Existing
+  PENDING = "PENDING"  // Existing
   ON_TRIAL = "ON_TRIAL"       // NEW - Gym is in trial period
   ACTIVE = "ACTIVE"           // Existing
   SUSPENDED = "SUSPENDED"     // Existing  
