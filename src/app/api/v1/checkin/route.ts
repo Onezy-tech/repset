@@ -1,4 +1,5 @@
 import { prisma } from '@/db';
+import { createHmac, timingSafeEqual } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 
 interface CheckinEvent {
@@ -14,17 +15,20 @@ interface CheckinRequest {
   events: CheckinEvent[];
 }
 
-function verifyHMACSignature(payload: string, signature: string, deviceKey: string): boolean {
+function verifyHMACSignature(payload: string, signature: string | undefined, deviceKey: string): boolean {
   try {
-    const expectedSignature = crypto
-      .createHmac('sha256', deviceKey)
+    if (!signature) return false;
+
+    const expectedSignature = createHmac('sha256', deviceKey)
       .update(payload)
       .digest('hex');
 
     // Remove any prefix from signature (e.g., "HMAC-SHA256 device_id:")
     const cleanSignature = signature.includes(':') ? signature.split(':')[1] : signature;
 
-    return crypto.timingSafeEqual(
+    if (!cleanSignature) return false;
+
+    return timingSafeEqual(
       Buffer.from(expectedSignature, 'hex'),
       Buffer.from(cleanSignature, 'hex')
     );
