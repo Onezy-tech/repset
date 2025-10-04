@@ -1,19 +1,9 @@
-import { z } from "zod";
-import { router, protectedProcedure, publicProcedure } from "../trpc";
-import { prisma } from "../../../db/index";
 import { TRPCError } from "@trpc/server";
 import * as crypto from "crypto";
-import {
-  generateNonce,
-  generateInstallationCommandSignature,
-  generateExpirationDate,
-  generatePowerShellCommand,
-  validateInstallationCommandParams,
-  parseInstallationCommandParams,
-  generateBridgeDeviceId,
-  generateBridgeApiKey
-} from "../../../lib/installation-command-utils";
+import { z } from "zod";
+import { prisma } from "../../../db/index";
 import { installationCommandGenerator } from "../../../services/installation-command-generator";
+import { protectedProcedure, publicProcedure, router } from "../trpc";
 
 // Bridge deployment status enum
 export const BridgeStatusEnum = z.enum(['pending', 'installed', 'active', 'offline', 'error']);
@@ -101,7 +91,7 @@ export const bridgeManagementRouter = router({
     .mutation(async ({ input }) => {
       // Use the installation command generator service
       const result = await installationCommandGenerator.validateInstallationCommand(input);
-      
+
       if (!result.success) {
         throw new TRPCError({
           code: "BAD_REQUEST",
@@ -169,7 +159,7 @@ export const bridgeManagementRouter = router({
         if (error instanceof TRPCError) {
           throw error;
         }
-        
+
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to log installation progress"
@@ -302,8 +292,8 @@ export const bridgeManagementRouter = router({
 
       // Check access
       const hasAccess = command.gym.creator.userId === dbUser.id ||
-                       command.gym.admins.some(admin => admin.userId === dbUser.id) ||
-                       command.gym.userRoles.some(role => role.role === 'ADMIN');
+        command.gym.admins.some(admin => admin.userId === dbUser.id) ||
+        command.gym.userRoles.some(role => role.role === 'ADMIN');
 
       if (!hasAccess) {
         throw new TRPCError({
@@ -377,12 +367,22 @@ export const bridgeManagementRouter = router({
         orderBy: { createdAt: 'desc' }
       });
 
+      // Get active pair code from new PairCode table
+      const activePairCode = await ctx.prisma.pairCode.findFirst({
+        where: {
+          gymId: gym.id,
+          used: false,
+          expiresAt: { gt: new Date() }
+        },
+        orderBy: { createdAt: 'desc' }
+      });
+
       return {
         deployment,
         gym: {
           id: gym.id,
           name: gym.name,
-          pairCode: gym.pairCode
+          pairCode: activePairCode?.code || null
         }
       };
     }),
@@ -450,13 +450,12 @@ export const bridgeManagementRouter = router({
             updatedAt: new Date()
           }
         });
-        
+
         return {
           success: true,
           deployment: {
             id: deployment.id,
             deviceId: deployment.deviceId,
-            pairCode: deployment.pairCode,
             status: deployment.status
           },
           message: "Using existing bridge deployment"
@@ -467,15 +466,39 @@ export const bridgeManagementRouter = router({
       const deviceId = `bridge_${gymId}_${crypto.randomBytes(8).toString('hex')}`;
       const deviceKey = crypto.randomBytes(32).toString('hex');
 
-      // Create or update pair code if needed
-      let pairCode = gym.pairCode;
-      if (!pairCode) {
-        pairCode = crypto.randomBytes(4).toString('hex').toUpperCase();
-        await prisma.gym.update({
-          where: { id: gymId },
-          data: { pairCode }
+      // Get or create pair code using the new PairCode table
+      let activePairCode = await prisma.pairCode.findFirst({
+        where: {
+          gymId: gymId,
+          used: false,
+          expiresAt: { gt: new Date() }
+        },
+        orderBy: { createdAt: 'desc' }
+      });
+
+      let pairCode: string;
+      if (!activePairCode) {
+        // Generate new pair code if none exists
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let code = '';
+
+        for (let i = 0; i < 12; i++) {
+          if (i > 0 && i % 4 === 0) code += '-';
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+
+        const expiresAt = new Date(Date.now() + (30 * 60 * 1000)); // 30 minutes
+
+        activePairCode = await prisma.pairCode.create({
+          data: {
+            code: code,
+            gymId: gymId,
+            expiresAt: expiresAt
+          }
         });
       }
+
+      pairCode = activePairCode.code;
 
       // Create new bridge deployment record
       deployment = await prisma.bridgeDeployment.create({
@@ -496,7 +519,6 @@ export const bridgeManagementRouter = router({
         deployment: {
           id: deployment.id,
           deviceId,
-          pairCode,
           status: deployment.status
         },
         message: "Bridge deployment created successfully"
@@ -526,20 +548,39 @@ export const bridgeManagementRouter = router({
           const deviceId = `bridge_${gymId}_${crypto.randomBytes(8).toString('hex')}`;
           const deviceKey = crypto.randomBytes(32).toString('hex');
 
-          // Get or create pair code
-          const gym = await prisma.gym.findUnique({
-            where: { id: gymId },
-            select: { pairCode: true }
+          // Get or create pair code using the new PairCode table
+          let activePairCode = await prisma.pairCode.findFirst({
+            where: {
+              gymId: gymId,
+              used: false,
+              expiresAt: { gt: new Date() }
+            },
+            orderBy: { createdAt: 'desc' }
           });
 
-          let pairCode = gym?.pairCode;
-          if (!pairCode) {
-            pairCode = crypto.randomBytes(4).toString('hex').toUpperCase();
-            await prisma.gym.update({
-              where: { id: gymId },
-              data: { pairCode }
+          let pairCode: string;
+          if (!activePairCode) {
+            // Generate new pair code if none exists
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+
+            for (let i = 0; i < 12; i++) {
+              if (i > 0 && i % 4 === 0) code += '-';
+              code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+
+            const expiresAt = new Date(Date.now() + (30 * 60 * 1000)); // 30 minutes
+
+            activePairCode = await prisma.pairCode.create({
+              data: {
+                code: code,
+                gymId: gymId,
+                expiresAt: expiresAt
+              }
             });
           }
+
+          pairCode = activePairCode.code;
 
           // Create bridge deployment record
           deployment = await prisma.bridgeDeployment.create({
@@ -580,7 +621,7 @@ export const bridgeManagementRouter = router({
         case 'powershell':
           // Use working simple installer with device credentials for zero-friction installation
           const workingInstallerUrl = 'https://raw.githubusercontent.com/MAnishSingh13275/repset_bridge/main/simple-repset-installer.ps1';
-          installCommand = `Invoke-Expression "& {$(Invoke-RestMethod '${workingInstallerUrl}')} -PairCode '${deployment.pairCode}' -DeviceId '${deployment.deviceId}' -DeviceKey '${deployment.deviceKey}'"`;
+          installCommand = `Invoke-Expression "& {$(Invoke-RestMethod '${workingInstallerUrl}')} -PairCode '${pairCode}' -DeviceId '${deployment.deviceId}' -DeviceKey '${deployment.deviceKey}'"`;
           downloadUrl = workingInstallerUrl;
           break;
 
@@ -594,7 +635,7 @@ export const bridgeManagementRouter = router({
             `-e GYM_ID=${gymId} ` +
             `-e DEVICE_ID=${deployment.deviceId} ` +
             `-e DEVICE_KEY=${deployment.deviceKey} ` +
-            `-e PAIR_CODE=${deployment.pairCode} ` +
+            `-e PAIR_CODE=${pairCode} ` +
             `--network host --restart unless-stopped ` +
             `repset/gym-bridge:latest`;
           break;
@@ -617,7 +658,7 @@ export const bridgeManagementRouter = router({
           command: installCommand,
           downloadUrl,
           deploymentId: deployment.id,
-          pairCode: deployment.pairCode
+          pairCode: pairCode
         }
       };
     }),
@@ -767,7 +808,6 @@ export const bridgeManagementRouter = router({
             where: { id: deployment.id },
             data: {
               status: 'pending',
-              pairCode: crypto.randomBytes(4).toString('hex').toUpperCase(),
               updatedAt: new Date()
             }
           });
@@ -830,7 +870,7 @@ export const bridgeManagementRouter = router({
 
       } catch (error) {
         console.error('Failed to log installation telemetry:', error);
-        
+
         // Don't throw error to avoid breaking installation process
         return {
           success: false,
@@ -882,7 +922,7 @@ export const bridgeManagementRouter = router({
 
       } catch (error) {
         console.error('Failed to log installation progress:', error);
-        
+
         return {
           success: false,
           message: "Failed to record progress update"
@@ -1246,59 +1286,59 @@ function calculateInstallationAnalytics(telemetryData: any[], progressData: any[
   // Process each installation
   Object.entries(installationGroups).forEach(([installationId, events]) => {
     const summaryEvent = (events as any[]).find((e: any) => e.eventType === 'InstallationSummary');
-    
+
     if (summaryEvent) {
       analytics.summary.totalInstallations++;
-      
+
       const summaryData = summaryEvent.data;
       if (summaryData.Success) {
         analytics.summary.successfulInstallations++;
       } else {
         analytics.summary.failedInstallations++;
       }
-      
+
       if (summaryData.TotalDuration) {
         analytics.summary.averageDuration += summaryData.TotalDuration;
       }
-      
+
       // Process system info if requested
       if (includeSystemInfo && summaryData.SystemInfo) {
         const systemInfo = summaryData.SystemInfo;
-        
+
         // OS distribution
         if (systemInfo.OSVersion) {
           const osKey = systemInfo.OSVersion.split(' ')[0] || 'Unknown';
           analytics.systemAnalytics!.operatingSystems[osKey] = (analytics.systemAnalytics!.operatingSystems[osKey] || 0) + 1;
         }
-        
+
         // PowerShell versions
         if (systemInfo.PowerShellVersion) {
           const psVersion = systemInfo.PowerShellVersion.split('.')[0] || 'Unknown';
           analytics.systemAnalytics!.powershellVersions[psVersion] = (analytics.systemAnalytics!.powershellVersions[psVersion] || 0) + 1;
         }
-        
+
         // Architecture distribution
         if (systemInfo.OSArchitecture) {
           analytics.systemAnalytics!.architectures[systemInfo.OSArchitecture] = (analytics.systemAnalytics!.architectures[systemInfo.OSArchitecture] || 0) + 1;
         }
       }
     }
-    
+
     // Process error events
     const errorEvents = (events as any[]).filter((e: any) => e.eventType === 'InstallationError');
     errorEvents.forEach((errorEvent: any) => {
       analytics.summary.totalErrors++;
-      
+
       const errorData = errorEvent.data;
       if (errorData.Category) {
         analytics.errorAnalytics.errorsByCategory[errorData.Category] = (analytics.errorAnalytics.errorsByCategory[errorData.Category] || 0) + 1;
       }
-      
+
       if (errorData.StepName) {
         analytics.errorAnalytics.errorsByStep[errorData.StepName] = (analytics.errorAnalytics.errorsByStep[errorData.StepName] || 0) + 1;
       }
     });
-    
+
     // Process performance events
     const performanceEvents = (events as any[]).filter((e: any) => e.eventType === 'StepPerformance');
     performanceEvents.forEach((perfEvent: any) => {
@@ -1311,7 +1351,7 @@ function calculateInstallationAnalytics(telemetryData: any[], progressData: any[
         stepDurations.push(perfData.Duration);
       }
     });
-    
+
     // Process download metrics
     const downloadEvents = (events as any[]).filter((e: any) => e.eventType === 'DownloadMetrics');
     downloadEvents.forEach((downloadEvent: any) => {
@@ -1362,7 +1402,7 @@ function calculateInstallationAnalytics(telemetryData: any[], progressData: any[
         errors: 0
       });
     }
-    
+
     const dayData = timeSeriesMap.get(dateKey);
     if (event.eventType === 'InstallationSummary') {
       dayData.installations++;
@@ -1426,13 +1466,13 @@ function calculatePerformanceMetrics(performanceData: any[]) {
           failureCount: 0
         };
       }
-      
+
       const stepMetrics = metrics.stepPerformance[data.StepName];
       stepMetrics.totalDuration += data.Duration || 0;
       stepMetrics.count++;
       stepMetrics.minDuration = Math.min(stepMetrics.minDuration, data.Duration || 0);
       stepMetrics.maxDuration = Math.max(stepMetrics.maxDuration, data.Duration || 0);
-      
+
       if (data.Status === 'Completed') {
         stepMetrics.successCount++;
       } else {
@@ -1454,7 +1494,7 @@ function calculatePerformanceMetrics(performanceData: any[]) {
   let totalDownloadSpeed = 0;
   let totalDownloadDuration = 0;
   let successfulDownloads = 0;
-  
+
   downloadEvents.forEach(event => {
     const data = event.data;
     if (data.DownloadSpeed) {
@@ -1480,16 +1520,16 @@ function calculatePerformanceMetrics(performanceData: any[]) {
   // Process installation summary data for overall performance
   const summaryEvents = performanceData.filter(e => e.eventType === 'InstallationSummary');
   let totalInstallationTime = 0;
-  
+
   summaryEvents.forEach(event => {
     const data = event.data;
     if (data.TotalDuration) {
       const duration = data.TotalDuration;
       totalInstallationTime += duration;
-      
+
       metrics.overallPerformance.fastestInstallation = Math.min(metrics.overallPerformance.fastestInstallation, duration);
       metrics.overallPerformance.slowestInstallation = Math.max(metrics.overallPerformance.slowestInstallation, duration);
-      
+
       // Categorize installation speed (in seconds)
       if (duration < 300) { // < 5 minutes
         metrics.overallPerformance.performanceDistribution.fast++;
@@ -1519,16 +1559,16 @@ function calculatePerformanceMetrics(performanceData: any[]) {
           maxAttemptsReached: 0
         };
       }
-      
+
       const retryMetrics = metrics.retryAnalytics[data.Operation];
       retryMetrics.totalAttempts++;
-      
+
       if (data.AttemptRecord?.Result === 'Success') {
         retryMetrics.successfulRetries++;
       } else if (data.AttemptRecord?.Result === 'Failed') {
         retryMetrics.failedRetries++;
       }
-      
+
       if (data.AttemptRecord?.DelaySeconds) {
         retryMetrics.averageRetryDelay += data.AttemptRecord.DelaySeconds;
       }

@@ -1,24 +1,29 @@
 import { TRPCError } from "@trpc/server";
-import { randomBytes } from "crypto";
 
 /**
  * Generate a secure random pair code for gym bridge device pairing
+ * Format: ABC1-DEF2-GHI3 (12 characters in 4-4-4 format)
  */
 function generateSecurePairCode(): string {
-  // Generate a secure random code with 12 characters (6 bytes = 12 hex chars)
-  const randomCode = randomBytes(6).toString('hex').toUpperCase();
-  
-  // Format as XXX-XXX-XXX for better readability
-  return `${randomCode.slice(0, 4)}-${randomCode.slice(4, 8)}-${randomCode.slice(8, 12)}`;
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = '';
+
+  for (let i = 0; i < 12; i++) {
+    if (i > 0 && i % 4 === 0) code += '-';
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+
+  return code;
 }
 
 /**
- * Generate and store a pair code for a gym
+ * Generate and store a pair code for a gym using the new PairCode table
  */
 export async function generateGymPairCode(
   ctx: { prisma: any; user: { id: string } },
-  gymId: string
-): Promise<string> {
+  gymId: string,
+  expiryMinutes: number = 30
+): Promise<{ pairCode: string; expiresAt: Date }> {
   const { prisma, user } = ctx;
 
   if (!user) {
@@ -49,11 +54,23 @@ export async function generateGymPairCode(
   const isAdmin = gym.userRoles.length > 0;
 
   if (!isCreator && !isAdmin) {
-    throw new TRPCError({ 
-      code: "FORBIDDEN", 
-      message: "Admin access required to generate pair codes" 
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Admin access required to generate pair codes"
     });
   }
+
+  // Expire any existing unused pair codes for this gym
+  await prisma.pairCode.updateMany({
+    where: {
+      gymId: gymId,
+      used: false,
+      expiresAt: { gt: new Date() }
+    },
+    data: {
+      expiresAt: new Date() // Expire immediately
+    }
+  });
 
   // Generate a new secure pair code
   let pairCode: string;
@@ -63,42 +80,49 @@ export async function generateGymPairCode(
   do {
     pairCode = generateSecurePairCode();
     attempts++;
-    
-    // Check if this code already exists (very unlikely but safety check)
-    const existingGym = await prisma.gym.findFirst({
-      where: { pairCode }
+
+    // Check if this code already exists
+    const existingCode = await prisma.pairCode.findUnique({
+      where: { code: pairCode }
     });
 
-    if (!existingGym) {
+    if (!existingCode) {
       break;
     }
 
     if (attempts >= maxAttempts) {
-      throw new TRPCError({ 
-        code: "INTERNAL_SERVER_ERROR", 
-        message: "Unable to generate unique pair code" 
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Unable to generate unique pair code"
       });
     }
   } while (true);
 
-  // Update the gym with the new pair code
-  const updatedGym = await prisma.gym.update({
-    where: { id: gymId },
-    data: { pairCode }
+  // Calculate expiration time
+  const expiresAt = new Date(Date.now() + (expiryMinutes * 60 * 1000));
+
+  // Create new pair code record
+  const pairCodeRecord = await prisma.pairCode.create({
+    data: {
+      code: pairCode,
+      gymId: gymId,
+      expiresAt: expiresAt,
+      createdBy: user.id
+    }
   });
 
-  console.log(`Generated pair code for gym ${gymId}: ${pairCode}`);
+  console.log(`Generated pair code for gym ${gymId}: ${pairCode} (expires: ${expiresAt})`);
 
-  return pairCode;
+  return { pairCode, expiresAt };
 }
 
 /**
- * Get the current pair code for a gym
+ * Get the current active pair code for a gym
  */
 export async function getGymPairCode(
   ctx: { prisma: any; user: { id: string } },
   gymId: string
-): Promise<string | null> {
+): Promise<{ pairCode: string; expiresAt: Date } | null> {
   const { prisma, user } = ctx;
 
   if (!user) {
@@ -129,13 +153,32 @@ export async function getGymPairCode(
   const isAdmin = gym.userRoles.length > 0;
 
   if (!isCreator && !isAdmin) {
-    throw new TRPCError({ 
-      code: "FORBIDDEN", 
-      message: "Admin access required to view pair codes" 
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Admin access required to view pair codes"
     });
   }
 
-  return gym.pairCode;
+  // Find the most recent active pair code for this gym
+  const activePairCode = await prisma.pairCode.findFirst({
+    where: {
+      gymId: gymId,
+      used: false,
+      expiresAt: { gt: new Date() }
+    },
+    orderBy: {
+      createdAt: 'desc'
+    }
+  });
+
+  if (!activePairCode) {
+    return null;
+  }
+
+  return {
+    pairCode: activePairCode.code,
+    expiresAt: activePairCode.expiresAt
+  };
 }
 
 /**
@@ -144,13 +187,13 @@ export async function getGymPairCode(
 export async function regenerateGymPairCode(
   ctx: { prisma: any; user: { id: string } },
   gymId: string
-): Promise<string> {
-  // This is the same as generating a new pair code
+): Promise<{ pairCode: string; expiresAt: Date }> {
+  // This is the same as generating a new pair code (which expires old ones)
   return await generateGymPairCode(ctx, gymId);
 }
 
 /**
- * Clear/remove the pair code for a gym (disables pairing)
+ * Clear/expire all active pair codes for a gym (disables pairing)
  */
 export async function clearGymPairCode(
   ctx: { prisma: any; user: { id: string } },
@@ -186,17 +229,23 @@ export async function clearGymPairCode(
   const isAdmin = gym.userRoles.length > 0;
 
   if (!isCreator && !isAdmin) {
-    throw new TRPCError({ 
-      code: "FORBIDDEN", 
-      message: "Admin access required to clear pair codes" 
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Admin access required to clear pair codes"
     });
   }
 
-  // Clear the pair code
-  await prisma.gym.update({
-    where: { id: gymId },
-    data: { pairCode: null }
+  // Expire all active pair codes for this gym
+  await prisma.pairCode.updateMany({
+    where: {
+      gymId: gymId,
+      used: false,
+      expiresAt: { gt: new Date() }
+    },
+    data: {
+      expiresAt: new Date() // Expire immediately
+    }
   });
 
-  console.log(`Cleared pair code for gym ${gymId}`);
+  console.log(`Cleared all pair codes for gym ${gymId}`);
 }

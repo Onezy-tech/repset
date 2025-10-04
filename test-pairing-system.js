@@ -7,7 +7,7 @@
 
 const crypto = require('crypto');
 
-const BASE_URL = 'https://repset.onezy.in'; // Change to your local URL for testing
+const BASE_URL = 'http://localhost:3000'; // Local development server
 const TEST_GYM_ID = 'gym_test123'; // Replace with actual gym ID
 
 // Test data
@@ -20,8 +20,6 @@ const deviceInfo = {
 
 // Helper function to make HTTP requests
 async function makeRequest(url, options = {}) {
-  const fetch = (await import('node-fetch')).default;
-  
   try {
     const response = await fetch(url, {
       headers: {
@@ -57,6 +55,8 @@ async function testPairCodeGeneration() {
   
   if (response.status === 200) {
     console.log('✅ Pair code generated successfully:', response.data);
+    console.log(`   Code: ${response.data.pairCode}`);
+    console.log(`   Expires: ${response.data.expiresAt}`);
     return response.data.pairCode;
   } else {
     console.log('❌ Pair code generation failed:', response.data);

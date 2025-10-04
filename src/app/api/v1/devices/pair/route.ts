@@ -48,7 +48,6 @@ export async function POST(request: NextRequest) {
         gymId: pairRecord.gymId,
         deviceId,
         deviceKey: deviceKey, // Store plain key for HMAC verification
-        pairCode: pairCode,
         status: 'active',
         platform: deviceInfo.platform || 'windows',
         version: deviceInfo.version || '1.0.0',
