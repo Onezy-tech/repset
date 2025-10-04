@@ -53,6 +53,13 @@ export async function generateGymPairCode(
   const isCreator = gym.creatorId === adminProfile?.id;
   const isAdmin = gym.userRoles.length > 0;
 
+  console.log(`Generate permission check for user ${user.id} on gym ${gymId}:`);
+  console.log(`- adminProfile:`, adminProfile);
+  console.log(`- gym.creatorId:`, gym.creatorId);
+  console.log(`- isCreator:`, isCreator);
+  console.log(`- gym.userRoles:`, gym.userRoles);
+  console.log(`- isAdmin:`, isAdmin);
+
   if (!isCreator && !isAdmin) {
     throw new TRPCError({
       code: "FORBIDDEN",
@@ -112,6 +119,7 @@ export async function generateGymPairCode(
   });
 
   console.log(`Generated pair code for gym ${gymId}: ${pairCode} (expires: ${expiresAt})`);
+  console.log(`Created pair code record:`, pairCodeRecord);
 
   return { pairCode, expiresAt };
 }
@@ -152,6 +160,13 @@ export async function getGymPairCode(
   const isCreator = gym.creatorId === adminProfile?.id;
   const isAdmin = gym.userRoles.length > 0;
 
+  console.log(`Permission check for user ${user.id} on gym ${gymId}:`);
+  console.log(`- adminProfile:`, adminProfile);
+  console.log(`- gym.creatorId:`, gym.creatorId);
+  console.log(`- isCreator:`, isCreator);
+  console.log(`- gym.userRoles:`, gym.userRoles);
+  console.log(`- isAdmin:`, isAdmin);
+
   if (!isCreator && !isAdmin) {
     throw new TRPCError({
       code: "FORBIDDEN",
@@ -171,14 +186,20 @@ export async function getGymPairCode(
     }
   });
 
+  console.log(`getGymPairCode for gym ${gymId}:`, activePairCode);
+
   if (!activePairCode) {
+    console.log(`No active pair code found for gym ${gymId}`);
     return null;
   }
 
-  return {
+  const result = {
     pairCode: activePairCode.code,
     expiresAt: activePairCode.expiresAt
   };
+
+  console.log(`Returning pair code data for gym ${gymId}:`, result);
+  return result;
 }
 
 /**

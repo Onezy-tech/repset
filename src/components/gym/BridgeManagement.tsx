@@ -57,21 +57,25 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   );
 
   const generatePairCodeMutation = api.gym.pairCode.generatePairCode.useMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("generatePairCode success:", data);
       toast.success("Pair code generated successfully");
       void refetchPairCode();
     },
     onError: (error) => {
+      console.error("generatePairCode error:", error);
       toast.error(error.message || "Failed to generate pair code");
     },
   });
 
   const regeneratePairCodeMutation = api.gym.pairCode.regeneratePairCode.useMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("regeneratePairCode success:", data);
       toast.success("Pair code regenerated successfully");
       void refetchPairCode();
     },
     onError: (error) => {
+      console.error("regeneratePairCode error:", error);
       toast.error(error.message || "Failed to regenerate pair code");
     },
   });
@@ -158,6 +162,12 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
     clearPairCodeMutation.mutate({ gymId });
   };
 
+  const handleManualRefetch = async () => {
+    console.log("Manual refetch triggered");
+    const result = await refetchPairCode();
+    console.log("Manual refetch result:", result);
+  };
+
   const handleCopyPairCode = (pairCode: string) => {
     navigator.clipboard.writeText(pairCode);
     toast.success("Pair code copied to clipboard");
@@ -165,6 +175,16 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
 
   const currentPairCode = pairCodeData?.data?.pairCode || null;
   const pairCodeExpiresAt = pairCodeData?.data?.expiresAt || null;
+
+  // Debug logging
+  console.log("BridgeManagement - gymId:", gymId);
+  console.log("BridgeManagement - pairCodeLoading:", pairCodeLoading);
+  console.log("BridgeManagement - pairCodeData:", pairCodeData);
+  console.log("BridgeManagement - currentPairCode:", currentPairCode);
+  console.log("BridgeManagement - pairCodeExpiresAt:", pairCodeExpiresAt);
+
+  // Check if query is enabled
+  console.log("BridgeManagement - query enabled:", !!gymId);
 
   const getDeviceIcon = (deviceType: string) => {
     switch (deviceType.toLowerCase()) {
@@ -456,17 +476,26 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                             <div className="text-sm text-gray-500 mb-2">
                               No pair code generated. Click the button below to generate one.
                             </div>
-                            <Button
-                              onClick={handleGeneratePairCode}
-                              disabled={generatePairCodeMutation.isPending}
-                            >
-                              {generatePairCodeMutation.isPending ? (
-                                <SmallLoader size="xs" duration={0} className="mr-2" />
-                              ) : (
-                                <Plus className="h-4 w-4 mr-2" />
-                              )}
-                              Generate Pair Code
-                            </Button>
+                            <div className="flex space-x-2">
+                              <Button
+                                onClick={handleGeneratePairCode}
+                                disabled={generatePairCodeMutation.isPending}
+                              >
+                                {generatePairCodeMutation.isPending ? (
+                                  <SmallLoader size="xs" duration={0} className="mr-2" />
+                                ) : (
+                                  <Plus className="h-4 w-4 mr-2" />
+                                )}
+                                Generate Pair Code
+                              </Button>
+                              <Button
+                                variant="outline"
+                                onClick={handleManualRefetch}
+                                size="sm"
+                              >
+                                🔄 Debug Refetch
+                              </Button>
+                            </div>
                           </div>
                         )}
                       </div>
