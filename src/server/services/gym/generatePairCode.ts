@@ -59,11 +59,27 @@ export async function generateGymPairCode(
   console.log(`- isCreator:`, isCreator);
   console.log(`- gym.userRoles:`, gym.userRoles);
   console.log(`- isAdmin:`, isAdmin);
+  console.log(`- hasAccess:`, isCreator || isAdmin);
 
   if (!isCreator && !isAdmin) {
+    console.log(`❌ Permission denied for user ${user.id} on gym ${gymId}`);
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Admin access required to generate pair codes"
+    });
+  }
+
+  console.log(`✅ Permission granted for user ${user.id} on gym ${gymId}`);
+
+  // Test database connection
+  try {
+    const testCount = await prisma.pairCode.count();
+    console.log(`Database connection test - current pairCode count: ${testCount}`);
+  } catch (dbError) {
+    console.error(`❌ Database connection error:`, dbError);
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "Database connection failed"
     });
   }
 
@@ -121,6 +137,19 @@ export async function generateGymPairCode(
   console.log(`Generated pair code for gym ${gymId}: ${pairCode} (expires: ${expiresAt})`);
   console.log(`Created pair code record:`, pairCodeRecord);
 
+  // Immediately verify the record was created correctly
+  const verifyRecord = await prisma.pairCode.findFirst({
+    where: {
+      gymId: gymId,
+      used: false,
+      expiresAt: { gt: new Date() }
+    },
+    orderBy: {
+      createdAt: 'desc'
+    }
+  });
+  console.log(`Verification query result:`, verifyRecord);
+
   return { pairCode, expiresAt };
 }
 
@@ -166,6 +195,7 @@ export async function getGymPairCode(
   console.log(`- isCreator:`, isCreator);
   console.log(`- gym.userRoles:`, gym.userRoles);
   console.log(`- isAdmin:`, isAdmin);
+  console.log(`- hasAccess:`, isCreator || isAdmin);
 
   if (!isCreator && !isAdmin) {
     throw new TRPCError({

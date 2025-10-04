@@ -1,12 +1,13 @@
 import WrappedGymsPage from "@/components/admin/management/gym/GymsPage";
-import React from "react";
 
-type Props = {};
+interface Props {
+  params: Promise<{ gymId: string }>;
+}
 
-const page = (props: Props) => {
+const page = async ({ params }: Props) => {
+  const { gymId } = await params;
 
-
-  return <WrappedGymsPage />;
+  return <WrappedGymsPage gymId={gymId} />;
 };
 
 export default page;

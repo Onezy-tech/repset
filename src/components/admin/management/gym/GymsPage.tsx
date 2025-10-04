@@ -15,7 +15,6 @@ import { ErrorDisplay } from "./ErrorDisplay";
 
 import BridgeManagement from "@/components/gym/BridgeManagement";
 import { api } from "@/trpc";
-import { useParams } from "next/navigation";
 import { calculateOverallCompletion } from "../../../../lib/gym-completion-utils";
 import {
   GymAmenities,
@@ -46,12 +45,13 @@ const sections = [
   { id: "analytics", label: "Analytics", icon: "ri-bar-chart-line" },
 ];
 
-function GymsPageInner() {
-  const params = useParams();
-  const gymIdFromParams = params?.gymId;
-  const [selectedGymId, setSelectedGymId] = useState<string>();
-  const [activeSection, setActiveSection] = useState<string>("overview");
+interface GymsPageInnerProps {
+  gymId: string;
+}
 
+function GymsPageInner({ gymId }: GymsPageInnerProps) {
+  const [selectedGymId, setSelectedGymId] = useState<string>(gymId);
+  const [activeSection, setActiveSection] = useState<string>("overview");
 
   const {
     data: myGymsResp,
@@ -70,14 +70,12 @@ function GymsPageInner() {
   );
   const gym = gymResp?.data;
 
-  // Default selection
+  // Set the selected gym ID from the prop
   useEffect(() => {
-    if (gymIdFromParams) {
-      // Convert possible array to string
-      const gymId = Array.isArray(gymIdFromParams) ? gymIdFromParams[0] : gymIdFromParams;
+    if (gymId) {
       setSelectedGymId(gymId);
     }
-  }, [gymIdFromParams]);
+  }, [gymId]);
 
   if (loadingGyms) return <InlineLoader />;
   if (errGyms || !myGymsResp?.success) {
@@ -250,10 +248,14 @@ function GymsPageInner() {
   );
 }
 
-function GymsPage() {
+interface GymsPageProps {
+  gymId: string;
+}
+
+function GymsPage({ gymId }: GymsPageProps) {
   return (
     <ErrorBoundary>
-      <GymsPageInner />
+      <GymsPageInner gymId={gymId} />
     </ErrorBoundary>
   );
 }

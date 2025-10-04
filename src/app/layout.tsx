@@ -75,7 +75,6 @@ export default function RootLayout({
               <GoogleMapsProvider>
                 <ErrorBoundary>
                   <ServiceWorkerCleanup />
-                  <Loader />
                   <div className="h-full">
                     {children}
                   </div>
