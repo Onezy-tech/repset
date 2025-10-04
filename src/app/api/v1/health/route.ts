@@ -4,9 +4,8 @@ export async function GET(request: NextRequest) {
   try {
     // Simple health check endpoint
     return NextResponse.json({
-      status: 'healthy',
+      status: 'ok',
       timestamp: new Date().toISOString(),
-      service: 'RepSet Platform API',
       version: '1.0.0'
     });
 
