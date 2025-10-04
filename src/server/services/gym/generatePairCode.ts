@@ -83,61 +83,66 @@ export async function generateGymPairCode(
     });
   }
 
-  // Expire any existing unused pair codes for this gym
-  await prisma.pairCode.updateMany({
-    where: {
-      gymId: gymId,
-      used: false,
-      expiresAt: { gt: new Date() }
-    },
-    data: {
-      expiresAt: new Date() // Expire immediately
-    }
-  });
-
-  // Generate a new secure pair code
-  let pairCode: string;
-  let attempts = 0;
-  const maxAttempts = 10;
-
-  do {
-    pairCode = generateSecurePairCode();
-    attempts++;
-
-    // Check if this code already exists
-    const existingCode = await prisma.pairCode.findUnique({
-      where: { code: pairCode }
+  // Use a transaction to ensure atomicity
+  const result = await prisma.$transaction(async (tx: any) => {
+    // Expire any existing unused pair codes for this gym
+    await tx.pairCode.updateMany({
+      where: {
+        gymId: gymId,
+        used: false,
+        expiresAt: { gt: new Date() }
+      },
+      data: {
+        expiresAt: new Date() // Expire immediately
+      }
     });
 
-    if (!existingCode) {
-      break;
-    }
+    // Generate a new secure pair code
+    let pairCode: string;
+    let attempts = 0;
+    const maxAttempts = 10;
 
-    if (attempts >= maxAttempts) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Unable to generate unique pair code"
+    do {
+      pairCode = generateSecurePairCode();
+      attempts++;
+
+      // Check if this code already exists
+      const existingCode = await tx.pairCode.findUnique({
+        where: { code: pairCode }
       });
-    }
-  } while (true);
 
-  // Calculate expiration time
-  const expiresAt = new Date(Date.now() + (expiryMinutes * 60 * 1000));
+      if (!existingCode) {
+        break;
+      }
 
-  // Create new pair code record
-  const pairCodeRecord = await prisma.pairCode.create({
-    data: {
-      code: pairCode,
-      gymId: gymId,
-      expiresAt: expiresAt,
-      createdBy: user.id
-    }
+      if (attempts >= maxAttempts) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Unable to generate unique pair code"
+        });
+      }
+    } while (true);
+
+    // Calculate expiration time
+    const expiresAt = new Date(Date.now() + (expiryMinutes * 60 * 1000));
+
+    // Create new pair code record
+    const pairCodeRecord = await tx.pairCode.create({
+      data: {
+        code: pairCode,
+        gymId: gymId,
+        expiresAt: expiresAt,
+        createdBy: user.id
+      }
+    });
+
+    console.log(`Generated pair code for gym ${gymId}: ${pairCode} (expires: ${expiresAt})`);
+    console.log(`Created pair code record:`, pairCodeRecord);
+
+    return { pairCode, expiresAt };
   });
 
-  console.log(`Generated pair code for gym ${gymId}: ${pairCode} (expires: ${expiresAt})`);
-  console.log(`Created pair code record:`, pairCodeRecord);
-
-  // Immediately verify the record was created correctly
+  // Verify the record was created correctly (outside transaction)
   const verifyRecord = await prisma.pairCode.findFirst({
     where: {
       gymId: gymId,
@@ -150,7 +155,7 @@ export async function generateGymPairCode(
   });
   console.log(`Verification query result:`, verifyRecord);
 
-  return { pairCode, expiresAt };
+  return result;
 }
 
 /**

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/trpc/provider";
 import { Activity, AlertTriangle, CheckCircle, Copy, Fingerprint, Monitor, Play, Plus, RefreshCw, Server, Trash2, WifiOff } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import FingerprintManagement from "./FingerprintManagement";
 
@@ -31,130 +31,108 @@ interface BridgeManagementProps {
 }
 
 export default function BridgeManagement({ gymId }: BridgeManagementProps) {
-  const [devices, setDevices] = useState<BridgeDevice[]>([]);
-  const [loading, setLoading] = useState(true);
   const [pairDialogOpen, setPairDialogOpen] = useState(false);
   const [showFingerprintManagement, setShowFingerprintManagement] = useState(false);
-  const [recentEvents, setRecentEvents] = useState<any[]>([]);
-  const [eventsLoading, setEventsLoading] = useState(false);
   const [statusChecking, setStatusChecking] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
-  // tRPC hooks for pair code management
-  const { data: pairCodeData, isLoading: pairCodeLoading, refetch: refetchPairCode } = api.gym.pairCode.getPairCode.useQuery(
+  // tRPC hooks for bridge deployment management
+  const {
+    data: bridgeDeploymentData,
+    isLoading: deploymentLoading,
+    refetch: refetchDeployment
+  } = api.bridgeManagement.getBridgeDeployment.useQuery(
     { gymId },
     {
       enabled: !!gymId,
-      retry: false,
+      refetchInterval: 30000, // Refetch every 30 seconds
+    }
+  );
+
+  // tRPC hooks for pair code management
+  const {
+    data: pairCodeData,
+    isLoading: pairCodeLoading,
+    refetch: refetchPairCode,
+    isRefetching: pairCodeRefetching
+  } = api.gym.pairCode.getPairCode.useQuery(
+    { gymId },
+    {
+      enabled: !!gymId,
+      retry: 3,
       refetchOnWindowFocus: false,
-      onSuccess: (data) => {
-        console.log("Pair code query success:", data);
-      },
-      onError: (error) => {
-        console.error("Failed to fetch pair code:", error);
-      }
+      staleTime: 0, // Always refetch
+      cacheTime: 0, // Don't cache
     }
   );
 
   const generatePairCodeMutation = api.gym.pairCode.generatePairCode.useMutation({
-    onMutate: (variables) => {
-      console.log("generatePairCode onMutate called with:", variables);
-    },
-    onSuccess: (data) => {
-      console.log("generatePairCode success:", data);
+    onSuccess: async (data) => {
       toast.success("Pair code generated successfully");
-      void refetchPairCode();
+      // Force refetch with a small delay to ensure database consistency
+      setTimeout(async () => {
+        await refetchPairCode();
+      }, 500);
     },
     onError: (error) => {
-      console.error("generatePairCode error:", error);
+      console.error("Generate pair code error:", error);
       toast.error(error.message || "Failed to generate pair code");
-    },
-    onSettled: (data, error, variables) => {
-      console.log("generatePairCode onSettled:", { data, error, variables });
     },
   });
 
   const regeneratePairCodeMutation = api.gym.pairCode.regeneratePairCode.useMutation({
-    onSuccess: (data) => {
-      console.log("regeneratePairCode success:", data);
+    onSuccess: async (data) => {
       toast.success("Pair code regenerated successfully");
-      void refetchPairCode();
+      // Force refetch with a small delay to ensure database consistency
+      setTimeout(async () => {
+        await refetchPairCode();
+      }, 500);
     },
     onError: (error) => {
-      console.error("regeneratePairCode error:", error);
+      console.error("Regenerate pair code error:", error);
       toast.error(error.message || "Failed to regenerate pair code");
     },
   });
 
   const clearPairCodeMutation = api.gym.pairCode.clearPairCode.useMutation({
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Pair code cleared successfully");
-      void refetchPairCode();
+      // Force refetch with a small delay to ensure database consistency
+      setTimeout(async () => {
+        await refetchPairCode();
+      }, 500);
     },
     onError: (error) => {
+      console.error("Clear pair code error:", error);
       toast.error(error.message || "Failed to clear pair code");
     },
   });
 
-  const loadDevices = useCallback(async () => {
-    try {
-      const response = await fetch(`/api/v1/devices?gymId=${gymId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setDevices(data.devices || []);
-      } else {
-        toast.error("Failed to load bridge devices");
-      }
-    } catch (error) {
-      toast.error("Error loading bridge devices");
-    } finally {
-      setLoading(false);
-    }
-  }, [gymId]);
 
-  useEffect(() => {
-    loadDevices();
-    loadRecentEvents();
-  }, [loadDevices]);
 
-  const loadRecentEvents = useCallback(async () => {
-    setEventsLoading(true);
-    try {
-      // This would be a new endpoint to get recent bridge events
-      // For now, we'll simulate some events
-      const mockEvents = [
-        {
-          id: '1',
-          eventType: 'check_in',
-          timestamp: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-          status: 'success',
-          externalUserId: 'FP001',
-          deviceType: 'simulator'
-        },
-        {
-          id: '2',
-          eventType: 'check_out',
-          timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-          status: 'success',
-          externalUserId: 'FP002',
-          deviceType: 'zkteco'
-        },
-        {
-          id: '3',
-          eventType: 'access_denied',
-          timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-          status: 'failed',
-          externalUserId: 'UNKNOWN',
-          deviceType: 'simulator'
-        }
-      ];
-      setRecentEvents(mockEvents);
-    } catch (error) {
-      console.error("Error loading recent events:", error);
-    } finally {
-      setEventsLoading(false);
-    }
-  }, []);
+  // Bridge management mutations
+  const bridgeActionMutation = api.bridgeManagement.remoteBridgeAction.useMutation({
+    onSuccess: (data: any) => {
+      toast.success(data.message || "Bridge action completed");
+      void refetchDeployment();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to perform bridge action");
+    },
+  });
+
+  // Extract bridge deployment info
+  const deployment = bridgeDeploymentData?.deployment;
+  const isDeploymentActive = deployment?.status === 'active';
+  const devices = deployment?.devices || [];
+
+  const handleCopyPairCode = (pairCode: string) => {
+    navigator.clipboard.writeText(pairCode);
+    toast.success("Pair code copied to clipboard");
+  };
+
+  const handleBridgeAction = (action: 'restart' | 'update' | 'unpair') => {
+    bridgeActionMutation.mutate({ gymId, action });
+  };
 
   const handleGeneratePairCode = () => {
     generatePairCodeMutation.mutate({ gymId });
@@ -168,29 +146,10 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
     clearPairCodeMutation.mutate({ gymId });
   };
 
-  const handleManualRefetch = async () => {
-    console.log("Manual refetch triggered");
-    const result = await refetchPairCode();
-    console.log("Manual refetch result:", result);
-  };
 
-  const handleCopyPairCode = (pairCode: string) => {
-    navigator.clipboard.writeText(pairCode);
-    toast.success("Pair code copied to clipboard");
-  };
 
   const currentPairCode = pairCodeData?.data?.pairCode || null;
   const pairCodeExpiresAt = pairCodeData?.data?.expiresAt || null;
-
-  // Debug logging
-  console.log("BridgeManagement - gymId:", gymId);
-  console.log("BridgeManagement - pairCodeLoading:", pairCodeLoading);
-  console.log("BridgeManagement - pairCodeData:", pairCodeData);
-  console.log("BridgeManagement - currentPairCode:", currentPairCode);
-  console.log("BridgeManagement - pairCodeExpiresAt:", pairCodeExpiresAt);
-
-  // Check if query is enabled
-  console.log("BridgeManagement - query enabled:", !!gymId);
 
   const getDeviceIcon = (deviceType: string) => {
     switch (deviceType.toLowerCase()) {
@@ -224,7 +183,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
 
   const simulateEvent = async (deviceId: string, eventType: string) => {
     try {
-      const device = devices.find(d => d.deviceId === deviceId);
+      const device = devices.find((d: any) => d.deviceId === deviceId);
       if (!device) {
         toast.error("Device not found");
         return;
@@ -254,9 +213,8 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
       });
 
       if (response.ok) {
-        const data = await response.json();
         toast.success(`Simulated ${eventType} event successfully`);
-        loadDevices(); // Refresh device status
+        void refetchDeployment(); // Refresh deployment data
       } else {
         const error = await response.json();
         toast.error(error.error || "Failed to simulate event");
@@ -284,7 +242,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
       if (response.ok) {
         const data = await response.json();
         toast.success(data.message || "Status check completed");
-        await loadDevices(); // Refresh device list
+        void refetchDeployment(); // Refresh deployment data
       } else {
         const error = await response.json();
         toast.error(error.error || "Failed to check device status");
@@ -294,18 +252,6 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
       toast.error("Failed to check device status");
     } finally {
       setStatusChecking(false);
-    }
-  };
-
-  const refreshDevices = async () => {
-    setRefreshing(true);
-    try {
-      await loadDevices();
-      toast.success("Device list refreshed");
-    } catch (error) {
-      toast.error("Failed to refresh devices");
-    } finally {
-      setRefreshing(false);
     }
   };
 
@@ -321,9 +267,8 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
       });
 
       if (response.ok) {
-        const data = await response.json();
         toast.success("Heartbeat triggered successfully");
-        await loadDevices(); // Refresh device list
+        void refetchDeployment(); // Refresh deployment data
       } else {
         const error = await response.json();
         toast.error(error.error || "Failed to trigger heartbeat");
@@ -336,16 +281,16 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
     }
   };
 
-  if (loading) {
+  if (deploymentLoading) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Bridge Devices</CardTitle>
+          <CardTitle>Bridge Management</CardTitle>
           <CardDescription>Hardware access control bridges</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center py-8">
-            <SmallLoader size="md" customText="Loading bridge devices..." duration={0} />
+            <SmallLoader size="md" customText="Loading bridge deployment..." duration={0} />
           </div>
         </CardContent>
       </Card>
@@ -358,16 +303,42 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Bridge Devices</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Server className="h-5 w-5" />
+                Bridge Management
+                {deployment && (
+                  <Badge variant={isDeploymentActive ? "secondary" : "outline"} className="ml-2">
+                    {deployment.status}
+                  </Badge>
+                )}
+              </CardTitle>
               <CardDescription>
                 Hardware access control bridges for door systems, fingerprint readers, and RFID
               </CardDescription>
             </div>
             <div className="flex items-center space-x-2">
-              {devices.length > 0 && (
+              {deployment && (
                 <>
                   <Button
                     variant="outline"
+                    size="sm"
+                    onClick={() => window.open(`/admin/gyms/${gymId}/bridge/help`, '_blank')}
+                  >
+                    <Monitor className="h-4 w-4 mr-2" />
+                    Installation Help
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleBridgeAction('restart')}
+                    disabled={bridgeActionMutation.isPending}
+                  >
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Restart Bridge
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => checkDeviceStatus()}
                     disabled={statusChecking}
                   >
@@ -380,6 +351,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                   </Button>
                   <Button
                     variant="outline"
+                    size="sm"
                     onClick={triggerHeartbeat}
                     disabled={statusChecking}
                   >
@@ -388,19 +360,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                     ) : (
                       <Activity className="h-4 w-4 mr-2" />
                     )}
-                    Trigger Heartbeat
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={refreshDevices}
-                    disabled={refreshing}
-                  >
-                    {refreshing ? (
-                      <SmallLoader size="xs" duration={0} className="mr-2" />
-                    ) : (
-                      <RefreshCw className="h-4 w-4 mr-2" />
-                    )}
-                    Refresh
+                    Heartbeat
                   </Button>
                 </>
               )}
@@ -408,7 +368,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                 <DialogTrigger asChild>
                   <Button>
                     <Plus className="h-4 w-4 mr-2" />
-                    Add Bridge
+                    {deployment ? 'Re-pair Bridge' : 'Add Bridge'}
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -419,7 +379,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4">
-                    {pairCodeLoading ? (
+                    {(pairCodeLoading || pairCodeRefetching) ? (
                       <div className="flex items-center justify-center py-4">
                         <SmallLoader size="sm" customText="Loading pair code..." duration={0} />
                       </div>
@@ -475,6 +435,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                                 )}
                                 Clear
                               </Button>
+
                             </div>
                           </div>
                         ) : (
@@ -482,38 +443,49 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                             <div className="text-sm text-gray-500 mb-2">
                               No pair code generated. Click the button below to generate one.
                             </div>
-                            <div className="flex space-x-2">
-                              <Button
-                                onClick={handleGeneratePairCode}
-                                disabled={generatePairCodeMutation.isPending}
-                              >
-                                {generatePairCodeMutation.isPending ? (
-                                  <SmallLoader size="xs" duration={0} className="mr-2" />
-                                ) : (
-                                  <Plus className="h-4 w-4 mr-2" />
-                                )}
-                                Generate Pair Code
-                              </Button>
-                              <Button
-                                variant="outline"
-                                onClick={handleManualRefetch}
-                                size="sm"
-                              >
-                                🔄 Debug Refetch
-                              </Button>
-                            </div>
+                            <Button
+                              onClick={handleGeneratePairCode}
+                              disabled={generatePairCodeMutation.isPending}
+                            >
+                              {generatePairCodeMutation.isPending ? (
+                                <SmallLoader size="xs" duration={0} className="mr-2" />
+                              ) : (
+                                <Plus className="h-4 w-4 mr-2" />
+                              )}
+                              Generate Pair Code
+                            </Button>
                           </div>
                         )}
                       </div>
                     )}
                     {currentPairCode && (
-                      <div className="bg-blue-50 p-4 rounded-lg">
-                        <h4 className="font-medium text-blue-900 mb-2">Setup Instructions:</h4>
-                        <ol className="text-sm text-blue-800 space-y-1">
-                          <li>1. Download and install the Repset Bridge on the local computer</li>
-                          <li>2. Run the bridge with: <code className="bg-blue-100 px-1 rounded">./gym-door-bridge pair --code {currentPairCode}</code></li>
-                          <li>3. The bridge will connect and appear in the list below</li>
-                        </ol>
+                      <div className="space-y-4">
+                        <div className="bg-blue-50 p-4 rounded-lg">
+                          <h4 className="font-medium text-blue-900 mb-2">Quick Setup Instructions:</h4>
+                          <ol className="text-sm text-blue-800 space-y-1">
+                            <li>1. Download and install the Repset Bridge on the local computer</li>
+                            <li>2. Run the bridge with: <code className="bg-blue-100 px-1 rounded">./gym-door-bridge pair {currentPairCode}</code></li>
+                            <li>3. The bridge will connect and appear in the deployment info below</li>
+                          </ol>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => window.open(`/admin/gyms/${gymId}/bridge/help`, '_blank')}
+                          >
+                            <Monitor className="h-4 w-4 mr-2" />
+                            Detailed Installation Guide
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => window.open(`/admin/gyms/${gymId}/bridge/installation-commands`, '_blank')}
+                          >
+                            <Server className="h-4 w-4 mr-2" />
+                            Installation Commands
+                          </Button>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -523,185 +495,203 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
           </div>
         </CardHeader>
         <CardContent>
-          {devices.length === 0 ? (
+          {!deployment ? (
             <div className="text-center py-8">
               <Server className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No Bridge Devices</h3>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No Bridge Deployment</h3>
               <p className="text-gray-500 mb-4">
                 Connect hardware access control systems to enable automated member check-ins.
               </p>
               <Button onClick={() => setPairDialogOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add First Bridge
+                Setup Bridge
               </Button>
             </div>
           ) : (
-            <div className="space-y-4">
-              {devices.map((device) => (
-                <Card key={device.id} className="border border-gray-200">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        {getDeviceIcon(device.deviceType)}
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-medium">
-                              {device.deviceModel || device.deviceType.charAt(0).toUpperCase() + device.deviceType.slice(1)}
-                            </h4>
-                            {device.deviceType === 'simulator' && (
-                              <Badge variant="outline" className="text-xs">Virtual</Badge>
-                            )}
-                          </div>
-                          <p className="text-sm text-gray-500">
-                            {device.ipAddress && `${device.ipAddress}${device.port ? `:${device.port}` : ''} • `}
-                            {device.firmwareVersion && `v${device.firmwareVersion} • `}
-                            {device.deviceType.toUpperCase()}
-                          </p>
-                          {device.lastSeen && (
-                            <p className="text-xs text-gray-400">
-                              Last seen: {new Date(device.lastSeen).toLocaleString()}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        {getStatusBadge(device.status)}
+            <div className="space-y-6">
+              {/* Bridge Deployment Info */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="font-medium text-gray-900">Bridge Deployment</h4>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={isDeploymentActive ? "secondary" : "outline"}>
+                      {deployment.status}
+                    </Badge>
+                    {deployment.lastHeartbeat && (
+                      <span className="text-xs text-gray-500">
+                        Last seen: {new Date(deployment.lastHeartbeat).toLocaleString()}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-500">Device ID:</span>
+                    <p className="font-mono text-xs">{deployment.deviceId}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Platform:</span>
+                    <p>{deployment.platform}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Version:</span>
+                    <p>{deployment.version}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Installed:</span>
+                    <p>{deployment.installedAt ? new Date(deployment.installedAt).toLocaleDateString() : 'N/A'}</p>
+                  </div>
+                </div>
+                {deployment.systemInfo && (
+                  <div className="mt-3 pt-3 border-t border-gray-200">
+                    <span className="text-gray-500 text-sm">System Info:</span>
+                    <pre className="text-xs text-gray-600 mt-1 bg-white p-2 rounded border">
+                      {typeof deployment.systemInfo === 'string'
+                        ? JSON.stringify(JSON.parse(deployment.systemInfo), null, 2)
+                        : JSON.stringify(deployment.systemInfo, null, 2)
+                      }
+                    </pre>
+                  </div>
+                )}
+              </div>
 
-                        {/* Simulator Controls */}
-                        {device.deviceType === 'simulator' && device.status === 'ONLINE' && (
-                          <div className="flex items-center space-x-1">
+              {/* Connected Devices */}
+              {devices.length > 0 && (
+                <div className="space-y-4">
+                  <h5 className="font-medium text-gray-900">Connected Devices</h5>
+                  {devices.map((device: any) => (
+                    <Card key={device.id} className="border border-gray-200">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            {getDeviceIcon(device.deviceType)}
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <h4 className="font-medium">
+                                  {device.deviceModel || device.deviceType.charAt(0).toUpperCase() + device.deviceType.slice(1)}
+                                </h4>
+                                {device.deviceType === 'simulator' && (
+                                  <Badge variant="outline" className="text-xs">Virtual</Badge>
+                                )}
+                              </div>
+                              <p className="text-sm text-gray-500">
+                                {device.ipAddress && `${device.ipAddress}${device.port ? `:${device.port}` : ''} • `}
+                                {device.firmwareVersion && `v${device.firmwareVersion} • `}
+                                {device.deviceType.toUpperCase()}
+                              </p>
+                              {device.lastSeen && (
+                                <p className="text-xs text-gray-400">
+                                  Last seen: {new Date(device.lastSeen).toLocaleString()}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            {getStatusBadge(device.status)}
+
+                            {/* Simulator Controls */}
+                            {device.deviceType === 'simulator' && device.status === 'ONLINE' && (
+                              <div className="flex items-center space-x-1">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => simulateEvent(device.deviceId, 'check_in')}
+                                  title="Simulate Check-in"
+                                >
+                                  <Play className="h-3 w-3 mr-1" />
+                                  Check-in
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => simulateEvent(device.deviceId, 'check_out')}
+                                  title="Simulate Check-out"
+                                >
+                                  <Play className="h-3 w-3 mr-1" />
+                                  Check-out
+                                </Button>
+                              </div>
+                            )}
+
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => simulateEvent(device.deviceId, 'check_in')}
-                              title="Simulate Check-in"
+                              onClick={() => checkDeviceStatus(device.deviceId)}
+                              disabled={statusChecking}
+                              title="Check device status"
                             >
-                              <Play className="h-3 w-3 mr-1" />
-                              Check-in
+                              {statusChecking ? (
+                                <SmallLoader size="xs" duration={0} />
+                              ) : (
+                                <Activity className="h-3 w-3 mr-1" />
+                              )}
+                              Status
                             </Button>
+
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => simulateEvent(device.deviceId, 'check_out')}
-                              title="Simulate Check-out"
+                              onClick={() => setShowFingerprintManagement(true)}
+                              disabled={device.status !== 'ONLINE'}
                             >
-                              <Play className="h-3 w-3 mr-1" />
-                              Check-out
+                              <Fingerprint className="h-3 w-3 mr-1" />
+                              Fingerprints
                             </Button>
+                          </div>
+                        </div>
+
+                        {/* Device Capabilities */}
+                        {device.capabilities && (
+                          <div className="mt-3 pt-3 border-t border-gray-100">
+                            <div className="flex flex-wrap gap-1">
+                              {Object.entries(device.capabilities)
+                                .filter(([_, enabled]) => enabled)
+                                .map(([capability]) => (
+                                  <Badge key={capability} variant="secondary" className="text-xs">
+                                    {capability}
+                                  </Badge>
+                                ))}
+                            </div>
                           </div>
                         )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
 
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => checkDeviceStatus(device.deviceId)}
-                          disabled={statusChecking}
-                          title="Check device status"
-                        >
-                          {statusChecking ? (
-                            <SmallLoader size="xs" duration={0} />
-                          ) : (
-                            <Activity className="h-3 w-3 mr-1" />
-                          )}
-                          Status
-                        </Button>
-
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setShowFingerprintManagement(true)}
-                          disabled={device.status !== 'ONLINE'}
-                        >
-                          <Fingerprint className="h-3 w-3 mr-1" />
-                          Fingerprints
-                        </Button>
-                      </div>
-                    </div>
-
-                    {/* Device Capabilities */}
-                    {device.capabilities && (
-                      <div className="mt-3 pt-3 border-t border-gray-100">
-                        <div className="flex flex-wrap gap-1">
-                          {Object.entries(device.capabilities)
-                            .filter(([_, enabled]) => enabled)
-                            .map(([capability]) => (
-                              <Badge key={capability} variant="secondary" className="text-xs">
-                                {capability}
-                              </Badge>
-                            ))}
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+              {/* Bridge Actions */}
+              <div className="flex items-center gap-2 pt-4 border-t border-gray-200">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleBridgeAction('update')}
+                  disabled={bridgeActionMutation.isPending}
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Update Bridge
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleBridgeAction('unpair')}
+                  disabled={bridgeActionMutation.isPending}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Unpair Bridge
+                </Button>
+              </div>
             </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Recent Events */}
-      {devices.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Activity className="h-5 w-5" />
-              Recent Activity
-            </CardTitle>
-            <CardDescription>
-              Latest events from your bridge devices
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {eventsLoading ? (
-              <div className="flex items-center justify-center py-4">
-                <SmallLoader size="sm" customText="Loading events..." duration={0} />
-              </div>
-            ) : recentEvents.length === 0 ? (
-              <div className="text-center py-4 text-gray-500">
-                No recent events found
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {recentEvents.map((event) => (
-                  <div key={event.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-full ${event.status === 'success' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
-                        }`}>
-                        {event.eventType === 'check_in' && <CheckCircle className="h-4 w-4" />}
-                        {event.eventType === 'check_out' && <CheckCircle className="h-4 w-4" />}
-                        {event.eventType === 'access_denied' && <AlertTriangle className="h-4 w-4" />}
-                      </div>
-                      <div>
-                        <p className="font-medium">
-                          {event.eventType.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          User: {event.externalUserId} • Device: {event.deviceType}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm text-gray-500">
-                        {new Date(event.timestamp).toLocaleTimeString()}
-                      </p>
-                      <Badge variant={event.status === 'success' ? 'secondary' : 'destructive'} className="text-xs">
-                        {event.status}
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
       {/* Fingerprint Management Section */}
       {showFingerprintManagement && devices.length > 0 && (
         <FingerprintManagement
           gymId={gymId}
-          bridgeDevices={devices.map(device => ({
+          bridgeDevices={devices.map((device: any) => ({
             id: device.deviceId,
             deviceId: device.deviceId,
             hostname: device.deviceModel || device.deviceType,

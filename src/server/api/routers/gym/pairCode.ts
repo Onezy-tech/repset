@@ -1,4 +1,3 @@
-import { withServerErrorHandling } from "@/lib/errors";
 import {
   clearGymPairCode,
   generateGymPairCode,
@@ -89,7 +88,7 @@ export const gymPairCodeRouter = router({
   regeneratePairCode: protectedProcedure
     .input(gymIdInput)
     .mutation(async ({ ctx, input }) => {
-      return await withServerErrorHandling(async () => {
+      try {
         if (!ctx.user) {
           throw new TRPCError({
             code: "UNAUTHORIZED",
@@ -110,14 +109,17 @@ export const gymPairCodeRouter = router({
           },
           message: "Pair code regenerated successfully. Old pair code is now invalid.",
         } as ApiResponse<{ pairCode: string; expiresAt: Date }>;
-      });
+      } catch (error) {
+        console.error("Regenerate pair code error:", error);
+        throw error;
+      }
     }),
 
   // Clear/disable pair code for a gym
   clearPairCode: protectedProcedure
     .input(gymIdInput)
     .mutation(async ({ ctx, input }) => {
-      return await withServerErrorHandling(async () => {
+      try {
         if (!ctx.user) {
           throw new TRPCError({
             code: "UNAUTHORIZED",
@@ -135,6 +137,99 @@ export const gymPairCodeRouter = router({
           data: null,
           message: "Pair code cleared successfully. Bridge pairing is now disabled.",
         } as ApiResponse<null>;
-      });
+      } catch (error) {
+        console.error("Clear pair code error:", error);
+        throw error;
+      }
+    }),
+
+  // Clean up expired and used pair codes (admin only)
+  cleanupPairCodes: protectedProcedure
+    .input(z.object({
+      gymId: z.string().optional(), // If provided, clean only this gym's codes
+      force: z.boolean().default(false) // Force cleanup even if not many codes
+    }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        if (!ctx.user) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "User not authenticated",
+          });
+        }
+
+        // Import cleanup functions
+        const {
+          runPairCodeCleanup,
+          cleanupOldGymPairCodes,
+          getPairCodeStats
+        } = await import("@/server/services/gym/pairCodeCleanup");
+
+        let stats;
+
+        if (input.gymId) {
+          // Clean up codes for specific gym only
+          const cleaned = await cleanupOldGymPairCodes(input.gymId, 3);
+          stats = {
+            expiredCodes: 0,
+            usedCodes: cleaned,
+            totalCleaned: cleaned
+          };
+        } else {
+          // Run full cleanup
+          const currentStats = await getPairCodeStats();
+
+          if (!input.force && !currentStats.cleanupRecommended) {
+            return {
+              success: true,
+              data: {
+                cleaned: false,
+                reason: "Cleanup not needed",
+                stats: currentStats
+              },
+              message: "Pair code cleanup not needed at this time.",
+            };
+          }
+
+          stats = await runPairCodeCleanup();
+        }
+
+        return {
+          success: true,
+          data: {
+            cleaned: true,
+            stats
+          },
+          message: `Cleaned up ${stats.totalCleaned} pair codes successfully.`,
+        };
+      } catch (error) {
+        console.error("Cleanup pair codes error:", error);
+        throw error;
+      }
+    }),
+
+  // Get pair code statistics
+  getPairCodeStats: protectedProcedure
+    .query(async ({ ctx }) => {
+      try {
+        if (!ctx.user) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "User not authenticated",
+          });
+        }
+
+        const { getPairCodeStats } = await import("@/server/services/gym/pairCodeCleanup");
+        const stats = await getPairCodeStats();
+
+        return {
+          success: true,
+          data: stats,
+          message: "Pair code statistics retrieved successfully.",
+        };
+      } catch (error) {
+        console.error("Get pair code stats error:", error);
+        throw error;
+      }
     }),
 });
