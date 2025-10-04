@@ -60,7 +60,7 @@ export function memberWhatsAppInvitationTemplate(data: MemberWhatsAppInvitationD
   let message = `🏋️ *Gym Membership Invitation*\n\n`;
   message += `Hello ${inviteeName}! 👋\n\n`;
   message += `You've been invited to join *${gymName}* as a ${role.toLowerCase()}.`;
-  
+
   if (planName) {
     message += `\n\n📋 *Plan:* ${planName}`;
   }
@@ -80,7 +80,7 @@ export function memberWhatsAppInvitationTemplate(data: MemberWhatsAppInvitationD
 
   message += `\n\n👤 *Invited by:* ${inviterName}`;
   message += `\n\n🔗 *Accept your invitation:*\n${acceptUrl}`;
-  
+
   if (isPrePopulated) {
     message += `\n\n*Note:* Your membership has been pre-activated. Simply accept the invitation to complete your profile setup.`;
   }
@@ -137,21 +137,77 @@ export function staffWhatsAppInvitationTemplate(data: StaffWhatsAppInvitationDat
 
   if (employmentDetails) {
     if (employmentDetails.workingHours) {
-      message += `\n⏰ *Working Hours:* ${employmentDetails.workingHours}`;
+      // Handle working hours object or string - FIXED VERSION
+      let workingHoursText = '';
+      if (typeof employmentDetails.workingHours === 'object' && employmentDetails.workingHours !== null) {
+        if (employmentDetails.workingHours.startTime && employmentDetails.workingHours.endTime) {
+          // Format time from 24-hour to 12-hour
+          const formatTime = (time: string) => {
+            const [hours, minutes] = time.split(':');
+            const hour = parseInt(hours ?? "0");
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+            return `${displayHour}:${minutes} ${ampm}`;
+          };
+          workingHoursText = `${formatTime(employmentDetails.workingHours.startTime)} - ${formatTime(employmentDetails.workingHours.endTime)}`;
+
+          // Add work days if available
+          if (employmentDetails.workingHours.workDays && employmentDetails.workingHours.workDays.length > 0) {
+            const days = employmentDetails.workingHours.workDays;
+            // Shorten day names for space efficiency
+            const shortDays = days.map((day: string) => {
+              const dayMap: { [key: string]: string } = {
+                'Monday': 'Mon',
+                'Tuesday': 'Tue',
+                'Wednesday': 'Wed',
+                'Thursday': 'Thu',
+                'Friday': 'Fri',
+                'Saturday': 'Sat',
+                'Sunday': 'Sun'
+              };
+              return dayMap[day] || day.substring(0, 3);
+            });
+            workingHoursText += ` (${shortDays.join(', ')})`;
+          }
+        } else if (employmentDetails.workingHours.start && employmentDetails.workingHours.end) {
+          workingHoursText = `${employmentDetails.workingHours.start} - ${employmentDetails.workingHours.end}`;
+        } else if (employmentDetails.workingHours.schedule) {
+          workingHoursText = employmentDetails.workingHours.schedule;
+        } else {
+          workingHoursText = 'As per schedule';
+        }
+      } else if (typeof employmentDetails.workingHours === 'string') {
+        workingHoursText = employmentDetails.workingHours;
+      } else {
+        workingHoursText = 'As per schedule';
+      }
+      message += `\n⏰ *Working Hours:* ${workingHoursText}`;
     }
+
     if (employmentDetails.probationPeriod) {
-      message += `\n📋 *Probation Period:* ${employmentDetails.probationPeriod} months`;
+      // Handle probation period in days, convert to months if needed
+      let probationText = '';
+      if (typeof employmentDetails.probationPeriod === 'number') {
+        if (employmentDetails.probationPeriod > 30) {
+          // Assume it's in days, convert to months
+          const months = Math.round(employmentDetails.probationPeriod / 30);
+          probationText = `${months} month${months !== 1 ? 's' : ''}`;
+        } else {
+          // Assume it's in months
+          probationText = `${employmentDetails.probationPeriod} month${employmentDetails.probationPeriod !== 1 ? 's' : ''}`;
+        }
+      } else {
+        probationText = employmentDetails.probationPeriod.toString();
+      }
+      message += `\n📋 *Probation Period:* ${probationText}`;
     }
-    if (employmentDetails.benefits && employmentDetails.benefits.length > 0) {
+
+    if (employmentDetails.benefits && Array.isArray(employmentDetails.benefits) && employmentDetails.benefits.length > 0) {
       message += `\n🎁 *Benefits:* ${employmentDetails.benefits.join(', ')}`;
     }
   }
 
   message += `\n\n👤 *Invited by:* ${inviterName}`;
-
-  if (customMessage) {
-    message += `\n\n📝 *Message:*\n${customMessage}`;
-  }
 
   message += `\n\n🔗 *Accept your invitation:*\n${acceptUrl}`;
 
@@ -175,7 +231,7 @@ export function simpleWhatsAppInvitationTemplate(
 ): string {
   const emoji = type === 'member' ? '🏋️' : '💼';
   const title = type === 'member' ? 'Gym Membership' : 'Staff Position';
-  
+
   let message = `${emoji} *${title} Invitation*\n\n`;
   message += `Hello ${inviteeName}! 👋\n\n`;
   message += `You've been invited to join *${gymName}*.`;
