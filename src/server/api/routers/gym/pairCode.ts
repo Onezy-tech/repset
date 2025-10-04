@@ -43,6 +43,7 @@ export const gymPairCodeRouter = router({
         } as ApiResponse<{ pairCode: string | null; expiresAt: Date | null }>;
 
         console.log("getPairCode response:", response);
+        console.log("getPairCode pairCodeData:", pairCodeData);
         return response;
       } catch (error) {
         console.error("getPairCode error:", error);
