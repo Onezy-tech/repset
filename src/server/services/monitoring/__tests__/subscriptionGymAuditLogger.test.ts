@@ -474,7 +474,7 @@ describe('SubscriptionGymAuditLogger', () => {
             mockPrisma.gym.groupBy.mockResolvedValue([
                 { status: GymStatus.ACTIVE, _count: { status: 5 } },
                 { status: GymStatus.ON_TRIAL, _count: { status: 3 } },
-                { status: GymStatus.PENDING_APPROVAL, _count: { status: 2 } },
+                { status: GymStatus.PENDING, _count: { status: 2 } },
                 { status: GymStatus.SUSPENDED, _count: { status: 1 } }
             ]);
 
@@ -523,7 +523,7 @@ describe('SubscriptionGymAuditLogger', () => {
                 .mockResolvedValueOnce([
                     { status: 'ACTIVE', _count: { status: 5 } },
                     { status: 'ON_TRIAL', _count: { status: 3 } },
-                    { status: 'PENDING_APPROVAL', _count: { status: 2 } },
+                    { status: 'PENDING', _count: { status: 2 } },
                     { status: 'SUSPENDED', _count: { status: 1 } }
                 ])
                 .mockResolvedValueOnce([

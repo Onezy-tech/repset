@@ -127,7 +127,7 @@ describe('SubscriptionGymMonitoringRouter', () => {
                 averageGymCreationTime: 2200,
                 averagePaymentProcessingTime: 3500,
                 gymStatusDistribution: {
-                    PENDING_APPROVAL: 3,
+                    PENDING: 3,
                     ON_TRIAL: 5,
                     ACTIVE: 10,
                     SUSPENDED: 1,
@@ -441,7 +441,7 @@ describe('SubscriptionGymMonitoringRouter', () => {
                 averageGymCreationTime: 2200,
                 averagePaymentProcessingTime: 3500,
                 gymStatusDistribution: {
-                    PENDING_APPROVAL: 3,
+                    PENDING: 3,
                     ON_TRIAL: 5,
                     ACTIVE: 10,
                     SUSPENDED: 1,

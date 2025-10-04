@@ -35,11 +35,11 @@ describe('ErrorHandlingService', () => {
             const result = await errorHandlingService.handleSubscriptionServiceUnavailable(context);
 
             expect(result.success).toBe(true);
-            expect(result.action).toBe('default_to_pending_approval');
+            expect(result.action).toBe('default_to_PENDING');
             expect(result.requiresManualReview).toBe(true);
             expect(result.message).toContain('Subscription service unavailable');
             expect(result.data).toEqual({
-                gymStatus: 'PENDING_APPROVAL',
+                gymStatus: 'PENDING',
                 requiresManualReview: true,
                 fallbackReason: 'subscription_service_unavailable'
             });
@@ -83,7 +83,7 @@ describe('ErrorHandlingService', () => {
             expect(result.requiresManualReview).toBe(true);
             expect(result.message).toContain('Plan limits could not be determined');
             expect(result.data).toEqual({
-                gymStatus: 'PENDING_APPROVAL',
+                gymStatus: 'PENDING',
                 requiresManualReview: true,
                 fallbackReason: 'plan_limits_undetermined',
                 manualReviewRequired: true
@@ -108,7 +108,7 @@ describe('ErrorHandlingService', () => {
             expect(result.requiresManualReview).toBe(false);
             expect(result.message).toContain('Payment processing failed');
             expect(result.data).toEqual({
-                gymStatus: 'PENDING_APPROVAL',
+                gymStatus: 'PENDING',
                 paymentRetryAvailable: true,
                 fallbackReason: 'payment_processing_failed',
                 retryConfig: {

@@ -149,7 +149,7 @@ describe('SubscriptionValidationService - Enhanced Error Handling', () => {
             // Mock fallback handling
             mockErrorHandlingService.handleSubscriptionServiceUnavailable.mockResolvedValue({
                 success: true,
-                action: 'default_to_pending_approval',
+                action: 'default_to_PENDING',
                 requiresManualReview: true,
                 message: 'Service unavailable - defaulting to pending approval'
             });
@@ -394,7 +394,7 @@ describe('SubscriptionValidationService - Enhanced Error Handling', () => {
             // Mock fallback handling
             mockErrorHandlingService.handleSubscriptionServiceUnavailable.mockResolvedValue({
                 success: true,
-                action: 'default_to_pending_approval',
+                action: 'default_to_PENDING',
                 requiresManualReview: true,
                 message: 'Database unavailable - defaulting to pending approval'
             });
@@ -464,7 +464,7 @@ describe('SubscriptionValidationService - Enhanced Error Handling', () => {
             // Mock fallback handling
             mockErrorHandlingService.handleSubscriptionServiceUnavailable.mockResolvedValue({
                 success: true,
-                action: 'default_to_pending_approval',
+                action: 'default_to_PENDING',
                 requiresManualReview: true,
                 message: 'Malformed subscription data - defaulting to pending approval'
             });

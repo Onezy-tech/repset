@@ -181,7 +181,7 @@ describe('subscriptionGymSyncCron', () => {
                         ON_TRIAL: 25,
                         EXPIRED: 15,
                         SUSPENDED: 10,
-                        PENDING_APPROVAL: 20,
+                        PENDING: 20,
                     },
                     lastSyncTime: '2024-01-01T10:00:00.000Z',
                 },
@@ -206,7 +206,7 @@ describe('subscriptionGymSyncCron', () => {
                     ON_TRIAL: 25,
                     EXPIRED: 15,
                     SUSPENDED: 10,
-                    PENDING_APPROVAL: 20,
+                    PENDING: 20,
                 },
                 lastSyncTime: '2024-01-01T10:00:00.000Z',
             });

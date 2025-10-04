@@ -43,8 +43,8 @@ describe('GymStatusManagementService', () => {
         it('should update gym status for all gyms owned by admin', async () => {
             // Arrange
             const mockGyms = [
-                { id: 'gym1', status: GymStatus.PENDING_APPROVAL, name: 'Gym 1' },
-                { id: 'gym2', status: GymStatus.PENDING_APPROVAL, name: 'Gym 2' },
+                { id: 'gym1', status: GymStatus.PENDING, name: 'Gym 1' },
+                { id: 'gym2', status: GymStatus.PENDING, name: 'Gym 2' },
             ];
 
             mockPrisma.gym.findMany.mockResolvedValue(mockGyms);
@@ -85,7 +85,7 @@ describe('GymStatusManagementService', () => {
             // Arrange
             const mockGyms = [
                 { id: 'gym1', status: GymStatus.ON_TRIAL, name: 'Gym 1' },
-                { id: 'gym2', status: GymStatus.PENDING_APPROVAL, name: 'Gym 2' },
+                { id: 'gym2', status: GymStatus.PENDING, name: 'Gym 2' },
             ];
 
             mockPrisma.gym.findMany.mockResolvedValue(mockGyms);
@@ -247,7 +247,7 @@ describe('GymStatusManagementService', () => {
             };
 
             const mockGyms = [
-                { id: 'gym1', status: GymStatus.PENDING_APPROVAL, name: 'Gym 1' },
+                { id: 'gym1', status: GymStatus.PENDING, name: 'Gym 1' },
             ];
 
             mockPrisma.platformSubscription.findUnique.mockResolvedValue(mockSubscription);
@@ -352,7 +352,7 @@ describe('GymStatusManagementService', () => {
 
             const mockGyms = [
                 { id: 'gym1', status: GymStatus.ON_TRIAL, name: 'Gym 1' },
-                { id: 'gym2', status: GymStatus.PENDING_APPROVAL, name: 'Gym 2' },
+                { id: 'gym2', status: GymStatus.PENDING, name: 'Gym 2' },
                 { id: 'gym3', status: GymStatus.ACTIVE, name: 'Gym 3' }, // Already correct
             ];
 
@@ -381,7 +381,7 @@ describe('GymStatusManagementService', () => {
             };
 
             const mockGyms = [
-                { id: 'gym1', status: GymStatus.PENDING_APPROVAL, name: 'Gym 1' },
+                { id: 'gym1', status: GymStatus.PENDING, name: 'Gym 1' },
                 { id: 'gym2', status: GymStatus.ACTIVE, name: 'Gym 2' },
             ];
 
@@ -428,7 +428,7 @@ describe('GymStatusManagementService', () => {
             expect(result.updatedGyms).toBe(1);
             expect(mockPrisma.gym.update).toHaveBeenCalledWith({
                 where: { id: 'gym1' },
-                data: { status: GymStatus.PENDING_APPROVAL },
+                data: { status: GymStatus.PENDING },
             });
         });
 
@@ -523,14 +523,14 @@ describe('GymStatusManagementService', () => {
             expect(result.reason).toBe('Trial successfully converted to active subscription');
         });
 
-        it('should return PENDING_APPROVAL for converted trial with inactive subscription', () => {
+        it('should return PENDING for converted trial with inactive subscription', () => {
             // @ts-ignore - accessing private method for testing
             const result = service.determineGymStatusFromTrialStatus(
                 TrialStatus.CONVERTED,
                 SubscriptionStatus.INACTIVE
             );
 
-            expect(result.gymStatus).toBe(GymStatus.PENDING_APPROVAL);
+            expect(result.gymStatus).toBe(GymStatus.PENDING);
             expect(result.reason).toBe('Trial converted but subscription not yet active');
         });
 
