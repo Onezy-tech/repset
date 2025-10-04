@@ -1,6 +1,6 @@
 import { prisma } from '@/db';
+import { generateDeviceCredentials } from '@/lib/device-auth';
 import { NextRequest, NextResponse } from 'next/server';
-import { generateDeviceCredentials } from '../../../../../lib/device-auth';
 
 interface DevicePairRequest {
   pairCode: string;
@@ -13,8 +13,16 @@ interface DevicePairRequest {
 }
 
 export async function POST(request: NextRequest) {
+  let body: DevicePairRequest | undefined;
+
   try {
-    const body: DevicePairRequest = await request.json();
+    body = await request.json();
+    if (!body) {
+      return NextResponse.json({
+        error: 'Invalid request body'
+      }, { status: 400 });
+    }
+
     const { pairCode, deviceInfo } = body;
 
     // Validate request structure
@@ -25,14 +33,38 @@ export async function POST(request: NextRequest) {
     }
 
     // 1. VALIDATE PAIR CODE
+    console.log('Validating pair code:', pairCode);
+
     const pairRecord = await prisma.pairCode.findUnique({
       where: { code: pairCode },
       include: { gym: true }
     });
 
-    if (!pairRecord || pairRecord.used || pairRecord.expiresAt < new Date()) {
+    console.log('Pair record found:', pairRecord ? {
+      id: pairRecord.id,
+      used: pairRecord.used,
+      expiresAt: pairRecord.expiresAt,
+      gymId: pairRecord.gymId
+    } : null);
+
+    if (!pairRecord) {
+      console.log('Pair code not found in database');
       return NextResponse.json({
-        error: 'Invalid or expired pair code'
+        error: 'Invalid pair code'
+      }, { status: 400 });
+    }
+
+    if (pairRecord.used) {
+      console.log('Pair code already used');
+      return NextResponse.json({
+        error: 'Pair code already used'
+      }, { status: 400 });
+    }
+
+    if (pairRecord.expiresAt < new Date()) {
+      console.log('Pair code expired at:', pairRecord.expiresAt);
+      return NextResponse.json({
+        error: 'Pair code expired'
       }, { status: 400 });
     }
 
@@ -43,26 +75,32 @@ export async function POST(request: NextRequest) {
     // Note: In a production system, you would store a hashed version of the key
     // and implement a proper key derivation system for HMAC verification.
     // For now, storing the plain key for compatibility with existing system.
+    console.log('Creating bridge deployment for gymId:', pairRecord.gymId, 'deviceId:', deviceId);
+
     const deployment = await prisma.bridgeDeployment.create({
       data: {
         gymId: pairRecord.gymId,
         deviceId,
         deviceKey: deviceKey, // Store plain key for HMAC verification
         status: 'active',
-        platform: deviceInfo.platform || 'windows',
-        version: deviceInfo.version || '1.0.0',
+        platform: deviceInfo?.platform || 'windows',
+        version: deviceInfo?.version || '1.0.0',
         installedAt: new Date(),
         lastHeartbeat: new Date(),
-        systemInfo: {
-          hostname: deviceInfo.hostname,
-          platform: deviceInfo.platform,
-          version: deviceInfo.version,
-          tier: deviceInfo.tier
-        } as any
+        systemInfo: deviceInfo ? JSON.stringify({
+          hostname: deviceInfo.hostname || undefined,
+          platform: deviceInfo.platform || 'windows',
+          version: deviceInfo.version || '1.0.0',
+          tier: deviceInfo.tier || 'normal'
+        }) : undefined
       }
     });
 
+    console.log('Bridge deployment created successfully:', deployment.id);
+
     // 4. MARK PAIR CODE AS USED
+    console.log('Marking pair code as used:', pairRecord.id);
+
     await prisma.pairCode.update({
       where: { id: pairRecord.id },
       data: {
@@ -71,6 +109,8 @@ export async function POST(request: NextRequest) {
         deviceId: deviceId
       }
     });
+
+    console.log('Pair code marked as used successfully');
 
     // 5. RETURN DEVICE CREDENTIALS AND CONFIG
     return NextResponse.json({
@@ -85,8 +125,14 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Pairing error:', error);
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined,
+      pairCode: body?.pairCode || 'unknown'
+    });
     return NextResponse.json({
-      error: 'Internal server error'
+      error: 'Internal server error',
+      details: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : 'Unknown error') : undefined
     }, { status: 500 });
   }
 }
