@@ -69,7 +69,7 @@ const mockCreatedGym = {
   latitude: 40.7128,
   longitude: -74.0060,
   timezone: 'America/New_York',
-  status: GymStatus.PENDING_APPROVAL,
+  status: GymStatus.PENDING,
   creatorId: 'admin-123',
   pairCode: 'TEST-PAIR-CODE',
   createdAt: new Date(),
@@ -312,7 +312,7 @@ describe('createMinimalGym', () => {
           workingHours: null,
           amenitiesJson: null,
           website: null,
-          status: GymStatus.PENDING_APPROVAL,
+          status: GymStatus.PENDING,
           creatorId: mockAdminProfile.id,
           pairCode: expect.any(String),
         })

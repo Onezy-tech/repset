@@ -143,7 +143,7 @@ export const UI_CONFIG = {
 // Status Constants
 export const STATUS = {
   gym: {
-    PENDING_APPROVAL: 'PENDING_APPROVAL',
+    PENDING: 'PENDING',
     ACTIVE: 'ACTIVE',
     SUSPENDED: 'SUSPENDED',
     CLOSED: 'CLOSED',

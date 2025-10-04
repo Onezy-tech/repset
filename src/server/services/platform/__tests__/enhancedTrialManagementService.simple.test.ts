@@ -29,7 +29,7 @@ describe('Enhanced Trial Management Service - Core Logic', () => {
                 if (trialStatus === TrialStatus.EXPIRED) {
                     return GymStatus.EXPIRED;
                 }
-                return GymStatus.PENDING_APPROVAL;
+                return GymStatus.PENDING;
             };
 
             expect(trialStatusToGymStatus(TrialStatus.ACTIVE, SubscriptionStatus.ACTIVE)).toBe(GymStatus.ON_TRIAL);
@@ -96,12 +96,12 @@ describe('Enhanced Trial Management Service - Core Logic', () => {
                 if (subscriptionStatus === SubscriptionStatus.ACTIVE) {
                     return GymStatus.ACTIVE; // Active subscriptions get "active" status
                 }
-                return GymStatus.PENDING_APPROVAL;
+                return GymStatus.PENDING;
             };
 
             expect(getInheritedStatus(SubscriptionStatus.ACTIVE, TrialStatus.ACTIVE)).toBe(GymStatus.ON_TRIAL);
             expect(getInheritedStatus(SubscriptionStatus.ACTIVE, TrialStatus.CONVERTED)).toBe(GymStatus.ACTIVE);
-            expect(getInheritedStatus(SubscriptionStatus.EXPIRED, TrialStatus.EXPIRED)).toBe(GymStatus.PENDING_APPROVAL);
+            expect(getInheritedStatus(SubscriptionStatus.EXPIRED, TrialStatus.EXPIRED)).toBe(GymStatus.PENDING);
         });
     });
 
@@ -163,7 +163,7 @@ describe('Enhanced Trial Management Service - Core Logic', () => {
                 } else if (subscriptionStatus === SubscriptionStatus.ACTIVE) {
                     newGymStatus = GymStatus.ACTIVE;
                 } else {
-                    newGymStatus = GymStatus.PENDING_APPROVAL;
+                    newGymStatus = GymStatus.PENDING;
                 }
 
                 return {

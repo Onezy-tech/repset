@@ -103,7 +103,7 @@ describe('Subscription Service Integration Tests', () => {
             data: {
                 name: 'Test Gym',
                 adminProfileId: testAdminProfileId,
-                status: GymStatus.PENDING_APPROVAL,
+                status: GymStatus.PENDING,
             },
         });
         testGymId = testGym.id;
@@ -170,7 +170,7 @@ describe('Subscription Service Integration Tests', () => {
         // Reset gym status
         await prisma.gym.update({
             where: { id: testGymId },
-            data: { status: GymStatus.PENDING_APPROVAL },
+            data: { status: GymStatus.PENDING },
         });
 
         // Reset mocks
@@ -642,7 +642,7 @@ describe('Subscription Service Integration Tests', () => {
 
             // Verify gym is still pending
             let gym = await prisma.gym.findUnique({ where: { id: testGymId } });
-            expect(gym?.status).toBe(GymStatus.PENDING_APPROVAL);
+            expect(gym?.status).toBe(GymStatus.PENDING);
 
             // Activate subscription
             await verifySubscriptionPayment(ctx, {
@@ -673,7 +673,7 @@ describe('Subscription Service Integration Tests', () => {
                 data: {
                     name: 'Second Test Gym',
                     adminProfileId: testAdminProfileId,
-                    status: GymStatus.PENDING_APPROVAL,
+                    status: GymStatus.PENDING,
                 },
             });
 
@@ -698,7 +698,7 @@ describe('Subscription Service Integration Tests', () => {
             const secondGymStatus = await prisma.gym.findUnique({ where: { id: secondGym.id } });
 
             expect(firstGym?.status).toBe(GymStatus.ACTIVE);
-            expect(secondGymStatus?.status).toBe(GymStatus.PENDING_APPROVAL); // Exceeds limit
+            expect(secondGymStatus?.status).toBe(GymStatus.PENDING); // Exceeds limit
 
             // Upgrade to premium plan (5 gym limit)
             vi.mocked(razorpayService.calculateProration).mockResolvedValue({

@@ -47,7 +47,7 @@ describe('Enhanced Gym Creation Service - Integration', () => {
                 name: 'No plan - pending approval',
                 hasActivePlan: false,
                 planType: null,
-                expectedStatus: 'PENDING_APPROVAL',
+                expectedStatus: 'PENDING',
                 expectedRedirect: '/gym/pending',
                 requiresPayment: true
             },

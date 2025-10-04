@@ -24,7 +24,7 @@ describe('EnhancedSubscriptionDashboard', () => {
             { id: '1', status: 'ACTIVE' },
             { id: '2', status: 'ON_TRIAL' },
             { id: '3', status: 'ACTIVE' },
-            { id: '4', status: 'PENDING_APPROVAL' },
+            { id: '4', status: 'PENDING' },
         ];
 
         const gymStatusBreakdown = gyms.reduce((acc: Record<string, number>, gym: any) => {
@@ -35,7 +35,7 @@ describe('EnhancedSubscriptionDashboard', () => {
         expect(gymStatusBreakdown).toEqual({
             'ACTIVE': 2,
             'ON_TRIAL': 1,
-            'PENDING_APPROVAL': 1,
+            'PENDING': 1,
         });
     });
 

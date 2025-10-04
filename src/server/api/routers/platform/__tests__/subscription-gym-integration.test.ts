@@ -74,7 +74,7 @@ describe('Subscription Router - Gym Status Integration', () => {
             const mockSyncResult = {
                 adminProfileId: 'admin-profile-id',
                 gymsUpdated: 2,
-                previousStatus: [GymStatus.PENDING_APPROVAL, GymStatus.PENDING_APPROVAL],
+                previousStatus: [GymStatus.PENDING, GymStatus.PENDING],
                 newStatus: GymStatus.ON_TRIAL,
                 subscriptionId: 'subscription-id',
                 reason: 'Active trial subscription',
@@ -271,7 +271,7 @@ describe('Subscription Router - Gym Status Integration', () => {
             const mockSyncResult = {
                 adminProfileId: 'admin-profile-id',
                 gymsUpdated: 3,
-                previousStatus: [GymStatus.PENDING_APPROVAL, GymStatus.PENDING_APPROVAL, GymStatus.PENDING_APPROVAL],
+                previousStatus: [GymStatus.PENDING, GymStatus.PENDING, GymStatus.PENDING],
                 newStatus: GymStatus.ACTIVE,
                 subscriptionId: 'subscription-id',
                 reason: 'Active subscription',

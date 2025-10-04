@@ -429,7 +429,7 @@ describe('MultiGymManagementService', () => {
             mockPrisma.platformSubscription.findUnique.mockResolvedValue(mockSubscription);
 
             const mockGymsBeforeUpdate = [
-                { id: 'gym_1', name: 'Gym One', status: GymStatus.PENDING_APPROVAL, slug: 'gym-one' },
+                { id: 'gym_1', name: 'Gym One', status: GymStatus.PENDING, slug: 'gym-one' },
             ];
             mockPrisma.gym.findMany.mockResolvedValue(mockGymsBeforeUpdate);
 
@@ -684,7 +684,7 @@ describe('MultiGymManagementService', () => {
         it('should return summary without subscription', async () => {
             // Arrange
             const mockGyms = [
-                { id: 'gym_1', name: 'Gym One', status: GymStatus.PENDING_APPROVAL, slug: 'gym-one' },
+                { id: 'gym_1', name: 'Gym One', status: GymStatus.PENDING, slug: 'gym-one' },
             ];
 
             mockPrisma.platformSubscription.findUnique.mockResolvedValue(null);

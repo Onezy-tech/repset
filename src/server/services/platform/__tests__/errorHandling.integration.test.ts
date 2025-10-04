@@ -96,7 +96,7 @@ describe('Error Handling Integration Tests', () => {
                 id: 'gym-123',
                 name: 'Test Gym',
                 slug: 'test-gym',
-                status: GymStatus.PENDING_APPROVAL,
+                status: GymStatus.PENDING,
                 createdAt: new Date(),
                 creatorId: 'admin-123'
             };
@@ -113,7 +113,7 @@ describe('Error Handling Integration Tests', () => {
                 mockGymInput
             );
 
-            expect(result.gym.status).toBe(GymStatus.PENDING_APPROVAL);
+            expect(result.gym.status).toBe(GymStatus.PENDING);
             expect(result.requiresPayment).toBe(true);
             expect(result.redirectTo).toBe('/gym/pending');
             expect(result.message).toContain('select a plan');
@@ -134,7 +134,7 @@ describe('Error Handling Integration Tests', () => {
                 id: 'gym-123',
                 name: 'Test Gym',
                 slug: 'test-gym',
-                status: GymStatus.PENDING_APPROVAL,
+                status: GymStatus.PENDING,
                 createdAt: new Date(),
                 creatorId: 'admin-123'
             };
@@ -148,7 +148,7 @@ describe('Error Handling Integration Tests', () => {
             );
 
             expect(attemptCount).toBe(3); // Should have retried
-            expect(result.gym.status).toBe(GymStatus.PENDING_APPROVAL);
+            expect(result.gym.status).toBe(GymStatus.PENDING);
         });
     });
 
@@ -176,7 +176,7 @@ describe('Error Handling Integration Tests', () => {
                 id: 'gym-123',
                 name: 'Test Gym',
                 slug: 'test-gym',
-                status: GymStatus.PENDING_APPROVAL,
+                status: GymStatus.PENDING,
                 createdAt: new Date(),
                 creatorId: 'admin-123'
             };
@@ -193,7 +193,7 @@ describe('Error Handling Integration Tests', () => {
                 mockGymInput
             );
 
-            expect(result.gym.status).toBe(GymStatus.PENDING_APPROVAL);
+            expect(result.gym.status).toBe(GymStatus.PENDING);
             expect(result.requiresPayment).toBe(true);
             expect(result.subscriptionContext.reason).toContain('fallback');
         });
@@ -396,7 +396,7 @@ describe('Error Handling Integration Tests', () => {
                 id: 'gym-123',
                 name: 'Test Gym',
                 slug: 'test-gym',
-                status: GymStatus.PENDING_APPROVAL,
+                status: GymStatus.PENDING,
                 createdAt: new Date(),
                 creatorId: 'admin-123'
             };
@@ -414,7 +414,7 @@ describe('Error Handling Integration Tests', () => {
             );
 
             expect(result.gym.id).toBe('gym-123');
-            expect(result.gym.status).toBe(GymStatus.PENDING_APPROVAL);
+            expect(result.gym.status).toBe(GymStatus.PENDING);
             // Email failure should not affect gym creation success
         });
     });
@@ -445,7 +445,7 @@ describe('Error Handling Integration Tests', () => {
                 id: 'gym-123',
                 name: 'Test Gym',
                 slug: 'test-gym',
-                status: GymStatus.PENDING_APPROVAL,
+                status: GymStatus.PENDING,
                 createdAt: new Date(),
                 creatorId: 'admin-123'
             };
@@ -458,7 +458,7 @@ describe('Error Handling Integration Tests', () => {
                 mockGymInput
             );
 
-            expect(result.gym.status).toBe(GymStatus.PENDING_APPROVAL);
+            expect(result.gym.status).toBe(GymStatus.PENDING);
             expect(result.requiresPayment).toBe(true);
             expect(result.redirectTo).toBe('/gym/pending');
             expect(transactionAttempts).toBe(2); // Should have retried transaction
