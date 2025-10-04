@@ -55,28 +55,34 @@ export const gymPairCodeRouter = router({
   generatePairCode: protectedProcedure
     .input(gymIdInput)
     .mutation(async ({ ctx, input }) => {
-      return await withServerErrorHandling(async () => {
-        if (!ctx.user) {
-          throw new TRPCError({
-            code: "UNAUTHORIZED",
-            message: "User not authenticated",
-          });
-        }
+      console.log(`generatePairCode called by user ${ctx.user?.id} for gym ${input.gymId}`);
 
-        const pairCodeData = await generateGymPairCode(
-          { prisma: ctx.prisma, user: { id: ctx.user.id } },
-          input.gymId
-        );
+      if (!ctx.user) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "User not authenticated",
+        });
+      }
 
-        return {
-          success: true,
-          data: {
-            pairCode: pairCodeData.pairCode,
-            expiresAt: pairCodeData.expiresAt
-          },
-          message: "Pair code generated successfully",
-        } as ApiResponse<{ pairCode: string; expiresAt: Date }>;
-      });
+      console.log(`About to call generateGymPairCode service...`);
+      const pairCodeData = await generateGymPairCode(
+        { prisma: ctx.prisma, user: { id: ctx.user.id } },
+        input.gymId
+      );
+
+      console.log(`generateGymPairCode service returned:`, pairCodeData);
+
+      const response = {
+        success: true,
+        data: {
+          pairCode: pairCodeData.pairCode,
+          expiresAt: pairCodeData.expiresAt
+        },
+        message: "Pair code generated successfully",
+      } as ApiResponse<{ pairCode: string; expiresAt: Date }>;
+
+      console.log(`generatePairCode mutation response:`, response);
+      return response;
     }),
 
   // Regenerate pair code for a gym (invalidates old one)

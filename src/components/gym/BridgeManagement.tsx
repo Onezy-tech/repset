@@ -57,6 +57,9 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
   );
 
   const generatePairCodeMutation = api.gym.pairCode.generatePairCode.useMutation({
+    onMutate: (variables) => {
+      console.log("generatePairCode onMutate called with:", variables);
+    },
     onSuccess: (data) => {
       console.log("generatePairCode success:", data);
       toast.success("Pair code generated successfully");
@@ -65,6 +68,9 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
     onError: (error) => {
       console.error("generatePairCode error:", error);
       toast.error(error.message || "Failed to generate pair code");
+    },
+    onSettled: (data, error, variables) => {
+      console.log("generatePairCode onSettled:", { data, error, variables });
     },
   });
 
@@ -427,7 +433,7 @@ export default function BridgeManagement({ gymId }: BridgeManagementProps) {
                                 id="pairCode"
                                 value={currentPairCode}
                                 readOnly
-                                className="font-mono bg-gray-50 text-lg tracking-wider"
+                                className="font-mono border-white text-lg tracking-wider"
                               />
                               <Button
                                 variant="outline"
