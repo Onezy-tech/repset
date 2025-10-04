@@ -3,6 +3,7 @@
  */
 
 import { prisma } from "@/db";
+// Initialize server background services (cron jobs, etc.)
 import {
   generateRequestId,
   logError,
@@ -17,6 +18,7 @@ import { TRPCError, initTRPC } from "@trpc/server";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import superjson from "superjson";
 import { ZodError } from "zod";
+import "./init";
 import { AuthenticationLogger, authenticationLogger } from "./middleware/authenticationLogger";
 import { createSecurityAwareErrorFormatter, createSecurityMiddlewareFactory } from "./middleware/securityErrorMiddleware";
 import { PermissionService } from "./services/permission/permissionService";

@@ -75,28 +75,59 @@ export async function POST(request: NextRequest) {
     // Note: In a production system, you would store a hashed version of the key
     // and implement a proper key derivation system for HMAC verification.
     // For now, storing the plain key for compatibility with existing system.
-    console.log('Creating bridge deployment for gymId:', pairRecord.gymId, 'deviceId:', deviceId);
+    console.log('Creating/updating bridge deployment for gymId:', pairRecord.gymId, 'deviceId:', deviceId);
 
-    const deployment = await prisma.bridgeDeployment.create({
-      data: {
-        gymId: pairRecord.gymId,
-        deviceId,
-        deviceKey: deviceKey, // Store plain key for HMAC verification
-        status: 'active',
-        platform: deviceInfo?.platform || 'windows',
-        version: deviceInfo?.version || '1.0.0',
-        installedAt: new Date(),
-        lastHeartbeat: new Date(),
-        systemInfo: deviceInfo ? JSON.stringify({
-          hostname: deviceInfo.hostname || undefined,
-          platform: deviceInfo.platform || 'windows',
-          version: deviceInfo.version || '1.0.0',
-          tier: deviceInfo.tier || 'normal'
-        }) : undefined
-      }
+    // Check if deployment already exists for this gym
+    const existingDeployment = await prisma.bridgeDeployment.findUnique({
+      where: { gymId: pairRecord.gymId }
     });
 
-    console.log('Bridge deployment created successfully:', deployment.id);
+    let deployment;
+    if (existingDeployment) {
+      console.log('Existing deployment found, updating with new credentials:', existingDeployment.id);
+      // Update existing deployment with new credentials
+      deployment = await prisma.bridgeDeployment.update({
+        where: { gymId: pairRecord.gymId },
+        data: {
+          deviceId,
+          deviceKey: deviceKey, // Store plain key for HMAC verification
+          status: 'active',
+          platform: deviceInfo?.platform || 'windows',
+          version: deviceInfo?.version || '1.0.0',
+          installedAt: new Date(), // Reset installation time for new pairing
+          lastHeartbeat: new Date(),
+          systemInfo: deviceInfo ? JSON.stringify({
+            hostname: deviceInfo.hostname || undefined,
+            platform: deviceInfo.platform || 'windows',
+            version: deviceInfo.version || '1.0.0',
+            tier: deviceInfo.tier || 'normal'
+          }) : undefined
+        }
+      });
+      console.log('Bridge deployment updated successfully:', deployment.id);
+    } else {
+      console.log('No existing deployment, creating new one');
+      // Create new deployment
+      deployment = await prisma.bridgeDeployment.create({
+        data: {
+          gymId: pairRecord.gymId,
+          deviceId,
+          deviceKey: deviceKey, // Store plain key for HMAC verification
+          status: 'active',
+          platform: deviceInfo?.platform || 'windows',
+          version: deviceInfo?.version || '1.0.0',
+          installedAt: new Date(),
+          lastHeartbeat: new Date(),
+          systemInfo: deviceInfo ? JSON.stringify({
+            hostname: deviceInfo.hostname || undefined,
+            platform: deviceInfo.platform || 'windows',
+            version: deviceInfo.version || '1.0.0',
+            tier: deviceInfo.tier || 'normal'
+          }) : undefined
+        }
+      });
+      console.log('Bridge deployment created successfully:', deployment.id);
+    }
 
     // 4. MARK PAIR CODE AS USED
     console.log('Marking pair code as used:', pairRecord.id);
