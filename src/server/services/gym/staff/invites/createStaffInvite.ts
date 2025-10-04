@@ -19,6 +19,7 @@ import {
   getInvitationStats,
   updateInvitationEmailStatus
 } from "./staffInviteDatabaseOperations";
+import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 
 interface createStaffInviteData {
   gymId: string;
@@ -350,6 +351,8 @@ export async function createStaffInvite(
   );
 
   // Send invitation email (outside transaction to prevent rollback on email failure)
+  const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/staff/accept/${result.staffInvite.token}`;
+  
   try {
     if (!result.staffInvite.token) {
       throw new Error('Invitation token is missing');
@@ -368,6 +371,27 @@ export async function createStaffInvite(
   } catch (error) {
     console.error('Failed to send staff invitation email:', error);
     // Don't fail the invitation creation if email fails
+  }
+
+  // Send WhatsApp invitation (optional, fails gracefully)
+  try {
+    const whatsappResult = await whatsappInvitationService.sendStaffInvitation({
+      inviteId: result.staffInvite.id,
+      acceptUrl,
+    });
+
+    if (whatsappResult.sent) {
+      console.log('WhatsApp staff invitation sent successfully');
+    } else if (whatsappResult.reason === 'no_phone') {
+      console.log('WhatsApp invitation skipped: No phone number provided');
+    } else if (whatsappResult.reason === 'whatsapp_not_connected') {
+      console.log('WhatsApp invitation skipped: WhatsApp not connected for this admin');
+    } else if (whatsappResult.error) {
+      console.warn('WhatsApp invitation failed:', whatsappResult.error);
+    }
+  } catch (error) {
+    console.error('WhatsApp invitation service error (non-critical):', error);
+    // WhatsApp failures are non-critical and shouldn't affect the invitation process
   }
 
   return result.staffInvite;

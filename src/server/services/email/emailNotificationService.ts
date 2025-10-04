@@ -17,6 +17,7 @@ import {
   subscriptionRenewalTemplate,
   welcomeEmailTemplate,
 } from '@/lib/email-templates';
+import { whatsappInvitationService } from '../whatsapp/invitationService';
 
 export class EmailNotificationService {
   private emailService;
@@ -831,6 +832,75 @@ export class EmailNotificationService {
       }
     } catch (error) {
       console.error('Failed to send bulk notification:', error);
+    }
+
+    return results;
+  }
+
+  // Enhanced member invitation with WhatsApp support
+  async sendEnhancedMemberInvitation(data: {
+    inviteId: string;
+    acceptUrl: string;
+    isPrePopulated?: boolean;
+  }): Promise<{ email: boolean; whatsapp: boolean; whatsappReason?: string }> {
+    const results = {
+      email: false,
+      whatsapp: false,
+      whatsappReason: undefined as string | undefined
+    };
+
+    try {
+      // Send email first
+      results.email = await this.sendMemberInvitation(data);
+      
+      // Send WhatsApp invitation (optional)
+      try {
+        const whatsappResult = await whatsappInvitationService.sendMemberInvitation(data);
+        results.whatsapp = whatsappResult.sent;
+        
+        if (!whatsappResult.sent && whatsappResult.reason) {
+          results.whatsappReason = whatsappResult.reason;
+        }
+      } catch (error) {
+        console.error('WhatsApp invitation service error (non-critical):', error);
+        results.whatsappReason = 'service_error';
+      }
+    } catch (error) {
+      console.error('Enhanced member invitation error:', error);
+    }
+
+    return results;
+  }
+
+  // Enhanced staff invitation with WhatsApp support
+  async sendEnhancedStaffInvitation(data: {
+    inviteId: string;
+    acceptUrl: string;
+  }): Promise<{ email: boolean; whatsapp: boolean; whatsappReason?: string }> {
+    const results = {
+      email: false,
+      whatsapp: false,
+      whatsappReason: undefined as string | undefined
+    };
+
+    try {
+      // Send email first
+      results.email = await this.sendStaffInvitation(data);
+      
+      // Send WhatsApp invitation (optional)
+      try {
+        const whatsappResult = await whatsappInvitationService.sendStaffInvitation(data);
+        results.whatsapp = whatsappResult.sent;
+        
+        if (!whatsappResult.sent && whatsappResult.reason) {
+          results.whatsappReason = whatsappResult.reason;
+        }
+      } catch (error) {
+        console.error('WhatsApp invitation service error (non-critical):', error);
+        results.whatsappReason = 'service_error';
+      }
+    } catch (error) {
+      console.error('Enhanced staff invitation error:', error);
     }
 
     return results;

@@ -1,0 +1,368 @@
+/**
+ * WhatsApp Invitation Notification Service
+ * 
+ * Handles sending WhatsApp messages for member and staff invitations.
+ * This service is optional and fails gracefully when WhatsApp is not connected.
+ */
+
+import { prisma } from '@/db';
+import {
+  memberWhatsAppInvitationTemplate,
+  simpleWhatsAppInvitationTemplate,
+  staffWhatsAppInvitationTemplate
+} from '@/lib/whatsapp-invitation-templates';
+import { WhatsAppService } from './whatsappService';
+
+interface WhatsAppInvitationResult {
+  success: boolean;
+  sent: boolean;
+  error?: string;
+  reason?: 'no_whatsapp' | 'no_phone' | 'whatsapp_not_connected' | 'send_failed' | 'admin_not_found';
+}
+
+/**
+ * Service for sending WhatsApp invitations
+ */
+export class WhatsAppInvitationService {
+  private whatsappService: WhatsAppService;
+
+  constructor() {
+    this.whatsappService = new WhatsAppService();
+  }
+
+  /**
+   * Send WhatsApp message for member invitation
+   */
+  async sendMemberInvitation(data: {
+    inviteId: string;
+    acceptUrl: string;
+    isPrePopulated?: boolean;
+  }): Promise<WhatsAppInvitationResult> {
+    try {
+      // Get invitation details with all related data
+      const invite = await prisma.memberInvite.findUnique({
+        where: { id: data.inviteId },
+        include: {
+          gym: true,
+          invitedByAdminProfile: {
+            include: {
+              user: true,
+            },
+          },
+          createdSubscription: {
+            include: {
+              plan: true,
+            },
+          },
+          createdPayment: true,
+          createdMemberProfile: true,
+        },
+      });
+
+      if (!invite) {
+        return {
+          success: false,
+          sent: false,
+          error: 'Invitation not found',
+          reason: 'send_failed'
+        };
+      }
+
+      // Check if phone number exists
+      if (!invite.phone || invite.phone.trim() === '') {
+        return {
+          success: true,
+          sent: false,
+          reason: 'no_phone'
+        };
+      }
+
+      // Get admin profile ID
+      const adminProfileId = invite.invitedByAdminProfile?.id;
+      if (!adminProfileId) {
+        return {
+          success: false,
+          sent: false,
+          error: 'Admin profile not found',
+          reason: 'admin_not_found'
+        };
+      }
+
+      // Check if WhatsApp is ready for this admin
+      const isWhatsAppReady = await this.whatsappService.isWhatsAppReady(adminProfileId);
+      if (!isWhatsAppReady) {
+        return {
+          success: true,
+          sent: false,
+          reason: 'whatsapp_not_connected'
+        };
+      }
+
+      // Generate WhatsApp message
+      const whatsappMessage = this.generateMemberWhatsAppMessage(invite, data);
+
+      // Send WhatsApp message
+      const result = await this.whatsappService.sendMessage(
+        adminProfileId,
+        invite.phone,
+        whatsappMessage
+      );
+
+      if (result.success) {
+        console.log('WhatsApp member invitation sent successfully', {
+          inviteId: data.inviteId,
+          phone: this.maskPhoneNumber(invite.phone)
+        });
+
+        return {
+          success: true,
+          sent: true
+        };
+      } else {
+        return {
+          success: false,
+          sent: false,
+          error: result.message || 'Failed to send WhatsApp message',
+          reason: 'send_failed'
+        };
+      }
+
+    } catch (error) {
+      console.error('Error sending member WhatsApp invitation:', error);
+      return {
+        success: false,
+        sent: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+        reason: 'send_failed'
+      };
+    }
+  }
+
+  /**
+   * Send WhatsApp message for staff invitation
+   */
+  async sendStaffInvitation(data: {
+    inviteId: string;
+    acceptUrl: string;
+  }): Promise<WhatsAppInvitationResult> {
+    try {
+      // Get invitation details with all related data
+      const invite = await prisma.staffInvite.findUnique({
+        where: { id: data.inviteId },
+        include: {
+          gym: true,
+          invitedByAdminProfile: {
+            include: {
+              user: true,
+            },
+          },
+        },
+      });
+
+      if (!invite) {
+        return {
+          success: false,
+          sent: false,
+          error: 'Invitation not found',
+          reason: 'send_failed'
+        };
+      }
+
+      // Check if phone number exists
+      if (!invite.phone || invite.phone.trim() === '') {
+        return {
+          success: true,
+          sent: false,
+          reason: 'no_phone'
+        };
+      }
+
+      // Get admin profile ID
+      const adminProfileId = invite.invitedByAdminProfile?.id;
+      if (!adminProfileId) {
+        return {
+          success: false,
+          sent: false,
+          error: 'Admin profile not found',
+          reason: 'admin_not_found'
+        };
+      }
+
+      // Check if WhatsApp is ready for this admin
+      const isWhatsAppReady = await this.whatsappService.isWhatsAppReady(adminProfileId);
+      if (!isWhatsAppReady) {
+        return {
+          success: true,
+          sent: false,
+          reason: 'whatsapp_not_connected'
+        };
+      }
+
+      // Generate WhatsApp message
+      const whatsappMessage = this.generateStaffWhatsAppMessage(invite, data);
+
+      // Send WhatsApp message
+      const result = await this.whatsappService.sendMessage(
+        adminProfileId,
+        invite.phone,
+        whatsappMessage
+      );
+
+      if (result.success) {
+        console.log('WhatsApp staff invitation sent successfully', {
+          inviteId: data.inviteId,
+          phone: this.maskPhoneNumber(invite.phone)
+        });
+
+        return {
+          success: true,
+          sent: true
+        };
+      } else {
+        return {
+          success: false,
+          sent: false,
+          error: result.message || 'Failed to send WhatsApp message',
+          reason: 'send_failed'
+        };
+      }
+
+    } catch (error) {
+      console.error('Error sending staff WhatsApp invitation:', error);
+      return {
+        success: false,
+        sent: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+        reason: 'send_failed'
+      };
+    }
+  }
+
+  /**
+   * Generate WhatsApp message for member invitation
+   */
+  private generateMemberWhatsAppMessage(invite: any, data: { acceptUrl: string; isPrePopulated?: boolean }): string {
+    try {
+      // Get plan name
+      let planName;
+      if (invite.createdSubscription?.plan) {
+        planName = invite.createdSubscription.plan.name;
+      } else if (invite.planId) {
+        // We could fetch the plan here, but for now use a fallback
+        planName = 'Selected Plan';
+      }
+
+      const templateData = {
+        inviteeName: invite.name,
+        gymName: invite.gym.name,
+        role: invite.role,
+        inviterName: invite.invitedByAdminProfile?.user?.name || 'Admin',
+        acceptUrl: data.acceptUrl,
+        planName,
+        isPrePopulated: data.isPrePopulated || !!invite.createdSubscription,
+        subscriptionDetails: invite.createdSubscription
+          ? {
+            startDate: invite.createdSubscription.startDate.toISOString(),
+            endDate: invite.createdSubscription.currentPeriodEnd?.toISOString() || '',
+            status: invite.createdSubscription.status,
+          }
+          : undefined,
+        paymentDetails: invite.createdPayment
+          ? {
+            amount: invite.createdPayment.amount,
+            currency: invite.createdPayment.currency,
+            paymentDate: invite.createdPayment.createdAt.toISOString(),
+          }
+          : undefined,
+      };
+
+      return memberWhatsAppInvitationTemplate(templateData);
+    } catch (error) {
+      console.error('Error generating member WhatsApp message, using simple template:', error);
+      return simpleWhatsAppInvitationTemplate('member', invite.name, invite.gym.name, data.acceptUrl);
+    }
+  }
+
+  /**
+   * Generate WhatsApp message for staff invitation
+   */
+  private generateStaffWhatsAppMessage(invite: any, data: { acceptUrl: string }): string {
+    try {
+      // Parse employment details if available
+      let employmentDetails;
+      if (invite.employmentDetails || invite.enhancedEmploymentDetails) {
+        try {
+          employmentDetails = invite.employmentDetails || invite.enhancedEmploymentDetails;
+        } catch (error) {
+          console.warn('Failed to parse employment details:', error);
+        }
+      }
+
+      const templateData = {
+        inviteeName: invite.name,
+        gymName: invite.gym.name,
+        gymAddress: invite.gym.address,
+        role: invite.role,
+        roleType: invite.roleType || undefined,
+        department: invite.department || undefined,
+        inviterName: invite.invitedByAdminProfile?.user?.name || 'Admin',
+        acceptUrl: data.acceptUrl,
+        startDate: invite.startDate?.toISOString(),
+        salary: invite.salary || undefined,
+        currency: 'INR', // Default currency
+        employmentDetails: employmentDetails as any,
+        message: invite.message || undefined,
+        expiryDate: invite.expiresAt?.toISOString(),
+      };
+
+      return staffWhatsAppInvitationTemplate(templateData);
+    } catch (error) {
+      console.error('Error generating staff WhatsApp message, using simple template:', error);
+      return simpleWhatsAppInvitationTemplate('staff', invite.name, invite.gym.name, data.acceptUrl);
+    }
+  }
+
+  /**
+   * Mask phone number for logging
+   */
+  private maskPhoneNumber(phone: string): string {
+    if (!phone || phone.length < 4) {
+      return '****';
+    }
+    const start = phone.substring(0, 2);
+    const end = phone.substring(phone.length - 2);
+    const middle = '*'.repeat(phone.length - 4);
+    return `${start}${middle}${end}`;
+  }
+
+  /**
+   * Check if WhatsApp is available for a specific admin
+   */
+  async isWhatsAppAvailable(adminProfileId: string): Promise<boolean> {
+    try {
+      return await this.whatsappService.isWhatsAppReady(adminProfileId);
+    } catch (error) {
+      console.error('Error checking WhatsApp availability:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Get WhatsApp connection status for an admin
+   */
+  async getConnectionStatus(adminProfileId: string) {
+    try {
+      return await this.whatsappService.getConnectionStatus(adminProfileId);
+    } catch (error) {
+      console.error('Error getting WhatsApp connection status:', error);
+      return {
+        ready: false,
+        hasCredentials: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      };
+    }
+  }
+}
+
+// Export singleton instance
+export const whatsappInvitationService = new WhatsAppInvitationService();
