@@ -1,52 +1,52 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { useEffect, useState } from "react";
 
 import {
-  Download,
-  Monitor,
-  RefreshCw,
-  AlertCircle,
-  Copy,
   Activity,
+  AlertCircle,
+  BarChart3,
+  Clock,
+  Copy,
+  Cpu,
+  Database,
+  Download,
+  Eye,
+  Fingerprint,
+  Globe,
+  History,
+  Monitor,
+  Network,
+  QrCode,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Settings,
+  Shield,
+  Terminal,
+  Trash2,
+  Users,
   Wifi,
   WifiOff,
-  Clock,
-  Cpu,
-  Settings,
-  Terminal,
-  Zap,
-  Shield,
-  Users,
-  BarChart3,
-  History,
-  RotateCcw,
-  Eye,
-  Search,
-  Fingerprint,
-  QrCode,
-  Globe,
-  Database,
-  Network,
-  Trash2,
   X,
+  Zap,
 } from "lucide-react";
 
-import { toast } from "sonner";
-import { api } from "@/trpc";
 import { cn } from "@/lib/utils";
+import { api } from "@/trpc";
+import { toast } from "sonner";
 
 interface ComprehensiveBridgeManagementProps {
   gymId: string;
@@ -183,7 +183,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
     const days = Math.floor(seconds / 86400);
     const hours = Math.floor((seconds % 86400) / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
-    
+
     if (days > 0) return `${days}d ${hours}h ${minutes}m`;
     if (hours > 0) return `${hours}h ${minutes}m`;
     return `${minutes}m`;
@@ -204,7 +204,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
       }, 5000);
       return () => clearInterval(interval);
     }
-    return () => {}; // Return empty cleanup function for the else case
+    return () => { }; // Return empty cleanup function for the else case
   }, [autoRefresh, refetch]);
 
   if (isLoading) {
@@ -243,13 +243,13 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
             )}
           </div>
           <p className="text-gray-400">
-            {isActive 
-              ? "Your gym is connected and operational" 
-              : isPending 
-              ? "Bridge is being set up" 
-              : hasIssues 
-              ? "Bridge needs attention" 
-              : "Set up your bridge to connect gym devices"
+            {isActive
+              ? "Your gym is connected and operational"
+              : isPending
+                ? "Bridge is being set up"
+                : hasIssues
+                  ? "Bridge needs attention"
+                  : "Set up your bridge to connect gym devices"
             }
           </p>
         </div>
@@ -261,15 +261,15 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
             onClick={() => setAutoRefresh(!autoRefresh)}
             className={cn(
               "transition-colors",
-              autoRefresh 
-                ? "text-green-400 border-green-400 hover:bg-green-400/10" 
+              autoRefresh
+                ? "text-green-400 border-green-400 hover:bg-green-400/10"
                 : "text-gray-400 border-gray-600 hover:bg-gray-600/10"
             )}
           >
             <Activity className="h-4 w-4 mr-2" />
             {autoRefresh ? "Live" : "Paused"}
           </Button>
-          
+
           <Button
             variant="outline"
             size="sm"
@@ -330,7 +330,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                 <div>
                   <p className="text-sm text-gray-400">Last Heartbeat</p>
                   <p className="text-lg font-semibold text-white">
-                    {deployment.lastHeartbeat 
+                    {deployment.lastHeartbeat
                       ? new Date(deployment.lastHeartbeat).toLocaleTimeString()
                       : "Never"
                     }
@@ -487,12 +487,13 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                       <Label className="text-sm text-gray-400">Pair Code</Label>
                       <div className="flex items-center gap-2">
                         <code className="text-sm bg-gray-800 px-2 py-1 rounded font-mono text-blue-400">
-                          {deployment.pairCode}
+                          {/* Pair code now managed through new PairCode system */}
+                          N/A
                         </code>
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => copyToClipboard(deployment.pairCode || "", "Pair Code")}
+                          onClick={() => copyToClipboard("N/A", "Pair Code")}
                         >
                           <Copy className="h-3 w-3" />
                         </Button>
@@ -525,7 +526,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                       <Activity className="h-4 w-4 mr-2" />
                       Check Status
                     </Button>
-                    
+
                     {isActive && (
                       <Button
                         variant="outline"
@@ -578,8 +579,8 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                             {(deployment.systemInfo as any).cpu || 0}%
                           </span>
                         </div>
-                        <Progress 
-                          value={(deployment.systemInfo as any).cpu || 0} 
+                        <Progress
+                          value={(deployment.systemInfo as any).cpu || 0}
                           className="h-2"
                         />
                       </div>
@@ -591,8 +592,8 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                             {(deployment.systemInfo as any).memory || 0}%
                           </span>
                         </div>
-                        <Progress 
-                          value={(deployment.systemInfo as any).memory || 0} 
+                        <Progress
+                          value={(deployment.systemInfo as any).memory || 0}
                           className="h-2"
                         />
                       </div>
@@ -627,7 +628,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                 Biometric and access control devices discovered by your bridge
               </p>
             </div>
-            
+
             <div className="flex items-center gap-2">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -648,78 +649,78 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
           {deployment?.devices && deployment.devices.length > 0 ? (
             <div className="grid gap-4">
               {deployment.devices
-                .filter((device: any) => 
-                  !searchTerm || 
+                .filter((device: any) =>
+                  !searchTerm ||
                   device.deviceType?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                   device.ipAddress?.includes(searchTerm)
                 )
                 .map((device: any, index: number) => (
-                <Card key={index} className="bg-gray-900/50 border-gray-700 hover:border-gray-600 transition-colors">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center">
-                          <Fingerprint className="h-6 w-6" />
-                        </div>
-                        <div className="space-y-1">
-                          <h4 className="font-medium text-white">
-                            {device.deviceType || "Unknown Device"}
-                          </h4>
-                          <div className="flex items-center gap-4 text-sm text-gray-400">
-                            <span className="flex items-center gap-1">
-                              <Network className="h-3 w-3" />
-                              {device.ipAddress}:{device.port}
-                            </span>
-                            {device.model && (
-                              <span>Model: {device.model}</span>
-                            )}
-                            {device.lastSeen && (
-                              <span>
-                                Last seen: {new Date(device.lastSeen).toLocaleTimeString()}
+                  <Card key={index} className="bg-gray-900/50 border-gray-700 hover:border-gray-600 transition-colors">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center">
+                            <Fingerprint className="h-6 w-6" />
+                          </div>
+                          <div className="space-y-1">
+                            <h4 className="font-medium text-white">
+                              {device.deviceType || "Unknown Device"}
+                            </h4>
+                            <div className="flex items-center gap-4 text-sm text-gray-400">
+                              <span className="flex items-center gap-1">
+                                <Network className="h-3 w-3" />
+                                {device.ipAddress}:{device.port}
                               </span>
-                            )}
+                              {device.model && (
+                                <span>Model: {device.model}</span>
+                              )}
+                              {device.lastSeen && (
+                                <span>
+                                  Last seen: {new Date(device.lastSeen).toLocaleTimeString()}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-3">
-                        <Badge 
-                          className={cn(
-                            device.status === 'CONNECTED' 
-                              ? 'bg-green-500/20 text-green-400 border-green-500/30'
-                              : 'bg-red-500/20 text-red-400 border-red-500/30'
-                          )}
-                        >
-                          {device.status}
-                        </Badge>
-                        
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedDevice(device);
-                            setShowDeviceDialog(true);
-                          }}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
+                        <div className="flex items-center gap-3">
+                          <Badge
+                            className={cn(
+                              device.status === 'CONNECTED'
+                                ? 'bg-green-500/20 text-green-400 border-green-500/30'
+                                : 'bg-red-500/20 text-red-400 border-red-500/30'
+                            )}
+                          >
+                            {device.status}
+                          </Badge>
 
-                    {device.capabilities && device.capabilities.length > 0 && (
-                      <div className="mt-3 pt-3 border-t border-gray-700">
-                        <div className="flex flex-wrap gap-2">
-                          {device.capabilities.map((capability: string, capIndex: number) => (
-                            <Badge key={capIndex} variant="outline" className="text-xs">
-                              {capability}
-                            </Badge>
-                          ))}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedDevice(device);
+                              setShowDeviceDialog(true);
+                            }}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
                         </div>
                       </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+
+                      {device.capabilities && device.capabilities.length > 0 && (
+                        <div className="mt-3 pt-3 border-t border-gray-700">
+                          <div className="flex flex-wrap gap-2">
+                            {device.capabilities.map((capability: string, capIndex: number) => (
+                              <Badge key={capIndex} variant="outline" className="text-xs">
+                                {capability}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
             </div>
           ) : (
             <Card className="bg-gray-900/50 border-gray-700 border-dashed">
@@ -731,7 +732,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                   <div className="space-y-2">
                     <h3 className="text-xl font-medium text-white">No Devices Detected</h3>
                     <p className="text-gray-400 max-w-md mx-auto">
-                      Your bridge is active but hasn't discovered any biometric devices yet. 
+                      Your bridge is active but hasn't discovered any biometric devices yet.
                       This is completely normal - your gym can operate with QR codes and web check-ins.
                     </p>
                   </div>
@@ -773,7 +774,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                 Performance metrics and usage statistics
               </p>
             </div>
-            
+
             <Select value={timeRange} onValueChange={(value) => setTimeRange(value as "1h" | "24h" | "7d" | "30d")}>
               <SelectTrigger className="w-32">
                 <SelectValue />
@@ -885,7 +886,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                 Real-time log of bridge events and member check-ins
               </p>
             </div>
-            
+
             <div className="flex items-center gap-2">
               <Select value={eventFilter} onValueChange={setEventFilter}>
                 <SelectTrigger className="w-32">
@@ -898,7 +899,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                   <SelectItem value="checkin">Check-ins</SelectItem>
                 </SelectContent>
               </Select>
-              
+
               <Button variant="outline" size="sm">
                 <Download className="h-4 w-4 mr-2" />
                 Export
@@ -920,47 +921,47 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                         return true;
                       })
                       .map((event: any, index: number) => (
-                      <div key={index} className="p-4 hover:bg-gray-800/30 transition-colors">
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-start gap-3">
-                            <div className={cn(
-                              "w-2 h-2 rounded-full mt-2",
-                              event.status === 'SUCCESS' ? 'bg-green-400' : 'bg-red-400'
-                            )} />
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2">
-                                <span className="text-sm font-medium text-white">{event.type}</span>
-                                <Badge 
-                                  variant="outline" 
-                                  className={cn(
-                                    "text-xs",
-                                    event.status === 'SUCCESS' 
-                                      ? 'text-green-400 border-green-400' 
-                                      : 'text-red-400 border-red-400'
-                                  )}
-                                >
-                                  {event.status}
-                                </Badge>
-                              </div>
-                              {event.userId && (
-                                <div className="text-xs text-gray-400">User: {event.userId}</div>
-                              )}
-                              {event.deviceId && (
-                                <div className="text-xs text-gray-400">Device: {event.deviceId}</div>
-                              )}
-                              {event.details && (
-                                <div className="text-xs text-gray-500 max-w-md">
-                                  {JSON.stringify(event.details)}
+                        <div key={index} className="p-4 hover:bg-gray-800/30 transition-colors">
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-start gap-3">
+                              <div className={cn(
+                                "w-2 h-2 rounded-full mt-2",
+                                event.status === 'SUCCESS' ? 'bg-green-400' : 'bg-red-400'
+                              )} />
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-medium text-white">{event.type}</span>
+                                  <Badge
+                                    variant="outline"
+                                    className={cn(
+                                      "text-xs",
+                                      event.status === 'SUCCESS'
+                                        ? 'text-green-400 border-green-400'
+                                        : 'text-red-400 border-red-400'
+                                    )}
+                                  >
+                                    {event.status}
+                                  </Badge>
                                 </div>
-                              )}
+                                {event.userId && (
+                                  <div className="text-xs text-gray-400">User: {event.userId}</div>
+                                )}
+                                {event.deviceId && (
+                                  <div className="text-xs text-gray-400">Device: {event.deviceId}</div>
+                                )}
+                                {event.details && (
+                                  <div className="text-xs text-gray-500 max-w-md">
+                                    {JSON.stringify(event.details)}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="text-xs text-gray-400 whitespace-nowrap">
+                              {new Date(event.timestamp).toLocaleString()}
                             </div>
                           </div>
-                          <div className="text-xs text-gray-400 whitespace-nowrap">
-                            {new Date(event.timestamp).toLocaleString()}
-                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
                   </div>
                 ) : (
                   <div className="p-12 text-center">
@@ -1048,14 +1049,14 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                       <Label className="text-sm font-medium text-white">Pair Code</Label>
                       <div className="flex items-center gap-2">
                         <Input
-                          value={deployment.pairCode || ""}
+                          value="N/A - Use new PairCode system"
                           readOnly
                           className="font-mono text-sm"
                         />
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => copyToClipboard(deployment.pairCode || "", "Pair Code")}
+                          onClick={() => copyToClipboard("N/A", "Pair Code")}
                         >
                           <Copy className="h-4 w-4" />
                         </Button>
@@ -1080,7 +1081,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                   {showAdvanced && (
                     <div className="space-y-4 pt-4 border-t border-gray-700">
                       <h4 className="font-medium text-white">Advanced Options</h4>
-                      
+
                       <div className="space-y-2">
                         <Label className="text-sm font-medium text-white">Configuration JSON</Label>
                         <Textarea
@@ -1112,7 +1113,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                     <Trash2 className="h-4 w-4 mr-2" />
                     Reset Bridge
                   </Button>
-                  
+
                   <Button variant="destructive" size="sm">
                     <X className="h-4 w-4 mr-2" />
                     Delete Deployment
@@ -1196,7 +1197,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                       variant="ghost"
                       size="sm"
                       onClick={() => copyToClipboard(
-                        generateInstallerMutation.data.installer.command, 
+                        generateInstallerMutation.data.installer.command,
                         "Installation command"
                       )}
                     >
@@ -1204,7 +1205,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                       Copy
                     </Button>
                   </div>
-                  
+
                   <div className="bg-gray-950 border border-gray-700 rounded-lg p-4">
                     <pre className="text-sm text-green-400 overflow-x-auto whitespace-pre-wrap">
                       {generateInstallerMutation.data.installer.command}
@@ -1258,7 +1259,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                           </div>
                         )}
                       </div>
-                      
+
                       <Button
                         variant="ghost"
                         size="sm"
@@ -1287,7 +1288,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
               Detailed information about the selected device
             </DialogDescription>
           </DialogHeader>
-          
+
           {selectedDevice && (
             <div className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
@@ -1295,11 +1296,11 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                   <Label className="text-sm text-gray-400">Device Type</Label>
                   <div className="text-sm text-white">{selectedDevice.deviceType}</div>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label className="text-sm text-gray-400">Status</Label>
                   <Badge className={cn(
-                    selectedDevice.status === 'CONNECTED' 
+                    selectedDevice.status === 'CONNECTED'
                       ? 'bg-green-500/20 text-green-400 border-green-500/30'
                       : 'bg-red-500/20 text-red-400 border-red-500/30'
                   )}>
@@ -1368,7 +1369,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
               Recent bridge activity and system logs
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm">
@@ -1383,7 +1384,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
 
             <div className="bg-gray-950 border border-gray-700 rounded-lg p-4 max-h-96 overflow-y-auto">
               <div className="space-y-2 font-mono text-sm">
-                {installationLogs?.commands.map((command: any) => 
+                {installationLogs?.commands.map((command: any) =>
                   command.logs.map((log: any, index: number) => (
                     <div key={`${command.id}-${index}`} className="flex items-start gap-3">
                       <span className="text-gray-500 text-xs whitespace-nowrap">
@@ -1392,8 +1393,8 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                       <span className={cn(
                         "text-xs px-2 py-1 rounded",
                         log.status === 'COMPLETED' ? 'bg-green-500/20 text-green-400' :
-                        log.status === 'FAILED' ? 'bg-red-500/20 text-red-400' :
-                        'bg-blue-500/20 text-blue-400'
+                          log.status === 'FAILED' ? 'bg-red-500/20 text-red-400' :
+                            'bg-blue-500/20 text-blue-400'
                       )}>
                         {log.step}
                       </span>
@@ -1401,7 +1402,7 @@ export default function ComprehensiveBridgeManagement({ gymId }: ComprehensiveBr
                     </div>
                   ))
                 )}
-                
+
                 {(!installationLogs || installationLogs.commands.length === 0) && (
                   <div className="text-center text-gray-400 py-8">
                     No logs available yet

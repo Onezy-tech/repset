@@ -697,11 +697,23 @@ export async function GET(request: NextRequest) {
     try {
       const gym = await prisma.gym.findUnique({
         where: { id: gymId },
-        select: { pairCode: true }
+        select: { id: true }
       });
 
-      if (gym && gym.pairCode) {
-        pairCode = gym.pairCode;
+      if (gym) {
+        // Get active pair code from new PairCode table
+        const activePairCode = await prisma.pairCode.findFirst({
+          where: {
+            gymId: gymId,
+            used: false,
+            expiresAt: { gt: new Date() }
+          },
+          orderBy: { createdAt: 'desc' }
+        });
+
+        if (activePairCode) {
+          pairCode = activePairCode.code;
+        }
       } else {
         return NextResponse.json(
           { error: 'Gym not found or no pairing code available' },
@@ -879,7 +891,7 @@ export async function POST(request: NextRequest) {
     try {
       const gym = await prisma.gym.findUnique({
         where: { id: gymId },
-        select: { pairCode: true }
+        select: { id: true }
       });
 
       if (!gym) {
@@ -889,14 +901,38 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      pairCode = gym.pairCode || '';
+      // Get active pair code from new PairCode table
+      const activePairCode = await prisma.pairCode.findFirst({
+        where: {
+          gymId: gymId,
+          used: false,
+          expiresAt: { gt: new Date() }
+        },
+        orderBy: { createdAt: 'desc' }
+      });
+
+      pairCode = activePairCode?.code || '';
       if (!pairCode) {
         // Generate new pair code if none exists
-        pairCode = crypto.randomBytes(4).toString('hex').toUpperCase();
-        await prisma.gym.update({
-          where: { id: gymId },
-          data: { pairCode }
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let code = '';
+
+        for (let i = 0; i < 12; i++) {
+          if (i > 0 && i % 4 === 0) code += '-';
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+
+        const expiresAt = new Date(Date.now() + (30 * 60 * 1000)); // 30 minutes
+
+        const newPairCode = await prisma.pairCode.create({
+          data: {
+            code: code,
+            gymId: gymId,
+            expiresAt: expiresAt
+          }
         });
+
+        pairCode = newPairCode.code;
       }
 
       // Get or create bridge deployment with device credentials
@@ -916,7 +952,6 @@ export async function POST(request: NextRequest) {
             gymId,
             deviceId,
             deviceKey,
-            pairCode,
             status: 'pending',
             platform: 'windows',
             version: '1.4.0'

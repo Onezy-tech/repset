@@ -87,7 +87,7 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
     // Verify gym exists
     const gym = await prisma.gym.findUnique({
       where: { id: gymId },
-      select: { id: true, name: true, pairCode: true }
+      select: { id: true, name: true }
     });
 
     if (!gym) {
@@ -186,7 +186,6 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
         data: {
           deviceId,
           deviceKey,
-          pairCode,
           status: 'pending',
           platform: options.platform || 'windows',
           version: '1.4.0',
@@ -200,7 +199,6 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
           gymId,
           deviceId,
           deviceKey,
-          pairCode,
           status: 'pending',
           platform: options.platform || 'windows',
           version: '1.4.0'
@@ -380,7 +378,6 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
           data: {
             deviceId,
             deviceKey,
-            pairCode: parsedParams.pairCode,
             status: 'pending',
             platform: 'windows',
             version: '1.1.0',
@@ -394,7 +391,6 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
             gymId: parsedParams.gymId,
             deviceId,
             deviceKey,
-            pairCode: parsedParams.pairCode,
             status: 'pending',
             platform: 'windows',
             version: '1.1.0'
