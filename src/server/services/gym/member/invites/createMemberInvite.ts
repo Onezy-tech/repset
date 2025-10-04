@@ -4,6 +4,7 @@ import { getEmailNotificationService } from "@/server/services/email/emailNotifi
 import { GymRole } from "@/types/types";
 import { DiscountType, Gender, PaymentType } from "@prisma/client";
 import { createPaymentProcessingService, DiscountInput } from "../../subscription";
+import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 
 interface CreateMemberInviteData {
   gymId: string;
@@ -676,9 +677,10 @@ export async function createMemberInvite(
   }
 
   // Send invitation email (outside transaction to prevent rollback on email failure)
+  const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${memberInvite.id}`;
+  
   try {
     const emailService = getEmailNotificationService();
-    const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${memberInvite.id}`;
     const emailSent = await emailService.sendMemberInvitation({
       inviteId: memberInvite.id,
       acceptUrl,
@@ -693,6 +695,28 @@ export async function createMemberInvite(
     console.error('Failed to send invitation email:', error);
     // Don't fail the invitation creation if email fails
     // The invite is still valid and can be resent later
+  }
+
+  // Send WhatsApp invitation (optional, fails gracefully)
+  try {
+    const whatsappResult = await whatsappInvitationService.sendMemberInvitation({
+      inviteId: memberInvite.id,
+      acceptUrl,
+      isPrePopulated: shouldPrePopulate,
+    });
+
+    if (whatsappResult.sent) {
+      console.log('WhatsApp invitation sent successfully');
+    } else if (whatsappResult.reason === 'no_phone') {
+      console.log('WhatsApp invitation skipped: No phone number provided');
+    } else if (whatsappResult.reason === 'whatsapp_not_connected') {
+      console.log('WhatsApp invitation skipped: WhatsApp not connected for this admin');
+    } else if (whatsappResult.error) {
+      console.warn('WhatsApp invitation failed:', whatsappResult.error);
+    }
+  } catch (error) {
+    console.error('WhatsApp invitation service error (non-critical):', error);
+    // WhatsApp failures are non-critical and shouldn't affect the invitation process
   }
 
   return memberInvite;
