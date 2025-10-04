@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/db';
 import * as crypto from 'crypto';
+import { NextRequest, NextResponse } from 'next/server';
 
 // PowerShell script for web installation
 const WEB_INSTALLER_SCRIPT = `# ================================================================
@@ -651,12 +651,12 @@ export async function GET(request: NextRequest) {
   const format = searchParams.get('format') || 'powershell';
   const gymId = searchParams.get('gymId');
   const deploymentId = searchParams.get('deploymentId');
-  
+
   // Fetch deployment info from database for enhanced configuration
   let pairCode = '';
   let deviceId = '';
   let deviceKey = '';
-  
+
   if (deploymentId) {
     // Use deployment-specific configuration (enhanced multi-tenant)
     try {
@@ -664,9 +664,19 @@ export async function GET(request: NextRequest) {
         where: { id: deploymentId },
         include: { gym: true }
       });
-      
+
       if (deployment) {
-        pairCode = deployment.pairCode || '';
+        // Get active pair code from new PairCode table
+        const activePairCode = await prisma.pairCode.findFirst({
+          where: {
+            gymId: deployment.gymId,
+            used: false,
+            expiresAt: { gt: new Date() }
+          },
+          orderBy: { createdAt: 'desc' }
+        });
+
+        pairCode = activePairCode?.code || '';
         deviceId = deployment.deviceId;
         deviceKey = deployment.deviceKey;
       } else {
@@ -687,11 +697,23 @@ export async function GET(request: NextRequest) {
     try {
       const gym = await prisma.gym.findUnique({
         where: { id: gymId },
-        select: { pairCode: true }
+        select: { id: true }
       });
-      
-      if (gym && gym.pairCode) {
-        pairCode = gym.pairCode;
+
+      if (gym) {
+        // Get active pair code from new PairCode table
+        const activePairCode = await prisma.pairCode.findFirst({
+          where: {
+            gymId: gymId,
+            used: false,
+            expiresAt: { gt: new Date() }
+          },
+          orderBy: { createdAt: 'desc' }
+        });
+
+        if (activePairCode) {
+          pairCode = activePairCode.code;
+        }
       } else {
         return NextResponse.json(
           { error: 'Gym not found or no pairing code available' },
@@ -706,39 +728,39 @@ export async function GET(request: NextRequest) {
       );
     }
   }
-  
+
   if (format === 'powershell' || format === 'ps1') {
     // Inject deployment configuration into the script
     let scriptWithConfig = WEB_INSTALLER_SCRIPT;
-    
+
     if (pairCode) {
       scriptWithConfig = scriptWithConfig.replace(
-        '    [string]$PairCode = "",', 
+        '    [string]$PairCode = "",',
         `    [string]$PairCode = "${pairCode}",`
       );
     }
-    
+
     if (deviceId) {
       scriptWithConfig = scriptWithConfig.replace(
-        '    [string]$DeviceId = "",', 
+        '    [string]$DeviceId = "",',
         `    [string]$DeviceId = "${deviceId}",`
       );
     }
-    
+
     if (deviceKey) {
       scriptWithConfig = scriptWithConfig.replace(
-        '    [string]$DeviceKey = "",', 
+        '    [string]$DeviceKey = "",',
         `    [string]$DeviceKey = "${deviceKey}",`
       );
     }
-    
+
     if (gymId) {
       scriptWithConfig = scriptWithConfig.replace(
-        '    [string]$GymId = "",', 
+        '    [string]$GymId = "",',
         `    [string]$GymId = "${gymId}",`
       );
     }
-    
+
     // Return the PowerShell script with full deployment configuration
     return new NextResponse(scriptWithConfig, {
       status: 200,
@@ -754,7 +776,7 @@ export async function GET(request: NextRequest) {
     // Return a one-liner command for easy copying
     const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
     const oneLiner = `iex (iwr -useb '${baseUrl}/api/bridge/install?format=powershell${gymId ? `&gymId=${gymId}` : ''}').Content`;
-    
+
     return new NextResponse(oneLiner, {
       status: 200,
       headers: {
@@ -811,7 +833,7 @@ pause`;
 
   // Return JSON with installation options
   const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
-  
+
   return NextResponse.json({
     message: "Gym Door Bridge Web Installer",
     options: {
@@ -853,60 +875,83 @@ pause`;
 export async function POST(request: NextRequest) {
   try {
     const { gymId, format = 'powershell' } = await request.json();
-    
+
     if (!gymId) {
       return NextResponse.json(
         { error: 'Gym ID is required' },
         { status: 400 }
       );
     }
-    
+
     // Fetch or create bridge deployment with device credentials
     let pairCode = '';
     let deviceId = '';
     let deviceKey = '';
-    
+
     try {
       const gym = await prisma.gym.findUnique({
         where: { id: gymId },
-        select: { pairCode: true }
+        select: { id: true }
       });
-      
+
       if (!gym) {
         return NextResponse.json(
           { error: 'Gym not found' },
           { status: 404 }
         );
       }
-      
-      pairCode = gym.pairCode || '';
+
+      // Get active pair code from new PairCode table
+      const activePairCode = await prisma.pairCode.findFirst({
+        where: {
+          gymId: gymId,
+          used: false,
+          expiresAt: { gt: new Date() }
+        },
+        orderBy: { createdAt: 'desc' }
+      });
+
+      pairCode = activePairCode?.code || '';
       if (!pairCode) {
         // Generate new pair code if none exists
-        pairCode = crypto.randomBytes(4).toString('hex').toUpperCase();
-        await prisma.gym.update({
-          where: { id: gymId },
-          data: { pairCode }
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let code = '';
+
+        for (let i = 0; i < 12; i++) {
+          if (i > 0 && i % 4 === 0) code += '-';
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+
+        const expiresAt = new Date(Date.now() + (30 * 60 * 1000)); // 30 minutes
+
+        const newPairCode = await prisma.pairCode.create({
+          data: {
+            code: code,
+            gymId: gymId,
+            expiresAt: expiresAt
+          }
         });
+
+        pairCode = newPairCode.code;
       }
-      
+
       // Get or create bridge deployment with device credentials
       let deployment = await prisma.bridgeDeployment.findFirst({
         where: { gymId },
         orderBy: { createdAt: 'desc' }
       });
-      
+
       if (!deployment) {
         // Generate device credentials
         deviceId = `bridge_${gymId}_${crypto.randomBytes(8).toString('hex')}`;
         deviceKey = crypto.randomBytes(32).toString('hex');
-        
+
         // Create new deployment
         deployment = await prisma.bridgeDeployment.create({
           data: {
             gymId,
             deviceId,
             deviceKey,
-            pairCode,
             status: 'pending',
             platform: 'windows',
             version: '1.4.0'
@@ -916,7 +961,7 @@ export async function POST(request: NextRequest) {
         deviceId = deployment.deviceId;
         deviceKey = deployment.deviceKey;
       }
-      
+
     } catch (dbError) {
       console.error('Error fetching/creating bridge deployment:', dbError);
       return NextResponse.json(
@@ -924,11 +969,11 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
-    
+
     // Generate pairing code specific installer
     const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
     const urlWithGymId = `${baseUrl}/api/bridge/install?format=${format}&gymId=${gymId}`;
-    
+
     return NextResponse.json({
       success: true,
       installerUrl: urlWithGymId,
@@ -947,7 +992,7 @@ export async function POST(request: NextRequest) {
         pairCode
       }
     });
-    
+
   } catch (error) {
     return NextResponse.json(
       { error: 'Failed to generate installer URL' },

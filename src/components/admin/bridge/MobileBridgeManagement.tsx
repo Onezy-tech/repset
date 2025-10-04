@@ -1,38 +1,34 @@
 "use client";
 
-import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { 
-  Monitor, 
-  Wifi, 
-  WifiOff, 
-  Clock, 
-  Activity, 
-  Settings, 
-  Menu,
-  RefreshCw,
-  Zap,
-  Download,
-  BarChart3,
-  History,
-  Fingerprint,
-  AlertCircle,
-  CheckCircle,
-  Copy,
-  Eye,
-  ChevronRight,
-  Smartphone,
-  Users,
-  QrCode,
-  Globe
-} from "lucide-react";
-import { toast } from "sonner";
-import { api } from "@/trpc";
 import { cn } from "@/lib/utils";
+import { api } from "@/trpc";
+import {
+  Activity,
+  AlertCircle,
+  BarChart3,
+  Clock,
+  Copy,
+  Download,
+  Eye,
+  Fingerprint,
+  Globe,
+  Menu,
+  Monitor,
+  QrCode,
+  RefreshCw,
+  Settings,
+  Users,
+  Wifi,
+  WifiOff,
+  Zap
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface MobileBridgeManagementProps {
   gymId: string;
@@ -322,13 +318,13 @@ export default function MobileBridgeManagement({ gymId }: MobileBridgeManagement
                       <p className="text-gray-400">Pair Code</p>
                       <div className="flex items-center gap-1">
                         <code className="text-blue-400 bg-gray-800 px-1 rounded text-xs">
-                          {deployment.pairCode}
+                          N/A
                         </code>
                         <Button
                           variant="ghost"
                           size="sm"
                           className="h-6 w-6 p-0"
-                          onClick={() => copyToClipboard(deployment.pairCode || "", "Pair Code")}
+                          onClick={() => copyToClipboard("N/A", "Pair Code")}
                         >
                           <Copy className="h-3 w-3" />
                         </Button>
@@ -339,7 +335,7 @@ export default function MobileBridgeManagement({ gymId }: MobileBridgeManagement
                   <div className="text-xs">
                     <p className="text-gray-400">Last Heartbeat</p>
                     <p className="text-white">
-                      {deployment.lastHeartbeat 
+                      {deployment.lastHeartbeat
                         ? new Date(deployment.lastHeartbeat).toLocaleTimeString()
                         : "Never"
                       }
@@ -426,10 +422,10 @@ export default function MobileBridgeManagement({ gymId }: MobileBridgeManagement
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <Badge 
+                        <Badge
                           className={cn(
                             "text-xs",
-                            device.status === 'CONNECTED' 
+                            device.status === 'CONNECTED'
                               ? 'bg-green-500/20 text-green-400 border-green-500/30'
                               : 'bg-red-500/20 text-red-400 border-red-500/30'
                           )}

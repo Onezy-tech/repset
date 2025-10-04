@@ -165,11 +165,34 @@ test-pairing-system.js                      # Test script
 
 ## 🚀 Next Steps
 
-1. **Database Migration**: Apply the schema changes to your database
+1. **Database Migration**: Run the `migration-script.sql` to migrate from the old system
 2. **Environment Setup**: Ensure all environment variables are configured
 3. **Testing**: Run the test script to verify functionality
-4. **Integration**: Update your bridge clients to use the new authentication
+4. **Integration**: The system is now fully migrated to the new enhanced security model
 5. **Monitoring**: Set up logging and monitoring for the new endpoints
+
+## 🔄 Migration from Old System
+
+The implementation completely removes the old pair code system and migrates to the new enhanced system:
+
+### What Changed:
+- ❌ Removed `pairCode` field from `Gym` table
+- ❌ Removed `pairCode` field from `BridgeDeployment` table  
+- ✅ Added new `PairCode` table with expiration and usage tracking
+- ✅ Updated all tRPC endpoints to use new system
+- ✅ Updated frontend components to show expiration times
+- ✅ Updated all bridge management logic
+
+### Migration Steps:
+1. Run the `migration-script.sql` on your database
+2. Deploy the updated code
+3. Test the new system with the provided test script
+
+The new system provides:
+- ✅ Proper expiration handling (30 minutes default)
+- ✅ Usage tracking (codes can only be used once)
+- ✅ Better security with HMAC authentication
+- ✅ Audit trail of pair code generation and usage
 
 ## 📞 Support
 

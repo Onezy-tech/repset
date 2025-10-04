@@ -530,7 +530,6 @@ model Gym {
   phone                  String? // Contact phone (optional)
   email                  String? // Contact email (optional)
   website                String? // Website URL (optional)
-  pairCode               String?                 @unique // Unique code for bridge device pairing
   latitude               Float? // Geographic coordinates for mapping
   longitude              Float? // Geographic coordinates for mapping
   timezone               String // Local timezone for scheduling
@@ -1742,7 +1741,6 @@ model BridgeDeployment {
   gym            Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
   deviceId       String       @unique @map("device_id")
   deviceKey      String       @map("device_key")
-  pairCode       String?      @map("pair_code")
   status         BridgeStatus @default(pending)
   platform       String       @default("windows")
   installedAt    DateTime?    @map("installed_at")

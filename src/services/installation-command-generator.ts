@@ -1,15 +1,14 @@
-import * as crypto from 'crypto';
 import { TRPCError } from '@trpc/server';
 import { prisma } from '../db/index';
 import {
-  generateNonce,
-  generateInstallationCommandSignature,
-  generateExpirationDate,
-  generatePowerShellCommand,
-  validateInstallationCommandParams,
-  parseInstallationCommandParams,
+  generateBridgeApiKey,
   generateBridgeDeviceId,
-  generateBridgeApiKey
+  generateExpirationDate,
+  generateInstallationCommandSignature,
+  generateNonce,
+  generatePowerShellCommand,
+  parseInstallationCommandParams,
+  validateInstallationCommandParams
 } from '../lib/installation-command-utils';
 
 /**
@@ -80,7 +79,7 @@ export interface InstallationCommandGenerator {
  * Default implementation of the InstallationCommandGenerator service
  */
 export class DefaultInstallationCommandGenerator implements InstallationCommandGenerator {
-  
+
   /**
    * Generate a new installation command for a gym
    */
@@ -88,7 +87,7 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
     // Verify gym exists
     const gym = await prisma.gym.findUnique({
       where: { id: gymId },
-      select: { id: true, name: true, pairCode: true }
+      select: { id: true, name: true }
     });
 
     if (!gym) {
@@ -98,15 +97,39 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
       });
     }
 
-    // Get or create pair code
-    let pairCode = gym.pairCode;
-    if (!pairCode) {
-      pairCode = crypto.randomBytes(4).toString('hex').toUpperCase();
-      await prisma.gym.update({
-        where: { id: gymId },
-        data: { pairCode }
+    // Get or create pair code using the new PairCode table
+    let activePairCode = await prisma.pairCode.findFirst({
+      where: {
+        gymId: gymId,
+        used: false,
+        expiresAt: { gt: new Date() }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+
+    let pairCode: string;
+    if (!activePairCode) {
+      // Generate new pair code if none exists
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let code = '';
+
+      for (let i = 0; i < 12; i++) {
+        if (i > 0 && i % 4 === 0) code += '-';
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+
+      const expiresAt = new Date(Date.now() + (30 * 60 * 1000)); // 30 minutes
+
+      activePairCode = await prisma.pairCode.create({
+        data: {
+          code: code,
+          gymId: gymId,
+          expiresAt: expiresAt
+        }
       });
     }
+
+    pairCode = activePairCode.code;
 
     // Generate command parameters with time-based expiration
     const nonce = generateNonce();
@@ -163,7 +186,6 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
         data: {
           deviceId,
           deviceKey,
-          pairCode,
           status: 'pending',
           platform: options.platform || 'windows',
           version: '1.4.0',
@@ -177,7 +199,6 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
           gymId,
           deviceId,
           deviceKey,
-          pairCode,
           status: 'pending',
           platform: options.platform || 'windows',
           version: '1.4.0'
@@ -357,7 +378,6 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
           data: {
             deviceId,
             deviceKey,
-            pairCode: parsedParams.pairCode,
             status: 'pending',
             platform: 'windows',
             version: '1.1.0',
@@ -371,7 +391,6 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
             gymId: parsedParams.gymId,
             deviceId,
             deviceKey,
-            pairCode: parsedParams.pairCode,
             status: 'pending',
             platform: 'windows',
             version: '1.1.0'
@@ -401,7 +420,7 @@ export class DefaultInstallationCommandGenerator implements InstallationCommandG
           error: error.message
         };
       }
-      
+
       return {
         success: false,
         message: "Failed to validate installation command",

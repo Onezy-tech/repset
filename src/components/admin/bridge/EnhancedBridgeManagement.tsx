@@ -1,35 +1,30 @@
 "use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { api } from "@/trpc";
 import {
-  Server,
+  Activity,
+  AlertCircle,
+  Clock,
+  Copy,
+  Cpu,
   Download,
+  HardDrive,
   Monitor,
   RefreshCw,
-  Play,
-  CheckCircle,
-  AlertCircle,
-  Copy,
-  ExternalLink,
-  Activity,
-  Wifi,
-  WifiOff,
-  Clock,
-  HardDrive,
-  Cpu,
   Settings,
-  Terminal
+  Terminal,
+  Wifi,
+  WifiOff
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { api } from "@/trpc";
 
 interface EnhancedBridgeManagementProps {
   gymId: string;
@@ -293,12 +288,12 @@ export default function EnhancedBridgeManagement({ gymId }: EnhancedBridgeManage
                   <div className="text-sm text-gray-400">Pair Code</div>
                   <div className="flex items-center gap-2">
                     <code className="text-xs text-blue-400 font-mono bg-gray-800 px-2 py-1 rounded">
-                      {bridgeDeployment.deployment.pairCode}
+                      N/A
                     </code>
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => copyToClipboard(bridgeDeployment.deployment?.pairCode || "", "Pair Code")}
+                      onClick={() => copyToClipboard("N/A", "Pair Code")}
                     >
                       <Copy className="h-3 w-3" />
                     </Button>

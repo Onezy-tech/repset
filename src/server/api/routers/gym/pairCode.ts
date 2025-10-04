@@ -1,9 +1,9 @@
 import { withServerErrorHandling } from "@/lib/errors";
 import {
-    clearGymPairCode,
-    generateGymPairCode,
-    getGymPairCode,
-    regenerateGymPairCode,
+  clearGymPairCode,
+  generateGymPairCode,
+  getGymPairCode,
+  regenerateGymPairCode,
 } from "@/server/services/gym/generatePairCode";
 import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
@@ -28,16 +28,19 @@ export const gymPairCodeRouter = router({
           });
         }
 
-        const pairCode = await getGymPairCode(
+        const pairCodeData = await getGymPairCode(
           { prisma: ctx.prisma, user: { id: ctx.user.id } },
           input.gymId
         );
 
         const response = {
           success: true,
-          data: { pairCode: pairCode || null },
-          message: pairCode ? "Pair code retrieved successfully" : "No pair code set for this gym",
-        } as ApiResponse<{ pairCode: string | null }>;
+          data: pairCodeData ? {
+            pairCode: pairCodeData.pairCode,
+            expiresAt: pairCodeData.expiresAt
+          } : { pairCode: null, expiresAt: null },
+          message: pairCodeData ? "Pair code retrieved successfully" : "No active pair code for this gym",
+        } as ApiResponse<{ pairCode: string | null; expiresAt: Date | null }>;
 
         console.log("getPairCode response:", response);
         return response;
@@ -59,16 +62,19 @@ export const gymPairCodeRouter = router({
           });
         }
 
-        const pairCode = await generateGymPairCode(
+        const pairCodeData = await generateGymPairCode(
           { prisma: ctx.prisma, user: { id: ctx.user.id } },
           input.gymId
         );
 
         return {
           success: true,
-          data: { pairCode },
+          data: {
+            pairCode: pairCodeData.pairCode,
+            expiresAt: pairCodeData.expiresAt
+          },
           message: "Pair code generated successfully",
-        } as ApiResponse<{ pairCode: string }>;
+        } as ApiResponse<{ pairCode: string; expiresAt: Date }>;
       });
     }),
 
@@ -84,16 +90,19 @@ export const gymPairCodeRouter = router({
           });
         }
 
-        const pairCode = await regenerateGymPairCode(
+        const pairCodeData = await regenerateGymPairCode(
           { prisma: ctx.prisma, user: { id: ctx.user.id } },
           input.gymId
         );
 
         return {
           success: true,
-          data: { pairCode },
+          data: {
+            pairCode: pairCodeData.pairCode,
+            expiresAt: pairCodeData.expiresAt
+          },
           message: "Pair code regenerated successfully. Old pair code is now invalid.",
-        } as ApiResponse<{ pairCode: string }>;
+        } as ApiResponse<{ pairCode: string; expiresAt: Date }>;
       });
     }),
 

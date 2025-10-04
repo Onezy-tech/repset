@@ -1,38 +1,37 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { 
-  CheckCircle, 
-  Circle, 
-  ArrowRight, 
-  ArrowLeft,
-  Download,
-  Copy,
-  Monitor,
-  Wifi,
-  Settings,
-  Play,
-  AlertCircle,
-  ExternalLink,
-  Terminal,
-  Clock
-} from "lucide-react";
-import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { api } from "@/trpc";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle,
+  Circle,
+  Clock,
+  Copy,
+  Download,
+  Monitor,
+  Play,
+  Settings,
+  Terminal,
+  Wifi
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface BridgeSetupWizardProps {
   gymId: string;
   onComplete?: () => void;
 }
 
-type SetupStep = 
+type SetupStep =
   | 'welcome'
-  | 'prerequisites' 
+  | 'prerequisites'
   | 'deployment'
   | 'installation'
   | 'connection'
@@ -57,7 +56,8 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
   const createDeploymentMutation = api.bridgeManagement.createBridgeDeployment.useMutation({
     onSuccess: (data) => {
       setDeploymentId(data.deployment.id);
-      setPairCode(data.deployment.pairCode || "");
+      // Pair codes are now managed through the new PairCode system
+      // setPairCode will be handled by the new pair code generation API
       setCurrentStep('installation');
       setProgress(60);
       toast.success("Bridge deployment created successfully!");
@@ -87,7 +87,7 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
 
       return () => clearInterval(interval);
     }
-    return () => {}; // Return empty cleanup function for other code paths
+    return () => { }; // Return empty cleanup function for other code paths
   }, [currentStep, isWaiting, refetch]);
 
   // Check if bridge connected
@@ -130,10 +130,10 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
         break;
       case 'installation':
         if (!installCommand) {
-          generateInstallerMutation.mutate({ 
-            gymId, 
-            format: 'powershell', 
-            platform: 'windows' 
+          generateInstallerMutation.mutate({
+            gymId,
+            format: 'powershell',
+            platform: 'windows'
           });
         } else {
           setCurrentStep('connection');
@@ -194,12 +194,12 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
                   Welcome to Bridge Setup
                 </h3>
                 <p className="text-gray-400">
-                  This wizard will guide you through setting up the RepSet Bridge 
+                  This wizard will guide you through setting up the RepSet Bridge
                   to connect your gym's biometric devices to the cloud platform.
                 </p>
               </div>
             </div>
-            
+
             <div className="bg-gray-800 p-4 rounded-lg space-y-3">
               <h4 className="font-medium text-white">What you'll need:</h4>
               <ul className="space-y-2 text-sm text-gray-300">
@@ -225,8 +225,8 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
             <Alert className="border-blue-500/20 bg-blue-500/10">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                <strong>Don't have biometric devices yet?</strong> No problem! 
-                The bridge also enables QR code check-ins, web portal access, 
+                <strong>Don't have biometric devices yet?</strong> No problem!
+                The bridge also enables QR code check-ins, web portal access,
                 and manual staff check-ins.
               </AlertDescription>
             </Alert>
@@ -294,7 +294,7 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
               <Alert className="border-green-500/20 bg-green-500/10">
                 <CheckCircle className="h-4 w-4" />
                 <AlertDescription>
-                  <strong>All set!</strong> Your system meets the requirements. 
+                  <strong>All set!</strong> Your system meets the requirements.
                   Make sure you have administrator privileges to install the bridge software.
                 </AlertDescription>
               </Alert>
@@ -385,10 +385,10 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
             {!installCommand && (
               <div className="text-center">
                 <Button
-                  onClick={() => generateInstallerMutation.mutate({ 
-                    gymId, 
-                    format: 'powershell', 
-                    platform: 'windows' 
+                  onClick={() => generateInstallerMutation.mutate({
+                    gymId,
+                    format: 'powershell',
+                    platform: 'windows'
                   })}
                   disabled={generateInstallerMutation.isPending}
                   className="bg-blue-600 hover:bg-blue-700"
@@ -492,7 +492,7 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-gray-300">Bridge Status</span>
                     <Badge variant="outline" className={
-                      bridgeDeployment?.deployment?.status === 'active' 
+                      bridgeDeployment?.deployment?.status === 'active'
                         ? 'text-green-400 border-green-400'
                         : 'text-yellow-400 border-yellow-400'
                     }>
@@ -502,7 +502,7 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-gray-300">Last Heartbeat</span>
                     <span className="text-sm text-white">
-                      {bridgeDeployment?.deployment?.lastHeartbeat 
+                      {bridgeDeployment?.deployment?.lastHeartbeat
                         ? new Date(bridgeDeployment.deployment.lastHeartbeat).toLocaleTimeString()
                         : 'Never'
                       }
@@ -617,7 +617,7 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
           {steps.map((step, index) => {
             const isCompleted = steps.findIndex(s => s.key === currentStep) > index;
             const isCurrent = step.key === currentStep;
-            
+
             return (
               <div key={step.key} className="flex items-center">
                 <div className={`
@@ -638,7 +638,7 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
             );
           })}
         </div>
-        
+
         {/* Mobile Step Indicator */}
         <div className="sm:hidden mb-4">
           <div className="flex items-center justify-between text-sm text-gray-400 mb-2">
@@ -646,7 +646,7 @@ export default function BridgeSetupWizard({ gymId, onComplete }: BridgeSetupWiza
             <span>{steps.findIndex(s => s.key === currentStep) + 1} of {steps.length}</span>
           </div>
           <div className="w-full bg-gray-700 rounded-full h-2">
-            <div 
+            <div
               className="bg-blue-600 h-2 rounded-full transition-all duration-500"
               style={{ width: `${((steps.findIndex(s => s.key === currentStep) + 1) / steps.length) * 100}%` }}
             />
