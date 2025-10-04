@@ -404,7 +404,7 @@ describe('SubscriptionValidationService', () => {
                     creatorId: adminProfileId,
                     deletedAt: null,
                     status: {
-                        in: [GymStatus.PENDING_APPROVAL, GymStatus.ON_TRIAL, GymStatus.ACTIVE]
+                        in: [GymStatus.PENDING, GymStatus.ON_TRIAL, GymStatus.ACTIVE]
                     }
                 }
             });

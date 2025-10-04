@@ -50,7 +50,7 @@ describe('SubscriptionSyncService', () => {
     });
 
     describe('syncGymStatuses', () => {
-        it('should sync gyms to PENDING_APPROVAL when no subscription exists', async () => {
+        it('should sync gyms to PENDING when no subscription exists', async () => {
             // Mock no subscription
             (mockPrisma.platformSubscription!.findUnique as Mock).mockResolvedValue(null);
 
@@ -66,7 +66,7 @@ describe('SubscriptionSyncService', () => {
 
             expect(result.adminProfileId).toBe(mockAdminProfileId);
             expect(result.gymsUpdated).toBe(2);
-            expect(result.newStatus).toBe(GymStatus.PENDING_APPROVAL);
+            expect(result.newStatus).toBe(GymStatus.PENDING);
             expect(result.reason).toBe('No platform subscription found');
             expect(mockPrisma.gym!.updateMany).toHaveBeenCalledWith({
                 where: {
@@ -75,7 +75,7 @@ describe('SubscriptionSyncService', () => {
                     deletedAt: null
                 },
                 data: {
-                    status: GymStatus.PENDING_APPROVAL
+                    status: GymStatus.PENDING
                 }
             });
         });
@@ -92,7 +92,7 @@ describe('SubscriptionSyncService', () => {
 
             // Mock gyms that need updating
             const mockGyms = [
-                { id: 'gym-1', name: 'Gym 1', status: GymStatus.PENDING_APPROVAL }
+                { id: 'gym-1', name: 'Gym 1', status: GymStatus.PENDING }
             ];
             (mockPrisma.gym!.findMany as Mock).mockResolvedValue(mockGyms);
             (mockPrisma.gym!.updateMany as Mock).mockResolvedValue({ count: 1 });

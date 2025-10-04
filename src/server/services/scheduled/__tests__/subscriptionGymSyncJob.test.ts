@@ -203,7 +203,7 @@ describe('SubscriptionGymSyncJob', () => {
                         ON_TRIAL: 25,
                         EXPIRED: 15,
                         SUSPENDED: 10,
-                        PENDING_APPROVAL: 20,
+                        PENDING: 20,
                     },
                     subscriptionStats: {
                         activeSubscriptions: 60,
@@ -238,7 +238,7 @@ describe('SubscriptionGymSyncJob', () => {
                 ON_TRIAL: 25,
                 EXPIRED: 15,
                 SUSPENDED: 10,
-                PENDING_APPROVAL: 20,
+                PENDING: 20,
             });
             expect(result.statistics!.lastSyncTime).toBeDefined();
         });

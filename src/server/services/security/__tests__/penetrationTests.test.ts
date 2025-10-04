@@ -236,7 +236,7 @@ describe('Security Penetration Tests - Attack Scenarios', () => {
             ).rejects.toThrow(SecurityError);
 
             // Test different suspended statuses
-            const suspendedStatuses = ['SUSPENDED', 'CLOSED', 'PENDING_APPROVAL'];
+            const suspendedStatuses = ['SUSPENDED', 'CLOSED', 'PENDING'];
 
             for (const status of suspendedStatuses) {
                 mockPrisma.gym.findUnique.mockResolvedValue({
