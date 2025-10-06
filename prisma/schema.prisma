@@ -6,9 +6,13 @@ generator client {
 
 // Database connection configuration
 datasource db {
-  provider = "postgresql" // Using PostgreSQL as the database
-  url      = env("DATABASE_URL") // Connection string from environment variable
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
+
+// =============================================================================
+// CORE USER SYSTEM
+// =============================================================================
 
 // Core user model - represents any user in the system
 // Integrated with Clerk for authentication
@@ -23,35 +27,33 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
+  // User profiles
   adminProfile  AdminProfile?
   memberProfile MemberProfile?
   staffProfile  StaffProfile?
 
-  userRoles          UserRole[]
-  notifications      Notification[]
-  payments           Payment[]
-  classRegistrations ClassRegistration[]
-  attendances        Attendance[]
-
+  // Core relations
+  userRoles     UserRole[]
+  notifications Notification[]
+  payments      Payment[]
+  attendances   Attendance[]
   memberInvites MemberInvite[]
 
-  // Support
+  // Support system
   supportTicketsCreated SupportTicket[]  @relation("SupportTicketCreator")
   supportMessagesSent   SupportMessage[] @relation("SupportMessageSender")
 
-  // Invoices for this user
-  invoices Invoice[] @relation("UserInvoices")
-
-  // Audit
-  SecurityAuditLog       SecurityAuditLog[]
-  SubscriptionAuditLog   SubscriptionAuditLog[]
-  StaffInvite            StaffInvite[]
-
-  // Payment methods
+  // Financial
+  invoices       Invoice[]       @relation("UserInvoices")
   paymentMethods PaymentMethod[]
 
-  // Migration system relations
-  migrationNotifications MigrationNotification[] // Notifications received about migrations
+  // Audit and security
+  SecurityAuditLog     SecurityAuditLog[]
+  SubscriptionAuditLog SubscriptionAuditLog[]
+  StaffInvite          StaffInvite[]
+
+  // Migration system (keep for data migration functionality)
+  migrationNotifications MigrationNotification[]
 
   @@index([email])
   @@index([clerkId])
@@ -154,8 +156,6 @@ model MemberProfile {
 
   // Relations
   gymSubscriptions GymSubscription[] // Subscriptions to gyms
-  routines         WorkoutRoutine[] // Personal workout routines
-  diets            DietPlan[] // Diet/nutrition plans
   measurements     Measurement[] // Body measurements and progress tracking
   memberInvites    MemberInvite[] // Member invites that created this profile
 
@@ -281,10 +281,9 @@ model StaffProfile {
   payrollRecords   StaffPayroll[] // Payroll records
   paymentRecords   StaffPaymentRecord[] // Manual payment records
 
-  createdAt     DateTime      @default(now()) // Profile creation time
-  updatedAt     DateTime      @updatedAt // Last update time
-  classes       Class[] // Classes taught by this staff member
-  StaffInvite   StaffInvite[]
+  createdAt   DateTime      @default(now()) // Profile creation time
+  updatedAt   DateTime      @updatedAt // Last update time
+  StaffInvite StaffInvite[]
   staffInvite   StaffInvite?  @relation("StaffInviteProfiles", fields: [staffInviteId], references: [id])
   staffInviteId String?
   activatedAt   DateTime? // When profile was activated (temp ID replaced with real Clerk ID)
@@ -543,11 +542,9 @@ model Gym {
   creatorId              String // Admin who created this gym
   creator                AdminProfile            @relation("GymCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   admins                 AdminProfile[]          @relation("GymAdmins") // Admins managing this gym
-  userRoles              UserRole[] // User role assignments for this gym
-  staffRoleDefinitions   StaffRoleDefinition[] // Staff role types defined for this gym
-  classes                Class[] // Classes offered at this gym
-  routines               WorkoutRoutine[] // Workout routines associated with this gym
-  images                 GymImage[] // Photo gallery
+  userRoles            UserRole[] // User role assignments for this gym
+  staffRoleDefinitions StaffRoleDefinition[] // Staff role types defined for this gym
+  images               GymImage[] // Photo gallery
   createdAt              DateTime                @default(now()) // When gym was created
   updatedAt              DateTime                @updatedAt // Last update time
   GymPlan                GymPlan[] // Membership plans offered
@@ -1145,311 +1142,13 @@ enum SimpleSupportMessageType {
   SYSTEM // Status change notification
 }
 
-// Exercise difficulty levels
-enum Difficulty {
-  BEGINNER // Suitable for beginners with limited experience
-  INTERMEDIATE // Suitable for those with some fitness experience
-  ADVANCED // Suitable for experienced fitness enthusiasts
-}
-
-// Exercise definition - represents a specific workout activity
-model Exercise {
-  id                   String                @id @default(cuid()) // Unique identifier
-  slug                 String                @unique @db.VarChar(100) // URL-friendly identifier
-  name                 String                @db.VarChar(200) // Exercise name
-  description          String?               @db.Text // Detailed description
-  difficulty           Difficulty            @default(BEGINNER) // Difficulty level
-  primaryMuscleGroupId String // Main muscle group targeted
-  primaryMuscleGroup   MuscleGroup           @relation(fields: [primaryMuscleGroupId], references: [id])
-  muscleGroups         ExerciseMuscleGroup[] // All muscle groups involved
-  equipment            ExerciseEquipment[] // Equipment required
-  instructions         ExerciseInstruction[] // Step-by-step instructions
-  media                ExerciseMedia[] // Images and videos
-  tags                 ExerciseTag[] // Categorization tags
-  recommendedReps      Int? // Suggested repetitions
-  recommendedSets      Int? // Suggested sets
-  restPeriodSeconds    Int? // Suggested rest between sets
-  isActive             Boolean               @default(true) // Whether exercise is available for use
-  createdAt            DateTime              @default(now()) // When exercise was created
-  updatedAt            DateTime              @updatedAt // Last update time
-  WorkoutRoutineItem   WorkoutRoutineItem[] // Inclusion in workout routines
-}
-
-// Muscle group categorization
-model MuscleGroup {
-  id          String                @id @default(cuid()) // Unique identifier
-  name        String                @unique @db.VarChar(100) // Muscle group name
-  description String?               @db.Text // Description of this muscle group
-  exercises   ExerciseMuscleGroup[] // Exercises targeting this muscle group
-  Exercise    Exercise[] // Exercises primarily targeting this muscle group
-}
-
-// Junction table connecting exercises to muscle groups
-model ExerciseMuscleGroup {
-  exerciseId    String // Exercise reference
-  muscleGroupId String // Muscle group reference
-  isPrimary     Boolean     @default(false) // Whether this is the primary muscle group for the exercise
-  exercise      Exercise    @relation(fields: [exerciseId], references: [id])
-  muscleGroup   MuscleGroup @relation(fields: [muscleGroupId], references: [id])
-
-  @@id([exerciseId, muscleGroupId]) // Composite primary key
-}
-
-// Exercise equipment categories
-model Equipment {
-  id          String              @id @default(cuid()) // Unique identifier
-  name        String              @unique @db.VarChar(100) // Equipment name
-  description String?             @db.Text // Equipment description
-  exercises   ExerciseEquipment[] // Exercises using this equipment
-}
-
-// Junction table connecting exercises to required equipment
-model ExerciseEquipment {
-  exerciseId  String // Exercise reference
-  equipmentId String // Equipment reference
-  exercise    Exercise  @relation(fields: [exerciseId], references: [id])
-  equipment   Equipment @relation(fields: [equipmentId], references: [id])
-
-  @@id([exerciseId, equipmentId]) // Composite primary key
-}
-
-// Step-by-step instructions for exercises
-model ExerciseInstruction {
-  id         String         @id @default(cuid()) // Unique identifier
-  exerciseId String // Associated exercise
-  stepNumber Int // Sequence number for this instruction
-  title      String?        @db.VarChar(200) // Optional step title
-  content    String         @db.Text // Instruction text
-  mediaId    String? // Optional media illustration
-  media      ExerciseMedia? @relation(fields: [mediaId], references: [id])
-  exercise   Exercise       @relation(fields: [exerciseId], references: [id])
-
-  @@unique([exerciseId, stepNumber]) // Ensure step numbers are unique per exercise
-}
-
-// Media types for exercise illustrations
-enum MediaType {
-  IMAGE // Static image
-  VIDEO // Video demonstration
-}
-
-// Images and videos illustrating exercises
-model ExerciseMedia {
-  id                  String                @id @default(cuid()) // Unique identifier
-  exerciseId          String // Associated exercise
-  type                MediaType // Media type (image/video)
-  url                 String                @db.Text // Media URL
-  caption             String?               @db.VarChar(200) // Optional description
-  order               Int                   @default(0) // Display order
-  exercise            Exercise              @relation(fields: [exerciseId], references: [id])
-  ExerciseInstruction ExerciseInstruction[] // Instructions using this media
-}
-
-// Tags for categorizing exercises
-model Tag {
-  id        String        @id @default(cuid()) // Unique identifier
-  name      String        @unique @db.VarChar(50) // Tag name
-  exercises ExerciseTag[] // Exercises with this tag
-}
-
-// Junction table connecting exercises to tags
-model ExerciseTag {
-  exerciseId String // Exercise reference
-  tagId      String // Tag reference
-  exercise   Exercise @relation(fields: [exerciseId], references: [id])
-  tag        Tag      @relation(fields: [tagId], references: [id])
-
-  @@id([exerciseId, tagId]) // Composite primary key
-}
-
-// Diet plan categories based on nutritional goals
-enum DietPlanCategory {
-  GENERAL // Balanced nutrition without specific goals
-  WEIGHT_LOSS // Focused on caloric deficit for weight reduction
-  MUSCLE_GAIN // Higher protein for muscle building
-  MAINTENANCE // Balanced nutrition to maintain current weight
-  KETO // High fat, low carb ketogenic diet
-  VEGAN // Plant-based diet with no animal products
-  OTHER // Custom or specialized diet plans
-}
-
-// Member's nutrition plan
-model DietPlan {
-  id              String           @id @default(cuid()) // Unique identifier
-  memberProfileId String // Member who owns this plan
-  memberProfile   MemberProfile    @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
-  name            String           @db.VarChar(100) // Plan name
-  description     String?          @db.Text // Plan description
-  category        DietPlanCategory @default(GENERAL) // Nutritional goal category
-  startDate       DateTime? // When plan begins
-  endDate         DateTime? // When plan ends (optional)
-  meals           DietMeal[] // Meals included in this plan
-  createdAt       DateTime         @default(now()) // When plan was created
-  updatedAt       DateTime         @updatedAt // Last update time
-
-  @@index([memberProfileId]) // Optimize lookup by member
-}
-
-// Individual meal within a diet plan
-model DietMeal {
-  id            String         @id @default(cuid()) // Unique identifier
-  dietPlanId    String // Associated diet plan
-  dietPlan      DietPlan       @relation(fields: [dietPlanId], references: [id], onDelete: Cascade)
-  name          String         @db.VarChar(100) // Meal name (e.g., "Breakfast", "Lunch")
-  scheduledTime DateTime? // Suggested time for this meal
-  items         DietMealItem[] // Food items in this meal
-  createdAt     DateTime       @default(now()) // When meal was created
-  updatedAt     DateTime       @updatedAt // Last update time
-
-  @@index([dietPlanId]) // Optimize lookup by diet plan
-}
-
-// Food item definition with nutritional information
-model FoodItem {
-  id          String         @id @default(cuid()) // Unique identifier
-  name        String         @unique @db.VarChar(100) // Food name
-  servingSize Float? // Default serving size
-  servingUnit String?        @db.VarChar(20) // Unit of measurement (e.g., "g", "ml", "oz")
-  calories    Float? // Calories per serving
-  protein     Float? // Protein content (g)
-  carbs       Float? // Carbohydrate content (g)
-  fats        Float? // Fat content (g)
-  fiber       Float? // Fiber content (g)
-  sugar       Float? // Sugar content (g)
-  sodium      Float? // Sodium content (mg)
-  mealItems   DietMealItem[] // References in meal plans
-  createdAt   DateTime       @default(now()) // When item was created
-  updatedAt   DateTime       @updatedAt // Last update time
-}
-
-// Junction table connecting meals to food items with quantity
-model DietMealItem {
-  dietMealId String // Meal reference
-  foodItemId String // Food item reference
-  quantity   Float // Amount of this food
-  unit       String   @db.VarChar(20) // Unit of measurement
-  dietMeal   DietMeal @relation(fields: [dietMealId], references: [id], onDelete: Cascade)
-  foodItem   FoodItem @relation(fields: [foodItemId], references: [id], onDelete: Cascade)
-
-  @@id([dietMealId, foodItemId]) // Composite primary key
-  @@index([foodItemId]) // Optimize lookup by food item
-}
-
-// Workout routine status types
-enum RoutineStatus {
-  DRAFT // In-progress routine not yet finalized
-  ACTIVE // Published and ready for use
-  ARCHIVED // No longer in active use
-}
-
-// Workout plan with exercises
-model WorkoutRoutine {
-  memberProfileId String // Member who owns this routine
-  routineId       String               @default(cuid()) // Unique identifier
-  title           String               @db.VarChar(100) // Routine name
-  slug            String               @unique @db.VarChar(120) // URL-friendly identifier
-  description     String?              @db.Text // Routine description
-  status          RoutineStatus        @default(DRAFT) // Current status
-  version         Int                  @default(1) // Version number for tracking changes
-  itemCount       Int                  @default(0) // Number of exercises in routine
-  createdAt       DateTime             @default(now()) // When routine was created
-  updatedAt       DateTime             @updatedAt // Last update time
-  memberProfile   MemberProfile        @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
-  items           WorkoutRoutineItem[] // Exercises in this routine
-  gymId           String? // Associated gym (if shared with gym)
-  gym             Gym?                 @relation(fields: [gymId], references: [id])
-
-  // Composite primary key (member + routine)
-  @@id([memberProfileId, routineId])
-  // Indexes for performance optimization
-  @@index([memberProfileId, status, updatedAt]) // Optimize member's routine filtering
-  @@index([slug]) // Optimize lookup by slug
-  @@index([gymId]) // Optimize lookup by gym
-  @@index([status]) // Optimize filtering by status
-}
-
-// Individual exercise item within a workout routine
-model WorkoutRoutineItem {
-  memberProfileId               String // Member reference
-  routineId                     String // Routine reference
-  sequence                      Int // Order in the routine
-  exerciseId                    String // Exercise to perform
-  exercise                      Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
-  sets                          Int? // Number of sets
-  reps                          Int? // Number of repetitions
-  restSeconds                   Int? // Rest period between sets
-  supersetGroupId               Int? // Group ID for supersets (exercises performed together)
-  notes                         String?         @db.Text // Additional instructions
-  createdAt                     DateTime        @default(now()) // When item was added
-  updatedAt                     DateTime        @updatedAt // Last update time
-  WorkoutRoutine                WorkoutRoutine? @relation(fields: [workoutRoutineMemberProfileId, workoutRoutineRoutineId], references: [memberProfileId, routineId])
-  workoutRoutineMemberProfileId String?
-  workoutRoutineRoutineId       String?
-
-  // Composite primary key (member + routine + sequence)
-  @@id([memberProfileId, routineId, sequence])
-  // Indexes for performance optimization
-  @@index([exerciseId]) // Optimize lookup by exercise
-  @@index([memberProfileId, routineId]) // Optimize lookup by routine
-}
-
-// Possible class statuses
-enum ClassStatus {
-  SCHEDULED // Upcoming class
-  ONGOING // Currently in progress
-  COMPLETED // Finished class
-  CANCELED // Class was canceled
-}
-
-// Group fitness class at a gym
-model Class {
-  id             String              @id @default(cuid()) // Unique identifier
-  gymId          String // Gym where class is held
-  gym            Gym                 @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  title          String              @db.VarChar(100) // Class name
-  description    String?             @db.Text // Class description
-  staffProfileId String? // Instructor leading the class
-  staffProfile   StaffProfile?       @relation(fields: [staffProfileId], references: [id])
-  startTime      DateTime // Class start time
-  endTime        DateTime // Class end time
-  capacity       Int? // Maximum participants
-  status         ClassStatus         @default(SCHEDULED) // Current status
-  registrations  ClassRegistration[] // Member registrations
-  createdAt      DateTime            @default(now()) // When class was created
-  updatedAt      DateTime            @updatedAt // Last update time
-
-  // Indexes for performance optimization
-  @@index([gymId, startTime]) // Optimize class schedule lookup
-  @@index([staffProfileId]) // Optimize instructor schedule lookup
-  @@index([startTime, endTime]) // Optimize time-based queries
-}
-
-// Possible registration statuses
-enum RegistrationStatus {
-  REGISTERED // Member is signed up
-  ATTENDED // Member attended the class
-  CANCELLED // Member cancelled registration
-  NO_SHOW // Member did not attend
-}
-
-// Member registration for a class
-model ClassRegistration {
-  classId    String // Class reference
-  userId     String // User reference
-  class      Class              @relation(fields: [classId], references: [id], onDelete: Cascade)
-  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status     RegistrationStatus @default(REGISTERED) // Registration status
-  checkInAt  DateTime? // When member checked in
-  createdAt  DateTime           @default(now()) // When registration was created
-  updatedAt  DateTime           @updatedAt // Last update time
-  Attendance Attendance[] // Attendance records
-
-  // Composite primary key (class + user)
-  @@id([classId, userId])
-  // Indexes for performance optimization
-  @@index([classId]) // Optimize class attendance lookup
-  @@index([userId]) // Optimize member schedule lookup
-}
+// =============================================================================
+// WORKOUT AND FITNESS SYSTEM (Removed unused models)
+// =============================================================================
+// Note: Exercise, workout, diet, and class models have been removed as they
+// are not actively used in the current application. The frontend components
+// reference them in types but there are no backend queries or mutations.
+// These can be re-added when workout functionality is implemented.
 
 // Sources of attendance records
 enum AttendanceSource {
@@ -1461,12 +1160,10 @@ enum AttendanceSource {
 model Attendance {
   id                String             @id @default(cuid()) // Unique identifier
   userId            String // User who attended
-  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gymId             String // Gym that was visited
-  gym               Gym                @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  classId           String? // Associated class (if applicable)
-  userId_classId    String?            @db.VarChar(255) // Nullable composite reference
-  classRegistration ClassRegistration? @relation(fields: [classId, userId], references: [classId, userId], onDelete: Restrict)
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymId  String // Gym that was visited
+  gym    Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  classId String? // Associated class (if applicable, for future use)
   checkInAt         DateTime           @default(now()) // When member checked in
   checkOutAt        DateTime? // When member checked out
   source            AttendanceSource   @default(MANUAL) // How record was created
@@ -1478,7 +1175,6 @@ model Attendance {
   // Indexes for performance optimization
   @@index([userId, checkInAt]) // Optimize member attendance history
   @@index([gymId, checkInAt]) // Optimize gym attendance reports
-  @@index([classId, userId]) // Optimize class attendance lookup
   @@index([staffProfileId]) // Optimize staff-recorded attendance
   // Dashboard performance indexes
   @@index([gymId, checkInAt, userId]) // Optimize daily attendance counts and patterns
@@ -1486,176 +1182,52 @@ model Attendance {
 }
 
 
-// === DATA MIGRATION SYSTEM ===
+// =============================================================================
+// DATA MIGRATION SYSTEM (Simplified)
+// =============================================================================
+// Migration system models removed - they were not actively used in the current
+// application. Migration functionality exists in services but doesn't require
+// complex database models. Simple migration can be handled through existing
+// admin interfaces and direct data import/export.
 
-// Migration request status
+// Migration request status (kept for potential future use)
 enum MigrationStatus {
-  PENDING // Request submitted, waiting for processing
-  PROCESSING // Being processed by AI
-  REVIEWING // Requires manual review
-  COMPLETED // Migration completed successfully
-  FAILED // Migration failed
-  CANCELLED // Migration cancelled by admin or superadmin
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
 }
 
-// Priority levels for migration requests
-enum MigrationPriority {
-  LOW
-  NORMAL
-  HIGH
-  URGENT
-}
-
-// Main migration request model
+// Simplified migration request model
 model MigrationRequest {
-  id          String       @id @default(cuid()) // Unique identifier
-  requesterId String // Admin who created this migration request
-  requester   AdminProfile @relation(fields: [requesterId], references: [id], onDelete: Cascade)
-  gymId       String? // Target gym for migration (optional - can be created during migration)
-  gym         Gym?         @relation(fields: [gymId], references: [id], onDelete: SetNull)
+  id          String            @id @default(cuid())
+  requesterId String
+  requester   AdminProfile      @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  gymId       String?
+  gym         Gym?              @relation(fields: [gymId], references: [id], onDelete: SetNull)
+  title       String            @db.VarChar(200)
+  description String?           @db.Text
+  status      MigrationStatus   @default(PENDING)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 
-  // Request details
-  title                String  @db.VarChar(200) // Migration request title
-  description          String? @db.Text // Description of the data being migrated
-  previousSoftwareName String? @db.VarChar(100) // Name of the previous gym software
-  expectedMemberCount  Int? // Estimated number of members to migrate
-  expectedPlanCount    Int? // Estimated number of plans to migrate
-  additionalNotes      String? @db.Text // Any additional context or requirements
-
-  // Status and priority
-  status   MigrationStatus   @default(PENDING)
-  priority MigrationPriority @default(NORMAL)
-
-  // Processing metadata
-  processedBy  String? // Superadmin who processed this
-  processedAt  DateTime? // When processing started
-  completedAt  DateTime? // When migration completed
-  errorMessage String?   @db.Text // Error details if migration failed
-
-  // AI processing results
-  aiProcessingStartedAt DateTime? // When AI processing began
-  aiProcessingEndedAt   DateTime? // When AI processing completed
-  aiExtractedData       Json? // Raw extracted data from AI
-  aiConfidence          Float? // AI confidence score (0-1)
-  aiSummary             String?   @db.Text // AI-generated summary of extracted data
-
-  // Seeding results
-  seedGeneratedAt      DateTime? // When database seed was generated
-  seedAppliedAt        DateTime? // When seed was applied to database
-  createdMembersCount  Int?      @default(0) // Number of members successfully created
-  createdPlansCount    Int?      @default(0) // Number of plans successfully created
-  createdPaymentsCount Int?      @default(0) // Number of payment records created
-
-  // Relations
-  uploadedFiles MigrationFile[] // Files uploaded for this migration
-  statusUpdates MigrationStatusUpdate[] // Status change history
-  notifications MigrationNotification[] // Notifications sent
-
-  // Audit
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // Indexes
-  @@index([status, priority, createdAt])
-  @@index([requesterId, status])
-  @@index([processedBy, status])
+  @@index([status, createdAt])
+  @@index([requesterId])
 }
 
-// File types that can be uploaded for migration
-enum MigrationFileType {
-  IMAGE // Screenshots, photos of documents
-  PDF // PDF documents, reports
-  SPREADSHEET // Excel, CSV files with data
-  TEXT // Text files with data export
-  JSON // JSON data exports
-  DATABASE // Database backup files
-  OTHER // Other file types
-}
-
-// Files uploaded as part of migration request
-model MigrationFile {
-  id                 String           @id @default(cuid())
-  migrationRequestId String // Associated migration request
-  migrationRequest   MigrationRequest @relation(fields: [migrationRequestId], references: [id], onDelete: Cascade)
-
-  // File metadata
-  originalFileName String            @db.VarChar(500) // Original file name
-  uploadedFileName String            @db.VarChar(500) // Name after upload to storage
-  fileUrl          String            @db.Text // URL to access the file
-  fileType         MigrationFileType // Type of file uploaded
-  fileSizeBytes    BigInt // File size in bytes
-  mimeType         String            @db.VarChar(100) // MIME type
-
-  // Content description
-  description      String? @db.Text // Admin's description of what this file contains
-  containsMembers  Boolean @default(false) // Whether file contains member data
-  containsPlans    Boolean @default(false) // Whether file contains plan data
-  containsPayments Boolean @default(false) // Whether file contains payment data
-  containsClasses  Boolean @default(false) // Whether file contains class data
-
-  // AI processing results
-  aiProcessed     Boolean   @default(false) // Whether AI has processed this file
-  aiProcessedAt   DateTime? // When AI processing completed
-  aiExtractedText String?   @db.Text // Text extracted from the file
-  aiExtractedData Json? // Structured data extracted by AI
-  aiConfidence    Float? // AI confidence in extraction (0-1)
-  aiErrors        String?   @db.Text // Any errors during AI processing
-
-  // Audit
-  uploadedBy String // User who uploaded this file
-  uploadedAt DateTime @default(now())
-
-  // Indexes
-  @@index([migrationRequestId, fileType])
-  @@index([uploadedBy, uploadedAt])
-  @@index([aiProcessed, aiProcessedAt])
-}
-
-// Status change history for migration requests
-model MigrationStatusUpdate {
-  id                 String           @id @default(cuid())
-  migrationRequestId String // Associated migration request
-  migrationRequest   MigrationRequest @relation(fields: [migrationRequestId], references: [id], onDelete: Cascade)
-
-  // Status change details
-  fromStatus MigrationStatus? // Previous status (null for initial status)
-  toStatus   MigrationStatus // New status
-  reason     String?          @db.Text // Reason for status change
-  notes      String?          @db.Text // Additional notes
-
-  // Who made the change
-  changedBy String // User who changed the status
-  changedAt DateTime @default(now())
-
-  // Indexes
-  @@index([migrationRequestId, changedAt])
-  @@index([changedBy, changedAt])
-}
-
-// Notifications sent during migration process
+// Simplified migration notifications
 model MigrationNotification {
-  id                 String           @id @default(cuid())
-  migrationRequestId String // Associated migration request
-  migrationRequest   MigrationRequest @relation(fields: [migrationRequestId], references: [id], onDelete: Cascade)
+  id          String   @id @default(cuid())
+  type        String   @db.VarChar(50)
+  title       String   @db.VarChar(200)
+  message     String   @db.Text
+  recipientId String
+  recipient   User     @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  isRead      Boolean  @default(false)
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
 
-  // Notification details
-  type    String @db.VarChar(50) // Type of notification (status_change, file_processed, etc.)
-  title   String @db.VarChar(200) // Notification title
-  message String @db.Text // Notification message
-
-  // Recipients
-  recipientId String // User who should receive notification
-  recipient   User   @relation(fields: [recipientId], references: [id], onDelete: Cascade)
-
-  // Status
-  isRead Boolean   @default(false)
-  readAt DateTime?
-
-  // Audit
-  createdAt DateTime @default(now())
-
-  // Indexes
   @@index([recipientId, isRead, createdAt])
-  @@index([migrationRequestId, type])
 }
 
