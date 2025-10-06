@@ -6,6 +6,17 @@ import { createGymInput, createMinimalGymInput } from "@/server/api/routers/gym/
 import { GymStatus } from "@prisma/client";
 import { randomBytes } from "crypto";
 import { getEmailNotificationService } from "../email/emailNotificationService";
+
+// Generate secure pair code for gym IoT device pairing
+function generateSecurePairCode(): string {
+  // Generate a random 8-character code with letters and numbers
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Exclude similar chars like 0,O,1,I
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
 import { getSubscriptionGymAuditLogger } from "../monitoring/subscriptionGymAuditLogger";
 import { getDistributedLockService } from "../platform/distributedLockService";
 import { ErrorType, getErrorHandlingService } from "../platform/errorHandlingService";

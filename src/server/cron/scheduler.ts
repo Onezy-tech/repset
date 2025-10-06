@@ -1,9 +1,10 @@
 import { logger } from '@/lib/logger';
-import { 
-  cleanupExpiredInstallationCommands, 
-  cleanupOldInstallationLogs,
-  getInstallationCommandStats 
-} from './installation-command-cleanup';
+// Commented out until installation-command-cleanup module is implemented
+// import { 
+//   cleanupExpiredInstallationCommands, 
+//   cleanupOldInstallationLogs,
+//   getInstallationCommandStats 
+// } from './installation-command-cleanup';
 
 // Track running jobs to prevent overlaps
 const runningJobs = new Set<string>();
@@ -26,15 +27,17 @@ export function scheduleInstallationCommandCleanup() {
     try {
       logger.info('Starting installation command cleanup job...');
       
-      // Cleanup expired commands
-      const cleanupResult = await cleanupExpiredInstallationCommands();
-      logger.info(`Cleanup completed: ${cleanupResult.expiredCount} expired, ${cleanupResult.deletedCount} deleted`);
+      // Cleanup expired commands - commented out until implementation
+      // const cleanupResult = await cleanupExpiredInstallationCommands();
+      // logger.info(`Cleanup completed: ${cleanupResult.expiredCount} expired, ${cleanupResult.deletedCount} deleted`);
       
-      // Cleanup old logs (run less frequently - every 6 hours)
-      if (Math.random() < 0.17) { // ~1/6 chance = every 6 hours on average
-        const deletedLogs = await cleanupOldInstallationLogs();
-        logger.info(`Log cleanup completed: ${deletedLogs} old logs deleted`);
-      }
+      // Cleanup old logs (run less frequently - every 6 hours) - commented out until implementation
+      // if (Math.random() < 0.17) { // ~1/6 chance = every 6 hours on average
+      //   const deletedLogs = await cleanupOldInstallationLogs();
+      //   logger.info(`Log cleanup completed: ${deletedLogs} old logs deleted`);
+      // }
+      
+      logger.info('Installation command cleanup job completed (functionality disabled)');
       
     } catch (error) {
       logger.error('Installation command cleanup job failed:', error);
@@ -61,17 +64,19 @@ export function scheduleInstallationCommandStats() {
     runningJobs.add('stats');
     
     try {
-      const stats = await getInstallationCommandStats();
+      // const stats = await getInstallationCommandStats();
       
-      // Log stats for monitoring (could be sent to external monitoring service)
-      logger.info('Installation command stats:', {
-        total: stats.total,
-        active: stats.active,
-        used: stats.used,
-        expired: stats.expired,
-        revoked: stats.revoked,
-        recentUsageCount: stats.recentUsage.length
-      });
+      // Log stats for monitoring (could be sent to external monitoring service) - commented out until implementation
+      // logger.info('Installation command stats:', {
+      //   total: stats.total,
+      //   active: stats.active,
+      //   used: stats.used,
+      //   expired: stats.expired,
+      //   revoked: stats.revoked,
+      //   recentUsageCount: stats.recentUsage.length
+      // });
+      
+      logger.info('Installation command stats collection completed (functionality disabled)');
       
     } catch (error) {
       logger.error('Installation command stats collection failed:', error);
@@ -105,8 +110,9 @@ export function initializeInstallationCommandJobs() {
   setTimeout(async () => {
     try {
       logger.info('Running initial installation command cleanup...');
-      const result = await cleanupExpiredInstallationCommands();
-      logger.info(`Initial cleanup completed: ${result.expiredCount} expired, ${result.deletedCount} deleted`);
+      // const result = await cleanupExpiredInstallationCommands();
+      // logger.info(`Initial cleanup completed: ${result.expiredCount} expired, ${result.deletedCount} deleted`);
+      logger.info('Initial installation command cleanup completed (functionality disabled)');
     } catch (error) {
       logger.error('Initial installation command cleanup failed:', error);
     }

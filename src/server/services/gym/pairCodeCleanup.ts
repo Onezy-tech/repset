@@ -2,6 +2,7 @@ import { prisma } from "@/db";
 
 /**
  * Service to clean up expired and used pair codes
+ * NOTE: Currently disabled as pairCode model is not implemented in Prisma schema
  */
 
 export interface PairCodeCleanupStats {
@@ -12,67 +13,70 @@ export interface PairCodeCleanupStats {
 
 /**
  * Clean up expired pair codes (older than their expiry date)
+ * DISABLED: pairCode model not implemented
  */
 export async function cleanupExpiredPairCodes(): Promise<number> {
-    const result = await prisma.pairCode.deleteMany({
-        where: {
-            expiresAt: {
-                lt: new Date()
-            }
-        }
-    });
+    // const result = await prisma.pairCode.deleteMany({
+    //     where: {
+    //         expiresAt: {
+    //             lt: new Date()
+    //         }
+    //     }
+    // });
 
-    console.log(`Cleaned up ${result.count} expired pair codes`);
-    return result.count;
+    console.log('Pair code cleanup disabled - pairCode model not implemented');
+    return 0; // result.count;
 }
 
 /**
  * Clean up used pair codes (older than 24 hours after being used)
+ * DISABLED: pairCode model not implemented
  */
 export async function cleanupUsedPairCodes(hoursAfterUse: number = 24): Promise<number> {
-    const cutoffDate = new Date(Date.now() - (hoursAfterUse * 60 * 60 * 1000));
+    // const cutoffDate = new Date(Date.now() - (hoursAfterUse * 60 * 60 * 1000));
 
-    const result = await prisma.pairCode.deleteMany({
-        where: {
-            used: true,
-            usedAt: {
-                lt: cutoffDate
-            }
-        }
-    });
+    // const result = await prisma.pairCode.deleteMany({
+    //     where: {
+    //         used: true,
+    //         usedAt: {
+    //             lt: cutoffDate
+    //         }
+    //     }
+    // });
 
-    console.log(`Cleaned up ${result.count} used pair codes older than ${hoursAfterUse} hours`);
-    return result.count;
+    console.log('Used pair code cleanup disabled - pairCode model not implemented');
+    return 0; // result.count;
 }
 
 /**
  * Clean up old pair codes for a specific gym (keep only the most recent 5)
+ * DISABLED: pairCode model not implemented
  */
 export async function cleanupOldGymPairCodes(gymId: string, keepCount: number = 5): Promise<number> {
     // Get all pair codes for this gym, ordered by creation date (newest first)
-    const allCodes = await prisma.pairCode.findMany({
-        where: { gymId },
-        orderBy: { createdAt: 'desc' },
-        select: { id: true }
-    });
+    // const allCodes = await prisma.pairCode.findMany({
+    //     where: { gymId },
+    //     orderBy: { createdAt: 'desc' },
+    //     select: { id: true }
+    // });
 
-    if (allCodes.length <= keepCount) {
-        return 0; // Nothing to clean up
-    }
+    // if (allCodes.length <= keepCount) {
+    //     return 0; // Nothing to clean up
+    // }
 
     // Get IDs of codes to delete (all except the most recent keepCount)
-    const codesToDelete = allCodes.slice(keepCount).map(code => code.id);
+    // const codesToDelete = allCodes.slice(keepCount).map((code: any) => code.id);
 
-    const result = await prisma.pairCode.deleteMany({
-        where: {
-            id: {
-                in: codesToDelete
-            }
-        }
-    });
+    // const result = await prisma.pairCode.deleteMany({
+    //     where: {
+    //         id: {
+    //             in: codesToDelete
+    //         }
+    //     }
+    // });
 
-    console.log(`Cleaned up ${result.count} old pair codes for gym ${gymId}, keeping ${keepCount} most recent`);
-    return result.count;
+    console.log('Old gym pair codes cleanup disabled - pairCode model not implemented');
+    return 0; // result.count;
 }
 
 /**
@@ -110,52 +114,53 @@ export async function runPairCodeCleanup(): Promise<PairCodeCleanupStats> {
 
 /**
  * Get pair code statistics for monitoring
+ * DISABLED: pairCode model not implemented
  */
 export async function getPairCodeStats() {
-    const [
-        totalCodes,
-        activeCodes,
-        expiredCodes,
-        usedCodes,
-        oldestActiveCode,
-        newestCode
-    ] = await Promise.all([
-        prisma.pairCode.count(),
-        prisma.pairCode.count({
-            where: {
-                used: false,
-                expiresAt: { gt: new Date() }
-            }
-        }),
-        prisma.pairCode.count({
-            where: {
-                expiresAt: { lt: new Date() }
-            }
-        }),
-        prisma.pairCode.count({
-            where: { used: true }
-        }),
-        prisma.pairCode.findFirst({
-            where: {
-                used: false,
-                expiresAt: { gt: new Date() }
-            },
-            orderBy: { createdAt: 'asc' },
-            select: { createdAt: true, expiresAt: true }
-        }),
-        prisma.pairCode.findFirst({
-            orderBy: { createdAt: 'desc' },
-            select: { createdAt: true, used: true, expiresAt: true }
-        })
-    ]);
+    // const [
+    //     totalCodes,
+    //     activeCodes,
+    //     expiredCodes,
+    //     usedCodes,
+    //     oldestActiveCode,
+    //     newestCode
+    // ] = await Promise.all([
+    //     prisma.pairCode.count(),
+    //     prisma.pairCode.count({
+    //         where: {
+    //             used: false,
+    //             expiresAt: { gt: new Date() }
+    //         }
+    //     }),
+    //     prisma.pairCode.count({
+    //         where: {
+    //             expiresAt: { lt: new Date() }
+    //         }
+    //     }),
+    //     prisma.pairCode.count({
+    //         where: { used: true }
+    //     }),
+    //     prisma.pairCode.findFirst({
+    //         where: {
+    //             used: false,
+    //             expiresAt: { gt: new Date() }
+    //         },
+    //         orderBy: { createdAt: 'asc' },
+    //         select: { createdAt: true, expiresAt: true }
+    //     }),
+    //     prisma.pairCode.findFirst({
+    //         orderBy: { createdAt: 'desc' },
+    //         select: { createdAt: true, used: true, expiresAt: true }
+    //     })
+    // ]);
 
     return {
-        totalCodes,
-        activeCodes,
-        expiredCodes,
-        usedCodes,
-        oldestActiveCode,
-        newestCode,
-        cleanupRecommended: expiredCodes > 10 || usedCodes > 50
+        totalCodes: 0,
+        activeCodes: 0,
+        expiredCodes: 0,
+        usedCodes: 0,
+        oldestActiveCode: null,
+        newestCode: null,
+        cleanupRecommended: false
     };
 }

@@ -76,20 +76,26 @@ export function useRealtimeAttendance(options: UseRealtimeAttendanceOptions) {
                         case 'ATTENDANCE_UPDATE':
                             onAttendanceUpdate?.(data);
                             // Invalidate relevant queries
-                            utils.gym.staffAttendance.getCurrentStatus.invalidate({ gymId });
-                            utils.gym.staffAttendance.getAttendanceStats.invalidate({ gymId });
-                            utils.gym.staffAttendance.getLiveStatus.invalidate({ gymId });
+                            if (utils.gym.staffAttendance) {
+                                utils.gym.staffAttendance.getCurrentStatus.invalidate({ gymId });
+                                utils.gym.staffAttendance.getAttendanceStats.invalidate({ gymId });
+                                utils.gym.staffAttendance.getLiveStatus.invalidate({ gymId });
+                            }
                             break;
 
                         case 'STATS_UPDATE':
                             onStatsUpdate?.(data);
-                            utils.gym.staffAttendance.getAttendanceStats.invalidate({ gymId });
+                            if (utils.gym.staffAttendance) {
+                                utils.gym.staffAttendance.getAttendanceStats.invalidate({ gymId });
+                            }
                             break;
 
                         case 'SYNC_REQUEST':
                             onSyncRequest?.(data);
                             // Trigger a full sync
-                            utils.gym.staffAttendance.syncAttendanceUpdates.invalidate({ gymId });
+                            if (utils.gym.staffAttendance) {
+                                utils.gym.staffAttendance.syncAttendanceUpdates.invalidate({ gymId });
+                            }
                             break;
 
                         case 'connected':
@@ -140,19 +146,21 @@ export function useRealtimeAttendance(options: UseRealtimeAttendanceOptions) {
 
         const poll = async () => {
             try {
-                // Refetch attendance status
-                await utils.gym.staffAttendance.getCurrentStatus.invalidate({ gymId });
+                if (utils.gym.staffAttendance) {
+                    // Refetch attendance status
+                    await utils.gym.staffAttendance.getCurrentStatus.invalidate({ gymId });
 
-                // Refetch stats if staff-specific
-                if (staffId) {
-                    await utils.gym.staffAttendance.getAttendanceStats.invalidate({
-                        gymId,
-                        period: 'today'
-                    });
+                    // Refetch stats if staff-specific
+                    if (staffId) {
+                        await utils.gym.staffAttendance.getAttendanceStats.invalidate({
+                            gymId,
+                            period: 'today'
+                        });
+                    }
+
+                    // Refetch admin live status
+                    await utils.gym.staffAttendance.getLiveStatus.invalidate({ gymId });
                 }
-
-                // Refetch admin live status
-                await utils.gym.staffAttendance.getLiveStatus.invalidate({ gymId });
 
                 setState(prev => ({
                     ...prev,
@@ -181,10 +189,12 @@ export function useRealtimeAttendance(options: UseRealtimeAttendanceOptions) {
     // Manual sync function
     const triggerSync = useCallback(async () => {
         try {
-            await utils.gym.staffAttendance.syncAttendanceUpdates.invalidate({
-                gymId,
-                lastSyncTimestamp: state.lastSyncTimestamp || undefined,
-            });
+            if (utils.gym.staffAttendance) {
+                await utils.gym.staffAttendance.syncAttendanceUpdates.invalidate({
+                    gymId,
+                    lastSyncTimestamp: state.lastSyncTimestamp || undefined,
+                });
+            }
 
             setState(prev => ({
                 ...prev,

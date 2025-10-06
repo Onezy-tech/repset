@@ -13,7 +13,7 @@ import { invitesRouter } from "./invites";
 import { gymMembersRouter } from "./member/gymMembers";
 import { memberInvitesRouter } from "./member/memberInvites";
 import { myGymsRouter } from "./myGyms";
-import { gymPairCodeRouter } from "./pairCode";
+// import { gymPairCodeRouter } from "./pairCode"; // Commented out until pairCode router is implemented
 import { gymPaymentsRouter } from "./payments/gymPayments";
 import { createPlanRouter } from "./plans/createPlan";
 import { getGymPlansRouter } from "./plans/getGymPlans";
@@ -58,7 +58,7 @@ export const gymRouter = router({
   status: gymStatusRouter,
   payments: gymPaymentsRouter,
   attendanceStats: attendanceStatsRouter,
-  pairCode: gymPairCodeRouter,
+  // pairCode: gymPairCodeRouter, // Commented out until pairCode router is implemented
   getUserRole: getUserRoleRouter.getUserRole,
   adminDashboard: adminDashboardRouter,
   subscriptionManagement: subscriptionManagementRouter,

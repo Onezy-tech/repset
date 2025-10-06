@@ -214,7 +214,9 @@ export default function GymPendingClient() {
       await utils.gym.invalidate();
       await utils.platform.subscription.invalidate();
       // Specifically invalidate gym.byId queries which are used by useGymAccess
-      await utils.gym.byId.invalidate();
+      if (utils.gym.byId) {
+        await utils.gym.byId.invalidate();
+      }
       await refetch();
 
       // Small delay to ensure cache updates propagate
@@ -335,7 +337,9 @@ export default function GymPendingClient() {
               await utils.gym.invalidate();
               await utils.platform.subscription.invalidate();
               // Specifically invalidate gym.byId queries which are used by useGymAccess
-              await utils.gym.byId.invalidate();
+              if (utils.gym.byId) {
+                await utils.gym.byId.invalidate();
+              }
               await refetch();
 
               // Small delay to ensure cache updates propagate

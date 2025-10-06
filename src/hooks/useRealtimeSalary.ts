@@ -78,25 +78,33 @@ export function useRealtimeSalary(options: UseRealtimeSalaryOptions) {
                         case 'SALARY_UPDATE':
                             onSalaryUpdate?.(data);
                             // Invalidate relevant queries
-                            utils.gym.staffSalary.getSalaryOverview.invalidate({ gymId });
-                            utils.gym.staffSalary.getSalaryStats.invalidate({ gymId });
+                            if (utils.gym.staffSalary) {
+                                utils.gym.staffSalary.getSalaryOverview.invalidate({ gymId });
+                                utils.gym.staffSalary.getSalaryStats.invalidate({ gymId });
+                            }
                             break;
 
                         case 'PAYROLL_STATUS_UPDATE':
                             onPayrollStatusUpdate?.(data);
-                            utils.gym.staffSalary.getPayrollHistory.invalidate({ gymId });
-                            utils.gym.staffSalary.getSalaryOverview.invalidate({ gymId });
+                            if (utils.gym.staffSalary) {
+                                utils.gym.staffSalary.getPayrollHistory.invalidate({ gymId });
+                                utils.gym.staffSalary.getSalaryOverview.invalidate({ gymId });
+                            }
                             break;
 
                         case 'BENEFITS_UPDATE':
                             onBenefitsUpdate?.(data);
-                            utils.gym.staffSalary.getBenefits.invalidate({ gymId });
+                            if (utils.gym.staffSalary) {
+                                utils.gym.staffSalary.getBenefits.invalidate({ gymId });
+                            }
                             break;
 
                         case 'SALARY_SYNC_REQUEST':
                             onSyncRequest?.(data);
                             // Trigger a full sync
-                            utils.gym.staffSalary.getSalaryUpdates.invalidate({ gymId });
+                            if (utils.gym.staffSalary) {
+                                utils.gym.staffSalary.getSalaryUpdates.invalidate({ gymId });
+                            }
                             break;
 
                         case 'connected':
@@ -147,15 +155,17 @@ export function useRealtimeSalary(options: UseRealtimeSalaryOptions) {
 
         const poll = async () => {
             try {
-                // Refetch salary overview
-                await utils.gym.staffSalary.getSalaryOverview.invalidate({ gymId });
+                if (utils.gym.staffSalary) {
+                    // Refetch salary overview
+                    await utils.gym.staffSalary.getSalaryOverview.invalidate({ gymId });
 
-                // Refetch payroll history
-                await utils.gym.staffSalary.getPayrollHistory.invalidate({ gymId });
+                    // Refetch payroll history
+                    await utils.gym.staffSalary.getPayrollHistory.invalidate({ gymId });
 
-                // Refetch benefits if staff-specific
-                if (staffId) {
-                    await utils.gym.staffSalary.getBenefits.invalidate({ gymId });
+                    // Refetch benefits if staff-specific
+                    if (staffId) {
+                        await utils.gym.staffSalary.getBenefits.invalidate({ gymId });
+                    }
                 }
 
                 setState(prev => ({
@@ -184,10 +194,12 @@ export function useRealtimeSalary(options: UseRealtimeSalaryOptions) {
     // Manual sync function
     const triggerSync = useCallback(async () => {
         try {
-            await utils.gym.staffSalary.getSalaryUpdates.invalidate({
-                gymId,
-                lastSyncTimestamp: state.lastSyncTimestamp || undefined,
-            });
+            if (utils.gym.staffSalary) {
+                await utils.gym.staffSalary.getSalaryUpdates.invalidate({
+                    gymId,
+                    lastSyncTimestamp: state.lastSyncTimestamp || undefined,
+                });
+            }
 
             setState(prev => ({
                 ...prev,
