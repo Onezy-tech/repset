@@ -40,12 +40,6 @@ const eslintConfig = [
       'jsx-a11y/alt-text': 'off', // Temporarily disabled
     },
   },
-  {
-    files: ['**/*.test.{js,jsx,ts,tsx}', '**/*.spec.{js,jsx,ts,tsx}'],
-    rules: {
-      'no-console': 'off',
-    },
-  },
 ]
  
 export default eslintConfig

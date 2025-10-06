@@ -1,6 +1,5 @@
 import { router } from "../trpc";
 import { adminRouter } from "./routers/admin";
-import { bridgeManagementRouter } from "./routers/bridge-management";
 import { authDebugRouter } from "./routers/debug/authDebug";
 import { edgeCaseRecoveryRouter } from "./routers/edgeCaseRecovery";
 import { emailRouter } from "./routers/email";
@@ -35,7 +34,6 @@ export const appRouter = router({
   migration: migrationRouter,
   subscriptionGymMonitoring: subscriptionGymMonitoringRouter,
   edgeCaseRecovery: edgeCaseRecoveryRouter,
-  bridgeManagement: bridgeManagementRouter,
   authDebug: authDebugRouter,
 });
 

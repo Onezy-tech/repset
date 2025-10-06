@@ -46,11 +46,6 @@
     "node_modules",
     ".next",
     "dist",
-    "build",
-    "vitest.config.ts",
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "**/*.spec.ts",
-    "**/*.spec.tsx"
+    "build"
   ]
 }

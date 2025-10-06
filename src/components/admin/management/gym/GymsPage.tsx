@@ -13,7 +13,6 @@ import { ErrorDisplay } from "./ErrorDisplay";
 
 // New admin-shell UI from the second snippet
 
-import BridgeManagement from "@/components/gym/BridgeManagement";
 import { api } from "@/trpc";
 import { calculateOverallCompletion } from "../../../../lib/gym-completion-utils";
 import {
@@ -201,7 +200,6 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
                   }}
                 />
               )}
-              <BridgeManagement gymId={selectedGymId} />
               <GymBasicInfo gymId={selectedGymId} />
               <GymWorkingHours gymId={selectedGymId} />
               <GymAmenities gymId={selectedGymId} />

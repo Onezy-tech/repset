@@ -22,7 +22,6 @@
 - **Advanced RBAC** - Comprehensive role-based access control with platform and gym-level permissions
 - **Staff Management** - Secure staff invitation system with granular permissions
 - **Equipment Tracking** - Monitor gym equipment and amenities
-- **IoT Integration** - Bridge device support for automated attendance (fingerprint, RFID, face recognition)
 
 ### 👥 **Member Experience**
 - **Member Profiles** - Comprehensive member management with secure access control
@@ -30,7 +29,6 @@
 - **Progress Tracking** - Body measurements and fitness progress monitoring with enhanced analytics
 - **Workout Routines** - AI-enhanced personalized workout plans and exercise library
 - **Real-time Chat** - WebSocket-powered communication with trainers and support
-- **Seamless Access** - Biometric and RFID-based gym entry
 
 ### 🎯 **Admin Dashboard**
 - **Analytics & Reports** - Detailed insights into gym performance with real-time metrics
@@ -69,7 +67,6 @@
 ### **Real-time & Integration**
 - **WebSocket** - Real-time communication for chat and live updates
 - **OpenAI API** - AI integration with streaming support and automatic fallback
-- **Bridge/IoT Integration** - Hardware device support for attendance automation
 - **[Google Maps API](https://developers.google.com/maps)** - Location services
 - **[React Query](https://tanstack.com/query)** - Server state management
 
@@ -168,7 +165,6 @@ repset/
 │   │   ├── admin/             # RBAC admin components
 │   │   ├── auth/              # Access control components
 │   │   ├── common/            # Error boundaries & fallbacks
-│   │   ├── gym/               # IoT device management
 │   │   └── ui/                # Base UI components
 │   ├── server/                # Server-side code
 │   │   ├── api/               # tRPC routers

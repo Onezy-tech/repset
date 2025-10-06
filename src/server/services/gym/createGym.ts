@@ -25,16 +25,6 @@ export interface EnhancedGymCreationResult {
   subscriptionContext: GymCreationPermission;
 }
 
-/**
- * Generate a secure random pair code for gym bridge device pairing
- */
-function generateSecurePairCode(): string {
-  // Generate a secure random code with 12 characters (6 bytes = 12 hex chars)
-  const randomCode = randomBytes(6).toString('hex').toUpperCase();
-
-  // Format as XXX-XXX-XXX for better readability
-  return `${randomCode.slice(0, 4)}-${randomCode.slice(4, 8)}-${randomCode.slice(8, 12)}`;
-}
 
 export async function createMinimalGym(
   ctx: { prisma: any; user: { id: string } },

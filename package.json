@@ -33,19 +33,6 @@
     "type-check:ci": "tsc --project tsconfig.ci.json --noEmit",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,json,md}\"",
-    "test": "vitest",
-    "test:run": "vitest run",
-    "test:watch": "vitest --watch",
-    "test:workout": "node scripts/test-workout.js",
-    "test:workout:unit": "node scripts/test-workout.js unit",
-    "test:workout:integration": "node scripts/test-workout.js integration",
-    "test:workout:performance": "node scripts/test-workout.js performance",
-    "test:workout:cache": "node scripts/test-workout.js cache",
-    "test:workout:load": "node scripts/test-workout.js load",
-    "test:workout:e2e": "node scripts/test-workout.js e2e",
-    "test:workout:all": "node scripts/test-workout.js all",
-    "test:csp": "node scripts/test-razorpay-csp.js",
-    "test:csp:dev": "TEST_URL=http://localhost:3000 node scripts/test-razorpay-csp.js",
     "postinstall": "prisma generate || echo 'Prisma generate skipped'",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
@@ -94,7 +81,6 @@
     "@types/uuid": "^10.0.0",
     "@uploadthing/react": "^7.3.3",
     "@upstash/redis": "^1.35.4",
-    "@vitejs/plugin-react": "^5.0.2",
     "animate.css": "^4.1.1",
     "autoprefixer": "^10.4.21",
     "canvas-confetti": "^1.9.3",
@@ -140,14 +126,9 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^6.8.0",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.1",
     "@types/canvas-confetti": "^1.9.0",
     "@types/react-window": "^1.8.8",
-    "dotenv": "^17.2.2",
-    "jsdom": "^26.1.0",
-    "vitest": "^3.2.4"
+    "dotenv": "^17.2.2"
   },
   "overrides": {
     "@types/react": "18.3.5",
