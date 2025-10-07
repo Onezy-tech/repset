@@ -179,18 +179,18 @@ export default function MeasurementGoals() {
   }
 
   return (
-    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
-      <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-3">
+    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4 sm:p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+      <h3 className="text-lg font-semibold text-white mb-4 sm:mb-6 flex items-center gap-3">
         <i className="ri-target-line text-purple-500 hover:rotate-12 transition-transform duration-300"></i>
         Measurement Goals
       </h3>
       
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {goals.length === 0 ? (
-          <div className="text-center py-8 text-gray-400">
-            <i className="ri-target-line text-4xl mb-3 block"></i>
-            <p className="font-medium mb-1">No Goals Set</p>
-            <p className="text-sm">Add some measurements first to set personalized goals</p>
+          <div className="text-center py-6 sm:py-8 text-gray-400">
+            <i className="ri-target-line text-3xl sm:text-4xl mb-3 block"></i>
+            <p className="font-medium mb-1 text-sm sm:text-base">No Goals Set</p>
+            <p className="text-xs sm:text-sm">Add some measurements first to set personalized goals</p>
           </div>
         ) : (
           goals.map((goal) => {
@@ -199,16 +199,16 @@ export default function MeasurementGoals() {
           return (
             <div 
               key={goal.id}
-              className="bg-gray-900/50 rounded-lg p-4 hover:bg-gray-900/70 hover:scale-[1.02] transition-all duration-300"
+              className="bg-gray-900/50 rounded-lg p-3 sm:p-4 hover:bg-gray-900/70 hover:scale-[1.02] transition-all duration-300"
             >
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className={`w-8 h-8 flex items-center justify-center bg-gradient-to-r ${goal.color} rounded-lg hover:rotate-12 transition-transform duration-300`}>
+              <div className="flex items-start sm:items-center justify-between mb-3 gap-3">
+                <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
+                  <div className={`w-8 h-8 flex items-center justify-center bg-gradient-to-r ${goal.color} rounded-lg hover:rotate-12 transition-transform duration-300 flex-shrink-0`}>
                     <i className={`${goal.icon} text-white text-sm`}></i>
                   </div>
-                  <div>
-                    <h4 className="text-sm font-medium text-white">{goal.title}</h4>
-                    <div className="flex items-center gap-2 text-xs">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-sm font-medium text-white truncate">{goal.title}</h4>
+                    <div className="flex flex-col xs:flex-row xs:items-center gap-1 xs:gap-2 text-xs">
                       <span className="text-gray-400">
                         {safeValueToNumber(goal.current).toFixed(1)} / {safeValueToNumber(goal.target).toFixed(1)} {goal.unit}
                       </span>
@@ -220,8 +220,8 @@ export default function MeasurementGoals() {
                   </div>
                 </div>
                 
-                <div className="text-right">
-                  <span className="text-lg font-bold text-white">{Math.round(goal.progress)}%</span>
+                <div className="text-right flex-shrink-0">
+                  <span className="text-base sm:text-lg font-bold text-white">{Math.round(goal.progress)}%</span>
                   <div className="text-xs text-gray-400">
                     {daysRemaining > 0 ? `${daysRemaining}d left` : 'Overdue'}
                   </div>
@@ -238,7 +238,7 @@ export default function MeasurementGoals() {
                 
                 <div className="flex justify-between text-xs text-gray-400">
                   <span>Started</span>
-                  <span>Deadline: {goal.deadline.toLocaleDateString()}</span>
+                  <span className="truncate ml-2">Deadline: {goal.deadline.toLocaleDateString()}</span>
                 </div>
               </div>
             </div>
@@ -246,10 +246,10 @@ export default function MeasurementGoals() {
           })
         )}
       </div>
-      <div className="mt-6 space-y-3">
+      <div className="mt-4 sm:mt-6 space-y-2 sm:space-y-3">
         <button 
           onClick={() => setShowSetGoalModal(true)}
-          className="w-full py-3 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg text-white font-medium hover:scale-[1.02] hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300 whitespace-nowrap"
+          className="w-full py-2 sm:py-3 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg text-white font-medium hover:scale-[1.02] hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300 text-sm sm:text-base"
         >
           <i className="ri-add-line mr-2 hover:rotate-90 transition-transform duration-300"></i>
           Set New Goal
@@ -258,7 +258,7 @@ export default function MeasurementGoals() {
         <button 
           onClick={() => setShowAdjustGoalsModal(true)}
           disabled={goals.length === 0}
-          className="w-full py-2 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:text-gray-500 disabled:cursor-not-allowed rounded-lg text-gray-300 text-sm hover:scale-[1.02] transition-all duration-300 whitespace-nowrap"
+          className="w-full py-2 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:text-gray-500 disabled:cursor-not-allowed rounded-lg text-gray-300 text-xs sm:text-sm hover:scale-[1.02] transition-all duration-300"
         >
           <i className="ri-settings-line mr-2 hover:rotate-180 transition-transform duration-300"></i>
           Adjust Current Goals

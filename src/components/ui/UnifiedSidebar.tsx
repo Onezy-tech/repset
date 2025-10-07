@@ -22,11 +22,9 @@ import {
   CreditCard,
   Database,
   DollarSign,
-  Dumbbell,
   FileText,
   Flag,
   Headphones,
-  Heart,
   HeartPulse,
   LayoutDashboard,
   LineChart,
@@ -34,7 +32,6 @@ import {
   Scale,
   Settings,
   Shield,
-  TrendingUp,
   UserCog,
   User as UserIcon,
   Users,
@@ -458,31 +455,15 @@ export default function UnifiedSidebar({
                 label: "My Dashboard",
                 icon: LayoutDashboard,
               },
-
-              {
-                href: `/${gymId}/member/me/progress`,
-                label: "My Progress",
-                icon: TrendingUp,
-              },
             ],
           },
           {
             label: "Gym Activities",
             items: [
               {
-                href: `/${gymId}/member/me/workouts`,
-                label: "My Workouts",
-                icon: Dumbbell,
-              },
-              {
                 href: `/${gymId}/member/me/measurements`,
                 label: "My Measurements",
                 icon: Scale,
-              },
-              {
-                href: `/${gymId}/member/me/nutrition`,
-                label: "My Nutrition",
-                icon: Heart,
               },
             ],
           },
@@ -498,16 +479,6 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/member/me/profile`,
                 label: "My Profile",
                 icon: Users,
-              },
-            ],
-          },
-          {
-            label: "Support",
-            items: [
-              {
-                href: `/${gymId}/member/support`,
-                label: "My Support",
-                icon: Headphones,
               },
             ],
           },
