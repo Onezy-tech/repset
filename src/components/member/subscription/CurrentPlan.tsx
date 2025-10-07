@@ -17,23 +17,23 @@ interface CurrentPlanProps {
   gymId: string;
 }
 
-export default function CurrentPlan({ 
-  subscription, 
-  isLoading, 
-  error, 
-  subscriptionProgress, 
+export default function CurrentPlan({
+  subscription,
+  isLoading,
+  error,
+  subscriptionProgress,
   subscriptionActions,
   onRefetch,
-  gymId 
+  gymId
 }: CurrentPlanProps) {
   const [showCancelModal, setShowCancelModal] = useState(false);
   const router = useRouter();
-  
+
   // Cancel subscription functionality
-  const { 
-    cancelSubscription, 
-    isLoading: isCancelling, 
-    error: cancelError 
+  const {
+    cancelSubscription,
+    isLoading: isCancelling,
+    error: cancelError
   } = useCancelSubscription();
 
   const formatDate = (date: Date | null) => {
@@ -115,7 +115,7 @@ export default function CurrentPlan({
           <i className="ri-error-warning-line text-red-400 text-4xl mb-4"></i>
           <h3 className="text-lg font-semibold text-red-400 mb-2">Failed to Load Plan</h3>
           <p className="text-gray-400 mb-4">{error}</p>
-          <button 
+          <button
             onClick={onRefetch}
             className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
           >
@@ -134,12 +134,12 @@ export default function CurrentPlan({
           <i className="ri-vip-crown-line text-gray-600 text-4xl mb-4"></i>
           <h3 className="text-lg font-semibold text-gray-400 mb-2">No Active Subscription</h3>
           <p className="text-gray-500 mb-4">Choose a plan to start your fitness journey</p>
-          <button 
+          {/* <button
             onClick={() => router.push(`/${gymId}/member/me/membership?action=choose-plan`)}
             className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
           >
             View Plans
-          </button>
+          </button> */}
         </div>
       </div>
     );
@@ -153,7 +153,7 @@ export default function CurrentPlan({
           <i className="ri-error-warning-line text-red-400 text-4xl mb-4"></i>
           <h3 className="text-lg font-semibold text-gray-400 mb-2">Invalid Subscription Data</h3>
           <p className="text-gray-500 mb-4">There was an issue loading your subscription details</p>
-          <button 
+          <button
             onClick={onRefetch}
             className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
           >
@@ -177,7 +177,7 @@ export default function CurrentPlan({
               <p className="text-gray-400">Your current membership</p>
             </div>
           </div>
-          
+
           <div className="text-right">
             <p className="text-2xl font-bold text-white">${subscription.plan.price}</p>
             <p className="text-sm text-gray-400">per {subscription.plan.durationDays} days</p>
@@ -192,7 +192,7 @@ export default function CurrentPlan({
               <div>
                 <p className="text-sm font-medium text-yellow-300">Subscription Expiring Soon</p>
                 <p className="text-xs text-yellow-400 mt-1">
-                  Only {subscriptionProgress.daysRemaining} day{subscriptionProgress.daysRemaining !== 1 ? 's' : ''} remaining. 
+                  Only {subscriptionProgress.daysRemaining} day{subscriptionProgress.daysRemaining !== 1 ? 's' : ''} remaining.
                   Renew now to avoid service interruption.
                 </p>
               </div>
@@ -208,7 +208,7 @@ export default function CurrentPlan({
               <div>
                 <p className="text-sm font-medium text-red-300">Subscription Expired</p>
                 <p className="text-xs text-red-400 mt-1">
-                  Your subscription expired on {formatDate(subscription.currentPeriodEnd)}. 
+                  Your subscription expired on {formatDate(subscription.currentPeriodEnd)}.
                   Renew now to continue accessing gym facilities.
                 </p>
               </div>
@@ -223,9 +223,9 @@ export default function CurrentPlan({
               <h3 className="font-semibold text-white">Billing Cycle</h3>
             </div>
             <p className="text-gray-300">{subscription.plan.durationDays} day subscription</p>
-            <p className="text-sm text-gray-400">Next billing: {formatDate(subscription.nextBillingAt)}</p>
+            <p className="text-sm text-gray-400">Next billing: {formatDate(subscription.currentPeriodEnd)}</p>
           </div>
-          
+
           <div className="bg-gray-700/30 rounded-xl p-4">
             <div className="flex items-center gap-3 mb-3">
               <i className="ri-time-line text-green-500"></i>
@@ -245,34 +245,32 @@ export default function CurrentPlan({
           <div className="mb-6">
             <div className="flex justify-between text-sm text-gray-400 mb-2">
               <span>Subscription Progress</span>
-              <span className={`font-medium ${
-                subscriptionProgress.isExpired
-                  ? 'text-red-400'
-                  : subscriptionProgress.isNearExpiry 
-                    ? 'text-yellow-400' 
-                    : 'text-green-400'
-              }`}>
+              <span className={`font-medium ${subscriptionProgress.isExpired
+                ? 'text-red-400'
+                : subscriptionProgress.isNearExpiry
+                  ? 'text-yellow-400'
+                  : 'text-green-400'
+                }`}>
                 {subscriptionProgress.isExpired ? '100%' : `${Math.round(subscriptionProgress.progressPercentage)}%`}
               </span>
             </div>
             <div className="w-full bg-gray-800 rounded-full h-3 overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
-                animate={{ 
+                animate={{
                   width: subscriptionProgress.isExpired ? '100%' : `${subscriptionProgress.progressPercentage}%`
                 }}
-                transition={{ 
-                  duration: 1.2, 
+                transition={{
+                  duration: 1.2,
                   delay: 0.3,
                   ease: "easeOut"
                 }}
-                className={`h-full rounded-full ${
-                  subscriptionProgress.isExpired
-                    ? 'bg-gradient-to-r from-red-600 via-red-500 to-red-400'
-                    : subscriptionProgress.isNearExpiry 
-                      ? 'bg-gradient-to-r from-yellow-600 via-yellow-500 to-yellow-400' 
-                      : 'bg-gradient-to-r from-green-600 via-green-500 to-green-400'
-                }`}
+                className={`h-full rounded-full ${subscriptionProgress.isExpired
+                  ? 'bg-gradient-to-r from-red-600 via-red-500 to-red-400'
+                  : subscriptionProgress.isNearExpiry
+                    ? 'bg-gradient-to-r from-yellow-600 via-yellow-500 to-yellow-400'
+                    : 'bg-gradient-to-r from-green-600 via-green-500 to-green-400'
+                  }`}
               />
             </div>
           </div>
@@ -287,32 +285,27 @@ export default function CurrentPlan({
                 <span className="text-gray-300">{benefit}</span>
               </div>
             )) || (
-              <div className="text-gray-400">No benefits listed</div>
-            )}
+                <div className="text-gray-400">No benefits listed</div>
+              )}
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3">
-          {/* Upgrade Plan Button */}
-          <button 
+        {/* <div className="flex flex-wrap gap-3">
+          <button
             onClick={handleUpgradePlan}
             className="flex-1 py-3 bg-red-600 hover:bg-red-700 rounded-xl text-white font-medium transition-colors"
           >
             Upgrade Plan
           </button>
-          
-          {/* Change Billing Button */}
-          
-          {/* Cancel Button - Only show if subscription can be cancelled */}
           {subscriptionActions?.canCancel && (
-            <button 
+            <button
               onClick={() => setShowCancelModal(true)}
               className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl text-gray-300 font-medium transition-colors"
             >
               Cancel
             </button>
           )}
-        </div>
+        </div> */}
       </div>
 
       {/* Cancel Subscription Modal */}
