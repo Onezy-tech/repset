@@ -98,9 +98,6 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center text-white text-2xl sm:text-3xl font-bold shadow-lg">
               {initials}
             </div>
-            <button className="absolute -bottom-2 -right-2 w-7 h-7 sm:w-8 sm:h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center text-white border-2 border-gray-600 hover:border-gray-500 transition-all duration-300 hover:scale-110 touch-manipulation">
-              <Camera size={12} className="sm:w-3.5 sm:h-3.5 hover:rotate-12 transition-transform duration-300" />
-            </button>
           </div>
 
           {/* Profile Info Section */}
@@ -123,10 +120,10 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 <Trophy size={14} className="flex-shrink-0" />
                 <span className="truncate">{getMembershipPlan()}</span>
               </div>
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <Trophy size={14} className="flex-shrink-0" />
                 <span className="truncate">{stats.classes} Classes Attended</span>
-              </div>
+              </div> */}
             </div>
 
             {/* Check-in Status and Streak */}
@@ -204,13 +201,13 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                   </button>
                 </div>
               )}
-              <button
+              {/* <button
                 onClick={() => setShowShareModal(true)}
                 className="flex items-center justify-center gap-2 px-4 py-3 sm:py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-medium hover:scale-105 transition-all duration-300 touch-manipulation min-h-[44px] sm:min-h-[40px]"
               >
                 <Share2 size={16} className="hover:rotate-12 transition-transform duration-300 flex-shrink-0" />
                 <span>Share Profile</span>
-              </button>
+              </button> */}
             </div>
           </div>
 
@@ -223,10 +220,10 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 </div>
                 <div className="text-xs sm:text-sm text-gray-400">Check-ins</div>
               </div>
-              <div className="bg-gray-800/50 rounded-xl p-3 sm:p-4 border border-gray-700/50 transition-all duration-300 hover:bg-gray-800/70 hover:border-gray-600/70 hover:scale-105 cursor-pointer">
+              {/* <div className="bg-gray-800/50 rounded-xl p-3 sm:p-4 border border-gray-700/50 transition-all duration-300 hover:bg-gray-800/70 hover:border-gray-600/70 hover:scale-105 cursor-pointer">
                 <div className="text-xl sm:text-2xl font-bold text-green-400">{stats.classes}</div>
                 <div className="text-xs sm:text-sm text-gray-400">Classes</div>
-              </div>
+              </div> */}
               <div className="bg-gray-800/50 rounded-xl p-3 sm:p-4 border border-gray-700/50 transition-all duration-300 hover:bg-gray-800/70 hover:border-gray-600/70 hover:scale-105 cursor-pointer">
                 <div className="text-xl sm:text-2xl font-bold text-orange-400">
                   {attendanceStats?.currentStreak ?? 0}
