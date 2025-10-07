@@ -17,54 +17,47 @@ interface CompositionData {
 export default function BodyComposition() {
   const { data: profileData, isLoading: profileLoading } = api.memberProfile.getProfile.useQuery();
   const memberProfileId = profileData?.data?.id;
-  
+
   const { latest, isLoading } = useBodyStats(memberProfileId || '', {
     enabled: !profileLoading && !!memberProfileId,
   });
-  
+
   const currentWeight = safeValueToNumber(latest[MEASUREMENT_TYPE_CODES.WEIGHT]?.value);
   const muscleMass = safeValueToNumber(latest[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value);
   const bodyFatPercentage = safeValueToNumber(latest[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value);
-  
+
   // Calculate body fat mass from percentage and weight
-  const bodyFatMass = currentWeight > 0 && bodyFatPercentage > 0 
-    ? (currentWeight * bodyFatPercentage) / 100 
+  const bodyFatMass = currentWeight > 0 && bodyFatPercentage > 0
+    ? (currentWeight * bodyFatPercentage) / 100
     : 0;
-  
+
   // Estimate other body composition values
   const estimatedBoneMass = currentWeight * 0.15; // ~15% of body weight
   const estimatedWaterPercentage = 60; // Average for adults
   const estimatedWaterMass = currentWeight * (estimatedWaterPercentage / 100);
-  
+
   const compositionData: CompositionData[] = [
-    { 
-      label: 'Muscle Mass', 
-      value: muscleMass, 
-      percentage: currentWeight > 0 ? (muscleMass / currentWeight) * 100 : 0, 
-      color: 'from-green-500 to-green-600', 
-      icon: 'ri-body-scan-line' 
+    {
+      label: 'Muscle Mass',
+      value: muscleMass,
+      percentage: currentWeight > 0 ? (muscleMass / currentWeight) * 100 : 0,
+      color: 'from-green-500 to-green-600',
+      icon: 'ri-body-scan-line'
     },
-    { 
-      label: 'Body Fat', 
-      value: bodyFatMass, 
-      percentage: bodyFatPercentage, 
-      color: 'from-red-500 to-red-600', 
-      icon: 'ri-pie-chart-line' 
+    {
+      label: 'Body Fat',
+      value: bodyFatMass,
+      percentage: bodyFatPercentage,
+      color: 'from-red-500 to-red-600',
+      icon: 'ri-pie-chart-line'
     },
-    { 
-      label: 'Bone Mass', 
-      value: estimatedBoneMass, 
-      percentage: 15, 
-      color: 'from-gray-500 to-gray-600', 
-      icon: 'ri-bone-line' 
+    {
+      label: 'Bone Mass',
+      value: estimatedBoneMass,
+      percentage: 15,
+      color: 'from-gray-500 to-gray-600',
+      icon: 'ri-bone-line'
     },
-    { 
-      label: 'Water', 
-      value: estimatedWaterMass, 
-      percentage: estimatedWaterPercentage, 
-      color: 'from-blue-500 to-blue-600', 
-      icon: 'ri-drop-line' 
-    }
   ];
 
   const totalWeight = currentWeight;
@@ -94,17 +87,17 @@ export default function BodyComposition() {
         <i className="ri-pie-chart-2-line text-purple-500 hover:rotate-180 transition-transform duration-300"></i>
         Body Composition
       </h3>
-      
+
       <div className="text-center mb-6">
         <div className="text-3xl font-bold text-white mb-2">
           {totalWeight > 0 ? `${safeValueToNumber(totalWeight).toFixed(1)} kg` : '— kg'}
         </div>
         <div className="text-sm text-gray-400">Total Body Weight</div>
       </div>
-      
+
       <div className="space-y-4">
         {compositionData.map((item, index) => (
-          <div 
+          <div
             key={index}
             className="bg-gray-900/50 rounded-lg p-4 hover:bg-gray-900/70 hover:scale-[1.02] transition-all duration-300"
           >
@@ -124,9 +117,9 @@ export default function BodyComposition() {
                 </div>
               </div>
             </div>
-            
+
             <div className="w-full bg-gray-700 rounded-full h-2">
-              <div 
+              <div
                 className={`h-2 bg-gradient-to-r ${item.color} rounded-full transition-all duration-1000 ease-out`}
                 style={{ width: `${item.percentage}%` }}
               ></div>
@@ -134,7 +127,7 @@ export default function BodyComposition() {
           </div>
         ))}
       </div>
-      
+
       <div className="mt-6 p-4 bg-gradient-to-r from-purple-500/10 to-blue-500/10 border border-purple-500/20 rounded-lg">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 flex items-center justify-center bg-gradient-to-r from-purple-500 to-blue-500 rounded-full">
@@ -145,7 +138,7 @@ export default function BodyComposition() {
               {totalWeight > 0 ? 'Body Composition Analysis' : 'Add Measurements'}
             </h4>
             <p className="text-xs text-gray-400">
-              {totalWeight > 0 
+              {totalWeight > 0
                 ? 'Track your muscle, fat, and other body composition metrics'
                 : 'Start tracking your body composition by adding weight and body fat measurements'
               }

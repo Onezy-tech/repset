@@ -1,6 +1,7 @@
 
 'use client';
 
+import { api } from '@/lib/api';
 import { useState } from 'react';
 
 interface MeasurementsHeaderProps {
@@ -9,10 +10,19 @@ interface MeasurementsHeaderProps {
 
 export default function MeasurementsHeader({ onAddMeasurement }: MeasurementsHeaderProps) {
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const utils = api.useUtils();
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     setIsRefreshing(true);
-    setTimeout(() => setIsRefreshing(false), 1000);
+    try {
+      // Invalidate all measurement-related queries to trigger refetch
+      await utils.memberProfile.measurements.invalidate();
+      await utils.memberProfile.invalidate();
+    } catch (error) {
+      console.error('Error refreshing data:', error);
+    } finally {
+      setTimeout(() => setIsRefreshing(false), 1000); // Keep spinner for visual feedback
+    }
   };
 
   return (

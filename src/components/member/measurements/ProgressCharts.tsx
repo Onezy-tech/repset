@@ -26,7 +26,7 @@ export default function ProgressCharts() {
   const { data: profileData, isLoading: profileLoading } = api.memberProfile.getProfile.useQuery();
   const memberProfileId = profileData?.data?.id;
   
-  const { measurements, isLoading } = useMeasurements(
+  const { measurements, isLoading, error, refetch } = useMeasurements(
     memberProfileId || '',
     {
       limit: 100, // Get more data for charts
@@ -49,6 +49,31 @@ export default function ProgressCharts() {
   ];
 
   const currentOption = chartOptions.find(opt => opt.id === activeChart);
+
+  if (error) {
+    return (
+      <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-semibold text-white flex items-center gap-3">
+            <i className="ri-line-chart-line text-purple-500 hover:rotate-12 transition-transform duration-300"></i>
+            Progress Charts
+          </h3>
+        </div>
+        <div className="h-80 flex items-center justify-center bg-gray-700/30 rounded-lg">
+          <div className="text-center text-red-400">
+            <i className="ri-error-warning-line text-4xl mb-3 block"></i>
+            <p className="font-medium mb-2">Failed to load chart data</p>
+            <button
+              onClick={() => refetch()}
+              className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-white transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading || profileLoading) {
     return (

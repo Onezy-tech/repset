@@ -20,7 +20,7 @@ export default function MeasurementHistory() {
   const { data: profileData, isLoading: profileLoading } = api.memberProfile.getProfile.useQuery();
   const memberProfileId = profileData?.data?.id;
   
-  const { measurements, isLoading, loadMore, hasMore } = useMeasurements(
+  const { measurements, isLoading, loadMore, hasMore, error, refetch } = useMeasurements(
     memberProfileId || '',
     {
       limit: 50,
@@ -28,7 +28,7 @@ export default function MeasurementHistory() {
     }
   );
   
-  const { deleteMeasurement } = useDeleteMeasurement();
+  const { deleteMeasurement, isLoading: isDeleting } = useDeleteMeasurement();
   const [sortBy, setSortBy] = useState<SortField>('date');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
@@ -65,9 +65,29 @@ export default function MeasurementHistory() {
   const handleDelete = async (measurementId: string) => {
     try {
       await deleteMeasurement({ measurementId });
-      setShowDeleteConfirm(null);
     } catch (error) {
       console.error('Failed to delete measurement:', error);
+      throw error; // Re-throw to handle in bulk delete
+    }
+  };
+
+  const handleBulkDelete = async (date: string) => {
+    try {
+      // Find all measurements for this date and delete them
+      const measurementsToDelete = measurements.filter(m => 
+        m.recordedAt.toISOString().split('T')[0] === date
+      );
+      
+      // Delete all measurements for this date
+      await Promise.all(
+        measurementsToDelete.map(m => handleDelete(m.id))
+      );
+      
+      // Close modal after successful deletion
+      setShowDeleteConfirm(null);
+    } catch (error) {
+      console.error('Failed to delete measurements for date:', date, error);
+      // Keep modal open on error so user can retry
     }
   };
 
@@ -77,6 +97,27 @@ export default function MeasurementHistory() {
     if (current < previous) return 'ri-arrow-down-line text-red-400';
     return 'ri-subtract-line text-gray-400';
   };
+
+  if (error) {
+    return (
+      <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+        <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-3">
+          <i className="ri-history-line text-purple-500 hover:rotate-12 transition-transform duration-300"></i>
+          Measurement History
+        </h3>
+        <div className="text-center py-8">
+          <i className="ri-error-warning-line text-red-400 text-4xl mb-4"></i>
+          <p className="text-red-400 mb-4">Failed to load measurement history</p>
+          <button
+            onClick={() => refetch()}
+            className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-white transition-colors"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading || profileLoading) {
     return (
@@ -279,21 +320,24 @@ export default function MeasurementHistory() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(null)}
-                className="flex-1 py-2 px-4 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-medium transition-all duration-300"
+                disabled={isDeleting}
+                className="flex-1 py-2 px-4 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:cursor-not-allowed rounded-lg text-white font-medium transition-all duration-300"
               >
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  // Find all measurements for this date and delete them
-                  const measurementsToDelete = measurements.filter(m => 
-                    m.recordedAt.toISOString().split('T')[0] === showDeleteConfirm
-                  );
-                  measurementsToDelete.forEach(m => handleDelete(m.id));
-                }}
-                className="flex-1 py-2 px-4 bg-red-600 hover:bg-red-700 rounded-lg text-white font-medium transition-all duration-300"
+                onClick={() => handleBulkDelete(showDeleteConfirm)}
+                disabled={isDeleting}
+                className="flex-1 py-2 px-4 bg-red-600 hover:bg-red-700 disabled:bg-red-800 disabled:cursor-not-allowed rounded-lg text-white font-medium transition-all duration-300 flex items-center justify-center gap-2"
               >
-                Delete
+                {isDeleting ? (
+                  <>
+                    <i className="ri-loader-line animate-spin"></i>
+                    Deleting...
+                  </>
+                ) : (
+                  'Delete'
+                )}
               </button>
             </div>
           </div>

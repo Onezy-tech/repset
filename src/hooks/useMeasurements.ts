@@ -35,8 +35,11 @@ export function useMeasurements(
     },
     {
       enabled: options?.enabled !== false && !!memberProfileId,
+      retry: 3,
       onError: (err: any) => {
-        showErrorToast('Error', 'Failed to load measurements');
+        console.error('Error loading measurements:', err);
+        const errorMessage = err?.message || 'Failed to load measurements. Please try again.';
+        showErrorToast('Error', errorMessage);
       },
     }
   );
@@ -86,8 +89,11 @@ export function useLatestMeasurements(
     },
     {
       enabled: options?.enabled !== false && !!memberProfileId && typeCodes.length > 0,
+      retry: 3,
       onError: (err: any) => {
-        showErrorToast('Error', 'Failed to load latest measurements');
+        console.error('Error loading latest measurements:', err);
+        const errorMessage = err?.message || 'Failed to load latest measurements. Please try again.';
+        showErrorToast('Error', errorMessage);
       },
     }
   );
@@ -156,14 +162,18 @@ export function useCreateBulkMeasurements() {
   const utils = api.useUtils();
 
   const { mutateAsync, isLoading, error } = api.memberProfile.measurements.createBulk.useMutation({
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       const count = data.data?.measurements?.length || 0;
       showSuccessToast('Success', `${count} measurements added successfully`);
       // Invalidate and refetch measurement queries
-      utils.memberProfile.measurements.invalidate();
+      await utils.memberProfile.measurements.invalidate();
+      // Also invalidate the profile queries to refresh the dashboard
+      await utils.memberProfile.invalidate();
     },
     onError: (err: any) => {
-      showErrorToast('Error', 'Failed to add measurements');
+      console.error('Error creating bulk measurements:', err);
+      const errorMessage = err?.message || 'Failed to add measurements. Please try again.';
+      showErrorToast('Error', errorMessage);
     },
   });
 
@@ -207,13 +217,17 @@ export function useDeleteMeasurement() {
   const utils = api.useUtils();
 
   const { mutateAsync, isLoading, error } = api.memberProfile.measurements.delete.useMutation({
-    onSuccess: () => {
+    onSuccess: async () => {
       showSuccessToast('Success', 'Measurement deleted successfully');
       // Invalidate and refetch measurement queries
-      utils.memberProfile.measurements.invalidate();
+      await utils.memberProfile.measurements.invalidate();
+      // Also invalidate the profile queries to refresh the dashboard
+      await utils.memberProfile.invalidate();
     },
     onError: (err: any) => {
-      showErrorToast('Error', 'Failed to delete measurement');
+      console.error('Error deleting measurement:', err);
+      const errorMessage = err?.message || 'Failed to delete measurement. Please try again.';
+      showErrorToast('Error', errorMessage);
     },
   });
 

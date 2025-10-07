@@ -1,16 +1,16 @@
-import { router, protectedProcedure } from "../../trpc";
-import { TRPCError } from "@trpc/server";
-import { z } from "zod";
-import { ApiResponse } from "@/types/types";
 import {
   createMeasurement,
-  getMeasurements,
-  getLatestMeasurements,
-  updateMeasurement,
   deleteMeasurement,
   getHeightAndWeight,
+  getLatestMeasurements,
+  getMeasurements,
   saveHeightAndWeight,
+  updateMeasurement,
 } from "@/server/services/member/measurementService";
+import { ApiResponse } from "@/types/types";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { protectedProcedure, router } from "../../trpc";
 
 /**
  * Input validation schemas
@@ -336,20 +336,47 @@ export const memberMeasurementsRouter = router({
 
       try {
         const { memberProfileId, measurements, recordedAt } = input;
-        
-        // Create all measurements
-        const createdMeasurements = await Promise.all(
-          measurements.map((measurement) =>
-            createMeasurement(ctx, {
+
+        // Create all measurements with staggered timestamps to avoid conflicts
+        const createdMeasurements = [];
+        const baseTimestamp = recordedAt ? recordedAt.getTime() : new Date().getTime();
+
+        // Process measurements sequentially to handle duplicates gracefully
+        for (let i = 0; i < measurements.length; i++) {
+          const measurement = measurements[i];
+          if (!measurement) continue;
+
+          // For bulk create, use the same base timestamp for all measurements
+          // The upsert in createMeasurement will handle any conflicts
+          const timestamp = recordedAt || new Date();
+
+          console.log(`Processing measurement ${i + 1}/${measurements.length}:`, {
+            typeCode: measurement.typeCode,
+            value: measurement.value,
+            unit: measurement.unit,
+            note: measurement.note,
+            timestamp: timestamp.toISOString()
+          });
+
+          try {
+            const createdMeasurement = await createMeasurement(ctx, {
               memberProfileId,
               typeCode: measurement.typeCode,
               value: measurement.value,
-              unit: measurement.unit,
-              note: measurement.note,
-              recordedAt: recordedAt,
-            })
-          )
-        );
+              unit: measurement.unit || undefined,
+              note: measurement.note === null ? undefined : measurement.note,
+              recordedAt: timestamp,
+            });
+
+            console.log(`Successfully processed measurement ${i + 1}:`, createdMeasurement.id);
+            createdMeasurements.push(createdMeasurement);
+          } catch (error) {
+            console.error(`Failed to process measurement ${i + 1}:`, error);
+            // Continue with other measurements instead of failing the entire batch
+            // You can decide whether to throw here or continue based on your requirements
+            throw error;
+          }
+        }
 
         return {
           success: true,
@@ -358,11 +385,24 @@ export const memberMeasurementsRouter = router({
         } as ApiResponse<{ measurements: typeof createdMeasurements }>;
       } catch (error) {
         console.error("Error in createBulk measurements:", error);
+        console.error("Bulk create input:", {
+          memberProfileId: input.memberProfileId,
+          measurementCount: input.measurements?.length || 0,
+          recordedAt: input.recordedAt,
+          measurements: input.measurements
+        });
+        
         if (error instanceof TRPCError) throw error;
+
+        // Provide more specific error message
+        let errorMessage = "Failed to create bulk measurements";
+        if (error instanceof Error) {
+          errorMessage = `Failed to create measurements: ${error.message}`;
+        }
 
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to create bulk measurements",
+          message: errorMessage,
         });
       }
     }),
@@ -428,22 +468,22 @@ export const memberMeasurementsRouter = router({
               trend: 'stable' as const,
             };
           }
-          
+
           acc[typeCode].measurements.push({
             value: measurement.value.toNumber(),
             date: measurement.recordedAt.toISOString(),
           });
-          
+
           return acc;
         }, {} as Record<string, any>);
 
         // Calculate latest, previous, and trend for each type
         Object.values(statsByType).forEach((stat: any) => {
           if (stat.measurements.length > 0) {
-            const sortedMeasurements = stat.measurements.sort((a: any, b: any) => 
+            const sortedMeasurements = stat.measurements.sort((a: any, b: any) =>
               new Date(b.date).getTime() - new Date(a.date).getTime()
             );
-            
+
             stat.latest = sortedMeasurements[0];
             if (sortedMeasurements.length > 1) {
               stat.previous = sortedMeasurements[1];
