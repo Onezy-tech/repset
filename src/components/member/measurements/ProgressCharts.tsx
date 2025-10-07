@@ -96,38 +96,39 @@ export default function ProgressCharts() {
   const hasData = chartData[activeChart] && chartData[activeChart].length > 0;
 
   return (
-    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-semibold text-white flex items-center gap-3">
+    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4 sm:p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-4">
+        <h3 className="text-lg sm:text-xl font-semibold text-white flex items-center gap-3">
           <i className="ri-line-chart-line text-purple-500 hover:rotate-12 transition-transform duration-300"></i>
           Progress Charts
         </h3>
         
-        <div className="flex bg-gray-900/50 rounded-lg p-1">
+        <div className="flex bg-gray-900/50 rounded-lg p-1 w-full sm:w-auto overflow-x-auto">
           {chartOptions.map((option) => (
             <button
               key={option.id}
               onClick={() => setActiveChart(option.id)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 hover:scale-105 whitespace-nowrap ${
+              className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-all duration-300 hover:scale-105 whitespace-nowrap ${
                 activeChart === option.id
                   ? 'bg-purple-500 text-white shadow-lg'
                   : 'text-gray-400 hover:text-white hover:bg-gray-800'
               }`}
             >
               <i className={`${option.icon} hover:rotate-12 transition-transform duration-300`}></i>
-              {option.label}
+              <span className="hidden xs:inline sm:inline">{option.label}</span>
+              <span className="xs:hidden sm:hidden">{option.label.split(' ')[0]}</span>
             </button>
           ))}
         </div>
       </div>
       
-      <div className="h-80">
+      <div className="h-64 sm:h-80">
         {!hasData ? (
           <div className="h-full flex items-center justify-center bg-gray-800/30 rounded-lg">
-            <div className="text-center text-gray-400">
-              <i className={`${currentOption.icon} text-4xl mb-3 block`}></i>
-              <p className="font-medium mb-1">No {currentOption.label} Data</p>
-              <p className="text-sm">Start tracking your {currentOption.label.toLowerCase()} to see progress charts</p>
+            <div className="text-center text-gray-400 p-4">
+              <i className={`${currentOption.icon} text-3xl sm:text-4xl mb-3 block`}></i>
+              <p className="font-medium mb-1 text-sm sm:text-base">No {currentOption.label} Data</p>
+              <p className="text-xs sm:text-sm">Start tracking your {currentOption.label.toLowerCase()} to see progress charts</p>
             </div>
           </div>
         ) : (
@@ -143,18 +144,23 @@ export default function ProgressCharts() {
             <XAxis 
               dataKey="date" 
               stroke="#9CA3AF"
-              fontSize={12}
+              fontSize={10}
+              tick={{ fontSize: 10 }}
+              interval="preserveStartEnd"
             />
             <YAxis 
               stroke="#9CA3AF"
-              fontSize={12}
+              fontSize={10}
+              tick={{ fontSize: 10 }}
+              width={40}
             />
             <Tooltip 
               contentStyle={{
                 backgroundColor: '#1F2937',
                 border: '1px solid #374151',
                 borderRadius: '8px',
-                color: '#F3F4F6'
+                color: '#F3F4F6',
+                fontSize: '12px'
               }}
               formatter={(value, name) => [
                 `${value} ${currentOption.unit}`,
@@ -165,38 +171,38 @@ export default function ProgressCharts() {
               type="monotone"
               dataKey="value"
               stroke={currentOption.color}
-              strokeWidth={3}
+              strokeWidth={2}
               fill={`url(#gradient-${activeChart})`}
-              dot={{ fill: currentOption.color, strokeWidth: 2, r: 4 }}
-              activeDot={{ r: 6, stroke: currentOption.color, strokeWidth: 2 }}
+              dot={{ fill: currentOption.color, strokeWidth: 1, r: 3 }}
+              activeDot={{ r: 5, stroke: currentOption.color, strokeWidth: 2 }}
             />
           </AreaChart>
           </ResponsiveContainer>
         )}
       </div>
       
-      <div className="mt-4 grid grid-cols-3 gap-4">
-        <div className="bg-gray-900/50 rounded-lg p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
+      <div className="mt-3 sm:mt-4 grid grid-cols-1 xs:grid-cols-3 gap-3 sm:gap-4">
+        <div className="bg-gray-900/50 rounded-lg p-2 sm:p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
           <div className="text-xs text-gray-400 mb-1">Latest</div>
-          <div className="text-lg font-bold text-white">
+          <div className="text-sm sm:text-lg font-bold text-white">
             {hasData && chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value
               ? `${safeValueToNumber(chartData[activeChart]?.[chartData[activeChart]?.length - 1]?.value).toFixed(1)} ${currentOption.unit}`
               : `—`
             }
           </div>
         </div>
-        <div className="bg-gray-900/50 rounded-lg p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
+        <div className="bg-gray-900/50 rounded-lg p-2 sm:p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
           <div className="text-xs text-gray-400 mb-1">Earliest</div>
-          <div className="text-lg font-bold text-white">
+          <div className="text-sm sm:text-lg font-bold text-white">
             {hasData && chartData[activeChart]?.[0]?.value
               ? `${safeValueToNumber(chartData[activeChart][0].value).toFixed(1)} ${currentOption.unit}`
               : `—`
             }
           </div>
         </div>
-        <div className="bg-gray-900/50 rounded-lg p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
+        <div className="bg-gray-900/50 rounded-lg p-2 sm:p-3 text-center hover:bg-gray-900/70 transition-all duration-300">
           <div className="text-xs text-gray-400 mb-1">Total Change</div>
-          <div className="text-lg font-bold text-green-400">
+          <div className="text-sm sm:text-lg font-bold text-green-400">
             {hasData && chartData[activeChart] && chartData[activeChart].length > 1
               ? (() => {
                   const latestData = chartData[activeChart][chartData[activeChart].length - 1];

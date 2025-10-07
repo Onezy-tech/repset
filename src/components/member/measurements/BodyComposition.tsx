@@ -82,33 +82,33 @@ export default function BodyComposition() {
   }
 
   return (
-    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
-      <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-3">
+    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4 sm:p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+      <h3 className="text-lg font-semibold text-white mb-4 sm:mb-6 flex items-center gap-3">
         <i className="ri-pie-chart-2-line text-purple-500 hover:rotate-180 transition-transform duration-300"></i>
         Body Composition
       </h3>
 
-      <div className="text-center mb-6">
-        <div className="text-3xl font-bold text-white mb-2">
+      <div className="text-center mb-4 sm:mb-6">
+        <div className="text-2xl sm:text-3xl font-bold text-white mb-2">
           {totalWeight > 0 ? `${safeValueToNumber(totalWeight).toFixed(1)} kg` : '— kg'}
         </div>
         <div className="text-sm text-gray-400">Total Body Weight</div>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {compositionData.map((item, index) => (
           <div
             key={index}
-            className="bg-gray-900/50 rounded-lg p-4 hover:bg-gray-900/70 hover:scale-[1.02] transition-all duration-300"
+            className="bg-gray-900/50 rounded-lg p-3 sm:p-4 hover:bg-gray-900/70 hover:scale-[1.02] transition-all duration-300"
           >
             <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <div className={`w-8 h-8 flex items-center justify-center bg-gradient-to-r ${item.color} rounded-lg hover:rotate-12 transition-transform duration-300`}>
-                  <i className={`${item.icon} text-white text-sm`}></i>
+              <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                <div className={`w-7 sm:w-8 h-7 sm:h-8 flex items-center justify-center bg-gradient-to-r ${item.color} rounded-lg hover:rotate-12 transition-transform duration-300 flex-shrink-0`}>
+                  <i className={`${item.icon} text-white text-xs sm:text-sm`}></i>
                 </div>
-                <span className="text-sm font-medium text-white">{item.label}</span>
+                <span className="text-sm font-medium text-white truncate">{item.label}</span>
               </div>
-              <div className="text-right">
+              <div className="text-right flex-shrink-0">
                 <div className="text-sm font-bold text-white">
                   {item.value > 0 ? `${safeValueToNumber(item.value).toFixed(1)} kg` : '— kg'}
                 </div>
@@ -128,12 +128,12 @@ export default function BodyComposition() {
         ))}
       </div>
 
-      <div className="mt-6 p-4 bg-gradient-to-r from-purple-500/10 to-blue-500/10 border border-purple-500/20 rounded-lg">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 flex items-center justify-center bg-gradient-to-r from-purple-500 to-blue-500 rounded-full">
-            <i className="ri-award-line text-white text-sm animate-pulse"></i>
+      <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-gradient-to-r from-purple-500/10 to-blue-500/10 border border-purple-500/20 rounded-lg">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-7 sm:w-8 h-7 sm:h-8 flex items-center justify-center bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex-shrink-0">
+            <i className="ri-award-line text-white text-xs sm:text-sm animate-pulse"></i>
           </div>
-          <div>
+          <div className="flex-1 min-w-0">
             <h4 className="text-sm font-medium text-white">
               {totalWeight > 0 ? 'Body Composition Analysis' : 'Add Measurements'}
             </h4>

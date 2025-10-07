@@ -137,9 +137,9 @@ export default function BodyStatsOverview() {
           <i className="ri-dashboard-line text-purple-500 hover:rotate-180 transition-transform duration-300"></i>
           Body Stats Overview
         </h3>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="bg-gray-900/50 rounded-lg p-4 animate-pulse">
+            <div key={i} className="bg-gray-900/50 rounded-lg p-3 sm:p-4 animate-pulse">
               <div className="w-10 h-10 bg-gray-700 rounded-lg mb-3"></div>
               <div className="space-y-2">
                 <div className="h-8 bg-gray-700 rounded w-16"></div>
@@ -160,11 +160,11 @@ export default function BodyStatsOverview() {
         Body Stats Overview
       </h3>
       
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {bodyStats.map((stat) => (
           <div 
             key={stat.id}
-            className="bg-gray-900/50 rounded-lg p-4 hover:scale-105 hover:bg-gray-900/70 transition-all duration-300 group"
+            className="bg-gray-900/50 rounded-lg p-3 sm:p-4 hover:scale-105 hover:bg-gray-900/70 transition-all duration-300 group"
           >
             <div className="flex items-center justify-between mb-3">
               <div className={`w-10 h-10 flex items-center justify-center bg-gradient-to-r ${stat.color} rounded-lg group-hover:rotate-12 transition-transform duration-300`}>

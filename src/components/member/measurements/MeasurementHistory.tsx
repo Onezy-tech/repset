@@ -136,13 +136,118 @@ export default function MeasurementHistory() {
   }
 
   return (
-    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
-      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-3">
+    <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4 sm:p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+      <h3 className="text-lg sm:text-xl font-semibold text-white mb-4 sm:mb-6 flex items-center gap-3">
         <i className="ri-history-line text-purple-500 hover:rotate-12 transition-transform duration-300"></i>
         Measurement History
       </h3>
       
-      <div className="overflow-x-auto">
+      {/* Mobile Card Layout */}
+      <div className="block sm:hidden space-y-4">
+        {sortedGroupedMeasurements.length === 0 ? (
+          <div className="py-12 text-center text-gray-400">
+            <div className="flex flex-col items-center gap-3">
+              <i className="ri-database-line text-4xl"></i>
+              <div>
+                <p className="font-medium">No measurements found</p>
+                <p className="text-sm">Start tracking your progress by adding your first measurement</p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          sortedGroupedMeasurements.map((entry, index) => (
+            <div 
+              key={entry.date}
+              className="bg-gray-900/50 rounded-lg p-4 space-y-3 group hover:bg-gray-900/70 transition-all duration-300"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-white">
+                    {formatMeasurementDate(entry.date)}
+                  </span>
+                  {index === 0 && (
+                    <span className="flex items-center gap-1 text-yellow-400 text-xs">
+                      <i className="ri-star-line animate-pulse"></i>
+                      Latest
+                    </span>
+                  )}
+                </div>
+                <button
+                  onClick={() => setShowDeleteConfirm(entry.date)}
+                  className="opacity-70 group-hover:opacity-100 p-1 text-red-400 hover:text-red-300 transition-all duration-200"
+                  title="Delete measurements for this date"
+                >
+                  <i className="ri-delete-bin-line text-sm"></i>
+                </button>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                {entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT] && (
+                  <div className="flex items-center gap-2">
+                    <i className="ri-scales-3-line text-blue-400"></i>
+                    <span className="text-gray-400">Weight:</span>
+                    <span className="text-white font-medium">
+                      {safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.value).toFixed(1)} {entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.unit}
+                    </span>
+                  </div>
+                )}
+                
+                {entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT] && (
+                  <div className="flex items-center gap-2">
+                    <i className="ri-pie-chart-line text-red-400"></i>
+                    <span className="text-gray-400">Body Fat:</span>
+                    <span className="text-white font-medium">
+                      {safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value).toFixed(1)} {entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.unit}
+                    </span>
+                  </div>
+                )}
+                
+                {entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS] && (
+                  <div className="flex items-center gap-2">
+                    <i className="ri-body-scan-line text-green-400"></i>
+                    <span className="text-gray-400">Muscle:</span>
+                    <span className="text-white font-medium">
+                      {safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value).toFixed(1)} {entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.unit}
+                    </span>
+                  </div>
+                )}
+                
+                {entry.measurements[MEASUREMENT_TYPE_CODES.CHEST] && (
+                  <div className="flex items-center gap-2">
+                    <i className="ri-shirt-line text-purple-400"></i>
+                    <span className="text-gray-400">Chest:</span>
+                    <span className="text-white font-medium">
+                      {safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.value).toFixed(1)} {entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.unit}
+                    </span>
+                  </div>
+                )}
+                
+                {entry.measurements[MEASUREMENT_TYPE_CODES.WAIST] && (
+                  <div className="flex items-center gap-2">
+                    <i className="ri-shirt-line text-orange-400"></i>
+                    <span className="text-gray-400">Waist:</span>
+                    <span className="text-white font-medium">
+                      {safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.value).toFixed(1)} {entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.unit}
+                    </span>
+                  </div>
+                )}
+              </div>
+              
+              {entry.notes && (
+                <div className="pt-2 border-t border-gray-700/50">
+                  <div className="flex items-start gap-2">
+                    <i className="ri-sticky-note-line text-gray-400 text-xs mt-1"></i>
+                    <span className="text-xs text-gray-400">{entry.notes}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+      
+      {/* Desktop Table Layout */}
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-gray-700">
@@ -165,16 +270,16 @@ export default function MeasurementHistory() {
                 </div>
               </th>
               <th className="text-left py-3 px-2 text-sm font-medium text-gray-300">Body Fat</th>
-              <th className="text-left py-3 px-2 text-sm font-medium text-gray-300">Muscle</th>
-              <th className="text-left py-3 px-2 text-sm font-medium text-gray-300">Chest</th>
-              <th className="text-left py-3 px-2 text-sm font-medium text-gray-300">Waist</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-gray-300 hidden lg:table-cell">Muscle</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-gray-300 hidden xl:table-cell">Chest</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-gray-300 hidden xl:table-cell">Waist</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-gray-300">Notes</th>
             </tr>
           </thead>
           <tbody>
             {sortedGroupedMeasurements.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-gray-400">
+                <td colSpan={7} className="py-12 text-center text-gray-400">
                   <div className="flex flex-col items-center gap-3">
                     <i className="ri-database-line text-4xl"></i>
                     <div>
@@ -193,7 +298,7 @@ export default function MeasurementHistory() {
                     key={entry.date}
                     className="border-b border-gray-700/50 hover:bg-gray-900/30 transition-all duration-300 group"
                   >
-                    <td className="py-4 px-2">
+                    <td className="py-3 px-2">
                       <div className="text-sm text-white font-medium">
                         {formatMeasurementDate(entry.date)}
                       </div>
@@ -206,37 +311,31 @@ export default function MeasurementHistory() {
                         )}
                       </div>
                     </td>
-                    <td className="py-4 px-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-white">
-                          {entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT] ? 
-                            `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.unit}` : 
-                            '—'
-                          }
-                        </span>
-                      </div>
+                    <td className="py-3 px-2">
+                      <span className="text-sm text-white">
+                        {entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT] ? 
+                          `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.WEIGHT]?.unit}` : 
+                          '—'
+                        }
+                      </span>
                     </td>
-                    <td className="py-4 px-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-white">
-                          {entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT] ? 
-                            `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.unit}` : 
-                            '—'
-                          }
-                        </span>
-                      </div>
+                    <td className="py-3 px-2">
+                      <span className="text-sm text-white">
+                        {entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT] ? 
+                          `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.BODY_FAT]?.unit}` : 
+                          '—'
+                        }
+                      </span>
                     </td>
-                    <td className="py-4 px-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-white">
-                          {entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS] ? 
-                            `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.unit}` : 
-                            '—'
-                          }
-                        </span>
-                      </div>
+                    <td className="py-3 px-2 hidden lg:table-cell">
+                      <span className="text-sm text-white">
+                        {entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS] ? 
+                          `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.MUSCLE_MASS]?.unit}` : 
+                          '—'
+                        }
+                      </span>
                     </td>
-                    <td className="py-4 px-2">
+                    <td className="py-3 px-2 hidden xl:table-cell">
                       <span className="text-sm text-white">
                         {entry.measurements[MEASUREMENT_TYPE_CODES.CHEST] ? 
                           `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.CHEST]?.unit}` : 
@@ -244,7 +343,7 @@ export default function MeasurementHistory() {
                         }
                       </span>
                     </td>
-                    <td className="py-4 px-2">
+                    <td className="py-3 px-2 hidden xl:table-cell">
                       <span className="text-sm text-white">
                         {entry.measurements[MEASUREMENT_TYPE_CODES.WAIST] ? 
                           `${safeValueToNumber(entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.value).toFixed(1)} ${entry.measurements[MEASUREMENT_TYPE_CODES.WAIST]?.unit}` : 
@@ -252,9 +351,9 @@ export default function MeasurementHistory() {
                         }
                       </span>
                     </td>
-                    <td className="py-4 px-2">
+                    <td className="py-3 px-2">
                       <div className="flex items-center gap-2">
-                        <div className="max-w-32 flex-1">
+                        <div className="max-w-24 flex-1">
                           <span className="text-xs text-gray-400 line-clamp-2">{entry.notes || '—'}</span>
                         </div>
                         <button
@@ -274,27 +373,29 @@ export default function MeasurementHistory() {
         </table>
       </div>
       
-      <div className="mt-6 flex items-center justify-between">
+      <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
         <div className="text-sm text-gray-400">
           Showing {sortedGroupedMeasurements.length} entries ({measurements.length} total measurements)
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           {hasMore && (
             <button 
               onClick={loadMore}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white text-sm font-medium hover:scale-105 transition-all duration-300 whitespace-nowrap"
+              className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white text-sm font-medium hover:scale-105 transition-all duration-300 flex-1 sm:flex-none"
             >
               <i className="ri-arrow-down-line"></i>
-              Load More
+              <span className="hidden sm:inline">Load More</span>
+              <span className="sm:hidden">More</span>
             </button>
           )}
           <button 
             onClick={handleExport}
             disabled={measurements.length === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg text-white text-sm font-medium hover:scale-105 transition-all duration-300 whitespace-nowrap"
+            className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-purple-500 hover:bg-purple-600 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg text-white text-sm font-medium hover:scale-105 transition-all duration-300 flex-1 sm:flex-none"
           >
             <i className="ri-download-line hover:rotate-12 transition-transform duration-300"></i>
-            Export Data
+            <span className="hidden sm:inline">Export Data</span>
+            <span className="sm:hidden">Export</span>
           </button>
         </div>
       </div>
