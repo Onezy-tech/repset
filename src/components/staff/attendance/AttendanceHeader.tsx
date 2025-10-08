@@ -22,36 +22,25 @@ export default function AttendanceHeader() {
             Monitor your work hours and track daily attendance
           </p>
         </div>
-        
+
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="text-center sm:text-right">
             <div className="text-2xl font-bold text-white">
-              {currentTime.toLocaleTimeString('en-US', { 
-                hour12: false,
+              {currentTime.toLocaleTimeString('en-US', {
+                hour12: true,
                 hour: '2-digit',
                 minute: '2-digit',
                 second: '2-digit'
               })}
             </div>
             <div className="text-sm text-gray-400">
-              {currentTime.toLocaleDateString('en-US', { 
+              {currentTime.toLocaleDateString('en-US', {
                 weekday: 'long',
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric'
               })}
             </div>
-          </div>
-          
-          <div className="flex gap-2">
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap">
-              <i className="ri-download-line mr-2"></i>
-              Export Report
-            </button>
-            <button className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors whitespace-nowrap">
-              <i className="ri-calendar-line mr-2"></i>
-              View Calendar
-            </button>
           </div>
         </div>
       </div>

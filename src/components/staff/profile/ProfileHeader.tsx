@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 export default function ProfileHeader() {
   const [isEditing, setIsEditing] = useState(false);
-  
+
   // Fetch current staff profile
   const { data: profileResponse, isLoading, error, refetch } = api.gym.enhancedStaff.getCurrentStaffProfile.useQuery(undefined, {
     onError: (error) => {
@@ -53,8 +53,8 @@ export default function ProfileHeader() {
           <i className="ri-error-warning-line text-4xl text-red-400 mb-4"></i>
           <h3 className="text-white font-semibold mb-2">Failed to Load Profile</h3>
           <p className="text-gray-400 mb-4">{error.message}</p>
-          <button 
-            onClick={() => refetch()} 
+          <button
+            onClick={() => refetch()}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
           >
             Try Again
@@ -137,20 +137,6 @@ export default function ProfileHeader() {
             </div>
           </div>
         </div>
-        
-        <div className="flex items-center space-x-3">
-          <button
-            onClick={() => setIsEditing(!isEditing)}
-            className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-          >
-            <i className="ri-edit-line mr-2"></i>
-            {isEditing ? 'Save Changes' : 'Edit Profile'}
-          </button>
-          <button className="inline-flex items-center px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors whitespace-nowrap cursor-pointer">
-            <i className="ri-camera-line mr-2"></i>
-            Change Photo
-          </button>
-        </div>
       </div>
 
       {/* Enhanced Staff Info Cards - with employment details */}
@@ -184,7 +170,7 @@ export default function ProfileHeader() {
             <div>
               <p className="text-gray-400 text-sm">Monthly Salary</p>
               <p className="text-white text-xl font-semibold">
-                {profile.employmentDetails?.baseSalary 
+                {profile.employmentDetails?.baseSalary
                   ? formatCurrency(profile.employmentDetails.baseSalary, profile.employmentDetails.currency)
                   : 'Not set'
                 }
@@ -201,7 +187,7 @@ export default function ProfileHeader() {
             <div>
               <p className="text-gray-400 text-sm">Work Hours/Week</p>
               <p className="text-white text-xl font-semibold">
-                {profile.employmentDetails?.workingHours?.regularHoursPerWeek 
+                {profile.employmentDetails?.workingHours?.regularHoursPerWeek
                   ? `${profile.employmentDetails.workingHours.regularHoursPerWeek}h`
                   : 'Not set'
                 }
