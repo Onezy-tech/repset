@@ -91,7 +91,6 @@ export interface StaffMember {
   name?: string; // Derived from user.name
 
   // Invitation properties (for pending staff)
-  invitationToken?: string | null;
   invitationId?: string | null;
   invitationStatus?: string | null;
   inviteStatus?: string | null;

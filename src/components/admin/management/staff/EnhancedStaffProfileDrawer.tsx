@@ -375,9 +375,9 @@ export default function EnhancedStaffProfileDrawer({
                                     <div className="flex items-center gap-2">
                                         <button
                                             onClick={() => {
-                                                // Copy invitation link using the invitation token if available
-                                                const token = staff.invitationToken || staffId;
-                                                const inviteLink = `${window.location.origin}/invitations/staff/accept/${token}`;
+                                                // Copy invitation link using the invitation ID if available
+                                                const inviteId = staff.invitationId || staffId;
+                                                const inviteLink = `${window.location.origin}/invitations/accept/${inviteId}`;
                                                 navigator.clipboard.writeText(inviteLink).then(() => {
                                                     toast.success('Invitation link copied to clipboard');
                                                 }).catch(() => {

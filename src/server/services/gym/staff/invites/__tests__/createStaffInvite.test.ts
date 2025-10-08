@@ -134,7 +134,6 @@ describe('Staff Invite Creation', () => {
             createStaffInvitationTransaction.mockResolvedValue({
                 staffInvite: {
                     id: 'new-invite-id',
-                    token: 'test-token',
                 },
                 staffProfile: {
                     id: 'new-staff-profile-id',
