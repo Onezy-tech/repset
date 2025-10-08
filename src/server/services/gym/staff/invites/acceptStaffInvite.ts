@@ -210,7 +210,7 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
       staffProfile: invite.createdStaffProfile,
       gymName: invite.gym?.name || "Unknown Gym",
       role: invite.role,
-      redirectUrl: `/${invite.gymId}/staff/dashboard`, // Default staff dashboard URL
+      redirectUrl: `/${invite.gymId}/staff/attendance`, // Redirect to staff attendance page
     };
   });
 
@@ -218,42 +218,3 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
   return result;
 }
 
-/**
- * Validate staff invitation token and get invitation details
- */
-export async function validateStaffInvitationToken(token: string) {
-  const invite = await prisma.staffInvite.findFirst({
-    where: { token },
-    include: {
-      gym: {
-        select: {
-          id: true,
-          name: true,
-        },
-      },
-    },
-  });
-
-  if (!invite) {
-    throw new Error("Invalid invitation token");
-  }
-
-  if (invite.inviteStatus !== InviteStatus.PENDING) {
-    throw new Error("This invitation has already been processed");
-  }
-
-  // Check if invitation has expired
-  if (invite.expiresAt && invite.expiresAt < new Date()) {
-    throw new Error("This invitation has expired");
-  }
-
-  return {
-    id: invite.id,
-    gymName: invite.gym?.name || "Unknown Gym",
-    staffName: invite.name,
-    email: invite.email,
-    roleType: invite.roleType || "Staff",
-    department: invite.department || "General",
-    startDate: invite.startDate,
-  };
-}
