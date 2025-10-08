@@ -140,6 +140,14 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
       }
       // If user already has real Clerk ID, skip the update
 
+      // Update user's phone number if provided
+      if (invite.phone) {
+        await tx.user.update({
+          where: { id: targetUser!.id },
+          data: { phone: invite.phone },
+        });
+      }
+
       // Update staff profile status from 'PENDING' to 'ACTIVE'
       if (invite.createdStaffProfile) {
         await tx.staffProfile.update({
@@ -191,6 +199,14 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
           role: invite.role as GymRole,
         },
       });
+
+      // Update user's phone number if provided
+      if (invite.phone) {
+        await tx.user.update({
+          where: { id: targetUser!.id },
+          data: { phone: invite.phone },
+        });
+      }
     }
 
     // Update invitation status to ACCEPTED
