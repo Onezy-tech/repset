@@ -157,6 +157,14 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
       }
       // If user already has real Clerk ID, skip the update
 
+      // Update user's phone number if provided in invitation
+      if (invite.phone) {
+        await tx.user.update({
+          where: { id: targetUser!.id },
+          data: { phone: invite.phone },
+        });
+      }
+
       // Verify UserRole is properly configured for gym access
       const userRole = await tx.userRole.upsert({
         where: {
