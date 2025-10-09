@@ -91,9 +91,8 @@ export class ScheduledEmailTasks {
         }
       }
 
-      console.log(`Sent expiry reminders for ${expiringGymSubscriptions.length} gym subscriptions and ${expiringPlatformSubscriptions.length} platform subscriptions`);
-    } catch (error) {
-      console.error('Error sending subscription expiry reminders:', error);
+      } catch (error) {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending subscription expiry reminders:', error);
     }
   }
 
@@ -116,9 +115,8 @@ export class ScheduledEmailTasks {
         },
       });
 
-      console.log(`Marked ${expiredInvites.count} invitations as expired`);
-    } catch (error) {
-      console.error('Error cleaning up expired invitations:', error);
+      } catch (error) {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error cleaning up expired invitations:', error);
     }
   }
 
@@ -126,9 +124,8 @@ export class ScheduledEmailTasks {
   async sendClassReminders(): Promise<void> {
     try {
       // TODO: Re-enable when classRegistration model is available
-      console.log('Class reminders disabled - model not available');
-    } catch (error) {
-      console.error('Error sending class reminders:', error);
+      } catch (error) {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending class reminders:', error);
     }
   }
 
@@ -214,21 +211,18 @@ export class ScheduledEmailTasks {
               text,
             });
           } catch (error) {
-            console.error(`Failed to send weekly summary to ${email}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Failed to send weekly summary to ${email}:`, error);
           }
         }
       }
 
-      console.log(`Sent weekly summaries for ${gyms.length} gyms`);
-    } catch (error) {
-      console.error('Error sending weekly summaries:', error);
+      } catch (error) {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending weekly summaries:', error);
     }
   }
 
   // Run all scheduled tasks
   async runAllTasks(): Promise<void> {
-    console.log('Running scheduled email tasks...');
-
     await this.sendSubscriptionExpiryReminders();
     await this.cleanupExpiredInvitations();
     await this.sendClassReminders();
@@ -239,8 +233,7 @@ export class ScheduledEmailTasks {
       await this.sendWeeklySummaryToAdmins();
     }
 
-    console.log('Completed scheduled email tasks');
-  }
+    }
 }
 
 // Singleton instance

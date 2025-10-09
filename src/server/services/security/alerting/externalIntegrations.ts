@@ -364,8 +364,6 @@ export class ExternalMonitoringIntegrations {
      */
     private async sendToDatadog(alert: SecurityAlert, config: ExternalToolConfig): Promise<IntegrationResult> {
         // Datadog Events API integration would go here
-        console.log('Sending alert to Datadog:', alert.title);
-
         return {
             success: true,
             statusCode: 200,
@@ -379,8 +377,6 @@ export class ExternalMonitoringIntegrations {
      */
     private async sendToSplunk(alert: SecurityAlert, config: ExternalToolConfig): Promise<IntegrationResult> {
         // Splunk HTTP Event Collector integration would go here
-        console.log('Sending alert to Splunk:', alert.title);
-
         return {
             success: true,
             statusCode: 200,
@@ -394,8 +390,6 @@ export class ExternalMonitoringIntegrations {
      */
     private async sendToElastic(alert: SecurityAlert, config: ExternalToolConfig): Promise<IntegrationResult> {
         // Elasticsearch integration would go here
-        console.log('Sending alert to Elasticsearch:', alert.title);
-
         return {
             success: true,
             statusCode: 201,
@@ -409,8 +403,6 @@ export class ExternalMonitoringIntegrations {
      */
     private async sendToNewRelic(alert: SecurityAlert, config: ExternalToolConfig): Promise<IntegrationResult> {
         // New Relic Events API integration would go here
-        console.log('Sending alert to New Relic:', alert.title);
-
         return {
             success: true,
             statusCode: 200,
@@ -424,8 +416,6 @@ export class ExternalMonitoringIntegrations {
      */
     private async sendToPagerDuty(alert: SecurityAlert, config: ExternalToolConfig): Promise<IntegrationResult> {
         // PagerDuty Events API integration would go here
-        console.log('Sending alert to PagerDuty:', alert.title);
-
         return {
             success: true,
             statusCode: 202,
@@ -439,8 +429,6 @@ export class ExternalMonitoringIntegrations {
      */
     private async sendToSlack(alert: SecurityAlert, config: ExternalToolConfig): Promise<IntegrationResult> {
         // Slack Webhook integration would go here
-        console.log('Sending alert to Slack:', alert.title);
-
         return {
             success: true,
             statusCode: 200,
@@ -454,8 +442,6 @@ export class ExternalMonitoringIntegrations {
      */
     private async sendToTeams(alert: SecurityAlert, config: ExternalToolConfig): Promise<IntegrationResult> {
         // Microsoft Teams Webhook integration would go here
-        console.log('Sending alert to Teams:', alert.title);
-
         return {
             success: true,
             statusCode: 200,
@@ -468,7 +454,6 @@ export class ExternalMonitoringIntegrations {
      * Send event to Datadog (placeholder implementation)
      */
     private async sendEventToDatadog(eventData: any, config: ExternalToolConfig): Promise<IntegrationResult> {
-        console.log('Sending event to Datadog');
         return { success: true, statusCode: 200, timestamp: new Date() };
     }
 
@@ -476,7 +461,6 @@ export class ExternalMonitoringIntegrations {
      * Send event to Splunk (placeholder implementation)
      */
     private async sendEventToSplunk(eventData: any, config: ExternalToolConfig): Promise<IntegrationResult> {
-        console.log('Sending event to Splunk');
         return { success: true, statusCode: 200, timestamp: new Date() };
     }
 
@@ -484,7 +468,6 @@ export class ExternalMonitoringIntegrations {
      * Send event to Elasticsearch (placeholder implementation)
      */
     private async sendEventToElastic(eventData: any, config: ExternalToolConfig): Promise<IntegrationResult> {
-        console.log('Sending event to Elasticsearch');
         return { success: true, statusCode: 201, timestamp: new Date() };
     }
 
@@ -492,7 +475,6 @@ export class ExternalMonitoringIntegrations {
      * Send metrics to Datadog (placeholder implementation)
      */
     private async sendMetricsToDatadog(metrics: Record<string, number>, config: ExternalToolConfig): Promise<IntegrationResult> {
-        console.log('Sending metrics to Datadog');
         return { success: true, statusCode: 200, timestamp: new Date() };
     }
 
@@ -500,7 +482,6 @@ export class ExternalMonitoringIntegrations {
      * Send metrics to New Relic (placeholder implementation)
      */
     private async sendMetricsToNewRelic(metrics: Record<string, number>, config: ExternalToolConfig): Promise<IntegrationResult> {
-        console.log('Sending metrics to New Relic');
         return { success: true, statusCode: 200, timestamp: new Date() };
     }
 

@@ -144,7 +144,7 @@ export class WhatsAppRetryManager {
 
                 // Calculate delay with exponential backoff and jitter
                 const delay = this.calculateDelay(whatsappError, attempt);
-                console.warn(`WhatsApp operation ${operationId} failed, retrying in ${delay}ms (attempt ${attempt + 1}/${this.config.maxAttempts}):`, whatsappError.message);
+                :`, whatsappError.message);
 
                 await this.sleep(delay);
             }
@@ -259,8 +259,7 @@ export class WhatsAppRetryManager {
         if (state.failures >= this.circuitBreakerConfig.failureThreshold) {
             state.state = 'OPEN';
             state.nextAttemptTime = now + this.circuitBreakerConfig.resetTimeout;
-            console.warn(`Circuit breaker opened for WhatsApp operation: ${operationId}`);
-        }
+            }
     }
 
     private sleep(ms: number): Promise<void> {
@@ -281,8 +280,7 @@ export class WhatsAppRetryManager {
      */
     resetCircuitBreaker(operationId: string): void {
         this.circuitBreaker.delete(operationId);
-        console.info(`Circuit breaker reset for WhatsApp operation: ${operationId}`);
-    }
+        }
 
     /**
      * Get retry statistics for monitoring
@@ -347,8 +345,6 @@ export class WhatsAppGracefulDegradation {
         } catch (error) {
             const whatsappError = WhatsAppErrorHandler.handleApiError(error);
 
-            console.warn('Primary WhatsApp operation failed, trying fallback strategies:', whatsappError.message);
-
             // Try fallback strategies
             for (const fallback of fallbackStrategies) {
                 // Check if fallback condition is met
@@ -358,8 +354,6 @@ export class WhatsAppGracefulDegradation {
 
                 try {
                     const result = await fallback.operation();
-                    console.info(`WhatsApp fallback strategy '${fallback.name}' succeeded`);
-
                     return {
                         success: true,
                         result,
@@ -367,8 +361,7 @@ export class WhatsAppGracefulDegradation {
                     };
                 } catch (fallbackError) {
                     const fallbackWhatsappError = WhatsAppErrorHandler.handleApiError(fallbackError);
-                    console.warn(`WhatsApp fallback strategy '${fallback.name}' failed:`, fallbackWhatsappError.message);
-                }
+                    }
             }
 
             // All strategies failed
@@ -422,7 +415,6 @@ export class WhatsAppGracefulDegradation {
             const cached = cache.get(cacheKey);
 
             if (cached && now < cached.expiry) {
-                console.debug(`Using cached result for WhatsApp operation: ${cacheKey}`);
                 return cached.value;
             }
 
@@ -433,7 +425,6 @@ export class WhatsAppGracefulDegradation {
             } catch (error) {
                 // If we have stale cached data, use it as fallback
                 if (cached) {
-                    console.warn(`WhatsApp operation failed, using stale cached data: ${cacheKey}`);
                     return cached.value;
                 }
                 throw error;

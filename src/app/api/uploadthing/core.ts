@@ -21,11 +21,6 @@ export const ourFileRouter = {
       return { userId, isRegistration: false };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Gym logo upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.ufsUrl);
-      console.log("File name:", file.name);
-      console.log("File size:", file.size);
- 
       return { 
         uploadedBy: metadata.userId,
         url: file.ufsUrl,
@@ -45,9 +40,6 @@ export const ourFileRouter = {
       return { userId, isRegistration: false };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Cover image upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.ufsUrl);
-      
       return { 
         uploadedBy: metadata.userId,
         url: file.ufsUrl,
@@ -67,9 +59,6 @@ export const ourFileRouter = {
       return { userId, isRegistration: false };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Gallery upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.ufsUrl);
-      
       return { 
         uploadedBy: metadata.userId,
         url: file.ufsUrl,
@@ -90,9 +79,6 @@ export const ourFileRouter = {
       return { userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Profile image upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.ufsUrl);
-      
       return { 
         uploadedBy: metadata.userId,
         url: file.ufsUrl
@@ -115,11 +101,6 @@ export const ourFileRouter = {
       return { userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Support attachment upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.ufsUrl);
-      console.log("File name:", file.name);
-      console.log("File size:", file.size);
-      
       return { 
         uploadedBy: metadata.userId,
         url: file.ufsUrl,
@@ -150,12 +131,6 @@ export const ourFileRouter = {
       return { userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Migration file upload complete for userId:", metadata.userId);
-      console.log("File URL:", file.ufsUrl);
-      console.log("File name:", file.name);
-      console.log("File size:", file.size);
-      console.log("File type:", file.type);
-      
       return { 
         uploadedBy: metadata.userId,
         url: file.ufsUrl,

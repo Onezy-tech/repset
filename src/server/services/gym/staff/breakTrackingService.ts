@@ -340,7 +340,7 @@ export class BreakTrackingService {
             // and ensures data persistence
 
             // This would typically be called by a scheduled job at end of day
-            console.log(`Cleanup initiated for date: ${date.toDateString()}`);
+            }`);
 
             return {
                 cleanedKeys,
@@ -501,7 +501,7 @@ export class BreakTrackingService {
                 }
             });
         } catch (error) {
-            console.error('Failed to persist break data to attendance record:', {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to persist break data to attendance record:', {
                 staffId,
                 gymId,
                 date,

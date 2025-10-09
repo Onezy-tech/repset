@@ -355,20 +355,17 @@ export function logWorkoutError(
     // Console logging with appropriate level
     switch (error.severity) {
         case ErrorSeverity.CRITICAL:
-            console.error('[CRITICAL] Workout Error:', logData);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[CRITICAL] Workout Error:', logData);
             break;
         case ErrorSeverity.HIGH:
-            console.error('[HIGH] Workout Error:', logData);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[HIGH] Workout Error:', logData);
             break;
         case ErrorSeverity.MEDIUM:
-            console.warn('[MEDIUM] Workout Error:', logData);
             break;
         case ErrorSeverity.LOW:
-            console.info('[LOW] Workout Error:', logData);
             break;
         default:
-            console.log('Workout Error:', logData);
-    }
+            }
 
     // In production, send to error reporting service
     if (process.env.NODE_ENV === 'production') {
@@ -430,6 +427,5 @@ export function restorePageState(state: Record<string, string>) {
 
         window.history.replaceState({}, '', url.toString());
     } catch (error) {
-        console.warn('Failed to restore page state:', error);
-    }
+        }
 }

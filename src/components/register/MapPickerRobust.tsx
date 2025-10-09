@@ -49,7 +49,7 @@ export default function MapPickerRobust({
         setIsGeocoding(false);
       },
       (error) => {
-        console.error("Error getting location:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting location:", error);
         setIsGeocoding(false);
         alert("Unable to get your location. Please enter coordinates manually.");
       },

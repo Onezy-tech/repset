@@ -103,7 +103,7 @@ export const memberMeasurementsRouter = router({
           message: "Measurement created successfully",
         } as ApiResponse<typeof measurement>;
       } catch (error) {
-        console.error("Error in create measurement:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in create measurement:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -148,7 +148,7 @@ export const memberMeasurementsRouter = router({
           hasMore: boolean;
         }>;
       } catch (error) {
-        console.error("Error in getMeasurements:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getMeasurements:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -165,14 +165,8 @@ export const memberMeasurementsRouter = router({
     .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getLatestMeasurementsInput)
     .query(async ({ ctx, input }) => {
-      console.log("🔍 getLatest measurements called with:", {
-        userId: ctx.user?.id,
-        memberProfileId: input.memberProfileId,
-        typeCodes: input.typeCodes
-      });
-
       if (!ctx.user) {
-        console.error("❌ No user in context for getLatest measurements");
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("❌ No user in context for getLatest measurements");
         throw new TRPCError({
           code: "UNAUTHORIZED",
           message: "Authentication required",
@@ -186,15 +180,13 @@ export const memberMeasurementsRouter = router({
           input.typeCodes
         );
 
-        console.log("✅ getLatest measurements successful:", measurements.length, "measurements found");
-
         return {
           success: true,
           data: { measurements },
           message: "Latest measurements fetched successfully",
         } as ApiResponse<{ measurements: typeof measurements }>;
       } catch (error) {
-        console.error("❌ Error in getLatest measurements:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("❌ Error in getLatest measurements:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -228,7 +220,7 @@ export const memberMeasurementsRouter = router({
           message: "Measurement updated successfully",
         } as ApiResponse<typeof measurement>;
       } catch (error) {
-        console.error("Error in update measurement:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in update measurement:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -261,7 +253,7 @@ export const memberMeasurementsRouter = router({
           message: "Measurement deleted successfully",
         } as ApiResponse<typeof measurement>;
       } catch (error) {
-        console.error("Error in delete measurement:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in delete measurement:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -294,7 +286,7 @@ export const memberMeasurementsRouter = router({
           message: "Height and weight fetched successfully",
         } as ApiResponse<typeof heightWeight>;
       } catch (error) {
-        console.error("Error in getHeightWeight:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getHeightWeight:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -328,7 +320,7 @@ export const memberMeasurementsRouter = router({
           message: "Height and weight saved successfully",
         } as ApiResponse<{ measurements: typeof measurements }>;
       } catch (error) {
-        console.error("Error in saveHeightWeight:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in saveHeightWeight:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -375,7 +367,7 @@ export const memberMeasurementsRouter = router({
           message: `${createdMeasurements.length} measurements created successfully`,
         } as ApiResponse<{ measurements: typeof createdMeasurements }>;
       } catch (error) {
-        console.error("Error in createBulk measurements:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in createBulk measurements:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -478,7 +470,7 @@ export const memberMeasurementsRouter = router({
           message: "Measurement statistics fetched successfully",
         } as ApiResponse<{ statsByType: typeof statsByType; totalDays: number }>;
       } catch (error) {
-        console.error("Error in getStats:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getStats:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({

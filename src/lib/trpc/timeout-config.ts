@@ -67,12 +67,10 @@ export const DEFAULT_TIMEOUT_CONFIG: TimeoutConfig = {
 export function getOperationTimeout(operation: string, config: TimeoutConfig = DEFAULT_TIMEOUT_CONFIG): number {
     // Handle unknown operations with a longer timeout
     if (operation === 'unknown') {
-        console.warn('[Timeout] Using extended timeout for unknown operation');
         return 30000; // 30 seconds for unknown operations
     }
 
     const timeout = config.operationTimeouts[operation] ?? config.defaultTimeout;
-    console.log(`[Timeout] Operation '${operation}' using timeout: ${timeout}ms`);
     return timeout;
 }
 

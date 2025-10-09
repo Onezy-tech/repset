@@ -205,8 +205,7 @@ export function useExercisePageCache(options: UseExercisePageCacheOptions = {}) 
                     cachePage(page, filters, exercises, 0); // totalCount not needed for prefetch
                 })
                 .catch(error => {
-                    console.debug(`Failed to prefetch page ${page}:`, error);
-                });
+                    });
         });
     }, [config.prefetchDistance, isPageCached, cachePage]);
 

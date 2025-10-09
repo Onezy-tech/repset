@@ -46,7 +46,6 @@ export default function AddWorkoutModal({ isOpen, onClose }: AddWorkoutModalProp
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Workout data:', formData);
     onClose();
   };
 

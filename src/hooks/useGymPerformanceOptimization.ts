@@ -218,8 +218,7 @@ export function useGymPerformanceOptimization(
       });
 
       if (gymQueries.length > 50) {
-        console.warn(
-          `High number of cached gym queries (${gymQueries.length}) for gym ${gymId}. Consider more aggressive cache cleanup.`
+        for gym ${gymId}. Consider more aggressive cache cleanup.`
         );
       }
     };

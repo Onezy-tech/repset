@@ -80,14 +80,13 @@ class StructuredLogger {
                 ? ` | Error: ${entry.error.name}: ${entry.error.message}`
                 : '';
 
-            console.log(`[${entry.timestamp}] ${entry.level.toUpperCase()}: ${entry.message}${contextStr}${errorStr}`);
+            }: ${entry.message}${contextStr}${errorStr}`);
 
             if (entry.error?.stack) {
-                console.log(entry.error.stack);
-            }
+                }
         } else {
             // JSON format for production
-            console.log(JSON.stringify(entry));
+            );
         }
     }
 

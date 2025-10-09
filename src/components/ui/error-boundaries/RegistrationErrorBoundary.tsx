@@ -46,7 +46,7 @@ export class RegistrationErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: any) {
-    console.error("Registration Error Boundary caught an error:", error, errorInfo);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Registration Error Boundary caught an error:", error, errorInfo);
     
     this.setState({
       error,

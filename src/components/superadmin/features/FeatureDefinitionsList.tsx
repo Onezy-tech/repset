@@ -58,7 +58,7 @@ export default function FeatureDefinitionsList({ onCreateFeature }: FeatureDefin
       try {
         await deleteFeatureMutation.mutateAsync({ id: featureId });
       } catch (error) {
-        console.error('Failed to delete feature:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to delete feature:', error);
       }
     }
   };

@@ -30,7 +30,7 @@ export const healthRouter = router({
                     result,
                 };
             } catch (error) {
-                console.error("Database health check failed:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Database health check failed:", error);
                 return {
                     success: false,
                     message: "Database connection failed",

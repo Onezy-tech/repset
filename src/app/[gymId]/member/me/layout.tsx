@@ -47,7 +47,6 @@ export default async function UserGymLayout({
   );
 
   if (!accessCheck.isAuthorized) {
-    console.warn(`Unauthorized access attempt: ${accessCheck.error}`);
     notFound(); // Return 404 for any unauthorized access
   }
 

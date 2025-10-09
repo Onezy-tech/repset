@@ -419,7 +419,7 @@ export class PayrollCalculationService {
                 totalDeductions += payrollRecord.totalDeductions.toNumber();
                 totalNetPay += payrollRecord.netPay.toNumber();
             } catch (error) {
-                console.error(`Failed to calculate payroll for staff ${staff.id}:`, error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Failed to calculate payroll for staff ${staff.id}:`, error);
                 // Continue with other staff members
             }
         }

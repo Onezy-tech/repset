@@ -45,10 +45,8 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
   const isPrePopulatedInvite = !!invite.createdUser;
   let targetUser = invite.createdUser;
 
-  console.log(`Processing staff invite acceptance: inviteId=${inviteId}, clerkUserId=${clerkUserId}, isPrePopulated=${isPrePopulatedInvite}`);
   if (targetUser) {
-    console.log(`Target user: id=${targetUser.id}, clerkId=${targetUser.clerkId}, email=${targetUser.email}`);
-  }
+    }
 
   if (isPrePopulatedInvite) {
     // For pre-populated invites, validate the pre-created user exists
@@ -230,7 +228,6 @@ export async function acceptStaffInvite(data: AcceptStaffInviteData) {
     };
   });
 
-  console.log(`Staff invite acceptance completed successfully: inviteId=${inviteId}, userId=${targetUser.id}`);
   return result;
 }
 

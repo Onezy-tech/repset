@@ -208,16 +208,7 @@ export class PaymentProcessingService {
                             }
                         });
 
-                        console.log(`💰 Payment recorded and subscription updated:`, {
-                            subscriptionId: input.gymSubscriptionId,
-                            paymentAmount: finalAmount,
-                            totalPaid,
-                            outstandingAmount,
-                            oldStatus: subscription.status,
-                            newStatus,
-                            planPrice: subscription.plan.price
-                        });
-                    }
+                        }
                 }
 
                 return createdPayment;
@@ -238,14 +229,14 @@ export class PaymentProcessingService {
                         reason: `Discount applied: ${input.discount.reason || 'Manual discount'}`
                     });
                 } catch (error) {
-                    console.error('Failed to create discount audit log, but continuing with payment:', error);
+                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create discount audit log, but continuing with payment:', error);
                     // Don't throw the error - let the payment succeed even if audit log fails
                 }
             }
 
             return payment;
         } catch (error) {
-            console.error('Error creating payment:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error creating payment:', error);
             throw new TRPCError({
                 code: "INTERNAL_SERVER_ERROR",
                 message: `Failed to create payment: ${error instanceof Error ? error.message : 'Unknown error'}`,
@@ -392,14 +383,6 @@ export class PaymentProcessingService {
                 }
             });
 
-            console.log(`Subscription ${subscriptionId} updated:`, {
-                totalPaid: actualTotalPaid,
-                outstandingAmount: newOutstandingAmount,
-                status: newStatus,
-                planPrice: subscription.plan.price,
-                paymentCount: allPayments.length
-            });
-
             // Create audit log for payment
             try {
                 await this.createPaymentAuditLog({
@@ -416,7 +399,7 @@ export class PaymentProcessingService {
                     reason: `Payment recorded: ${payment.receiptNumber}`
                 });
             } catch (error) {
-                console.error('Failed to create audit log:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create audit log:', error);
                 // Don't throw the error - let the payment succeed even if audit log fails
             }
 
@@ -743,17 +726,6 @@ export class PaymentProcessingService {
                 }
             });
 
-            console.log(`Subscription ${subscriptionId} recalculated:`, {
-                oldStatus: subscription.status,
-                newStatus: updatedSubscription.status,
-                oldTotalPaid: subscription.totalPaid,
-                newTotalPaid: actualTotalPaid,
-                oldOutstanding: subscription.outstandingAmount,
-                newOutstanding: newOutstandingAmount,
-                planPrice: subscription.plan.price,
-                paymentCount: allPayments.length
-            });
-
             return updatedSubscription;
         });
     }
@@ -774,9 +746,7 @@ export class PaymentProcessingService {
         newValue?: any;
         reason?: string;
     }) {
-        console.log('createPaymentAuditLog called with:', { subscriptionId, adminProfileId: this.adminProfileId, action });
         if (!subscriptionId || !this.adminProfileId) {
-            console.log('Skipping audit log creation - missing subscriptionId or adminProfileId');
             return;
         }
 
@@ -809,7 +779,7 @@ export async function fixSubscriptionInconsistencies(
         });
 
         if (!subscription) {
-            console.error(`Subscription ${subscriptionId} not found`);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Subscription ${subscriptionId} not found`);
             return;
         }
 
@@ -839,15 +809,6 @@ export async function fixSubscriptionInconsistencies(
             subscription.status !== correctStatus;
 
         if (needsUpdate) {
-            console.log(`Fixing subscription ${subscriptionId}:`, {
-                oldTotalPaid: subscription.totalPaid,
-                newTotalPaid: actualTotalPaid,
-                oldOutstanding: subscription.outstandingAmount,
-                newOutstanding: correctOutstandingAmount,
-                oldStatus: subscription.status,
-                newStatus: correctStatus
-            });
-
             await prisma.gymSubscription.update({
                 where: { id: subscriptionId },
                 data: {
@@ -860,12 +821,10 @@ export async function fixSubscriptionInconsistencies(
                 }
             });
 
-            console.log(`✅ Subscription ${subscriptionId} fixed successfully`);
-        } else {
-            console.log(`✅ Subscription ${subscriptionId} is already consistent`);
-        }
+            } else {
+            }
     } catch (error) {
-        console.error(`❌ Failed to fix subscription ${subscriptionId}:`, error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`❌ Failed to fix subscription ${subscriptionId}:`, error);
     }
 }
 
@@ -885,8 +844,6 @@ export async function fixAllGymSubscriptions(
             },
             select: { id: true }
         });
-
-        console.log(`🔧 Fixing ${subscriptions.length} subscriptions for gym ${gymId}`);
 
         let fixedCount = 0;
         for (const subscription of subscriptions) {
@@ -914,10 +871,9 @@ export async function fixAllGymSubscriptions(
             }
         }
 
-        console.log(`✅ Fixed ${fixedCount} out of ${subscriptions.length} subscriptions`);
         return { fixed: fixedCount, total: subscriptions.length };
     } catch (error) {
-        console.error(`❌ Failed to fix gym subscriptions:`, error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`❌ Failed to fix gym subscriptions:`, error);
         return { fixed: 0, total: 0 };
     }
 }

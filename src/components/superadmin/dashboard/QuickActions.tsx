@@ -64,8 +64,7 @@ export default function QuickActions() {
               className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-all duration-200 text-left group"
               onClick={() => {
                 // Handle navigation - you can implement routing here
-                console.log(`Navigate to: ${action.href}`);
-              }}
+                }}
             >
               <div className={`${action.color} group-hover:scale-110 transition-transform duration-200`}>
                 <i className={`${action.icon} text-xl`}></i>

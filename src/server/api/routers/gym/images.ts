@@ -34,14 +34,10 @@ export const gymImagesRouter = router({
                 throw new Error("User not authenticated");
             }
 
-            console.log("Adding images for gym:", input.gymId, "User:", ctx.user.id);
-
             // Get the admin profile for the current user
             const adminProfile = await ctx.prisma.adminProfile.findUnique({
                 where: { userId: ctx.user.id },
             });
-
-            console.log("Admin profile found:", !!adminProfile, adminProfile?.id);
 
             if (!adminProfile) {
                 throw new Error("Admin profile not found");
@@ -62,8 +58,6 @@ export const gymImagesRouter = router({
                 }
             });
 
-            console.log("Gym found:", !!gym);
-
             if (!gym) {
                 throw new Error("Gym not found or access denied");
             }
@@ -78,12 +72,9 @@ export const gymImagesRouter = router({
             });
 
             let nextOrder = (lastImage?.order || 0) + 1;
-            console.log("Next order:", nextOrder);
-
             // Create the images
             const createdImages = await Promise.all(
                 input.images.map(async (image) => {
-                    console.log("Creating image:", image.url);
                     const gymImage = await ctx.prisma.gymImage.create({
                         data: {
                             gymId: input.gymId,
@@ -93,12 +84,9 @@ export const gymImagesRouter = router({
                             order: nextOrder++,
                         },
                     });
-                    console.log("Created image:", gymImage.id);
                     return gymImage;
                 })
             );
-
-            console.log("All images created:", createdImages.length);
 
             return {
                 success: true,

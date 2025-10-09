@@ -84,7 +84,7 @@ export class SecurityAuditor implements ISecurityAuditor {
 
             return null;
         } catch (error) {
-            console.error('Error resolving user ID:', error, { userId });
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error resolving user ID:', error, { userId });
             return null;
         }
     }
@@ -123,17 +123,15 @@ export class SecurityAuditor implements ISecurityAuditor {
                 if (user) {
                     return user.id;
                 } else {
-                    console.warn(`User not found in database for Clerk ID: ${userId}. This may indicate the user exists in Clerk but hasn't been synced to the database yet.`);
-                }
+                    }
             }
 
             return null;
         } catch (error) {
-            console.error('Error validating user ID:', error, { userId });
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error validating user ID:', error, { userId });
             return null;
         }
     }
-
 
     /**
      * Log a successful access event
@@ -144,8 +142,7 @@ export class SecurityAuditor implements ISecurityAuditor {
             // Validate that the user exists before creating the audit log
             const validUserId = await this.validateUserId(event.userId);
             if (!validUserId) {
-                console.warn(`Security audit log skipped - user not found: ${event.userId}`);
-                console.warn('Event details:', JSON.stringify(event, null, 2));
+                );
                 return;
             }
 
@@ -159,7 +156,6 @@ export class SecurityAuditor implements ISecurityAuditor {
 
             if (!userExists) {
                 // Log the issue but don't fail the operation
-                console.warn(`Security audit log skipped: User ${event.userId} not found in database`);
                 return;
             }
 
@@ -183,7 +179,7 @@ export class SecurityAuditor implements ISecurityAuditor {
             });
         } catch (error) {
             // Log to console as fallback - don't throw to avoid breaking the main flow
-            console.error('Failed to log security access event:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log security access event:', error);
         }
     }
 
@@ -203,8 +199,7 @@ export class SecurityAuditor implements ISecurityAuditor {
             // Validate that the user exists before creating the audit log
             const validUserId = await this.validateUserId(violationEvent.userId);
             if (!validUserId) {
-                console.warn(`Security violation log skipped - user not found: ${violationEvent.userId}`);
-                console.warn('Event details:', JSON.stringify(violationEvent, null, 2));
+                );
                 return;
             }
 
@@ -218,7 +213,6 @@ export class SecurityAuditor implements ISecurityAuditor {
 
             if (!userExists) {
                 // Log the issue but don't fail the operation
-                console.warn(`Security violation log skipped: User ${violationEvent.userId} not found in database`);
                 return;
             }
 
@@ -243,18 +237,10 @@ export class SecurityAuditor implements ISecurityAuditor {
 
             // For critical violations, also log to console for immediate attention
             if (violationEvent.severity === 'CRITICAL') {
-                console.warn('CRITICAL SECURITY VIOLATION:', {
-                    userId: violationEvent.userId,
-                    action: violationEvent.action,
-                    resource: violationEvent.resource,
-                    reason: violationEvent.reason,
-                    ipAddress: violationEvent.ipAddress,
-                    timestamp: violationEvent.timestamp
-                });
-            }
+                }
         } catch (error) {
             // Log to console as fallback - don't throw to avoid breaking the main flow
-            console.error('Failed to log security violation event:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log security violation event:', error);
         }
     }
 
@@ -336,7 +322,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                 severity: log.severity
             }));
         } catch (error) {
-            console.error('Failed to query security events:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to query security events:', error);
             throw new Error('Failed to retrieve security events');
         }
     }

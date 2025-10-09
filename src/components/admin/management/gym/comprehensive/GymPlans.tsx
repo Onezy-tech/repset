@@ -324,8 +324,7 @@ export default function GymPlans({ gymId }: GymPlansProps) {
               <PlansEmptyState
                 onCreatePlan={() => {
                   // TODO: Implement create plan functionality
-                  console.log("Create plan clicked");
-                }}
+                  }}
               />
             </div>
           )}

@@ -6,7 +6,6 @@ import { api } from '@/lib/api';
 import { MEASUREMENT_FIELDS, formDataToMeasurements, validateMeasurementValue } from '@/lib/measurement-utils';
 import { useState } from 'react';
 
-
 interface FormData {
   date: string;
   weight: string;
@@ -49,7 +48,6 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-
 
   const handleInputChange = (key: keyof FormData, value: string) => {
     setFormData(prev => ({
@@ -123,7 +121,7 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
       onSuccess?.();
       onClose();
     } catch (error) {
-      console.error('Error submitting measurements:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error submitting measurements:', error);
     }
   };
 

@@ -181,7 +181,7 @@ export class AlertingSystem {
             error instanceof Error ? error.message : "Unknown error"
           }`;
           result.errors.push(errorMsg);
-          console.error("[ALERTING] " + errorMsg);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("[ALERTING] " + errorMsg);
         }
       }
 
@@ -191,7 +191,7 @@ export class AlertingSystem {
         error instanceof Error ? error.message : "Unknown error"
       }`;
       result.errors.push(errorMsg);
-      console.error("[ALERTING] " + errorMsg);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("[ALERTING] " + errorMsg);
       return result;
     }
   }
@@ -210,7 +210,6 @@ export class AlertingSystem {
       );
 
       if (applicableRules.length === 0) {
-        console.log(`[ALERTING] No applicable rules for alert ${alert.id}`);
         return false;
       }
 
@@ -225,12 +224,7 @@ export class AlertingSystem {
         const timeSinceLastAlert =
           (Date.now() - lastAlertTime.getTime()) / (1000 * 60);
         if (timeSinceLastAlert < minCooldown) {
-          console.log(
-            `[ALERTING] Alert ${
-              alert.id
-            } suppressed due to cooldown (${timeSinceLastAlert.toFixed(
-              1
-            )}/${minCooldown} minutes)`
+          }/${minCooldown} minutes)`
           );
           return false;
         }
@@ -251,7 +245,7 @@ export class AlertingSystem {
             sentToAnyChannel = true;
           }
         } catch (error) {
-          console.error(
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(
             `[ALERTING] Failed to send alert ${alert.id} to channel ${channelId}:`,
             error
           );
@@ -265,7 +259,7 @@ export class AlertingSystem {
 
       return sentToAnyChannel;
     } catch (error) {
-      console.error(`[ALERTING] Error sending alert ${alert.id}:`, error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[ALERTING] Error sending alert ${alert.id}:`, error);
       return false;
     }
   }
@@ -297,11 +291,10 @@ export class AlertingSystem {
           return await this.sendToDatabase(alert);
 
         default:
-          console.warn(`[ALERTING] Unknown channel type: ${channel.type}`);
           return false;
       }
     } catch (error) {
-      console.error(`[ALERTING] Error sending to channel ${channelId}:`, error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[ALERTING] Error sending to channel ${channelId}:`, error);
       return false;
     }
   }
@@ -317,13 +310,7 @@ export class AlertingSystem {
       CRITICAL: "🚨",
     }[alert.severity];
 
-    console.log(`\n${emoji} [ALERT] ${alert.severity} - ${alert.type}`);
-    console.log(`Message: ${alert.message}`);
-    console.log(`Gym ID: ${alert.gymId || "Global"}`);
-    console.log(`Time: ${alert.timestamp.toISOString()}`);
-    console.log(`Details:`, alert.details);
-    console.log("");
-
+    }`);
     return true;
   }
 
@@ -335,12 +322,6 @@ export class AlertingSystem {
     alert: MonitoringAlert
   ): Promise<boolean> {
     // This would integrate with your email service
-    console.log(`[ALERTING] Would send email alert to ${channel.config.to}:`, {
-      subject: `${channel.config.subject} - ${alert.severity}`,
-      message: alert.message,
-      details: alert.details,
-    });
-
     // Return true if email would be sent successfully
     return true;
   }
@@ -399,14 +380,9 @@ export class AlertingSystem {
       };
 
       // This would make an actual HTTP request
-      console.log(
-        `[ALERTING] Would send webhook to ${channel.config.url}:`,
-        payload
-      );
-
       return true;
     } catch (error) {
-      console.error("[ALERTING] Webhook send error:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("[ALERTING] Webhook send error:", error);
       return false;
     }
   }
@@ -417,19 +393,9 @@ export class AlertingSystem {
   private async sendToDatabase(alert: MonitoringAlert): Promise<boolean> {
     try {
       // This would store the alert in the database
-      console.log(`[ALERTING] Would store alert in database:`, {
-        id: alert.id,
-        type: alert.type,
-        severity: alert.severity,
-        message: alert.message,
-        gymId: alert.gymId,
-        timestamp: alert.timestamp,
-        details: alert.details,
-      });
-
       return true;
     } catch (error) {
-      console.error("[ALERTING] Database storage error:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("[ALERTING] Database storage error:", error);
       return false;
     }
   }
@@ -439,16 +405,14 @@ export class AlertingSystem {
    */
   public setChannel(id: string, channel: AlertChannel): void {
     this.channels.set(id, channel);
-    console.log(`[ALERTING] Channel ${id} updated:`, channel);
-  }
+    }
 
   /**
    * Add or update an alert rule
    */
   public setRule(rule: AlertRule): void {
     this.rules.set(rule.id, rule);
-    console.log(`[ALERTING] Rule ${rule.id} updated:`, rule);
-  }
+    }
 
   /**
    * Get all active channels

@@ -71,7 +71,7 @@ export function FileUpload({
       toast.success("Upload completed successfully!");
     },
     onUploadError: (error) => {
-      console.error("Upload error:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Upload error:", error);
       onUploadError?.(error);
       setIsUploading(false);
       setUploadProgress(0);
@@ -145,7 +145,7 @@ export function FileUpload({
       );
 
     } catch (error) {
-      console.error("Failed to process or upload files:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to process or upload files:", error);
       toast.error("Failed to upload files. Please try again.");
     }
   }, [startUpload, uploadedFiles.length, maxFiles, endpoint]);

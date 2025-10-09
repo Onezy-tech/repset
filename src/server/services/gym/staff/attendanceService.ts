@@ -302,7 +302,7 @@ export async function getCurrentAttendanceStatus(
                         totalBreakTime: currentBreakStatus.todayBreakTime
                     };
                 } catch (error) {
-                    console.error('Failed to get break status:', error);
+                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get break status:', error);
                     // Continue without break status rather than failing the entire request
                 }
             }
@@ -820,8 +820,6 @@ async function fetchAttendanceHistory(
     });
 }
 
-
-
 // Helper functions
 
 function isCheckInLate(checkInTime: Date, employmentDetails: EmploymentDetails): boolean {
@@ -987,8 +985,6 @@ function mapToLeaveRequest(request: any): LeaveRequest {
         updatedAt: request.updatedAt
     };
 }
-
-
 
 /**
  * Update attendance record with break time information

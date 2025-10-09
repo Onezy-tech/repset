@@ -287,7 +287,7 @@ export function PaymentMethodManager({ className, showAddButton, onPaymentMethod
                         await createPaymentMethodMutation.mutateAsync(mockPaymentMethodData);
                         
                     } catch (error) {
-                        console.error("Failed to save payment method:", error);
+                        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to save payment method:", error);
                         setIsAddingMethod(false);
                         toast.error("Failed to save payment method. Please try again.");
                     }
@@ -314,7 +314,7 @@ export function PaymentMethodManager({ className, showAddButton, onPaymentMethod
             const razorpay = new window.Razorpay(options);
             
             razorpay.on('payment.failed', (response: any) => {
-                console.error("Payment method addition failed:", response.error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment method addition failed:", response.error);
                 toast.error("Failed to add payment method. Please try again.");
                 setIsAddingMethod(false);
             });
@@ -322,7 +322,7 @@ export function PaymentMethodManager({ className, showAddButton, onPaymentMethod
             razorpay.open();
 
         } catch (error) {
-            console.error("Error adding payment method:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error adding payment method:", error);
             toast.error("Failed to add payment method. Please try again.");
             setIsAddingMethod(false);
         }

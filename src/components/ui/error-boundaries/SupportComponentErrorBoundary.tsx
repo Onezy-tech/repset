@@ -32,7 +32,7 @@ export class SupportComponentErrorBoundary extends Component<Props, State> {
     }
 
     componentDidCatch(error: Error, errorInfo: any) {
-        console.error(`Support Component Error (${this.props.componentName || 'Unknown'}):`, error, errorInfo);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Support Component Error (${this.props.componentName || 'Unknown'}):`, error, errorInfo);
 
         // Call custom error handler if provided
         if (this.props.onError) {

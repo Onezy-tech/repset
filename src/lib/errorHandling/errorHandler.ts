@@ -360,8 +360,7 @@ export class ErrorHandler {
                                 );
                             }
                         } catch (e) {
-                            console.warn('Failed to clear caches:', e);
-                        }
+                            }
                         window.location.reload();
                     },
                     priority: 2,

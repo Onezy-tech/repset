@@ -80,7 +80,7 @@ export default function PlansStats() {
             toast.success('Statistics exported successfully!');
         } catch (error) {
             toast.error('Failed to export statistics');
-            console.error('Export error:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Export error:', error);
         } finally {
             setIsExporting(false);
         }

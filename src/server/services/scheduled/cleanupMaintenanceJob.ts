@@ -38,7 +38,7 @@ export class CleanupMaintenanceJob {
     const startTime = new Date();
 
     try {
-      console.log(`[MAINTENANCE] Starting cleanup maintenance job at ${startTime.toISOString()}`);
+      }`);
 
       // Create service context for the job (system context)
       const ctx: ServiceContext = {
@@ -49,8 +49,6 @@ export class CleanupMaintenanceJob {
 
       // Get cleanup statistics before running
       const statsBefore = await getCleanupStats(ctx);
-      console.log('[MAINTENANCE] Pre-cleanup statistics:', statsBefore);
-
       // Run the cleanup with default options unless overridden
       const cleanupOptions: CleanupOptions = {
         dryRun: false,
@@ -64,21 +62,15 @@ export class CleanupMaintenanceJob {
 
       // Get cleanup statistics after running
       const statsAfter = await getCleanupStats(ctx);
-      console.log('[MAINTENANCE] Post-cleanup statistics:', statsAfter);
-
       const endTime = new Date();
       const duration = endTime.getTime() - startTime.getTime();
 
-      console.log(`[MAINTENANCE] Cleanup maintenance job completed in ${duration}ms`);
-      console.log(`[MAINTENANCE] Results:`, result);
-
       // Log warnings and errors
       if (result.warnings.length > 0) {
-        console.warn('[MAINTENANCE] Warnings during cleanup:', result.warnings);
-      }
+        }
 
       if (result.errors.length > 0) {
-        console.error('[MAINTENANCE] Errors during cleanup:', result.errors);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[MAINTENANCE] Errors during cleanup:', result.errors);
       }
 
       return {
@@ -96,7 +88,7 @@ export class CleanupMaintenanceJob {
       const endTime = new Date();
       const duration = endTime.getTime() - startTime.getTime();
       
-      console.error(`[MAINTENANCE] Cleanup maintenance job failed after ${duration}ms:`, error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[MAINTENANCE] Cleanup maintenance job failed after ${duration}ms:`, error);
       
       return {
         success: false,
@@ -163,8 +155,6 @@ export class CleanupMaintenanceJob {
     result?: any;
     error?: string;
   }> {
-    console.log('[MAINTENANCE] Running emergency cleanup with aggressive settings');
-    
     return this.run({
       dryRun: false,
       batchSize: 200, // Larger batch size

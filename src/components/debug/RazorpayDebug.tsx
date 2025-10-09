@@ -28,8 +28,7 @@ export default function RazorpayDebug() {
             };
 
             setDebugInfo(info);
-            console.log('Razorpay Debug Info:', info);
-        }
+            }
     }, [showDebug]);
 
     // Only show in development

@@ -174,17 +174,6 @@ export async function createMemberInvite(
     memberDetails
   } = data;
 
-  console.log("Creating member invite with data:", {
-    gymId,
-    email,
-    invitedByAdminProfileId,
-    hasPaymentDetails: !!paymentDetails,
-    hasSubscriptionDetails: !!subscriptionDetails,
-    hasMemberDetails: !!memberDetails,
-    subscriptionStartDate: subscriptionDetails?.startDate,
-    subscriptionCustomEnd: subscriptionDetails?.customPeriodEnd,
-  });
-
   // Validate input data
   validatePaymentDetails(paymentDetails);
   validateSubscriptionDetails(subscriptionDetails);
@@ -293,8 +282,7 @@ export async function createMemberInvite(
       }
     } catch (error) {
       // If validation service fails, continue with basic validation
-      console.warn("Enhanced payment validation failed, using basic validation:", error);
-    }
+      }
   }
 
   // Determine if we should pre-populate (when payment details are provided)
@@ -330,7 +318,7 @@ export async function createMemberInvite(
               phone,
             }
           }).catch((error) => {
-            console.error("Failed to create User record:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create User record:", error);
             throw new Error("Failed to create user record. Please try again.");
           });
 
@@ -347,7 +335,7 @@ export async function createMemberInvite(
               emergencyPhone: memberDetails?.emergencyPhone,
             }
           }).catch((error) => {
-            console.error("Failed to create MemberProfile record:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create MemberProfile record:", error);
             throw new Error("Failed to create member profile. Please try again.");
           });
 
@@ -374,7 +362,7 @@ export async function createMemberInvite(
               statusChangedBy: adminProfile.id
             }
           }).catch((error) => {
-            console.error("Failed to create subscription:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create subscription:", error);
             throw new Error("Failed to create gym subscription. Please try again.");
           });
 
@@ -419,7 +407,7 @@ export async function createMemberInvite(
               metadata: paymentDetails!.metadata || {}
             }
           }).catch((error) => {
-            console.error("Failed to record payment:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to record payment:", error);
             throw new Error("Failed to record payment. Please verify payment details and try again.");
           });
 
@@ -441,7 +429,7 @@ export async function createMemberInvite(
               role,
             }
           }).catch((error) => {
-            console.error("Failed to create UserRole record:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create UserRole record:", error);
             throw new Error("Failed to assign gym role. Please try again.");
           });
 
@@ -482,18 +470,18 @@ export async function createMemberInvite(
               createdPayment: true,
             },
           }).catch((error) => {
-            console.error("Failed to create MemberInvite record:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create MemberInvite record:", error);
             throw new Error("Failed to create member invite. Please try again.");
           });
 
           return invite;
         } catch (error) {
-          console.error("Transaction failed, rolling back:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Transaction failed, rolling back:", error);
           throw error; // Re-throw to trigger transaction rollback
         }
       });
     } catch (error) {
-      console.error("Pre-population transaction failed:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Pre-population transaction failed:", error);
       // If it's already a user-friendly error, re-throw it
       if (error instanceof Error && error.message.includes("Failed to")) {
         throw error;
@@ -526,7 +514,7 @@ export async function createMemberInvite(
               phone,
             }
           }).catch((error) => {
-            console.error("Failed to create User record:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create User record:", error);
             throw new Error("Failed to create user record. Please try again.");
           });
 
@@ -543,7 +531,7 @@ export async function createMemberInvite(
               emergencyPhone: memberDetails?.emergencyPhone,
             }
           }).catch((error) => {
-            console.error("Failed to create MemberProfile record:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create MemberProfile record:", error);
             throw new Error("Failed to create member profile. Please try again.");
           });
 
@@ -567,7 +555,7 @@ export async function createMemberInvite(
               statusChangedBy: adminProfile.id
             }
           }).catch((error) => {
-            console.error("Failed to create subscription:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create subscription:", error);
             throw new Error("Failed to create gym subscription. Please try again.");
           });
 
@@ -579,7 +567,7 @@ export async function createMemberInvite(
               role,
             }
           }).catch((error) => {
-            console.error("Failed to create UserRole record:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create UserRole record:", error);
             throw new Error("Failed to assign gym role. Please try again.");
           });
 
@@ -620,18 +608,18 @@ export async function createMemberInvite(
               createdPayment: true,
             },
           }).catch((error) => {
-            console.error("Failed to create MemberInvite record:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create MemberInvite record:", error);
             throw new Error("Failed to create member invite. Please try again.");
           });
 
           return invite;
         } catch (error) {
-          console.error("Transaction failed, rolling back:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Transaction failed, rolling back:", error);
           throw error; // Re-throw to trigger transaction rollback
         }
       });
     } catch (error) {
-      console.error("Subscription creation transaction failed:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Subscription creation transaction failed:", error);
       // If it's already a user-friendly error, re-throw it
       if (error instanceof Error && error.message.includes("Failed to")) {
         throw error;
@@ -687,12 +675,10 @@ export async function createMemberInvite(
     });
 
     if (emailSent) {
-      console.log('Invitation email sent successfully');
-    } else {
-      console.warn('Failed to send invitation email, but invite was created successfully');
-    }
+      } else {
+      }
   } catch (error) {
-    console.error('Failed to send invitation email:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send invitation email:', error);
     // Don't fail the invitation creation if email fails
     // The invite is still valid and can be resent later
   }
@@ -706,16 +692,12 @@ export async function createMemberInvite(
     });
 
     if (whatsappResult.sent) {
-      console.log('WhatsApp invitation sent successfully');
-    } else if (whatsappResult.reason === 'no_phone') {
-      console.log('WhatsApp invitation skipped: No phone number provided');
-    } else if (whatsappResult.reason === 'whatsapp_not_connected') {
-      console.log('WhatsApp invitation skipped: WhatsApp not connected for this admin');
-    } else if (whatsappResult.error) {
-      console.warn('WhatsApp invitation failed:', whatsappResult.error);
-    }
+      } else if (whatsappResult.reason === 'no_phone') {
+      } else if (whatsappResult.reason === 'whatsapp_not_connected') {
+      } else if (whatsappResult.error) {
+      }
   } catch (error) {
-    console.error('WhatsApp invitation service error (non-critical):', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp invitation service error (non-critical):', error);
     // WhatsApp failures are non-critical and shouldn't affect the invitation process
   }
 

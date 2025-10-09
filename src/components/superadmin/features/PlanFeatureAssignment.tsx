@@ -60,7 +60,7 @@ export default function PlanFeatureAssignment() {
         limitations: {}
       });
     } catch (error) {
-      console.error('Failed to assign feature:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to assign feature:', error);
     }
   };
 
@@ -73,7 +73,7 @@ export default function PlanFeatureAssignment() {
         featureId
       });
     } catch (error) {
-      console.error('Failed to remove feature:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to remove feature:', error);
     }
   };
 
@@ -85,7 +85,7 @@ export default function PlanFeatureAssignment() {
         planId: selectedPlan
       });
     } catch (error) {
-      console.error('Failed to initialize plan features:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to initialize plan features:', error);
     }
   };
 
@@ -103,7 +103,7 @@ export default function PlanFeatureAssignment() {
         }))
       });
     } catch (error) {
-      console.error('Failed to bulk assign features:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to bulk assign features:', error);
     }
   };
 

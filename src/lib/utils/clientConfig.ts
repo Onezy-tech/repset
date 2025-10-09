@@ -80,10 +80,6 @@ export function logClientConfig(): void {
     const config = getClientConfig();
 
     console.group('🔧 Client Configuration');
-    console.log('Razorpay Key ID:', config.razorpay.keyId ? `${config.razorpay.keyId.substring(0, 8)}...` : 'NOT_SET');
-    console.log('Razorpay Configured:', config.razorpay.isConfigured);
-    console.log('Environment Variables Available:', {
-        NEXT_PUBLIC_RAZORPAY_KEY_ID: !!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-    });
+    }...` : 'NOT_SET');
     console.groupEnd();
 }

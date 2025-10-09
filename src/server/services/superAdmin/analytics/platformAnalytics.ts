@@ -123,7 +123,7 @@ export async function getPlatformStats(): Promise<PlatformStats> {
       systemHealth: 98.5 // Mock system health - replace with actual monitoring
     };
   } catch (error) {
-    console.error("Error fetching platform stats:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching platform stats:", error);
     throw new Error("Failed to fetch platform statistics");
   }
 }
@@ -170,7 +170,7 @@ export async function getRevenueAnalytics(days: number = 30): Promise<RevenueDat
       count: data.count
     }));
   } catch (error) {
-    console.error("Error fetching revenue analytics:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching revenue analytics:", error);
     throw new Error("Failed to fetch revenue analytics");
   }
 }
@@ -239,7 +239,7 @@ export async function getUserGrowthAnalytics(days: number = 30): Promise<UserGro
       gyms: data.gyms
     }));
   } catch (error) {
-    console.error("Error fetching user growth analytics:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching user growth analytics:", error);
     throw new Error("Failed to fetch user growth analytics");
   }
 }

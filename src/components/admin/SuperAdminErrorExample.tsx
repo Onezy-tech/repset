@@ -23,7 +23,6 @@ function SuperAdminPlatformPlansComponent() {
     const { handleError, createQueryConfig } = useTRPCErrorHandler({
         operation: 'superAdmin.getPlatformPlans.getAllPlatformPlans',
         onAuthError: (authErrorInfo) => {
-            console.log('Authentication error occurred:', authErrorInfo);
             setHasError(true);
         },
     });
@@ -38,7 +37,6 @@ function SuperAdminPlatformPlansComponent() {
         undefined,
         createQueryConfig('superAdmin.getPlatformPlans.getAllPlatformPlans', {
             onAuthError: (authErrorInfo) => {
-                console.log('Query-level auth error:', authErrorInfo);
                 setHasError(true);
             },
         })
@@ -156,8 +154,7 @@ export function SuperAdminErrorExample() {
     return (
         <AuthErrorBoundary
             onAuthError={(authErrorInfo) => {
-                console.log('Error boundary caught auth error:', authErrorInfo);
-            }}
+                }}
         >
             <SuperAdminPlatformPlansComponent />
         </AuthErrorBoundary>

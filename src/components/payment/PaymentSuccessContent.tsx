@@ -55,7 +55,7 @@ export function PaymentSuccessContent({
         try {
             await refetchSubscription();
         } catch (error) {
-            console.error('Failed to refresh subscription data:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to refresh subscription data:', error);
         } finally {
             setIsRefreshing(false);
         }

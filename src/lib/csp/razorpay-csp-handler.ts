@@ -96,16 +96,12 @@ export class RazorpayCSPHandler {
             }
 
             try {
-                console.log(`🔄 Attempting to load Razorpay script from: ${config.src}`);
-
                 const success = await this.loadScriptWithConfig(config);
 
                 if (success) {
                     this.status.scriptLoaded = true;
                     this.status.loadTime = Date.now() - startTime;
                     this.status.fallbackUsed = i > 0;
-
-                    console.log(`✅ Razorpay script loaded successfully from: ${config.src}`);
 
                     // Verify Razorpay object is available
                     if (this.isRazorpayLoaded()) {
@@ -119,13 +115,9 @@ export class RazorpayCSPHandler {
                 const errorMessage = error instanceof Error ? error.message : 'Unknown error';
                 this.status.errors.push(`Failed to load from ${config.src}: ${errorMessage}`);
 
-                console.warn(`⚠️ Failed to load Razorpay script from ${config.src}:`, errorMessage);
-
                 // Try fallback URL if available
                 if (config.fallbackSrc && !this.status.fallbackUsed) {
                     try {
-                        console.log(`🔄 Trying fallback URL: ${config.fallbackSrc}`);
-
                         const fallbackConfig = { ...config, src: config.fallbackSrc };
                         const fallbackSuccess = await this.loadScriptWithConfig(fallbackConfig);
 
@@ -134,7 +126,6 @@ export class RazorpayCSPHandler {
                             this.status.fallbackUsed = true;
                             this.status.loadTime = Date.now() - startTime;
 
-                            console.log(`✅ Razorpay script loaded from fallback: ${config.fallbackSrc}`);
                             this.logSuccessfulLoad(fallbackConfig, true);
                             return true;
                         }
@@ -250,7 +241,7 @@ export class RazorpayCSPHandler {
                 this.status.cspCompliant = false;
                 this.status.errors.push(`CSP Violation: ${event.violatedDirective} blocked ${event.blockedURI}`);
 
-                console.error('🚨 Razorpay CSP Violation detected:', {
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('🚨 Razorpay CSP Violation detected:', {
                     blockedURI: event.blockedURI,
                     violatedDirective: event.violatedDirective,
                     originalPolicy: event.originalPolicy,
@@ -295,8 +286,7 @@ export class RazorpayCSPHandler {
                 })
             });
         } catch (error) {
-            console.warn('Failed to report CSP violation:', error);
-        }
+            }
     }
 
     /**
@@ -333,20 +323,13 @@ export class RazorpayCSPHandler {
      * Log successful script load
      */
     private logSuccessfulLoad(config: RazorpayScriptConfig, usedFallback: boolean): void {
-        console.log('✅ Razorpay CSP Handler - Script loaded successfully:', {
-            src: config.src,
-            fallbackUsed: usedFallback,
-            integrityVerified: this.status.integrityVerified,
-            loadTime: this.status.loadTime,
-            cspCompliant: this.status.cspCompliant
-        });
-    }
+        }
 
     /**
      * Log failed script load
      */
     private logFailedLoad(): void {
-        console.error('❌ Razorpay CSP Handler - All script loading attempts failed:', {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('❌ Razorpay CSP Handler - All script loading attempts failed:', {
             errors: this.status.errors,
             warnings: this.status.warnings,
             cspCompliant: this.status.cspCompliant,

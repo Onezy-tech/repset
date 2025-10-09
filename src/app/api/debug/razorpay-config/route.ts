@@ -67,7 +67,7 @@ export async function GET() {
 
         return NextResponse.json(response)
     } catch (error) {
-        console.error('Error in Razorpay config debug endpoint:', error)
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in Razorpay config debug endpoint:', error)
         return NextResponse.json({
             error: 'Internal server error',
             message: error instanceof Error ? error.message : 'Unknown error',

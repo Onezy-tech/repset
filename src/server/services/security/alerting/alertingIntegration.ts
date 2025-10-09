@@ -50,13 +50,10 @@ export class AlertingIntegrationService {
      */
     async initialize(): Promise<void> {
         if (this.isInitialized) {
-            console.warn('Alerting integration service is already initialized');
             return;
         }
 
         try {
-            console.log('Initializing alerting integration service...');
-
             // Set up event listeners for real-time alerting
             if (this.config.enableRealTimeAlerting) {
                 this.setupEventListeners();
@@ -68,9 +65,8 @@ export class AlertingIntegrationService {
             }
 
             this.isInitialized = true;
-            console.log('Alerting integration service initialized successfully');
-        } catch (error) {
-            console.error('Failed to initialize alerting integration service:', error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to initialize alerting integration service:', error);
             throw error;
         }
     }
@@ -80,8 +76,6 @@ export class AlertingIntegrationService {
      */
     async shutdown(): Promise<void> {
         if (!this.isInitialized) return;
-
-        console.log('Shutting down alerting integration service...');
 
         // Remove event listeners
         securityEventStream.removeAllListeners('security_violation');
@@ -101,8 +95,7 @@ export class AlertingIntegrationService {
         }
 
         this.isInitialized = false;
-        console.log('Alerting integration service shut down');
-    }
+        }
 
     /**
      * Process security event through alerting pipeline
@@ -111,7 +104,6 @@ export class AlertingIntegrationService {
      */
     async processSecurityEvent(event: SecurityAuditEvent, alert?: SecurityAlert): Promise<void> {
         if (!this.isInitialized) {
-            console.warn('Alerting integration service not initialized');
             return;
         }
 
@@ -129,7 +121,7 @@ export class AlertingIntegrationService {
                 await this.sendToExternalTools(event, alert);
             }
         } catch (error) {
-            console.error('Error processing security event in alerting integration:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error processing security event in alerting integration:', error);
         }
     }
 
@@ -155,13 +147,12 @@ export class AlertingIntegrationService {
             // Log results
             for (const [toolType, result] of results.entries()) {
                 if (result.success) {
-                    console.log(`Alert sent successfully to ${toolType}`);
-                } else {
-                    console.error(`Failed to send alert to ${toolType}:`, result.error);
+                    } else {
+                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Failed to send alert to ${toolType}:`, result.error);
                 }
             }
         } catch (error) {
-            console.error('Error sending alert to external tools:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending alert to external tools:', error);
         }
     }
 
@@ -181,13 +172,12 @@ export class AlertingIntegrationService {
             // Log results
             for (const [toolType, result] of results.entries()) {
                 if (result.success) {
-                    console.log(`Metrics sent successfully to ${toolType}`);
-                } else {
-                    console.error(`Failed to send metrics to ${toolType}:`, result.error);
+                    } else {
+                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Failed to send metrics to ${toolType}:`, result.error);
                 }
             }
         } catch (error) {
-            console.error('Error sending metrics to external tools:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending metrics to external tools:', error);
         }
     }
 
@@ -224,8 +214,7 @@ export class AlertingIntegrationService {
             this.startBatchProcessing();
         }
 
-        console.log('Alerting integration configuration updated');
-    }
+        }
 
     /**
      * Test external tool integrations
@@ -301,8 +290,7 @@ export class AlertingIntegrationService {
             await this.handleCriticalEvent(streamEvent);
         });
 
-        console.log('Event listeners set up for real-time alerting');
-    }
+        }
 
     /**
      * Handle security violation events
@@ -373,8 +361,7 @@ export class AlertingIntegrationService {
             }
         }, this.config.batchInterval);
 
-        console.log(`Batch processing started with ${this.config.batchInterval}ms interval`);
-    }
+        }
 
     /**
      * Add event to batch for processing
@@ -386,7 +373,7 @@ export class AlertingIntegrationService {
         // Process batch if it reaches the configured size
         if (this.eventBatch.length >= this.config.batchSize) {
             this.processBatch().catch(error => {
-                console.error('Error processing event batch:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error processing event batch:', error);
             });
         }
     }
@@ -408,13 +395,11 @@ export class AlertingIntegrationService {
                     this.config.externalToolsForEvents as any[]
                 );
             } else {
-                console.warn('Attempted to process empty batch');
                 return;
             }
 
-            console.log(`Processed batch of ${batch.length} events`);
-        } catch (error) {
-            console.error('Error processing event batch:', error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error processing event batch:', error);
 
             // Re-add events to batch for retry (with limit to prevent infinite growth)
             if (this.eventBatch.length < this.config.batchSize * 2) {
@@ -444,7 +429,7 @@ export class AlertingIntegrationService {
                 );
             }
         } catch (error) {
-            console.error('Error sending to external tools:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending to external tools:', error);
         }
     }
 }

@@ -219,7 +219,7 @@ export async function getAttendanceStats(
       capacityUsage: Math.round(capacityUsage),
     };
   } catch (error) {
-    console.error("Error fetching attendance stats:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching attendance stats:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "Failed to fetch attendance statistics",

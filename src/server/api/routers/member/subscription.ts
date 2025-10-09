@@ -50,7 +50,7 @@ export const memberSubscriptionRouter = router({
       } catch (error) {
         // Log error for debugging
         if (process.env.NODE_ENV === 'development') {
-          console.error("Error in getCurrentSubscription:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getCurrentSubscription:", error);
         }
         if (error instanceof TRPCError) throw error;
 
@@ -109,7 +109,7 @@ export const memberSubscriptionRouter = router({
       } catch (error) {
         // Log error for debugging
         if (process.env.NODE_ENV === 'development') {
-          console.error("Error in getSubscriptionHistory:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getSubscriptionHistory:", error);
         }
         if (error instanceof TRPCError) throw error;
 
@@ -200,7 +200,7 @@ export const memberSubscriptionRouter = router({
       } catch (error) {
         // Log error for debugging
         if (process.env.NODE_ENV === 'development') {
-          console.error("Error in getAvailablePlans:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getAvailablePlans:", error);
         }
         if (error instanceof TRPCError) throw error;
 
@@ -248,7 +248,7 @@ export const memberSubscriptionRouter = router({
       } catch (error) {
         // Log error for debugging
         if (process.env.NODE_ENV === 'development') {
-          console.error("Error in cancelSubscription:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in cancelSubscription:", error);
         }
         if (error instanceof TRPCError) throw error;
 

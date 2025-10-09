@@ -172,7 +172,7 @@ export async function calculateAttendanceStreak(
 
     return streak;
   } catch (error) {
-    console.error("Error calculating attendance streak:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error calculating attendance streak:", error);
     return 0;
   }
 }

@@ -70,7 +70,7 @@ export default function PaymentsSection() {
         window.open(data.pdfUrl, '_blank');
       }
     } catch (error) {
-      console.error('Failed to download receipt:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to download receipt:', error);
     }
   };
 
@@ -83,7 +83,7 @@ export default function PaymentsSection() {
         window.open(data.pdfUrl, '_blank');
       }
     } catch (error) {
-      console.error('Failed to download invoice:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to download invoice:', error);
     }
   };
 

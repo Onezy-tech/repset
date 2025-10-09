@@ -136,8 +136,7 @@ export default function QuickActionsModal({
       onClose(); // Close quick actions modal
     } else {
       // Handle other actions
-      console.log(`Opening ${actionId} form...`);
-    }
+      }
   };
 
   return (

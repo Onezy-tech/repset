@@ -234,7 +234,7 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
         `Successfully refunded ${formatAmount(refundDialog.amount)} to ${refundDialog.memberName}`
       );
     } catch (err) {
-      console.error('Refund failed:', err);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Refund failed:', err);
       // Show error toast
       error(
         "Refund Failed",

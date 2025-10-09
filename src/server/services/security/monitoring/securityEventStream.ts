@@ -184,15 +184,7 @@ export class SecurityEventStream extends EventEmitter {
         try {
             // Log high-severity events immediately
             if (event.event.severity === 'CRITICAL' || event.event.severity === 'HIGH') {
-                console.warn(`[SECURITY] ${event.type}:`, {
-                    userId: event.event.userId,
-                    action: event.event.action,
-                    resource: event.event.resource,
-                    severity: event.event.severity,
-                    riskScore: event.metadata.riskScore,
-                    timestamp: event.metadata.timestamp
-                });
-            }
+                }
 
             // Emit specific events for different severity levels
             if (event.event.severity === 'CRITICAL') {
@@ -203,7 +195,7 @@ export class SecurityEventStream extends EventEmitter {
                 this.emit('highRiskEvent', event);
             }
         } catch (error) {
-            console.error('Error processing security event:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error processing security event:', error);
         }
     }
 

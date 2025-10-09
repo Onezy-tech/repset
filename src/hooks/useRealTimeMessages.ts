@@ -49,7 +49,6 @@ export function useRealTimeMessages({
     eventSourceRef.current = eventSource;
 
     eventSource.onopen = () => {
-      console.log('Real-time connection opened');
       setConnectionState({
         isConnected: true,
         isConnecting: false,
@@ -64,7 +63,6 @@ export function useRealTimeMessages({
         
         switch (data.event) {
           case 'connected':
-            console.log('Connected to real-time updates for ticket:', ticketId);
             break;
             
           case 'message-received':
@@ -85,15 +83,14 @@ export function useRealTimeMessages({
             break;
             
           default:
-            console.log('Unknown real-time event:', data.event);
-        }
+            }
       } catch (error) {
-        console.error('Error parsing real-time message:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error parsing real-time message:', error);
       }
     };
 
     eventSource.onerror = (error) => {
-      console.error('Real-time connection error:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Real-time connection error:', error);
       
       setConnectionState({
         isConnected: false,
@@ -107,7 +104,7 @@ export function useRealTimeMessages({
         
         reconnectTimeoutRef.current = setTimeout(() => {
           reconnectAttempts.current++;
-          console.log(`Attempting to reconnect (${reconnectAttempts.current}/${maxReconnectAttempts})...`);
+          ...`);
           connect();
         }, delay);
       } else {

@@ -22,7 +22,7 @@ export const contactRouter = router({
           throw new Error("Failed to send contact form");
         }
       } catch (error) {
-        console.error("Contact form submission error:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Contact form submission error:", error);
         return {
           success: false,
           message: "Failed to send your message. Please try again later.",

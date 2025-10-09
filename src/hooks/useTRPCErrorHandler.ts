@@ -203,8 +203,7 @@ export function useSuperAdminErrorHandler() {
         onAuthError: (authErrorInfo) => {
             // Special handling for super admin errors
             if (authErrorInfo.code === 'FORBIDDEN' && authErrorInfo.requiredRole === 'SUPERADMIN') {
-                console.warn('Super admin access required for operation');
-            }
+                }
         },
     });
 

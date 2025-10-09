@@ -92,8 +92,7 @@ export function setupDevelopmentConsoleFiltering(options: ConsoleFilterOptions =
         }
     };
 
-    console.log('🔇 Development console filtering enabled');
-}
+    }
 
 /**
  * Restore original console methods
@@ -102,8 +101,7 @@ export function restoreConsole(): void {
     // This would require storing references to original methods
     // For now, just reload the page to restore
     if (process.env.NODE_ENV === 'development') {
-        console.log('To restore console, reload the page');
-    }
+        }
 }
 
 /**

@@ -80,7 +80,7 @@ export default function AdminStaffPage() {
   // Handle API errors
   useEffect(() => {
     if (staffError) {
-      console.error('Failed to fetch staff data:', staffError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to fetch staff data:', staffError);
       toast.error('Failed to load staff data', {
         description: 'Please try refreshing the page or contact support if the issue persists.',
         duration: 5000,
@@ -90,7 +90,7 @@ export default function AdminStaffPage() {
 
   useEffect(() => {
     if (statsError) {
-      console.error('Failed to fetch staff statistics:', statsError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to fetch staff statistics:', statsError);
       toast.error('Failed to load staff statistics', {
         description: 'Statistics may not be up to date.',
         duration: 3000,
@@ -127,7 +127,6 @@ export default function AdminStaffPage() {
     });
 
   const handleBulkAction = (action: string) => {
-    console.log(`Performing ${action} on`, selectedStaff);
     // Handle bulk actions here
     setSelectedStaff([]);
   };
@@ -295,22 +294,11 @@ export default function AdminStaffPage() {
             }
           }}
           onStaffClick={(staff) => {
-            console.log('Staff clicked:', {
-              id: staff.id,
-              staffProfileId: staff.staffProfileId,
-              userId: staff.user?.id,
-              name: staff.user?.name || staff.user?.email,
-              role: staff.role,
-              status: staff.status
-            });
-
             // Try to open profile using staffProfileId first, then fallback to userId
             if (staff.staffProfileId) {
-              console.log('Using staffProfileId:', staff.staffProfileId);
               setSelectedStaffProfileId(staff.staffProfileId);
             } else if (staff.user?.id) {
               // Use userId as fallback - the service will handle creating missing profiles
-              console.log('Using userId as fallback:', staff.user.id);
               setSelectedStaffProfileId(staff.user.id);
             } else {
               // No valid ID available
@@ -318,8 +306,7 @@ export default function AdminStaffPage() {
                 description: `Could not open profile for ${staff.user?.name || staff.user?.email}. Missing user information.`,
                 duration: 5000
               });
-              console.log('No valid ID available for staff:', staff.user?.email);
-            }
+              }
           }}
           onStaffUpdate={handleStaffUpdate}
           onViewAttendance={handleViewAttendance}

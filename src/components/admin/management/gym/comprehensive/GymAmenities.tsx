@@ -316,7 +316,7 @@ const GymAmenities: React.FC<GymAmenitiesProps> = ({ gymId, showCompletionIndica
         amenities: amenityData,
       });
     } catch (error) {
-      console.error("Failed to update amenities:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to update amenities:", error);
       // Revert local state on error
       if (gymData?.data?.amenities) {
         const revertedAmenities: GymAmenity[] = gymData.data.amenities.map(

@@ -15,7 +15,7 @@ type GymCardProps = {
 export default function GymCard({
   gym,
   showJoinButton = false,
-  onJoin = (id) => console.log("Join gym", id),
+  onJoin = (id) => ,
 }: GymCardProps) {
   return (
     <div className="flex items-start space-x-4 p-4 border rounded-lg hover:shadow-lg transition-shadow">

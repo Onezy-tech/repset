@@ -61,7 +61,7 @@ export function useGymAccess({
     }
 
     if (gymError) {
-      console.error("Error checking gym access:", gymError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking gym access:", gymError);
 
       // Provide user-friendly error messages for timeouts
       let errorMessage = gymError.message || "Failed to fetch gym information";

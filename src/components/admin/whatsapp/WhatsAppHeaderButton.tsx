@@ -89,7 +89,7 @@ export default function WhatsAppHeaderButton({
                 });
             }
         } catch (error) {
-            console.error('Error checking WhatsApp status:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error checking WhatsApp status:', error);
         } finally {
             setIsManuallyChecking(false);
         }

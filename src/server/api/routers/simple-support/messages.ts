@@ -105,7 +105,7 @@ export const simpleMessagesRouter = router({
           });
         } catch (error) {
           // Don't fail the request if real-time notification fails
-          console.error('Failed to send real-time notification:', error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send real-time notification:', error);
         }
 
         return {
@@ -121,7 +121,7 @@ export const simpleMessagesRouter = router({
         };
       } catch (error) {
         if (error instanceof TRPCError) throw error;
-        console.error("Error sending message:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error sending message:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to send message",
@@ -206,7 +206,7 @@ export const simpleMessagesRouter = router({
         };
       } catch (error) {
         if (error instanceof TRPCError) throw error;
-        console.error("Error fetching messages:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching messages:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch messages",
@@ -279,7 +279,7 @@ export const simpleMessagesRouter = router({
           })),
         };
       } catch (error) {
-        console.error("Error fetching recent messages:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching recent messages:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch recent messages",

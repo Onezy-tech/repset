@@ -8,7 +8,7 @@ import { Context } from "../trpc";
 // Simple logger for this module
 const logger = {
     error: (message: string, details?: any) => {
-        console.error(`[RoleMiddlewareFactory] ${message}`, details);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[RoleMiddlewareFactory] ${message}`, details);
     }
 };
 
@@ -579,6 +579,5 @@ export class RoleMiddlewareFactory {
         // For now, return a placeholder
         return 'unknown';
     }
-
 
 }

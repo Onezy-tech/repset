@@ -56,13 +56,10 @@ export class SecurityMonitoringService {
      */
     async initialize(): Promise<void> {
         if (this.isInitialized) {
-            console.warn('Security monitoring service is already initialized');
             return;
         }
 
         try {
-            console.log('Initializing security monitoring service...');
-
             // Configure threat detection rules
             this.configureThreatDetection();
 
@@ -75,9 +72,8 @@ export class SecurityMonitoringService {
             this.startPeriodicTasks();
 
             this.isInitialized = true;
-            console.log('Security monitoring service initialized successfully');
-        } catch (error) {
-            console.error('Failed to initialize security monitoring service:', error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to initialize security monitoring service:', error);
             throw error;
         }
     }
@@ -87,8 +83,6 @@ export class SecurityMonitoringService {
      */
     async shutdown(): Promise<void> {
         if (!this.isInitialized) return;
-
-        console.log('Shutting down security monitoring service...');
 
         // Stop real-time monitoring
         securityEventStream.stopProcessing();
@@ -100,8 +94,7 @@ export class SecurityMonitoringService {
         }
 
         this.isInitialized = false;
-        console.log('Security monitoring service shut down');
-    }
+        }
 
     /**
      * Process a security event through the monitoring pipeline
@@ -109,7 +102,6 @@ export class SecurityMonitoringService {
      */
     async processSecurityEvent(event: SecurityAuditEvent): Promise<void> {
         if (!this.isInitialized) {
-            console.warn('Security monitoring service not initialized, skipping event processing');
             return;
         }
 
@@ -133,7 +125,7 @@ export class SecurityMonitoringService {
                 await this.checkAlertingConditions(event);
             }
         } catch (error) {
-            console.error('Error processing security event:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error processing security event:', error);
             // Don't throw - monitoring should not break the main application flow
         }
     }
@@ -178,8 +170,7 @@ export class SecurityMonitoringService {
         // Reconfigure threat detection rules
         this.configureThreatDetection();
 
-        console.log('Security monitoring configuration updated');
-    }
+        }
 
     /**
      * Get security dashboard metrics
@@ -236,8 +227,7 @@ export class SecurityMonitoringService {
      */
     private startRealTimeMonitoring(): void {
         securityEventStream.startProcessing();
-        console.log('Real-time security monitoring started');
-    }
+        }
 
     /**
      * Start periodic monitoring tasks
@@ -248,12 +238,11 @@ export class SecurityMonitoringService {
             try {
                 await this.runPeriodicChecks();
             } catch (error) {
-                console.error('Error in periodic security monitoring:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in periodic security monitoring:', error);
             }
         }, 5 * 60 * 1000); // 5 minutes
 
-        console.log('Periodic security monitoring tasks started');
-    }
+        }
 
     /**
      * Run periodic security checks

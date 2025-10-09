@@ -1367,8 +1367,6 @@ export const enhancedStaffRouter = router({
             );
         }),
 
-
-
     // Attendance reporting
     generateAttendanceReport: protectedProcedure
         .input(z.object({
@@ -1962,8 +1960,6 @@ export const enhancedStaffRouter = router({
                         throw new AuthenticationError("User not authenticated");
                     }
 
-                    console.log('🔍 Checking for staff users without profiles...');
-
                     // Find all users with STAFF role who don't have a StaffProfile
                     const staffUsersWithoutProfile = await ctx.prisma.user.findMany({
                         where: {
@@ -1985,12 +1981,10 @@ export const enhancedStaffRouter = router({
                         }
                     });
 
-                    console.log(`Found ${staffUsersWithoutProfile.length} staff users without profiles`);
-
                     const createdProfiles: { email: string; name: string | null; employeeId: string; profileId: string; }[] = [];
 
                     for (const user of staffUsersWithoutProfile) {
-                        console.log(`Creating staff profile for: ${user.email} (${user.name || 'No Name'})`);
+                        `);
 
                         const employeeId = `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
 
@@ -2037,8 +2031,7 @@ export const enhancedStaffRouter = router({
                             profileId: staffProfile.id
                         });
 
-                        console.log(`✅ Created staff profile for ${user.email} with ID: ${employeeId}`);
-                    }
+                        }
 
                     // Get summary of all staff profiles
                     const allStaffProfiles = await ctx.prisma.staffProfile.findMany({
@@ -2046,8 +2039,6 @@ export const enhancedStaffRouter = router({
                             user: true
                         }
                     });
-
-                    console.log('🎉 All staff profiles created successfully!');
 
                     return createApiResponse({
                         createdProfiles,
@@ -2080,8 +2071,6 @@ export const enhancedStaffRouter = router({
                         throw new AuthenticationError("User not authenticated");
                     }
 
-                    console.log('🔍 Syncing staff profiles with missing data...');
-
                     // Find all staff profiles that need updates
                     const staffProfilesToUpdate = await ctx.prisma.staffProfile.findMany({
                         where: {
@@ -2097,12 +2086,10 @@ export const enhancedStaffRouter = router({
                         }
                     });
 
-                    console.log(`Found ${staffProfilesToUpdate.length} staff profiles to sync`);
-
                     const updatedProfiles = [];
 
                     for (const profile of staffProfilesToUpdate) {
-                        console.log(`Syncing staff profile for: ${(profile as any).user?.email} (${(profile as any).user?.name || 'No Name'})`);
+                        .user?.email} (${(profile as any).user?.name || 'No Name'})`);
 
                         // Generate employee ID if missing
                         const employeeId = profile.employeeId || `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
@@ -2155,7 +2142,7 @@ export const enhancedStaffRouter = router({
                             profileId: profile.id
                         });
 
-                        console.log(`✅ Synced staff profile for ${(profile as any).user?.email} with Employee ID: ${employeeId}`);
+                        .user?.email} with Employee ID: ${employeeId}`);
                     }
 
                     // Get summary of all staff profiles after sync
@@ -2164,8 +2151,6 @@ export const enhancedStaffRouter = router({
                             user: true
                         }
                     });
-
-                    console.log('🎉 Staff profile data synchronized successfully!');
 
                     return createApiResponse({
                         updatedProfiles,
@@ -2197,8 +2182,6 @@ export const enhancedStaffRouter = router({
                     if (!ctx.user) {
                         throw new AuthenticationError("User not authenticated");
                     }
-
-                    console.log('🔍 Validating staff profile data integrity...');
 
                     // Check for users with staff roles but no profiles
                     const usersWithoutProfiles = await ctx.prisma.user.findMany({
@@ -2278,8 +2261,6 @@ export const enhancedStaffRouter = router({
                         },
                         checkedAt: new Date()
                     };
-
-                    console.log(`📊 Integrity check completed: ${integrityReport.summary.totalIssues} issues found`);
 
                     return createApiResponse(
                         integrityReport,

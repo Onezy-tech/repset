@@ -214,7 +214,7 @@ function getRecoveryActions(error: any, context: SalaryErrorContext, errorInfo: 
 export function logSalaryError(error: any, context: SalaryErrorContext) {
     const salaryError = categorizeSalaryError(error, context);
 
-    console.error(`[SALARY_ERROR] ${context.operation}:`, {
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[SALARY_ERROR] ${context.operation}:`, {
         context,
         error: salaryError,
         originalError: error,

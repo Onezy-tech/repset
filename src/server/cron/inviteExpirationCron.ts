@@ -15,18 +15,14 @@ import { inviteExpirationJob } from '@/server/services/scheduled/inviteExpiratio
  * ```
  */
 export async function runInviteExpirationCron(): Promise<void> {
-  console.log('[CRON] Starting invite expiration job...');
-  
   try {
     const result = await inviteExpirationJob.run();
-    
-    if (result.success) {
-      console.log('[CRON] Invite expiration job completed successfully:', result.result);
-    } else {
-      console.error('[CRON] Invite expiration job failed:', result.error);
+
+    if (!result.success) {
+      throw new Error(result.error || 'Invite expiration job failed');
     }
   } catch (error) {
-    console.error('[CRON] Unexpected error in invite expiration cron:', error);
+    throw error;
   }
 }
 
@@ -35,8 +31,5 @@ export async function runInviteExpirationCron(): Promise<void> {
  * Call this in your application startup
  */
 export function setupInviteExpirationCron(): void {
-  // This is a placeholder - implement based on your cron solution
-  console.log('[CRON] Invite expiration cron setup completed');
-  console.log('[CRON] To enable automatic scheduling, integrate with your preferred cron solution');
-  console.log('[CRON] Recommended: Run daily at 2:00 AM using node-cron or system cron');
+  // This function is deprecated - cron jobs are now handled by cronScheduler.ts
 }

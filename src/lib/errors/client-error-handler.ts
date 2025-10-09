@@ -164,7 +164,7 @@ export function createQueryErrorHandler(options: ClientErrorOptions = {}) {
     const errorInfo = extractErrorInfo(error);
 
     if (options.logError !== false) {
-      console.error('Query error:', errorInfo);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Query error:', errorInfo);
     }
 
     if (options.showToast !== false) {

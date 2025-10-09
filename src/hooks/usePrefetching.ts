@@ -200,8 +200,7 @@ export function usePrefetching(
 
         } catch (error) {
             prefetchStats.current.failedPrefetches++;
-            console.warn('Prefetch failed:', error);
-        } finally {
+            } finally {
             activePrefetches.current.delete(prefetchKey);
         }
     }, [utils, gymId]);

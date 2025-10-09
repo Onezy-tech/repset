@@ -345,8 +345,7 @@ export const trackExerciseView = (exerciseId: string, exerciseName: string, user
     try {
         if (!userActivityTracker || typeof userActivityTracker.trackExerciseInteraction !== 'function') {
             if (process.env.NODE_ENV === 'development') {
-                console.warn('[Monitoring] UserActivityTracker not available for exercise view tracking');
-            }
+                }
             return;
         }
 
@@ -360,8 +359,7 @@ export const trackExerciseView = (exerciseId: string, exerciseName: string, user
         });
     } catch (error) {
         if (process.env.NODE_ENV === 'development') {
-            console.warn('[Monitoring] Failed to track exercise view:', error);
-        }
+            }
     }
 };
 
@@ -369,8 +367,7 @@ export const trackExerciseFavorite = (exerciseId: string, exerciseName: string, 
     try {
         if (!userActivityTracker || typeof userActivityTracker.trackExerciseInteraction !== 'function') {
             if (process.env.NODE_ENV === 'development') {
-                console.warn('[Monitoring] UserActivityTracker not available for exercise favorite tracking');
-            }
+                }
             return;
         }
 
@@ -383,8 +380,7 @@ export const trackExerciseFavorite = (exerciseId: string, exerciseName: string, 
         });
     } catch (error) {
         if (process.env.NODE_ENV === 'development') {
-            console.warn('[Monitoring] Failed to track exercise favorite:', error);
-        }
+            }
     }
 };
 
@@ -397,8 +393,7 @@ export const trackFilterApplication = (
     try {
         if (!userActivityTracker || typeof userActivityTracker.trackFilterUsage !== 'function') {
             if (process.env.NODE_ENV === 'development') {
-                console.warn('[Monitoring] UserActivityTracker not available for filter tracking');
-            }
+                }
             return;
         }
 
@@ -412,8 +407,7 @@ export const trackFilterApplication = (
         });
     } catch (error) {
         if (process.env.NODE_ENV === 'development') {
-            console.warn('[Monitoring] Failed to track filter application:', error);
-        }
+            }
     }
 };
 
@@ -421,8 +415,7 @@ export const trackSearchQuery = (query: string, resultCount: number, userId: str
     try {
         if (!userActivityTracker || typeof userActivityTracker.trackSearch !== 'function') {
             if (process.env.NODE_ENV === 'development') {
-                console.warn('[Monitoring] UserActivityTracker not available for search tracking');
-            }
+                }
             return;
         }
 
@@ -435,7 +428,6 @@ export const trackSearchQuery = (query: string, resultCount: number, userId: str
         });
     } catch (error) {
         if (process.env.NODE_ENV === 'development') {
-            console.warn('[Monitoring] Failed to track search query:', error);
-        }
+            }
     }
 };

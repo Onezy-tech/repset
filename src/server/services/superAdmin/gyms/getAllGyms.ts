@@ -156,7 +156,7 @@ export async function getAllGyms(options: GetAllGymsOptions = {}) {
       },
     };
   } catch (error) {
-    console.error("Error fetching gyms:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching gyms:", error);
     throw new Error("Failed to fetch gyms");
   }
 }

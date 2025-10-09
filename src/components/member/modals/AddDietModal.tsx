@@ -41,7 +41,6 @@ export default function AddDietModal({ isOpen, onClose }: AddDietModalProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Diet plan data:', formData);
     onClose();
   };
 

@@ -113,7 +113,7 @@ export class PaymentAuditService {
 
             return auditLog.id;
         } catch (error) {
-            console.error('Failed to log payment audit event:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log payment audit event:', error);
             // Don't throw - audit logging should not break payment flow
             return '';
         }
@@ -495,7 +495,7 @@ export class PaymentAuditService {
                 }
             });
         } catch (error) {
-            console.error('Failed to create security audit log:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create security audit log:', error);
             // Don't throw - this is a secondary logging mechanism
         }
     }

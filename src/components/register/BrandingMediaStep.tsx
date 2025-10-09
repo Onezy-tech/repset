@@ -101,7 +101,7 @@ export default function BrandingMediaStep({
             toast.success("Logo uploaded successfully!");
           }
         } catch (error: any) {
-          console.error("Logo upload error:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Logo upload error:", error);
           toast.error(
             `Logo upload failed: ${error.message || "Unknown error"}`
           );
@@ -126,7 +126,7 @@ export default function BrandingMediaStep({
             toast.success("Cover image uploaded successfully!");
           }
         } catch (error: any) {
-          console.error("Cover upload error:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Cover upload error:", error);
           toast.error(
             `Cover image upload failed: ${error.message || "Unknown error"}`
           );
@@ -169,7 +169,7 @@ export default function BrandingMediaStep({
             toast.success(`${res.length} image(s) uploaded successfully!`);
           }
         } catch (error: any) {
-          console.error("Gallery upload error:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Gallery upload error:", error);
           toast.error(
             `Gallery upload failed: ${error.message || "Unknown error"}`
           );

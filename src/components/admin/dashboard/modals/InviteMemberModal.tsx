@@ -351,7 +351,7 @@ export default function InviteMemberModal({
         startDate: new Date(formData.startDate),
       };
 
-      console.log("📤 Sending inviteData to backend:", JSON.stringify(inviteData, null, 2));
+      );
       await createInviteMutation.mutateAsync(inviteData);
     } catch (error) {
 

@@ -37,7 +37,7 @@ export function useMeasurements(
       enabled: options?.enabled !== false && !!memberProfileId,
       retry: 3,
       onError: (err: any) => {
-        console.error('Error loading measurements:', err);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error loading measurements:', err);
         const errorMessage = err?.message || 'Failed to load measurements. Please try again.';
         showErrorToast('Error', errorMessage);
       },
@@ -91,7 +91,7 @@ export function useLatestMeasurements(
       enabled: options?.enabled !== false && !!memberProfileId && typeCodes.length > 0,
       retry: 3,
       onError: (err: any) => {
-        console.error('Error loading latest measurements:', err);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error loading latest measurements:', err);
         const errorMessage = err?.message || 'Failed to load latest measurements. Please try again.';
         showErrorToast('Error', errorMessage);
       },
@@ -171,7 +171,7 @@ export function useCreateBulkMeasurements() {
       await utils.memberProfile.invalidate();
     },
     onError: (err: any) => {
-      console.error('Error creating bulk measurements:', err);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error creating bulk measurements:', err);
       const errorMessage = err?.message || 'Failed to add measurements. Please try again.';
       showErrorToast('Error', errorMessage);
     },
@@ -225,7 +225,7 @@ export function useDeleteMeasurement() {
       await utils.memberProfile.invalidate();
     },
     onError: (err: any) => {
-      console.error('Error deleting measurement:', err);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error deleting measurement:', err);
       const errorMessage = err?.message || 'Failed to delete measurement. Please try again.';
       showErrorToast('Error', errorMessage);
     },

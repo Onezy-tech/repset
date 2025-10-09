@@ -265,22 +265,14 @@ export async function exampleUsage(prisma: PrismaClient, razorpayService: Razorp
             type: 'card',
             token: 'token_123'
         });
-        console.log('Payment method created:', paymentMethodResult);
-
         // Example 2: Validate customer integrity
         const integrityResult = await enhancedService.validateCustomerIntegrity('user-123');
-        console.log('Customer integrity:', integrityResult);
-
         // Example 3: Generate health report
         const healthReport = await enhancedService.generateCustomerHealthReport();
-        console.log('Health report:', healthReport);
-
         // Example 4: Bulk sync customers
         const bulkSyncResult = await enhancedService.performBulkCustomerSync(['user-123', 'user-456']);
-        console.log('Bulk sync result:', bulkSyncResult);
-
-    } catch (error) {
-        console.error('Example usage failed:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Example usage failed:', error);
     }
 }
 

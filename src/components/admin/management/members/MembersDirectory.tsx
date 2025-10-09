@@ -71,8 +71,6 @@ interface PaymentSummary {
   method?: string;
 }
 
-
-
 interface MembersDirectoryProps {
   filters: any;
   onMemberSelect: (memberId: string) => void;
@@ -118,8 +116,7 @@ function generateMemberTags(apiMember: any): string[] {
     }
   } catch (error) {
     // Silently handle any errors in tag generation
-    console.warn('Error generating member tags:', error);
-  }
+    }
 
   return tags;
 }
@@ -515,8 +512,6 @@ export default function MembersDirectory({
         name: member.name,
         phone: member.phone,
       }));
-
-
 
     return result;
   }, [allMembers, selectedMembers]);

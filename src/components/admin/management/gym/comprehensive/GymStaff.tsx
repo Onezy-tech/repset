@@ -15,8 +15,6 @@ interface GymStaffProps {
   gymId: string;
 }
 
-
-
 interface StaffStats {
   totalStaff: number;
   activeStaff: number;
@@ -26,8 +24,6 @@ interface StaffStats {
   adminCount: number;
   staffCount: number;
 }
-
-
 
 export default function GymStaff({ gymId }: GymStaffProps) {
   const [filters, setFilters] = useState<StaffFilters>({
@@ -470,8 +466,7 @@ export default function GymStaff({ gymId }: GymStaffProps) {
             onClearFilters={clearFilters}
             onInviteStaff={() => {
               // TODO: Implement invite staff functionality
-              console.log('Invite staff clicked');
-            }}
+              }}
           />
         )}
 

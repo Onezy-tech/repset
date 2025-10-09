@@ -31,7 +31,7 @@ export async function getUserByClerkId(clerkId: string) {
 
     return user;
   } catch (error) {
-    console.error("Error fetching user from database:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching user from database:", error);
     return null;
   }
 }
@@ -47,7 +47,7 @@ export async function getAdminProfileFromClerkId(userId: string) {
 
     try {
       if (!user) {
-        console.error("User not found for ID:", userId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("User not found for ID:", userId);
         return null;
       }
       const adminProfile = await prisma.adminProfile.findUnique({
@@ -76,7 +76,7 @@ export async function getMemberProfileFromClerkId(userId: string) {
     });
 
     if (!user) {
-      console.error("User not found for ID:", userId);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("User not found for ID:", userId);
       return null;
     }
 
@@ -86,7 +86,7 @@ export async function getMemberProfileFromClerkId(userId: string) {
 
     return memberProfile;
   } catch (error) {
-    console.error("Error fetching member profile:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching member profile:", error);
     return null;
   }
 }
@@ -101,7 +101,7 @@ export async function getStaffProfileFromClerkId(userId: string) {
     });
 
     if (!user) {
-      console.error("User not found for ID:", userId);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("User not found for ID:", userId);
       return null;
     }
 
@@ -111,7 +111,7 @@ export async function getStaffProfileFromClerkId(userId: string) {
 
     return staffProfile;
   } catch (error) {
-    console.error("Error fetching staff profile:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching staff profile:", error);
     return null;
   }
 }
@@ -174,7 +174,7 @@ export async function checkForPendingInvitations(
 
     return null;
   } catch (error) {
-    console.error("Error checking for invitations:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking for invitations:", error);
     return null;
   }
 }
@@ -250,7 +250,7 @@ export async function verifyUserGymAccess(
       userRole: userRole,
     };
   } catch (error) {
-    console.error("Error verifying user gym access:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error verifying user gym access:", error);
     return {
       isAuthorized: false,
       error: "Internal server error",
@@ -366,7 +366,7 @@ export async function getUserProfilesAndRoles(clerkUserId: string) {
 
     return user;
   } catch (error) {
-    console.error("Error fetching user profiles and roles:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching user profiles and roles:", error);
     return null;
   }
 }

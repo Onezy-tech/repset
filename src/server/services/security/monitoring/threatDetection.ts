@@ -101,18 +101,9 @@ export class ThreatDetectionEngine {
                     maxConfidence = Math.max(maxConfidence, result.confidence);
 
                     // Log the detection
-                    console.log(`[THREAT DETECTION] Rule "${rule.name}" triggered:`, {
-                        event: {
-                            userId: event.userId,
-                            action: event.action,
-                            resource: event.resource
-                        },
-                        confidence: result.confidence,
-                        reason: result.reason
-                    });
-                }
+                    }
             } catch (error) {
-                console.error(`Error evaluating threat detection rule ${rule.id}:`, error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error evaluating threat detection rule ${rule.id}:`, error);
             }
         }
 

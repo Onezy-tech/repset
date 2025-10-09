@@ -171,8 +171,8 @@ export async function updateGym(
     // Clean up old images asynchronously (don't wait for completion)
     if (imagesToCleanup.length > 0) {
       Promise.all(imagesToCleanup.map(url => deleteFileByUrl(url)))
-        .then(() => console.log('Old gym images cleaned up successfully'))
-        .catch(error => console.error('Error cleaning up old gym images:', error));
+        .then(() => )
+        .catch(error => process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error cleaning up old gym images:', error));
     }
 
     return updatedGym;
@@ -192,7 +192,7 @@ export async function updateGym(
     }
 
     // Generic error handling
-    console.error('Error updating gym:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating gym:', error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "Failed to update gym. Please try again."

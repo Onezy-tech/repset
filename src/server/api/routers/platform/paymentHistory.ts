@@ -181,7 +181,7 @@ export const paymentHistoryRouter = router({
                     },
                 };
             } catch (error) {
-                console.error("Failed to get payment history:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to get payment history:", error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "Failed to retrieve payment history",
@@ -246,7 +246,7 @@ export const paymentHistoryRouter = router({
                     },
                 };
             } catch (error) {
-                console.error("Failed to get invoice history:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to get invoice history:", error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "Failed to retrieve invoice history",
@@ -308,7 +308,7 @@ export const paymentHistoryRouter = router({
                     data: payment,
                 };
             } catch (error) {
-                console.error("Failed to get payment details:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to get payment details:", error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "Failed to retrieve payment details",
@@ -353,7 +353,7 @@ export const paymentHistoryRouter = router({
                     },
                 };
             } catch (error) {
-                console.error("Failed to get invoice PDF:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to get invoice PDF:", error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "Failed to retrieve invoice PDF",
@@ -395,7 +395,7 @@ export const paymentHistoryRouter = router({
                     },
                 };
             } catch (error) {
-                console.error("Failed to resend invoice email:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to resend invoice email:", error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "Failed to resend invoice email",
@@ -439,7 +439,7 @@ export const paymentHistoryRouter = router({
                     },
                 };
             } catch (error) {
-                console.error("Failed to generate invoice:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to generate invoice:", error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "Failed to generate invoice",
@@ -538,7 +538,7 @@ export const paymentHistoryRouter = router({
                     },
                 };
             } catch (error) {
-                console.error("Failed to export payment history:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to export payment history:", error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "Failed to export payment history",

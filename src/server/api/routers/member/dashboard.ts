@@ -3,8 +3,6 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../trpc";
 
-
-
 /**
  * Input validation schemas
  */
@@ -79,7 +77,7 @@ export const memberDashboardRouter = router({
           message: "Today's data fetched successfully",
         } as ApiResponse<typeof todayData>;
       } catch (error) {
-        console.error("Error in getToday:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getToday:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -161,7 +159,7 @@ export const memberDashboardRouter = router({
           message: "Progress data fetched successfully",
         } as ApiResponse<typeof progressData>;
       } catch (error) {
-        console.error("Error in getProgress:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getProgress:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -225,7 +223,7 @@ export const memberDashboardRouter = router({
           message: "Classes data fetched successfully",
         } as ApiResponse<typeof classesData>;
       } catch (error) {
-        console.error("Error in getClasses:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getClasses:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -283,7 +281,7 @@ export const memberDashboardRouter = router({
           message: "Payments data fetched successfully",
         } as ApiResponse<typeof paymentsData>;
       } catch (error) {
-        console.error("Error in getPayments:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getPayments:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -335,7 +333,7 @@ export const memberDashboardRouter = router({
           message: "Support data fetched successfully",
         } as ApiResponse<typeof supportData>;
       } catch (error) {
-        console.error("Error in getSupport:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getSupport:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -374,7 +372,7 @@ export const memberDashboardRouter = router({
           message: "Stats fetched successfully",
         } as ApiResponse<typeof statsData>;
       } catch (error) {
-        console.error("Error in getStats:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getStats:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -432,7 +430,7 @@ export const memberDashboardRouter = router({
           message: "Achievements fetched successfully",
         } as ApiResponse<typeof achievementsData>;
       } catch (error) {
-        console.error("Error in getAchievements:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getAchievements:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -468,7 +466,7 @@ export const memberDashboardRouter = router({
           message: "Attendance stats fetched successfully",
         } as ApiResponse<typeof attendanceStats>;
       } catch (error) {
-        console.error("Error in getAttendanceStats:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getAttendanceStats:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -574,7 +572,7 @@ async function getAttendanceStatsInline(
     subscriptionProgress: totalSubscriptionDays > 0 ? (checkedInDays / totalSubscriptionDays) * 100 : 0,
   };
   } catch (error) {
-    console.error("Error in getAttendanceStatsInline:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getAttendanceStatsInline:", error);
     // Return default values on error
     return {
       todayCheckIn: null,
@@ -636,7 +634,7 @@ async function calculateStreakInline(
 
     return streak;
   } catch (error) {
-    console.error("Error calculating attendance streak:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error calculating attendance streak:", error);
     return 0;
   }
 }

@@ -63,7 +63,7 @@ export class EmailNotificationService {
       });
 
       if (!invite) {
-        console.error('Invitation not found:', data.inviteId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Invitation not found:', data.inviteId);
         return false;
       }
 
@@ -109,7 +109,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send member invitation email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send member invitation email:', error);
       return false;
     }
   }
@@ -138,7 +138,7 @@ export class EmailNotificationService {
       });
 
       if (!invite) {
-        console.error('Staff invite not found:', data.inviteId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Staff invite not found:', data.inviteId);
         return false;
       }
 
@@ -148,8 +148,7 @@ export class EmailNotificationService {
         try {
           employmentDetails = invite.employmentDetails || invite.enhancedEmploymentDetails;
         } catch (error) {
-          console.warn('Failed to parse employment details:', error);
-        }
+          }
       }
 
       const template = staffInvitationTemplate({
@@ -176,7 +175,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send staff invitation email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send staff invitation email:', error);
       return false;
     }
   }
@@ -189,7 +188,7 @@ export class EmailNotificationService {
       });
 
       if (!user) {
-        console.error('User not found:', userId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('User not found:', userId);
         return false;
       }
 
@@ -205,7 +204,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send welcome email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send welcome email:', error);
       return false;
     }
   }
@@ -225,7 +224,7 @@ export class EmailNotificationService {
       });
 
       if (!gym) {
-        console.error('Gym not found:', gymId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Gym not found:', gymId);
         return false;
       }
 
@@ -247,7 +246,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send gym registration notification:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send gym registration notification:', error);
       return false;
     }
   }
@@ -277,7 +276,7 @@ export class EmailNotificationService {
       });
 
       if (!payment || !payment.user) {
-        console.error('Payment or user not found:', paymentId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Payment or user not found:', paymentId);
         return false;
       }
 
@@ -306,7 +305,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send payment confirmation email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send payment confirmation email:', error);
       return false;
     }
   }
@@ -336,7 +335,7 @@ export class EmailNotificationService {
       });
 
       if (!payment || !payment.user) {
-        console.error('Payment or user not found:', paymentId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Payment or user not found:', paymentId);
         return false;
       }
 
@@ -361,7 +360,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send payment failed email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send payment failed email:', error);
       return false;
     }
   }
@@ -373,10 +372,9 @@ export class EmailNotificationService {
   }): Promise<boolean> {
     try {
       // TODO: Re-enable when classRegistration model is available
-      console.log('Class booking confirmation disabled - model not available');
       return false;
     } catch (error) {
-      console.error('Failed to send class booking confirmation:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send class booking confirmation:', error);
       return false;
     }
   }
@@ -415,7 +413,7 @@ export class EmailNotificationService {
       });
 
       if (!assignment) {
-        console.error('Staff role assignment not found');
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Staff role assignment not found');
         return false;
       }
 
@@ -435,7 +433,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send staff role assignment email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send staff role assignment email:', error);
       return false;
     }
   }
@@ -459,7 +457,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send contact form submission:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send contact form submission:', error);
       return false;
     }
   }
@@ -493,7 +491,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send member invite reminder email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send member invite reminder email:', error);
       return false;
     }
   }
@@ -525,7 +523,7 @@ export class EmailNotificationService {
       });
 
       if (!invoice || !invoice.user) {
-        console.error('Invoice or user not found:', invoiceId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Invoice or user not found:', invoiceId);
         return false;
       }
 
@@ -570,7 +568,7 @@ export class EmailNotificationService {
 
       return success;
     } catch (error) {
-      console.error('Failed to send invoice email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send invoice email:', error);
       return false;
     }
   }
@@ -593,7 +591,7 @@ export class EmailNotificationService {
       });
 
       if (!user) {
-        console.error('User not found:', data.userId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('User not found:', data.userId);
         return false;
       }
 
@@ -616,7 +614,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send renewal confirmation email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send renewal confirmation email:', error);
       return false;
     }
   }
@@ -639,7 +637,7 @@ export class EmailNotificationService {
       });
 
       if (!user) {
-        console.error('User not found:', data.userId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('User not found:', data.userId);
         return false;
       }
 
@@ -662,7 +660,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send payment failure notification:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send payment failure notification:', error);
       return false;
     }
   }
@@ -711,7 +709,7 @@ export class EmailNotificationService {
       }
 
       if (!subscription || !user || !subscription.currentPeriodEnd) {
-        console.error('Subscription or user not found:', subscriptionId);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Subscription or user not found:', subscriptionId);
         return false;
       }
 
@@ -735,7 +733,7 @@ export class EmailNotificationService {
         text: template.text,
       });
     } catch (error) {
-      console.error('Failed to send subscription expiry reminder:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send subscription expiry reminder:', error);
       return false;
     }
   }
@@ -784,12 +782,12 @@ export class EmailNotificationService {
             results.failed++;
           }
         } catch (error) {
-          console.error(`Failed to send email to ${user.email}:`, error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Failed to send email to ${user.email}:`, error);
           results.failed++;
         }
       }
     } catch (error) {
-      console.error('Failed to send bulk notification:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send bulk notification:', error);
     }
 
     return results;
@@ -820,11 +818,11 @@ export class EmailNotificationService {
           results.whatsappReason = whatsappResult.reason;
         }
       } catch (error) {
-        console.error('WhatsApp invitation service error (non-critical):', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp invitation service error (non-critical):', error);
         results.whatsappReason = 'service_error';
       }
     } catch (error) {
-      console.error('Enhanced member invitation error:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Enhanced member invitation error:', error);
     }
 
     return results;
@@ -854,11 +852,11 @@ export class EmailNotificationService {
           results.whatsappReason = whatsappResult.reason;
         }
       } catch (error) {
-        console.error('WhatsApp invitation service error (non-critical):', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp invitation service error (non-critical):', error);
         results.whatsappReason = 'service_error';
       }
     } catch (error) {
-      console.error('Enhanced staff invitation error:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Enhanced staff invitation error:', error);
     }
 
     return results;

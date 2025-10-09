@@ -109,7 +109,7 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
             };
           });
         } catch (error) {
-          console.error('Failed to parse working hours:', error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to parse working hours:', error);
         }
       } else if (Array.isArray(gym.workingHours)) {
         gym.workingHours.forEach((hour: WorkingHour) => {
@@ -222,7 +222,7 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
             };
           });
         } catch (error) {
-          console.error('Failed to parse working hours:', error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to parse working hours:', error);
         }
       } else if (Array.isArray(gym.workingHours)) {
         gym.workingHours.forEach((hour: WorkingHour) => {

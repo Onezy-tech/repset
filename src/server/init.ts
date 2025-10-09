@@ -3,6 +3,9 @@
  * This file is imported when the server starts to set up background jobs and services
  */
 
+import { logger } from '@/lib/logger';
+import { initializeCronJobs } from './cron/cronScheduler';
+
 let initialized = false;
 
 export function initializeServer() {
@@ -10,15 +13,26 @@ export function initializeServer() {
         return;
     }
 
-    console.log('🚀 Initializing server background services...');
+    logger.info('🚀 Initializing server background services...');
 
     try {
+        // Initialize cron jobs
+        const shouldRunCronJobs = process.env.NODE_ENV === 'production' ||
+            process.env.ENABLE_CRON_JOBS === 'true';
+
+        if (shouldRunCronJobs) {
+            logger.info('📅 Initializing cron jobs...');
+            initializeCronJobs();
+        } else {
+            logger.info('⏸️  Cron jobs disabled (not in production, set ENABLE_CRON_JOBS=true to enable)');
+        }
+
         // Initialize other services here as needed
-        
+
         initialized = true;
-        console.log('✅ Server initialization completed successfully');
+        logger.info('✅ Server initialization completed successfully');
     } catch (error) {
-        console.error('❌ Server initialization failed:', error);
+        logger.error('❌ Server initialization failed:', error);
         throw error;
     }
 }

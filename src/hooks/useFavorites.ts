@@ -26,7 +26,7 @@ export function useFavorites() {
             // Revert optimistic update on error
             setFavorites(prev => prev.filter(id => id !== exerciseId));
             toast.error("Failed to add to favorites. Please try again.");
-            console.error("Add favorite error:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Add favorite error:", error);
         } finally {
             setIsLoading(false);
         }
@@ -47,7 +47,7 @@ export function useFavorites() {
             // Revert optimistic update on error
             setFavorites(prev => [...prev, exerciseId]);
             toast.error("Failed to remove from favorites. Please try again.");
-            console.error("Remove favorite error:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Remove favorite error:", error);
         } finally {
             setIsLoading(false);
         }
@@ -101,7 +101,7 @@ export function useFavorites() {
             toast.success(`Added ${promises.length} exercises to favorites!`);
         } catch (error) {
             toast.error("Failed to add some exercises to favorites");
-            console.error("Bulk add favorites error:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Bulk add favorites error:", error);
         }
     }, [isFavorite, addFavorite]);
 
@@ -115,7 +115,7 @@ export function useFavorites() {
             toast.success(`Removed ${promises.length} exercises from favorites!`);
         } catch (error) {
             toast.error("Failed to remove some exercises from favorites");
-            console.error("Bulk remove favorites error:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Bulk remove favorites error:", error);
         }
     }, [isFavorite, removeFavorite]);
 

@@ -181,8 +181,7 @@ function ProtectedActionExample() {
             { action: 'calculatePayroll' },
             {
                 onSuccess: () => {
-                    console.log('Payroll calculated successfully');
-                },
+                    },
             }
         );
     };

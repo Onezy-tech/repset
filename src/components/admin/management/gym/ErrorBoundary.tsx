@@ -14,7 +14,7 @@ export class ErrorBoundary extends React.Component<
     return { hasError: true };
   }
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error("Error caught in boundary:", error, info);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error caught in boundary:", error, info);
   }
   render() {
     if (this.state.hasError) {

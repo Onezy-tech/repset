@@ -305,8 +305,7 @@ export function useClientPerformanceMonitoring() {
             // Check if dependencies are available
             if (!metricsCollector || typeof metricsCollector.recordUserActivity !== 'function') {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn('[Monitoring] MetricsCollector not available for page load tracking');
-                }
+                    }
                 return;
             }
 
@@ -320,8 +319,7 @@ export function useClientPerformanceMonitoring() {
                 } catch (logError) {
                     // Logger failed, but don't break the tracking
                     if (process.env.NODE_ENV === 'development') {
-                        console.warn('[Monitoring] Logger failed for slow page load warning:', logError);
-                    }
+                        }
                 }
             }
 
@@ -332,8 +330,7 @@ export function useClientPerformanceMonitoring() {
         } catch (error) {
             // Silently handle errors to prevent breaking the application
             if (process.env.NODE_ENV === 'development') {
-                console.warn('[Monitoring] Failed to track page load:', error);
-            }
+                }
         }
     };
 
@@ -342,8 +339,7 @@ export function useClientPerformanceMonitoring() {
             // Check if dependencies are available
             if (!metricsCollector || typeof metricsCollector.recordUserActivity !== 'function') {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn('[Monitoring] MetricsCollector not available for user interaction tracking');
-                }
+                    }
                 return;
             }
 
@@ -354,8 +350,7 @@ export function useClientPerformanceMonitoring() {
         } catch (error) {
             // Silently handle errors to prevent breaking the application
             if (process.env.NODE_ENV === 'development') {
-                console.warn('[Monitoring] Failed to track user interaction:', error);
-            }
+                }
         }
     };
 

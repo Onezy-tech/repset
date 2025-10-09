@@ -57,19 +57,13 @@ export async function updateGymStatus(data: UpdateGymStatusData) {
     });
 
     // Log the action (you might want to create an audit log table)
-    console.log(
-      `Gym ${gym.name
-      } status changed to ${status} by admin ${adminId}. Reason: ${reason || "No reason provided"
-      }`
-    );
-
     return {
       success: true,
       gym: updatedGym,
       message: `Gym status updated to ${status}`,
     };
   } catch (error) {
-    console.error("Error updating gym status:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error updating gym status:", error);
     throw new Error("Failed to update gym status");
   }
 }
@@ -112,18 +106,13 @@ export async function deleteGym(data: DeleteGymData) {
     });
 
     // Log the action
-    console.log(
-      `Gym ${gym.name} deleted by admin ${adminId}. Reason: ${reason || "No reason provided"
-      }`
-    );
-
     return {
       success: true,
       gym: deletedGym,
       message: "Gym deleted successfully",
     };
   } catch (error) {
-    console.error("Error deleting gym:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error deleting gym:", error);
     throw new Error("Failed to delete gym");
   }
 }
@@ -260,7 +249,7 @@ export async function getGymDetails(gymId: string) {
       },
     };
   } catch (error) {
-    console.error("Error fetching gym details:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching gym details:", error);
     throw new Error("Failed to fetch gym details");
   }
 }

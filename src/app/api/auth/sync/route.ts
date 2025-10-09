@@ -53,7 +53,7 @@ export async function POST() {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error("auth/sync error", err);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("auth/sync error", err);
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }

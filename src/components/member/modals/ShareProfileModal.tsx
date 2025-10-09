@@ -45,7 +45,7 @@ export default function ShareProfileModal({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy: ', err);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to copy: ', err);
       // Fallback for browsers that don't support clipboard API
       try {
         const textArea = document.createElement('textarea');

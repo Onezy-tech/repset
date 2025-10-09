@@ -69,11 +69,6 @@ class TimeoutMonitor {
         // Log in development
         if (process.env.NODE_ENV === 'development') {
             console.group(`🕐 Timeout Event - ${operation}`);
-            console.log('Duration:', `${duration}ms`);
-            console.log('Timeout:', `${timeout}ms`);
-            console.log('Retry Attempt:', retryAttempt);
-            console.log('URL:', url);
-            console.log('Error:', errorMessage);
             console.groupEnd();
         }
 
@@ -88,8 +83,7 @@ class TimeoutMonitor {
                 const recentEvents = storedEvents.slice(-100);
                 localStorage.setItem('timeout-events', JSON.stringify(recentEvents));
             } catch (error) {
-                console.warn('Failed to store timeout event:', error);
-            }
+                }
         }
     }
 
@@ -118,7 +112,7 @@ class TimeoutMonitor {
         this.events.push(event);
 
         if (process.env.NODE_ENV === 'development') {
-            console.log(`✅ Retry Success - ${operation} (attempt ${retryAttempt}, ${duration}ms)`);
+            `);
         }
     }
 

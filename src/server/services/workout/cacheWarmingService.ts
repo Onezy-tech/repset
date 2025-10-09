@@ -95,7 +95,7 @@ export class CacheWarmingService {
 
             this.warmingStats.popularFiltersCount = this.popularFilters.size;
         } catch (error) {
-            console.error('Error tracking filter usage:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error tracking filter usage:', error);
         }
     }
 
@@ -122,7 +122,7 @@ export class CacheWarmingService {
                             await this.warmFilterCombination(filterCombo.filters);
                             successCount++;
                         } catch (error) {
-                            console.error('Failed to warm filter combination:', error);
+                            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to warm filter combination:', error);
                             this.warmingStats.failedWarms++;
                         }
                         warmedCount++;
@@ -143,7 +143,7 @@ export class CacheWarmingService {
             this.warmingStats.lastWarmingRun = new Date();
 
         } catch (error) {
-            console.error('Error during cache warming:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during cache warming:', error);
         } finally {
             this.isWarming = false;
         }
@@ -219,7 +219,7 @@ export class CacheWarmingService {
             // Execute prefetching in parallel but don't wait for completion
             Promise.allSettled(prefetchPromises);
         } catch (error) {
-            console.error('Error prefetching adjacent pages:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error prefetching adjacent pages:', error);
         }
     }
 
@@ -241,7 +241,7 @@ export class CacheWarmingService {
 
             return invalidatedCount;
         } catch (error) {
-            console.error('Error invalidating stale data:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error invalidating stale data:', error);
             return 0;
         }
     }

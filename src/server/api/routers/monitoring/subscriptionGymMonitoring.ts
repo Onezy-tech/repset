@@ -10,7 +10,6 @@ import { z } from "zod";
 import { getSubscriptionGymAuditLogger } from "../../../services/monitoring/subscriptionGymAuditLogger";
 import { router, superAdminProcedure } from "../../trpc";
 
-
 /**
  * Input schema for audit log filtering
  */
@@ -64,7 +63,7 @@ export const subscriptionGymMonitoringRouter = router({
                 data: dashboardMetrics
             };
         } catch (error) {
-            console.error('Failed to get dashboard metrics:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get dashboard metrics:', error);
             throw new TRPCError({
                 code: 'INTERNAL_SERVER_ERROR',
                 message: 'Failed to retrieve dashboard metrics'
@@ -85,7 +84,7 @@ export const subscriptionGymMonitoringRouter = router({
                 data: metrics
             };
         } catch (error) {
-            console.error('Failed to get audit metrics:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get audit metrics:', error);
             throw new TRPCError({
                 code: 'INTERNAL_SERVER_ERROR',
                 message: 'Failed to retrieve audit metrics'
@@ -113,7 +112,7 @@ export const subscriptionGymMonitoringRouter = router({
                     }
                 };
             } catch (error) {
-                console.error('Failed to get audit logs:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get audit logs:', error);
                 throw new TRPCError({
                     code: 'INTERNAL_SERVER_ERROR',
                     message: 'Failed to retrieve audit logs'
@@ -134,7 +133,7 @@ export const subscriptionGymMonitoringRouter = router({
                 data: activeAlerts
             };
         } catch (error) {
-            console.error('Failed to get active alerts:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get active alerts:', error);
             throw new TRPCError({
                 code: 'INTERNAL_SERVER_ERROR',
                 message: 'Failed to retrieve active alerts'
@@ -203,7 +202,7 @@ export const subscriptionGymMonitoringRouter = router({
                     data: successRates
                 };
             } catch (error) {
-                console.error('Failed to get success rates by plan:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get success rates by plan:', error);
                 throw new TRPCError({
                     code: 'INTERNAL_SERVER_ERROR',
                     message: 'Failed to retrieve success rates by plan'
@@ -296,7 +295,7 @@ export const subscriptionGymMonitoringRouter = router({
                     }
                 };
             } catch (error) {
-                console.error('Failed to get trial conversion metrics:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get trial conversion metrics:', error);
                 throw new TRPCError({
                     code: 'INTERNAL_SERVER_ERROR',
                     message: 'Failed to retrieve trial conversion metrics'
@@ -396,7 +395,7 @@ export const subscriptionGymMonitoringRouter = router({
                     }
                 };
             } catch (error) {
-                console.error('Failed to get payment metrics:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get payment metrics:', error);
                 throw new TRPCError({
                     code: 'INTERNAL_SERVER_ERROR',
                     message: 'Failed to retrieve payment metrics'
@@ -417,7 +416,7 @@ export const subscriptionGymMonitoringRouter = router({
                 message: 'Audit metrics reset successfully'
             };
         } catch (error) {
-            console.error('Failed to reset metrics:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to reset metrics:', error);
             throw new TRPCError({
                 code: 'INTERNAL_SERVER_ERROR',
                 message: 'Failed to reset audit metrics'
@@ -486,7 +485,7 @@ export const subscriptionGymMonitoringRouter = router({
                 }
             };
         } catch (error) {
-            console.error('Failed to get system health:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get system health:', error);
             throw new TRPCError({
                 code: 'INTERNAL_SERVER_ERROR',
                 message: 'Failed to retrieve system health status'

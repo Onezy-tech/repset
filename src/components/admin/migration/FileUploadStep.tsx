@@ -14,10 +14,9 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
   // UploadThing hook for migration files
   const { startUpload, isUploading: uploadThingUploading } = useUploadThing('migrationFiles', {
     onClientUploadComplete: (res) => {
-      console.log('Files uploaded successfully:', res);
-    },
+      },
     onUploadError: (error) => {
-      console.error('Upload failed:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Upload failed:', error);
       toast.error('File upload failed. Please try again.');
     },
   });
@@ -97,7 +96,7 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
         toast.success(`${newFiles.length} file(s) uploaded successfully!`);
       }
     } catch (error) {
-      console.error('Upload error:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Upload error:', error);
       toast.error('Failed to upload files. Please try again.');
     } finally {
       setIsUploading(false);

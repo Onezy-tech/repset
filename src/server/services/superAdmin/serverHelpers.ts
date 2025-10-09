@@ -134,7 +134,7 @@ export async function getSuperAdminDashboardData(): Promise<{
       }
     };
   } catch (error) {
-    console.error('Error fetching SuperAdmin dashboard data:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error fetching SuperAdmin dashboard data:', error);
     return {
       success: false,
       error: 'Failed to fetch dashboard data'

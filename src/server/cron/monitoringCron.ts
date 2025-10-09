@@ -17,11 +17,7 @@ import { ServiceContext } from "@/server/types/serviceContext";
  * ```
  */
 export async function runMonitoringCron(): Promise<void> {
-  console.log("[MONITORING-CRON] Starting monitoring and alerting job...");
-
   try {
-    const startTime = Date.now();
-
     // Create service context for the job (system context)
     const ctx: ServiceContext = {
       prisma,
@@ -32,26 +28,11 @@ export async function runMonitoringCron(): Promise<void> {
     // Process alerts for all gyms
     const alertResult = await alertingSystem.processAlerts(ctx);
 
-    const duration = Date.now() - startTime;
-
-    console.log(`[MONITORING-CRON] Monitoring job completed in ${duration}ms`);
-    console.log(`[MONITORING-CRON] Results:`, {
-      alertsGenerated: alertResult.alertsGenerated,
-      alertsSent: alertResult.alertsSent,
-      errors: alertResult.errors.length,
-    });
-
     if (alertResult.errors.length > 0) {
-      console.error(
-        "[MONITORING-CRON] Errors during monitoring:",
-        alertResult.errors
-      );
+      throw new Error(`Monitoring errors: ${alertResult.errors.join(', ')}`);
     }
   } catch (error) {
-    console.error(
-      "[MONITORING-CRON] Unexpected error in monitoring cron:",
-      error
-    );
+    throw error;
   }
 }
 
@@ -69,11 +50,7 @@ export async function runMonitoringCron(): Promise<void> {
  * ```
  */
 export async function runDailyMonitoringSummary(): Promise<void> {
-  console.log("[MONITORING-CRON] Starting daily monitoring summary...");
-
   try {
-    const startTime = Date.now();
-
     // Create service context for the job (system context)
     const ctx: ServiceContext = {
       prisma,
@@ -87,26 +64,13 @@ export async function runDailyMonitoringSummary(): Promise<void> {
 
     const summary = await metricsTracker.generateDailySummary(ctx, yesterday);
 
-    const duration = Date.now() - startTime;
-
-    console.log(`[MONITORING-CRON] Daily summary completed in ${duration}ms`);
-    console.log(`[MONITORING-CRON] Summary for ${summary.date}:`, summary);
-
     // If there are significant issues, trigger additional alerts
     if (summary.topIssues.length > 0) {
-      console.warn(
-        `[MONITORING-CRON] Daily summary identified ${summary.topIssues.length} issues:`,
-        summary.topIssues
-      );
-
       // Could trigger additional alerting here if needed
       // await alertingSystem.sendDailySummaryAlert(summary);
     }
   } catch (error) {
-    console.error(
-      "[MONITORING-CRON] Unexpected error in daily monitoring summary:",
-      error
-    );
+    throw error;
   }
 }
 
@@ -124,23 +88,13 @@ export async function runDailyMonitoringSummary(): Promise<void> {
  * ```
  */
 export async function runWeeklyMonitoringHealthCheck(): Promise<void> {
-  console.log("[MONITORING-CRON] Starting weekly monitoring health check...");
-
   try {
-    const startTime = Date.now();
-
     // Create service context for the job (system context)
     const ctx: ServiceContext = {
       prisma,
       requestId: `weekly-health-check-${Date.now()}`,
       user: { id: "system" },
     };
-
-    // Get metrics for the past week
-    const weekAgo = new Date();
-    weekAgo.setDate(weekAgo.getDate() - 7);
-
-    const now = new Date();
 
     // Generate summaries for each day of the past week
     const dailySummaries = [];
@@ -152,38 +106,21 @@ export async function runWeeklyMonitoringHealthCheck(): Promise<void> {
         const summary = await metricsTracker.generateDailySummary(ctx, date);
         dailySummaries.push(summary);
       } catch (error) {
-        console.error(
-          `[MONITORING-CRON] Error generating summary for ${
-            date.toISOString().split("T")[0]
-          }:`,
-          error
-        );
+        // Continue with other days if one fails
       }
     }
 
     // Analyze weekly trends
     const weeklyAnalysis = analyzeWeeklyTrends(dailySummaries);
 
-    const duration = Date.now() - startTime;
-
-    console.log(
-      `[MONITORING-CRON] Weekly health check completed in ${duration}ms`
-    );
-    console.log(`[MONITORING-CRON] Weekly analysis:`, weeklyAnalysis);
-
     // Test alerting system
-    console.log("[MONITORING-CRON] Testing alerting system...");
     const testResult = await alertingSystem.sendTestAlert("console");
-    console.log(
-      `[MONITORING-CRON] Alerting system test: ${
-        testResult ? "PASSED" : "FAILED"
-      }`
-    );
+
+    if (!testResult) {
+      throw new Error('Alerting system test failed');
+    }
   } catch (error) {
-    console.error(
-      "[MONITORING-CRON] Unexpected error in weekly health check:",
-      error
-    );
+    throw error;
   }
 }
 
@@ -265,15 +202,15 @@ function analyzeWeeklyTrends(dailySummaries: any[]): {
     secondHalfAcceptanceRate > firstHalfAcceptanceRate + 5
       ? "IMPROVING"
       : secondHalfAcceptanceRate < firstHalfAcceptanceRate - 5
-      ? "DECLINING"
-      : "STABLE";
+        ? "DECLINING"
+        : "STABLE";
 
   const inviteVolumeTrend =
     secondHalfVolume > firstHalfVolume * 1.2
       ? "INCREASING"
       : secondHalfVolume < firstHalfVolume * 0.8
-      ? "DECREASING"
-      : "STABLE";
+        ? "DECREASING"
+        : "STABLE";
 
   // Generate recommendations
   const recommendations: string[] = [];
@@ -324,19 +261,5 @@ function analyzeWeeklyTrends(dailySummaries: any[]): {
  * Call this in your application startup
  */
 export function setupMonitoringCron(): void {
-  console.log("[MONITORING-CRON] Monitoring cron setup completed");
-  console.log("[MONITORING-CRON] Available functions:");
-  console.log(
-    "  - runMonitoringCron(): Regular monitoring and alerting (every 30 minutes)"
-  );
-  console.log(
-    "  - runDailyMonitoringSummary(): Daily summary generation (daily at 1:00 AM)"
-  );
-  console.log(
-    "  - runWeeklyMonitoringHealthCheck(): Weekly health check (weekly on Mondays at 2:00 AM)"
-  );
-  console.log("[MONITORING-CRON] Recommended schedules:");
-  console.log("  - Monitoring: 0,30 * * * * (every 30 minutes)");
-  console.log("  - Daily summary: 0 1 * * * (daily at 1:00 AM)");
-  console.log("  - Weekly health check: 0 2 * * 1 (Mondays at 2:00 AM)");
+  // This function is deprecated - cron jobs are now handled by cronScheduler.ts
 }

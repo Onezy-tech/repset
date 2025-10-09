@@ -53,7 +53,7 @@ export const superAdminGymsRouter = router({
           message: "Gyms fetched successfully",
         };
       } catch (error) {
-        console.error("Error in getAllGyms:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getAllGyms:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch gyms",
@@ -75,7 +75,7 @@ export const superAdminGymsRouter = router({
           message: "Gym details fetched successfully",
         };
       } catch (error) {
-        console.error("Error in getGymDetails:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getGymDetails:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch gym details",
@@ -100,7 +100,7 @@ export const superAdminGymsRouter = router({
           message: result.message,
         };
       } catch (error) {
-        console.error("Error in updateGymStatus:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in updateGymStatus:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message:
@@ -128,7 +128,7 @@ export const superAdminGymsRouter = router({
           message: result.message,
         };
       } catch (error) {
-        console.error("Error in deleteGym:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in deleteGym:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message:

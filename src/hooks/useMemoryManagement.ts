@@ -154,8 +154,7 @@ export const useMemoryManagement = (
       if (typeof window !== 'undefined' && window.URL) {
         // This would need to be coordinated with file attachment cache
         // For now, we'll just log the cleanup
-        console.log(`Memory cleanup completed: ${cleanedCount} items cleaned`);
-      }
+        }
 
       // Force garbage collection if available (development only)
       if (process.env.NODE_ENV === 'development' && (window as any).gc) {
@@ -168,7 +167,7 @@ export const useMemoryManagement = (
       }));
 
     } catch (error) {
-      console.error('Error during memory cleanup:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during memory cleanup:', error);
     } finally {
       setIsCleaningUp(false);
     }

@@ -10,11 +10,10 @@ export function validateUploadThingConfig() {
     .map(([key]) => key);
 
   if (missing.length > 0) {
-    console.error('Missing UploadThing environment variables:', missing);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Missing UploadThing environment variables:', missing);
     return false;
   }
 
-  console.log('UploadThing configuration validated successfully');
   return true;
 }
 

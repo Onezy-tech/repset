@@ -119,7 +119,7 @@ export function useRealtimeSalary(options: UseRealtimeSalaryOptions) {
                             break;
                     }
                 } catch (error) {
-                    console.error('Error parsing WebSocket message:', error);
+                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error parsing WebSocket message:', error);
                 }
             };
 
@@ -173,7 +173,7 @@ export function useRealtimeSalary(options: UseRealtimeSalaryOptions) {
                     lastSyncTimestamp: new Date(),
                 }));
             } catch (error) {
-                console.error('Polling error:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Polling error:', error);
             }
         };
 
@@ -206,7 +206,7 @@ export function useRealtimeSalary(options: UseRealtimeSalaryOptions) {
                 lastSyncTimestamp: new Date(),
             }));
         } catch (error) {
-            console.error('Manual sync error:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Manual sync error:', error);
         }
     }, [gymId, staffId, state.lastSyncTimestamp, utils]);
 
@@ -266,16 +266,13 @@ export function useStaffRealtimeSalary(gymId: string, staffId?: string) {
         enableWebSocket: true,
         onSalaryUpdate: (event) => {
             // Handle staff-specific salary updates
-            console.log('Staff salary update:', event);
-        },
+            },
         onPayrollStatusUpdate: (event) => {
             // Handle payroll status updates
-            console.log('Payroll status update:', event);
-        },
+            },
         onBenefitsUpdate: (event) => {
             // Handle benefits updates
-            console.log('Benefits update:', event);
-        },
+            },
     });
 }
 
@@ -290,15 +287,12 @@ export function useAdminRealtimeSalary(gymId: string) {
         enableWebSocket: true,
         onSalaryUpdate: (event) => {
             // Handle admin dashboard updates
-            console.log('Admin salary update:', event);
-        },
+            },
         onPayrollStatusUpdate: (event) => {
             // Handle payroll status updates
-            console.log('Admin payroll status update:', event);
-        },
+            },
         onSyncRequest: (event) => {
             // Handle sync requests
-            console.log('Salary sync request:', event);
-        },
+            },
     });
 }

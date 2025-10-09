@@ -167,13 +167,8 @@ class ErrorReportingManager {
         component?: string
     ): void {
         console.group(`🚨 Workout Error: ${error.code || 'UNKNOWN'}`);
-        console.error('Error:', error);
-        if (context) console.log('Context:', context);
-        if (errorInfo) console.log('React Error Info:', errorInfo);
-        if (component) console.log('Component:', component);
-        console.log('Error ID:', error.errorId);
-        console.log('Timestamp:', error.timestamp);
-        console.groupEnd();
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error:', error);
+        if (context) if (errorInfo) if (component) console.groupEnd();
     }
 
     private logToStructuredLogger(
@@ -222,13 +217,12 @@ class ErrorReportingManager {
         };
 
         // TODO: Send to remote logging service
-        console.log('Would send to remote service:', payload);
-    }
+        }
 
     private notifyUser(error: WorkoutError): void {
         // In a real application, this might show a toast notification
         if (error.severity === 'HIGH' || error.severity === 'CRITICAL') {
-            console.log(`Would notify user: ${error.getUserMessage()}`);
+            }`);
         }
     }
 }

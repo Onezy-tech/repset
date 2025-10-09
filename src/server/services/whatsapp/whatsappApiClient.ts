@@ -142,7 +142,6 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
         }, { operation: 'getStatus', clientId });
     }
 
-
     /**
      * Disconnect WhatsApp client
      * Requirements: 2.6
@@ -185,11 +184,7 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
             };
 
             // Debug log the request details
-            console.log('WhatsApp API request:', {
-                url: '/send',
-                method: 'POST',
-                body: {
-                    apiKey: 'wsa_' + '*'.repeat(Math.max(0, apiKey.length - 4)),
+            ),
                     clientId: clientId.substring(0, 8) + '...',
                     number: number.replace(/\d(?=\d{2})/g, '*'),
                     message: message.substring(0, 20) + '...'

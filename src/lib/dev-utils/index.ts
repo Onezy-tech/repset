@@ -70,27 +70,22 @@ export class DevEnvironmentManager {
             return;
         }
 
-        console.log('🔧 Initializing development environment utilities...');
-
         // Initialize warning filter and console interceptor
         if (this.config.enableWarningFilter && this.config.enableConsoleInterceptor) {
             createWarningInterceptor();
-            console.log('✅ Warning filter and console interceptor enabled');
-        }
+            }
 
         // Initialize positioning validation
         if (this.config.enablePositioningValidation) {
             this.initializePositioningValidation();
-            console.log('✅ Positioning validation enabled');
-        }
+            }
 
         // Initialize notifications
         if (this.config.enableNotifications) {
             devNotifications.updateConfig({
                 position: this.config.notificationPosition,
             });
-            console.log('✅ Development notifications enabled');
-        }
+            }
 
         // Show initialization notification
         if (this.config.enableNotifications) {
@@ -180,16 +175,10 @@ export class DevEnvironmentManager {
 
         // Validate document positioning
         const positioningIssues = validateDocumentPositioning();
-        console.log(`Found ${positioningIssues.length} positioning issues`);
-
         // Get current notifications
         const notifications = devNotifications.getNotifications();
-        console.log(`${notifications.length} active notifications`);
-
         // Get warning filter status
         const warningGroups = developmentWarningFilter.getGroupedWarnings();
-        console.log(`${warningGroups.size} warning groups`);
-
         console.groupEnd();
 
         // Show summary notification
@@ -206,7 +195,6 @@ export class DevEnvironmentManager {
                             label: 'View Details',
                             handler: () => {
                                 console.group('📋 Development Issues Details');
-                                console.log('Positioning Issues:', positioningIssues);
                                 console.groupEnd();
                             },
                         },

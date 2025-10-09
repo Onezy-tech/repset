@@ -426,8 +426,7 @@ export const clientSideUtils = {
                     body: JSON.stringify({ sessionId, timestamp: Date.now() })
                 });
             } catch (error) {
-                console.warn('Failed to send heartbeat:', error);
-            }
+                }
         };
 
         // Start heartbeat

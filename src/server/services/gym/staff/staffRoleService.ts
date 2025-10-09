@@ -342,8 +342,7 @@ async function logRoleAssignment(
 ): Promise<void> {
     // In a full implementation, this would write to an audit log table
     // For now, we'll just log to console or could use a logging service
-    console.log('Role Assignment:', {
-        timestamp: new Date().toISOString(),
+    .toISOString(),
         staffId: data.staffId,
         gymId: data.gymId,
         roleChange: `${data.oldRole} -> ${data.newRole}`,

@@ -50,7 +50,7 @@ export class AuthErrorBoundary extends Component<Props, State> {
 
         // Log error to console in development
         if (process.env.NODE_ENV === 'development') {
-            console.error('AuthErrorBoundary caught an error:', error, errorInfo);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('AuthErrorBoundary caught an error:', error, errorInfo);
         }
 
         // Call custom error handler if provided

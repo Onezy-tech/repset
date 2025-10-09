@@ -9,15 +9,8 @@ export const createGymRouter = router({
   createMinimal: protectedProcedure
     .input(createMinimalGymInput)
     .mutation(async ({ ctx, input }) => {
-      console.log("Creating minimal gym with input:", {
-        name: input.name,
-        address: input.address,
-        phone: input.phone,
-        email: input.email,
-        hasCoordinates: !!(input.latitude && input.longitude),
+      ,
       });
-      console.log("User context:", { userId: ctx.user?.id });
-
       if (!ctx.user) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
@@ -78,15 +71,6 @@ export const createGymRouter = router({
         const subscriptionValidationService = createSubscriptionValidationService(ctx.prisma);
         const gymCreationPermission = await subscriptionValidationService.validateGymCreation(adminProfile.id);
 
-        console.log("Gym creation permission validation:", {
-          adminProfileId: adminProfile.id,
-          canCreate: gymCreationPermission.canCreate,
-          reason: gymCreationPermission.reason,
-          suggestedAction: gymCreationPermission.suggestedAction,
-          currentGymCount: gymCreationPermission.currentGymCount,
-          gymLimit: gymCreationPermission.gymLimit
-        });
-
         // Handle permission validation results
         if (!gymCreationPermission.canCreate) {
           if (gymCreationPermission.suggestedAction === 'upgrade') {
@@ -128,35 +112,23 @@ export const createGymRouter = router({
           }
         }
 
-        console.log("Pre-creation validation passed, proceeding with gym creation");
-
-      } catch (error) {
+        } catch (error) {
         // If it's already a TRPCError from our validation, re-throw it
         if (error instanceof TRPCError) {
           throw error;
         }
 
         // For unexpected errors, log and provide fallback behavior
-        console.error("Error during pre-creation validation:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error during pre-creation validation:", error);
 
         // In case of validation service error, we still allow creation but log the issue
         // This ensures the system remains functional even if validation fails
-        console.warn("Validation service error - proceeding with gym creation with fallback behavior");
-      }
+        }
 
       const result = await createMinimalGym(
         { prisma: ctx.prisma, user: { id: ctx.user.id } },
         input
       );
-
-      console.log("Minimal gym created successfully:", {
-        gymId: result.gym.id,
-        name: result.gym.name,
-        slug: result.gym.slug,
-        status: result.gym.status,
-        requiresPayment: result.requiresPayment,
-        redirectTo: result.redirectTo
-      });
 
       // Return the enhanced result for tRPC
       return result;
@@ -165,17 +137,6 @@ export const createGymRouter = router({
   createGym: protectedProcedure
     .input(createGymInput)
     .mutation(async ({ ctx, input }) => {
-      console.log("Creating gym with input:", {
-        name: input.name,
-        address: input.address,
-        hasLogo: !!input.logoUrl,
-        hasCover: !!input.coverImageUrl,
-        galleryCount: input.galleryImages?.length || 0,
-        amenitiesCount: input.amenities?.length || 0,
-        workingHoursCount: input.workingHours?.length || 0,
-      });
-      console.log("User context:", { userId: ctx.user?.id });
-
       if (!ctx.user) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
@@ -215,15 +176,6 @@ export const createGymRouter = router({
         const subscriptionValidationService = createSubscriptionValidationService(ctx.prisma);
         const gymCreationPermission = await subscriptionValidationService.validateGymCreation(adminProfile.id);
 
-        console.log("Gym creation permission validation:", {
-          adminProfileId: adminProfile.id,
-          canCreate: gymCreationPermission.canCreate,
-          reason: gymCreationPermission.reason,
-          suggestedAction: gymCreationPermission.suggestedAction,
-          currentGymCount: gymCreationPermission.currentGymCount,
-          gymLimit: gymCreationPermission.gymLimit
-        });
-
         // Handle permission validation results
         if (!gymCreationPermission.canCreate) {
           if (gymCreationPermission.suggestedAction === 'upgrade') {
@@ -265,35 +217,23 @@ export const createGymRouter = router({
           }
         }
 
-        console.log("Pre-creation validation passed, proceeding with gym creation");
-
-      } catch (error) {
+        } catch (error) {
         // If it's already a TRPCError from our validation, re-throw it
         if (error instanceof TRPCError) {
           throw error;
         }
 
         // For unexpected errors, log and provide fallback behavior
-        console.error("Error during pre-creation validation:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error during pre-creation validation:", error);
 
         // In case of validation service error, we still allow creation but log the issue
         // This ensures the system remains functional even if validation fails
-        console.warn("Validation service error - proceeding with gym creation with fallback behavior");
-      }
+        }
 
       const result = await createGym(
         { prisma: ctx.prisma, user: { id: ctx.user.id } },
         input
       );
-
-      console.log("Gym created successfully:", {
-        gymId: result.gym.id,
-        name: result.gym.name,
-        slug: result.gym.slug,
-        status: result.gym.status,
-        requiresPayment: result.requiresPayment,
-        redirectTo: result.redirectTo
-      });
 
       // Return the enhanced result for tRPC
       return result;

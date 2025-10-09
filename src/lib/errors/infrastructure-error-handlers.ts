@@ -657,11 +657,8 @@ export const infrastructureConfigurationErrorHandler = new ConfigurationErrorHan
  * Initialize all infrastructure error handlers
  */
 export function initializeInfrastructureErrorHandlers(): void {
-    console.log('🔧 Initializing infrastructure error handlers...');
-
     // The handlers are ready to use as singletons
-    console.log('✅ Infrastructure error handlers initialized');
-}
+    }
 
 /**
  * Get all error handler instances

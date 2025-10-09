@@ -64,7 +64,7 @@ export default function RealtimeAttendance({ gymId }: RealtimeAttendanceProps) {
         setStats(data);
       }
     } catch (error) {
-      console.error('Error loading attendance data:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error loading attendance data:', error);
     } finally {
       setLoading(false);
     }

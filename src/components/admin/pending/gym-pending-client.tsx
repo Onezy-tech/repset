@@ -126,13 +126,10 @@ export default function GymPendingClient() {
     const loadRazorpayScript = () => {
       return new Promise((resolve) => {
         if (typeof window !== 'undefined' && window.Razorpay) {
-          console.log("Razorpay already loaded");
           setRazorpayLoaded(true);
           resolve(true);
           return;
         }
-
-        console.log("Loading Razorpay script...");
 
         // Validate configuration before loading script
         logRazorpayConfigStatus(false);
@@ -142,12 +139,11 @@ export default function GymPendingClient() {
         script.src = "https://checkout.razorpay.com/v1/checkout.js";
         script.async = true;
         script.onload = () => {
-          console.log("Razorpay script loaded successfully");
           setRazorpayLoaded(true);
           resolve(true);
         };
         script.onerror = (error) => {
-          console.error("Failed to load Razorpay script:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to load Razorpay script:", error);
           showToastMessage("error", "Failed to load payment system. Please check your internet connection and try again.");
           resolve(false);
         };
@@ -172,8 +168,6 @@ export default function GymPendingClient() {
       }, 2000);
     }
   }, [gymData?.status, gymData?.id, router]);
-
-
 
   const handleTrialActivation = async () => {
     if (
@@ -224,7 +218,7 @@ export default function GymPendingClient() {
         router.refresh();
       }, 1000);
     } catch (error) {
-      console.error("Trial activation failed:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Trial activation failed:", error);
       showToastMessage("error", "Failed to activate trial. Please try again.");
     } finally {
       setIsTrialLoading(false);
@@ -291,7 +285,7 @@ export default function GymPendingClient() {
       const configValidation = validateClientRazorpayConfig();
 
       if (!configValidation.isValid) {
-        console.error("Razorpay configuration errors:", configValidation.errors);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Razorpay configuration errors:", configValidation.errors);
         throw new Error(`Razorpay configuration error: ${configValidation.errors.join(', ')}`);
       }
 
@@ -300,7 +294,7 @@ export default function GymPendingClient() {
       try {
         razorpayConfig = getRazorpayClientConfig();
       } catch (error) {
-        console.error("Failed to get Razorpay configuration:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to get Razorpay configuration:", error);
         throw new Error("Razorpay is not properly configured. Please contact support.");
       }
 
@@ -350,7 +344,7 @@ export default function GymPendingClient() {
               throw new Error("Payment verification failed");
             }
           } catch (verifyError) {
-            console.error("Payment verification failed:", verifyError);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment verification failed:", verifyError);
             showToastMessage("error", "Payment verification failed. Please contact support.");
           } finally {
             setIsPaymentLoading(false);
@@ -372,16 +366,14 @@ export default function GymPendingClient() {
         throw new Error("Razorpay SDK not loaded. Please refresh the page and try again.");
       }
 
-      console.log("Initializing Razorpay with options:", {
-        ...options,
-        key: options.key ? `${options.key.substring(0, 8)}...` : 'undefined'
+      }...` : 'undefined'
       });
 
       const rzp = new window.Razorpay(options);
 
       // Add error handler for Razorpay initialization
       rzp.on('payment.failed', function (response: any) {
-        console.error('Razorpay payment failed:', response);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Razorpay payment failed:', response);
         showToastMessage("error", `Payment failed: ${response.error?.description || 'Unknown error'}`);
         setIsPaymentLoading(false);
       });
@@ -389,7 +381,7 @@ export default function GymPendingClient() {
       rzp.open();
 
     } catch (error) {
-      console.error("Payment failed:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment failed:", error);
       showToastMessage("error", "Payment failed. Please try again.");
       setIsPaymentLoading(false);
     }

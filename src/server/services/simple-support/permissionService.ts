@@ -82,7 +82,7 @@ export class SimpleSupportPermissionService {
       };
 
     } catch (error) {
-      console.error("Error checking ticket permissions:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking ticket permissions:", error);
       return {
         canRead: false,
         canSendMessage: false,
@@ -118,7 +118,7 @@ export class SimpleSupportPermissionService {
       };
 
     } catch (error) {
-      console.error("Error checking ticket creation permissions:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking ticket creation permissions:", error);
       return {
         canCreate: false,
         reason: "Error checking permissions"
@@ -151,7 +151,7 @@ export class SimpleSupportPermissionService {
       };
 
     } catch (error) {
-      console.error("Error checking view all tickets permissions:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking view all tickets permissions:", error);
       return {
         canView: false,
         reason: "Error checking permissions"

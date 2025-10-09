@@ -217,8 +217,7 @@ export function usePerformanceTracking(componentName: string) {
             // Check if metricsCollector is available and functional
             if (!metricsCollector || typeof metricsCollector.recordUserActivity !== 'function') {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn(`[Monitoring] MetricsCollector not available for ${componentName}`);
-                }
+                    }
                 return;
             }
 
@@ -229,8 +228,7 @@ export function usePerformanceTracking(componentName: string) {
         } catch (error) {
             // Silently handle errors to prevent breaking the application
             if (process.env.NODE_ENV === 'development') {
-                console.warn(`[Monitoring] Failed to track user action in ${componentName}:`, error);
-            }
+                }
         }
     };
 

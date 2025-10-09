@@ -230,7 +230,7 @@ export function useRazorpayCSPMonitoring() {
             setTestResults(results);
             return results;
         } catch (error) {
-            console.error('CSP test failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('CSP test failed:', error);
             return null;
         } finally {
             setIsTestingCSP(false);

@@ -40,7 +40,7 @@ export async function verifySuperAdminAccess(): Promise<{
       user,
     };
   } catch (error) {
-    console.error("Error verifying super admin access:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error verifying super admin access:", error);
     return {
       isAuthorized: false,
       error: "Internal server error",

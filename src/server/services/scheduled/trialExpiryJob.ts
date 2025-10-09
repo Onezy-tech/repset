@@ -38,7 +38,7 @@ export class TrialExpiryJob {
         const startTime = new Date();
 
         try {
-            console.log(`[${startTime.toISOString()}] Starting trial expiry job...`);
+            }] Starting trial expiry job...`);
 
             // Create trial management service
             const trialService = createTrialManagementService(prisma);
@@ -49,15 +49,9 @@ export class TrialExpiryJob {
             const endTime = new Date();
             const duration = endTime.getTime() - startTime.getTime();
 
-            console.log(`[${endTime.toISOString()}] Trial expiry job completed in ${duration}ms`);
-            console.log(`- Processed subscriptions: ${result.processedSubscriptions}`);
-            console.log(`- Expired trials: ${result.expiredTrials}`);
-            console.log(`- Expiring trials: ${result.expiringTrials}`);
-            console.log(`- Notifications sent: ${result.notificationsSent}`);
-            console.log(`- Errors: ${result.errors.length}`);
-
+            }] Trial expiry job completed in ${duration}ms`);
             if (result.errors.length > 0) {
-                console.error('Trial expiry job errors:', result.errors);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Trial expiry job errors:', result.errors);
             }
 
             return {
@@ -73,7 +67,7 @@ export class TrialExpiryJob {
             const endTime = new Date();
             const duration = endTime.getTime() - startTime.getTime();
 
-            console.error(`[${endTime.toISOString()}] Trial expiry job failed after ${duration}ms:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[${endTime.toISOString()}] Trial expiry job failed after ${duration}ms:`, error);
 
             return {
                 success: false,

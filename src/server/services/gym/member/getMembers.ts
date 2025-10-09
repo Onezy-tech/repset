@@ -155,7 +155,6 @@ export async function getMembers(
         }));
       } catch (error) {
         // MemberInvite model doesn't exist or query failed, continue without invite data
-        console.warn("Could not fetch member invite data:", error);
         // Set all members to 'direct' invite status as fallback
         memberInvites = [];
       }
@@ -306,8 +305,6 @@ export async function getMembers(
               Math.abs(outstandingAmount - activeSubscription.outstandingAmount) > 0.01) {
             
             // Log the discrepancy for debugging
-            console.warn(`Outstanding amount discrepancy for member ${profile.id}: calculated=${outstandingAmount}, stored=${activeSubscription.outstandingAmount}`);
-            
             // Use stored value if it seems more accurate (e.g., manually adjusted)
             outstandingAmount = Math.max(0, activeSubscription.outstandingAmount);
           }
@@ -318,7 +315,7 @@ export async function getMembers(
           outstandingAmount = isNaN(outstandingAmount) ? 0 : Math.max(0, outstandingAmount);
           
         } catch (error) {
-          console.error(`Error calculating financial data for member ${profile.id}:`, error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error calculating financial data for member ${profile.id}:`, error);
           planPrice = 0;
           totalPaid = 0;
           outstandingAmount = 0;
@@ -347,7 +344,6 @@ export async function getMembers(
             }
           }
         } catch (error) {
-          console.warn(`Error processing discount information for member ${profile.id}:`, error);
           // Keep default discountInfo values
         }
 
@@ -364,8 +360,6 @@ export async function getMembers(
 
           if (memberInvite) {
             inviteDate = memberInvite.createdAt || memberInvite.inviteDate;
-
-
 
             switch (memberInvite.inviteStatus) {
               case "PENDING":
@@ -384,7 +378,6 @@ export async function getMembers(
             }
           }
         } catch (error) {
-          console.warn(`Error processing invite status for member ${profile.id}:`, error);
           inviteStatus = "direct"; // Default to direct if invite processing fails
         }
 

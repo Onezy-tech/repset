@@ -341,7 +341,6 @@ export class PositioningValidator {
                     return false;
             }
         } catch (error) {
-            console.warn('Failed to apply positioning fix:', error);
             return false;
         }
     }
@@ -390,8 +389,7 @@ export class PositioningValidator {
             const suggestion = `💡 Suggestion: ${issue.suggestion}`;
             const autoFixInfo = issue.autoFixable ? '🔧 Auto-fixable' : '⚠️ Manual fix required';
 
-            console.warn(`${message}\n  ${suggestion}\n  ${autoFixInfo}`, issue.element);
-        });
+            });
     }
 }
 
@@ -409,14 +407,8 @@ export function validateAndFixPositioning(element: Element): PositioningIssue[] 
 
     if (process.env.NODE_ENV === 'development' && issues.length > 0) {
         console.group('🔍 Positioning Validation Results');
-        console.log(`Found ${issues.length} positioning issues`);
-        console.log(`Auto-fixed ${fixedIssues.length} issues`);
-
         issues.forEach((issue, index) => {
-            console.log(`${index + 1}. ${issue.description}`);
-            console.log(`   Suggestion: ${issue.suggestion}`);
-            console.log(`   Auto-fixable: ${issue.autoFixable ? 'Yes' : 'No'}`);
-        });
+            });
 
         console.groupEnd();
     }
@@ -449,9 +441,6 @@ export function validateDocumentPositioning(): PositioningIssue[] {
 
     if (process.env.NODE_ENV === 'development' && issues.length > 0) {
         console.group('📋 Document Positioning Validation');
-        console.log(`Total issues found: ${issues.length}`);
-        console.log(`Auto-fixed issues: ${fixedIssues.length}`);
-        console.log(`Manual fixes needed: ${issues.length - fixedIssues.length}`);
         console.groupEnd();
     }
 
@@ -473,8 +462,7 @@ export function usePositioningValidation(
             validator.autoFixIssues(issues);
 
             if (options.enableDevWarnings && issues.length > 0) {
-                console.warn('Positioning issues detected:', issues);
-            }
+                }
         }
     }, [elementRef.current, validator, options.enableDevWarnings]);
 

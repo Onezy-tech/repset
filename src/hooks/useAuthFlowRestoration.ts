@@ -76,7 +76,7 @@ export function useAuthFlowRestoration(
         }
 
       } catch (error) {
-        console.error('Error during auth flow restoration:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during auth flow restoration:', error);
         options.onAuthError?.(error);
       } finally {
         setIsLoading(false);

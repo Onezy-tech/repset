@@ -37,8 +37,6 @@ export class RazorpayService {
         interval: number;
     }): Promise<{ id: string; status: string }> {
         try {
-            console.log('Creating Razorpay plan:', planData);
-
             // Handle quarterly by converting to monthly with interval 3
             const actualPeriod: 'daily' | 'weekly' | 'monthly' | 'yearly' = planData.period === 'quarterly' ? 'monthly' : planData.period as any;
             const actualInterval = planData.period === 'quarterly' ? 3 : planData.interval;
@@ -54,7 +52,7 @@ export class RazorpayService {
                 interval: actualInterval,
             });
 
-            console.log('Razorpay plan created successfully:', (plan as any).id);
+            .id);
 
             return {
                 id: (plan as any).id,
@@ -62,7 +60,7 @@ export class RazorpayService {
             };
 
         } catch (error: any) {
-            console.error('Error creating Razorpay plan:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error creating Razorpay plan:', error);
 
             // Handle specific Razorpay errors
             if (error.statusCode) {
@@ -90,23 +88,18 @@ export class RazorpayService {
         notes?: Record<string, any>;
     }): Promise<{ id: string; status: string }> {
         try {
-            console.log('Updating Razorpay plan notes:', planId, updateData);
-
             // First fetch the current plan
             const currentPlan = await this.razorpay.plans.fetch(planId);
 
             // Razorpay doesn't support direct plan updates, but we can add notes
             // In a real implementation, you might need to create a new plan
-            console.log('Current plan fetched:', currentPlan.id);
-            console.log('Note: Razorpay plans cannot be updated directly. Consider creating a new plan for major changes.');
-
             return {
                 id: planId,
                 status: 'active'
             };
 
         } catch (error: any) {
-            console.error('Error updating Razorpay plan:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating Razorpay plan:', error);
 
             if (error.statusCode) {
                 throw new TRPCError({
@@ -129,19 +122,17 @@ export class RazorpayService {
      */
     async deactivatePlan(planId: string): Promise<{ id: string; status: string }> {
         try {
-            console.log('Deactivating Razorpay plan (note: Razorpay plans cannot be deactivated):', planId);
+            :', planId);
 
             // Razorpay doesn't support plan deactivation
             // In practice, you would stop creating new subscriptions with this plan
-            console.log('Note: Razorpay plans cannot be deactivated. Stop using this plan for new subscriptions.');
-
             return {
                 id: planId,
                 status: 'inactive'
             };
 
         } catch (error: any) {
-            console.error('Error deactivating Razorpay plan:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error deactivating Razorpay plan:', error);
 
             throw new TRPCError({
                 code: 'INTERNAL_SERVER_ERROR',
@@ -155,16 +146,12 @@ export class RazorpayService {
      */
     async getPlan(planId: string): Promise<any> {
         try {
-            console.log('Fetching Razorpay plan:', planId);
-
             const plan = await this.razorpay.plans.fetch(planId);
-
-            console.log('Razorpay plan fetched successfully:', plan.id);
 
             return plan;
 
         } catch (error: any) {
-            console.error('Error fetching Razorpay plan:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error fetching Razorpay plan:', error);
 
             if (error.statusCode) {
                 throw new TRPCError({
@@ -187,10 +174,9 @@ export class RazorpayService {
         try {
             // Try to fetch plans to validate connection
             await this.razorpay.plans.all({ count: 1 });
-            console.log('Razorpay connection validated successfully');
             return true;
         } catch (error: any) {
-            console.error('Razorpay connection validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Razorpay connection validation failed:', error);
             return false;
         }
     }

@@ -178,21 +178,19 @@ export class WhatsAppErrorHandler {
         switch (error.code) {
             case WhatsAppErrorCode.ENVIRONMENT_CONFIG_ERROR:
             case WhatsAppErrorCode.AUTHENTICATION_FAILED:
-                console.error('WhatsApp Critical Error:', logData);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp Critical Error:', logData);
                 break;
 
             case WhatsAppErrorCode.CONNECTION_FAILED:
             case WhatsAppErrorCode.MESSAGE_SEND_FAILED:
-                console.warn('WhatsApp Service Error:', logData);
                 break;
 
             case WhatsAppErrorCode.RATE_LIMIT_EXCEEDED:
             case WhatsAppErrorCode.INVALID_PHONE_NUMBER:
-                console.info('WhatsApp Validation Error:', logData);
                 break;
 
             default:
-                console.error('WhatsApp Unknown Error:', logData);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp Unknown Error:', logData);
         }
     }
 
@@ -261,7 +259,7 @@ export class WhatsAppErrorHandler {
 
                 // Wait before retrying
                 const delay = this.getRetryDelay(whatsappError, attempt);
-                console.warn(`WhatsApp operation failed, retrying in ${delay}ms (attempt ${attempt + 1}/${maxAttempts}):`, whatsappError.message);
+                :`, whatsappError.message);
 
                 await new Promise(resolve => setTimeout(resolve, delay));
             }

@@ -71,7 +71,7 @@ export class AuthFlowHandler {
         
       window.location.href = redirectUrl;
     } catch (error) {
-      console.error('Failed to preserve data and redirect to auth:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to preserve data and redirect to auth:', error);
       throw new Error('Failed to initiate authentication flow');
     }
   }
@@ -92,7 +92,7 @@ export class AuthFlowHandler {
       
       return restoredData;
     } catch (error) {
-      console.error('Failed to handle auth success:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to handle auth success:', error);
       return null;
     }
   }
@@ -119,7 +119,7 @@ export class AuthFlowHandler {
       AuthFlowHandler.setAuthError(authError);
       
     } catch (handlingError) {
-      console.error('Failed to handle auth failure:', handlingError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to handle auth failure:', handlingError);
     }
   }
 
@@ -173,7 +173,7 @@ export class AuthFlowHandler {
 
       await AuthFlowHandler.preserveAndRedirectToAuth(formData);
     } catch (error) {
-      console.error(`Auth flow retry attempt ${attempt} failed:`, error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Auth flow retry attempt ${attempt} failed:`, error);
       
       if (attempt < MAX_RETRY_ATTEMPTS) {
         return AuthFlowHandler.retryAuthFlow(formData, attempt + 1);
@@ -203,7 +203,7 @@ export class AuthFlowHandler {
     try {
       sessionStorage.setItem(AUTH_RETURN_URL_KEY, url);
     } catch (error) {
-      console.error('Failed to set return URL:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to set return URL:', error);
     }
   }
 
@@ -214,7 +214,7 @@ export class AuthFlowHandler {
     try {
       return sessionStorage.getItem(AUTH_RETURN_URL_KEY);
     } catch (error) {
-      console.error('Failed to get return URL:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get return URL:', error);
       return null;
     }
   }
@@ -226,7 +226,7 @@ export class AuthFlowHandler {
     try {
       sessionStorage.removeItem(AUTH_RETURN_URL_KEY);
     } catch (error) {
-      console.error('Failed to clear return URL:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to clear return URL:', error);
     }
   }
 
@@ -237,7 +237,7 @@ export class AuthFlowHandler {
     try {
       sessionStorage.setItem(AUTH_ERROR_STORAGE_KEY, JSON.stringify(error));
     } catch (storageError) {
-      console.error('Failed to store auth error:', storageError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to store auth error:', storageError);
     }
   }
 
@@ -259,7 +259,7 @@ export class AuthFlowHandler {
 
       return error;
     } catch (error) {
-      console.error('Failed to get auth error:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get auth error:', error);
       return null;
     }
   }
@@ -271,7 +271,7 @@ export class AuthFlowHandler {
     try {
       sessionStorage.removeItem(AUTH_ERROR_STORAGE_KEY);
     } catch (error) {
-      console.error('Failed to clear auth error:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to clear auth error:', error);
     }
   }
 

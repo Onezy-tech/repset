@@ -1,0 +1,359 @@
+/**
+ * Main Cron Scheduler
+ * Initializes and manages all scheduled jobs using node-cron
+ */
+
+import { logger } from '@/lib/logger';
+import cron from 'node-cron';
+
+// Import cron job functions
+import { runCleanupMaintenanceCron } from './cleanupMaintenanceCron';
+import { runGymStatusSyncCron } from './gymStatusSyncCron';
+import { runInviteExpirationCron } from './inviteExpirationCron';
+import { runDailyMonitoringSummary, runMonitoringCron, runWeeklyMonitoringHealthCheck } from './monitoringCron';
+import { runSubscriptionGymSyncCron } from './subscriptionGymSyncCron';
+import { runTrialExpiryCron } from './trialExpiryCron';
+
+interface CronJobConfig {
+    name: string;
+    schedule: string;
+    handler: () => Promise<void>;
+    enabled: boolean;
+    description: string;
+}
+
+class CronScheduler {
+    private static instance: CronScheduler;
+    private jobs: Map<string, cron.ScheduledTask> = new Map();
+    private isInitialized = false;
+
+    private constructor() { }
+
+    public static getInstance(): CronScheduler {
+        if (!CronScheduler.instance) {
+            CronScheduler.instance = new CronScheduler();
+        }
+        return CronScheduler.instance;
+    }
+
+    /**
+     * Initialize all cron jobs
+     */
+    public initialize(): void {
+        if (this.isInitialized) {
+            logger.warn('Cron scheduler already initialized');
+            return;
+        }
+
+        logger.info('🚀 Initializing cron scheduler...');
+
+        // Define all cron jobs with their schedules
+        const cronJobs: CronJobConfig[] = [
+            {
+                name: 'trialExpiry',
+                schedule: '0 9 * * *', // Daily at 9:00 AM
+                handler: runTrialExpiryCron,
+                enabled: true,
+                description: 'Check and process trial expirations'
+            },
+            {
+                name: 'inviteExpiration',
+                schedule: '0 2 * * *', // Daily at 2:00 AM
+                handler: runInviteExpirationCron,
+                enabled: true,
+                description: 'Process invite expirations and send reminders'
+            },
+            {
+                name: 'gymStatusSync',
+                schedule: '0 * * * *', // Every hour
+                handler: runGymStatusSyncCron,
+                enabled: true,
+                description: 'Sync gym statuses with subscription states'
+            },
+            {
+                name: 'subscriptionGymSync',
+                schedule: '0,30 * * * *', // Every 30 minutes
+                handler: runSubscriptionGymSyncCron,
+                enabled: true,
+                description: 'Comprehensive subscription and gym status sync'
+            },
+            {
+                name: 'cleanupMaintenance',
+                schedule: '0 3 * * 0', // Weekly on Sundays at 3:00 AM
+                handler: runCleanupMaintenanceCron,
+                enabled: true,
+                description: 'Clean up expired invites and orphaned records'
+            },
+            {
+                name: 'monitoring',
+                schedule: '*/15 * * * *', // Every 15 minutes
+                handler: runMonitoringCron,
+                enabled: true,
+                description: 'System monitoring and alerting'
+            },
+            {
+                name: 'dailyMonitoringSummary',
+                schedule: '0 1 * * *', // Daily at 1:00 AM
+                handler: runDailyMonitoringSummary,
+                enabled: true,
+                description: 'Generate daily monitoring summary'
+            },
+            {
+                name: 'weeklyMonitoringHealthCheck',
+                schedule: '0 2 * * 1', // Weekly on Mondays at 2:00 AM
+                handler: runWeeklyMonitoringHealthCheck,
+                enabled: true,
+                description: 'Weekly system health check'
+            }
+        ];
+
+        // Schedule each job
+        for (const jobConfig of cronJobs) {
+            this.scheduleJob(jobConfig);
+        }
+
+        this.isInitialized = true;
+        logger.info(`✅ Cron scheduler initialized with ${this.jobs.size} jobs`);
+        this.logScheduledJobs();
+    }
+
+    /**
+     * Schedule a single cron job
+     */
+    private scheduleJob(config: CronJobConfig): void {
+        if (!config.enabled) {
+            logger.info(`⏸️  Skipping disabled job: ${config.name}`);
+            return;
+        }
+
+        try {
+            // Validate cron expression
+            if (!cron.validate(config.schedule)) {
+                logger.error(`❌ Invalid cron schedule for ${config.name}: ${config.schedule}`);
+                return;
+            }
+
+            // Create the scheduled task
+            const task = cron.schedule(config.schedule, async () => {
+                const startTime = Date.now();
+                logger.info(`🔄 Starting cron job: ${config.name}`);
+
+                try {
+                    await config.handler();
+                    const duration = Date.now() - startTime;
+                    logger.info(`✅ Completed cron job: ${config.name} (${duration}ms)`);
+                } catch (error) {
+                    const duration = Date.now() - startTime;
+                    logger.error(`❌ Failed cron job: ${config.name} (${duration}ms)`, error);
+                }
+            }, {
+                scheduled: false, // Don't start immediately
+                timezone: 'UTC' // Use UTC timezone for consistency
+            });
+
+            // Store the task
+            this.jobs.set(config.name, task);
+
+            // Start the task
+            task.start();
+
+            logger.info(`📅 Scheduled job: ${config.name} (${config.schedule}) - ${config.description}`);
+
+        } catch (error) {
+            logger.error(`❌ Failed to schedule job ${config.name}:`, error);
+        }
+    }
+
+    /**
+     * Start all scheduled jobs
+     */
+    public startAll(): void {
+        logger.info('▶️  Starting all cron jobs...');
+
+        for (const [name, task] of this.jobs) {
+            try {
+                task.start();
+                logger.info(`▶️  Started job: ${name}`);
+            } catch (error) {
+                logger.error(`❌ Failed to start job ${name}:`, error);
+            }
+        }
+    }
+
+    /**
+     * Stop all scheduled jobs
+     */
+    public stopAll(): void {
+        logger.info('⏹️  Stopping all cron jobs...');
+
+        for (const [name, task] of this.jobs) {
+            try {
+                task.stop();
+                logger.info(`⏹️  Stopped job: ${name}`);
+            } catch (error) {
+                logger.error(`❌ Failed to stop job ${name}:`, error);
+            }
+        }
+    }
+
+    /**
+     * Stop a specific job
+     */
+    public stopJob(jobName: string): boolean {
+        const task = this.jobs.get(jobName);
+        if (!task) {
+            logger.warn(`Job not found: ${jobName}`);
+            return false;
+        }
+
+        try {
+            task.stop();
+            logger.info(`⏹️  Stopped job: ${jobName}`);
+            return true;
+        } catch (error) {
+            logger.error(`❌ Failed to stop job ${jobName}:`, error);
+            return false;
+        }
+    }
+
+    /**
+     * Start a specific job
+     */
+    public startJob(jobName: string): boolean {
+        const task = this.jobs.get(jobName);
+        if (!task) {
+            logger.warn(`Job not found: ${jobName}`);
+            return false;
+        }
+
+        try {
+            task.start();
+            logger.info(`▶️  Started job: ${jobName}`);
+            return true;
+        } catch (error) {
+            logger.error(`❌ Failed to start job ${jobName}:`, error);
+            return false;
+        }
+    }
+
+    /**
+     * Get status of all jobs
+     */
+    public getJobStatus(): Record<string, { running: boolean; nextRun?: Date }> {
+        const status: Record<string, { running: boolean; nextRun?: Date }> = {};
+
+        for (const [name, task] of this.jobs) {
+            status[name] = {
+                running: task.getStatus() === 'scheduled',
+                // Note: node-cron doesn't provide next run time directly
+            };
+        }
+
+        return status;
+    }
+
+    /**
+     * Manually trigger a specific job
+     */
+    public async triggerJob(jobName: string): Promise<boolean> {
+        logger.info(`🔄 Manually triggering job: ${jobName}`);
+
+        // Map job names to their handlers
+        const jobHandlers: Record<string, () => Promise<void>> = {
+            trialExpiry: runTrialExpiryCron,
+            inviteExpiration: runInviteExpirationCron,
+            gymStatusSync: runGymStatusSyncCron,
+            subscriptionGymSync: runSubscriptionGymSyncCron,
+            cleanupMaintenance: runCleanupMaintenanceCron,
+            monitoring: runMonitoringCron,
+            dailyMonitoringSummary: runDailyMonitoringSummary,
+            weeklyMonitoringHealthCheck: runWeeklyMonitoringHealthCheck,
+        };
+
+        const handler = jobHandlers[jobName];
+        if (!handler) {
+            logger.error(`❌ Job handler not found: ${jobName}`);
+            return false;
+        }
+
+        try {
+            const startTime = Date.now();
+            await handler();
+            const duration = Date.now() - startTime;
+            logger.info(`✅ Manually triggered job completed: ${jobName} (${duration}ms)`);
+            return true;
+        } catch (error) {
+            logger.error(`❌ Manually triggered job failed: ${jobName}`, error);
+            return false;
+        }
+    }
+
+    /**
+     * Log all scheduled jobs
+     */
+    private logScheduledJobs(): void {
+        logger.info('📋 Scheduled Jobs Summary:');
+        logger.info('='.repeat(60));
+
+        const jobConfigs = [
+            { name: 'trialExpiry', schedule: '0 9 * * *', description: 'Daily at 9:00 AM - Trial expiry check' },
+            { name: 'inviteExpiration', schedule: '0 2 * * *', description: 'Daily at 2:00 AM - Invite expiration' },
+            { name: 'gymStatusSync', schedule: '0 * * * *', description: 'Every hour - Gym status sync' },
+            { name: 'subscriptionGymSync', schedule: '0,30 * * * *', description: 'Every 30 min - Subscription sync' },
+            { name: 'cleanupMaintenance', schedule: '0 3 * * 0', description: 'Weekly Sun 3:00 AM - Cleanup' },
+            { name: 'monitoring', schedule: '*/15 * * * *', description: 'Every 15 min - Monitoring' },
+            { name: 'dailyMonitoringSummary', schedule: '0 1 * * *', description: 'Daily at 1:00 AM - Summary' },
+            { name: 'weeklyMonitoringHealthCheck', schedule: '0 2 * * 1', description: 'Weekly Mon 2:00 AM - Health check' },
+        ];
+
+        for (const job of jobConfigs) {
+            const isScheduled = this.jobs.has(job.name);
+            const status = isScheduled ? '✅' : '❌';
+            logger.info(`${status} ${job.name}: ${job.description}`);
+        }
+
+        logger.info('='.repeat(60));
+    }
+
+    /**
+     * Graceful shutdown
+     */
+    public async shutdown(): Promise<void> {
+        logger.info('🛑 Shutting down cron scheduler...');
+
+        this.stopAll();
+
+        // Wait a bit for jobs to finish
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
+        this.jobs.clear();
+        this.isInitialized = false;
+
+        logger.info('✅ Cron scheduler shutdown complete');
+    }
+
+    /**
+     * Check if scheduler is initialized
+     */
+    public isReady(): boolean {
+        return this.isInitialized;
+    }
+
+    /**
+     * Get number of scheduled jobs
+     */
+    public getJobCount(): number {
+        return this.jobs.size;
+    }
+}
+
+// Export singleton instance
+export const cronScheduler = CronScheduler.getInstance();
+
+// Export convenience functions
+export const initializeCronJobs = () => cronScheduler.initialize();
+export const startAllCronJobs = () => cronScheduler.startAll();
+export const stopAllCronJobs = () => cronScheduler.stopAll();
+export const triggerCronJob = (jobName: string) => cronScheduler.triggerJob(jobName);
+export const getCronJobStatus = () => cronScheduler.getJobStatus();
+export const shutdownCronScheduler = () => cronScheduler.shutdown();

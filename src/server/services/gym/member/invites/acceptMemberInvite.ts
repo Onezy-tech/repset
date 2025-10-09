@@ -47,10 +47,8 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
   const isPrePopulatedInvite = !!invite.createdUser;
   let targetUser = invite.createdUser;
 
-  console.log(`Processing invite acceptance: inviteId=${inviteId}, clerkUserId=${clerkUserId}, isPrePopulated=${isPrePopulatedInvite}`);
   if (targetUser) {
-    console.log(`Target user: id=${targetUser.id}, clerkId=${targetUser.clerkId}, email=${targetUser.email}`);
-  }
+    }
 
   if (isPrePopulatedInvite) {
     // For pre-populated invites, validate the pre-created user exists

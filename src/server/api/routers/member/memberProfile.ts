@@ -45,7 +45,7 @@ export const memberProfileRouter = router({
         message: "Member profile fetched successfully",
       } as ApiResponse<typeof profile>;
     } catch (error) {
-      console.error("Error in getProfile:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getProfile:", error);
       if (error instanceof TRPCError) throw error;
 
       throw new TRPCError({
@@ -78,7 +78,7 @@ export const memberProfileRouter = router({
         message: "Member profile with stats fetched successfully",
       } as ApiResponse<typeof profileData>;
     } catch (error) {
-      console.error("Error in getProfileWithStats:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getProfileWithStats:", error);
       if (error instanceof TRPCError) throw error;
 
       throw new TRPCError({
@@ -116,7 +116,7 @@ export const memberProfileRouter = router({
           message: "Member profile updated successfully",
         } as ApiResponse<typeof updatedProfile>;
       } catch (error) {
-        console.error("Error in updateProfile:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in updateProfile:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -149,7 +149,7 @@ export const memberProfileRouter = router({
         message: "Profile completion status checked successfully",
       } as ApiResponse<typeof result>;
     } catch (error) {
-      console.error("Error in checkProfileCompletion:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in checkProfileCompletion:", error);
       if (error instanceof TRPCError) throw error;
 
       throw new TRPCError({

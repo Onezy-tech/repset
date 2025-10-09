@@ -322,7 +322,7 @@ export class TrialManagementService {
             });
 
             // Don't throw here as the trial was created successfully
-            console.error('Failed to update gym status after trial creation:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to update gym status after trial creation:', error);
         }
 
         // Assert that trialEndDate is not null since we just created it
@@ -419,14 +419,14 @@ export class TrialManagementService {
                     const errorMessage = `Failed to process trial for subscription ${subscription.id}: ${error instanceof Error ? error.message : "Unknown error"
                         }`;
                     result.errors.push(errorMessage);
-                    console.error(errorMessage, error);
+                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(errorMessage, error);
                 }
             }
         } catch (error) {
             const errorMessage = `Failed to check trial expiry: ${error instanceof Error ? error.message : "Unknown error"
                 }`;
             result.errors.push(errorMessage);
-            console.error(errorMessage, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(errorMessage, error);
         }
 
         return result;
@@ -617,7 +617,7 @@ export class TrialManagementService {
                 errorCode: 'GYM_STATUS_UPDATE_FAILED'
             });
 
-            console.error('Failed to update gym status after trial expiry:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to update gym status after trial expiry:', error);
         }
 
         try {
@@ -633,7 +633,7 @@ export class TrialManagementService {
                 errorCode: 'NOTIFICATION_FAILED'
             });
 
-            console.error('Failed to send trial expired notification:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send trial expired notification:', error);
         }
     }
 
@@ -849,11 +849,9 @@ export class TrialManagementService {
                 errorCode: 'GYM_STATUS_UPDATE_FAILED'
             });
 
-            console.error('Failed to update gym status after trial activation:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to update gym status after trial activation:', error);
         }
     }
-
-
 
     /**
      * Batch update gym statuses for multiple admins based on trial status changes
@@ -1105,7 +1103,7 @@ export class TrialManagementService {
                 await this.sendTrialExpiredWithGymImpactNotification(subscription);
                 notificationSent = true;
             } catch (error) {
-                console.error('Failed to send trial expired with gym impact notification:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send trial expired with gym impact notification:', error);
             }
 
             TrialOperationLogger.logTrialExpiry({
@@ -1180,7 +1178,7 @@ export class TrialManagementService {
                 text: `Hi ${subscription.adminProfile.user.name || 'User'},\n\nYour ${subscription.plan.name} trial has expired. ${gymCount} gym${gymCount === 1 ? ' has' : 's have'} been suspended: ${gymNames}.\n\nUpgrade now to reactivate your gym${gymCount === 1 ? '' : 's'}: ${process.env.NEXTAUTH_URL}/billing/upgrade`,
             });
         } catch (error) {
-            console.error('Failed to send trial expired with gym impact notification:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send trial expired with gym impact notification:', error);
             throw error;
         }
     }
@@ -1215,7 +1213,7 @@ export class TrialManagementService {
                 text: `Hi ${subscription.adminProfile.user.name || 'User'},\n\nYour ${subscription.plan.name} trial expires in ${daysRemaining} day${daysRemaining === 1 ? '' : 's'} on ${subscription.trialEndDate.toLocaleDateString()}.\n\n${gymCount} gym${gymCount === 1 ? ' will be' : 's will be'} suspended if not upgraded: ${gymNames}.\n\nUpgrade now: ${process.env.NEXTAUTH_URL}/billing/upgrade`,
             });
         } catch (error) {
-            console.error('Failed to send trial expiring soon with gym impact notification:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send trial expiring soon with gym impact notification:', error);
             throw error;
         }
     }
@@ -1244,7 +1242,7 @@ export class TrialManagementService {
                 text: `Hi ${subscription.adminProfile.user.name || 'User'},\n\nYour ${subscription.plan.name} trial expires in ${daysRemaining} day${daysRemaining === 1 ? '' : 's'} on ${subscription.trialEndDate.toLocaleDateString()}.\n\nUpgrade now to continue accessing premium features: ${process.env.NEXTAUTH_URL}/billing/upgrade`,
             });
         } catch (error) {
-            console.error('Failed to send trial expiring soon notification:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send trial expiring soon notification:', error);
             throw error;
         }
     }
@@ -1267,7 +1265,7 @@ export class TrialManagementService {
                 text: `Hi ${subscription.adminProfile.user.name || 'User'},\n\nYour ${subscription.plan.name} trial has expired. Your gym status has been updated to reflect this change.\n\nUpgrade now to reactivate your subscription: ${process.env.NEXTAUTH_URL}/billing/upgrade`,
             });
         } catch (error) {
-            console.error('Failed to send trial expired notification:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send trial expired notification:', error);
             throw error;
         }
     }

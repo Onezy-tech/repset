@@ -25,13 +25,11 @@ export async function initializeApp() {
         setInterval(async () => {
             const health = await checkCacheHealth();
             if (!health.healthy) {
-                console.warn('Cache health issues detected:', health.errors);
-            }
+                }
         }, 60000); // Check every minute
 
-        console.log('Application initialized with caching');
-    } catch (error) {
-        console.error('Application initialization failed:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Application initialization failed:', error);
     }
 }
 
@@ -49,12 +47,11 @@ export async function onUserLogin(userId: string) {
 
         // Warm user session cache in background
         warmingService.warmUserSessionCache(userId).catch(error => {
-            console.error(`Failed to warm cache for user ${userId}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Failed to warm cache for user ${userId}:`, error);
         });
 
-        console.log(`Cache warming initiated for user ${userId}`);
-    } catch (error) {
-        console.error('Error during user login cache warming:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during user login cache warming:', error);
     }
 }
 
@@ -68,9 +65,8 @@ export async function onUserLogout(userId: string) {
         // Optionally clear user's cached permissions
         await permissionService.invalidateUserCache(userId);
 
-        console.log(`Cache cleared for user ${userId}`);
-    } catch (error) {
-        console.error('Error during user logout cache cleanup:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during user logout cache cleanup:', error);
     }
 }
 
@@ -93,9 +89,8 @@ export async function updateUserPlatformRole(
         // Invalidate cached permissions
         await cacheHooks.onPlatformRoleChange(userId, oldRole, newRole);
 
-        console.log(`Platform role updated for user ${userId}: ${oldRole} -> ${newRole}`);
-    } catch (error) {
-        console.error('Error updating platform role:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating platform role:', error);
         throw error;
     }
 }
@@ -116,9 +111,8 @@ export async function updateUserGymRole(
         // Invalidate cached permissions
         await cacheHooks.onGymRoleChange(userId, gymId, oldRole, newRole);
 
-        console.log(`Gym role updated for user ${userId} in gym ${gymId}: ${oldRole} -> ${newRole}`);
-    } catch (error) {
-        console.error('Error updating gym role:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating gym role:', error);
         throw error;
     }
 }
@@ -134,9 +128,8 @@ export async function addUserToGym(userId: string, gymId: string, role: GymRole)
         // Warm cache for new gym member
         await cacheHooks.onUserAddedToGym(userId, gymId, role);
 
-        console.log(`User ${userId} added to gym ${gymId} with role ${role}`);
-    } catch (error) {
-        console.error('Error adding user to gym:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error adding user to gym:', error);
         throw error;
     }
 }
@@ -152,9 +145,8 @@ export async function removeUserFromGym(userId: string, gymId: string) {
         // Invalidate cached permissions
         await cacheHooks.onUserRemovedFromGym(userId, gymId);
 
-        console.log(`User ${userId} removed from gym ${gymId}`);
-    } catch (error) {
-        console.error('Error removing user from gym:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error removing user from gym:', error);
         throw error;
     }
 }
@@ -183,9 +175,8 @@ export async function updateResourceOwnership(
             oldOwnerId
         });
 
-        console.log(`Resource ${resourceType}:${resourceId} ownership changed: ${oldOwnerId} -> ${newOwnerId}`);
-    } catch (error) {
-        console.error('Error updating resource ownership:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating resource ownership:', error);
         throw error;
     }
 }
@@ -201,9 +192,8 @@ export async function deleteResource(resourceType: string, resourceId: string) {
         // Invalidate cached permissions
         await cacheHooks.onResourceUpdated(resourceType, resourceId, { permissionsChanged: true });
 
-        console.log(`Resource ${resourceType}:${resourceId} deleted`);
-    } catch (error) {
-        console.error('Error deleting resource:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error deleting resource:', error);
         throw error;
     }
 }
@@ -223,9 +213,8 @@ export async function updateGymStatus(gymId: string, newStatus: string, oldStatu
         // Invalidate cached permissions if gym becomes inactive
         await cacheHooks.onGymStatusChange(gymId, oldStatus, newStatus);
 
-        console.log(`Gym ${gymId} status changed: ${oldStatus} -> ${newStatus}`);
-    } catch (error) {
-        console.error('Error updating gym status:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating gym status:', error);
         throw error;
     }
 }
@@ -260,7 +249,7 @@ export async function checkUserPermissions(userId: string, gymId?: string) {
             platform: { canManageUsers, isAdmin }
         };
     } catch (error) {
-        console.error('Error checking user permissions:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error checking user permissions:', error);
         return null;
     }
 }
@@ -283,10 +272,9 @@ export async function batchCheckPermissions(userId: string, gymId: string) {
 
         const results = await permissionService.batchValidatePermissions(userId, permissions);
 
-        console.log('Batch permission results:', results);
         return results;
     } catch (error) {
-        console.error('Error in batch permission check:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in batch permission check:', error);
         return {};
     }
 }
@@ -306,8 +294,7 @@ export async function monitorCachePerformance() {
         const stats = await permissionService.getCacheStats();
         const health = await permissionService.getCacheHealth();
 
-        console.log('Cache Performance Report:', {
-            hitRate: `${(stats.hitRate * 100).toFixed(2)}%`,
+        .toFixed(2)}%`,
             totalKeys: stats.totalKeys,
             memoryUsage: stats.memoryUsage,
             latency: `${health.latency}ms`,
@@ -317,20 +304,18 @@ export async function monitorCachePerformance() {
 
         // Alert on performance issues
         if (stats.hitRate < 0.8) {
-            console.warn('⚠️ Cache hit rate is below 80%');
-        }
+            }
 
         if (health.latency > 50) {
-            console.warn('⚠️ Cache latency is above 50ms');
-        }
+            }
 
         if (!health.connected) {
-            console.error('❌ Cache is disconnected');
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('❌ Cache is disconnected');
         }
 
         return { stats, health };
     } catch (error) {
-        console.error('Error monitoring cache performance:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error monitoring cache performance:', error);
         return null;
     }
 }
@@ -348,12 +333,11 @@ export function setupCacheMonitoring() {
     setInterval(async () => {
         const health = await checkCacheHealth();
         if (!health.healthy) {
-            console.error('Cache health check failed:', health.errors);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Cache health check failed:', health.errors);
         }
     }, 60 * 1000);
 
-    console.log('Cache monitoring setup completed');
-}
+    }
 
 // =====================================
 // Emergency Cache Management
@@ -366,13 +350,11 @@ export async function emergencyCacheInvalidation(type: 'user' | 'gym', id: strin
     try {
         if (type === 'user') {
             await cacheHooks.invalidateUser(id);
-            console.log(`Emergency invalidation completed for user ${id}`);
-        } else if (type === 'gym') {
+            } else if (type === 'gym') {
             await cacheHooks.invalidateGym(id);
-            console.log(`Emergency invalidation completed for gym ${id}`);
-        }
+            }
     } catch (error) {
-        console.error('Error during emergency cache invalidation:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during emergency cache invalidation:', error);
     }
 }
 
@@ -386,9 +368,8 @@ export async function manualCacheWarming() {
         // Warm cache for upcoming high-traffic period
         await warmingService.scheduledCacheWarming();
 
-        console.log('Manual cache warming completed');
-    } catch (error) {
-        console.error('Error during manual cache warming:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during manual cache warming:', error);
     }
 }
 
@@ -413,7 +394,7 @@ export const exampleTRPCProcedure = {
                 permissions
             };
         } catch (error) {
-            console.error('Error getting user permissions:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error getting user permissions:', error);
             throw new Error('Failed to get user permissions');
         }
     },
@@ -439,7 +420,7 @@ export const exampleTRPCProcedure = {
 
             return { success: true };
         } catch (error) {
-            console.error('Error updating workout:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating workout:', error);
             throw error;
         }
     }
@@ -458,8 +439,6 @@ export async function testCacheIntegration() {
         const userId = 'test-user-123';
         const gymId = 'test-gym-456';
 
-        console.log('Testing cache integration...');
-
         // Test 1: Check permission (should hit database)
         console.time('First permission check (database)');
         const result1 = await permissionService.hasGymPermission(userId, gymId, 'workout.read');
@@ -470,8 +449,6 @@ export async function testCacheIntegration() {
         const result2 = await permissionService.hasGymPermission(userId, gymId, 'workout.read');
         console.timeEnd('Second permission check (cache)');
 
-        console.log('Cache test results:', { result1, result2, cacheWorking: result1 === result2 });
-
         // Test 3: Invalidate and check again
         await permissionService.invalidateUserCache(userId, gymId);
 
@@ -479,11 +456,9 @@ export async function testCacheIntegration() {
         const result3 = await permissionService.hasGymPermission(userId, gymId, 'workout.read');
         console.timeEnd('Third permission check (after invalidation)');
 
-        console.log('Cache invalidation test:', { result3 });
-
         return true;
     } catch (error) {
-        console.error('Cache integration test failed:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Cache integration test failed:', error);
         return false;
     }
 }

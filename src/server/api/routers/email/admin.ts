@@ -49,7 +49,7 @@ export const adminEmailRouter = router({
           message: `Bulk notification sent: ${results.sent} successful, ${results.failed} failed`,
         } as ApiResponse<typeof results>;
       } catch (error) {
-        console.error("Bulk notification error:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Bulk notification error:", error);
         if (error instanceof TRPCError) throw error;
 
         return {
@@ -82,7 +82,7 @@ export const adminEmailRouter = router({
           data: { timestamp: new Date().toISOString() },
         } as ApiResponse<{ timestamp: string }>;
       } catch (error) {
-        console.error("Scheduled tasks error:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Scheduled tasks error:", error);
         if (error instanceof TRPCError) throw error;
 
         return {
@@ -163,7 +163,7 @@ export const adminEmailRouter = router({
           } as ApiResponse<null>;
         }
       } catch (error) {
-        console.error("Test email error:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Test email error:", error);
         if (error instanceof TRPCError) throw error;
 
         return {
@@ -212,7 +212,7 @@ export const adminEmailRouter = router({
         message: "Email service health check completed",
       } as ApiResponse<any>;
     } catch (error) {
-      console.error("Health check error:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Health check error:", error);
       return {
         success: false,
         message: "Health check failed",

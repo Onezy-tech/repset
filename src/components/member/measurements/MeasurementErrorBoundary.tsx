@@ -22,7 +22,7 @@ export class MeasurementErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('Measurement system error:', error, errorInfo);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Measurement system error:', error, errorInfo);
   }
 
   public render() {
@@ -62,7 +62,7 @@ export class MeasurementErrorBoundary extends Component<Props, State> {
 // Hook version for functional components
 export function useMeasurementErrorHandler() {
   const handleError = (error: Error, context: string) => {
-    console.error(`Measurement ${context} error:`, error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Measurement ${context} error:`, error);
     
     // You could integrate with error reporting service here
     // e.g., Sentry, LogRocket, etc.

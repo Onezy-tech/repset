@@ -114,7 +114,7 @@ export class PermissionService {
       };
 
     } catch (error) {
-      console.error("Error checking feature access:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking feature access:", error);
       return {
         hasAccess: false,
         permissionLevel: PermissionLevel.NONE,

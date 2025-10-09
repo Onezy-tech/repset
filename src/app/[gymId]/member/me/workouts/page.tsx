@@ -26,8 +26,7 @@ function ExercisesExplorerPageContent() {
 
   // Log tRPC test results in development for debugging timeout issues
   if (process.env.NODE_ENV === 'development' && trpcTest.error) {
-    console.warn('[ExercisesExplorerPage] tRPC client issue:', trpcTest.error);
-  }
+    }
 
   // Initialize monitoring with graceful degradation and error handling
   const { trackPageLoad, _monitoringStatus } = useWorkoutMonitoring('ExercisesExplorerPage', 'current_user');
@@ -72,8 +71,7 @@ function ExercisesExplorerPageContent() {
         // Validate monitoring dependencies before initialization
         if (typeof safeInitializeMonitoring !== 'function') {
           if (process.env.NODE_ENV === 'development') {
-            console.warn('[ExercisesExplorerPage] safeInitializeMonitoring function not available');
-          }
+            }
           setMonitoringInitialized(false);
           return;
         }
@@ -90,13 +88,11 @@ function ExercisesExplorerPageContent() {
             trackPageLoad('exercises-explorer', loadTime);
           }
         } else if (process.env.NODE_ENV === 'development') {
-          console.info('[ExercisesExplorerPage] Monitoring initialization failed, continuing without tracking:', initResult.errors);
-        }
+          }
       } catch (error) {
         // Ultimate fallback - ensure page continues to function
         if (process.env.NODE_ENV === 'development') {
-          console.warn('[ExercisesExplorerPage] Failed to initialize monitoring, page will continue without tracking:', error);
-        }
+          }
         setMonitoringInitialized(false);
       }
     };
@@ -140,8 +136,7 @@ function ExercisesExplorerPageContent() {
     } catch (error) {
       // Silently handle monitoring errors - don't affect filtering functionality
       if (process.env.NODE_ENV === 'development') {
-        console.debug('[ExercisesExplorerPage] Failed to track filter changes:', error);
-      }
+        }
     }
 
     // Apply the actual filter changes - this should always work regardless of monitoring
@@ -152,7 +147,7 @@ function ExercisesExplorerPageContent() {
       setDifficulty(newFilters.difficulty === 'All' || !newFilters.difficulty ? [] : [newFilters.difficulty as any]);
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
-        console.error('[ExercisesExplorerPage] Failed to apply filter changes:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[ExercisesExplorerPage] Failed to apply filter changes:', error);
       }
       // Could add user notification here if needed
     }
@@ -184,7 +179,7 @@ function ExercisesExplorerPageContent() {
       }
     } catch (err) {
       if (process.env.NODE_ENV === 'development') {
-        console.error('[ExercisesExplorerPage] Retry failed:', err);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[ExercisesExplorerPage] Retry failed:', err);
       }
       // Could add user notification about retry failure here
     } finally {
@@ -197,7 +192,7 @@ function ExercisesExplorerPageContent() {
     try {
       await action.action();
     } catch (err) {
-      console.error('Recovery action failed:', err);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Recovery action failed:', err);
     } finally {
       setIsRecovering(false);
     }
@@ -480,8 +475,7 @@ function ExerciseCard({ ex }: { ex: ExternalExercise }) {
             } catch (error) {
               // Silently handle monitoring errors - don't affect navigation
               if (process.env.NODE_ENV === 'development') {
-                console.debug('[ExerciseCard] Failed to track view action:', error);
-              }
+                }
             }
           }}
         >
@@ -536,8 +530,7 @@ function ExerciseCard({ ex }: { ex: ExternalExercise }) {
                 } catch (error) {
                   // Silently handle monitoring errors - don't affect user experience
                   if (process.env.NODE_ENV === 'development') {
-                    console.debug('[ExerciseCard] Failed to track favorite action:', error);
-                  }
+                    }
                 }
               }}
               className="absolute top-3 right-3 w-8 h-8 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/70"
@@ -615,8 +608,7 @@ function ExerciseCard({ ex }: { ex: ExternalExercise }) {
                   } catch (error) {
                     // Silently handle monitoring errors - don't affect user experience
                     if (process.env.NODE_ENV === 'development') {
-                      console.debug('[ExerciseCard] Failed to track start action:', error);
-                    }
+                      }
                   }
                 }}
                 className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors duration-300"
@@ -635,8 +627,7 @@ function ExerciseCard({ ex }: { ex: ExternalExercise }) {
                   } catch (error) {
                     // Silently handle monitoring errors - don't affect user experience
                     if (process.env.NODE_ENV === 'development') {
-                      console.debug('[ExerciseCard] Failed to track add action:', error);
-                    }
+                      }
                   }
                 }}
                 className="w-10 h-10 flex items-center justify-center bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700/50 rounded-lg text-gray-400 hover:text-white transition-all duration-300"

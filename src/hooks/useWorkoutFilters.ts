@@ -185,7 +185,6 @@ export function useWorkoutFilters() {
     }, [setSearch]);
 
     const clearAllFilters = useCallback(() => {
-        console.log('Clearing all filters and resetting to unfiltered results');
         updateFilters({
             search: undefined,
             muscles: [],
@@ -198,7 +197,6 @@ export function useWorkoutFilters() {
     }, [updateFilters]);
 
     const clearFilterCategory = useCallback((category: keyof ExerciseFilters) => {
-        console.log(`Clearing filter category: ${category}`);
         switch (category) {
             case 'search':
                 clearSearch();
@@ -223,7 +221,6 @@ export function useWorkoutFilters() {
 
     // Enhanced filter clearing that resets to unfiltered results (Requirement 2.4)
     const resetToUnfilteredResults = useCallback(() => {
-        console.log('Resetting to unfiltered results with pagination reset');
         updateFilters({
             search: undefined,
             muscles: [],
@@ -241,13 +238,11 @@ export function useWorkoutFilters() {
 
     // Filter state persistence during pagination navigation (Requirement 2.3)
     const navigateWithFilters = useCallback((newPage: number) => {
-        console.log(`Navigating to page ${newPage} while preserving filter state`);
         updateFilters({ page: newPage });
     }, [updateFilters]);
 
     // Apply filters with automatic pagination reset (Requirement 2.3)
     const applyFiltersWithReset = useCallback((newFilters: Partial<ExerciseFilters>) => {
-        console.log('Applying filters with pagination reset', { newFilters });
         updateFilters({
             ...newFilters,
             page: 1, // Always reset to page 1 when applying new filters

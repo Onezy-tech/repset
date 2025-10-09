@@ -85,7 +85,7 @@ export function EnhancedPaymentForm({
                             throw new Error("Payment verification failed");
                         }
                     } catch (error) {
-                        console.error("Payment verification error:", error);
+                        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment verification error:", error);
                         toast.error("Payment verification failed. Please contact support.");
                         onError?.("Payment verification failed");
                     } finally {
@@ -119,7 +119,7 @@ export function EnhancedPaymentForm({
             const razorpay = new (window as any).Razorpay(options);
             
             razorpay.on('payment.failed', (response: any) => {
-                console.error("Payment failed:", response.error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment failed:", response.error);
                 toast.error("Payment failed. Please try again.");
                 onError?.(response.error?.description || "Payment failed");
                 setIsProcessing(false);
@@ -128,7 +128,7 @@ export function EnhancedPaymentForm({
             razorpay.open();
 
         } catch (error) {
-            console.error("Payment initiation error:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment initiation error:", error);
             toast.error("Failed to initiate payment. Please try again.");
             onError?.("Payment initiation failed");
             setIsProcessing(false);

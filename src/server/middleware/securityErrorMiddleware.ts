@@ -74,7 +74,7 @@ export class SecurityErrorMiddleware {
                 });
             } else {
                 // Log to console if user doesn't exist in database
-                console.warn('Security violation (user not in database):', {
+                :', {
                     clerkUserId: ctx.auth.userId,
                     action: 'ACCESS_DENIED',
                     resource: error.resourceId || 'unknown',
@@ -84,7 +84,7 @@ export class SecurityErrorMiddleware {
             }
         } catch (auditError) {
             // Don't let audit logging failures prevent the security error from being thrown
-            console.error('Failed to log security violation:', auditError);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log security violation:', auditError);
         }
     }
 
@@ -117,7 +117,7 @@ export class SecurityErrorMiddleware {
                 await this.securityAuditor.logSecurityViolation(auditEvent);
             } else {
                 // Log to console if user doesn't exist in database
-                console.warn('TRPC error (user not in database):', {
+                :', {
                     clerkUserId: ctx.auth.userId,
                     action: isAuthenticationError ? 'AUTHENTICATION_FAILED' :
                         isAuthorizationError ? 'AUTHORIZATION_FAILED' : 'ACCESS_DENIED',
@@ -163,7 +163,7 @@ export class SecurityErrorMiddleware {
             }
         } catch (auditError) {
             // Don't let audit logging failures prevent the error from being thrown
-            console.error('Failed to log TRPC security violation:', auditError);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log TRPC security violation:', auditError);
         }
     }
 

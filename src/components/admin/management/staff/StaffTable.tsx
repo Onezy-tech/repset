@@ -220,7 +220,6 @@ export default function StaffTable({
         break;
       case 'remove':
         // Handle removal logic here
-        console.log('Removing staff:', targetStaff.id);
         setShowConfirmDialog(null);
         return;
     }
@@ -230,7 +229,6 @@ export default function StaffTable({
   };
 
   const resendInvite = (staff: StaffMember) => {
-    console.log('Resending invite to:', staff.user.email);
     // TODO: Implement resend invite API call
     toast.success('Invitation resent', {
       description: `A new invitation has been sent to ${staff.user.email}`,
@@ -408,12 +406,6 @@ export default function StaffTable({
                       transition={{ delay: Math.min(index * 0.02, 0.5) }} // Limit animation delay for performance
                       className="border-b border-gray-800/30 hover:bg-gray-800/20 transition-colors cursor-pointer"
                       onClick={() => {
-                        console.log('StaffTable: Clicking on staff member:', {
-                          id: member.id,
-                          staffProfileId: member.staffProfileId,
-                          userId: member.user?.id,
-                          name: member.user?.name || member.user?.email
-                        });
                         onStaffClick(member);
                       }}
                     >
@@ -580,7 +572,7 @@ export default function StaffTable({
               transition={{ delay: Math.min(index * 0.02, 0.5) }} // Limit animation delay for performance
               className="p-4 hover:bg-gray-800/20 transition-colors"
               onClick={() => {
-                console.log('StaffTable (mobile): Clicking on staff member:', {
+                : Clicking on staff member:', {
                   id: member.id,
                   staffProfileId: member.staffProfileId,
                   userId: member.user?.id,

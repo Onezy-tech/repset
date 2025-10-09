@@ -150,7 +150,7 @@ export default function PaymentHistory() {
                 downloadCSV(csvContent, `payment-history-${format(new Date(), 'yyyy-MM-dd')}.csv`);
             }
         } catch (error) {
-            console.error('Export failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Export failed:', error);
         }
     };
 
@@ -194,7 +194,7 @@ export default function PaymentHistory() {
                 window.open(data.pdfUrl, '_blank');
             }
         } catch (error) {
-            console.error('Failed to download invoice:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to download invoice:', error);
         }
     };
 
@@ -207,7 +207,7 @@ export default function PaymentHistory() {
                 window.open(data.pdfUrl, '_blank');
             }
         } catch (error) {
-            console.error('Failed to download receipt:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to download receipt:', error);
         }
     };
 
@@ -216,10 +216,9 @@ export default function PaymentHistory() {
             const result = await resendEmailMutation.mutateAsync({ invoiceId });
             if (result.success) {
                 // Show success message
-                console.log('Invoice email sent successfully');
-            }
+                }
         } catch (error) {
-            console.error('Failed to resend invoice email:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to resend invoice email:', error);
         }
     };
 
