@@ -19,7 +19,7 @@ async function validateAndFixPlanFeatures() {
     let plansAlreadyValid = 0
 
     for (const plan of plans) {
-      `)
+    
 
       // Get all features that should be available for this plan tier
       const availableFeatures = await prisma.featureDefinition.findMany({
@@ -36,7 +36,7 @@ async function validateAndFixPlanFeatures() {
 
       if (missingFeatures.length > 0) {
         missingFeatures.forEach(f => {
-          `)
+        
         })
 
         try {
