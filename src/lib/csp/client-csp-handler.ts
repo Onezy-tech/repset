@@ -73,7 +73,7 @@ export class ClientCSPHandler {
 
         const context = this.createErrorContext(target.src, 'script-src')
 
-        :', {
+        console.log('Script loading error detected:', {
             src: target.src,
             message: event.message,
             filename: event.filename,
@@ -158,7 +158,9 @@ export class ClientCSPHandler {
      * Handle payment-related CSP errors
      */
     private handlePaymentError(context: CSPErrorContext): void {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Payment processing blocked by CSP:', context)
+        if (process.env.NODE_ENV === "development") {
+            console.error('Payment processing blocked by CSP:', context)
+        }
 
         // In a real application, you might want to:
         // - Show a user-friendly error modal
@@ -176,9 +178,11 @@ export class ClientCSPHandler {
         // This is a simple implementation - in a real app you'd integrate with your notification system
         if (typeof window !== 'undefined' && window.console) {
             console.group('🏦 Payment System Error')
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Message:', context.userMessage)
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Technical Details:', context.technicalMessage)
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Recovery Actions:', context.recoveryActions)
+            if (process.env.NODE_ENV === "development") {
+                console.error('Message:', context.userMessage)
+                console.error('Technical Details:', context.technicalMessage)
+                console.error('Recovery Actions:', context.recoveryActions)
+            }
             console.groupEnd()
         }
 
@@ -198,7 +202,9 @@ export class ClientCSPHandler {
             try {
                 callback(context)
             } catch (error) {
-                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in CSP error callback:', error)
+                if (process.env.NODE_ENV === "development") {
+                    console.error('Error in CSP error callback:', error)
+                }
             }
         })
     }

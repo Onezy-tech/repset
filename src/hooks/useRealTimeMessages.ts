@@ -83,7 +83,9 @@ export function useRealTimeMessages({
             break;
             
           default:
-            }
+            console.warn('Unknown real-time event:', data.event);
+            break;
+        }
       } catch (error) {
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error parsing real-time message:', error);
       }
@@ -104,7 +106,7 @@ export function useRealTimeMessages({
         
         reconnectTimeoutRef.current = setTimeout(() => {
           reconnectAttempts.current++;
-          ...`);
+          console.log(`Reconnecting... attempt ${reconnectAttempts.current}`);
           connect();
         }, delay);
       } else {

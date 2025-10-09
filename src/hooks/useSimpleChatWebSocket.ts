@@ -223,7 +223,7 @@ export function useSimpleChatWebSocket({
         ticketId: string;
       }) => {
         if (data.userId !== currentUserId) {
-          joined the chat`);
+          console.log(`${data.userName} joined the chat`);
           
           setConnectionState(prev => ({
             ...prev,
@@ -244,7 +244,7 @@ export function useSimpleChatWebSocket({
         ticketId: string;
       }) => {
         if (data.userId !== currentUserId) {
-          left the chat`);
+          console.log(`${data.userName} left the chat`);
           
           setConnectionState(prev => ({
             ...prev,

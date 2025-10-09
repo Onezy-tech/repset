@@ -135,11 +135,6 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
             return;
         }
 
-        ,
-            trialDuration: trialDurationValue || undefined,
-            gymLimit: gymLimitValue,
-        });
-
         updatePlanMutation.mutate({
             id: plan.id,
             name: formData.name.trim(),

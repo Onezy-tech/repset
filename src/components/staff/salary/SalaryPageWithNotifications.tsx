@@ -380,7 +380,6 @@ function SalaryHeaderIntegration() {
 
     const handlePeriodChange = (period: PeriodFilter) => {
         setSelectedPeriod(period);
-        );
     };
 
     return (

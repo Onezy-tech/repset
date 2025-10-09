@@ -38,7 +38,7 @@ export class CleanupMaintenanceJob {
     const startTime = new Date();
 
     try {
-      }`);
+      process.env.NODE_ENV === "development" && console.log('[MAINTENANCE] Starting cleanup maintenance job');
 
       // Create service context for the job (system context)
       const ctx: ServiceContext = {
@@ -67,7 +67,8 @@ export class CleanupMaintenanceJob {
 
       // Log warnings and errors
       if (result.warnings.length > 0) {
-        }
+        process.env.NODE_ENV === "development" && console.warn('[MAINTENANCE] Warnings during cleanup:', result.warnings);
+      }
 
       if (result.errors.length > 0) {
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[MAINTENANCE] Errors during cleanup:', result.errors);

@@ -396,7 +396,9 @@ export async function updateStaffInvitationStatus(
         });
 
         // Log status update for tracking
-        .toISOString(),
+        console.log(`Staff invite status updated: ${status} at ${new Date().toISOString()}`, {
+            inviteId,
+            status,
             requestId: ctx.requestId,
             userId: ctx.userId,
         });
@@ -429,15 +431,14 @@ export async function updateInvitationEmailStatus(
             },
         });
 
-        .toISOString(),
-        });
+        console.log(`Staff invite email status updated at ${new Date().toISOString()}`);
     } catch (error) {
         logDatabaseError("updateInvitationEmailStatus", error, {
             requestId: ctx.requestId,
             userId: ctx.userId,
         });
         // Don't throw error for status updates to avoid breaking the main flow
-        );
+        console.error('Failed to update invitation email status:', error);
     }
 }
 
@@ -547,7 +548,6 @@ export async function cleanupFailedInvitation(
             userId: ctx.userId,
         });
         // Don't throw error for cleanup operations
-        );
     }
 }
 

@@ -294,7 +294,8 @@ export async function monitorCachePerformance() {
         const stats = await permissionService.getCacheStats();
         const health = await permissionService.getCacheHealth();
 
-        .toFixed(2)}%`,
+        console.info(`Cache Performance Metrics:`, {
+            hitRate: `${stats.hitRate.toFixed(2)}%`,
             totalKeys: stats.totalKeys,
             memoryUsage: stats.memoryUsage,
             latency: `${health.latency}ms`,
@@ -304,18 +305,20 @@ export async function monitorCachePerformance() {
 
         // Alert on performance issues
         if (stats.hitRate < 0.8) {
-            }
+            console.warn('⚠️ Low cache hit rate:', stats.hitRate);
+        }
 
         if (health.latency > 50) {
-            }
+            console.warn('⚠️ High cache latency:', health.latency + 'ms');
+        }
 
         if (!health.connected) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('❌ Cache is disconnected');
+            process.env.NODE_ENV === "development" && console.error('❌ Cache is disconnected');
         }
 
         return { stats, health };
     } catch (error) {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error monitoring cache performance:', error);
+        process.env.NODE_ENV === "development" && console.error('Error monitoring cache performance:', error);
         return null;
     }
 }
@@ -333,11 +336,12 @@ export function setupCacheMonitoring() {
     setInterval(async () => {
         const health = await checkCacheHealth();
         if (!health.healthy) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Cache health check failed:', health.errors);
+            process.env.NODE_ENV === "development" && console.error('Cache health check failed:', health.errors);
         }
     }, 60 * 1000);
 
-    }
+    console.info('Cache monitoring setup completed');
+}
 
 // =====================================
 // Emergency Cache Management
@@ -350,11 +354,11 @@ export async function emergencyCacheInvalidation(type: 'user' | 'gym', id: strin
     try {
         if (type === 'user') {
             await cacheHooks.invalidateUser(id);
-            } else if (type === 'gym') {
+        } else if (type === 'gym') {
             await cacheHooks.invalidateGym(id);
-            }
+        }
     } catch (error) {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during emergency cache invalidation:', error);
+        process.env.NODE_ENV === "development" && console.error('Error during emergency cache invalidation:', error);
     }
 }
 
@@ -367,9 +371,10 @@ export async function manualCacheWarming() {
 
         // Warm cache for upcoming high-traffic period
         await warmingService.scheduledCacheWarming();
+        console.info('Manual cache warming completed');
 
-        } catch (error) {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during manual cache warming:', error);
+    } catch (error) {
+        process.env.NODE_ENV === "development" && console.error('Error during manual cache warming:', error);
     }
 }
 
@@ -394,7 +399,7 @@ export const exampleTRPCProcedure = {
                 permissions
             };
         } catch (error) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error getting user permissions:', error);
+            process.env.NODE_ENV === "development" && console.error('Error getting user permissions:', error);
             throw new Error('Failed to get user permissions');
         }
     },
@@ -420,7 +425,7 @@ export const exampleTRPCProcedure = {
 
             return { success: true };
         } catch (error) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating workout:', error);
+            process.env.NODE_ENV === "development" && console.error('Error updating workout:', error);
             throw error;
         }
     }
@@ -458,7 +463,7 @@ export async function testCacheIntegration() {
 
         return true;
     } catch (error) {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Cache integration test failed:', error);
+        process.env.NODE_ENV === "development" && console.error('Cache integration test failed:', error);
         return false;
     }
 }

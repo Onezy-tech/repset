@@ -312,7 +312,8 @@ async function emitAttendanceUpdate(
 ): Promise<void> {
     // In a real implementation, this would emit to WebSocket or use Server-Sent Events
     // For now, we'll just log the update
-    .toISOString(),
+    console.log('Attendance update:', {
+        timestamp: new Date().toISOString(),
         gymId,
         staffId,
         action,

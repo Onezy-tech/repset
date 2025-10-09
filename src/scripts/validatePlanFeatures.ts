@@ -19,7 +19,7 @@ async function validateAndFixPlanFeatures() {
         let plansAlreadyValid = 0
 
         for (const plan of plans) {
-            `)
+            console.log(`🔍 Validating plan: ${plan.name} (Tier: ${plan.tier})`)
 
             // Get all features that should be available for this plan tier
             const availableFeatures = await prisma.featureDefinition.findMany({
@@ -35,8 +35,9 @@ async function validateAndFixPlanFeatures() {
             const missingFeatures = availableFeatures.filter(f => !assignedFeatureIds.has(f.id))
 
             if (missingFeatures.length > 0) {
+                console.log(`  ⚠️  Found ${missingFeatures.length} missing features for plan ${plan.name}`)
                 missingFeatures.forEach(f => {
-                    `)
+                    console.log(`    - ${f.name} (required tier: ${f.requiredPlanTier})`)
                 })
 
                 try {
@@ -83,7 +84,8 @@ async function validateAndFixPlanFeatures() {
             }
 
             if (invalidAssignments > 0) {
-                }
+                console.log(`  ⚠️  Found ${invalidAssignments} invalid feature assignments for plan ${plan.name}`)
+            }
         }
 
         // Validate that all plans now have proper feature assignments
@@ -116,8 +118,10 @@ async function validateAndFixPlanFeatures() {
         }
 
         if (allValid) {
-            } else {
-            }
+            console.log(`✅ All plans are now valid! Fixed: ${plansFixed}, Already valid: ${plansAlreadyValid}`)
+        } else {
+            console.log(`❌ Some plans still have missing features after validation attempt`)
+        }
 
     } catch (error) {
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('❌ Error during validation:', error)

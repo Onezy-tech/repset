@@ -227,7 +227,7 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
               // Note: In a production app, you might want to implement
               // a cleanup service to delete the old image from UploadThing
               if (oldLogoUrl) {
-                :", oldLogoUrl);
+                console.log('Previous logo URL:', oldLogoUrl);
               }
             },
             onError: (error) => {
@@ -262,7 +262,7 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
               // Note: In a production app, you might want to implement
               // a cleanup service to delete the old image from UploadThing
               if (oldCoverUrl) {
-                :", oldCoverUrl);
+                console.log('Previous cover URL:', oldCoverUrl);
               }
             },
             onError: (error) => {

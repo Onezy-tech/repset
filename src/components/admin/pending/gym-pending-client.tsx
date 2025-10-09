@@ -366,8 +366,8 @@ export default function GymPendingClient() {
         throw new Error("Razorpay SDK not loaded. Please refresh the page and try again.");
       }
 
-      }...` : 'undefined'
-      });
+      // Log Razorpay configuration status
+      console.log('Razorpay configuration loaded:', razorpayLoaded ? 'success' : 'failed');
 
       const rzp = new window.Razorpay(options);
 
@@ -794,7 +794,7 @@ export default function GymPendingClient() {
                   </h3>
                   <p className="text-sm text-gray-400">
                     {gymData.subscriptionPlan && gymData.subscriptionAmount
-                      ? `${gymData.subscriptionPlan} Plan - ₹${Number(
+                      ? `${gymData.subscriptionPlan} Plan - INR ${Number(
                         gymData.subscriptionAmount
                       ).toLocaleString()}/month`
                       : "Platform subscription active"}

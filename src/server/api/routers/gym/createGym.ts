@@ -9,8 +9,6 @@ export const createGymRouter = router({
   createMinimal: protectedProcedure
     .input(createMinimalGymInput)
     .mutation(async ({ ctx, input }) => {
-      ,
-      });
       if (!ctx.user) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
@@ -111,8 +109,7 @@ export const createGymRouter = router({
             });
           }
         }
-
-        } catch (error) {
+      } catch (error) {
         // If it's already a TRPCError from our validation, re-throw it
         if (error instanceof TRPCError) {
           throw error;
@@ -216,8 +213,7 @@ export const createGymRouter = router({
             });
           }
         }
-
-        } catch (error) {
+      } catch (error) {
         // If it's already a TRPCError from our validation, re-throw it
         if (error instanceof TRPCError) {
           throw error;

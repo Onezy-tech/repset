@@ -50,7 +50,7 @@ export default function ErrorHandlingTest() {
                   <ErrorDisplay
                     title={`${key.charAt(0).toUpperCase() + key.slice(1)} Error Test`}
                     error={error}
-                    onRetry={() => }
+                    onRetry={() => console.log('Retry', key)}
                     showReload={true}
                   />
                 </div>
@@ -70,9 +70,9 @@ export default function ErrorHandlingTest() {
                   title="No Data Available"
                   description="This is a generic empty state for testing purposes."
                   actionLabel="Create New"
-                  onAction={() => }
+                  onAction={() => console.log('Primary action')}
                   secondaryActionLabel="Import Data"
-                  onSecondaryAction={() => }
+                  onSecondaryAction={() => console.log('Secondary action')}
                 />
               </div>
 
@@ -82,8 +82,8 @@ export default function ErrorHandlingTest() {
                   hasFilters={false}
                   searchTerm=""
                   filterRole="all"
-                  onClearFilters={() => }
-                  onInviteStaff={() => }
+                  onClearFilters={() => console.log('Clear filters')}
+                  onInviteStaff={() => console.log('Invite staff')}
                 />
               </div>
 
@@ -93,8 +93,8 @@ export default function ErrorHandlingTest() {
                   hasFilters={true}
                   searchTerm="john"
                   filterRole="trainer"
-                  onClearFilters={() => }
-                  onInviteStaff={() => }
+                  onClearFilters={() => console.log('Clear filters')}
+                  onInviteStaff={() => console.log('Invite staff')}
                 />
               </div>
 
@@ -104,8 +104,8 @@ export default function ErrorHandlingTest() {
                   hasFilters={false}
                   searchTerm=""
                   filterStatus="all"
-                  onClearFilters={() => }
-                  onAddMember={() => }
+                  onClearFilters={() => console.log('Clear filters')}
+                  onAddMember={() => console.log('Add member')}
                 />
               </div>
 
@@ -115,15 +115,15 @@ export default function ErrorHandlingTest() {
                   hasFilters={true}
                   searchTerm="jane"
                   filterStatus="active"
-                  onClearFilters={() => }
-                  onAddMember={() => }
+                  onClearFilters={() => console.log('Clear filters')}
+                  onAddMember={() => console.log('Add member')}
                 />
               </div>
 
               <div>
                 <h4 className="text-gray-300 font-medium mb-4">Plans Empty State</h4>
                 <PlansEmptyState
-                  onCreatePlan={() => }
+                  onCreatePlan={() => console.log('Create plan')}
                 />
               </div>
             </div>

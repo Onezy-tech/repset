@@ -26,8 +26,6 @@ export class MetricsTracker {
     trackFailure: (error: Error, failedStep?: string) => Promise<void>;
   } {
     const startTime = Date.now();
-    
-    `);
 
     return {
       startTime,
@@ -112,12 +110,12 @@ export class MetricsTracker {
   ): Promise<void> {
     const timeToExpiration = Date.now() - details.createdAt.getTime();
     
-    after ${Math.round(timeToExpiration / (1000 * 60 * 60))} hours`, {
+    console.log('[METRICS] Invite expired after ' + Math.round(timeToExpiration / (1000 * 60 * 60)) + ' hours', {
       inviteId,
       gymId: details.gymId,
       email: details.email,
       hadPrePopulatedRecords: details.hadPrePopulatedRecords,
-      timeToExpiration: `${Math.round(timeToExpiration / (1000 * 60 * 60))} hours`,
+      timeToExpiration: Math.round(timeToExpiration / (1000 * 60 * 60)) + ' hours',
       timestamp: new Date().toISOString(),
     });
   }
@@ -135,11 +133,18 @@ export class MetricsTracker {
       duration: number;
     }
   ): Promise<void> {
-    .toISOString(),
+    console.log('[METRICS] Cleanup operation ' + operation + ' ' + (success ? 'completed' : 'failed') + ':', {
+      operation,
+      success,
+      recordsProcessed: details.recordsProcessed,
+      recordsCleaned: details.recordsCleaned,
+      errorCount: details.errors.length,
+      duration: details.duration,
+      timestamp: new Date().toISOString(),
     });
 
     if (details.errors.length > 0) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[METRICS] Cleanup errors for ${operation}:`, details.errors);
+      process.env.NODE_ENV === "development" && console.error('[METRICS] Cleanup errors for ' + operation + ':', details.errors);
     }
   }
 
@@ -156,7 +161,14 @@ export class MetricsTracker {
       errorMessage?: string;
     }
   ): Promise<void> {
-    .toISOString(),
+    console.log('[METRICS] Email ' + type + ' ' + (success ? 'sent successfully' : 'failed') + ':', {
+      type,
+      success,
+      inviteId: details.inviteId,
+      email: details.email,
+      gymId: details.gymId,
+      errorMessage: details.errorMessage,
+      timestamp: new Date().toISOString(),
     });
   }
 
@@ -176,7 +188,7 @@ export class MetricsTracker {
       })
       .catch((error) => {
         const duration = Date.now() - startTime;
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[METRICS] Transaction ${operationName} failed after ${duration}ms:`, error.message);
+        process.env.NODE_ENV === "development" && console.error('[METRICS] Transaction ' + operationName + ' failed after ' + duration + 'ms:', error.message);
         throw error;
       });
   }
@@ -207,19 +219,19 @@ export class MetricsTracker {
     const topIssues: string[] = [];
     
     if (metrics.acceptanceRate < 50) {
-      topIssues.push(`Low acceptance rate: ${metrics.acceptanceRate.toFixed(1)}%`);
+      topIssues.push('Low acceptance rate: ' + metrics.acceptanceRate.toFixed(1) + '%');
     }
     
     if (metrics.expirationRate > 30) {
-      topIssues.push(`High expiration rate: ${metrics.expirationRate.toFixed(1)}%`);
+      topIssues.push('High expiration rate: ' + metrics.expirationRate.toFixed(1) + '%');
     }
     
     if (metrics.prePopulationFailureRate > 5) {
-      topIssues.push(`Pre-population failures: ${metrics.prePopulationFailureRate.toFixed(1)}%`);
+      topIssues.push('Pre-population failures: ' + metrics.prePopulationFailureRate.toFixed(1) + '%');
     }
 
     if (metrics.averageAcceptanceTime > 72) {
-      topIssues.push(`Slow acceptance: ${metrics.averageAcceptanceTime.toFixed(1)} hours average`);
+      topIssues.push('Slow acceptance: ' + metrics.averageAcceptanceTime.toFixed(1) + ' hours average');
     }
 
     const summary = {

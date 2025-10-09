@@ -133,7 +133,9 @@ export function useWhatsAppError(): WhatsAppErrorHandler {
         }
 
         // Log detailed results for debugging
-        .toISOString()
+        process.env.NODE_ENV === "development" && console.log('WhatsApp bulk operation results:', {
+            ...results,
+            timestamp: new Date().toISOString()
         });
     }, [success, warning, showToast]);
 
@@ -214,7 +216,7 @@ export function useWhatsAppOperation<T = any>() {
                     delay = Math.min(1000 * Math.pow(2, attempt), 10000);
                 }
 
-                :`, lastError.message);
+                console.log(`Retry attempt ${attempt + 1}/${maxRetries} after error:`, lastError.message);
 
                 // Wait before retrying
                 await new Promise(resolve => setTimeout(resolve, delay));

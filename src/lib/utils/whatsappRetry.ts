@@ -144,7 +144,7 @@ export class WhatsAppRetryManager {
 
                 // Calculate delay with exponential backoff and jitter
                 const delay = this.calculateDelay(whatsappError, attempt);
-                :`, whatsappError.message);
+                console.log(`Retrying operation ${operationId} in ${delay}ms due to error: ${whatsappError.message}`);
 
                 await this.sleep(delay);
             }
@@ -259,7 +259,8 @@ export class WhatsAppRetryManager {
         if (state.failures >= this.circuitBreakerConfig.failureThreshold) {
             state.state = 'OPEN';
             state.nextAttemptTime = now + this.circuitBreakerConfig.resetTimeout;
-            }
+            console.warn(`Circuit breaker opened for operation ${operationId} after ${state.failures} failures`);
+        }
     }
 
     private sleep(ms: number): Promise<void> {
@@ -280,7 +281,8 @@ export class WhatsAppRetryManager {
      */
     resetCircuitBreaker(operationId: string): void {
         this.circuitBreaker.delete(operationId);
-        }
+        console.log(`Circuit breaker reset for operation ${operationId}`);
+    }
 
     /**
      * Get retry statistics for monitoring
@@ -361,7 +363,8 @@ export class WhatsAppGracefulDegradation {
                     };
                 } catch (fallbackError) {
                     const fallbackWhatsappError = WhatsAppErrorHandler.handleApiError(fallbackError);
-                    }
+                    console.warn(`Fallback strategy '${fallback.name}' failed:`, fallbackWhatsappError.message);
+                }
             }
 
             // All strategies failed

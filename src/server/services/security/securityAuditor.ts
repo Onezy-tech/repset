@@ -123,6 +123,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                 if (user) {
                     return user.id;
                 } else {
+                    console.warn('User ID starts with user_ but not found in database:', userId);
                     }
             }
 
@@ -142,7 +143,7 @@ export class SecurityAuditor implements ISecurityAuditor {
             // Validate that the user exists before creating the audit log
             const validUserId = await this.validateUserId(event.userId);
             if (!validUserId) {
-                );
+                console.warn('Invalid user ID for security audit event:', event.userId);
                 return;
             }
 
@@ -199,7 +200,7 @@ export class SecurityAuditor implements ISecurityAuditor {
             // Validate that the user exists before creating the audit log
             const validUserId = await this.validateUserId(violationEvent.userId);
             if (!validUserId) {
-                );
+                console.warn('Invalid user ID for security violation event:', violationEvent.userId);
                 return;
             }
 
@@ -237,6 +238,7 @@ export class SecurityAuditor implements ISecurityAuditor {
 
             // For critical violations, also log to console for immediate attention
             if (violationEvent.severity === 'CRITICAL') {
+                console.error('CRITICAL SECURITY VIOLATION:', violationEvent);
                 }
         } catch (error) {
             // Log to console as fallback - don't throw to avoid breaking the main flow

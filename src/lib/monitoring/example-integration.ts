@@ -62,23 +62,24 @@ export function demonstrateMonitoring() {
 
     // 2. Get usage metrics
     const metrics = openaiUsageTracker.getUsageMetrics();
-    }`);
-    }ms`);
+    console.log(`Total requests: ${metrics.totalRequests}`);
+    console.log(`Average response time: ${metrics.averageResponseTime}ms`);
     // 3. Show model usage breakdown
     Object.entries(metrics.modelUsage).forEach(([model, usage]) => {
-        }`);
+        console.log(`Model ${model}: ${usage.requests} requests, ${usage.tokens} tokens`);
     });
 
     // 4. Get performance summary
     const summary = openaiUsageTracker.getPerformanceSummary();
-    }%`);
-    }ms`);
-    }`);
+    console.log(`Cache hit rate: ${(summary.currentStatus.errorRate * 100).toFixed(2)}%`);
+    console.log(`Average response time: ${summary.currentStatus.averageResponseTime}ms`);
+    console.log(`Success rate: ${(100 - summary.currentStatus.errorRate).toFixed(2)}%`);
 
     // 5. Show recent errors
     const errors = openaiUsageTracker.getRecentErrors(5);
     errors.forEach((error, index) => {
-        });
+        console.log(`Error ${index + 1}: ${error.errorType} - ${error.timestamp}`);
+    });
 
     // 6. Demonstrate cost calculation
     const gpt35Cost = openaiUsageTracker.calculateCost('gpt-3.5-turbo', {
@@ -86,14 +87,14 @@ export function demonstrateMonitoring() {
         completionTokens: 500,
         totalTokens: 1500,
     });
-    : $${gpt35Cost.toFixed(4)}`);
+    console.log(`GPT-3.5 Turbo cost: $${gpt35Cost.toFixed(4)}`);
 
     const gpt4Cost = openaiUsageTracker.calculateCost('gpt-4', {
         promptTokens: 1000,
         completionTokens: 500,
         totalTokens: 1500,
     });
-    : $${gpt4Cost.toFixed(4)}`);
+    console.log(`GPT-4 cost: $${gpt4Cost.toFixed(4)}`);
 
     // 7. Show cost breakdown
     const costBreakdown = openaiUsageTracker.getCostBreakdown('gpt-3.5-turbo', {
@@ -101,9 +102,9 @@ export function demonstrateMonitoring() {
         completionTokens: 500,
         totalTokens: 1500,
     });
-    })`);
-    })`);
-    }`);
+    console.log(`Prompt cost: $${costBreakdown.promptCost.toFixed(4)}`);
+    console.log(`Completion cost: $${costBreakdown.completionCost.toFixed(4)}`);
+    console.log(`Total cost: $${costBreakdown.totalCost.toFixed(4)}`);
 
     // 8. Demonstrate logging (without sensitive data)
     openaiLogger.logRequestDetails(
@@ -138,17 +139,21 @@ export function demonstrateMonitoring() {
     });
 
     if (aggregatedMetrics.alerts.length > 0) {
+        console.log('\n=== Alerts ===');
         aggregatedMetrics.alerts.forEach((alert, index) => {
-            `);
+            console.log(`Alert ${index + 1}: ${alert.type} - ${alert.message}`);
         });
     }
 
     if (aggregatedMetrics.recommendations.length > 0) {
+        console.log('\n=== Recommendations ===');
         aggregatedMetrics.recommendations.forEach((rec, index) => {
-            });
+            console.log(`${index + 1}. ${rec.message}`);
+        });
     }
 
-    }
+    console.log('\n=== Monitoring demonstration completed ===');
+}
 
 // Export for use in other parts of the application
 export {

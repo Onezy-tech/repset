@@ -34,7 +34,9 @@ class WebSocketClient {
         if (data.success) {
           resolve(true);
         } else {
-          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket authentication failed:", data.error);
+        if (process.env.NODE_ENV === "development") {
+          console.error("WebSocket authentication failed:", data.error);
+        }
           reject(new Error(data.error || "Authentication failed"));
         }
       });
@@ -49,12 +51,16 @@ class WebSocketClient {
       });
 
   this.socket.on("connect_error", (error: Error) => {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket connection error:", error);
+        if (process.env.NODE_ENV === "development") {
+          console.error("WebSocket connection error:", error);
+        }
         this.handleReconnect();
       });
 
   this.socket.on("error", (error: Error) => {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket error:", error);
+        if (process.env.NODE_ENV === "development") {
+          console.error("WebSocket error:", error);
+        }
       });
 
       this.socket.connect();
@@ -66,13 +72,15 @@ class WebSocketClient {
       this.reconnectAttempts++;
       const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1);
       
-      in ${delay}ms`);
+      console.log(`Attempting to reconnect WebSocket in ${delay}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
       
       setTimeout(() => {
         this.socket?.connect();
       }, delay);
     } else {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Max reconnection attempts reached");
+      if (process.env.NODE_ENV === "development") {
+        console.error("Max reconnection attempts reached");
+      }
     }
   }
 

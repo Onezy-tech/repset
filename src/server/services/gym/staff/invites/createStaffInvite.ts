@@ -75,12 +75,6 @@ async function sendStaffInvitationEmailWithRetry(
     attempts = attempt;
 
     try {
-      `, {
-        inviteId,
-        attempt,
-        timestamp: new Date().toISOString()
-      });
-
       // Attempt to send email
       const emailSent = await emailService.sendStaffInvitation({
         inviteId,
@@ -98,13 +92,10 @@ async function sendStaffInvitationEmailWithRetry(
           true
         );
 
-        .toISOString()
-        });
-
         return { success: true, attempts };
       } else {
         lastError = `Email service returned false on attempt ${attempt}`;
-        }
+      }
     } catch (error) {
       lastError = `Email sending failed on attempt ${attempt}: ${error instanceof Error ? error.message : String(error)}`;
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(lastError, {

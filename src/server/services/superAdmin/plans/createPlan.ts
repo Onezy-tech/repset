@@ -278,10 +278,11 @@ export async function createPlatformPlan(
         try {
             const featureService = new FeatureManagementService(prisma, user.id);
             await featureService.initializePlanFeatures(plan.id);
-            `);
+            console.log(`Initialized features for plan: ${plan.id}`);
         } catch (featureError) {
             // Log feature initialization error but don't fail plan creation
             process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to initialize features for plan:', featureError);
+            // Continue without throwing error to avoid failing plan creation
             }
     }
 
@@ -309,12 +310,13 @@ export async function createPlatformPlan(
             process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to update platform plan with Razorpay ID:', updateError);
 
             // If update fails, log the Razorpay plan ID for manual reconciliation
-            but failed to update platform plan ${plan.id}`);
+            console.warn(`Created Razorpay plan ${razorpayPlan.id} but failed to update platform plan ${plan.id}`);
         }
 
     } catch (razorpayError) {
         // Log Razorpay error but don't fail the platform plan creation
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create Razorpay plan:', razorpayError);
+        // Continue without throwing error - plan is still created in our database
         }
 
     return finalPlan;

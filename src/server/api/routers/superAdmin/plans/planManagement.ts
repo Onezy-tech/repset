@@ -239,10 +239,6 @@ export const planManagementRouter = router({
                     });
                 }
 
-                ,
-                    duration: plan.duration,
-                });
-
                 // Convert duration to Razorpay period
                 const getRazorpayPeriod = (duration: number): 'monthly' | 'yearly' => {
                     if (duration <= 31) return 'monthly';

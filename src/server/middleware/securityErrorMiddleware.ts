@@ -74,7 +74,7 @@ export class SecurityErrorMiddleware {
                 });
             } else {
                 // Log to console if user doesn't exist in database
-                :', {
+                process.env.NODE_ENV === "development" && console.error('Security violation (no user in DB):', {
                     clerkUserId: ctx.auth.userId,
                     action: 'ACCESS_DENIED',
                     resource: error.resourceId || 'unknown',
@@ -117,7 +117,7 @@ export class SecurityErrorMiddleware {
                 await this.securityAuditor.logSecurityViolation(auditEvent);
             } else {
                 // Log to console if user doesn't exist in database
-                :', {
+                process.env.NODE_ENV === "development" && console.error('TRPC security violation (no user in DB):', {
                     clerkUserId: ctx.auth.userId,
                     action: isAuthenticationError ? 'AUTHENTICATION_FAILED' :
                         isAuthorizationError ? 'AUTHORIZATION_FAILED' : 'ACCESS_DENIED',

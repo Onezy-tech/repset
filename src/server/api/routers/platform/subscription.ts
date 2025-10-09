@@ -232,8 +232,7 @@ export const subscriptionRouter = router({
         where: { userId: ctx.user.id },
       });
 
-      - startTime
-      });
+        console.log(`Admin profile lookup completed in ${Date.now() - startTime}ms`);
 
       if (!adminProfile) {
         return {
@@ -258,12 +257,9 @@ export const subscriptionRouter = router({
 
         // Log cache performance for monitoring
         if (result.fromCache) {
-          - startTime
-          });
+          console.log(`Subscription data loaded from cache in ${Date.now() - startTime}ms`);
         } else if (result.fromFallback) {
-          - startTime,
-            redisAvailable: cacheService.isCacheAvailable()
-          });
+          console.log(`Subscription data loaded from fallback in ${Date.now() - startTime}ms, redisAvailable: ${cacheService.isCacheAvailable()}`);
         }
 
         return {
@@ -284,8 +280,7 @@ export const subscriptionRouter = router({
         try {
           const subscription = await getPlatformSubscriptionByAdminId(ctx, adminProfile.id);
 
-          - startTime
-          });
+          console.log(`Database fallback completed successfully in ${Date.now() - startTime}ms`);
 
           return {
             success: true,
@@ -1328,8 +1323,9 @@ export const subscriptionRouter = router({
 
       // Log cache performance for monitoring
       if (result.fromCache) {
-        } else if (result.fromFallback) {
-        });
+        console.debug('Platform subscription details served from cache');
+      } else if (result.fromFallback) {
+        console.debug('Platform subscription details served from database fallback');
       }
 
       return {

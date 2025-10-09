@@ -60,7 +60,8 @@ export async function validateMemberWorkoutLibrary() {
     );
 
     results.forEach(result => {
-        });
+        console.log(`Workout ${result.resourceId}: ${result.hasPermission ? 'Accessible' : 'Not Accessible'}`);
+    });
 
     // Filter accessible workouts
     const accessibleWorkouts = results
@@ -92,7 +93,8 @@ export async function validateAdminGymAccess() {
 
     results.forEach(result => {
         const roleInfo = result.userRole ? ` (${result.userRole})` : '';
-        });
+        console.log(`Gym ${result.gymId}: ${result.hasPermission ? 'Access Granted' : 'Access Denied'}${roleInfo}`);
+    });
 
     // Get manageable gyms
     const manageableGyms = results
@@ -124,7 +126,9 @@ export async function validateCrossGymMemberTransfer() {
     );
 
     if (canTransfer) {
-        } else {
+        console.log('Cross-gym member transfer is allowed');
+    } else {
+        console.log('Cross-gym member transfer is not allowed');
         // Get detailed permissions for troubleshooting
         const allGyms = [...sourceGyms, ...targetGyms];
         const gymPermissions = await bulkService.validateBulkGymPermissions(
@@ -134,7 +138,8 @@ export async function validateCrossGymMemberTransfer() {
         );
 
         gymPermissions.forEach(result => {
-            });
+            console.log(`Gym ${result.gymId}: ${result.hasPermission ? 'Admin Access' : 'No Admin Access'} (${result.userRole || 'No Role'})`);
+        });
     }
 
     return canTransfer;
@@ -156,8 +161,8 @@ export async function getUserPermissionDashboard() {
     const summaries = await bulkService.getBulkUserPermissionSummaries(userIds, gymId);
 
     summaries.forEach(summary => {
-        || 'None'}`);
-        });
+        console.log(`User ${summary.userId} in gyms ${summary.gymIds.join(', ')}: Roles ${summary.gymRoles.join(', ') || 'None'}`);
+    });
 
     return summaries;
 }
@@ -245,7 +250,8 @@ export async function findUsersForNotification() {
     );
 
     adminUserIds.forEach(userId => {
-        });
+        console.log(`Admin user ${userId} will receive notification`);
+    });
 
     // This list can now be used to send targeted notifications
     return adminUserIds;

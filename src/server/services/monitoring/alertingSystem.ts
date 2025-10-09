@@ -224,8 +224,7 @@ export class AlertingSystem {
         const timeSinceLastAlert =
           (Date.now() - lastAlertTime.getTime()) / (1000 * 60);
         if (timeSinceLastAlert < minCooldown) {
-          }/${minCooldown} minutes)`
-          );
+          process.env.NODE_ENV === "development" && console.log(`[ALERTING] Alert cooldown active: ${timeSinceLastAlert.toFixed(1)}/${minCooldown} minutes`);
           return false;
         }
       }
@@ -310,7 +309,7 @@ export class AlertingSystem {
       CRITICAL: "🚨",
     }[alert.severity];
 
-    }`);
+    console.log(`${emoji} [${alert.severity}] ${alert.type}: ${alert.message}`);
     return true;
   }
 

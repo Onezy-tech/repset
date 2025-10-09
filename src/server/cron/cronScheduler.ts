@@ -24,7 +24,7 @@ interface CronJobConfig {
 
 class CronScheduler {
     private static instance: CronScheduler;
-    private jobs: Map<string, cron.ScheduledTask> = new Map();
+    private jobs: Map<string, any> = new Map();
     private isInitialized = false;
 
     private constructor() { }
@@ -147,7 +147,6 @@ class CronScheduler {
                     logger.error(`❌ Failed cron job: ${config.name} (${duration}ms)`, error);
                 }
             }, {
-                scheduled: false, // Don't start immediately
                 timezone: 'UTC' // Use UTC timezone for consistency
             });
 

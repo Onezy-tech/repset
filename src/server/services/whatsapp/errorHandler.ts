@@ -259,7 +259,7 @@ export class WhatsAppErrorHandler {
 
                 // Wait before retrying
                 const delay = this.getRetryDelay(whatsappError, attempt);
-                :`, whatsappError.message);
+                console.warn(`WhatsApp operation failed (attempt ${attempt + 1}/${maxAttempts}), retrying in ${delay}ms:`, whatsappError.message);
 
                 await new Promise(resolve => setTimeout(resolve, delay));
             }

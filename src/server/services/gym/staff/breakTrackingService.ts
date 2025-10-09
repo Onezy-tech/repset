@@ -340,8 +340,8 @@ export class BreakTrackingService {
             // and ensures data persistence
 
             // This would typically be called by a scheduled job at end of day
-            }`);
-
+            // Additional cleanup logic would go here
+            
             return {
                 cleanedKeys,
                 persistedRecords,

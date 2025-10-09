@@ -184,12 +184,12 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
             };
 
             // Debug log the request details
-            ),
+            console.log('Sending WhatsApp message:', {
                     clientId: clientId.substring(0, 8) + '...',
                     number: number.replace(/\d(?=\d{2})/g, '*'),
                     message: message.substring(0, 20) + '...'
                 }
-            });
+            );
 
             const response = await this.makeRequest('/send', {
                 method: 'POST',
