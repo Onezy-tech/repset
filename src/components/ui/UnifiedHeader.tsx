@@ -51,6 +51,7 @@ import {
   HeartPulse,
   LayoutDashboard,
   LineChart,
+  Menu,
   MessageSquareText,
   Search,
   Settings,
@@ -74,6 +75,7 @@ interface UnifiedHeaderProps {
   role: UserRole;
   gymId?: string;
   userId?: string;
+  onMobileMenuToggle?: () => void;
 }
 
 interface QuickAction {
@@ -93,7 +95,7 @@ type Route = {
   icon?: React.ComponentType<{ className?: string }>;
 };
 
-export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProps) {
+export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle }: UnifiedHeaderProps) {
   const { user } = useUser();
   const router = useRouter();
   const pathname = usePathname();
@@ -234,10 +236,10 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="relative hover:bg-gray-800"
+                    className="relative hover:bg-gray-800 w-9 h-9"
                     aria-label="Notifications"
                   >
-                    <Bell className="h-5 w-5 text-gray-300 hover:text-white" />
+                    <Bell className="h-4 w-4 text-gray-300 hover:text-white" />
                     {notifications.length > 0 && (
                       <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none text-white">
                         {notifications.length}
@@ -349,8 +351,20 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
         )}
       >
         <div className="mx-auto px-3 sm:px-6">
-          <div className="flex h-16 items-center justify-between gap-3">
+          <div className="flex h-16 items-center justify-between gap-2 sm:gap-3">
 
+            {/* Left: Mobile Menu Button */}
+            <div className="flex items-center md:hidden">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onMobileMenuToggle}
+                className="w-9 h-9 hover:bg-gray-800"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-5 h-5 text-gray-300 hover:text-white" />
+              </Button>
+            </div>
 
             {/* Center: Command trigger (desktop) */}
             <div className="hidden w-full max-w-lg flex-1 items-center md:flex">
@@ -380,11 +394,11 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="md:hidden hover:bg-gray-800"
+                      className="md:hidden hover:bg-gray-800 w-9 h-9"
                       onClick={() => setOpenCmd(true)}
                       aria-label="Search"
                     >
-                      <Search className="h-5 w-5 text-gray-300 hover:text-white" />
+                      <Search className="h-4 w-4 text-gray-300 hover:text-white" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Search</TooltipContent>
@@ -410,9 +424,9 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="relative hover:bg-gray-800"
+                              className="relative hover:bg-gray-800 w-9 h-9 hidden sm:flex"
                             >
-                              <action.icon className="h-5 w-5 text-gray-300 hover:text-white" />
+                              <action.icon className="h-4 w-4 text-gray-300 hover:text-white" />
                               {action.badge && (
                                 <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none text-white">
                                   {action.badge}
@@ -426,9 +440,9 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
                             size="icon"
                             onClick={action.action}
                             aria-label={action.label}
-                            className="relative hover:bg-gray-800"
+                            className="relative hover:bg-gray-800 w-9 h-9 hidden sm:flex"
                           >
-                            <action.icon className="h-5 w-5 text-gray-300 hover:text-white" />
+                            <action.icon className="h-4 w-4 text-gray-300 hover:text-white" />
                             {action.badge && (
                               <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none text-white">
                                 {action.badge}

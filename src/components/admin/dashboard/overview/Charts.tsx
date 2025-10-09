@@ -137,24 +137,24 @@ export default function Charts({ gymId }: ChartsProps) {
 
   // Loading state component
   const ChartLoadingState = () => (
-    <div className="h-80 flex items-center justify-center">
+    <div className="h-full flex items-center justify-center">
       <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-2 border-gray-600 border-t-red-500 mx-auto mb-4"></div>
-        <p className="text-gray-400 text-sm">Loading chart data...</p>
+        <div className="animate-spin rounded-full h-8 sm:h-12 w-8 sm:w-12 border-2 border-gray-600 border-t-red-500 mx-auto mb-4"></div>
+        <p className="text-gray-400 text-xs sm:text-sm">Loading chart data...</p>
       </div>
     </div>
   );
 
   // Error state component
   const ChartErrorState = () => (
-    <div className="h-80 flex items-center justify-center">
-      <div className="text-center">
-        <i className="ri-error-warning-line text-4xl text-red-400 mb-4"></i>
-        <p className="text-gray-300 mb-2">Failed to load chart data</p>
-        <p className="text-gray-500 text-sm mb-4">{chartError?.message || 'An error occurred'}</p>
+    <div className="h-full flex items-center justify-center">
+      <div className="text-center px-4">
+        <i className="ri-error-warning-line text-2xl sm:text-4xl text-red-400 mb-4"></i>
+        <p className="text-gray-300 mb-2 text-sm sm:text-base">Failed to load chart data</p>
+        <p className="text-gray-500 text-xs sm:text-sm mb-4">{chartError?.message || 'An error occurred'}</p>
         <button
           onClick={handleRefetch}
-          className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors duration-200"
+          className="px-3 sm:px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors duration-200 text-sm"
         >
           <i className="ri-refresh-line mr-2"></i>
           Retry
@@ -165,31 +165,31 @@ export default function Charts({ gymId }: ChartsProps) {
 
   // Empty state components for each chart type
   const RevenueEmptyState = () => (
-    <div className="h-80 flex items-center justify-center">
-      <div className="text-center">
-        <i className="ri-money-dollar-circle-line text-4xl text-gray-500 mb-4"></i>
-        <p className="text-gray-300 mb-2">No revenue yet</p>
-        <p className="text-gray-500 text-sm">Start accepting payments to see revenue trends</p>
+    <div className="h-full flex items-center justify-center">
+      <div className="text-center px-4">
+        <i className="ri-money-dollar-circle-line text-2xl sm:text-4xl text-gray-500 mb-4"></i>
+        <p className="text-gray-300 mb-2 text-sm sm:text-base">No revenue yet</p>
+        <p className="text-gray-500 text-xs sm:text-sm">Start accepting payments to see revenue trends</p>
       </div>
     </div>
   );
 
   const MembersEmptyState = () => (
-    <div className="h-80 flex items-center justify-center">
-      <div className="text-center">
-        <i className="ri-user-add-line text-4xl text-gray-500 mb-4"></i>
-        <p className="text-gray-300 mb-2">No member activity yet</p>
-        <p className="text-gray-500 text-sm">Add members to see growth patterns</p>
+    <div className="h-full flex items-center justify-center">
+      <div className="text-center px-4">
+        <i className="ri-user-add-line text-2xl sm:text-4xl text-gray-500 mb-4"></i>
+        <p className="text-gray-300 mb-2 text-sm sm:text-base">No member activity yet</p>
+        <p className="text-gray-500 text-xs sm:text-sm">Add members to see growth patterns</p>
       </div>
     </div>
   );
 
   const AttendanceEmptyState = () => (
-    <div className="h-80 flex items-center justify-center">
-      <div className="text-center">
-        <i className="ri-calendar-check-line text-4xl text-gray-500 mb-4"></i>
-        <p className="text-gray-300 mb-2">No attendance data yet</p>
-        <p className="text-gray-500 text-sm">Members need to check in to see attendance patterns</p>
+    <div className="h-full flex items-center justify-center">
+      <div className="text-center px-4">
+        <i className="ri-calendar-check-line text-2xl sm:text-4xl text-gray-500 mb-4"></i>
+        <p className="text-gray-300 mb-2 text-sm sm:text-base">No attendance data yet</p>
+        <p className="text-gray-500 text-xs sm:text-sm">Members need to check in to see attendance patterns</p>
       </div>
     </div>
   );
@@ -270,19 +270,19 @@ export default function Charts({ gymId }: ChartsProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: 0.4 }}
-      className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6"
+      className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-4 sm:p-6"
     >
       {/* Chart Header */}
-      <div className="flex flex-col gap-4 mb-6">
+      <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h3 className="text-xl font-bold text-white mb-1">Analytics Overview</h3>
-            <p className="text-gray-400 text-sm">Performance metrics and trends (Last 30 days)</p>
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-1">Analytics Overview</h3>
+            <p className="text-gray-400 text-xs sm:text-sm">Performance metrics and trends (Last 30 days)</p>
           </div>
 
           <div className="flex gap-2">
             {/* TODO: REMOVE IN PRODUCTION - Dummy data toggle for development */}
-            <motion.button
+            {/* <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setUseDummyData(!useDummyData)}
@@ -293,7 +293,7 @@ export default function Charts({ gymId }: ChartsProps) {
             >
               <i className="ri-test-tube-line mr-1"></i>
               {useDummyData ? 'Using Demo Data' : 'Use Demo Data'}
-            </motion.button>
+            </motion.button> */}
 
             {/* Refresh Button */}
             <motion.button
@@ -310,22 +310,24 @@ export default function Charts({ gymId }: ChartsProps) {
         </div>
 
         {/* Chart Tabs */}
-        <div className="flex bg-gray-800/50 rounded-lg p-1 overflow-x-auto w-fit">
-          {chartTabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => handleChartChange(tab.id)}
-              disabled={isLoading}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed min-w-fit ${activeChart === tab.id
-                ? 'bg-red-500 text-white shadow-lg'
-                : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
-                }`}
-            >
-              <i className={`${tab.icon} text-sm`}></i>
-              <span className="hidden sm:inline">{tab.label}</span>
-              <span className="sm:hidden">{tab.label.split(' ')[0]}</span>
-            </button>
-          ))}
+        <div className=" overflow-x-auto">
+          <div className="flex bg-gray-800/50 rounded-lg p-1 w-fit">
+            {chartTabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => handleChartChange(tab.id)}
+                disabled={isLoading}
+                className={`flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0 ${activeChart === tab.id
+                  ? 'bg-red-500 text-white shadow-lg'
+                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                  }`}
+              >
+                <i className={`${tab.icon} text-sm`}></i>
+                <span className="hidden md:inline">{tab.label}</span>
+                <span className="md:hidden">{tab.label.split(' ')[0]}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -344,7 +346,7 @@ export default function Charts({ gymId }: ChartsProps) {
       )}
 
       {/* Chart Content */}
-      <div className="h-80">
+      <div className="h-64 sm:h-72 lg:h-80">
         {isChartLoading ? (
           <ChartLoadingState />
         ) : chartError ? (
@@ -365,7 +367,7 @@ export default function Charts({ gymId }: ChartsProps) {
                 className="h-full"
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                  <AreaChart data={displayData} margin={{ top: 10, right: 10, left: 10, bottom: 20 }}>
                     <defs>
                       <linearGradient id="actualRevenueGradient" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#10b981" stopOpacity={0.4} />
@@ -380,16 +382,17 @@ export default function Charts({ gymId }: ChartsProps) {
                     <XAxis
                       dataKey="period"
                       stroke="#9ca3af"
-                      fontSize={12}
+                      fontSize={10}
                       tick={{ fill: '#9ca3af' }}
                       axisLine={false}
                       tickLine={false}
+                      interval="preserveStartEnd"
                     />
                     <YAxis
                       stroke="#9ca3af"
-                      fontSize={12}
+                      fontSize={10}
                       tick={{ fill: '#9ca3af' }}
-                      width={80}
+                      width={60}
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(value) => {
@@ -403,9 +406,11 @@ export default function Charts({ gymId }: ChartsProps) {
                       contentStyle={{
                         backgroundColor: '#1f2937',
                         border: '1px solid #374151',
-                        borderRadius: '12px',
+                        borderRadius: '8px',
                         color: '#fff',
-                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)',
+                        fontSize: '12px',
+                        padding: '8px 12px'
                       }}
                       formatter={(value: number, name: string) => {
                         const label = name === 'revenue' ? 'Actual Revenue' :
@@ -449,21 +454,22 @@ export default function Charts({ gymId }: ChartsProps) {
                 className="h-full"
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                  <BarChart data={displayData} margin={{ top: 10, right: 10, left: 10, bottom: 20 }}>
                     <CartesianGrid strokeDasharray="1 1" stroke="#374151" strokeOpacity={0.3} />
                     <XAxis
                       dataKey="period"
                       stroke="#9ca3af"
-                      fontSize={12}
+                      fontSize={10}
                       tick={{ fill: '#9ca3af' }}
                       axisLine={false}
                       tickLine={false}
+                      interval="preserveStartEnd"
                     />
                     <YAxis
                       stroke="#9ca3af"
-                      fontSize={12}
+                      fontSize={10}
                       tick={{ fill: '#9ca3af' }}
-                      width={60}
+                      width={50}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -471,9 +477,11 @@ export default function Charts({ gymId }: ChartsProps) {
                       contentStyle={{
                         backgroundColor: '#1f2937',
                         border: '1px solid #374151',
-                        borderRadius: '12px',
+                        borderRadius: '8px',
                         color: '#fff',
-                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)',
+                        fontSize: '12px',
+                        padding: '8px 12px'
                       }}
                     />
                     <Bar
@@ -501,22 +509,22 @@ export default function Charts({ gymId }: ChartsProps) {
                 className="h-full"
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={displayData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                  <LineChart data={displayData} margin={{ top: 10, right: 10, left: 10, bottom: 20 }}>
                     <CartesianGrid strokeDasharray="1 1" stroke="#374151" strokeOpacity={0.3} />
                     <XAxis
                       dataKey="period"
                       stroke="#9ca3af"
-                      fontSize={12}
+                      fontSize={10}
                       tick={{ fill: '#9ca3af' }}
                       axisLine={false}
                       tickLine={false}
-                      interval={Math.max(1, Math.floor(displayData.length / 8))}
+                      interval={Math.max(1, Math.floor(displayData.length / 6))}
                     />
                     <YAxis
                       stroke="#9ca3af"
-                      fontSize={12}
+                      fontSize={10}
                       tick={{ fill: '#9ca3af' }}
-                      width={60}
+                      width={50}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -524,9 +532,11 @@ export default function Charts({ gymId }: ChartsProps) {
                       contentStyle={{
                         backgroundColor: '#1f2937',
                         border: '1px solid #374151',
-                        borderRadius: '12px',
+                        borderRadius: '8px',
                         color: '#fff',
-                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)'
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.3)',
+                        fontSize: '12px',
+                        padding: '8px 12px'
                       }}
                       formatter={(value: number) => [`${value} members`, 'Daily Attendance']}
                       labelFormatter={(label) => {
