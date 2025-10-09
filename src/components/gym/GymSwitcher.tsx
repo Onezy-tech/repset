@@ -3,12 +3,12 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Building2, Check, ChevronDown } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -28,10 +28,10 @@ interface GymSwitcherProps {
   currentGymName?: string;
 }
 
-export default function GymSwitcher({ 
-  gyms, 
-  currentGymId, 
-  currentGymName 
+export default function GymSwitcher({
+  gyms,
+  currentGymId,
+  currentGymName
 }: GymSwitcherProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -40,7 +40,7 @@ export default function GymSwitcher({
 
   // Get current gym ID from params if not provided
   const gymId = currentGymId || (params?.gymId as string);
-  
+
   // Find current gym info
   const currentGym = gyms.find(gym => gym.id === gymId);
   const displayName = currentGymName || currentGym?.name || "Select Gym";
@@ -113,60 +113,60 @@ export default function GymSwitcher({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="bg-gray-800/50 border-gray-700 hover:bg-gray-800/70 text-white"
+          className="bg-gray-800/50 border-gray-700 hover:bg-gray-800/70 text-white w-full justify-start text-left h-9 px-2 sm:px-3"
           disabled={isRedirecting}
         >
-          <Building2 className="w-4 h-4 mr-2" />
-          <span className="max-w-[150px] truncate">{displayName}</span>
+          <Building2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2 flex-shrink-0" />
+          <span className="truncate text-xs sm:text-sm flex-1 min-w-0">{displayName}</span>
           {currentGym && (
-            <div 
-              className={`w-2 h-2 rounded-full ml-2 ${getStatusColor(currentGym.status)}`}
+            <div
+              className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ml-1 sm:ml-2 flex-shrink-0 ${getStatusColor(currentGym.status)}`}
               title={currentGym.status}
             />
           )}
-          <ChevronDown className="w-4 h-4 ml-2" />
+          <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4 ml-1 sm:ml-2 flex-shrink-0" />
         </Button>
       </DropdownMenuTrigger>
-      
-      <DropdownMenuContent 
-        align="start" 
-        className="w-80 bg-gray-900 border-gray-700"
+
+      <DropdownMenuContent
+        align="start"
+        className="w-72 sm:w-80 bg-gray-900 border-gray-700"
       >
         <DropdownMenuLabel className="text-gray-300">
           Switch Gym ({gyms.length} available)
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-gray-700" />
-        
+
         <div className="max-h-64 overflow-y-auto">
           {gyms.map((gym) => (
             <DropdownMenuItem
               key={gym.id}
               onClick={() => handleGymSwitch(gym)}
-              className="cursor-pointer hover:bg-gray-800 focus:bg-gray-800 p-3"
+              className="cursor-pointer hover:bg-gray-800 focus:bg-gray-800 p-2 sm:p-3"
             >
               <div className="flex items-center justify-between w-full">
-                <div className="flex items-center space-x-3 min-w-0 flex-1">
-                  <div className="flex items-center space-x-2">
-                    <div 
-                      className={`w-2 h-2 rounded-full ${getStatusColor(gym.status)}`}
+                <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
+                  <div className="flex items-center space-x-1 sm:space-x-2">
+                    <div
+                      className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${getStatusColor(gym.status)}`}
                       title={gym.status}
                     />
                     {gym.id === gymId && (
-                      <Check className="w-4 h-4 text-green-400" />
+                      <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-400" />
                     )}
                   </div>
-                  
+
                   <div className="min-w-0 flex-1">
-                    <div className="font-medium text-white truncate">
+                    <div className="font-medium text-white truncate text-sm sm:text-base">
                       {gym.name}
                     </div>
-                    <div className="text-sm text-gray-400">
+                    <div className="text-xs sm:text-sm text-gray-400">
                       Access as {gym.role.toLowerCase()}
                     </div>
                   </div>
                 </div>
-                
-                <div className="flex items-center space-x-2">
+
+                <div className="flex items-center space-x-1 sm:space-x-2">
                   <Badge
                     variant="outline"
                     className={`text-xs ${getRoleColor(gym.role)}`}
@@ -178,14 +178,14 @@ export default function GymSwitcher({
             </DropdownMenuItem>
           ))}
         </div>
-        
+
         <DropdownMenuSeparator className="bg-gray-700" />
         <DropdownMenuItem
           onClick={() => router.push("/gym/select")}
-          className="cursor-pointer hover:bg-gray-800 focus:bg-gray-800 text-gray-400"
+          className="cursor-pointer hover:bg-gray-800 focus:bg-gray-800 text-gray-400 p-2 sm:p-3"
         >
-          <Building2 className="w-4 h-4 mr-2" />
-          View all gyms
+          <Building2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+          <span className="text-xs sm:text-sm">View all gyms</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
