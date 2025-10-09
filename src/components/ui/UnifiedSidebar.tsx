@@ -333,36 +333,6 @@ export default function UnifiedSidebar({
             ],
           },
           {
-            label: "Plans & Tracking",
-            items: [
-              {
-                href: `/${gymId}/admin/tracking/attendance`,
-                label: "Attendance",
-                icon: CheckSquare,
-              },
-            ],
-          },
-          {
-            label: "Transactions",
-            items: [
-              {
-                href: `/${gymId}/admin/transactions/payments`,
-                label: "Payments",
-                icon: CreditCard,
-              },
-            ],
-          },
-          {
-            label: "Analytics",
-            items: [
-              {
-                href: `/${gymId}/admin/reports/analytics`,
-                label: "Analytics",
-                icon: BarChart2,
-              },
-            ],
-          },
-          {
             label: "Subscription",
             items: [
               {
