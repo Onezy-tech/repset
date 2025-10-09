@@ -51,6 +51,7 @@ import {
   HeartPulse,
   LayoutDashboard,
   LineChart,
+  Menu,
   MessageSquareText,
   Search,
   Settings,
@@ -74,6 +75,7 @@ interface UnifiedHeaderProps {
   role: UserRole;
   gymId?: string;
   userId?: string;
+  onMobileMenuToggle?: () => void;
 }
 
 interface QuickAction {
@@ -93,7 +95,7 @@ type Route = {
   icon?: React.ComponentType<{ className?: string }>;
 };
 
-export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProps) {
+export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle }: UnifiedHeaderProps) {
   const { user } = useUser();
   const router = useRouter();
   const pathname = usePathname();
@@ -351,11 +353,17 @@ export default function UnifiedHeader({ role, gymId, userId }: UnifiedHeaderProp
         <div className="mx-auto px-3 sm:px-6">
           <div className="flex h-16 items-center justify-between gap-2 sm:gap-3">
 
-            {/* Left: Logo/Brand (mobile only) */}
+            {/* Left: Mobile Menu Button */}
             <div className="flex items-center md:hidden">
-              <div className="w-8 h-8 bg-white rounded-lg p-1.5 border border-gray-700">
-                <div className="w-full h-full bg-red-600 rounded-sm"></div>
-              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onMobileMenuToggle}
+                className="w-9 h-9 hover:bg-gray-800"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-5 h-5 text-gray-300 hover:text-white" />
+              </Button>
             </div>
 
             {/* Center: Command trigger (desktop) */}

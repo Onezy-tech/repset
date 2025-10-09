@@ -28,7 +28,6 @@ import {
   HeartPulse,
   LayoutDashboard,
   LineChart,
-  Menu,
   Scale,
   Settings,
   Shield,
@@ -64,12 +63,16 @@ interface UnifiedSidebarProps {
   role: "superadmin" | "admin" | "staff" | "member";
   gymId?: string;
   userId?: string;
+  mobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
 }
 
 export default function UnifiedSidebar({
   role,
   gymId,
   userId,
+  mobileOpen: externalMobileOpen,
+  onMobileOpenChange,
 }: UnifiedSidebarProps) {
   const pathname = usePathname();
   const sidebarRef = useRef<HTMLElement>(null);
@@ -78,7 +81,9 @@ export default function UnifiedSidebar({
     enabled: role === 'admin'
   });
 
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [internalMobileOpen, setInternalMobileOpen] = useState(false);
+  const mobileOpen = externalMobileOpen ?? internalMobileOpen;
+  const setMobileOpen = onMobileOpenChange ?? setInternalMobileOpen;
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [collapsed, setCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -567,25 +572,6 @@ export default function UnifiedSidebar({
 
   return (
     <>
-      {/* Mobile hamburger button - floating style to avoid header overlap */}
-      <AnimatePresence>
-        {!mobileOpen && (
-          <motion.button
-            onClick={handleMobileOpen}
-            className="fixed bottom-6 left-6 z-50 p-4 rounded-full bg-red-600 backdrop-blur-sm border border-red-500 shadow-xl md:hidden touch-manipulation"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            exit={{ scale: 0, rotate: 180 }}
-            transition={{ duration: 0.3, type: "spring" }}
-            aria-label="Open navigation menu"
-            aria-expanded={mobileOpen}
-          >
-            <Menu className="w-6 h-6 text-white" />
-          </motion.button>
-        )}
-      </AnimatePresence>
 
       {/* Mobile backdrop */}
       <AnimatePresence>
