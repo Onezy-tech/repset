@@ -88,16 +88,16 @@ export default function WhatsAppSetupModal({
         }
     }, [isOpen, credentialsData]);
 
-    // Start connection polling when we reach connection step
+    // Only start polling when explicitly requested during setup
     useEffect(() => {
-        if (setupState.step === 'connection' && isOpen) {
+        if (setupState.step === 'connection' && isOpen && setupState.isLoading) {
             startConnectionPolling();
         } else {
             clearConnectionPolling();
         }
 
         return () => clearConnectionPolling();
-    }, [setupState.step, isOpen]);
+    }, [setupState.step, setupState.isLoading, isOpen]);
 
     const clearConnectionPolling = () => {
         if (connectionIntervalRef.current) {
@@ -140,8 +140,8 @@ export default function WhatsAppSetupModal({
         // Initial poll
         pollConnection();
 
-        // Set up interval for subsequent polls (every 5 seconds to reduce load)
-        connectionIntervalRef.current = setInterval(pollConnection, 5000);
+        // Set up interval for subsequent polls (every 8 seconds to reduce load)
+        connectionIntervalRef.current = setInterval(pollConnection, 8000);
     };
 
     const initializeSetupState = async () => {
@@ -272,6 +272,46 @@ export default function WhatsAppSetupModal({
         }
     };
 
+    const handleCheckConnection = async () => {
+        setSetupState(prev => ({ ...prev, isLoading: true }));
+
+        try {
+            const result = await refetchConnection();
+            if (result.data?.success) {
+                const { ready, name, qr } = result.data.data;
+
+                if (ready && name) {
+                    clearConnectionPolling();
+                    setSetupState(prev => ({
+                        ...prev,
+                        step: 'connected',
+                        clientName: name,
+                        qrCode: undefined,
+                        isLoading: false,
+                    }));
+                    toast.success(`WhatsApp connected as ${name}!`);
+                } else {
+                    // Update QR code if available
+                    if (qr && qr !== lastQrCodeRef.current) {
+                        lastQrCodeRef.current = qr;
+                        setSetupState(prev => ({
+                            ...prev,
+                            qrCode: qr,
+                            isLoading: false,
+                        }));
+                    } else {
+                        setSetupState(prev => ({ ...prev, isLoading: false }));
+                    }
+                    toast.info('Still waiting for WhatsApp connection...');
+                }
+            }
+        } catch (error) {
+            console.error('Error checking connection:', error);
+            toast.error('Failed to check connection status');
+            setSetupState(prev => ({ ...prev, isLoading: false }));
+        }
+    };
+
     const handleComplete = () => {
         toast.success("WhatsApp setup completed! You can now send messages to members.");
         onClose();
@@ -355,20 +395,32 @@ export default function WhatsAppSetupModal({
                         <p className="text-xs text-gray-500">
                             Open WhatsApp on your phone → Settings → Linked Devices → Link a Device
                         </p>
-                        <Button
-                            onClick={handleRefreshQR}
-                            disabled={setupState.isLoading}
-                            variant="outline"
-                            size="sm"
-                            className="border-gray-600 text-gray-400 hover:bg-gray-800"
-                        >
-                            {setupState.isLoading ? (
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            ) : (
-                                <RefreshCw className="w-4 h-4 mr-2" />
-                            )}
-                            Refresh QR Code
-                        </Button>
+                        <div className="flex gap-2 justify-center">
+                            <Button
+                                onClick={handleRefreshQR}
+                                disabled={setupState.isLoading}
+                                variant="outline"
+                                size="sm"
+                                className="border-gray-600 text-gray-400 hover:bg-gray-800"
+                            >
+                                {setupState.isLoading ? (
+                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                ) : (
+                                    <RefreshCw className="w-4 h-4 mr-2" />
+                                )}
+                                Refresh QR
+                            </Button>
+                            <Button
+                                onClick={handleCheckConnection}
+                                disabled={setupState.isLoading}
+                                variant="outline"
+                                size="sm"
+                                className="border-blue-600 text-blue-400 hover:bg-blue-600/10"
+                            >
+                                <Wifi className="w-4 h-4 mr-2" />
+                                Check Status
+                            </Button>
+                        </div>
                     </div>
                 </div>
             ) : (
