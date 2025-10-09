@@ -5,13 +5,12 @@ import {
   deleteStaffInvite,
   getStaffInvites,
 } from "@/server/services/gym";
-import { acceptStaffInvite, validateStaffInvitationToken } from "@/server/services/gym/staff/invites/acceptStaffInvite";
+
 import {
   createApiResponse,
   withServiceErrorHandling,
 } from "@/server/utils/errorHandling";
-import { z } from "zod";
-import { protectedProcedure, publicProcedure, router } from "../../../trpc";
+import { protectedProcedure, router } from "../../../trpc";
 import {
   createStaffInviteInput,
   deleteStaffInviteInput,
@@ -122,57 +121,5 @@ export const staffInvitesRouter = router({
       );
     }),
 
-  // Validate staff invitation token (public endpoint for invitation acceptance page)
-  validateInvitationToken: publicProcedure
-    .input(z.object({
-      token: z.string(),
-    }))
-    .query(async ({ input }) => {
-      return await withServiceErrorHandling(
-        async () => {
-          const invitationDetails = await validateStaffInvitationToken(input.token);
-          return createApiResponse(
-            invitationDetails,
-            "Invitation token validated successfully"
-          );
-        },
-        {
-          operationName: "validateStaffInvitationToken",
-          requestId: "public",
-        }
-      );
-    }),
 
-  // Accept staff invitation (protected endpoint - user must be authenticated)
-  acceptInvitation: protectedProcedure
-    .input(z.object({
-      inviteId: z.string(),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      return await withServiceErrorHandling(
-        async () => {
-          if (!ctx.user) {
-            throw new AuthenticationError("User not authenticated", {
-              requestId: ctx.requestId,
-              context: { operation: "acceptStaffInvitation" },
-            });
-          }
-
-          const result = await acceptStaffInvite({
-            inviteId: input.inviteId,
-            clerkUserId: ctx.user.clerkId, // Use the authenticated user's Clerk ID
-          });
-
-          return createApiResponse(
-            result,
-            "Staff invitation accepted successfully"
-          );
-        },
-        {
-          operationName: "acceptStaffInvitation",
-          userId: ctx.user?.id,
-          requestId: ctx.requestId,
-        }
-      );
-    }),
 });

@@ -24,7 +24,6 @@ interface StaffInviteData {
     startDate: Date;
     employmentDetails: any;
     invitedByAdminProfileId: string;
-    token: string;
     employeeId: string;
 }
 
@@ -83,7 +82,6 @@ function validateStaffInviteData(data: StaffInviteData): void {
     if (!data.startDate) errors.push("Start date is required");
     if (!data.employmentDetails) errors.push("Employment details are required");
     if (!data.invitedByAdminProfileId) errors.push("Admin profile ID is required");
-    if (!data.token) errors.push("Invitation token is required");
     if (!data.employeeId) errors.push("Employee ID is required");
 
     // Validate employment details structure
@@ -171,7 +169,6 @@ async function createStaffInviteRecord(
                 startDate: data.startDate,
                 salary: data.employmentDetails.baseSalary,
                 invitedByAdminProfileId: data.invitedByAdminProfileId,
-                token: data.token,
                 status: "PENDING",
                 employmentDetails: data.employmentDetails,
                 expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days

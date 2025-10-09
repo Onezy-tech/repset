@@ -5,7 +5,7 @@ import {
   getLatestMeasurements,
   getMeasurements,
   saveHeightAndWeight,
-  updateMeasurement,
+  updateMeasurement
 } from "@/server/services/member/measurementService";
 import { ApiResponse } from "@/types/types";
 import { PermissionLevel } from "@prisma/client";

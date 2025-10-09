@@ -22,19 +22,15 @@ import {
   CreditCard,
   Database,
   DollarSign,
-  Dumbbell,
   FileText,
   Flag,
   Headphones,
-  Heart,
   HeartPulse,
   LayoutDashboard,
   LineChart,
-  Menu,
   Scale,
   Settings,
   Shield,
-  TrendingUp,
   UserCog,
   User as UserIcon,
   Users,
@@ -67,12 +63,16 @@ interface UnifiedSidebarProps {
   role: "superadmin" | "admin" | "staff" | "member";
   gymId?: string;
   userId?: string;
+  mobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
 }
 
 export default function UnifiedSidebar({
   role,
   gymId,
   userId,
+  mobileOpen: externalMobileOpen,
+  onMobileOpenChange,
 }: UnifiedSidebarProps) {
   const pathname = usePathname();
   const sidebarRef = useRef<HTMLElement>(null);
@@ -81,7 +81,9 @@ export default function UnifiedSidebar({
     enabled: role === 'admin'
   });
 
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [internalMobileOpen, setInternalMobileOpen] = useState(false);
+  const mobileOpen = externalMobileOpen ?? internalMobileOpen;
+  const setMobileOpen = onMobileOpenChange ?? setInternalMobileOpen;
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [collapsed, setCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -452,31 +454,15 @@ export default function UnifiedSidebar({
                 label: "My Dashboard",
                 icon: LayoutDashboard,
               },
-
-              {
-                href: `/${gymId}/member/me/progress`,
-                label: "My Progress",
-                icon: TrendingUp,
-              },
             ],
           },
           {
             label: "Gym Activities",
             items: [
               {
-                href: `/${gymId}/member/me/workouts`,
-                label: "My Workouts",
-                icon: Dumbbell,
-              },
-              {
                 href: `/${gymId}/member/me/measurements`,
                 label: "My Measurements",
                 icon: Scale,
-              },
-              {
-                href: `/${gymId}/member/me/nutrition`,
-                label: "My Nutrition",
-                icon: Heart,
               },
             ],
           },
@@ -492,16 +478,6 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/member/me/profile`,
                 label: "My Profile",
                 icon: Users,
-              },
-            ],
-          },
-          {
-            label: "Support",
-            items: [
-              {
-                href: `/${gymId}/member/support`,
-                label: "My Support",
-                icon: Headphones,
               },
             ],
           },
@@ -590,25 +566,6 @@ export default function UnifiedSidebar({
 
   return (
     <>
-      {/* Mobile hamburger button - floating style to avoid header overlap */}
-      <AnimatePresence>
-        {!mobileOpen && (
-          <motion.button
-            onClick={handleMobileOpen}
-            className="fixed bottom-6 left-6 z-50 p-4 rounded-full bg-red-600 backdrop-blur-sm border border-red-500 shadow-xl md:hidden touch-manipulation"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            exit={{ scale: 0, rotate: 180 }}
-            transition={{ duration: 0.3, type: "spring" }}
-            aria-label="Open navigation menu"
-            aria-expanded={mobileOpen}
-          >
-            <Menu className="w-6 h-6 text-white" />
-          </motion.button>
-        )}
-      </AnimatePresence>
 
       {/* Mobile backdrop */}
       <AnimatePresence>
@@ -659,17 +616,18 @@ export default function UnifiedSidebar({
           {/* Top branding & controls */}
           <motion.div
             className={cn(
-              "sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm  h-16"
+              "sticky top-0 z-30 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm px-3 sm:px-4",
+              gymId && (isMobile || !collapsed) ? "py-3" : "py-4"
             )}
             layout
           >
-            {/* Left: Brand & Context */}
-            <div className="flex min-w-0 items-center gap-3">
-              <Link href={branding.logoHref} className="group flex items-center gap-3">
+            {/* Brand Section */}
+            <div className="flex items-center justify-between mb-3">
+              <Link href={branding.logoHref} className="group flex items-center gap-2 sm:gap-3 flex-shrink-0">
                 <div
                   className={cn(
                     "relative overflow-hidden rounded-lg transition-transform duration-200 group-hover:scale-105",
-                    " p-2 mx-4 h-10 w-10 bg-white border border-gray-700"
+                    "p-1.5 sm:p-2 h-8 w-8 sm:h-10 sm:w-10 bg-white border border-gray-700"
                   )}
                 >
                   <Image
@@ -682,8 +640,8 @@ export default function UnifiedSidebar({
                   />
                 </div>
                 {!collapsed && (
-                  <div className="hidden sm:block">
-                    <div className="text-white font-bold text-lg font-['Pacifico']">Repset</div>
+                  <div className="flex-shrink-0">
+                    <div className="text-white font-bold text-base sm:text-lg font-['Pacifico']">Repset</div>
                     <div className="text-xs text-gray-400 font-medium uppercase tracking-wide">
                       {role === 'superadmin' ? 'Super Admin' :
                         role === 'admin' ? 'Admin' :
@@ -693,43 +651,39 @@ export default function UnifiedSidebar({
                 )}
               </Link>
 
-              {/* Separator */}
-              <Separator
-                orientation="vertical"
-                className="hidden h-6 md:inline-flex border-gray-700"
-              />
-
-              {/* Gym Switcher */}
-              {gymId && (
-                <GymSwitcherWrapper currentGymId={gymId} />
-              )}
+              {/* Collapse toggle (desktop only) */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <motion.button
+                    onClick={() => setCollapsed((c) => !c)}
+                    className={cn(
+                      "hidden md:flex rounded-md p-2 hover:bg-gray-800 transition-colors",
+                      collapsed && "mx-auto"
+                    )}
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  >
+                    <motion.div
+                      animate={{ rotate: collapsed ? 0 : 180 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <ChevronRight className="w-4 h-4 text-gray-400" />
+                    </motion.div>
+                  </motion.button>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  {collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                </TooltipContent>
+              </Tooltip>
             </div>
 
-            {/* Collapse toggle (desktop only) */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <motion.button
-                  onClick={() => setCollapsed((c) => !c)}
-                  className={cn(
-                    "hidden md:flex rounded-md p-2 hover:bg-gray-800 transition-colors",
-                    collapsed && "mx-auto"
-                  )}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                >
-                  <motion.div
-                    animate={{ rotate: collapsed ? 0 : 180 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <ChevronRight className="w-4 h-4 text-gray-400" />
-                  </motion.div>
-                </motion.button>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                {collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              </TooltipContent>
-            </Tooltip>
+            {/* Gym Switcher Section - Stacked below brand */}
+            {gymId && (isMobile || !collapsed) && (
+              <div className="w-full">
+                <GymSwitcherWrapper currentGymId={gymId} />
+              </div>
+            )}
           </motion.div>
 
 

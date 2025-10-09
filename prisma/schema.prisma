@@ -969,7 +969,6 @@ model StaffInvite {
   salary                  Float // Optional salary for the staff role
   inviteStatus            InviteStatus @default(PENDING) // Status of the invite
   invitedByAdminProfileId String? // Admin who sent the invite
-  token                   String?      @unique @db.VarChar(255) // Unique invitation token
 
   // Enhanced employment details (JSON field)
   enhancedEmploymentDetails Json?     @db.JsonB // JSON containing comprehensive employment details
@@ -1004,7 +1003,6 @@ model StaffInvite {
   @@unique([gymId, email])
   @@index([gymId])
   @@index([email])
-  @@index([token])
   @@index([invitedByAdminProfileId])
   @@index([createdUserId])
   @@index([gymId, status])

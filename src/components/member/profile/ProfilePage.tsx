@@ -243,7 +243,7 @@ function ProfilePage() {
                 </div>
 
                 {/* Subscription Progress Card */}
-                {attendanceStats.totalSubscriptionDays > 0 && (
+                {/* {attendanceStats.totalSubscriptionDays > 0 && (
                   <div className="bg-purple-500/10 rounded-lg p-4 border border-purple-500/30 hover:border-purple-500/50 transition-all duration-200">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
@@ -259,7 +259,7 @@ function ProfilePage() {
                       </div>
                     </div>
                   </div>
-                )}
+                )} */}
               </div>
             </div>
           </div>
@@ -293,11 +293,11 @@ function ProfilePage() {
               onUpdateDraft={updateDraft}
             />
 
-            <NotificationSection
+            {/* <NotificationSection
               draft={draft}
               isEditing={isEditing}
               onUpdateDraft={updateDraft}
-            />
+            /> */}
           </div>
         </div>
       </div>

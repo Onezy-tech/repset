@@ -25,15 +25,21 @@ export default function BodyStatsOverview() {
   // Don't try to fetch measurements if profile is still loading
   const shouldFetchMeasurements = !profileLoading && !!memberProfileId;
   
-  const { latest, isLoading } = useBodyStats(memberProfileId || '', {
+  const { latest, isLoading, error: bodyStatsError, refetch: refetchBodyStats } = useBodyStats(memberProfileId || '', {
     enabled: shouldFetchMeasurements,
   });
   
-  const { stats } = useMeasurementStats(memberProfileId || '', {
+  const { stats, error: statsError, refetch: refetchStats } = useMeasurementStats(memberProfileId || '', {
     typeCodes: [MEASUREMENT_TYPE_CODES.WEIGHT, MEASUREMENT_TYPE_CODES.BODY_FAT, MEASUREMENT_TYPE_CODES.MUSCLE_MASS, MEASUREMENT_TYPE_CODES.BMI],
     days: 90,
     enabled: shouldFetchMeasurements,
   });
+  
+  // Combine error states
+  const hasError = bodyStatsError || statsError;
+  const refetchAll = async () => {
+    await Promise.all([refetchBodyStats(), refetchStats()]);
+  };
 
   const bodyStats: BodyStat[] = [
     {
@@ -91,9 +97,38 @@ export default function BodyStatsOverview() {
   };
 
   const calculateChange = (current: number, previous: number) => {
+    if (!current || !previous) return '0.0';
     const change = Math.abs(safeValueToNumber(current) - safeValueToNumber(previous));
     return change.toFixed(1);
   };
+
+  // Safely get stat value with fallback
+  const getStatValue = (stat: BodyStat, type: 'current' | 'previous') => {
+    const value = stat[type];
+    if (value === undefined || value === null || isNaN(value)) return null;
+    return safeValueToNumber(value);
+  };
+
+  if (hasError) {
+    return (
+      <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+        <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-3">
+          <i className="ri-dashboard-line text-purple-500 hover:rotate-180 transition-transform duration-300"></i>
+          Body Stats Overview
+        </h3>
+        <div className="text-center py-8">
+          <i className="ri-error-warning-line text-red-400 text-4xl mb-4"></i>
+          <p className="text-red-400 mb-4">Failed to load body statistics</p>
+          <button
+            onClick={refetchAll}
+            className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-white transition-colors"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading || profileLoading) {
     return (
@@ -102,9 +137,9 @@ export default function BodyStatsOverview() {
           <i className="ri-dashboard-line text-purple-500 hover:rotate-180 transition-transform duration-300"></i>
           Body Stats Overview
         </h3>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="bg-gray-900/50 rounded-lg p-4 animate-pulse">
+            <div key={i} className="bg-gray-900/50 rounded-lg p-3 sm:p-4 animate-pulse">
               <div className="w-10 h-10 bg-gray-700 rounded-lg mb-3"></div>
               <div className="space-y-2">
                 <div className="h-8 bg-gray-700 rounded w-16"></div>
@@ -125,11 +160,11 @@ export default function BodyStatsOverview() {
         Body Stats Overview
       </h3>
       
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {bodyStats.map((stat) => (
           <div 
             key={stat.id}
-            className="bg-gray-900/50 rounded-lg p-4 hover:scale-105 hover:bg-gray-900/70 transition-all duration-300 group"
+            className="bg-gray-900/50 rounded-lg p-3 sm:p-4 hover:scale-105 hover:bg-gray-900/70 transition-all duration-300 group"
           >
             <div className="flex items-center justify-between mb-3">
               <div className={`w-10 h-10 flex items-center justify-center bg-gradient-to-r ${stat.color} rounded-lg group-hover:rotate-12 transition-transform duration-300`}>
@@ -146,12 +181,12 @@ export default function BodyStatsOverview() {
             <div className="space-y-1">
               <div className="flex items-baseline gap-1">
                 <span className="text-2xl font-bold text-white">
-                  {stat.current ? safeValueToNumber(stat.current).toFixed(1) : '—'}
+                  {getStatValue(stat, 'current') !== null ? getStatValue(stat, 'current')!.toFixed(1) : '—'}
                 </span>
                 <span className="text-sm text-gray-400">{stat.unit}</span>
               </div>
               <div className="text-xs text-gray-400">
-                Previous: {stat.previous ? safeValueToNumber(stat.previous).toFixed(1) : '—'}{stat.unit}
+                Previous: {getStatValue(stat, 'previous') !== null ? getStatValue(stat, 'previous')!.toFixed(1) : '—'}{stat.unit}
               </div>
               <div className="text-xs font-medium text-gray-300">{stat.label}</div>
             </div>

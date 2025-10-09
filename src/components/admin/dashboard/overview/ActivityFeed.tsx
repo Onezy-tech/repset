@@ -141,13 +141,13 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.6 }}
-        className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6 h-full"
+        className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-4 sm:p-6 h-full"
       >
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
           <div>
-            <h3 className="text-xl font-bold text-white mb-1">Recent Activity</h3>
-            <p className="text-gray-400 text-sm">Live updates from your gym network</p>
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-1">Recent Activity</h3>
+            <p className="text-gray-400 text-xs sm:text-sm">Live updates from your gym network</p>
           </div>
           <motion.button
             whileHover={{ scale: 1.05 }}
@@ -160,21 +160,21 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
         </div>
 
         {/* Empty State */}
-        <div className="flex flex-col items-center justify-center py-12 text-center">
+        <div className="flex flex-col items-center justify-center py-8 sm:py-12 text-center px-4">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="w-16 h-16 rounded-full bg-gray-700/30 border border-gray-600/30 flex items-center justify-center mb-4"
+            className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gray-700/30 border border-gray-600/30 flex items-center justify-center mb-4"
           >
-            <i className="ri-history-line text-2xl text-gray-400"></i>
+            <i className="ri-history-line text-xl sm:text-2xl text-gray-400"></i>
           </motion.div>
 
           <motion.h4
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-lg font-semibold text-white mb-2"
+            className="text-base sm:text-lg font-semibold text-white mb-2"
           >
             No Recent Activity
           </motion.h4>
@@ -183,7 +183,7 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="text-gray-400 text-sm max-w-sm"
+            className="text-gray-400 text-xs sm:text-sm max-w-sm"
           >
             There are no recent activities to display. Activity will appear here as members join, make payments, and check in.
           </motion.p>
@@ -197,13 +197,13 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: 0.6 }}
-      className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6 h-full"
+      className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-4 sm:p-6 h-full"
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4 sm:mb-6">
         <div>
-          <h3 className="text-xl font-bold text-white mb-1">Recent Activity</h3>
-          <p className="text-gray-400 text-sm">Live updates from your gym network</p>
+          <h3 className="text-lg sm:text-xl font-bold text-white mb-1">Recent Activity</h3>
+          <p className="text-gray-400 text-xs sm:text-sm">Live updates from your gym network</p>
         </div>
         <motion.button
           whileHover={{ scale: 1.05 }}
@@ -217,7 +217,7 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
       </div>
 
       {/* Activity List */}
-      <div className="space-y-4 max-h-96 overflow-y-auto scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600">
+      <div className="space-y-3 sm:space-y-4 max-h-80 sm:max-h-96 overflow-y-auto scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600">
         {activities.map((activity: ActivityItem, index: number) => {
           const config = getActivityConfig(activity.type);
           return (
@@ -227,18 +227,18 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.4, delay: index * 0.05 }}
               whileHover={{ x: 4 }}
-              className="group flex items-start gap-3 p-3 bg-gray-800/30 hover:bg-gray-800/50 rounded-lg transition-all duration-200 cursor-pointer"
+              className="group flex items-start gap-2 sm:gap-3 p-2 sm:p-3 bg-gray-800/30 hover:bg-gray-800/50 rounded-lg transition-all duration-200 cursor-pointer"
             >
               {/* Icon */}
-              <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${getColorClasses(config.color)} group-hover:scale-110 transition-transform duration-200 flex-shrink-0`}>
-                <i className={`${config.icon} text-sm`}></i>
+              <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center border ${getColorClasses(config.color)} group-hover:scale-110 transition-transform duration-200 flex-shrink-0`}>
+                <i className={`${config.icon} text-xs sm:text-sm`}></i>
               </div>
 
               {/* Content */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-white font-medium text-sm group-hover:text-red-400 transition-colors duration-200">
+                    <h4 className="text-white font-medium text-xs sm:text-sm group-hover:text-red-400 transition-colors duration-200">
                       {activity.title}
                     </h4>
                     <p className="text-gray-400 text-xs mt-1 line-clamp-2">
@@ -256,14 +256,14 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
       </div>
 
       {/* View All Button */}
-      <motion.button
+      {/* <motion.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         className="w-full mt-4 py-3 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all duration-200 text-sm font-medium border border-gray-800 hover:border-red-500/30"
       >
         View All Activity
         <i className="ri-arrow-right-line ml-2"></i>
-      </motion.button>
+      </motion.button> */}
     </motion.div>
   );
 }

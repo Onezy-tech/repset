@@ -23,22 +23,22 @@ interface PlanComparisonProps {
 }
 
 export default function PlanComparison({ currentSubscription, isLoading, gymId }: PlanComparisonProps) {
-  
+
   // Fetch available plans from API
-  const { 
-    data: plansResponse, 
-    isLoading: plansLoading, 
-    error: plansError 
+  const {
+    data: plansResponse,
+    isLoading: plansLoading,
+    error: plansError
   } = api.gym.plans.getAll.useQuery(
     gymId,
-    { 
+    {
       enabled: !!gymId,
       staleTime: 10 * 60 * 1000, // 10 minutes
     }
   );
 
   const plans = plansResponse?.plans || [];
-  
+
   const handleSelectPlan = (planId: string) => {
     // Navigate to plan selection/payment flow
     window.location.href = `/payment/subscribe?gymId=${gymId}&planId=${planId}`;
@@ -111,7 +111,7 @@ export default function PlanComparison({ currentSubscription, isLoading, gymId }
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {plans.map((plan: GymPlan, index: number) => {
             const isCurrent = isCurrentPlan(plan.id);
-            
+
             // Format price display based on plan duration
             let priceLabel = `${plan.durationDays} days`;
             if (plan.durationDays <= 31) {
@@ -121,15 +121,14 @@ export default function PlanComparison({ currentSubscription, isLoading, gymId }
             }
 
             return (
-              <div 
-                key={plan.id} 
-                className={`relative bg-gray-700/30 rounded-xl p-6 border transition-all duration-300 hover:scale-105 ${
-                  isCurrent 
-                    ? 'border-red-500 bg-red-600/10' 
-                    : plan.isPopular 
-                      ? 'border-yellow-500 bg-yellow-600/10' 
-                      : 'border-gray-600 hover:border-gray-500'
-                }`}
+              <div
+                key={plan.id}
+                className={`relative bg-gray-700/30 rounded-xl p-6 border transition-all duration-300 hover:scale-105 ${isCurrent
+                  ? 'border-red-500 bg-red-600/10'
+                  : plan.isPopular
+                    ? 'border-yellow-500 bg-yellow-600/10'
+                    : 'border-gray-600 hover:border-gray-500'
+                  }`}
               >
                 {plan.isPopular && !isCurrent && (
                   <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
@@ -138,7 +137,7 @@ export default function PlanComparison({ currentSubscription, isLoading, gymId }
                     </span>
                   </div>
                 )}
-                
+
                 {isCurrent && (
                   <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                     <span className="bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold">
@@ -157,13 +156,13 @@ export default function PlanComparison({ currentSubscription, isLoading, gymId }
                       /{priceLabel}
                     </span>
                   </div>
-                  
+
                   {plan.description && (
                     <p className="text-sm text-gray-400 mb-2">
                       {plan.description}
                     </p>
                   )}
-                  
+
                   <p className="text-xs text-gray-500">
                     Duration: {plan.durationDays} days
                   </p>
@@ -177,18 +176,17 @@ export default function PlanComparison({ currentSubscription, isLoading, gymId }
                     </div>
                   ))}
                 </div>
-
-                <button 
+                {/* 
+                <button
                   onClick={() => !isCurrent && handleSelectPlan(plan.id)}
-                  className={`w-full py-3 rounded-lg font-medium transition-colors ${
-                    isCurrent
+                  className={`w-full py-3 rounded-lg font-medium transition-colors ${isCurrent
                       ? 'bg-gray-600 text-gray-300 cursor-not-allowed'
                       : 'bg-red-600 hover:bg-red-700 text-white'
-                  }`}
+                    }`}
                   disabled={isCurrent}
                 >
                   {isCurrent ? 'Current Plan' : 'Select Plan'}
-                </button>
+                </button> */}
               </div>
             );
           })}

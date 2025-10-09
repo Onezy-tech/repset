@@ -48,7 +48,6 @@ export async function getStaffById(
               expiresAt: true,
               employmentDetails: true,
               enhancedEmploymentDetails: true,
-              token: true,
               message: true
             }
           }
@@ -96,7 +95,6 @@ export async function getStaffById(
                 expiresAt: true,
                 employmentDetails: true,
                 enhancedEmploymentDetails: true,
-                token: true,
                 message: true
               }
             }
@@ -154,7 +152,7 @@ export async function getStaffById(
               expiresAt: staffInvite.expiresAt,
               employmentDetails: staffInvite.employmentDetails,
               enhancedEmploymentDetails: staffInvite.enhancedEmploymentDetails,
-              token: staffInvite.token,
+
               message: staffInvite.message
             }
           };
@@ -307,7 +305,7 @@ export async function getStaffById(
         invitationId: staffProfile.staffInvite?.id || null,
         invitationStatus: staffProfile.staffInvite?.status || null,
         inviteStatus: staffProfile.staffInvite?.inviteStatus || null,
-        invitationToken: staffProfile.staffInvite?.token || null,
+
         invitationMessage: staffProfile.staffInvite?.message || null,
         invitationExpiresAt: staffProfile.staffInvite?.expiresAt || null,
 

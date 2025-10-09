@@ -4,6 +4,7 @@ import { getUserByClerkId } from "@/lib/auth";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import React from "react";
+import { MobileMenuProvider } from "../../hooks/useMobileMenuContext";
 
 export default async function SuperAdminLayout({
   children,
@@ -25,15 +26,17 @@ export default async function SuperAdminLayout({
     redirect("/"); // Redirect to home if not superadmin
   }
   return (
-    <div className="flex h-screen overflow-hidden">
-      <AutoSidebar />
+    <MobileMenuProvider>
+      <div className="flex h-screen overflow-hidden">
+        <AutoSidebar />
 
-      <div className="flex-1 flex flex-col min-w-0 h-full">
-        <AutoHeader />
-        <main className="flex-1 overflow-auto bg-gray-950 p-4">
-          {children}
-        </main>
+        <div className="flex-1 flex flex-col min-w-0 h-full">
+          <AutoHeader />
+          <main className="flex-1 overflow-auto bg-gray-950 p-4">
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+    </MobileMenuProvider>
   );
 }

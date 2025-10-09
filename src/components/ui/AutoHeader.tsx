@@ -1,6 +1,7 @@
 "use client";
 
 import { useSidebarContext } from "@/hooks/useSidebarContext";
+import { useMobileMenuContext } from "../../hooks/useMobileMenuContext";
 import UnifiedHeader from "./UnifiedHeader";
 
 /**
@@ -9,12 +10,14 @@ import UnifiedHeader from "./UnifiedHeader";
  */
 export default function AutoHeader() {
   const context = useSidebarContext();
-  
+  const { toggleMobileMenu } = useMobileMenuContext();
+
   return (
-    <UnifiedHeader 
-      role={context.role} 
-      gymId={context.gymId} 
-      userId={context.userId} 
+    <UnifiedHeader
+      role={context.role}
+      gymId={context.gymId}
+      userId={context.userId}
+      onMobileMenuToggle={toggleMobileMenu}
     />
   );
 }

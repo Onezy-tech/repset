@@ -239,9 +239,9 @@ export default function StaffTable({
   };
 
   const copyInviteLink = (staff: StaffMember) => {
-    // Use the invitation token for pending staff, fallback to staff ID for active staff
-    const token = staff.invitationToken || staff.id;
-    const link = `${window.location.origin}/invitations/staff/accept/${token}`;
+    // Use the invitation ID for pending staff, fallback to staff ID for active staff
+    const inviteId = staff.invitationId || staff.id;
+    const link = `${window.location.origin}/invitations/accept/${inviteId}`;
     navigator.clipboard.writeText(link).then(() => {
       toast.success('Invitation link copied', {
         description: 'The invitation link has been copied to your clipboard',
