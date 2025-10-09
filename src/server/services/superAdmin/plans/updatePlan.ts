@@ -64,7 +64,7 @@ export async function updatePlatformPlan(
           }
         });
       } catch (razorpayError) {
-        console.error('Failed to update Razorpay plan:', razorpayError);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to update Razorpay plan:', razorpayError);
         // Continue with database update even if Razorpay update fails
         // You might want to handle this differently based on your requirements
       }
@@ -99,7 +99,7 @@ export async function updatePlatformPlan(
       isPopular: false, // Will be calculated when fetching all plans
     };
   } catch (error) {
-    console.error('Error updating platform plan:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating platform plan:', error);
 
     if (error instanceof TRPCError) {
       throw error;

@@ -423,19 +423,16 @@ export class EnhancedErrorLogger {
 
         switch (logEntry.level) {
             case LogLevel.DEBUG:
-                console.debug(`[${timestamp}] ${categorizedError.message}`, logData);
                 break;
             case LogLevel.INFO:
-                console.info(`[${timestamp}] ${categorizedError.message}`, logData);
                 break;
             case LogLevel.WARN:
-                console.warn(`[${timestamp}] ${categorizedError.message}`, logData);
                 break;
             case LogLevel.ERROR:
-                console.error(`[${timestamp}] ${categorizedError.message}`, logData);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[${timestamp}] ${categorizedError.message}`, logData);
                 break;
             case LogLevel.CRITICAL:
-                console.error(`[${timestamp}] CRITICAL: ${categorizedError.message}`, logData);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[${timestamp}] CRITICAL: ${categorizedError.message}`, logData);
                 break;
         }
     }

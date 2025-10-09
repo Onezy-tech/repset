@@ -102,7 +102,7 @@ export const simpleTicketsRouter = router({
           }
         };
       } catch (error) {
-        console.error("Error creating ticket:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error creating ticket:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to create support ticket",
@@ -183,7 +183,7 @@ export const simpleTicketsRouter = router({
           total,
         };
       } catch (error) {
-        console.error("Error fetching user tickets:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching user tickets:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch tickets",
@@ -275,7 +275,7 @@ export const simpleTicketsRouter = router({
           total,
         };
       } catch (error) {
-        console.error("Error fetching all tickets:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching all tickets:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch tickets",
@@ -364,7 +364,7 @@ export const simpleTicketsRouter = router({
         };
       } catch (error) {
         if (error instanceof TRPCError) throw error;
-        console.error("Error fetching ticket:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching ticket:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch ticket",
@@ -423,7 +423,7 @@ export const simpleTicketsRouter = router({
         };
       } catch (error) {
         if (error instanceof TRPCError) throw error;
-        console.error("Error updating ticket status:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error updating ticket status:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to update ticket status",

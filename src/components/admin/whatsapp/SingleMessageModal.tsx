@@ -109,7 +109,7 @@ export default function SingleMessageModal({
                 toast.error(result.message || "Failed to send message");
             }
         } catch (error: any) {
-            console.error("Error sending message:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error sending message:", error);
             const errorMessage = error.message || "Failed to send message. Please try again.";
             toast.error(errorMessage);
         } finally {

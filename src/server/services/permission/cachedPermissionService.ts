@@ -294,7 +294,7 @@ export class CachedPermissionService extends PermissionService {
                 results[result.value.key] = result.value.result;
             } else {
                 // Log error but don't fail the entire batch
-                console.error(`Batch permission check failed for key ${result.reason}`);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Batch permission check failed for key ${result.reason}`);
             }
         }
 
@@ -325,7 +325,7 @@ export class CachedPermissionService extends PermissionService {
             // Pre-load platform permissions
             await this.getUserPermissions(userId);
         } catch (error) {
-            console.error('Error warming user session cache:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error warming user session cache:', error);
             // Don't throw - cache warming is optional
         }
     }
@@ -351,7 +351,7 @@ export class CachedPermissionService extends PermissionService {
                 }
             }
         } catch (error) {
-            console.error('Error warming gym cache:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error warming gym cache:', error);
             // Don't throw - cache warming is optional
         }
     }
@@ -368,8 +368,7 @@ export class CachedPermissionService extends PermissionService {
             const stats = await this.getCacheStats();
             const health = await this.getCacheHealth();
 
-            console.log('Permission Cache Performance:', {
-                hitRate: `${(stats.hitRate * 100).toFixed(2)}%`,
+            .toFixed(2)}%`,
                 totalKeys: stats.totalKeys,
                 memoryUsage: stats.memoryUsage,
                 latency: `${health.latency}ms`,
@@ -379,18 +378,16 @@ export class CachedPermissionService extends PermissionService {
 
             // Alert if performance is degraded
             if (stats.hitRate < 0.8) {
-                console.warn('Permission cache hit rate is below 80%');
-            }
+                }
 
             if (health.latency > 100) {
-                console.warn('Permission cache latency is above 100ms');
-            }
+                }
 
             if (!health.connected) {
-                console.error('Permission cache is disconnected');
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Permission cache is disconnected');
             }
         } catch (error) {
-            console.error('Error monitoring cache performance:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error monitoring cache performance:', error);
         }
     }
 }

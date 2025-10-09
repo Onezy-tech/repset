@@ -85,7 +85,7 @@ export class CacheInvalidationService {
 
             return invalidatedCount;
         } catch (error) {
-            console.error('Error during cache invalidation:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during cache invalidation:', error);
             return 0;
         } finally {
             this.isInvalidating = false;
@@ -116,7 +116,7 @@ export class CacheInvalidationService {
 
             return invalidated;
         } catch (error) {
-            console.error('Error invalidating exercise list:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error invalidating exercise list:', error);
             return false;
         }
     }
@@ -145,7 +145,7 @@ export class CacheInvalidationService {
 
             return invalidated;
         } catch (error) {
-            console.error('Error invalidating exercise details:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error invalidating exercise details:', error);
             return false;
         }
     }
@@ -174,7 +174,7 @@ export class CacheInvalidationService {
 
             return invalidated;
         } catch (error) {
-            console.error('Error invalidating search results:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error invalidating search results:', error);
             return false;
         }
     }
@@ -194,7 +194,7 @@ export class CacheInvalidationService {
 
             return invalidated;
         } catch (error) {
-            console.error('Error invalidating filter options:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error invalidating filter options:', error);
             return false;
         }
     }
@@ -213,7 +213,7 @@ export class CacheInvalidationService {
 
             return count;
         } catch (error) {
-            console.error('Error invalidating user cache:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error invalidating user cache:', error);
             return 0;
         }
     }
@@ -279,7 +279,7 @@ export class CacheInvalidationService {
 
             return invalidatedCount;
         } catch (error) {
-            console.error('Error during smart invalidation:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during smart invalidation:', error);
             return 0;
         } finally {
             this.isInvalidating = false;
@@ -359,7 +359,7 @@ export class CacheInvalidationService {
 
             return invalidatedCount;
         } catch (error) {
-            console.error(`Error applying invalidation rule ${rule.pattern}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error applying invalidation rule ${rule.pattern}:`, error);
             return 0;
         }
     }

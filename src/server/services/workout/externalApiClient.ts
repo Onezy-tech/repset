@@ -201,17 +201,6 @@ export class ExternalApiClient {
      * Requirements: 2.1, 2.2, 2.5
      */
     async fetchExercisesWithFilters(filters: import('../../../types/workout').ExerciseFilters): Promise<ExternalExercise[]> {
-        console.log('Fetching exercises with enhanced filters', {
-            filters: {
-                search: filters.search,
-                muscles: filters.muscles?.length || 0,
-                equipment: filters.equipment?.length || 0,
-                goals: filters.goals?.length || 0,
-                bodyParts: filters.bodyParts?.length || 0,
-                difficulty: filters.difficulty?.length || 0,
-            }
-        });
-
         try {
             // Build enhanced API parameters from filters
             const apiParams = this.buildEnhancedApiParams(filters);
@@ -256,22 +245,17 @@ export class ExternalApiClient {
             // Apply client-side filtering for filters not supported by the API
             const filteredExercises = this.applyClientSideFilters(allExercises, filters);
 
-            console.log('Enhanced filtering completed', {
-                originalCount: allExercises.length,
-                filteredCount: filteredExercises.length,
-                reductionPercentage: ((allExercises.length - filteredExercises.length) / allExercises.length * 100).toFixed(1) + '%'
+            / allExercises.length * 100).toFixed(1) + '%'
             });
 
             // Handle empty state when filter combinations return no results (Requirement 2.5)
             if (filteredExercises.length === 0 && this.hasActiveFilters(filters)) {
-                console.log('Filter combination returned no results', {
-                    appliedFilters: this.getFilterSummary(filters)
                 });
             }
 
             return filteredExercises;
         } catch (error) {
-            console.error('Error fetching exercises with enhanced filters:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error fetching exercises with enhanced filters:', error);
             throw new WorkoutError(
                 WorkoutErrorCode.EXTERNAL_API_UNAVAILABLE,
                 'Failed to fetch exercises with filters',
@@ -397,12 +381,8 @@ export class ExternalApiClient {
      */
     async fetchMuscles(): Promise<string[]> {
         try {
-            console.log('Fetching muscles from external API with enhanced timeout...');
-
             // Use enhanced timeout for filter operations (Requirement 4.3)
             const timeout = TimeoutUtils.getTimeoutForOperation('workout.filters.muscles');
-            console.log(`Using timeout: ${timeout}ms for muscle fetching`);
-
             // Return fallback data immediately to prevent API failures
             const fallbackMuscles = [
                 'biceps', 'triceps', 'chest', 'back', 'shoulders',
@@ -410,10 +390,9 @@ export class ExternalApiClient {
                 'quadriceps', 'hamstrings', 'deltoids', 'lats', 'traps'
             ];
 
-            console.log(`Using fallback muscle data: ${fallbackMuscles.length} muscles`);
             return fallbackMuscles;
         } catch (error) {
-            console.error('Error fetching muscles:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error fetching muscles:', error);
             // Return fallback data to prevent complete failure
             return [
                 'biceps', 'triceps', 'chest', 'back', 'shoulders',
@@ -427,12 +406,8 @@ export class ExternalApiClient {
      */
     async fetchEquipment(): Promise<string[]> {
         try {
-            console.log('Fetching equipment from external API with enhanced timeout...');
-
             // Use enhanced timeout for filter operations (Requirement 4.3)
             const timeout = TimeoutUtils.getTimeoutForOperation('workout.filters.equipment');
-            console.log(`Using timeout: ${timeout}ms for equipment fetching`);
-
             // Return fallback data immediately to prevent API failures
             const fallbackEquipment = [
                 'barbell', 'dumbbell', 'body weight', 'cable', 'machine',
@@ -440,10 +415,9 @@ export class ExternalApiClient {
                 'pull-up bar', 'bench', 'smith machine', 'leg press', 'treadmill'
             ];
 
-            console.log(`Using fallback equipment data: ${fallbackEquipment.length} equipment types`);
             return fallbackEquipment;
         } catch (error) {
-            console.error('Error fetching equipment:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error fetching equipment:', error);
             // Return fallback data to prevent complete failure
             return [
                 'barbell', 'dumbbell', 'body weight', 'cable', 'machine',
@@ -457,12 +431,8 @@ export class ExternalApiClient {
      */
     async fetchBodyParts(): Promise<string[]> {
         try {
-            console.log('Fetching body parts from external API with enhanced timeout...');
-
             // Use enhanced timeout for filter operations (Requirement 4.3)
             const timeout = TimeoutUtils.getTimeoutForOperation('workout.filters.bodyParts');
-            console.log(`Using timeout: ${timeout}ms for body parts fetching`);
-
             // Return fallback data immediately to prevent API failures
             const fallbackBodyParts = [
                 'chest', 'back', 'shoulders', 'arms', 'legs',
@@ -470,10 +440,9 @@ export class ExternalApiClient {
                 'upper arms', 'lower arms', 'upper legs', 'lower legs', 'waist'
             ];
 
-            console.log(`Using fallback body parts data: ${fallbackBodyParts.length} body parts`);
             return fallbackBodyParts;
         } catch (error) {
-            console.error('Error fetching body parts:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error fetching body parts:', error);
             // Return fallback data to prevent complete failure
             return [
                 'chest', 'back', 'shoulders', 'arms', 'legs',
@@ -564,10 +533,6 @@ export class ExternalApiClient {
             // Get adaptive timeout for this operation (Requirement 4.2, 4.3)
             const adaptiveTimeout = TimeoutUtils.getTimeoutForOperation(operation);
 
-            console.log(`Making request to ${operation}`, {
-                url,
-                timeout: adaptiveTimeout,
-                networkCondition: TimeoutUtils.getNetworkCondition()
             });
 
             const response = await fetch(url, {
@@ -620,13 +585,6 @@ export class ExternalApiClient {
             TimeoutUtils.recordResponseTime(responseTime);
 
             // Log the response for debugging with performance metrics
-            console.log('API Response:', {
-                url,
-                status: response.status,
-                hasData: !!data,
-                responseTime,
-                operation,
-                networkCondition: TimeoutUtils.getNetworkCondition()
             });
 
             return data as T;
@@ -651,7 +609,7 @@ export class ExternalApiClient {
                 );
             }
 
-            console.error('Unexpected API error:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Unexpected API error:', error);
             throw new WorkoutError(
                 WorkoutErrorCode.EXTERNAL_API_UNAVAILABLE,
                 `Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`,
@@ -695,12 +653,6 @@ export class ExternalApiClient {
 
                 // Log retry attempt with progress feedback (Requirement 4.2)
                 if (enhancedRetryConfig.showProgressFeedback) {
-                    console.log(`Retrying ${operationName}`, {
-                        attempt: attempt + 1,
-                        maxRetries: enhancedRetryConfig.maxRetries,
-                        delay: jitteredDelay,
-                        error: error instanceof Error ? error.message : 'Unknown error',
-                        networkCondition: TimeoutUtils.getNetworkCondition()
                     });
                 }
 
@@ -723,14 +675,11 @@ export class ExternalApiClient {
      */
     async healthCheck(): Promise<boolean> {
         try {
-            console.log('Performing health check with enhanced timeout...');
             const timeout = TimeoutUtils.getTimeoutForOperation('workout.health.check');
-            console.log(`Using timeout: ${timeout}ms for health check`);
-
             await this.fetchBodyParts();
             return true;
         } catch (error) {
-            console.error('Health check failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Health check failed:', error);
             return false;
         }
     }

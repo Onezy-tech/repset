@@ -3,10 +3,7 @@ import { PermissionLevel, PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 async function main() {
-  console.log('🌱 Starting database seeding...')
-
   // Create feature definitions first
-  console.log('📋 Creating feature definitions...')
   const features = [
     // Core Platform Features (Always Available)
     {
@@ -33,8 +30,8 @@ async function main() {
       requiredPlanTier: 1,
       metadata: {
         limitations: {
-          1: { maxMembers: 100 },
-          2: { maxMembers: 1000 },
+          1: { maxMembers: 200 },
+          2: { maxMembers: 2000 },
           3: { maxMembers: -1 } // Unlimited
         }
       }
@@ -597,15 +594,12 @@ async function main() {
     if (!existingFeature) {
       const created = await prisma.featureDefinition.create({ data: feature })
       createdFeatures.push(created)
-      console.log(`✅ Created feature: ${feature.name}`)
-    } else {
+      } else {
       createdFeatures.push(existingFeature)
-      console.log(`ℹ️  Feature already exists: ${feature.name}`)
-    }
+      }
   }
 
   // Create platform plans
-  console.log('💳 Creating platform plans...')
   const plans = [
     {
       name: 'Starter',
@@ -705,15 +699,12 @@ async function main() {
         data: planData
       })
       createdPlans.push(plan)
-      console.log(`✅ Created plan: ${planData.name} - $${planData.price}/month`)
-    } else {
+      } else {
       createdPlans.push(existingPlan)
-      console.log(`ℹ️  Plan already exists: ${planData.name}`)
-    }
+      }
   }
 
   // Create platform plan features (new structured approach)
-  console.log('🔗 Linking features to plans...')
   for (const plan of createdPlans) {
     const planFeatures = plan.features.map((featureCode: string) => {
       const feature = createdFeatures.find(f => f.code === featureCode)
@@ -744,17 +735,15 @@ async function main() {
             isEnabled: true,
           }
         })
-        console.log(`🔗 Linked ${feature.name} to ${plan.name} plan`)
-      }
+        }
     }
   }
 
-  console.log('✅ Database seeding completed successfully!')
-}
+  }
 
 main()
   .catch((e) => {
-    console.error('❌ Error seeding database:', e)
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('❌ Error seeding database:', e)
     process.exit(1)
   })
   .finally(async () => {

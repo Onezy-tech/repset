@@ -33,7 +33,7 @@ export async function checkProfileCompletion(
       profile: memberProfile,
     };
   } catch (error) {
-    console.error("Error checking profile completion:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking profile completion:", error);
 
     // If profile doesn't exist or there's an error, consider it incomplete
     return {

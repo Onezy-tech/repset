@@ -219,7 +219,7 @@ export async function createPlatformPlan(
         }
 
         // Handle unexpected errors during validation
-        console.error('Unexpected error during validation:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Unexpected error during validation:', error);
         throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
             message: "Failed to validate platform plan data"
@@ -263,7 +263,7 @@ export async function createPlatformPlan(
         }
 
         // Handle other database errors
-        console.error('Database error creating platform plan:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Database error creating platform plan:', error);
         throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
             message: "Failed to create platform plan in database"
@@ -278,12 +278,11 @@ export async function createPlatformPlan(
         try {
             const featureService = new FeatureManagementService(prisma, user.id);
             await featureService.initializePlanFeatures(plan.id);
-            console.log(`✅ Features initialized for plan: ${plan.name} (ID: ${plan.id})`);
+            `);
         } catch (featureError) {
             // Log feature initialization error but don't fail plan creation
-            console.error('Failed to initialize features for plan:', featureError);
-            console.warn(`Plan ${plan.id} created successfully but feature initialization failed`);
-        }
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to initialize features for plan:', featureError);
+            }
     }
 
     // Attempt to create Razorpay plan and update the platform plan
@@ -307,17 +306,16 @@ export async function createPlatformPlan(
             });
         } catch (updateError: any) {
             // Log update error but continue with original plan
-            console.error('Failed to update platform plan with Razorpay ID:', updateError);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to update platform plan with Razorpay ID:', updateError);
 
             // If update fails, log the Razorpay plan ID for manual reconciliation
-            console.warn(`Razorpay plan created (ID: ${razorpayPlan.id}) but failed to update platform plan ${plan.id}`);
+            but failed to update platform plan ${plan.id}`);
         }
 
     } catch (razorpayError) {
         // Log Razorpay error but don't fail the platform plan creation
-        console.error('Failed to create Razorpay plan:', razorpayError);
-        console.info(`Platform plan ${plan.id} created successfully without Razorpay integration`);
-    }
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create Razorpay plan:', razorpayError);
+        }
 
     return finalPlan;
 }

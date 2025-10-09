@@ -110,7 +110,7 @@ export function useRealtimeAttendance(options: UseRealtimeAttendanceOptions) {
                             break;
                     }
                 } catch (error) {
-                    console.error('Error parsing WebSocket message:', error);
+                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error parsing WebSocket message:', error);
                 }
             };
 
@@ -167,7 +167,7 @@ export function useRealtimeAttendance(options: UseRealtimeAttendanceOptions) {
                     lastSyncTimestamp: new Date(),
                 }));
             } catch (error) {
-                console.error('Polling error:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Polling error:', error);
             }
         };
 
@@ -201,7 +201,7 @@ export function useRealtimeAttendance(options: UseRealtimeAttendanceOptions) {
                 lastSyncTimestamp: new Date(),
             }));
         } catch (error) {
-            console.error('Manual sync error:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Manual sync error:', error);
         }
     }, [gymId, state.lastSyncTimestamp, utils]);
 
@@ -257,12 +257,10 @@ export function useStaffRealtimeAttendance(gymId: string, staffId?: string) {
         enableWebSocket: true,
         onAttendanceUpdate: (event) => {
             // Handle staff-specific attendance updates
-            console.log('Staff attendance update:', event);
-        },
+            },
         onStatsUpdate: (event) => {
             // Handle stats updates
-            console.log('Stats update:', event);
-        },
+            },
     });
 }
 
@@ -277,11 +275,9 @@ export function useAdminRealtimeAttendance(gymId: string) {
         enableWebSocket: true,
         onAttendanceUpdate: (event) => {
             // Handle admin dashboard updates
-            console.log('Admin attendance update:', event);
-        },
+            },
         onSyncRequest: (event) => {
             // Handle sync requests
-            console.log('Sync request:', event);
-        },
+            },
     });
 }

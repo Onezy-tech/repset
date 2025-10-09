@@ -43,9 +43,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
   const requestId = generateRequestId();
 
   try {
-    console.log("🔍 Creating tRPC context for request:", requestId);
     const authData = await auth();
-    console.log("🔍 Auth data:", { userId: authData.userId, sessionId: authData.sessionId });
 
     let user = null;
     if (authData.userId) {

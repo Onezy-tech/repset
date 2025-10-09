@@ -262,18 +262,6 @@ export class ExerciseService {
      */
     async listExercises(filters: ExerciseFilters, userId?: string): Promise<ExerciseListResponse> {
         try {
-            console.log('Listing exercises with filters', {
-                userId,
-                filters: {
-                    search: filters.search,
-                    muscles: filters.muscles?.length || 0,
-                    equipment: filters.equipment?.length || 0,
-                    goals: filters.goals?.length || 0,
-                    page: filters.page,
-                    limit: filters.limit,
-                },
-            });
-
             // Generate cache key for this specific filter combination
             const cacheKey = CacheKeyBuilder.exerciseList(filters);
 
@@ -281,11 +269,8 @@ export class ExerciseService {
             const cached = await this.cacheService.get<ExerciseListResponse>(cacheKey);
 
             if (cached) {
-                console.log('Exercise list cache hit', { cacheKey });
                 return cached;
             }
-
-            console.log('Exercise list cache miss, fetching from API', { cacheKey });
 
             // Fetch exercises from external API
             const allExercises = await this.fetchAllExercises(userId);
@@ -306,15 +291,9 @@ export class ExerciseService {
             // Cache the result
             await this.cacheService.set(cacheKey, response);
 
-            console.log('Exercise list completed successfully', {
-                resultCount: response.exercises.length,
-                totalCount: paginatedResult.pagination.total,
-                cacheKey,
-            });
-
             return response;
         } catch (error) {
-            console.error('Error listing exercises:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error listing exercises:', error);
             throw new WorkoutError(
                 WorkoutErrorCode.EXTERNAL_API_UNAVAILABLE,
                 'Failed to list exercises',
@@ -337,18 +316,7 @@ export class ExerciseService {
         try {
             const { search } = filters;
 
-            console.log('Searching exercises', {
-                userId,
-                searchQuery: search,
-                filters: {
-                    muscles: filters.muscles?.length || 0,
-                    equipment: filters.equipment?.length || 0,
-                    goals: filters.goals?.length || 0,
-                },
-            });
-
             if (!search || search.trim().length < 2) {
-                console.log('Search query too short, falling back to list', { searchQuery: search });
                 // For very short queries, fall back to regular listing
                 return this.listExercises({ ...filters, search: undefined }, userId);
             }
@@ -360,11 +328,8 @@ export class ExerciseService {
             const cached = await this.cacheService.get<ExerciseListResponse>(cacheKey);
 
             if (cached) {
-                console.log('Exercise search cache hit', { cacheKey, searchQuery: search });
                 return cached;
             }
-
-            console.log('Exercise search cache miss, performing search', { cacheKey, searchQuery: search });
 
             // Fetch all exercises
             const allExercises = await this.fetchAllExercises(userId);
@@ -393,16 +358,9 @@ export class ExerciseService {
             // Cache the result with shorter TTL for search results
             await this.cacheService.set(cacheKey, response, 2 * 60 * 1000); // 2 minutes
 
-            console.log('Exercise search completed successfully', {
-                searchQuery: search,
-                searchResults: searchResults.length,
-                filteredResults: filteredExercises.length,
-                finalResults: response.exercises.length,
-            });
-
             return response;
         } catch (error) {
-            console.error('Error searching exercises:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error searching exercises:', error);
             throw new WorkoutError(
                 WorkoutErrorCode.SEARCH_TIMEOUT,
                 'Failed to search exercises',
@@ -432,7 +390,7 @@ export class ExerciseService {
 
             return exercise;
         } catch (error) {
-            console.error('Error getting exercise by ID:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error getting exercise by ID:', error);
             throw new WorkoutError(
                 WorkoutErrorCode.INVALID_EXERCISE_ID,
                 'Failed to get exercise by ID',
@@ -445,8 +403,6 @@ export class ExerciseService {
      * Get filter options (muscles, equipment, body parts, etc.)
      */
     async getFilterOptions(userId?: string): Promise<FilterOptionsResponse> {
-        console.log('Fetching filter options', { userId });
-
         const cacheKey = CacheKeyBuilder.filterOptions();
 
         try {
@@ -454,11 +410,8 @@ export class ExerciseService {
             const cached = await this.filterOptionsCache.get<FilterOptionsResponse>(cacheKey);
 
             if (cached) {
-                console.log('Filter options cache hit', { cacheKey });
                 return cached;
             }
-
-            console.log('Filter options cache miss, fetching from external API', { cacheKey });
 
             // Fetch from external API in parallel
             const [muscles, equipment, bodyParts] = await Promise.all([
@@ -478,15 +431,9 @@ export class ExerciseService {
             // Cache with longer TTL since filter options change rarely
             await this.filterOptionsCache.set(cacheKey, response);
 
-            console.log('Filter options fetched successfully', {
-                muscleCount: muscles.length,
-                equipmentCount: equipment.length,
-                bodyPartCount: bodyParts.length,
-            });
-
             return response;
         } catch (error) {
-            console.error('Error getting filter options:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error getting filter options:', error);
 
             // Return fallback data instead of throwing error to prevent UI breakage
             const fallbackResponse: FilterOptionsResponse = {
@@ -506,14 +453,11 @@ export class ExerciseService {
                 goals: Object.values(WorkoutGoal),
             };
 
-            console.log('Using fallback filter options due to API error');
-
             // Cache the fallback data temporarily
             try {
                 await this.filterOptionsCache.set(cacheKey, fallbackResponse, 300); // 5 minutes cache
             } catch (cacheError) {
-                console.warn('Failed to cache fallback filter options:', cacheError);
-            }
+                }
 
             return fallbackResponse;
         }
@@ -528,8 +472,6 @@ export class ExerciseService {
         return this.cacheService.getOrSet(
             cacheKey,
             async () => {
-                console.log('Fetching all exercises from external API', { userId });
-
                 // Fetch exercises in batches to handle large datasets
                 const batchSize = 100;
                 let allExercises: ExternalExercise[] = [];
@@ -552,18 +494,9 @@ export class ExerciseService {
 
                     // Safety limit to prevent infinite loops
                     if (offset > 10000) {
-                        console.warn('Reached safety limit for exercise fetching', {
-                            offset,
-                            totalFetched: allExercises.length,
-                        });
                         break;
                     }
                 }
-
-                console.log('Completed fetching all exercises', {
-                    totalExercises: allExercises.length,
-                    batchCount,
-                });
 
                 return allExercises;
             },

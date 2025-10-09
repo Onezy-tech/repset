@@ -36,7 +36,6 @@ export interface EnhancedGymCreationResult {
   subscriptionContext: GymCreationPermission;
 }
 
-
 export async function createMinimalGym(
   ctx: { prisma: any; user: { id: string } },
   input: z.infer<typeof createMinimalGymInput>
@@ -45,8 +44,6 @@ export async function createMinimalGym(
   const startTime = Date.now();
   const errorHandlingService = getErrorHandlingService();
   const lockService = getDistributedLockService();
-
-  console.log(`[createMinimalGym] Starting gym creation for user ${user?.id}`);
 
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: "User not authenticated" });
 
@@ -89,7 +86,7 @@ export async function createMinimalGym(
       counter++;
     }
 
-    console.log(`[createMinimalGym] Starting database transaction after ${Date.now() - startTime}ms`);
+    - startTime}ms`);
 
     // Use distributed lock to prevent concurrent gym creation by the same user
     const lockKey = `gym_creation:${user.id}`;
@@ -126,7 +123,7 @@ export async function createMinimalGym(
     );
 
   } catch (error) {
-    console.error(`[createMinimalGym] Gym creation failed after ${Date.now() - startTime}ms:`, error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[createMinimalGym] Gym creation failed after ${Date.now() - startTime}ms:`, error);
 
     // Log gym creation failure
     try {
@@ -146,7 +143,7 @@ export async function createMinimalGym(
         }
       });
     } catch (auditError) {
-      console.error('Failed to log gym creation failure audit:', auditError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log gym creation failure audit:', auditError);
     }
 
     // Re-throw the original error
@@ -180,14 +177,12 @@ async function performMinimalGymCreation(
     }
 
     // 2) Validate gym creation permission using subscription validation service with error handling
-    console.log(`[createMinimalGym] Validating subscription permissions for admin ${adminProfile.id}`);
-
     let gymCreationPermission: GymCreationPermission;
     try {
       const subscriptionValidationService = createSubscriptionValidationService(tx);
       gymCreationPermission = await subscriptionValidationService.validateGymCreation(adminProfile.id);
     } catch (validationError) {
-      console.error(`[createMinimalGym] Subscription validation failed, applying fallback`, {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[createMinimalGym] Subscription validation failed, applying fallback`, {
         adminProfileId: adminProfile.id,
         error: validationError instanceof Error ? validationError.message : 'Unknown error'
       });
@@ -222,8 +217,6 @@ async function performMinimalGymCreation(
 
     // 3) Check if gym creation is allowed
     if (!gymCreationPermission.canCreate) {
-      console.log(`[createMinimalGym] Gym creation denied: ${gymCreationPermission.reason}`);
-
       // Throw appropriate error based on the reason
       if (gymCreationPermission.suggestedAction === 'upgrade') {
         throw new TRPCError({
@@ -248,20 +241,16 @@ async function performMinimalGymCreation(
     if (!gymCreationPermission.hasActivePlan) {
       // No plan - gym goes to pending approval
       gymStatus = GymStatus.PENDING;
-      console.log(`[createMinimalGym] No active plan - setting gym status to PENDING`);
-    } else if (gymCreationPermission.planType === 'trial') {
+      } else if (gymCreationPermission.planType === 'trial') {
       // Trial plan - gym gets trial status
       gymStatus = GymStatus.ON_TRIAL;
-      console.log(`[createMinimalGym] Trial plan detected - setting gym status to ON_TRIAL`);
-    } else if (gymCreationPermission.planType === 'active') {
+      } else if (gymCreationPermission.planType === 'active') {
       // Active paid plan - gym is immediately active
       gymStatus = GymStatus.ACTIVE;
-      console.log(`[createMinimalGym] Active plan detected - setting gym status to ACTIVE`);
-    } else {
+      } else {
       // Fallback to pending approval
       gymStatus = GymStatus.PENDING;
-      console.log(`[createMinimalGym] Unknown plan type - defaulting to PENDING`);
-    }
+      }
 
     // 5) create the Gym with minimal data and appropriate status
     // Generate initial pair code for the gym
@@ -291,8 +280,6 @@ async function performMinimalGymCreation(
     const newGym = await tx.gym.create({
       data: gymCreateData,
     });
-
-    console.log(`[createMinimalGym] Created gym ${newGym.id} with status ${gymStatus}`);
 
     // 6) assign ADMIN role
     await tx.userRole.create({
@@ -342,7 +329,7 @@ async function performMinimalGymCreation(
     timeout: 25000, // 25 second timeout for database transaction
   });
 
-  console.log(`[createMinimalGym] Database transaction completed after ${Date.now() - startTime}ms`);
+  - startTime}ms`);
 
   // 9) Log successful gym creation with subscription context (after transaction commits)
   // Note: Audit logging is done after transaction to avoid foreign key constraint issues
@@ -351,7 +338,7 @@ async function performMinimalGymCreation(
     const auditLogger = getSubscriptionGymAuditLogger(prisma);
     await auditLogger.logGymCreationSuccess(result.auditContext);
   } catch (auditError) {
-    console.error('Failed to log gym creation success audit:', auditError);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log gym creation success audit:', auditError);
     // Don't fail gym creation if audit logging fails
   }
 
@@ -361,7 +348,7 @@ async function performMinimalGymCreation(
       const emailService = getEmailNotificationService();
       await emailService.sendGymRegistrationNotification(result.gym.id);
     } catch (error) {
-      console.error("Failed to send gym registration notification:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
     }
   });
@@ -409,7 +396,7 @@ async function performMinimalGymCreation(
     requiresPayment = true;
   }
 
-  console.log(`[createMinimalGym] Gym creation completed successfully after ${Date.now() - startTime}ms`);
+  - startTime}ms`);
 
   return {
     gym: result.gym,
@@ -453,8 +440,6 @@ export async function createGym(
     slug = `${baseSlug}-${counter}`;
     counter++;
   }
-
-
 
   // strip out relational fields so they aren't spread into tx.gym.create
   const { amenities, images, workingHours, logoUrl, coverImageUrl, galleryImages, ...gymData } = input;
@@ -599,7 +584,7 @@ export async function createGym(
       const emailService = getEmailNotificationService();
       await emailService.sendGymRegistrationNotification(result.gym.id);
     } catch (error) {
-      console.error("Failed to send gym registration notification:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
     }
   });

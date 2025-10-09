@@ -35,41 +35,33 @@ export default function SalaryPageWithNotifications() {
             duration: 5000,
         },
         onViewPayroll: (payPeriod) => {
-            console.log('Navigate to payroll details for:', payPeriod);
             // In a real app, you might navigate to a detailed payroll view
             // router.push(`/gym/${gymId}/staff/salary/payroll/${payPeriod}`);
         },
         onDownloadPayslip: (payPeriod) => {
-            console.log('Download payslip for:', payPeriod);
             // This would trigger the payslip download
             // The PayrollHistory component already handles this
         },
         onViewAdjustment: (details) => {
-            console.log('View salary adjustment details:', details);
             // Navigate to adjustment details or show modal
         },
         onViewBenefits: () => {
-            console.log('Navigate to benefits section');
             // Scroll to or highlight benefits section
             const benefitsSection = document.getElementById('benefits-section');
             benefitsSection?.scrollIntoView({ behavior: 'smooth' });
         },
         onContactHR: (disputeId) => {
-            console.log('Contact HR for dispute:', disputeId);
             // Open contact form or navigate to HR contact page
             // router.push(`/gym/${gymId}/staff/support?dispute=${disputeId}`);
         },
         onRetrySync: () => {
-            console.log('Retry salary data sync');
             // Trigger manual data refresh
             window.location.reload();
         },
         onRetryPayslip: () => {
-            console.log('Retry payslip generation');
             // This would be handled by the PayrollHistory component
         },
         onRetryLoad: (component) => {
-            console.log('Retry loading component:', component);
             // Trigger component-specific retry logic
             window.location.reload();
         },
@@ -257,18 +249,15 @@ export default function SalaryPageWithNotifications() {
                         onMarkAllAsRead={handleMarkAllAsRead}
                         onClearAll={handleClearAll}
                         onViewPayroll={(payPeriod) => {
-                            console.log('Navigate to payroll:', payPeriod);
-                        }}
+                            }}
                         onDownloadPayslip={(payPeriod) => {
-                            console.log('Download payslip:', payPeriod);
-                        }}
+                            }}
                         onViewBenefits={() => {
                             const benefitsSection = document.getElementById('benefits-section');
                             benefitsSection?.scrollIntoView({ behavior: 'smooth' });
                         }}
                         onContactHR={(disputeId) => {
-                            console.log('Contact HR for dispute:', disputeId);
-                        }}
+                            }}
                     />
                 </div>
 
@@ -391,7 +380,7 @@ function SalaryHeaderIntegration() {
 
     const handlePeriodChange = (period: PeriodFilter) => {
         setSelectedPeriod(period);
-        console.log('Period changed to:', period, 'Date range:', getDateRange(period));
+        );
     };
 
     return (

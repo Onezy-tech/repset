@@ -28,7 +28,7 @@ export class ClerkErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error("Clerk Error Boundary caught an error:", error, errorInfo);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Clerk Error Boundary caught an error:", error, errorInfo);
   }
 
   render() {

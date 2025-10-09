@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Error running scheduled tasks:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error running scheduled tasks:', error);
     return NextResponse.json(
       { 
         success: false, 

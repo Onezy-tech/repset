@@ -67,7 +67,7 @@ export default function PlansHeader({ setShowCreateModal, searchQuery = '', onSe
             toast.success(`Exported ${plansData.plans.length} plans to CSV`);
         } catch (error) {
             toast.error('Failed to export plans');
-            console.error('Export error:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Export error:', error);
         } finally {
             setIsExporting(false);
         }

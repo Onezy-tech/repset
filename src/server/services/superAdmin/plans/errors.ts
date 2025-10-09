@@ -69,7 +69,7 @@ export const createDuplicateNameError = (): PlatformPlanError => {
 
 export const createDatabaseError = (operation: string, originalError?: any): PlatformPlanError => {
     const message = `Database operation failed: ${operation}`;
-    console.error(message, originalError);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(message, originalError);
 
     return new PlatformPlanError(
         PlatformPlanErrorCode.DATABASE_ERROR,

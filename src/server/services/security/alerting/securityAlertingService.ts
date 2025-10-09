@@ -189,7 +189,7 @@ export class SecurityAlertingService {
             // Check suspicious activity patterns
             await this.checkSuspiciousPatterns(event);
         } catch (error) {
-            console.error('Error processing security event for alerting:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error processing security event for alerting:', error);
         }
     }
 
@@ -220,7 +220,7 @@ export class SecurityAlertingService {
             } catch (error) {
                 notification.status = 'FAILED';
                 notification.failureReason = error instanceof Error ? error.message : 'Unknown error';
-                console.error(`Failed to send notification ${notification.id}:`, error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Failed to send notification ${notification.id}:`, error);
             }
 
             this.addNotification(notification);
@@ -292,7 +292,6 @@ export class SecurityAlertingService {
         if (!notification || notification.status !== 'FAILED') return;
 
         if (notification.retryCount >= notification.maxRetries) {
-            console.warn(`Notification ${notificationId} has exceeded max retries`);
             return;
         }
 
@@ -700,13 +699,6 @@ export class SecurityAlertingService {
         event: SecurityAuditEvent,
         alert?: SecurityAlert
     ): Promise<void> {
-        console.log(`Alert rule "${rule.name}" triggered for event:`, {
-            userId: event.userId,
-            action: event.action,
-            resource: event.resource,
-            result: event.result
-        });
-
         // Create alert if not provided
         if (!alert) {
             alert = {
@@ -773,12 +765,7 @@ export class SecurityAlertingService {
         notification: SecurityNotification
     ): Promise<void> {
         // Email sending would be implemented here
-        console.log('Email notification sent:', {
-            recipients: config.recipients,
-            subject: config.subject,
-            alert: alert.title
-        });
-    }
+        }
 
     /**
      * Send webhook notification (placeholder)
@@ -789,12 +776,7 @@ export class SecurityAlertingService {
         notification: SecurityNotification
     ): Promise<void> {
         // Webhook sending would be implemented here
-        console.log('Webhook notification sent:', {
-            url: config.url,
-            method: config.method,
-            alert: alert.title
-        });
-    }
+        }
 
     /**
      * Log notification
@@ -809,14 +791,12 @@ export class SecurityAlertingService {
         switch (config.logLevel) {
             case 'CRITICAL':
             case 'ERROR':
-                console.error(logMessage);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(logMessage);
                 break;
             case 'WARN':
-                console.warn(logMessage);
                 break;
             default:
-                console.log(logMessage);
-        }
+                }
     }
 
     /**
@@ -828,11 +808,7 @@ export class SecurityAlertingService {
         notification: SecurityNotification
     ): Promise<void> {
         // External system integration would be implemented here
-        console.log('External system notification sent:', {
-            systemType: config.systemType,
-            alert: alert.title
-        });
-    }
+        }
 
     /**
      * Check suspicious activity patterns (placeholder)

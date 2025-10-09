@@ -56,9 +56,9 @@ export default function EnhancedStaffProfileDrawer({
             retry: 3, // Allow retries for network issues
             retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
             onError: (error: any) => {
-                console.error('Failed to fetch staff profile:', error);
-                console.error('Staff ID used:', staffId);
-                console.error('Error details:', {
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to fetch staff profile:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Staff ID used:', staffId);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error details:', {
                     message: error.message,
                     code: error.code,
                     data: error.data
@@ -93,7 +93,7 @@ export default function EnhancedStaffProfileDrawer({
             }
         },
         onError: (error: { message: any; }) => {
-            console.error('Failed to update staff profile:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to update staff profile:', error);
             toast.error('Failed to update staff profile', {
                 description: error.message || 'An error occurred while updating the staff profile.'
             });
@@ -126,11 +126,7 @@ export default function EnhancedStaffProfileDrawer({
     // Debug logging for ID mapping issues
     useEffect(() => {
         if (staffId && isOpen) {
-            console.log('EnhancedStaffProfileDrawer opened with staffId:', staffId);
-            console.log('Loading state:', isLoading);
-            console.log('Error state:', error);
-            console.log('Staff data:', staff);
-        }
+            }
     }, [staffId, isOpen, isLoading, error, staff]);
 
     if (!isOpen || !staffId) return null;
@@ -1007,7 +1003,6 @@ export default function EnhancedStaffProfileDrawer({
                                 </button>
                                 <button
                                     onClick={() => {
-                                        console.log('Retrying staff profile fetch for ID:', staffId);
                                         refetch();
                                     }}
                                     className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"

@@ -36,7 +36,7 @@ export const superAdminAnalyticsRouter = router({
           message: "Platform statistics fetched successfully",
         };
       } catch (error) {
-        console.error("Error in getPlatformStats:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getPlatformStats:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch platform statistics",
@@ -57,7 +57,7 @@ export const superAdminAnalyticsRouter = router({
           message: "Revenue analytics fetched successfully",
         };
       } catch (error) {
-        console.error("Error in getRevenueAnalytics:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getRevenueAnalytics:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch revenue analytics",
@@ -78,7 +78,7 @@ export const superAdminAnalyticsRouter = router({
           message: "User growth analytics fetched successfully",
         };
       } catch (error) {
-        console.error("Error in getUserGrowthAnalytics:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getUserGrowthAnalytics:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch user growth analytics",
@@ -99,7 +99,7 @@ export const superAdminAnalyticsRouter = router({
           message: "Recent activities fetched successfully",
         };
       } catch (error) {
-        console.error("Error in getRecentActivities:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getRecentActivities:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch recent activities",

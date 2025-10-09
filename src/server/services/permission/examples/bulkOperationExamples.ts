@@ -23,8 +23,6 @@ export async function validateWorkoutAccessForMembers() {
     const workoutId = 'workout_123';
     const gymId = 'gym_456';
 
-    console.log('🔍 Validating workout access for multiple members...');
-
     const results = await bulkService.validateBulkUserPermissions(
         memberIds,
         'workout',
@@ -33,10 +31,8 @@ export async function validateWorkoutAccessForMembers() {
         gymId
     );
 
-    console.log('📊 Results:');
     results.forEach(result => {
-        console.log(`  ${result.userId}: ${result.hasPermission ? '✅ Allowed' : '❌ Denied'} - ${result.reason}`);
-    });
+        });
 
     return results;
 }
@@ -55,8 +51,6 @@ export async function validateMemberWorkoutLibrary() {
     const workoutIds = ['workout1', 'workout2', 'workout3', 'workout4', 'workout5'];
     const gymId = 'gym_456';
 
-    console.log('🏋️ Validating member access to workout library...');
-
     const results = await bulkService.validateBulkResourcePermissions(
         memberId,
         'workout',
@@ -65,17 +59,13 @@ export async function validateMemberWorkoutLibrary() {
         gymId
     );
 
-    console.log('📚 Workout Library Access:');
     results.forEach(result => {
-        console.log(`  Workout ${result.resourceId}: ${result.hasPermission ? '✅ Accessible' : '❌ Restricted'}`);
-    });
+        });
 
     // Filter accessible workouts
     const accessibleWorkouts = results
         .filter(result => result.hasPermission)
         .map(result => result.resourceId);
-
-    console.log(`📈 Summary: ${accessibleWorkouts.length}/${workoutIds.length} workouts accessible`);
 
     return { results, accessibleWorkouts };
 }
@@ -94,26 +84,20 @@ export async function validateAdminGymAccess() {
     const gymIds = ['gym1', 'gym2', 'gym3', 'gym4', 'gym5'];
     const requiredRole = GymRole.ADMIN;
 
-    console.log('👑 Validating admin access across multiple gyms...');
-
     const results = await bulkService.validateBulkGymPermissions(
         adminId,
         gymIds,
         requiredRole
     );
 
-    console.log('🏢 Gym Access Results:');
     results.forEach(result => {
         const roleInfo = result.userRole ? ` (${result.userRole})` : '';
-        console.log(`  Gym ${result.gymId}: ${result.hasPermission ? '✅ Admin Access' : '❌ No Access'}${roleInfo}`);
-    });
+        });
 
     // Get manageable gyms
     const manageableGyms = results
         .filter(result => result.hasPermission)
         .map(result => result.gymId);
-
-    console.log(`🎯 Summary: Admin access to ${manageableGyms.length}/${gymIds.length} gyms`);
 
     return { results, manageableGyms };
 }
@@ -132,8 +116,6 @@ export async function validateCrossGymMemberTransfer() {
     const sourceGyms = ['gym1', 'gym2'];
     const targetGyms = ['gym3', 'gym4'];
 
-    console.log('🔄 Validating cross-gym member transfer permissions...');
-
     const canTransfer = await bulkService.validateBulkCrossGymPermissions(
         adminId,
         sourceGyms,
@@ -141,13 +123,8 @@ export async function validateCrossGymMemberTransfer() {
         'transfer_member'
     );
 
-    console.log(`📋 Transfer Permission: ${canTransfer ? '✅ Allowed' : '❌ Denied'}`);
-
     if (canTransfer) {
-        console.log('  ✨ Admin can transfer members between all specified gyms');
-    } else {
-        console.log('  ⚠️ Admin lacks sufficient permissions for cross-gym transfers');
-
+        } else {
         // Get detailed permissions for troubleshooting
         const allGyms = [...sourceGyms, ...targetGyms];
         const gymPermissions = await bulkService.validateBulkGymPermissions(
@@ -156,10 +133,8 @@ export async function validateCrossGymMemberTransfer() {
             GymRole.ADMIN
         );
 
-        console.log('  📊 Detailed gym permissions:');
         gymPermissions.forEach(result => {
-            console.log(`    Gym ${result.gymId}: ${result.hasPermission ? '✅' : '❌'} ${result.reason}`);
-        });
+            });
     }
 
     return canTransfer;
@@ -178,19 +153,11 @@ export async function getUserPermissionDashboard() {
     const userIds = ['user1', 'user2', 'user3', 'user4', 'user5'];
     const gymId = 'gym_123'; // Optional: scope to specific gym
 
-    console.log('📊 Loading user permission dashboard...');
-
     const summaries = await bulkService.getBulkUserPermissionSummaries(userIds, gymId);
 
-    console.log('👥 User Permission Summary:');
     summaries.forEach(summary => {
-        console.log(`  User ${summary.userId}:`);
-        console.log(`    Platform Role: ${summary.platformRole}`);
-        console.log(`    Gym Count: ${summary.gymCount}`);
-        console.log(`    Gym Roles: ${summary.gymRoles.join(', ') || 'None'}`);
-        console.log(`    Effective Permissions: ${summary.effectivePermissions.length} permissions`);
-        console.log('');
-    });
+        || 'None'}`);
+        });
 
     return summaries;
 }
@@ -208,9 +175,6 @@ export async function performanceComparison() {
     const userIds = Array.from({ length: 100 }, (_, i) => `user_${i}`);
     const resourceId = 'workout_123';
     const gymId = 'gym_456';
-
-    console.log('⚡ Performance Comparison: Individual vs Bulk Operations');
-    console.log(`Testing with ${userIds.length} users...`);
 
     // Individual operations (simulated - would be slower)
     console.time('Individual Operations');
@@ -241,11 +205,6 @@ export async function performanceComparison() {
     );
     console.timeEnd('Bulk Operations');
 
-    console.log(`📈 Results:`);
-    console.log(`  Individual: ${individualResults.length} users processed`);
-    console.log(`  Bulk: ${bulkResults.length} users processed`);
-    console.log(`  🚀 Bulk operations are significantly faster for large datasets!`);
-
     return { individualResults, bulkResults };
 }
 
@@ -258,19 +217,9 @@ export async function performanceComparison() {
 export async function refreshPermissionCacheExample() {
     const bulkService = new BulkPermissionService();
 
-    console.log('🔄 Refreshing permission cache after role changes...');
-
     // Simulate role changes (this would be done by admin operations)
-    console.log('  📝 Simulating role changes...');
-    console.log('    - Promoted user_123 to ADMIN in gym_456');
-    console.log('    - Added user_789 as STAFF in gym_123');
-    console.log('    - Removed user_456 from gym_789');
-
     // Refresh the materialized view to ensure cache consistency
     await bulkService.refreshPermissionCache();
-
-    console.log('  ✅ Permission cache refreshed successfully');
-    console.log('  🎯 All subsequent permission checks will use updated data');
 
     return true;
 }
@@ -289,22 +238,16 @@ export async function findUsersForNotification() {
     const requiredPermission = 'admin.manage';
     const limit = 50;
 
-    console.log('📢 Finding users for policy change notification...');
-
     const adminUserIds = await bulkService.getUsersWithPermission(
         gymId,
         requiredPermission,
         limit
     );
 
-    console.log(`👑 Found ${adminUserIds.length} admins to notify:`);
     adminUserIds.forEach(userId => {
-        console.log(`  - ${userId}`);
-    });
+        });
 
     // This list can now be used to send targeted notifications
-    console.log('📧 Ready to send notifications to gym administrators');
-
     return adminUserIds;
 }
 
@@ -322,8 +265,6 @@ export const bulkOperationExamples = {
 
 // Example usage
 if (require.main === module) {
-    console.log('🚀 Running Bulk Permission Operation Examples...\n');
-
     // Run examples (commented out to avoid execution in production)
     // validateWorkoutAccessForMembers();
     // validateMemberWorkoutLibrary();

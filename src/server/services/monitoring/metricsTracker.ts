@@ -27,7 +27,7 @@ export class MetricsTracker {
   } {
     const startTime = Date.now();
     
-    console.log(`[METRICS] Pre-population started for invite ${inviteId} (${email})`);
+    `);
 
     return {
       startTime,
@@ -112,7 +112,7 @@ export class MetricsTracker {
   ): Promise<void> {
     const timeToExpiration = Date.now() - details.createdAt.getTime();
     
-    console.log(`[METRICS] Invite expired: ${inviteId} (${details.email}) after ${Math.round(timeToExpiration / (1000 * 60 * 60))} hours`, {
+    after ${Math.round(timeToExpiration / (1000 * 60 * 60))} hours`, {
       inviteId,
       gymId: details.gymId,
       email: details.email,
@@ -135,18 +135,11 @@ export class MetricsTracker {
       duration: number;
     }
   ): Promise<void> {
-    console.log(`[METRICS] Cleanup operation ${operation} ${success ? 'completed' : 'failed'}:`, {
-      operation,
-      success,
-      recordsProcessed: details.recordsProcessed,
-      recordsCleaned: details.recordsCleaned,
-      errorCount: details.errors.length,
-      duration: `${details.duration}ms`,
-      timestamp: new Date().toISOString(),
+    .toISOString(),
     });
 
     if (details.errors.length > 0) {
-      console.error(`[METRICS] Cleanup errors for ${operation}:`, details.errors);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[METRICS] Cleanup errors for ${operation}:`, details.errors);
     }
   }
 
@@ -163,14 +156,7 @@ export class MetricsTracker {
       errorMessage?: string;
     }
   ): Promise<void> {
-    console.log(`[METRICS] Email ${type} ${success ? 'sent successfully' : 'failed'} for invite ${details.inviteId}:`, {
-      type,
-      success,
-      inviteId: details.inviteId,
-      email: details.email,
-      gymId: details.gymId,
-      errorMessage: details.errorMessage,
-      timestamp: new Date().toISOString(),
+    .toISOString(),
     });
   }
 
@@ -186,12 +172,11 @@ export class MetricsTracker {
     return operation()
       .then((result) => {
         const duration = Date.now() - startTime;
-        console.log(`[METRICS] Transaction ${operationName} completed in ${duration}ms`);
         return result;
       })
       .catch((error) => {
         const duration = Date.now() - startTime;
-        console.error(`[METRICS] Transaction ${operationName} failed after ${duration}ms:`, error.message);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[METRICS] Transaction ${operationName} failed after ${duration}ms:`, error.message);
         throw error;
       });
   }
@@ -247,8 +232,6 @@ export class MetricsTracker {
       topIssues,
     };
 
-    console.log(`[METRICS] Daily summary for ${summary.date}:`, summary);
-    
     return summary;
   }
 }

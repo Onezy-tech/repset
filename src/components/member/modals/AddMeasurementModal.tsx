@@ -80,7 +80,7 @@ export default function AddMeasurementModal({ isOpen, onClose, onSuccess }: AddM
       onSuccess?.();
       onClose();
     } catch (error) {
-      console.error('Error submitting measurements:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error submitting measurements:', error);
     }
   };
 

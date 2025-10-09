@@ -69,7 +69,7 @@ export async function getMemberProfile(ctx: ServiceContext) {
         : null,
     };
   } catch (error) {
-    console.error("Error in getMemberProfile:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getMemberProfile:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "Failed to fetch member profile",
@@ -127,13 +127,10 @@ export async function updateMemberProfile(
     } = {};
 
     if (height) {
-      console.log("Processing height input:", height);
       // Parse height string (e.g., "170 cm", "5'6\"", "170")
       const heightMatch = height.match(/(\d+(?:\.\d+)?)\s*(cm|m|ft|in|'|")?/i);
       if (heightMatch && heightMatch[1]) {
         const value = parseFloat(heightMatch[1]);
-        console.log("Parsed height value:", value);
-
         if (isNaN(value) || !isFinite(value)) {
           throw new TRPCError({
             code: "BAD_REQUEST",
@@ -169,13 +166,10 @@ export async function updateMemberProfile(
     }
 
     if (weight) {
-      console.log("Processing weight input:", weight);
       // Parse weight string (e.g., "70 kg", "154 lbs", "70")
       const weightMatch = weight.match(/(\d+(?:\.\d+)?)\s*(kg|lbs|lb)?/i);
       if (weightMatch && weightMatch[1]) {
         const value = parseFloat(weightMatch[1]);
-        console.log("Parsed weight value:", value);
-
         if (isNaN(value) || !isFinite(value)) {
           throw new TRPCError({
             code: "BAD_REQUEST",
@@ -212,7 +206,7 @@ export async function updateMemberProfile(
     // Return updated profile with latest height and weight
     return await getMemberProfile(ctx);
   } catch (error) {
-    console.error("Error in updateMemberProfile:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in updateMemberProfile:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "Failed to update member profile",
@@ -285,7 +279,7 @@ export async function getMemberProfileWithStats(ctx: ServiceContext) {
       gymSubscriptions,
     };
   } catch (error) {
-    console.error("Error in getMemberProfileWithStats:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getMemberProfileWithStats:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "Failed to fetch member profile with stats",

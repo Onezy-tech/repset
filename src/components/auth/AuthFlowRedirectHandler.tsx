@@ -74,7 +74,7 @@ export function AuthFlowRedirectHandler({
         }
         
       } catch (error) {
-        console.error('Error handling auth redirect:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error handling auth redirect:', error);
         toast.error('Authentication successful, but redirect failed. Please navigate manually.');
         
         // Still try to redirect to fallback
@@ -136,7 +136,7 @@ export function useAuthFlowRedirect() {
       
       return false;
     } catch (error) {
-      console.error('Error in auth flow redirect:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in auth flow redirect:', error);
       return false;
     }
   };

@@ -102,7 +102,6 @@ Emily Chen,emily@example.com,+1234567892,RECEPTION,Northside,35000,0,2024-01-15`
   };
 
   const confirmImport = () => {
-    console.log('Importing staff data...');
     // Handle actual import
     onClose();
   };

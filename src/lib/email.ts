@@ -71,10 +71,9 @@ export class EmailService {
       };
 
       const info = await this.transporter.sendMail(mailOptions);
-      console.log('Email sent successfully:', info.messageId);
       return true;
     } catch (error) {
-      console.error('Failed to send email:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send email:', error);
       return false;
     }
   }
@@ -83,10 +82,9 @@ export class EmailService {
   async verifyConnection(): Promise<boolean> {
     try {
       await this.transporter.verify();
-      console.log('SMTP connection verified successfully');
       return true;
     } catch (error) {
-      console.error('SMTP connection failed:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('SMTP connection failed:', error);
       return false;
     }
   }
@@ -130,7 +128,7 @@ export const renderEmailTemplate = async (
       text: fallbackText,
     };
   } catch (error) {
-    console.error('Failed to render email template:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to render email template:', error);
     return {
       html: `<p>${fallbackText}</p>`,
       text: fallbackText,

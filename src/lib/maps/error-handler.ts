@@ -165,13 +165,11 @@ class MapsErrorHandler {
 
         if (process.env.NODE_ENV === 'development') {
             console.group(`🗺️ Maps API Error - ${mapsError.type}`);
-            console.error('Error Details:', mapsError);
-            console.info('Context:', context);
-            console.info('Full Log Data:', logData);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error Details:', mapsError);
             console.groupEnd();
         } else {
             // In production, log structured data for monitoring
-            console.error('Maps API Error:', JSON.stringify(logData));
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Maps API Error:', JSON.stringify(logData));
         }
     }
 

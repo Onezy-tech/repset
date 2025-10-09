@@ -66,7 +66,7 @@ export default function MeasurementHistory() {
     try {
       await deleteMeasurement({ measurementId });
     } catch (error) {
-      console.error('Failed to delete measurement:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to delete measurement:', error);
       throw error; // Re-throw to handle in bulk delete
     }
   };
@@ -86,7 +86,7 @@ export default function MeasurementHistory() {
       // Close modal after successful deletion
       setShowDeleteConfirm(null);
     } catch (error) {
-      console.error('Failed to delete measurements for date:', date, error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to delete measurements for date:', date, error);
       // Keep modal open on error so user can retry
     }
   };

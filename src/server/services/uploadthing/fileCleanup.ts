@@ -16,7 +16,7 @@ function extractFileKeyFromUrl(url: string): string | null {
     }
     return null;
   } catch (error) {
-    console.error('Error parsing URL:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error parsing URL:', error);
     return null;
   }
 }
@@ -28,15 +28,13 @@ export async function deleteFileByUrl(url: string): Promise<boolean> {
   try {
     const fileKey = extractFileKeyFromUrl(url);
     if (!fileKey) {
-      console.warn('Could not extract file key from URL:', url);
       return false;
     }
 
     await utapi.deleteFiles([fileKey]);
-    console.log('Successfully deleted file:', fileKey);
     return true;
   } catch (error) {
-    console.error('Error deleting file:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error deleting file:', error);
     return false;
   }
 }
@@ -55,10 +53,9 @@ export async function deleteFilesByUrls(urls: string[]): Promise<{ success: numb
 
   try {
     await utapi.deleteFiles(fileKeys);
-    console.log('Successfully deleted files:', fileKeys);
     return { success: fileKeys.length, failed: urls.length - fileKeys.length };
   } catch (error) {
-    console.error('Error deleting files:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error deleting files:', error);
     return { success: 0, failed: urls.length };
   }
 }
@@ -71,8 +68,7 @@ export async function cleanupOldGymImages(oldUrls: string[]): Promise<void> {
 
   try {
     const result = await deleteFilesByUrls(oldUrls);
-    console.log(`Cleanup completed: ${result.success} deleted, ${result.failed} failed`);
-  } catch (error) {
-    console.error('Error during cleanup:', error);
+    } catch (error) {
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during cleanup:', error);
   }
 }

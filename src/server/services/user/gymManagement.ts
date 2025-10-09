@@ -13,7 +13,7 @@
 
 //     return user ? user.id : null;
 //   } catch (error) {
-//     console.error("Error fetching user ID from creator ID:", error);
+//     process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching user ID from creator ID:", error);
 //     return null;
 //   }
 // }

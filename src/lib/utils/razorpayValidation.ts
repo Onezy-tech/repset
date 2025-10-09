@@ -131,28 +131,25 @@ export function logRazorpayConfigStatus(isServer: boolean = false): void {
     console.group(`🔧 Razorpay Configuration (${isServer ? 'Server' : 'Client'})`);
 
     if (validation.isValid) {
-        console.log("✅ Configuration is valid");
-    } else {
-        console.log("❌ Configuration has errors");
-    }
+        } else {
+        }
 
     if (validation.errors.length > 0) {
         console.group("❌ Errors:");
-        validation.errors.forEach(error => console.error(`  • ${error}`));
+        validation.errors.forEach(error => process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`  • ${error}`));
         console.groupEnd();
     }
 
     if (validation.warnings.length > 0) {
         console.group("⚠️ Warnings:");
-        validation.warnings.forEach(warning => console.warn(`  • ${warning}`));
+        validation.warnings.forEach(warning => );
         console.groupEnd();
     }
 
     console.group("📋 Configuration Status:");
     Object.entries(validation.config).forEach(([key, value]) => {
         const icon = value ? "✅" : "❌";
-        console.log(`  ${icon} ${key}: ${value}`);
-    });
+        });
     console.groupEnd();
 
     console.groupEnd();

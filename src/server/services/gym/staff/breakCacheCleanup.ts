@@ -78,11 +78,6 @@ export class BreakCacheCleanupService {
 
             result.duration = Date.now() - startTime;
 
-            console.log('End-of-day break cleanup completed:', {
-                gymId,
-                ...result
-            });
-
             return result;
 
         } catch (error) {
@@ -90,7 +85,7 @@ export class BreakCacheCleanupService {
             result.errors.push(`Cleanup failed: ${errorMessage}`);
             result.duration = Date.now() - startTime;
 
-            console.error('End-of-day break cleanup failed:', {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('End-of-day break cleanup failed:', {
                 gymId,
                 date: cleanupDate.toDateString(),
                 error: errorMessage
@@ -243,7 +238,7 @@ export class BreakCacheCleanupService {
             });
 
         } catch (error) {
-            console.error('Failed to persist break data to attendance record:', {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to persist break data to attendance record:', {
                 staffId,
                 gymId,
                 date,
@@ -264,11 +259,6 @@ export class BreakCacheCleanupService {
         // This is a placeholder for scheduling logic
         // In a real implementation, you would integrate with a job scheduler
         // like node-cron, bull queue, or similar
-
-        console.log('Automatic cleanup scheduled for:', {
-            gymId,
-            time: `${cleanupTime.hour}:${cleanupTime.minute}`
-        });
 
         // Example implementation would be:
         // cron.schedule(`${cleanupTime.minute} ${cleanupTime.hour} * * *`, async () => {

@@ -38,7 +38,6 @@ import {
   RotateCcw
 } from "lucide-react";
 
-
 interface GymPaymentsProps {
   gymId: string;
 }
@@ -175,7 +174,7 @@ export const GymPayments: React.FC<GymPaymentsProps> = ({ gymId }) => {
       });
       closeRefundDialog();
     } catch (error) {
-      console.error("Failed to process refund:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to process refund:", error);
     }
   };
 

@@ -138,7 +138,6 @@ export default function TicketList({
     }
     
     // Debug logging
-    console.log('Generated URL:', url, 'for ticket:', ticket.id, 'userRole:', userRole, 'gymId:', gymId);
     return url;
   };
 

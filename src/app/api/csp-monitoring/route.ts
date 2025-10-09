@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
                 return handleDefaultRequest()
         }
     } catch (error) {
-        console.error('Error in CSP monitoring endpoint:', error)
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in CSP monitoring endpoint:', error)
 
         return NextResponse.json({
             error: 'Internal server error',

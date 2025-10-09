@@ -42,8 +42,7 @@ export default function ErrorBoundaryTest() {
           
           <GymErrorBoundary
             onError={(error, errorInfo) => {
-              console.log('General error boundary caught:', error, errorInfo);
-            }}
+              }}
           >
             <ErrorThrowingComponent shouldThrow={throwError} />
           </GymErrorBoundary>
@@ -64,10 +63,8 @@ export default function ErrorBoundaryTest() {
           <GymComponentErrorBoundary
             componentName="Test Component"
             onError={(error, errorInfo) => {
-              console.log('Component error boundary caught:', error, errorInfo);
-            }}
+              }}
             onRetry={() => {
-              console.log('Retry button clicked');
               setThrowComponentError(false);
             }}
           >

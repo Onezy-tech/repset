@@ -9,7 +9,6 @@ try {
     upstashAvailable = true;
 } catch (error) {
     // Upstash Redis not available, will use fallback mode
-    console.warn('Upstash Redis module not available, using fallback mode');
     upstashAvailable = false;
 }
 

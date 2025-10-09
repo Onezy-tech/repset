@@ -21,7 +21,6 @@ function extractOperationName(url: string): string {
     const operationPath = pathParts[pathParts.length - 1]; // Get the last part
 
     if (operationPath && operationPath !== 'trpc') {
-      console.log(`[tRPC] Extracted operation name: ${operationPath}`);
       return operationPath;
     }
 
@@ -33,23 +32,17 @@ function extractOperationName(url: string): string {
         const batchData = JSON.parse(batch);
         if (Array.isArray(batchData) && batchData.length > 0) {
           const operationName = batchData[0]?.path || 'unknown';
-          console.log(`[tRPC] Extracted operation name from batch: ${operationName}`);
           return operationName;
         }
       } catch (batchError) {
-        console.warn('Failed to parse batch data:', batchError);
-      }
+        }
     }
 
-    console.warn(`[tRPC] Could not extract operation name from URL: ${url}`);
     return 'unknown';
   } catch (error) {
-    console.warn('Failed to extract operation name from URL:', error);
     return 'unknown';
   }
 }
-
-
 
 /**
  * Create tRPC React hooks to use in client components
@@ -78,7 +71,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
             retry: (failureCount: number, error: any) => {
               // Don't retry on client configuration errors
               if (error?.message?.includes('procedureType') || error?.message?.includes('client[')) {
-                console.error('tRPC client configuration error:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('tRPC client configuration error:', error);
                 return false;
               }
 
@@ -91,16 +84,16 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
               if (error?.message?.includes('timeout') || error?.name === 'TimeoutError') {
                 const maxRetries = DEFAULT_TIMEOUT_CONFIG.retryStrategy.maxRetries;
                 if (failureCount < maxRetries) {
-                  console.warn(`Timeout error, retrying (${failureCount + 1}/${maxRetries}):`, error.message);
+                  :`, error.message);
                   return true;
                 }
-                console.error(`Max timeout retries (${maxRetries}) exceeded for operation`);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Max timeout retries (${maxRetries}) exceeded for operation`);
                 return false;
               }
 
               // Don't retry on server errors that are likely permanent
               if (error?.data?.code === 'INTERNAL_SERVER_ERROR' && error?.message?.includes('database')) {
-                console.error('Database error, not retrying:', error.message);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Database error, not retrying:', error.message);
                 return false;
               }
 
@@ -112,7 +105,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
               if (error?.message?.includes('timeout') || error?.name === 'TimeoutError') {
                 const { backoffMultiplier, maxBackoffDelay } = DEFAULT_TIMEOUT_CONFIG.retryStrategy;
                 const delay = Math.min(1000 * Math.pow(backoffMultiplier, attemptIndex), maxBackoffDelay);
-                console.log(`Timeout retry delay: ${delay}ms (attempt ${attemptIndex + 1})`);
+                `);
                 return delay;
               }
 
@@ -179,7 +172,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
                 signal: AbortSignal.timeout(timeout),
               }).catch((error) => {
                 const duration = Date.now() - startTime;
-                console.error('tRPC fetch error:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('tRPC fetch error:', error);
 
                 // Report timeout events with enhanced logging
                 if (error.name === 'TimeoutError') {
@@ -195,7 +188,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
                       }
                     );
                   } catch (loggingError) {
-                    console.error('Error logging timeout:', loggingError);
+                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error logging timeout:', loggingError);
                   }
 
                   // Also report to timeout monitor in development
@@ -230,7 +223,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
         ],
       });
     } catch (error) {
-      console.error('Failed to create tRPC client:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create tRPC client:', error);
       throw error;
     }
   });

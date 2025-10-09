@@ -93,7 +93,7 @@ export class DatabasePermissionValidator {
 
             return result[0]?.validate_user_permission ?? false;
         } catch (error) {
-            console.error('Database permission validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Database permission validation failed:', error);
 
             // Log the failure for audit purposes
             await this.auditPermissionFailure(
@@ -130,7 +130,7 @@ export class DatabasePermissionValidator {
 
             return result[0]?.validate_resource_ownership ?? false;
         } catch (error) {
-            console.error('Resource ownership validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Resource ownership validation failed:', error);
 
             await this.auditPermissionFailure(
                 userId,
@@ -161,7 +161,7 @@ export class DatabasePermissionValidator {
 
             return (result[0]?.get_user_gym_permissions ?? []) as DatabasePermission[];
         } catch (error) {
-            console.error('Failed to get user gym permissions:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get user gym permissions:', error);
             return [];
         }
     }
@@ -189,7 +189,7 @@ export class DatabasePermissionValidator {
 
             return result[0]?.validate_cross_gym_operation ?? false;
         } catch (error) {
-            console.error('Cross-gym operation validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Cross-gym operation validation failed:', error);
 
             await this.auditPermissionFailure(
                 userId,
@@ -227,7 +227,7 @@ export class DatabasePermissionValidator {
 
             return result[0]?.validate_bulk_operation ?? false;
         } catch (error) {
-            console.error('Bulk operation validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Bulk operation validation failed:', error);
 
             await this.auditPermissionFailure(
                 userId,
@@ -265,7 +265,7 @@ export class DatabasePermissionValidator {
 
             return result[0]?.validate_gym_data_isolation ?? false;
         } catch (error) {
-            console.error('Gym data isolation validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Gym data isolation validation failed:', error);
 
             await this.auditPermissionFailure(
                 userId,
@@ -295,7 +295,7 @@ export class DatabasePermissionValidator {
                 await this.prismaClient.$executeRaw`SELECT set_config('app.user_agent', ${userAgent}, true)`;
             }
         } catch (error) {
-            console.error('Failed to set audit context:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to set audit context:', error);
             // Don't throw here as this is supplementary information
         }
     }
@@ -323,7 +323,7 @@ export class DatabasePermissionValidator {
         )
       `;
         } catch (error) {
-            console.error('Failed to audit permission failure:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to audit permission failure:', error);
             // Don't throw here as this is audit logging
         }
     }
@@ -339,7 +339,7 @@ export class DatabasePermissionValidator {
 
             return result[0]?.user_has_gym_access ?? false;
         } catch (error) {
-            console.error('Failed to check gym access:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to check gym access:', error);
             return false;
         }
     }
@@ -359,7 +359,7 @@ export class DatabasePermissionValidator {
 
             return result[0]?.user_has_gym_role ?? false;
         } catch (error) {
-            console.error('Failed to check gym role:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to check gym role:', error);
             return false;
         }
     }
@@ -375,7 +375,7 @@ export class DatabasePermissionValidator {
 
             return result[0]?.user_is_platform_admin ?? false;
         } catch (error) {
-            console.error('Failed to check platform admin status:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to check platform admin status:', error);
             return false;
         }
     }

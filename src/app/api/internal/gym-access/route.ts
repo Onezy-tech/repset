@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     
     return NextResponse.json(gymAccess);
   } catch (error) {
-    console.error("Error checking gym access:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking gym access:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

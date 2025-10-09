@@ -272,8 +272,7 @@ export class DevNotificationManager {
             label: 'Auto-fix',
             handler: () => {
                 // This would integrate with positioning utils
-                console.log('Auto-fixing positioning issue for:', element);
-            },
+                },
             style: 'primary' as const,
         } : undefined;
 
@@ -627,8 +626,7 @@ export class DevNotificationManager {
                 this.dismissedNotifications = new Set(dismissed);
             }
         } catch (error) {
-            console.warn('Failed to load dismissed notifications:', error);
-        }
+            }
     }
 
     /**
@@ -641,8 +639,7 @@ export class DevNotificationManager {
             const dismissed = Array.from(this.dismissedNotifications);
             localStorage.setItem('dev-notifications-dismissed', JSON.stringify(dismissed));
         } catch (error) {
-            console.warn('Failed to save dismissed notifications:', error);
-        }
+            }
     }
 }
 

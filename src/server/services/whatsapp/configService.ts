@@ -89,19 +89,19 @@ export class WhatsAppConfigService implements IWhatsAppConfigService {
             });
 
             if (missingFields.length > 0) {
-                console.error('WhatsApp configuration validation failed. Missing required fields:', missingFields);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp configuration validation failed. Missing required fields:', missingFields);
                 return false;
             }
 
             // Validate numeric fields
             if (config.requestTimeout <= 0 || config.maxBulkSize <= 0 || config.rateLimitPerMinute <= 0) {
-                console.error('WhatsApp configuration validation failed. Invalid numeric values');
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp configuration validation failed. Invalid numeric values');
                 return false;
             }
 
             return true;
         } catch (error) {
-            console.error('WhatsApp configuration validation error:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp configuration validation error:', error);
             return false;
         }
     }

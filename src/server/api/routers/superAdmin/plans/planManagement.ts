@@ -109,7 +109,7 @@ export const planManagementRouter = router({
                 }
 
                 // Handle unexpected errors
-                console.error('Unexpected error in updatePlatformPlan:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Unexpected error in updatePlatformPlan:', error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "An unexpected error occurred while updating the platform plan",
@@ -129,7 +129,7 @@ export const planManagementRouter = router({
                     throw error;
                 }
 
-                console.error('Unexpected error in deletePlatformPlan:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Unexpected error in deletePlatformPlan:', error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "An unexpected error occurred while deleting the platform plan",
@@ -153,7 +153,7 @@ export const planManagementRouter = router({
                     throw error;
                 }
 
-                console.error('Unexpected error in togglePlanStatus:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Unexpected error in togglePlanStatus:', error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "An unexpected error occurred while updating the platform plan status",
@@ -207,7 +207,7 @@ export const planManagementRouter = router({
                     throw error;
                 }
 
-                console.error('Unexpected error in getPlatformPlan:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Unexpected error in getPlatformPlan:', error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "An unexpected error occurred while fetching the platform plan",
@@ -220,8 +220,6 @@ export const planManagementRouter = router({
         .input(createRazorpayPlanSchema)
         .mutation(async ({ ctx, input }) => {
             try {
-                console.log('Creating Razorpay plan for platform plan:', input.planId);
-
                 // Get the platform plan
                 const plan = await ctx.prisma.platformPlan.findUnique({
                     where: { id: input.planId },
@@ -241,10 +239,7 @@ export const planManagementRouter = router({
                     });
                 }
 
-                console.log('Platform plan details:', {
-                    id: plan.id,
-                    name: plan.name,
-                    price: plan.price.toNumber(),
+                ,
                     duration: plan.duration,
                 });
 
@@ -284,7 +279,7 @@ export const planManagementRouter = router({
                     throw error;
                 }
 
-                console.error('Unexpected error in createRazorpayPlan:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Unexpected error in createRazorpayPlan:', error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "An unexpected error occurred while creating the Razorpay plan",
@@ -302,7 +297,7 @@ export const planManagementRouter = router({
                     message: isConnected ? 'Razorpay connection successful' : 'Razorpay connection failed',
                 };
             } catch (error) {
-                console.error('Razorpay connection test failed:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Razorpay connection test failed:', error);
                 return {
                     success: false,
                     message: 'Failed to test Razorpay connection',

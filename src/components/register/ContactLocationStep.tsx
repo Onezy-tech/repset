@@ -204,8 +204,7 @@ export default function ContactLocationStep({
       } else {
         // Handle geocoding failure with fallback
         if (mapsAPI.fallback?.userMessage) {
-          console.warn('Geocoding failed:', mapsAPI.fallback.userMessage);
-        }
+          }
 
         // Still update coordinates even if geocoding fails
         onChange({ latitude, longitude });

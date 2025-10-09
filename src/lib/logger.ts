@@ -28,16 +28,16 @@ class Logger {
 
   debug(message: string, context?: LogContext): void {
     if (this.isDevelopment && this.shouldLog('debug')) {
-      console.debug(this.formatMessage('debug', message, context));
+      );
     }
   }
 
   info(message: string, context?: LogContext): void {
-    console.info(this.formatMessage('info', message, context));
+    );
   }
 
   warn(message: string, context?: LogContext): void {
-    console.warn(this.formatMessage('warn', message, context));
+    );
   }
 
   error(message: string, error?: Error | unknown, context?: LogContext): void {
@@ -51,7 +51,7 @@ class Logger {
         errorDetails: error,
       } : {}),
     };
-    console.error(this.formatMessage('error', message, errorContext));
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(this.formatMessage('error', message, errorContext));
   }
 
   log(message: string, context?: LogContext): void {

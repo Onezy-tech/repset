@@ -6,10 +6,6 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { EditPlanModalProps } from './types';
 
-
-
-
-
 export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: EditPlanModalProps) {
     const [formData, setFormData] = useState({
         name: '',
@@ -43,7 +39,6 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
 
     const createRazorpayPlanMutation = api.superAdmin.planManagement.createRazorpayPlan.useMutation({
         onSuccess: (data) => {
-            console.log('Razorpay plan created successfully:', data);
             setFormData(prev => ({
                 ...prev,
                 razorpayPlanId: data.data.razorpayPlanId
@@ -52,7 +47,7 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
             utils.superAdmin.getPlatformPlans.getAllPlatformPlans.invalidate();
         },
         onError: (error) => {
-            console.error('Failed to create Razorpay plan:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create Razorpay plan:', error);
             toast.error(`Failed to create Razorpay plan: ${error.message}`);
         },
     });
@@ -77,16 +72,7 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
 
     useEffect(() => {
         if (plan) {
-            console.log('Plan data received:', {
-                id: plan.id,
-                name: plan.name,
-                price: plan.price,
-                priceNumber: plan.priceNumber,
-                trialDuration: plan.trialDuration,
-                gymLimit: plan.gymLimit,
-                features: plan.features,
-                razorpayPlanId: plan.razorpayPlanId
-            }); // Debug log
+            // Debug log
 
             // Convert duration label back to form value
             const getDurationFromLabel = (label: string): string => {
@@ -149,10 +135,7 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
             return;
         }
 
-        console.log('Submitting plan update:', {
-            id: plan.id,
-            name: formData.name,
-            price: parseFloat(formData.price),
+        ,
             trialDuration: trialDurationValue || undefined,
             gymLimit: gymLimitValue,
         });

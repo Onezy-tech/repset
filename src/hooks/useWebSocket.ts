@@ -26,7 +26,7 @@ export function useWebSocket() {
           setIsConnected(true);
           setConnectionError(null);
         } catch (error) {
-          console.error("Failed to connect WebSocket:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to connect WebSocket:", error);
           setConnectionError(error instanceof Error ? error.message : "Connection failed");
           setIsConnected(false);
         }
@@ -69,7 +69,7 @@ export function useTicketWebSocket(
           setIsInRoom(true);
         })
         .catch((error) => {
-          console.error("Failed to join ticket room:", error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to join ticket room:", error);
         });
     }
 

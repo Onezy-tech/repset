@@ -473,7 +473,6 @@ export function retrieveEmploymentDetailsFromStorage(storedData: any): Processed
 
         // Validate that this is our expected data structure
         if (storedData.storageMetadata?.dataStructure !== 'enhanced-employment-details') {
-            console.warn('Employment details data structure mismatch');
             return null;
         }
 
@@ -489,7 +488,7 @@ export function retrieveEmploymentDetailsFromStorage(storedData: any): Processed
             },
         };
     } catch (error) {
-        console.error('Failed to retrieve employment details from storage:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to retrieve employment details from storage:', error);
         return null;
     }
 }

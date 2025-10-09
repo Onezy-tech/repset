@@ -124,7 +124,7 @@ export default function EditFeatureModal({ isOpen, feature, onClose, onSuccess }
         metadata: Object.keys(metadata).length > 0 ? metadata : undefined
       });
     } catch (error) {
-      console.error('Failed to update feature:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to update feature:', error);
     }
   };
 

@@ -27,7 +27,7 @@ export class GymComponentErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: any) {
-    console.error(`${this.props.componentName || 'Gym Component'} Error:`, error, errorInfo);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`${this.props.componentName || 'Gym Component'} Error:`, error, errorInfo);
     
     // Call custom error handler if provided
     if (this.props.onError) {

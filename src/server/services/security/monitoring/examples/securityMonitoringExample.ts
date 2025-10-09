@@ -17,8 +17,6 @@ import { threatDetectionEngine } from '../threatDetection';
  * Example: Initialize the complete security monitoring system
  */
 export async function initializeSecurityMonitoring(): Promise<void> {
-    console.log('Initializing comprehensive security monitoring system...');
-
     try {
         // 1. Initialize the main security monitoring service
         await securityMonitoringService.initialize();
@@ -35,9 +33,8 @@ export async function initializeSecurityMonitoring(): Promise<void> {
         // 5. Configure custom alert rules
         setupCustomAlertRules();
 
-        console.log('Security monitoring system initialized successfully!');
-    } catch (error) {
-        console.error('Failed to initialize security monitoring system:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to initialize security monitoring system:', error);
         throw error;
     }
 }
@@ -75,8 +72,7 @@ function configureExternalIntegrations(): void {
         timeout: 5000
     });
 
-    console.log('External integrations configured');
-}
+    }
 
 /**
  * Example: Set up custom threat detection rules
@@ -132,8 +128,7 @@ function setupCustomThreatDetectionRules(): void {
         }
     });
 
-    console.log('Custom threat detection rules configured');
-}
+    }
 
 /**
  * Example: Set up custom alert rules
@@ -229,8 +224,7 @@ function setupCustomAlertRules(): void {
         updatedAt: new Date()
     });
 
-    console.log('Custom alert rules configured');
-}
+    }
 
 /**
  * Example: Process a security event through the monitoring system
@@ -251,46 +245,25 @@ export async function processSecurityEventExample(): Promise<void> {
         gymId: 'gym-456'
     };
 
-    console.log('Processing security event through monitoring system...');
-
     // Process the event through the monitoring service
     await securityMonitoringService.processSecurityEvent(securityEvent);
 
-    console.log('Security event processed successfully');
-}
+    }
 
 /**
  * Example: Get comprehensive security dashboard metrics
  */
 export async function getSecurityDashboardExample(): Promise<void> {
-    console.log('Retrieving security dashboard metrics...');
-
     try {
         // Get dashboard metrics for the last 24 hours
         const metrics = await securityDashboard.getDashboardMetrics(24);
 
-        console.log('Security Dashboard Overview:');
-        console.log(`- Total Events: ${metrics.overview.totalEvents}`);
-        console.log(`- Security Violations: ${metrics.overview.securityViolations}`);
-        console.log(`- Threats Detected: ${metrics.overview.threatsDetected}`);
-        console.log(`- Active Users: ${metrics.overview.activeUsers}`);
-        console.log(`- Risk Score: ${metrics.overview.riskScore}/100`);
+        .length}`);
 
-        console.log('\nRecent Activity:');
-        console.log(`- Recent Events: ${metrics.recentActivity.events.length}`);
-        console.log(`- Recent Violations: ${metrics.recentActivity.violations.length}`);
-        console.log(`- Recent Threats: ${metrics.recentActivity.threats.length}`);
-
-        console.log('\nActive Alerts:');
-        console.log(`- Total Alerts: ${metrics.alerts.length}`);
-        console.log(`- Critical Alerts: ${metrics.alerts.filter(a => a.type === 'CRITICAL').length}`);
-
-        console.log('\nThreat Detection:');
-        console.log(`- Active Rules: ${metrics.threatDetection.activeRules}`);
-        console.log(`- Detection Rate: ${(metrics.threatDetection.detectionRate * 100).toFixed(2)}%`);
+        .toFixed(2)}%`);
 
     } catch (error) {
-        console.error('Error retrieving dashboard metrics:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error retrieving dashboard metrics:', error);
     }
 }
 
@@ -298,19 +271,15 @@ export async function getSecurityDashboardExample(): Promise<void> {
  * Example: Test external integrations
  */
 export async function testExternalIntegrationsExample(): Promise<void> {
-    console.log('Testing external integrations...');
-
     try {
         const testResults = await alertingIntegrationService.testExternalIntegrations();
 
         for (const [toolType, result] of testResults.entries()) {
-            console.log(`${toolType}: ${result.success ? 'SUCCESS' : 'FAILED'}`);
             if (!result.success) {
-                console.log(`  Error: ${result.error}`);
-            }
+                }
         }
     } catch (error) {
-        console.error('Error testing external integrations:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error testing external integrations:', error);
     }
 }
 
@@ -318,8 +287,6 @@ export async function testExternalIntegrationsExample(): Promise<void> {
  * Example: Create and resolve a security alert
  */
 export async function securityAlertLifecycleExample(): Promise<void> {
-    console.log('Demonstrating security alert lifecycle...');
-
     // Create a security alert
     const alert = securityDashboard.createAlert({
         type: 'HIGH',
@@ -333,8 +300,6 @@ export async function securityAlertLifecycleExample(): Promise<void> {
         }
     });
 
-    console.log(`Created alert: ${alert.id} - ${alert.title}`);
-
     // Send alert to external tools
     await alertingIntegrationService.sendAlertToExternalTools(alert, ['SLACK']);
 
@@ -342,8 +307,7 @@ export async function securityAlertLifecycleExample(): Promise<void> {
     setTimeout(() => {
         const resolvedAlert = securityDashboard.resolveAlert(alert.id, 'admin-user-456');
         if (resolvedAlert) {
-            console.log(`Alert resolved: ${resolvedAlert.id} by ${resolvedAlert.resolvedBy}`);
-        }
+            }
     }, 5000);
 }
 
@@ -351,24 +315,16 @@ export async function securityAlertLifecycleExample(): Promise<void> {
  * Example: Monitor gym-specific security metrics
  */
 export async function gymSecurityMonitoringExample(gymId: string): Promise<void> {
-    console.log(`Monitoring security metrics for gym: ${gymId}`);
-
     try {
         const gymMetrics = await securityDashboard.getGymSecurityMetrics(gymId, 24);
 
         if (gymMetrics.overview) {
-            console.log(`Gym ${gymId} Security Overview:`);
-            console.log(`- Total Events: ${gymMetrics.overview.totalEvents}`);
-            console.log(`- Security Violations: ${gymMetrics.overview.securityViolations}`);
-            console.log(`- Active Users: ${gymMetrics.overview.activeUsers}`);
-            console.log(`- Risk Score: ${gymMetrics.overview.riskScore}/100`);
-        }
+            }
 
         if (gymMetrics.alerts) {
-            console.log(`- Active Alerts: ${gymMetrics.alerts.length}`);
-        }
+            }
     } catch (error) {
-        console.error(`Error retrieving gym security metrics for ${gymId}:`, error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error retrieving gym security metrics for ${gymId}:`, error);
     }
 }
 
@@ -376,27 +332,17 @@ export async function gymSecurityMonitoringExample(gymId: string): Promise<void>
  * Example: Get security monitoring system status
  */
 export async function getSystemStatusExample(): Promise<void> {
-    console.log('Checking security monitoring system status...');
-
     try {
         // Get main monitoring service status
         const monitoringStatus = await securityMonitoringService.getSecurityStatus();
-        console.log(`Monitoring Service Active: ${monitoringStatus.isActive}`);
-        console.log(`Threat Detection Rules: ${monitoringStatus.threatDetectionStatus.activeRules}`);
-
         // Get alerting integration status
         const alertingStatus = alertingIntegrationService.getIntegrationStatus();
-        console.log(`Alerting Integration Active: ${alertingStatus.isActive}`);
-        console.log(`Alert Rules: ${alertingStatus.alertingRules}`);
-        console.log(`Batched Events: ${alertingStatus.batchedEvents}`);
-
         // Get external tool status
-        console.log('\nExternal Tool Status:');
         for (const [toolType, status] of alertingStatus.externalToolStatus.entries()) {
-            console.log(`${toolType}: ${status.enabled ? 'Enabled' : 'Disabled'} (Success Rate: ${(status.successRate * 100).toFixed(1)}%)`);
+            .toFixed(1)}%)`);
         }
     } catch (error) {
-        console.error('Error checking system status:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error checking system status:', error);
     }
 }
 
@@ -404,15 +350,12 @@ export async function getSystemStatusExample(): Promise<void> {
  * Example: Shutdown the security monitoring system
  */
 export async function shutdownSecurityMonitoring(): Promise<void> {
-    console.log('Shutting down security monitoring system...');
-
     try {
         await alertingIntegrationService.shutdown();
         await securityMonitoringService.shutdown();
 
-        console.log('Security monitoring system shut down successfully');
-    } catch (error) {
-        console.error('Error shutting down security monitoring system:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error shutting down security monitoring system:', error);
     }
 }
 
@@ -440,9 +383,8 @@ export async function exampleApplicationStartup(): Promise<void> {
         // Check system status
         await getSystemStatusExample();
 
-        console.log('Security monitoring system is fully operational!');
-    } catch (error) {
-        console.error('Failed to start security monitoring system:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to start security monitoring system:', error);
         process.exit(1);
     }
 }

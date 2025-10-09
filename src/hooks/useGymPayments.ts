@@ -241,7 +241,7 @@ export function useProcessRefund(gymId: string) {
     },
     
     onError: (error, variables, context) => {
-      console.error('Refund processing failed:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Refund processing failed:', error);
       
       // If the mutation fails, use the context returned from onMutate to roll back
       if (context?.previousPayments) {

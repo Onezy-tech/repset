@@ -80,7 +80,7 @@ export class FormStateManager {
       
       sessionStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(preservedData));
     } catch (error) {
-      console.error('Failed to save form data:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to save form data:', error);
     }
   }
 
@@ -102,7 +102,7 @@ export class FormStateManager {
 
       return preservedData.formData;
     } catch (error) {
-      console.error('Failed to get form data:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get form data:', error);
       return null;
     }
   }
@@ -114,7 +114,7 @@ export class FormStateManager {
     try {
       sessionStorage.removeItem(FORM_STORAGE_KEY);
     } catch (error) {
-      console.error('Failed to clear form data:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to clear form data:', error);
     }
   }
 
@@ -161,7 +161,7 @@ export class FormStateManager {
 
       return preservedData.returnUrl;
     } catch (error) {
-      console.error('Failed to get return URL:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get return URL:', error);
       return null;
     }
   }

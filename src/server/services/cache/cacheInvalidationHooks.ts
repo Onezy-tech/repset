@@ -17,8 +17,6 @@ export class CacheInvalidationHooks {
      */
     async onPlatformRoleChange(userId: string, oldRole?: PlatformRole, newRole?: PlatformRole): Promise<void> {
         try {
-            console.log(`Platform role change for user ${userId}: ${oldRole} -> ${newRole}`);
-
             // Invalidate all platform permissions for the user
             await this.cache.invalidatePlatformPermissions(userId);
 
@@ -28,9 +26,8 @@ export class CacheInvalidationHooks {
                 await this.cache.invalidateUserPermissions(userId);
             }
 
-            console.log(`Invalidated platform permissions for user ${userId}`);
-        } catch (error) {
-            console.error(`Error invalidating platform permissions for user ${userId}:`, error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error invalidating platform permissions for user ${userId}:`, error);
         }
     }
 
@@ -44,14 +41,11 @@ export class CacheInvalidationHooks {
         newRole?: GymRole
     ): Promise<void> {
         try {
-            console.log(`Gym role change for user ${userId} in gym ${gymId}: ${oldRole} -> ${newRole}`);
-
             // Invalidate gym-specific permissions for the user
             await this.cache.invalidateUserGymPermissions(userId, gymId);
 
-            console.log(`Invalidated gym permissions for user ${userId} in gym ${gymId}`);
-        } catch (error) {
-            console.error(`Error invalidating gym permissions for user ${userId} in gym ${gymId}:`, error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error invalidating gym permissions for user ${userId} in gym ${gymId}:`, error);
         }
     }
 
@@ -60,15 +54,12 @@ export class CacheInvalidationHooks {
      */
     async onUserAddedToGym(userId: string, gymId: string, role: GymRole): Promise<void> {
         try {
-            console.log(`User ${userId} added to gym ${gymId} with role ${role}`);
-
             // No need to invalidate since there shouldn't be cached permissions yet
             // But we can warm the cache for common permissions
             await this.warmNewMemberCache(userId, gymId, role);
 
-            console.log(`Warmed cache for new gym member ${userId} in gym ${gymId}`);
-        } catch (error) {
-            console.error(`Error warming cache for new gym member ${userId} in gym ${gymId}:`, error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error warming cache for new gym member ${userId} in gym ${gymId}:`, error);
         }
     }
 
@@ -77,14 +68,11 @@ export class CacheInvalidationHooks {
      */
     async onUserRemovedFromGym(userId: string, gymId: string): Promise<void> {
         try {
-            console.log(`User ${userId} removed from gym ${gymId}`);
-
             // Invalidate all gym-specific permissions for the user
             await this.cache.invalidateUserGymPermissions(userId, gymId);
 
-            console.log(`Invalidated gym permissions for removed user ${userId} from gym ${gymId}`);
-        } catch (error) {
-            console.error(`Error invalidating permissions for removed user ${userId} from gym ${gymId}:`, error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error invalidating permissions for removed user ${userId} from gym ${gymId}:`, error);
         }
     }
 
@@ -97,15 +85,13 @@ export class CacheInvalidationHooks {
      */
     async onResourceCreated(resourceType: string, resourceId: string, ownerId?: string): Promise<void> {
         try {
-            console.log(`Resource created: ${resourceType}:${resourceId} by ${ownerId}`);
-
             // No cached permissions should exist for new resources
             // But we can pre-warm owner permissions if specified
             if (ownerId) {
                 await this.warmResourceOwnerCache(ownerId, resourceType, resourceId);
             }
         } catch (error) {
-            console.error(`Error handling resource creation for ${resourceType}:${resourceId}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error handling resource creation for ${resourceType}:${resourceId}:`, error);
         }
     }
 
@@ -119,8 +105,6 @@ export class CacheInvalidationHooks {
         oldOwnerId?: string;
     }): Promise<void> {
         try {
-            console.log(`Resource updated: ${resourceType}:${resourceId}`, changes);
-
             // Invalidate all cached permissions for this resource
             await this.cache.invalidateResourcePermissions(resourceType, resourceId);
 
@@ -129,9 +113,8 @@ export class CacheInvalidationHooks {
                 await this.warmResourceOwnerCache(changes.newOwnerId, resourceType, resourceId);
             }
 
-            console.log(`Invalidated resource permissions for ${resourceType}:${resourceId}`);
-        } catch (error) {
-            console.error(`Error handling resource update for ${resourceType}:${resourceId}:`, error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error handling resource update for ${resourceType}:${resourceId}:`, error);
         }
     }
 
@@ -140,14 +123,11 @@ export class CacheInvalidationHooks {
      */
     async onResourceDeleted(resourceType: string, resourceId: string): Promise<void> {
         try {
-            console.log(`Resource deleted: ${resourceType}:${resourceId}`);
-
             // Invalidate all cached permissions for this resource
             await this.cache.invalidateResourcePermissions(resourceType, resourceId);
 
-            console.log(`Invalidated permissions for deleted resource ${resourceType}:${resourceId}`);
-        } catch (error) {
-            console.error(`Error handling resource deletion for ${resourceType}:${resourceId}:`, error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error handling resource deletion for ${resourceType}:${resourceId}:`, error);
         }
     }
 
@@ -160,15 +140,12 @@ export class CacheInvalidationHooks {
      */
     async onGymStatusChange(gymId: string, oldStatus: string, newStatus: string): Promise<void> {
         try {
-            console.log(`Gym ${gymId} status changed: ${oldStatus} -> ${newStatus}`);
-
             // If gym becomes inactive, invalidate all permissions for that gym
             if (newStatus !== 'ACTIVE') {
                 await this.cache.invalidateGymPermissions(gymId);
-                console.log(`Invalidated all permissions for inactive gym ${gymId}`);
-            }
+                }
         } catch (error) {
-            console.error(`Error handling gym status change for gym ${gymId}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error handling gym status change for gym ${gymId}:`, error);
         }
     }
 
@@ -187,8 +164,6 @@ export class CacheInvalidationHooks {
         type: 'platform' | 'gym';
     }>): Promise<void> {
         try {
-            console.log(`Bulk role changes for ${changes.length} users`);
-
             // Group changes by type for efficient invalidation
             const platformChanges = changes.filter(c => c.type === 'platform');
             const gymChanges = changes.filter(c => c.type === 'gym');
@@ -214,9 +189,8 @@ export class CacheInvalidationHooks {
                 }
             }
 
-            console.log(`Completed bulk role change invalidation for ${changes.length} users`);
-        } catch (error) {
-            console.error('Error handling bulk role changes:', error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error handling bulk role changes:', error);
         }
     }
 
@@ -229,8 +203,6 @@ export class CacheInvalidationHooks {
         role?: GymRole;
     }>): Promise<void> {
         try {
-            console.log(`Bulk membership changes for gym ${gymId}: ${changes.length} users`);
-
             for (const change of changes) {
                 if (change.action === 'added' && change.role) {
                     await this.onUserAddedToGym(change.userId, gymId, change.role);
@@ -239,9 +211,8 @@ export class CacheInvalidationHooks {
                 }
             }
 
-            console.log(`Completed bulk membership change invalidation for gym ${gymId}`);
-        } catch (error) {
-            console.error(`Error handling bulk membership changes for gym ${gymId}:`, error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error handling bulk membership changes for gym ${gymId}:`, error);
         }
     }
 
@@ -319,11 +290,9 @@ export class CacheInvalidationHooks {
      */
     async invalidateAllUserPermissions(userId: string): Promise<void> {
         try {
-            console.log(`Manually invalidating all permissions for user ${userId}`);
             await this.cache.invalidateUserPermissions(userId);
-            console.log(`Completed manual invalidation for user ${userId}`);
-        } catch (error) {
-            console.error(`Error manually invalidating permissions for user ${userId}:`, error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error manually invalidating permissions for user ${userId}:`, error);
         }
     }
 
@@ -332,11 +301,9 @@ export class CacheInvalidationHooks {
      */
     async invalidateAllGymPermissions(gymId: string): Promise<void> {
         try {
-            console.log(`Manually invalidating all permissions for gym ${gymId}`);
             await this.cache.invalidateGymPermissions(gymId);
-            console.log(`Completed manual invalidation for gym ${gymId}`);
-        } catch (error) {
-            console.error(`Error manually invalidating permissions for gym ${gymId}:`, error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error manually invalidating permissions for gym ${gymId}:`, error);
         }
     }
 }

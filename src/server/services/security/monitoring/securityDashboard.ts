@@ -139,7 +139,7 @@ export class SecurityDashboard {
 
         // Log critical alerts
         if (newAlert.type === 'CRITICAL') {
-            console.error('[SECURITY ALERT - CRITICAL]:', {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[SECURITY ALERT - CRITICAL]:', {
                 id: newAlert.id,
                 title: newAlert.title,
                 description: newAlert.description,

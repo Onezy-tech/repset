@@ -86,8 +86,7 @@ export function initializeClientErrorHandling(): void {
         suppressWebpackMessages: true
     });
 
-    console.log('✅ Client error handling initialized');
-}
+    }
 
 /**
  * Determine if a CSP violation should be logged

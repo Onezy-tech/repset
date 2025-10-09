@@ -41,7 +41,7 @@ export class AttendanceErrorBoundary extends Component<Props, State> {
 
         // Log error to console in development
         if (process.env.NODE_ENV === 'development') {
-            console.error(`AttendanceErrorBoundary caught an error in ${componentName}:`, error, errorInfo);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`AttendanceErrorBoundary caught an error in ${componentName}:`, error, errorInfo);
         }
 
         // Call custom error handler if provided

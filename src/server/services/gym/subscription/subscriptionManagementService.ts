@@ -670,17 +670,6 @@ export class SubscriptionManagementService {
                 reason: `Recalculated from ${allPayments.length} payments totaling ₹${actualTotalPaid}`
             });
 
-            console.log(`Subscription ${subscriptionId} recalculated:`, {
-                oldTotalPaid: subscription.totalPaid,
-                newTotalPaid: actualTotalPaid,
-                oldOutstanding: subscription.outstandingAmount,
-                newOutstanding: newOutstandingAmount,
-                oldStatus: subscription.status,
-                newStatus: updatedSubscription.status,
-                planPrice: subscription.plan.price,
-                paymentCount: allPayments.length
-            });
-
             return updatedSubscription;
         });
     }
@@ -815,20 +804,6 @@ export class SubscriptionManagementService {
                     newStatus: updatedSubscription.status
                 },
                 reason: reason || `Plan ${isUpgrade ? 'upgraded' : 'downgraded'} from ${subscription.plan.name} to ${newPlan.name}`
-            });
-
-            console.log(`Subscription ${subscriptionId} ${isUpgrade ? 'upgraded' : 'downgraded'}:`, {
-                oldPlan: subscription.plan.name,
-                newPlan: newPlan.name,
-                oldPrice: subscription.plan.price,
-                newPrice: newPlan.price,
-                priceDifference,
-                oldOutstanding: subscription.outstandingAmount,
-                newOutstanding: newOutstandingAmount,
-                oldTotalPaid: subscription.totalPaid,
-                newTotalPaid,
-                oldStatus: subscription.status,
-                newStatus: updatedSubscription.status
             });
 
             return updatedSubscription;

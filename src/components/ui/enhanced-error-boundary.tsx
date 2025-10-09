@@ -72,7 +72,7 @@ export class EnhancedErrorBoundary extends Component<
             currentPage: this.getCurrentPage(),
         };
 
-        console.error('Enhanced Error Boundary caught error:', {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Enhanced Error Boundary caught error:', {
             error: {
                 message: error.message,
                 stack: error.stack,

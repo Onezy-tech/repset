@@ -232,7 +232,7 @@ function handleWhatsAppError(error: any): never {
     }
 
     // Handle other errors
-    console.error("Unhandled WhatsApp error:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Unhandled WhatsApp error:", error);
     throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
         message: error instanceof Error ? error.message : "An unexpected error occurred with WhatsApp integration.",
@@ -268,7 +268,7 @@ export const whatsappRouter = router({
                     message: "WhatsApp credentials generated successfully",
                 };
             } catch (error) {
-                console.error("Error setting up WhatsApp credentials:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error setting up WhatsApp credentials:", error);
                 handleWhatsAppError(error);
             }
         }),
@@ -299,7 +299,7 @@ export const whatsappRouter = router({
                     },
                 };
             } catch (error) {
-                console.error("Error getting WhatsApp credentials:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting WhatsApp credentials:", error);
                 handleWhatsAppError(error);
             }
         }),
@@ -327,7 +327,7 @@ export const whatsappRouter = router({
                     data: status,
                 };
             } catch (error) {
-                console.error("Error getting WhatsApp connection status:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting WhatsApp connection status:", error);
                 handleWhatsAppError(error);
             }
         }),
@@ -355,7 +355,7 @@ export const whatsappRouter = router({
                     message: "WhatsApp disconnected successfully",
                 };
             } catch (error) {
-                console.error("Error disconnecting WhatsApp:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error disconnecting WhatsApp:", error);
                 handleWhatsAppError(error);
             }
         }),
@@ -397,7 +397,7 @@ export const whatsappRouter = router({
                         : `Failed to send message to ${member.name || 'member'}`,
                 };
             } catch (error) {
-                console.error("Error sending WhatsApp message:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error sending WhatsApp message:", error);
                 handleWhatsAppError(error);
             }
         }),
@@ -472,7 +472,7 @@ export const whatsappRouter = router({
                         : `Failed to send any messages (${totalFailed} failures)`,
                 };
             } catch (error) {
-                console.error("Error sending bulk WhatsApp messages:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error sending bulk WhatsApp messages:", error);
                 handleWhatsAppError(error);
             }
         }),
@@ -502,7 +502,7 @@ export const whatsappRouter = router({
                     },
                 };
             } catch (error) {
-                console.error("Error checking WhatsApp readiness:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking WhatsApp readiness:", error);
                 handleWhatsAppError(error);
             }
         }),
@@ -530,7 +530,7 @@ export const whatsappRouter = router({
                     message: "WhatsApp credentials cleared successfully",
                 };
             } catch (error) {
-                console.error("Error clearing WhatsApp credentials:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error clearing WhatsApp credentials:", error);
                 handleWhatsAppError(error);
             }
         }),
@@ -571,7 +571,7 @@ export const whatsappRouter = router({
                     },
                 };
             } catch (error) {
-                console.error("Error getting WhatsApp health status:", error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting WhatsApp health status:", error);
                 return {
                     success: false,
                     data: {

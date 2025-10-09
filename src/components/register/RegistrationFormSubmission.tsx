@@ -98,7 +98,7 @@ export default function RegistrationFormSubmission({
       }));
 
     } catch (error) {
-      console.error('Form submission failed:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Form submission failed:', error);
 
       setSubmissionState(prev => ({
         ...prev,
@@ -130,7 +130,7 @@ export default function RegistrationFormSubmission({
       await new Promise(resolve => setTimeout(resolve, 1000)); // Brief delay
       await handleSubmit();
     } catch (error) {
-      console.error('Retry submission failed:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Retry submission failed:', error);
     } finally {
       setSubmissionState(prev => ({
         ...prev,

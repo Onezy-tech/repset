@@ -103,7 +103,7 @@ export class SubscriptionService {
       };
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
-        console.error("Error fetching current subscription:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching current subscription:", error);
       }
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
@@ -281,7 +281,7 @@ export class SubscriptionService {
       };
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
-        console.error("Error cancelling subscription:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error cancelling subscription:", error);
       }
       
       // Re-throw TRPCError instances to preserve error codes
@@ -417,7 +417,7 @@ export class SubscriptionService {
       }));
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
-        console.error("Error fetching member subscriptions:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching member subscriptions:", error);
       }
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
@@ -486,7 +486,7 @@ export class SubscriptionService {
       };
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
-        console.error("Error fetching member subscription:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching member subscription:", error);
       }
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
@@ -521,7 +521,7 @@ export async function getMemberSubscription(
     return await service.getCurrentSubscription(memberProfile.id, input.gymId);
   } catch (error) {
     if (process.env.NODE_ENV === 'development') {
-      console.error("Error fetching member subscription:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching member subscription:", error);
     }
     if (error instanceof TRPCError) {
       throw error;

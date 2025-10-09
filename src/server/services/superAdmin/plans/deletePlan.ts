@@ -45,7 +45,7 @@ export async function deletePlatformPlan(
       message: 'Platform plan deleted successfully',
     };
   } catch (error) {
-    console.error('Error deleting platform plan:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error deleting platform plan:', error);
     
     if (error instanceof TRPCError) {
       throw error;
@@ -108,7 +108,7 @@ export async function togglePlanStatus(
       isPopular: false,
     };
   } catch (error) {
-    console.error('Error toggling platform plan status:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error toggling platform plan status:', error);
     
     if (error instanceof TRPCError) {
       throw error;

@@ -28,7 +28,7 @@ export async function getUserGyms() {
       }))
     };
   } catch (error) {
-    console.error("Error fetching user gyms:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching user gyms:", error);
     return { success: false, error: "Failed to fetch gyms" };
   }
 }

@@ -47,38 +47,32 @@ export const createNoOpFallbacks = (): MonitoringFallbacks => ({
 export const createConsoleFallbacks = (): MonitoringFallbacks => ({
     trackUserAction: (action: string, metadata?: Record<string, any>) => {
         if (process.env.NODE_ENV === 'development') {
-            console.debug('[Monitoring Fallback] User Action:', { action, metadata });
-        }
+            }
     },
 
     trackPageLoad: (pageName: string, loadTime: number) => {
         if (process.env.NODE_ENV === 'development') {
-            console.debug('[Monitoring Fallback] Page Load:', { pageName, loadTime });
-        }
+            }
     },
 
     trackUserInteraction: (interaction: string, duration?: number) => {
         if (process.env.NODE_ENV === 'development') {
-            console.debug('[Monitoring Fallback] User Interaction:', { interaction, duration });
-        }
+            }
     },
 
     trackExerciseInteraction: (exerciseId: string, exerciseName: string, action: string) => {
         if (process.env.NODE_ENV === 'development') {
-            console.debug('[Monitoring Fallback] Exercise Interaction:', { exerciseId, exerciseName, action });
-        }
+            }
     },
 
     trackFilter: (filterType: string, filterValue: string, resultCount?: number) => {
         if (process.env.NODE_ENV === 'development') {
-            console.debug('[Monitoring Fallback] Filter:', { filterType, filterValue, resultCount });
-        }
+            }
     },
 
     trackSearch: (query: string, resultCount: number, duration?: number) => {
         if (process.env.NODE_ENV === 'development') {
-            console.debug('[Monitoring Fallback] Search:', { query, resultCount, duration });
-        }
+            }
     },
 });
 
@@ -99,8 +93,7 @@ export function createSafeMonitoringWrapper<T extends MonitoringFallbacks>(
                 } catch (error) {
                     // Log the error in development but don't throw
                     if (process.env.NODE_ENV === 'development') {
-                        console.warn(`[Monitoring] Failed to execute ${key}:`, error);
-                    }
+                        }
 
                     // Fall back to the safe fallback function
                     const fallbackFn = fallbackFunctions[key as keyof MonitoringFallbacks];
@@ -110,8 +103,7 @@ export function createSafeMonitoringWrapper<T extends MonitoringFallbacks>(
                         } catch (fallbackError) {
                             // Even fallback failed, just ignore silently
                             if (process.env.NODE_ENV === 'development') {
-                                console.warn(`[Monitoring] Fallback also failed for ${key}:`, fallbackError);
-                            }
+                                }
                         }
                     }
                 }
@@ -143,12 +135,7 @@ export async function initializeMonitoringWithFallback<T>(
     } catch (error) {
         // Log initialization failure but don't throw
         if (process.env.NODE_ENV === 'development') {
-            console.warn(
-                `[Monitoring] Failed to initialize monitoring${componentName ? ` for ${componentName}` : ''}:`,
-                error
-            );
-            console.info('[Monitoring] Falling back to safe no-op functions');
-        }
+            }
 
         return fallbackValue;
     }

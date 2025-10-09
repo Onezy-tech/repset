@@ -23,7 +23,6 @@ class WebSocketClient {
       });
 
       this.socket.on("connect", () => {
-        console.log("WebSocket connected");
         this.isConnected = true;
         this.reconnectAttempts = 0;
         
@@ -33,16 +32,14 @@ class WebSocketClient {
 
       this.socket.on("authenticated", (data: { success: boolean; error?: string }) => {
         if (data.success) {
-          console.log("WebSocket authenticated");
           resolve(true);
         } else {
-          console.error("WebSocket authentication failed:", data.error);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket authentication failed:", data.error);
           reject(new Error(data.error || "Authentication failed"));
         }
       });
 
   this.socket.on("disconnect", (reason: string) => {
-        console.log("WebSocket disconnected:", reason);
         this.isConnected = false;
         
         if (reason === "io server disconnect") {
@@ -52,12 +49,12 @@ class WebSocketClient {
       });
 
   this.socket.on("connect_error", (error: Error) => {
-        console.error("WebSocket connection error:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket connection error:", error);
         this.handleReconnect();
       });
 
   this.socket.on("error", (error: Error) => {
-        console.error("WebSocket error:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket error:", error);
       });
 
       this.socket.connect();
@@ -69,13 +66,13 @@ class WebSocketClient {
       this.reconnectAttempts++;
       const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1);
       
-      console.log(`Attempting to reconnect (${this.reconnectAttempts}/${this.maxReconnectAttempts}) in ${delay}ms`);
+      in ${delay}ms`);
       
       setTimeout(() => {
         this.socket?.connect();
       }, delay);
     } else {
-      console.error("Max reconnection attempts reached");
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Max reconnection attempts reached");
     }
   }
 

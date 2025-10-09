@@ -268,8 +268,7 @@ export default function GymMembers({ gymId }: GymMembersProps) {
             }}
             onAddMember={() => {
               // TODO: Implement add member functionality
-              console.log('Add member clicked');
-            }}
+              }}
           />
         ) : (
           // Show members list

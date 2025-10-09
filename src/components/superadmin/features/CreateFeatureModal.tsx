@@ -118,7 +118,7 @@ export default function CreateFeatureModal({ isOpen, onClose, onSuccess }: Creat
         metadata: Object.keys(metadata).length > 0 ? metadata : undefined
       });
     } catch (error) {
-      console.error('Failed to create feature:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create feature:', error);
     }
   };
 

@@ -20,7 +20,6 @@ export function parseWorkingHours(
       const parsed = JSON.parse(workingHours);
       return Array.isArray(parsed) ? parsed : [];
     } catch (error) {
-      console.warn("Failed to parse working hours JSON:", error);
       return [];
     }
   }

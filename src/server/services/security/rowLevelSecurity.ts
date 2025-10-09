@@ -29,7 +29,7 @@ export async function setCurrentUserForRLS(
     try {
         await prismaClient.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true)`;
     } catch (error) {
-        console.error('Failed to set current user for RLS:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to set current user for RLS:', error);
         throw new Error('Failed to configure database security context');
     }
 }
@@ -44,7 +44,7 @@ export async function clearCurrentUserForRLS(
     try {
         await prismaClient.$executeRaw`SELECT set_config('app.current_user_id', '', true)`;
     } catch (error) {
-        console.error('Failed to clear current user for RLS:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to clear current user for RLS:', error);
         // Don't throw here as this is cleanup
     }
 }
@@ -85,7 +85,7 @@ export async function validateRLSEnabled(
 
         return result[0]?.rowsecurity ?? false;
     } catch (error) {
-        console.error(`Failed to check RLS status for table ${tableName}:`, error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Failed to check RLS status for table ${tableName}:`, error);
         return false;
     }
 }
@@ -108,7 +108,7 @@ export async function getRLSEnabledTables(
 
         return result.map(row => row.tablename);
     } catch (error) {
-        console.error('Failed to get RLS enabled tables:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get RLS enabled tables:', error);
         return [];
     }
 }
@@ -129,7 +129,7 @@ export async function checkUserGymAccess(
 
         return result[0]?.has_access ?? false;
     } catch (error) {
-        console.error('Failed to check user gym access:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to check user gym access:', error);
         return false;
     }
 }
@@ -150,7 +150,7 @@ export async function checkUserGymRole(
 
         return result[0]?.has_role ?? false;
     } catch (error) {
-        console.error('Failed to check user gym role:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to check user gym role:', error);
         return false;
     }
 }
@@ -169,7 +169,7 @@ export async function checkUserPlatformAdmin(
 
         return result[0]?.is_admin ?? false;
     } catch (error) {
-        console.error('Failed to check user platform admin status:', error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to check user platform admin status:', error);
         return false;
     }
 }

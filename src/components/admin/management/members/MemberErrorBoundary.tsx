@@ -24,7 +24,7 @@ export class MemberErrorBoundary extends Component<Props, State> {
     }
 
     componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-        console.error('Member component error:', error, errorInfo);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Member component error:', error, errorInfo);
         this.props.onError?.(error, errorInfo);
     }
 
@@ -58,7 +58,6 @@ export class MemberErrorBoundary extends Component<Props, State> {
 // Hook for handling financial data errors
 export function useFinancialDataErrorHandler() {
     const handleFinancialError = (error: unknown, context: string) => {
-        console.warn(`Financial data error in ${context}:`, error);
         // Could integrate with error reporting service here
     };
 

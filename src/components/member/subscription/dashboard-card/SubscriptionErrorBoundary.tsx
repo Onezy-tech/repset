@@ -24,7 +24,7 @@ export class SubscriptionErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     // Log the error to console or error reporting service
-    console.error('SubscriptionErrorBoundary caught an error:', error, errorInfo);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('SubscriptionErrorBoundary caught an error:', error, errorInfo);
     
     // You can also log the error to an error reporting service here
     // Example: errorReportingService.captureException(error, { extra: errorInfo });

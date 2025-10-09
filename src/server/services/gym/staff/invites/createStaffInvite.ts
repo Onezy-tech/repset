@@ -75,7 +75,7 @@ async function sendStaffInvitationEmailWithRetry(
     attempts = attempt;
 
     try {
-      console.log(`Attempting to send staff invitation email (attempt ${attempt}/${maxRetries})`, {
+      `, {
         inviteId,
         attempt,
         timestamp: new Date().toISOString()
@@ -98,20 +98,16 @@ async function sendStaffInvitationEmailWithRetry(
           true
         );
 
-        console.log(`Staff invitation email sent successfully on attempt ${attempt}`, {
-          inviteId,
-          attempt,
-          timestamp: new Date().toISOString()
+        .toISOString()
         });
 
         return { success: true, attempts };
       } else {
         lastError = `Email service returned false on attempt ${attempt}`;
-        console.warn(lastError, { inviteId, attempt });
-      }
+        }
     } catch (error) {
       lastError = `Email sending failed on attempt ${attempt}: ${error instanceof Error ? error.message : String(error)}`;
-      console.error(lastError, {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(lastError, {
         inviteId,
         attempt,
         error: error instanceof Error ? error.stack : error
@@ -121,7 +117,6 @@ async function sendStaffInvitationEmailWithRetry(
     // Wait before retry (exponential backoff)
     if (attempt < maxRetries) {
       const delay = Math.min(1000 * Math.pow(2, attempt - 1), 10000); // Max 10 seconds
-      console.log(`Waiting ${delay}ms before retry...`);
       await new Promise(resolve => setTimeout(resolve, delay));
     }
   }
@@ -174,7 +169,7 @@ export async function retryStaffInvitationEmail(
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error('Failed to retry staff invitation email:', errorMessage);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to retry staff invitation email:', errorMessage);
     return { success: false, error: errorMessage };
   }
 }
@@ -221,7 +216,7 @@ export async function getGymInvitationStats(
     );
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error('Failed to get gym invitation stats:', errorMessage);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get gym invitation stats:', errorMessage);
     throw new Error(`Failed to get invitation stats: ${errorMessage}`);
   }
 }
@@ -348,11 +343,10 @@ export async function createStaffInvite(
     );
 
     if (!emailResult.success) {
-      console.warn('Failed to send staff invitation email after retries:', emailResult.error);
       // Don't fail the invitation creation if email fails, but log the issue
     }
   } catch (error) {
-    console.error('Failed to send staff invitation email:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send staff invitation email:', error);
     // Don't fail the invitation creation if email fails
   }
 
@@ -364,16 +358,12 @@ export async function createStaffInvite(
     });
 
     if (whatsappResult.sent) {
-      console.log('WhatsApp staff invitation sent successfully');
-    } else if (whatsappResult.reason === 'no_phone') {
-      console.log('WhatsApp invitation skipped: No phone number provided');
-    } else if (whatsappResult.reason === 'whatsapp_not_connected') {
-      console.log('WhatsApp invitation skipped: WhatsApp not connected for this admin');
-    } else if (whatsappResult.error) {
-      console.warn('WhatsApp invitation failed:', whatsappResult.error);
-    }
+      } else if (whatsappResult.reason === 'no_phone') {
+      } else if (whatsappResult.reason === 'whatsapp_not_connected') {
+      } else if (whatsappResult.error) {
+      }
   } catch (error) {
-    console.error('WhatsApp invitation service error (non-critical):', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp invitation service error (non-critical):', error);
     // WhatsApp failures are non-critical and shouldn't affect the invitation process
   }
 

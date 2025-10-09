@@ -87,7 +87,7 @@ export class ErrorHandler {
     }
 
     // Unknown error
-    console.error('Unknown error:', error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Unknown error:', error);
     return {
       success: false,
       error: {

@@ -41,7 +41,7 @@ export function normalizeError(error: unknown, context?: MiddlewareErrorContext)
  * Simple error logging for middleware
  */
 export function logError(normalizedError: ReturnType<typeof normalizeError>): void {
-    console.error('Middleware Error:', {
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Middleware Error:', {
         message: normalizedError.message,
         context: normalizedError.context,
         timestamp: normalizedError.timestamp,

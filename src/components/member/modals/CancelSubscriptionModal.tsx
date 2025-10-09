@@ -55,7 +55,7 @@ export default function CancelSubscriptionModal({
       await onConfirmCancel(selectedReason, feedback);
       // Modal will be closed by parent component on success
     } catch (error) {
-      console.error('Failed to cancel subscription:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to cancel subscription:', error);
     } finally {
       setIsProcessing(false);
     }

@@ -51,17 +51,13 @@ export async function initializeMonitoring(
         // Log initialization result
         if (process.env.NODE_ENV === 'development') {
             const status = success && healthy ? 'SUCCESS' : success ? 'DEGRADED' : 'FAILED';
-            console.log(
-                `[Monitoring] Initialization ${status}${componentName ? ` for ${componentName}` : ''}`,
-                { success, healthy, errors, warnings }
-            );
-        }
+            }
 
     } catch (error) {
         errors.push(`Initialization failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
 
         if (process.env.NODE_ENV === 'development') {
-            console.error('[Monitoring] Initialization error:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[Monitoring] Initialization error:', error);
         }
     }
 

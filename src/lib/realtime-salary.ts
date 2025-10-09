@@ -9,9 +9,7 @@
  */
 function broadcastToTicket(ticketId: string, eventType: string, data: any) {
     // TODO: Implement actual WebSocket broadcasting
-    console.log(`Broadcasting to ${ticketId}:`, { eventType, data });
-}
-
+    }
 
 // Types for real-time salary events
 export interface SalaryUpdateEvent {

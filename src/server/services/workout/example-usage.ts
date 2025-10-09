@@ -32,7 +32,6 @@ export class WorkoutCacheExample {
         return this.exerciseCache.getOrSet(
             cacheKey,
             async () => {
-                console.log('Cache miss - fetching from external API');
                 return this.apiClient.fetchExercises({
                     limit: filters.limit,
                     offset: (filters.page - 1) * filters.limit,
@@ -54,7 +53,6 @@ export class WorkoutCacheExample {
         return this.exerciseCache.getOrSet(
             cacheKey,
             async () => {
-                console.log(`Cache miss - fetching exercise ${id} from external API`);
                 return this.apiClient.fetchExerciseById(id);
             },
             24 * 60 * 60 * 1000 // 24 hours TTL for individual exercises
@@ -70,7 +68,6 @@ export class WorkoutCacheExample {
         return this.filterCache.getOrSet(
             cacheKey,
             async () => {
-                console.log('Cache miss - fetching filter options from external API');
                 const [muscles, equipment, bodyParts] = await Promise.all([
                     this.apiClient.fetchMuscles(),
                     this.apiClient.fetchEquipment(),
@@ -98,7 +95,6 @@ export class WorkoutCacheExample {
         return this.exerciseCache.getOrSet(
             cacheKey,
             async () => {
-                console.log(`Cache miss - searching for "${query}" with filters`);
                 // In a real implementation, this would include search logic
                 const exercises = await this.apiClient.fetchExercises({
                     limit: filters.limit,
@@ -120,12 +116,9 @@ export class WorkoutCacheExample {
      * Example: Invalidate cache when data changes
      */
     async invalidateExerciseCache(): Promise<void> {
-        console.log('Invalidating exercise cache...');
-
         // Invalidate all exercise-related cache entries
         const exerciseCount = await this.exerciseCache.invalidate('exercises:*');
-        console.log(`Invalidated ${exerciseCount} exercise cache entries`);
-    }
+        }
 
     /**
      * Example: Get cache statistics for monitoring
@@ -141,8 +134,6 @@ export class WorkoutCacheExample {
      * Example: Warm up cache with popular data
      */
     async warmUpCache(): Promise<void> {
-        console.log('Warming up cache with popular data...');
-
         try {
             // Pre-load filter options
             await this.getFilterOptions();
@@ -158,9 +149,8 @@ export class WorkoutCacheExample {
                 popularFilters.map(filters => this.getExercises(filters))
             );
 
-            console.log('Cache warm-up completed');
-        } catch (error) {
-            console.error('Cache warm-up failed:', error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Cache warm-up failed:', error);
         }
     }
 
@@ -181,49 +171,25 @@ export async function demonstrateCacheUsage() {
     const workoutCache = new WorkoutCacheExample();
 
     try {
-        console.log('=== Cache Service Demonstration ===\n');
-
         // 1. First request (cache miss)
-        console.log('1. First request for chest exercises:');
         const filters = { page: 1, limit: 10, bodyParts: ['chest'] };
         const exercises1 = await workoutCache.getExercises(filters);
-        console.log(`Fetched ${exercises1.length} exercises\n`);
-
         // 2. Second request (cache hit)
-        console.log('2. Second request for same chest exercises:');
         const exercises2 = await workoutCache.getExercises(filters);
-        console.log(`Fetched ${exercises2.length} exercises (should be from cache)\n`);
+        \n`);
 
         // 3. Get filter options
-        console.log('3. Getting filter options:');
         const filterOptions = await workoutCache.getFilterOptions();
-        console.log(`Got ${filterOptions.muscles.length} muscles, ${filterOptions.equipment.length} equipment types\n`);
-
         // 4. Search exercises
-        console.log('4. Searching for "push" exercises:');
         const searchResults = await workoutCache.searchExercises('push', { page: 1, limit: 5 });
-        console.log(`Found ${searchResults.length} exercises matching "push"\n`);
-
         // 5. Show cache statistics
-        console.log('5. Cache statistics:');
         const stats = workoutCache.getCacheStats();
-        console.log('Exercise cache:', stats.exerciseCache);
-        console.log('Filter cache:', stats.filterCache);
-        console.log();
-
         // 6. Warm up cache
-        console.log('6. Warming up cache:');
         await workoutCache.warmUpCache();
-        console.log();
-
         // 7. Final statistics
-        console.log('7. Final cache statistics:');
         const finalStats = workoutCache.getCacheStats();
-        console.log('Exercise cache:', finalStats.exerciseCache);
-        console.log('Filter cache:', finalStats.filterCache);
-
-    } catch (error) {
-        console.error('Demonstration failed:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Demonstration failed:', error);
     } finally {
         workoutCache.destroy();
     }
@@ -234,23 +200,17 @@ export async function demonstrateCacheUsage() {
 // =====================================
 
 export function demonstrateCacheKeys() {
-    console.log('\n=== Cache Key Generation Examples ===\n');
-
     // Exercise list keys
     const filters1 = { page: 1, limit: 20, muscles: ['chest', 'triceps'] };
     const filters2 = { page: 1, limit: 20, muscles: ['triceps', 'chest'] }; // Different order
     const key1 = CacheKeyBuilder.exerciseList(filters1);
     const key2 = CacheKeyBuilder.exerciseList(filters2);
 
-    console.log('Exercise list key 1:', key1);
-    console.log('Exercise list key 2:', key2);
-    console.log('Keys are identical:', key1 === key2, '\n');
-
     // Other key types
-    console.log('Exercise by ID key:', CacheKeyBuilder.exerciseById('123'));
-    console.log('Filter options key:', CacheKeyBuilder.filterOptions());
-    console.log('User favorites key:', CacheKeyBuilder.userFavorites('user-456'));
-    console.log('Search results key:', CacheKeyBuilder.searchResults('push up', { muscles: ['chest'] }));
+    );
+    );
+    );
+    );
 }
 
 // Run demonstrations if this file is executed directly

@@ -193,7 +193,7 @@ export async function getAllUsers(options: GetAllUsersOptions = {}) {
       }
     };
   } catch (error) {
-    console.error("Error fetching users:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching users:", error);
     throw new Error("Failed to fetch users");
   }
 }
@@ -226,15 +226,13 @@ export async function updateUserRole(userId: string, newRole: Role, adminId: str
     });
 
     // Log the action
-    console.log(`User ${user.email} role changed to ${newRole} by admin ${adminId}`);
-
     return {
       success: true,
       user: updatedUser,
       message: `User role updated to ${newRole}`
     };
   } catch (error) {
-    console.error("Error updating user role:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error updating user role:", error);
     throw new Error("Failed to update user role");
   }
 }
@@ -358,7 +356,7 @@ export async function getUserDetails(userId: string) {
 
     return user;
   } catch (error) {
-    console.error("Error fetching user details:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error fetching user details:", error);
     throw new Error("Failed to fetch user details");
   }
 }

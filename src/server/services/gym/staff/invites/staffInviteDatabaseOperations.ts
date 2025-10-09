@@ -49,7 +49,7 @@ function logDatabaseError(
     const errorMessage = error instanceof Error ? error.message : String(error);
     const errorStack = error instanceof Error ? error.stack : undefined;
 
-    console.error(`[Staff Invite DB Error] ${operation}:`, {
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[Staff Invite DB Error] ${operation}:`, {
         error: errorMessage,
         stack: errorStack,
         context,
@@ -396,11 +396,7 @@ export async function updateStaffInvitationStatus(
         });
 
         // Log status update for tracking
-        console.log(`Staff invitation status updated`, {
-            inviteId,
-            status,
-            additionalData,
-            timestamp: new Date().toISOString(),
+        .toISOString(),
             requestId: ctx.requestId,
             userId: ctx.userId,
         });
@@ -433,11 +429,7 @@ export async function updateInvitationEmailStatus(
             },
         });
 
-        console.log(`Staff invitation email status updated:`, {
-            inviteId,
-            emailSent,
-            status,
-            timestamp: new Date().toISOString(),
+        .toISOString(),
         });
     } catch (error) {
         logDatabaseError("updateInvitationEmailStatus", error, {
@@ -445,7 +437,7 @@ export async function updateInvitationEmailStatus(
             userId: ctx.userId,
         });
         // Don't throw error for status updates to avoid breaking the main flow
-        console.warn(`Failed to update email status for invite ${inviteId}:`, getErrorMessage(error));
+        );
     }
 }
 
@@ -555,7 +547,7 @@ export async function cleanupFailedInvitation(
             userId: ctx.userId,
         });
         // Don't throw error for cleanup operations
-        console.warn(`Failed to cleanup invitation ${inviteId}:`, getErrorMessage(error));
+        );
     }
 }
 

@@ -11,7 +11,6 @@ try {
     upstashAvailable = true;
 } catch (error) {
     // Upstash Redis not available, will use fallback mode
-    console.warn('Upstash Redis module not available, using fallback mode');
     upstashAvailable = false;
 }
 
@@ -36,8 +35,7 @@ export class PermissionCache {
                 token: process.env.UPSTASH_REDIS_REST_TOKEN,
             });
             this.isConnected = true; // Upstash is always "connected" via REST
-            console.log('Using Upstash Redis via REST API');
-        } else if (process.env.REDIS_URL) {
+            } else if (process.env.REDIS_URL) {
             // Use standard Redis only if REDIS_URL is explicitly set
             this.isUpstash = false;
             this.client = createClient({
@@ -48,21 +46,18 @@ export class PermissionCache {
             });
 
             this.client.on('error', (err: Error) => {
-                console.error('Redis Client Error:', err);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Redis Client Error:', err);
             });
 
             this.client.on('connect', () => {
-                console.log('Redis Client Connected');
                 this.isConnected = true;
             });
 
             this.client.on('disconnect', () => {
-                console.log('Redis Client Disconnected');
                 this.isConnected = false;
             });
         } else {
             // No Redis configuration available - use fallback mode
-            console.log('No Redis configuration found, running in fallback mode');
             this.isUpstash = false;
             this.client = null;
             this.isConnected = false;
@@ -90,7 +85,7 @@ export class PermissionCache {
                 await (this.client as RedisClientType).connect();
                 this.isConnected = true;
             } catch (error) {
-                console.error('Failed to connect to Redis:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to connect to Redis:', error);
                 this.isConnected = false;
                 throw error;
             }
@@ -113,7 +108,7 @@ export class PermissionCache {
                 this.isConnected = true;
                 return true;
             } catch (error) {
-                console.error('Upstash Redis ping failed:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Upstash Redis ping failed:', error);
                 this.isConnected = false;
                 return false;
             }
@@ -124,7 +119,6 @@ export class PermissionCache {
                 await (this.client as RedisClientType).ping();
                 return true;
             } catch (error) {
-                console.warn('Redis ping failed, attempting to reconnect:', error);
                 this.isConnected = false;
             }
         }
@@ -133,7 +127,7 @@ export class PermissionCache {
             await this.connect();
             return true;
         } catch (error) {
-            console.error('Failed to reconnect to Redis:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to reconnect to Redis:', error);
             return false;
         }
     }
@@ -528,7 +522,6 @@ export class PermissionCache {
             // Ensure connection before attempting operation
             const connected = await this.ensureConnection();
             if (!connected) {
-                console.warn(`Redis connection failed, skipping cache get for key: ${key}`);
                 return null;
             }
 
@@ -546,7 +539,7 @@ export class PermissionCache {
                 return value as T;
             }
         } catch (error) {
-            console.error(`Error getting cache key ${key}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error getting cache key ${key}:`, error);
             // Mark as disconnected if we get a client closed error
             if (error instanceof Error && error.message.includes('client is closed')) {
                 this.isConnected = false;
@@ -563,7 +556,6 @@ export class PermissionCache {
             // Ensure connection before attempting operation
             const connected = await this.ensureConnection();
             if (!connected) {
-                console.warn(`Redis connection failed, skipping cache set for key: ${key}`);
                 return;
             }
 
@@ -594,7 +586,7 @@ export class PermissionCache {
                 }
             }
         } catch (error) {
-            console.error(`Error setting cache key ${key}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error setting cache key ${key}:`, error);
             // Mark as disconnected if we get a client closed error
             if (error instanceof Error && error.message.includes('client is closed')) {
                 this.isConnected = false;
@@ -612,7 +604,7 @@ export class PermissionCache {
                 await this.client.del(keys);
             }
         } catch (error) {
-            console.error(`Error deleting keys with pattern ${pattern}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error deleting keys with pattern ${pattern}:`, error);
         }
     }
 

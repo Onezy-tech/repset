@@ -97,7 +97,7 @@ export class BulkPermissionService {
                 reason: result.reason
             }));
         } catch (error) {
-            console.error('Bulk user permission validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Bulk user permission validation failed:', error);
 
             // Return denied for all users on error
             return userIds.map(userId => ({
@@ -191,7 +191,7 @@ export class BulkPermissionService {
                 }
             });
         } catch (error) {
-            console.error('Bulk resource permission validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Bulk resource permission validation failed:', error);
 
             // Return denied for all resources on error
             return resourceIds.map(resourceId => ({
@@ -242,7 +242,7 @@ export class BulkPermissionService {
                     : `Insufficient role (required: ${requiredRole})`
             }));
         } catch (error) {
-            console.error('Bulk gym permission validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Bulk gym permission validation failed:', error);
 
             // Return denied for all gyms on error
             return gymIds.map(gymId => ({
@@ -309,7 +309,7 @@ export class BulkPermissionService {
 
             return results;
         } catch (error) {
-            console.error('Failed to get bulk user permission summaries:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get bulk user permission summaries:', error);
             return [];
         }
     }
@@ -350,7 +350,7 @@ export class BulkPermissionService {
             // All gyms must grant permission
             return gymPermissions.every(result => result.hasPermission);
         } catch (error) {
-            console.error('Bulk cross-gym permission validation failed:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Bulk cross-gym permission validation failed:', error);
             return false;
         }
     }
@@ -363,7 +363,7 @@ export class BulkPermissionService {
         try {
             await prisma.$executeRaw`SELECT refresh_user_permission_summary()`;
         } catch (error) {
-            console.error('Failed to refresh permission cache:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to refresh permission cache:', error);
             // Don't throw as this is a cache refresh operation
         }
     }
@@ -397,7 +397,7 @@ export class BulkPermissionService {
 
             return results.map((result: any) => result.user_id);
         } catch (error) {
-            console.error('Failed to get users with permission:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get users with permission:', error);
             return [];
         }
     }
@@ -426,7 +426,7 @@ export class BulkPermissionService {
 
             return result[0]?.has_permission ?? false;
         } catch (error) {
-            console.error(`Failed to validate permission for resource ${resourceId}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Failed to validate permission for resource ${resourceId}:`, error);
             return false;
         }
     }

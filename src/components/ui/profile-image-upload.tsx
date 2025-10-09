@@ -41,7 +41,7 @@ export function ProfileImageUpload({
       }
     },
     onUploadError: (error) => {
-      console.error("Upload error:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Upload error:", error);
       onUploadError?.(error);
       setUploadProgress(0);
       toast.error(`Upload failed: ${error.message}`);
@@ -92,7 +92,7 @@ export function ProfileImageUpload({
       );
 
     } catch (error) {
-      console.error("Failed to process or upload profile image:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to process or upload profile image:", error);
       toast.error("Failed to upload profile image. Please try again.");
     }
 

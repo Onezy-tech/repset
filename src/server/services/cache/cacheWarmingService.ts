@@ -20,8 +20,6 @@ export class CacheWarmingService {
      */
     async warmStartupCache(): Promise<void> {
         try {
-            console.log('Starting cache warming process...');
-
             const startTime = Date.now();
 
             // Warm most active users' permissions
@@ -34,9 +32,8 @@ export class CacheWarmingService {
             await this.warmCommonPlatformPermissions();
 
             const duration = Date.now() - startTime;
-            console.log(`Cache warming completed in ${duration}ms`);
-        } catch (error) {
-            console.error('Error during startup cache warming:', error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during startup cache warming:', error);
         }
     }
 
@@ -60,13 +57,11 @@ export class CacheWarmingService {
                 take: 100 // Limit to top 100 active users
             });
 
-            console.log(`Warming cache for ${activeUsers.length} active users`);
-
             for (const user of activeUsers) {
                 await this.warmUserSessionCache(user.id);
             }
         } catch (error) {
-            console.error('Error warming active users cache:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error warming active users cache:', error);
         }
     }
 
@@ -97,13 +92,11 @@ export class CacheWarmingService {
                 take: 20 // Top 20 gyms by member count
             });
 
-            console.log(`Warming cache for ${popularGyms.length} popular gyms`);
-
             for (const gym of popularGyms) {
                 await this.warmGymCache(gym.id);
             }
         } catch (error) {
-            console.error('Error warming popular gyms cache:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error warming popular gyms cache:', error);
         }
     }
 
@@ -130,8 +123,6 @@ export class CacheWarmingService {
                 take: 50
             });
 
-            console.log(`Warming platform permissions for ${platformUsers.length} users`);
-
             for (const user of platformUsers) {
                 for (const permission of commonPermissions) {
                     // This will cache the result
@@ -144,7 +135,7 @@ export class CacheWarmingService {
                 }
             }
         } catch (error) {
-            console.error('Error warming platform permissions:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error warming platform permissions:', error);
         }
     }
 
@@ -188,7 +179,7 @@ export class CacheWarmingService {
             // Warm common permission checks
             await this.warmCommonUserPermissions(userId, activeGymIds);
         } catch (error) {
-            console.error(`Error warming user session cache for ${userId}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error warming user session cache for ${userId}:`, error);
         }
     }
 
@@ -241,8 +232,6 @@ export class CacheWarmingService {
                 take: 50 // Limit to avoid overwhelming the cache
             });
 
-            console.log(`Warming cache for gym ${gymId} with ${gymMembers.length} members`);
-
             const commonPermissions = [
                 'workout.read',
                 'workout.write',
@@ -263,7 +252,7 @@ export class CacheWarmingService {
                 }
             }
         } catch (error) {
-            console.error(`Error warming gym cache for ${gymId}:`, error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error warming gym cache for ${gymId}:`, error);
         }
     }
 
@@ -276,8 +265,6 @@ export class CacheWarmingService {
      */
     async scheduledCacheWarming(): Promise<void> {
         try {
-            console.log('Starting scheduled cache warming...');
-
             const startTime = Date.now();
 
             // Warm cache for recently active users
@@ -290,9 +277,8 @@ export class CacheWarmingService {
             await this.refreshHotCache();
 
             const duration = Date.now() - startTime;
-            console.log(`Scheduled cache warming completed in ${duration}ms`);
-        } catch (error) {
-            console.error('Error during scheduled cache warming:', error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during scheduled cache warming:', error);
         }
     }
 
@@ -316,7 +302,7 @@ export class CacheWarmingService {
                 await this.warmUserSessionCache(user.id);
             }
         } catch (error) {
-            console.error('Error warming recently active users cache:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error warming recently active users cache:', error);
         }
     }
 
@@ -326,9 +312,8 @@ export class CacheWarmingService {
     private async warmUpcomingEventsCache(): Promise<void> {
         try {
             // TODO: Re-enable when class model is available
-            console.log('Upcoming events cache warming disabled - class model not available');
-        } catch (error) {
-            console.error('Error warming upcoming events cache:', error);
+            } catch (error) {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error warming upcoming events cache:', error);
         }
     }
 
@@ -342,8 +327,6 @@ export class CacheWarmingService {
 
             // This is a simplified implementation
             // In production, you'd track access patterns and refresh the most accessed keys
-
-            console.log('Refreshing hot cache entries based on usage patterns');
 
             // Refresh common platform permissions for active users
             const activeUsers = await prisma.user.findMany({
@@ -362,7 +345,7 @@ export class CacheWarmingService {
                 await this.permissionService.hasPlatformPermission(user.id, 'member.read');
             }
         } catch (error) {
-            console.error('Error refreshing hot cache:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error refreshing hot cache:', error);
         }
     }
 
@@ -378,8 +361,6 @@ export class CacheWarmingService {
             // This would implement ML-based cache warming based on historical access patterns
             // For now, we'll use heuristics
 
-            console.log('Starting intelligent cache warming...');
-
             // Warm based on time of day patterns
             const hour = new Date().getHours();
 
@@ -394,7 +375,7 @@ export class CacheWarmingService {
                 await this.warmAdminPermissions();
             }
         } catch (error) {
-            console.error('Error during intelligent cache warming:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during intelligent cache warming:', error);
         }
     }
 
@@ -546,7 +527,7 @@ export async function initializeCacheWarming(): Promise<void> {
         try {
             await service.scheduledCacheWarming();
         } catch (error) {
-            console.error('Error in scheduled cache warming:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in scheduled cache warming:', error);
         }
     }, 30 * 60 * 1000); // 30 minutes
 
@@ -555,7 +536,7 @@ export async function initializeCacheWarming(): Promise<void> {
         try {
             await service.intelligentCacheWarming();
         } catch (error) {
-            console.error('Error in intelligent cache warming:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in intelligent cache warming:', error);
         }
     }, 2 * 60 * 60 * 1000); // 2 hours
 }

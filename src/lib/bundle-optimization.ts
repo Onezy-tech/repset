@@ -141,8 +141,7 @@ export function analyzeBundleSize() {
   
   console.group('Bundle Size Analysis');
   analysis.forEach(component => {
-    console.log(`${component?.name}:`, component);
-  });
+    });
   console.groupEnd();
 }
 
@@ -181,7 +180,7 @@ export class RegistrationPerformanceMonitor {
     
     console.group('Registration Performance Metrics');
     for (const [metric, duration] of this.metrics) {
-      console.log(`${metric}: ${duration.toFixed(2)}ms`);
+      }ms`);
     }
     console.groupEnd();
   }

@@ -26,9 +26,8 @@ export async function createUserFromClerk({
 
     return { success: true, user };
   } catch (error) {
-    console.error("Error creating user:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error creating user:", error);
     return { success: false, error };
   }
 }
-
 

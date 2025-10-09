@@ -45,7 +45,7 @@ const handler = async (req: NextRequest) => {
 
       // In development, also log the original error for debugging
       if (process.env.NODE_ENV === "development") {
-        console.error(`❌ tRPC error on '${path}':`, {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`❌ tRPC error on '${path}':`, {
           originalError: error.message,
           stack: error.stack,
           code: error.code,

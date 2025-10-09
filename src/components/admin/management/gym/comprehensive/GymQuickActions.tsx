@@ -111,14 +111,11 @@ export default function GymQuickActions({ gymId }: GymQuickActionsProps) {
     switch (action.id) {
       case "edit-info":
         // navigate to edit section or open your own edit drawer
-        console.log("Edit info for gym:", gymId);
         break;
       case "upload-images":
-        console.log("Upload images for gym:", gymId);
         break;
       case "suspend-gym":
         // confirm then suspend
-        console.log("Suspend gym:", gymId);
         break;
       default:
         break;

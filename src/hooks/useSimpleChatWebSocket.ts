@@ -88,8 +88,6 @@ export function useSimpleChatWebSocket({
 
       // Connection events
       socket.on("connect", () => {
-        console.log("Connected to support WebSocket");
-        
         // Authenticate user with full user info
         socket.emit("authenticate", {
           userId: currentUserId,
@@ -125,7 +123,6 @@ export function useSimpleChatWebSocket({
         ticketId: string;
         activeUsers?: Array<{ userId: string; userName: string; role: string }>;
       }) => {
-        console.log(`Joined ticket room: ${ticketId}`);
         setConnectionState(prev => ({ 
           ...prev, 
           isConnected: true, 
@@ -136,7 +133,6 @@ export function useSimpleChatWebSocket({
       });
 
       socket.on("disconnect", () => {
-        console.log("Disconnected from support WebSocket");
         setConnectionState(prev => ({ 
           ...prev, 
           isConnected: false, 
@@ -146,7 +142,7 @@ export function useSimpleChatWebSocket({
       });
 
       socket.on("connect_error", (error) => {
-        console.error("WebSocket connection error:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket connection error:", error);
         setConnectionState(prev => ({ 
           ...prev, 
           isConnected: false, 
@@ -227,7 +223,7 @@ export function useSimpleChatWebSocket({
         ticketId: string;
       }) => {
         if (data.userId !== currentUserId) {
-          console.log(`${data.userName} (${data.userRole}) joined the chat`);
+          joined the chat`);
           
           setConnectionState(prev => ({
             ...prev,
@@ -248,7 +244,7 @@ export function useSimpleChatWebSocket({
         ticketId: string;
       }) => {
         if (data.userId !== currentUserId) {
-          console.log(`${data.userName} (${data.userRole}) left the chat`);
+          left the chat`);
           
           setConnectionState(prev => ({
             ...prev,
@@ -274,12 +270,12 @@ export function useSimpleChatWebSocket({
 
       // Error handling
       socket.on("error", (data: { message: string }) => {
-        console.error("WebSocket error:", data.message);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket error:", data.message);
         setConnectionState(prev => ({ ...prev, error: data.message }));
       });
 
     } catch (error) {
-      console.error("Failed to initialize WebSocket:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to initialize WebSocket:", error);
       setConnectionState(prev => ({ 
         ...prev, 
         isConnected: false, 
@@ -313,7 +309,7 @@ export function useSimpleChatWebSocket({
   // Send a new message
   const sendMessage = useCallback((messageId: string, content: string) => {
     if (!socketRef.current?.connected) {
-      console.error("WebSocket not connected");
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket not connected");
       return;
     }
 
@@ -332,12 +328,12 @@ export function useSimpleChatWebSocket({
   // Send status update (only for support users)
   const sendStatusUpdate = useCallback((status: string) => {
     if (!socketRef.current?.connected) {
-      console.error("WebSocket not connected");
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket not connected");
       return;
     }
 
     if (!isSupport) {
-      console.error("User not authorized to update ticket status");
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("User not authorized to update ticket status");
       return;
     }
 

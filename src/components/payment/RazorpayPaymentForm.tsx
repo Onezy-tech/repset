@@ -78,10 +78,10 @@ export function RazorpayPaymentForm({
             }
         },
         onError: (error) => {
-            console.error('Razorpay CSP Error:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Razorpay CSP Error:', error);
         },
         onCSPViolation: (violation) => {
-            console.error('Razorpay CSP Violation:', violation);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Razorpay CSP Violation:', violation);
             toast.error('Payment system blocked by security policy. Please contact support.');
         }
     });
@@ -244,11 +244,10 @@ export function RazorpayPaymentForm({
         await paymentSessionMonitoring.startSession({
             subscriptionId,
             onBrowserClosure: () => {
-                console.warn('Browser closure detected during payment');
                 toast.warning('Browser closure detected. We will verify your payment status.');
             },
             onSessionError: (error) => {
-                console.error('Payment session error:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Payment session error:', error);
             }
         });
 
@@ -334,7 +333,7 @@ export function RazorpayPaymentForm({
                             throw new Error("Payment verification failed");
                         }
                     } catch (error) {
-                        console.error("Payment verification error:", error);
+                        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment verification error:", error);
                         const classifiedError = classifyError(error);
                         setPaymentError(classifiedError);
                         toast.error(classifiedError.userMessage);
@@ -387,7 +386,7 @@ export function RazorpayPaymentForm({
 
             razorpay.open();
         } catch (error) {
-            console.error("Payment initiation error:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment initiation error:", error);
             const classifiedError = classifyError(error);
             setPaymentError(classifiedError);
             toast.error(classifiedError.userMessage);

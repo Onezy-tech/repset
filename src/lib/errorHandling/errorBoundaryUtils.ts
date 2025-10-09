@@ -76,7 +76,6 @@ export function createErrorBoundaryProps(
  */
 export function testErrorBoundary(boundaryName: string): void {
     if (process.env.NODE_ENV !== 'development') {
-        console.warn('testErrorBoundary should only be used in development');
         return;
     }
 

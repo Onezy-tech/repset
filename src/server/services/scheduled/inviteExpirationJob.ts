@@ -39,7 +39,7 @@ export class InviteExpirationJob {
     const startTime = new Date();
 
     try {
-      console.log(`[${startTime.toISOString()}] Starting invite expiration job...`);
+      }] Starting invite expiration job...`);
 
       // Create service context for the job (system context)
       const ctx: ServiceContext = {
@@ -54,13 +54,9 @@ export class InviteExpirationJob {
       const endTime = new Date();
       const duration = endTime.getTime() - startTime.getTime();
 
-      console.log(`[${endTime.toISOString()}] Invite expiration job completed in ${duration}ms`);
-      console.log(`- Expired invites: ${result.expiredInvites}`);
-      console.log(`- Reminders sent: ${result.remindersSent}`);
-      console.log(`- Errors: ${result.errors.length}`);
-
+      }] Invite expiration job completed in ${duration}ms`);
       if (result.errors.length > 0) {
-        console.error('Invite expiration job errors:', result.errors);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Invite expiration job errors:', result.errors);
       }
 
       return {
@@ -76,7 +72,7 @@ export class InviteExpirationJob {
       const endTime = new Date();
       const duration = endTime.getTime() - startTime.getTime();
       
-      console.error(`[${endTime.toISOString()}] Invite expiration job failed after ${duration}ms:`, error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[${endTime.toISOString()}] Invite expiration job failed after ${duration}ms:`, error);
       
       return {
         success: false,

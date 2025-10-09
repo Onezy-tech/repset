@@ -162,7 +162,7 @@ export default function BulkMessageModal({
                 toast.error(result.message || "Failed to send bulk messages");
             }
         } catch (error: any) {
-            console.error("Error sending bulk messages:", error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error sending bulk messages:", error);
             const errorMessage = error.message || "Failed to send bulk messages. Please try again.";
             toast.error(errorMessage);
         } finally {

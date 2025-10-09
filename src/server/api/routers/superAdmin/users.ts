@@ -45,7 +45,7 @@ export const superAdminUsersRouter = router({
           message: "Users fetched successfully",
         };
       } catch (error) {
-        console.error("Error in getAllUsers:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getAllUsers:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch users",
@@ -67,7 +67,7 @@ export const superAdminUsersRouter = router({
           message: "User details fetched successfully",
         };
       } catch (error) {
-        console.error("Error in getUserDetails:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getUserDetails:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to fetch user details",
@@ -93,7 +93,7 @@ export const superAdminUsersRouter = router({
           message: result.message,
         };
       } catch (error) {
-        console.error("Error in updateUserRole:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in updateUserRole:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message:

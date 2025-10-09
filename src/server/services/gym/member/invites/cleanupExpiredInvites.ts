@@ -53,8 +53,8 @@ export async function cleanupExpiredInvites(
       const now = new Date();
       const cleanupThreshold = new Date(now.getTime() - (maxAge * 24 * 60 * 60 * 1000));
 
-      console.log(`[CLEANUP] Starting expired invite cleanup (dryRun: ${dryRun})`);
-      console.log(`[CLEANUP] Cleanup threshold: ${cleanupThreshold.toISOString()}`);
+      `);
+      }`);
 
       try {
         // Find expired invites that are old enough to be cleaned up
@@ -83,8 +83,6 @@ export async function cleanupExpiredInvites(
           },
           take: batchSize,
         });
-
-        console.log(`[CLEANUP] Found ${expiredInvites.length} expired invites to process`);
 
         // Process each expired invite
         for (const invite of expiredInvites) {
@@ -168,11 +166,10 @@ export async function cleanupExpiredInvites(
 
             result.processedInvites++;
 
-            console.log(`[CLEANUP] ${dryRun ? 'Would process' : 'Processed'} expired invite ${invite.id} for ${invite.email}`);
-          } catch (error) {
+            } catch (error) {
             const errorMsg = `Failed to cleanup invite ${invite.id}: ${error instanceof Error ? error.message : 'Unknown error'}`;
             result.errors.push(errorMsg);
-            console.error(`[CLEANUP] ${errorMsg}`);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
           }
         }
 
@@ -185,22 +182,11 @@ export async function cleanupExpiredInvites(
           result.warnings.push(...orphanedResult.warnings);
         }
 
-        console.log(`[CLEANUP] Cleanup completed:`);
-        console.log(`- Processed invites: ${result.processedInvites}`);
-        console.log(`- Soft deleted users: ${result.softDeletedUsers}`);
-        console.log(`- Soft deleted member profiles: ${result.softDeletedMemberProfiles}`);
-        console.log(`- Deactivated subscriptions: ${result.deactivatedSubscriptions}`);
-        console.log(`- Cancelled payments: ${result.cancelledPayments}`);
-        console.log(`- Orphaned records found: ${result.orphanedRecordsFound}`);
-        console.log(`- Orphaned records cleaned: ${result.orphanedRecordsCleaned}`);
-        console.log(`- Errors: ${result.errors.length}`);
-        console.log(`- Warnings: ${result.warnings.length}`);
-
         return result;
       } catch (error) {
         const errorMsg = `General error in cleanupExpiredInvites: ${error instanceof Error ? error.message : 'Unknown error'}`;
         result.errors.push(errorMsg);
-        console.error(`[CLEANUP] ${errorMsg}`);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
         return result;
       }
     },
@@ -322,23 +308,22 @@ async function cleanupOrphanedRecords(
         }
 
         result.orphanedRecordsCleaned++;
-        console.log(`[CLEANUP] ${dryRun ? 'Would clean' : 'Cleaned'} orphaned user ${user.id} (${user.email})`);
+        `);
       } catch (error) {
         const errorMsg = `Failed to cleanup orphaned user ${user.id}: ${error instanceof Error ? error.message : 'Unknown error'}`;
         result.errors.push(errorMsg);
-        console.error(`[CLEANUP] ${errorMsg}`);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
       }
     }
 
     if (orphanedUsers.length > 0) {
-      console.log(`[CLEANUP] Found and ${dryRun ? 'would clean' : 'cleaned'} ${orphanedUsers.length} orphaned users`);
-    }
+      }
 
     return result;
   } catch (error) {
     const errorMsg = `Error in cleanupOrphanedRecords: ${error instanceof Error ? error.message : 'Unknown error'}`;
     result.errors.push(errorMsg);
-    console.error(`[CLEANUP] ${errorMsg}`);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
     return result;
   }
 }

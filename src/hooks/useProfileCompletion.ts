@@ -57,7 +57,6 @@ export function useProfileCompletion({
       if (onRedirect) {
         onRedirect(url);
       } else {
-        console.log("Profile incomplete, redirecting to:", url);
         router.push(url);
       }
     },

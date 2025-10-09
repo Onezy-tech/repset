@@ -257,18 +257,9 @@ export class CSPConfigManager {
      * Log CSP violation for monitoring
      */
     logCSPViolation(violation: CSPViolation): void {
-        console.warn('CSP Violation detected:', {
-            blockedURI: violation.blockedURI,
-            violatedDirective: violation.violatedDirective,
-            timestamp: violation.timestamp,
-            userAgent: violation.userAgent,
-            sourceFile: violation.sourceFile,
-            lineNumber: violation.lineNumber
-        })
-
         // Check if this is a Razorpay-related violation
         if (this.isRazorpayViolation(violation)) {
-            console.error('Razorpay CSP violation - payment processing may be blocked:', {
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Razorpay CSP violation - payment processing may be blocked:', {
                 blockedURI: violation.blockedURI,
                 suggestion: 'Verify Razorpay domains are included in CSP configuration'
             })

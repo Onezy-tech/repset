@@ -109,9 +109,6 @@ export class WhatsAppInvitationService {
       );
 
       if (result.success) {
-        console.log('WhatsApp member invitation sent successfully', {
-          inviteId: data.inviteId,
-          phone: this.maskPhoneNumber(invite.phone)
         });
 
         return {
@@ -128,7 +125,7 @@ export class WhatsAppInvitationService {
       }
 
     } catch (error) {
-      console.error('Error sending member WhatsApp invitation:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending member WhatsApp invitation:', error);
       return {
         success: false,
         sent: false,
@@ -224,9 +221,7 @@ export class WhatsAppInvitationService {
       );
 
       if (result.success) {
-        console.log('WhatsApp staff invitation sent successfully', {
-          inviteId: data.inviteId,
-          phone: this.maskPhoneNumber(invite.phone),
+        ,
           employmentDetailsKeys: employmentDetails ? Object.keys(employmentDetails) : 'none'
         });
 
@@ -244,7 +239,7 @@ export class WhatsAppInvitationService {
       }
 
     } catch (error) {
-      console.error('Error sending staff WhatsApp invitation:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending staff WhatsApp invitation:', error);
       return {
         success: false,
         sent: false,
@@ -294,7 +289,7 @@ export class WhatsAppInvitationService {
 
       return memberWhatsAppInvitationTemplate(templateData);
     } catch (error) {
-      console.error('Error generating member WhatsApp message, using simple template:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error generating member WhatsApp message, using simple template:', error);
       return simpleWhatsAppInvitationTemplate('member', invite.name, invite.gym.name, data.acceptUrl);
     }
   }
@@ -310,17 +305,12 @@ export class WhatsAppInvitationService {
         try {
           const rawDetails = invite.employmentDetails || invite.enhancedEmploymentDetails;
 
-          console.log('Raw employment details type:', typeof rawDetails);
-          console.log('Raw employment details:', rawDetails);
-
           // Handle if it's a JSON string
           if (typeof rawDetails === 'string') {
             employmentDetails = JSON.parse(rawDetails);
           } else if (typeof rawDetails === 'object' && rawDetails !== null) {
             employmentDetails = rawDetails;
           }
-
-          console.log('Parsed employment details:', employmentDetails);
 
           // Also check for individual fields on the invite object itself
           const directFields: any = {};
@@ -347,9 +337,7 @@ export class WhatsAppInvitationService {
             employmentDetails = directFields;
           }
           
-          console.log('Final employment details with direct fields:', employmentDetails);
-        } catch (error) {
-          console.warn('Failed to parse employment details:', error);
+          } catch (error) {
           employmentDetails = null;
         }
       }
@@ -376,7 +364,7 @@ export class WhatsAppInvitationService {
 
       return staffWhatsAppInvitationTemplate(templateData);
     } catch (error) {
-      console.error('Error generating staff WhatsApp message, using simple template:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error generating staff WhatsApp message, using simple template:', error);
       return simpleWhatsAppInvitationTemplate('staff', invite.name, invite.gym.name, data.acceptUrl);
     }
   }
@@ -401,7 +389,7 @@ export class WhatsAppInvitationService {
     try {
       return await this.whatsappService.isWhatsAppReady(adminProfileId);
     } catch (error) {
-      console.error('Error checking WhatsApp availability:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error checking WhatsApp availability:', error);
       return false;
     }
   }
@@ -413,7 +401,7 @@ export class WhatsAppInvitationService {
     try {
       return await this.whatsappService.getConnectionStatus(adminProfileId);
     } catch (error) {
-      console.error('Error getting WhatsApp connection status:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error getting WhatsApp connection status:', error);
       return {
         ready: false,
         hasCredentials: false,

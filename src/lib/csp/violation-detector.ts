@@ -63,7 +63,7 @@ export class CSPViolationDetector {
             try {
                 listener(violation);
             } catch (error) {
-                console.error('Error in CSP violation listener:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in CSP violation listener:', error);
             }
         });
     }

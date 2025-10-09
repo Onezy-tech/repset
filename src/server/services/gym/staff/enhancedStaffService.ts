@@ -141,8 +141,6 @@ export async function updateEnhancedStaffProfile(
                 }).catch(() => null);
 
                 if (staffInvite && staffInvite.inviteStatus === 'PENDING') {
-                    console.log(`[Enhanced Staff Service] Creating staff profile for pending invite: ${staffInvite.email}`);
-
                     // Create or get user for the invite
                     let user = await ctx.prisma.user.findUnique({
                         where: { email: staffInvite.email }
@@ -237,8 +235,7 @@ export async function updateEnhancedStaffProfile(
                         include: { user: true }
                     });
 
-                    console.log(`[Enhanced Staff Service] Staff profile created for invite: ${existingStaff.id}`);
-                } else {
+                    } else {
                     throw new StaffManagementError(
                         "Staff member not found",
                         StaffErrorCode.STAFF_NOT_FOUND,
@@ -425,8 +422,6 @@ export async function getEnhancedStaffProfile(
 ): Promise<EnhancedStaffProfile> {
     return withServiceErrorHandling(
         async () => {
-            console.log(`[Enhanced Staff Service] Looking for staff profile with ID: ${staffId}`);
-
             // First try to find by StaffProfile ID
             let staffProfile = await ctx.prisma.staffProfile.findUnique({
                 where: { id: staffId },
@@ -441,11 +436,8 @@ export async function getEnhancedStaffProfile(
                 }
             });
 
-            console.log(`[Enhanced Staff Service] Staff profile found by StaffProfile ID: ${!!staffProfile}`);
-
             // If not found by StaffProfile ID, try finding by User ID
             if (!staffProfile) {
-                console.log(`[Enhanced Staff Service] Trying to find staff profile by User ID: ${staffId}`);
                 staffProfile = await ctx.prisma.staffProfile.findUnique({
                     where: { userId: staffId },
                     include: {
@@ -458,8 +450,7 @@ export async function getEnhancedStaffProfile(
                         }
                     }
                 });
-                console.log(`[Enhanced Staff Service] Staff profile found by User ID: ${!!staffProfile}`);
-            }
+                }
 
             if (!staffProfile) {
                 // Check if user exists and has staff/admin role, then create profile if missing
@@ -472,13 +463,10 @@ export async function getEnhancedStaffProfile(
                     }
                 });
 
-                console.log(`[Enhanced Staff Service] User exists: ${!!user}`);
-                console.log(`[Enhanced Staff Service] User roles: ${JSON.stringify(user?.userRoles || [])}`);
+                }`);
 
                 // If user doesn't exist, check if there's a pending staff invite
                 if (!user) {
-                    console.log(`[Enhanced Staff Service] User not found, checking for staff invites with ID: ${staffId}`);
-
                     // Try to find a staff invite that matches this ID or related email
                     const staffInvite = await ctx.prisma.staffInvite.findUnique({
                         where: { id: staffId }
@@ -488,7 +476,7 @@ export async function getEnhancedStaffProfile(
                     });
 
                     if (staffInvite) {
-                        console.log(`[Enhanced Staff Service] Found staff invite: ${staffInvite.email} (${staffInvite.inviteStatus})`);
+                        `);
 
                         // Create a mock user object for the invite
                         const mockUser = {
@@ -544,7 +532,7 @@ export async function getEnhancedStaffProfile(
                 }
 
                 if (user && user.userRoles.length > 0) {
-                    console.log(`[Enhanced Staff Service] Creating missing staff profile for user: ${user.id} (${user.email})`);
+                    `);
 
                     // Get the gym ID from the user's role
                     const userRole = user.userRoles[0];
@@ -630,13 +618,13 @@ export async function getEnhancedStaffProfile(
                         }
                     });
 
-                    console.log(`[Enhanced Staff Service] Staff profile created successfully for ${userRole.role} user: ${user.id} (Profile ID: ${staffProfile.id}, Status: ${status})`);
+                    `);
                 } else {
                     const errorMessage = user
                         ? `User found but has no staff/admin roles. User roles: ${user.userRoles?.map(r => `${r.role}@${r.gymId}`).join(', ') || 'none'}`
                         : `User not found with ID: ${staffId}`;
 
-                    console.error(`[Enhanced Staff Service] Staff profile lookup failed: ${errorMessage}`);
+                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[Enhanced Staff Service] Staff profile lookup failed: ${errorMessage}`);
 
                     throw new StaffManagementError(
                         `Staff profile not found: ${errorMessage}`,
@@ -663,7 +651,6 @@ export async function getEnhancedStaffProfile(
                 );
             }
 
-            console.log(`Staff profile found successfully for user: ${staffProfile.userId}`);
             return mapToEnhancedStaffProfile(staffProfile, staffProfile.user, staffRole.gymId);
         },
         {

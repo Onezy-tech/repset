@@ -54,7 +54,7 @@ export const monitoringRouter = router({
           data: metrics,
         };
       } catch (error) {
-        console.error("Error getting invite metrics:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting invite metrics:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to get invite metrics",
@@ -80,7 +80,7 @@ export const monitoringRouter = router({
           data: alerts,
         };
       } catch (error) {
-        console.error("Error getting alerts:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting alerts:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to get alerts",
@@ -115,7 +115,7 @@ export const monitoringRouter = router({
           data: result,
         };
       } catch (error) {
-        console.error("Error processing alerts:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error processing alerts:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to process alerts",
@@ -148,7 +148,7 @@ export const monitoringRouter = router({
           data: { resolved: true },
         };
       } catch (error) {
-        console.error("Error resolving alert:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error resolving alert:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to resolve alert",
@@ -170,7 +170,7 @@ export const monitoringRouter = router({
           data: inviteMonitoringService.getAlertThresholds(),
         };
       } catch (error) {
-        console.error("Error updating alert thresholds:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error updating alert thresholds:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to update alert thresholds",
@@ -191,7 +191,7 @@ export const monitoringRouter = router({
           data: thresholds,
         };
       } catch (error) {
-        console.error("Error getting alert thresholds:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting alert thresholds:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to get alert thresholds",
@@ -226,7 +226,7 @@ export const monitoringRouter = router({
           data: summary,
         };
       } catch (error) {
-        console.error("Error generating daily summary:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error generating daily summary:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to generate daily summary",
@@ -257,7 +257,7 @@ export const monitoringRouter = router({
           },
         };
       } catch (error) {
-        console.error("Error getting alerting config:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting alerting config:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to get alerting configuration",
@@ -283,7 +283,7 @@ export const monitoringRouter = router({
           data: { sent },
         };
       } catch (error) {
-        console.error("Error sending test alert:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error sending test alert:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to send test alert",
@@ -319,7 +319,7 @@ export const monitoringRouter = router({
           data: metrics,
         };
       } catch (error) {
-        console.error("Error getting OpenAI metrics:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting OpenAI metrics:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to get OpenAI metrics",
@@ -340,7 +340,7 @@ export const monitoringRouter = router({
           data: summary,
         };
       } catch (error) {
-        console.error("Error getting OpenAI performance summary:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting OpenAI performance summary:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to get OpenAI performance summary",
@@ -366,7 +366,7 @@ export const monitoringRouter = router({
           data: errors,
         };
       } catch (error) {
-        console.error("Error getting OpenAI recent errors:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting OpenAI recent errors:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to get OpenAI recent errors",
@@ -411,7 +411,7 @@ export const monitoringRouter = router({
           },
         };
       } catch (error) {
-        console.error("Error getting OpenAI cost breakdown:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error getting OpenAI cost breakdown:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to get OpenAI cost breakdown",
@@ -433,7 +433,7 @@ export const monitoringRouter = router({
           data: { cleared: true, clearedAt: new Date() },
         };
       } catch (error) {
-        console.error("Error clearing OpenAI usage data:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error clearing OpenAI usage data:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to clear OpenAI usage data",

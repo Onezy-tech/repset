@@ -59,7 +59,7 @@ export async function GET(
         });
 
     } catch (error) {
-        console.error("Failed to generate/serve receipt PDF:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to generate/serve receipt PDF:", error);
         return NextResponse.json(
             { error: "Failed to generate receipt PDF" },
             { status: 500 }

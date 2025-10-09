@@ -17,7 +17,7 @@ export const attendanceStatsRouter = protectedProcedure
         data: stats,
       };
     } catch (error) {
-      console.error("Error in attendanceStatsRouter:", error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in attendanceStatsRouter:", error);
       return {
         success: false,
         error: error instanceof Error ? error.message : "Failed to fetch attendance stats",

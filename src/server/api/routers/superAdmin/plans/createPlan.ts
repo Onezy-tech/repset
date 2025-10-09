@@ -89,7 +89,7 @@ export const createPlatfromPlanRouter = router({
                 }
 
                 // Handle unexpected errors
-                console.error('Unexpected error in createPlatformPlan:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Unexpected error in createPlatformPlan:', error);
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "An unexpected error occurred while creating the platform plan",

@@ -241,12 +241,10 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
     };
   }, [isOpen]);
 
-
-
   // Handle admin profile loading errors
   useEffect(() => {
     if (adminError && isOpen) {
-      console.error('Admin profile loading error:', adminError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Admin profile loading error:', adminError);
 
       if (adminError.message.includes('network') || adminError.message.includes('fetch')) {
         toast.error('Network error loading admin profile', {
@@ -270,7 +268,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
   // Handle gym loading errors
   useEffect(() => {
     if (gymsError && isOpen) {
-      console.error('Gyms loading error:', gymsError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Gyms loading error:', gymsError);
 
       if (gymsError.message.includes('network') || gymsError.message.includes('fetch')) {
         toast.error('Network error loading gyms', {
@@ -321,7 +319,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
           try {
             onSuccess();
           } catch (error) {
-            console.error('Error in onSuccess callback:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in onSuccess callback:', error);
             // Don't show error to user as the invitation was successful
           }
         }
@@ -340,7 +338,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
       setRetryCount(prev => prev + 1);
 
       // Handle different error types with specific toast notifications
-      console.error('Failed to send staff invite:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send staff invite:', error);
 
       const errorMessage = error?.message || error?.data?.message || 'Unknown error';
 
@@ -711,7 +709,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
       setRetryCount(prev => prev + 1);
 
       // Error handling is done in the mutation's onError callback
-      console.error('Failed to send staff invite:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send staff invite:', error);
     } finally {
       setIsSubmitting(false);
     }
@@ -783,7 +781,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
             throw new Error('Copy command failed');
           }
         } catch (err) {
-          console.error('Fallback copy failed:', err);
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Fallback copy failed:', err);
           toast.error('Copy failed', {
             description: 'Please manually copy the link from the text field.',
             duration: 5000,
@@ -801,7 +799,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
         duration: 4000,
       });
     } catch (error) {
-      console.error('Copy to clipboard failed:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Copy to clipboard failed:', error);
 
       if (error instanceof Error && error.name === 'NotAllowedError') {
         toast.error('Permission denied', {
@@ -854,7 +852,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
         onSuccess();
       }
     } catch (error) {
-      console.error('Failed to resend invitation:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to resend invitation:', error);
 
       if (error instanceof Error) {
         if (error.message.includes('network') || error.message.includes('fetch')) {
@@ -1539,7 +1537,7 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                         try {
                           onSuccess();
                         } catch (error) {
-                          console.error('Error in final onSuccess callback:', error);
+                          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error in final onSuccess callback:', error);
                         }
                       }
 

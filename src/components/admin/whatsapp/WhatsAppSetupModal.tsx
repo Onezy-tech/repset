@@ -133,7 +133,7 @@ export default function WhatsAppSetupModal({
                     }
                 }
             } catch (error) {
-                console.error('Error polling connection status:', error);
+                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error polling connection status:', error);
             }
         };
 
@@ -189,7 +189,7 @@ export default function WhatsAppSetupModal({
                 }
             }
         } catch (error) {
-            console.error('Error initializing setup state:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error initializing setup state:', error);
             setSetupState({
                 step: 'credentials',
                 isLoading: false,
@@ -219,7 +219,7 @@ export default function WhatsAppSetupModal({
                 throw new Error("Failed to generate credentials");
             }
         } catch (error: any) {
-            console.error('Error generating credentials:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error generating credentials:', error);
             const errorMessage = error.message || "Failed to generate WhatsApp credentials";
             setSetupState(prev => ({
                 ...prev,
@@ -242,7 +242,7 @@ export default function WhatsAppSetupModal({
                 isInitializing: false,
             });
         } catch (error: any) {
-            console.error('Error disconnecting WhatsApp:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error disconnecting WhatsApp:', error);
             toast.error(error.message || "Failed to disconnect WhatsApp");
             setSetupState(prev => ({ ...prev, isLoading: false }));
         }
@@ -266,7 +266,7 @@ export default function WhatsAppSetupModal({
                 }
             }
         } catch (error) {
-            console.error('Error refreshing QR code:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error refreshing QR code:', error);
             toast.error('Failed to refresh QR code');
             setSetupState(prev => ({ ...prev, isLoading: false }));
         }
@@ -306,7 +306,7 @@ export default function WhatsAppSetupModal({
                 }
             }
         } catch (error) {
-            console.error('Error checking connection:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error checking connection:', error);
             toast.error('Failed to check connection status');
             setSetupState(prev => ({ ...prev, isLoading: false }));
         }

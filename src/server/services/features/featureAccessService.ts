@@ -164,7 +164,7 @@ export class FeatureAccessService {
             };
 
         } catch (error) {
-            console.error('Error checking feature access:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error checking feature access:', error);
             return {
                 hasAccess: false,
                 reason: "Error checking feature access"
@@ -297,7 +297,7 @@ export class FeatureAccessService {
                     return 0;
             }
         } catch (error) {
-            console.error('Error getting resource count:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error getting resource count:', error);
             return 0;
         }
     }

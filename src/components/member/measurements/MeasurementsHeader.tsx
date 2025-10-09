@@ -19,7 +19,7 @@ export default function MeasurementsHeader({ onAddMeasurement }: MeasurementsHea
       await utils.memberProfile.measurements.invalidate();
       await utils.memberProfile.invalidate();
     } catch (error) {
-      console.error('Error refreshing data:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error refreshing data:', error);
     } finally {
       setTimeout(() => setIsRefreshing(false), 1000); // Keep spinner for visual feedback
     }

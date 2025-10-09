@@ -115,7 +115,7 @@ export function getRetryDelay(attemptIndex: number, baseDelay: number = 1000, ma
 export function logError(error: any, context?: string) {
   const errorInfo = categorizeError(error);
   
-  console.error(`[${errorInfo.type.toUpperCase()}] ${context || 'Error'}:`, {
+  process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[${errorInfo.type.toUpperCase()}] ${context || 'Error'}:`, {
     message: errorInfo.message,
     userMessage: errorInfo.userMessage,
     canRetry: errorInfo.canRetry,

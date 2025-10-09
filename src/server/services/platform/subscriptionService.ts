@@ -161,7 +161,7 @@ export async function getPlatformSubscriptionByAdminId(
       },
     };
   } catch (error) {
-    console.error('Error fetching platform subscription:', {
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error fetching platform subscription:', {
       adminProfileId,
       error: error instanceof Error ? error.message : 'Unknown error'
     });

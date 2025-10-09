@@ -44,8 +44,6 @@ export const GymAdmins: React.FC<Props> = ({ creator, admins = [] }) => {
   // Remove creator from admins list to avoid duplication
   const otherAdmins = admins?.filter((admin) => admin.id !== creator.id) || [];
 
-  console.log("Creator:", creator);
-
   return (
     <Card className="rounded-xl shadow-lg bg-white p-0 pb-4">
       <CardHeader className="pt-2">

@@ -93,7 +93,7 @@ export async function GET(
         });
 
     } catch (error) {
-        console.error("Failed to generate/serve invoice PDF:", error);
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to generate/serve invoice PDF:", error);
         return NextResponse.json(
             { error: "Failed to generate invoice PDF" },
             { status: 500 }

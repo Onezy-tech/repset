@@ -116,15 +116,11 @@ export class StaffSalaryService {
     ): Promise<SalaryOverview> {
         return withServiceErrorHandling(
             async () => {
-                console.log('getStaffSalaryOverview called with:', { staffId, gymId });
-
                 // Get staff profile with employment details - simplified since validation is done in router
                 const staffProfile = await ctx.prisma.staffProfile.findUnique({
                     where: { id: staffId },
                     include: { user: true }
                 });
-
-                console.log('Staff profile found:', !!staffProfile);
 
                 if (!staffProfile) {
                     throw new StaffManagementError(
@@ -187,8 +183,6 @@ export class StaffSalaryService {
                     )
                 ]) as any[];
 
-                console.log('Payroll records found:', { ytd: ytdPayrolls.length, prevYear: prevYearPayrolls.length });
-
                 // Calculate year-to-date totals (handle empty arrays)
                 // Since we don't have payment types, we'll treat all payments as salary
                 const ytdTotal = ytdPayrolls?.reduce((sum, record) => sum + (record.amount?.toNumber() || 0), 0) || 0;
@@ -204,8 +198,6 @@ export class StaffSalaryService {
                 const earningsChange = this.calculatePercentageChange(ytdTotal, prevYearTotal);
                 const bonusesChange = this.calculatePercentageChange(ytdBonuses, prevYearBonuses);
                 const deductionsChange = this.calculatePercentageChange(ytdDeductions, prevYearDeductions);
-
-                console.log('Salary overview calculation completed');
 
                 return {
                     currentSalary: {

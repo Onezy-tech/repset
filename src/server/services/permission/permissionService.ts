@@ -1130,7 +1130,7 @@ export class PermissionService implements IPermissionService {
 
             return results;
         } catch (error) {
-            console.error('Failed to get bulk user permission summaries:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to get bulk user permission summaries:', error);
             return results;
         }
     }
@@ -1168,10 +1168,9 @@ export class PermissionService implements IPermissionService {
     private async validateWorkoutAccess(userId: string, routineId: string, action: string): Promise<boolean> {
         try {
             // TODO: Re-enable when workoutRoutine model is available
-            console.log('Workout access validation disabled - model not available');
             return false;
         } catch (error) {
-            console.error('Error validating workout access:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error validating workout access:', error);
             return false;
         }
     }
@@ -1265,7 +1264,7 @@ export class PermissionService implements IPermissionService {
             // Temporary: return false until class model is implemented
             return false;
         } catch (error) {
-            console.error('Error validating class access:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error validating class access:', error);
             return false;
         }
     }
@@ -1526,8 +1525,6 @@ export class PermissionService implements IPermissionService {
         return false;
     }
 
-
-
     /**
      * Logs a permission check event
      */
@@ -1547,13 +1544,13 @@ export class PermissionService implements IPermissionService {
             // In a real implementation, this would write to a security audit log table
             // For now, we'll use console logging in development
             if (process.env.NODE_ENV === 'development') {
-                console.log(`[SECURITY] ${event.result}: User ${event.userId} ${event.action} on ${event.resource}${event.gymId ? ` (gym: ${event.gymId})` : ''}`);
+                ` : ''}`);
             }
 
             // TODO: Implement proper audit logging in task 3.1
         } catch (error) {
             // Don't throw on logging errors to avoid breaking the main flow
-            console.error('Failed to log permission check:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log permission check:', error);
         }
     }
 
@@ -1573,19 +1570,16 @@ export class PermissionService implements IPermissionService {
         try {
             // In a real implementation, this would write to a security audit log table
             // For now, we'll use console logging
-            console.warn(`[SECURITY VIOLATION] User ${event.userId} failed ${event.action} on ${event.resource}${event.gymId ? ` (gym: ${event.gymId})` : ''}: ${event.error}`);
+            ` : ''}: ${event.error}`);
 
             // TODO: Implement proper security violation logging in task 3.1
         } catch (error) {
             // Don't throw on logging errors
-            console.error('Failed to log security violation:', error);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log security violation:', error);
         }
     }
 }
 
-
-
 // Export singleton instance
 export const permissionService = new PermissionService();
-
 

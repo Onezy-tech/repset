@@ -45,10 +45,7 @@ export async function POST(request: NextRequest) {
         cspViolationHandler.handleViolationReport(enhancedReport)
 
         // Log successful processing
-        console.log('CSP violation report processed successfully', {
-            blockedURI: cspReport['blocked-uri'],
-            violatedDirective: cspReport['violated-directive'],
-            timestamp: new Date().toISOString(),
+        .toISOString(),
             userAgent: request.headers.get('user-agent')
         })
 
@@ -60,7 +57,7 @@ export async function POST(request: NextRequest) {
         })
 
     } catch (error) {
-        console.error('Error processing CSP violation report:', error)
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error processing CSP violation report:', error)
 
         return NextResponse.json({
             error: 'Internal server error',

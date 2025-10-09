@@ -87,19 +87,13 @@ export class InviteMonitoringService {
     }
   ): Promise<void> {
     try {
-      console.log(`[INVITE-MONITOR] Pre-population SUCCESS for invite ${inviteId}:`, {
-        inviteId,
-        gymId: details.gymId,
-        email: details.email,
-        createdRecords: details.createdRecords,
-        duration: `${details.duration}ms`,
-        timestamp: new Date().toISOString(),
+      .toISOString(),
       });
 
       // Store success metrics in database or external monitoring system
       // This could be extended to send to services like DataDog, New Relic, etc.
     } catch (error) {
-      console.error('[INVITE-MONITOR] Error logging pre-population success:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[INVITE-MONITOR] Error logging pre-population success:', error);
     }
   }
 
@@ -134,7 +128,7 @@ export class InviteMonitoringService {
         },
       };
 
-      console.error(`[INVITE-MONITOR] Pre-population FAILURE for invite ${inviteId}:`, {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[INVITE-MONITOR] Pre-population FAILURE for invite ${inviteId}:`, {
         ...failure,
         timestamp: failure.timestamp.toISOString(),
       });
@@ -142,7 +136,7 @@ export class InviteMonitoringService {
       // Check if this triggers any alerts
       await this.checkFailureRateAlert(ctx, details.gymId);
     } catch (error) {
-      console.error('[INVITE-MONITOR] Error logging pre-population failure:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[INVITE-MONITOR] Error logging pre-population failure:', error);
     }
   }
 
@@ -160,16 +154,11 @@ export class InviteMonitoringService {
     }
   ): Promise<void> {
     try {
-      console.log(`[INVITE-MONITOR] Invite acceptance SUCCESS for invite ${inviteId}:`, {
-        inviteId,
-        gymId: details.gymId,
-        email: details.email,
-        userId: details.userId,
-        acceptanceTime: `${Math.round(details.acceptanceTime / (1000 * 60 * 60))} hours`,
+      )} hours`,
         timestamp: new Date().toISOString(),
       });
     } catch (error) {
-      console.error('[INVITE-MONITOR] Error logging invite acceptance success:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[INVITE-MONITOR] Error logging invite acceptance success:', error);
     }
   }
 
@@ -200,12 +189,12 @@ export class InviteMonitoringService {
         },
       };
 
-      console.error(`[INVITE-MONITOR] Invite acceptance FAILURE for invite ${inviteId}:`, {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[INVITE-MONITOR] Invite acceptance FAILURE for invite ${inviteId}:`, {
         ...failure,
         timestamp: failure.timestamp.toISOString(),
       });
     } catch (error) {
-      console.error('[INVITE-MONITOR] Error logging invite acceptance failure:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[INVITE-MONITOR] Error logging invite acceptance failure:', error);
     }
   }
 
@@ -397,12 +386,11 @@ export class InviteMonitoringService {
 
       // Log alerts
       for (const alert of newAlerts) {
-        console.warn(`[INVITE-MONITOR] ALERT [${alert.severity}] ${alert.type}: ${alert.message}`, alert.details);
-      }
+        }
 
       return newAlerts;
     } catch (error) {
-      console.error('[INVITE-MONITOR] Error checking alerts:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[INVITE-MONITOR] Error checking alerts:', error);
       return [];
     }
   }
@@ -416,9 +404,9 @@ export class InviteMonitoringService {
       
       // This would need to be implemented with proper failure logging in the database
       // For now, we'll just log that we should check failure rates
-      console.log(`[INVITE-MONITOR] Should check failure rate for gym ${gymId} since ${oneHourAgo.toISOString()}`);
+      }`);
     } catch (error) {
-      console.error('[INVITE-MONITOR] Error checking failure rate alert:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[INVITE-MONITOR] Error checking failure rate alert:', error);
     }
   }
 
@@ -439,7 +427,6 @@ export class InviteMonitoringService {
     const alert = this.alerts.find(a => a.id === alertId);
     if (alert) {
       alert.resolved = true;
-      console.log(`[INVITE-MONITOR] Alert resolved: ${alertId}`);
       return true;
     }
     return false;
@@ -450,8 +437,7 @@ export class InviteMonitoringService {
    */
   public updateAlertThresholds(newThresholds: Partial<AlertThresholds>): void {
     this.alertThresholds = { ...this.alertThresholds, ...newThresholds };
-    console.log('[INVITE-MONITOR] Alert thresholds updated:', this.alertThresholds);
-  }
+    }
 
   /**
    * Get current alert thresholds

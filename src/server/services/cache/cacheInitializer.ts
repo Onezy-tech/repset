@@ -8,8 +8,6 @@ import { initializePermissionCache } from './permissionCache';
  */
 export async function initializeCacheSystem(): Promise<void> {
     try {
-        console.log('Initializing cache system...');
-
         // Initialize Redis connection with timeout
         const initPromise = initializePermissionCache();
         const timeoutPromise = new Promise((_, reject) =>
@@ -17,24 +15,15 @@ export async function initializeCacheSystem(): Promise<void> {
         );
 
         await Promise.race([initPromise, timeoutPromise]);
-        console.log('✓ Permission cache initialized');
-
         // Initialize cached permission service
         await initializeCachedPermissionService();
-        console.log('✓ Cached permission service initialized');
-
         // Initialize cache warming (this will start background processes)
         await initializeCacheWarming();
-        console.log('✓ Cache warming initialized');
-
-        console.log('Cache system initialization completed successfully');
-    } catch (error) {
-        console.error('Failed to initialize cache system:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to initialize cache system:', error);
 
         // Don't throw - the application should still work without cache
         // but log the error for monitoring
-        console.warn('Application will continue without caching. Performance may be degraded.');
-
         // Ensure the permission cache is marked as disconnected
         try {
             const { getPermissionCache } = await import('./permissionCache');
@@ -42,7 +31,7 @@ export async function initializeCacheSystem(): Promise<void> {
             // Force disconnect to ensure clean state
             await cache.disconnect();
         } catch (cleanupError) {
-            console.error('Error during cache cleanup:', cleanupError);
+            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during cache cleanup:', cleanupError);
         }
     }
 }
@@ -53,14 +42,11 @@ export async function initializeCacheSystem(): Promise<void> {
  */
 export async function shutdownCacheSystem(): Promise<void> {
     try {
-        console.log('Shutting down cache system...');
-
         const { cleanupPermissionCache } = await import('./permissionCache');
         await cleanupPermissionCache();
 
-        console.log('Cache system shutdown completed');
-    } catch (error) {
-        console.error('Error during cache system shutdown:', error);
+        } catch (error) {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during cache system shutdown:', error);
     }
 }
 

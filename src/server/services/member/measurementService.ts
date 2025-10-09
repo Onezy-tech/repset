@@ -194,8 +194,8 @@ export async function createMeasurement(
 
     return measurement;
   } catch (error) {
-    console.error("Error in createMeasurement:", error);
-    console.error("Error details:", {
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in createMeasurement:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error details:", {
       name: error instanceof Error ? error.name : 'Unknown',
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : 'No stack trace',
@@ -256,7 +256,7 @@ export async function getMeasurements(
 
     return measurements;
   } catch (error) {
-    console.error("Error in getMeasurements:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getMeasurements:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "Failed to fetch measurements",
@@ -297,7 +297,7 @@ export async function getLatestMeasurements(
 
     return measurements.filter(Boolean);
   } catch (error) {
-    console.error("Error in getLatestMeasurements:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getLatestMeasurements:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "Failed to fetch latest measurements",
@@ -346,7 +346,7 @@ export async function updateMeasurement(
 
     return measurement;
   } catch (error) {
-    console.error("Error in updateMeasurement:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in updateMeasurement:", error);
     if (error instanceof TRPCError) {
       throw error;
     }
@@ -389,7 +389,7 @@ export async function deleteMeasurement(
 
     return measurement;
   } catch (error) {
-    console.error("Error in deleteMeasurement:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in deleteMeasurement:", error);
     if (error instanceof TRPCError) {
       throw error;
     }
@@ -430,7 +430,7 @@ export async function getHeightAndWeight(
       } : null,
     };
   } catch (error) {
-    console.error("Error in getHeightAndWeight:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in getHeightAndWeight:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "Failed to fetch height and weight",
@@ -474,7 +474,7 @@ export async function saveHeightAndWeight(
 
     return results;
   } catch (error) {
-    console.error("Error in saveHeightAndWeight:", error);
+    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error in saveHeightAndWeight:", error);
     if (error instanceof TRPCError) {
       throw error;
     }

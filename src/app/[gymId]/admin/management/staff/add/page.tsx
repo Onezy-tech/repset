@@ -77,12 +77,11 @@ export default function AddStaffPage() {
   // 3) tRPC mutation to create an invite
   const invite = api.gym.staffInvites.createStaffInvite.useMutation({
     onSuccess: (data) => {
-      console.log("Invite success:", data);
       toast.success("Invite sent!");
       router.push(`/${gymId}/admin/invites/staff`);
     },
     onError: (err) => {
-      console.error("Invite error:", err);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Invite error:", err);
       const errorMessage = err.message || "Failed to send invitation";
 
       if (errorMessage.includes("already has access to the gym")) {
@@ -112,15 +111,6 @@ export default function AddStaffPage() {
       errs.salary = "Salary must be a positive number";
     }
 
-    console.log("Validation errors:", errs);
-    console.log("Validation input values:", {
-      name,
-      email,
-      phone,
-      startDate,
-      salary,
-    });
-
     setErrors(errs as typeof errors);
     return Object.keys(errs).length === 0;
   };
@@ -128,25 +118,12 @@ export default function AddStaffPage() {
   // 7) Submit handler
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted", {
-      name,
-      email,
-      phone,
-      role,
-      startDate,
-      salary,
-      adminProfile,
-    });
-
     const isValid = validate();
-
 
     if (!isValid || !adminProfile) {
 
       return;
     }
-
-
 
     // Create minimal employment details for backward compatibility
     const employmentDetails = {

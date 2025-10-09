@@ -38,8 +38,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
             // Check if dependency check function is available
             if (typeof checkMonitoringDependencies !== 'function') {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn(`[Monitoring] checkMonitoringDependencies function not available for ${componentName}`);
-                }
+                    }
                 setMonitoringHealthy(false);
                 setMonitoringInitialized(true);
                 return;
@@ -49,27 +48,17 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
 
             if (!dependencyCheck.available) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn(
-                        `[Monitoring] Missing dependencies for ${componentName}:`,
-                        dependencyCheck.missing
-                    );
-                    console.info('[Monitoring] Application will continue with fallback monitoring functions');
-                }
+                    }
                 updateMonitoringHealthy(false);
             }
 
             if (dependencyCheck.warnings.length > 0 && process.env.NODE_ENV === 'development') {
-                console.warn(
-                    `[Monitoring] Warnings for ${componentName}:`,
-                    dependencyCheck.warnings
-                );
-            }
+                }
 
             setMonitoringInitialized(true);
         } catch (error) {
             if (process.env.NODE_ENV === 'development') {
-                console.warn(`[Monitoring] Failed to check dependencies for ${componentName}:`, error);
-            }
+                }
             updateMonitoringHealthy(false);
             setMonitoringInitialized(true);
         }
@@ -83,21 +72,19 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
     const performanceTracking = rawPerformanceTracking || {
         trackUserAction: (action: string, metadata?: Record<string, any>) => {
             if (process.env.NODE_ENV === 'development') {
-                console.debug(`[Monitoring Fallback] trackUserAction: ${action}`, metadata);
-            }
+                }
         }
     };
 
     const clientPerformanceMonitoring = rawClientPerformanceMonitoring || {
         trackPageLoad: (pageName: string, loadTime: number) => {
             if (process.env.NODE_ENV === 'development') {
-                console.debug(`[Monitoring Fallback] trackPageLoad: ${pageName} (${loadTime}ms)`);
+                `);
             }
         },
         trackUserInteraction: (interaction: string, duration?: number) => {
             if (process.env.NODE_ENV === 'development') {
-                console.debug(`[Monitoring Fallback] trackUserInteraction: ${interaction}`, { duration });
-            }
+                }
         }
     };
 
@@ -113,8 +100,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 performanceTracking.trackUserAction(action, metadata);
             } catch (error) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn(`[Monitoring] Failed to track user action for ${componentName}:`, error);
-                }
+                    }
                 updateMonitoringHealthy(false);
             }
         };
@@ -128,8 +114,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 clientPerformanceMonitoring.trackPageLoad(pageName, loadTime);
             } catch (error) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn(`[Monitoring] Failed to track page load for ${componentName}:`, error);
-                }
+                    }
                 updateMonitoringHealthy(false);
             }
         };
@@ -143,8 +128,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 clientPerformanceMonitoring.trackUserInteraction(interaction, duration);
             } catch (error) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn(`[Monitoring] Failed to track user interaction for ${componentName}:`, error);
-                }
+                    }
                 updateMonitoringHealthy(false);
             }
         };
@@ -152,8 +136,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
         const trackExerciseInteraction = (exerciseId: string, exerciseName: string, action: string) => {
             if (!monitoringInitialized) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.debug(`[Monitoring] Skipping exercise interaction tracking - not initialized: ${action}`);
-                }
+                    }
                 return;
             }
 
@@ -167,16 +150,14 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                     } else if (action === 'unfavorite' && typeof trackExerciseFavorite === 'function') {
                         trackExerciseFavorite(exerciseId, exerciseName, userId, false);
                     } else if (process.env.NODE_ENV === 'development') {
-                        console.debug(`[Monitoring] User activity function not available for action: ${action}`);
-                    }
+                        }
                 }
 
                 // Always try to track the basic user action
                 safeTrackUserAction(action, { exerciseId, exerciseName });
             } catch (error) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn(`[Monitoring] Failed to track exercise interaction for ${componentName}:`, error);
-                }
+                    }
                 updateMonitoringHealthy(false);
             }
         };
@@ -184,8 +165,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
         const trackFilter = (filterType: string, filterValue: string, resultCount?: number) => {
             if (!monitoringInitialized) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.debug(`[Monitoring] Skipping filter tracking - not initialized: ${filterType}=${filterValue}`);
-                }
+                    }
                 return;
             }
 
@@ -199,15 +179,13 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                         resultCount
                     );
                 } else if (process.env.NODE_ENV === 'development' && userId && monitoringHealthy) {
-                    console.debug('[Monitoring] trackFilterApplication function not available');
-                }
+                    }
 
                 // Always try to track the basic user action
                 safeTrackUserAction('filter_applied', { filterType, filterValue, resultCount });
             } catch (error) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn(`[Monitoring] Failed to track filter for ${componentName}:`, error);
-                }
+                    }
                 updateMonitoringHealthy(false);
             }
         };
@@ -215,8 +193,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
         const trackSearch = (query: string, resultCount: number, duration?: number) => {
             if (!monitoringInitialized) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.debug(`[Monitoring] Skipping search tracking - not initialized: "${query}"`);
-                }
+                    }
                 return;
             }
 
@@ -225,15 +202,13 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 if (userId && monitoringHealthy && typeof trackSearchQuery === 'function') {
                     trackSearchQuery(query, resultCount, userId, duration);
                 } else if (process.env.NODE_ENV === 'development' && userId && monitoringHealthy) {
-                    console.debug('[Monitoring] trackSearchQuery function not available');
-                }
+                    }
 
                 // Always try to track the basic user action
                 safeTrackUserAction('search', { query, resultCount, duration });
             } catch (error) {
                 if (process.env.NODE_ENV === 'development') {
-                    console.warn(`[Monitoring] Failed to track search for ${componentName}:`, error);
-                }
+                    }
                 updateMonitoringHealthy(false);
             }
         };
@@ -263,8 +238,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 });
         } catch (error) {
             if (process.env.NODE_ENV === 'development') {
-                console.warn(`[Monitoring] Failed to create fallback functions for ${componentName}:`, error);
-            }
+                }
             // Ultimate fallback - basic no-op functions
             return {
                 trackUserAction: () => { },
@@ -285,8 +259,7 @@ export function useWorkoutMonitoring(componentName: string, userId?: string) {
                 : { ...monitoringFunctions, ...fallbackFunctions };
         } catch (error) {
             if (process.env.NODE_ENV === 'development') {
-                console.warn(`[Monitoring] Failed to create safe monitoring wrapper for ${componentName}:`, error);
-            }
+                }
             // Use fallback functions directly if wrapper creation fails
             return fallbackFunctions;
         }

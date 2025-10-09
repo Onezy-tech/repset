@@ -104,7 +104,7 @@ export function useWhatsAppError(): WhatsAppErrorHandler {
         }
 
         // Log error for debugging
-        console.error('WhatsApp Error:', {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp Error:', {
             error: error.message,
             code: error instanceof WhatsAppError ? error.code : 'UNKNOWN',
             operation,
@@ -133,11 +133,7 @@ export function useWhatsAppError(): WhatsAppErrorHandler {
         }
 
         // Log detailed results for debugging
-        console.log('WhatsApp Bulk Operation Results:', {
-            totalSent: results.totalSent,
-            totalFailed: results.totalFailed,
-            details: formatted.details,
-            timestamp: new Date().toISOString()
+        .toISOString()
         });
     }, [success, warning, showToast]);
 
@@ -218,7 +214,7 @@ export function useWhatsAppOperation<T = any>() {
                     delay = Math.min(1000 * Math.pow(2, attempt), 10000);
                 }
 
-                console.warn(`WhatsApp operation failed, retrying in ${delay}ms (attempt ${attempt + 1}/${maxRetries}):`, lastError.message);
+                :`, lastError.message);
 
                 // Wait before retrying
                 await new Promise(resolve => setTimeout(resolve, delay));

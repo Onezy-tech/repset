@@ -175,7 +175,7 @@ export class RegistrationErrorHandler {
         returnUrl: window.location.pathname,
       });
     } catch (authError) {
-      console.error('Failed to initiate auth flow:', authError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to initiate auth flow:', authError);
 
       // Fallback to manual preservation and redirect
       FormStateManager.preserveForAuth(formData);
@@ -348,7 +348,7 @@ export class RegistrationErrorHandler {
 
       sessionStorage.setItem(ERROR_STORAGE_KEY, JSON.stringify(recentErrors));
     } catch (storageError) {
-      console.error('Failed to store error:', storageError);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to store error:', storageError);
     }
   }
 
@@ -371,7 +371,7 @@ export class RegistrationErrorHandler {
     try {
       sessionStorage.removeItem(ERROR_STORAGE_KEY);
     } catch (error) {
-      console.error('Failed to clear stored errors:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to clear stored errors:', error);
     }
   }
 

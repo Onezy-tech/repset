@@ -227,18 +227,12 @@ export const subscriptionRouter = router({
     }
 
     const startTime = Date.now();
-    console.log('getMy subscription endpoint called', { userId: ctx.user.id });
-    
     try {
       const adminProfile = await ctx.prisma.adminProfile.findUnique({
         where: { userId: ctx.user.id },
       });
 
-      console.log('AdminProfile lookup completed', { 
-        userId: ctx.user.id, 
-        adminProfileFound: !!adminProfile,
-        adminProfileId: adminProfile?.id,
-        elapsed: Date.now() - startTime
+      - startTime
       });
 
       if (!adminProfile) {
@@ -257,7 +251,6 @@ export const subscriptionRouter = router({
           cacheKey,
           async () => {
             // Fallback function - direct database query
-            console.log('Cache miss, querying database for subscription', { adminProfileId: adminProfile.id });
             return await getPlatformSubscriptionByAdminId(ctx, adminProfile.id);
           },
           300 // 5 minutes TTL for subscription data
@@ -265,18 +258,10 @@ export const subscriptionRouter = router({
 
         // Log cache performance for monitoring
         if (result.fromCache) {
-          console.log('Platform subscription served from cache', {
-            adminProfileId: adminProfile.id,
-            cacheKey,
-            latency: result.latency,
-            totalElapsed: Date.now() - startTime
+          - startTime
           });
         } else if (result.fromFallback) {
-          console.log('Platform subscription served from database fallback', {
-            adminProfileId: adminProfile.id,
-            cacheKey,
-            latency: result.latency,
-            totalElapsed: Date.now() - startTime,
+          - startTime,
             redisAvailable: cacheService.isCacheAvailable()
           });
         }
@@ -288,7 +273,7 @@ export const subscriptionRouter = router({
 
       } catch (error) {
         // Enhanced error handling for Redis failures
-        console.error('Platform subscription query failed', {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Platform subscription query failed', {
           adminProfileId: adminProfile.id,
           error: error instanceof Error ? error.message : 'Unknown error',
           totalElapsed: Date.now() - startTime,
@@ -299,9 +284,7 @@ export const subscriptionRouter = router({
         try {
           const subscription = await getPlatformSubscriptionByAdminId(ctx, adminProfile.id);
 
-          console.warn('Platform subscription served via direct database query after cache failure', {
-            adminProfileId: adminProfile.id,
-            totalElapsed: Date.now() - startTime
+          - startTime
           });
 
           return {
@@ -309,7 +292,7 @@ export const subscriptionRouter = router({
             data: subscription,
           } as ApiResponse<typeof subscription>;
         } catch (dbError) {
-          console.error('Database fallback also failed for platform subscription', {
+          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Database fallback also failed for platform subscription', {
             adminProfileId: adminProfile.id,
             totalElapsed: Date.now() - startTime,
             dbError: dbError instanceof Error ? dbError.message : 'Unknown database error'
@@ -322,7 +305,7 @@ export const subscriptionRouter = router({
         }
       }
     } catch (outerError) {
-      console.error('Platform subscription endpoint error', {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Platform subscription endpoint error', {
         userId: ctx.user.id,
         error: outerError instanceof Error ? outerError.message : 'Unknown error',
         totalElapsed: Date.now() - startTime
@@ -1019,8 +1002,6 @@ export const subscriptionRouter = router({
       }
     }),
 
-
-
   // Trial management endpoints
   startTrial: protectedProcedure
     .input(
@@ -1347,17 +1328,7 @@ export const subscriptionRouter = router({
 
       // Log cache performance for monitoring
       if (result.fromCache) {
-        console.log('Platform subscription details served from cache', {
-          adminProfileId: adminProfile.id,
-          cacheKey,
-          latency: result.latency
-        });
-      } else if (result.fromFallback) {
-        console.log('Platform subscription details served from database fallback', {
-          adminProfileId: adminProfile.id,
-          cacheKey,
-          latency: result.latency,
-          redisAvailable: cacheService.isCacheAvailable()
+        } else if (result.fromFallback) {
         });
       }
 
@@ -1368,7 +1339,7 @@ export const subscriptionRouter = router({
 
     } catch (error) {
       // Enhanced error handling for Redis failures
-      console.error('Platform subscription details query failed', {
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Platform subscription details query failed', {
         adminProfileId: adminProfile.id,
         error: error instanceof Error ? error.message : 'Unknown error',
         cacheAvailable: cacheService.isCacheAvailable()
@@ -1423,16 +1394,12 @@ export const subscriptionRouter = router({
           })),
         };
 
-        console.warn('Platform subscription details served via direct database query after cache failure', {
-          adminProfileId: adminProfile.id
-        });
-
         return {
           success: true,
           data: subscriptionDetails,
         } as ApiResponse<typeof subscriptionDetails>;
       } catch (dbError) {
-        console.error('Database fallback also failed for platform subscription details', {
+        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Database fallback also failed for platform subscription details', {
           adminProfileId: adminProfile.id,
           dbError: dbError instanceof Error ? dbError.message : 'Unknown database error'
         });
@@ -1877,6 +1844,5 @@ export const subscriptionRouter = router({
       totalGyms: number;
     }>;
   }),
-
 
 });

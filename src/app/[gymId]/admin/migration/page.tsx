@@ -41,7 +41,7 @@ export default function MigrationPage() {
       setCurrentStep(2);
       toast.success('Migration request created! Now upload your files.');
     } catch (error) {
-      console.error('Error creating migration request:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error creating migration request:', error);
       toast.error('Failed to create migration request. Please try again.');
     }
   };
@@ -74,7 +74,7 @@ export default function MigrationPage() {
       setCurrentStep(3);
       toast.success('Files uploaded successfully!');
     } catch (error) {
-      console.error('Error adding files:', error);
+      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error adding files:', error);
       toast.error('Failed to save file information. Please try again.');
     }
   };
@@ -95,7 +95,6 @@ export default function MigrationPage() {
     { number: 2, title: 'Upload Data', description: 'Upload your existing data files' },
     { number: 3, title: 'Submit Request', description: 'Submit for superadmin review' }
   ];
-
 
   return (
 

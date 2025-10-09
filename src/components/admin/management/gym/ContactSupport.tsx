@@ -7,8 +7,7 @@ import { MessageCircle, Phone, Mail } from "lucide-react";
 export const ContactSupport: React.FC = () => {
   const handleCreateTicket = () => {
     // TODO: Implement ticket creation logic
-    console.log("Creating support ticket...");
-  };
+    };
 
   return (
     <Card className="bg-white shadow-md p-0 pb-4">
