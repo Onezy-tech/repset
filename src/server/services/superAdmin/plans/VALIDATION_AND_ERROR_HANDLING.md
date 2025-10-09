@@ -135,6 +135,13 @@ const createPlatformPlanSchema = z.object({
   gymLimit: z.number()
     .int("Gym limit must be a whole number")
     .min(1, "Gym limit must be at least 1"),
+  tier: z.number()
+    .int("Tier must be a whole number")
+    .min(1, "Tier must be at least 1")
+    .max(10, "Tier cannot exceed 10"),
+  autoInitializeFeatures: z.boolean()
+    .default(true)
+    .optional(),
   // ... other fields
 });
 ```
@@ -178,8 +185,10 @@ const result = await createPlatformPlan(ctx, {
   duration: 30,
   trialDuration: 7,
   gymLimit: 10,
+  tier: 2,
   features: ["feature1", "feature2"],
-  status: PlatformPlanStatus.ACTIVE
+  status: PlatformPlanStatus.ACTIVE,
+  autoInitializeFeatures: true
 });
 
 // Invalid input - will throw validation error
@@ -188,6 +197,7 @@ const result = await createPlatformPlan(ctx, {
   price: -10, // Negative price
   trialDuration: -5, // Negative trial duration
   gymLimit: 0, // Below minimum
+  tier: 0, // Below minimum tier
 });
 ```
 

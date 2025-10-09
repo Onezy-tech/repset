@@ -3,8 +3,6 @@
  * This file is imported when the server starts to set up background jobs and services
  */
 
-import { setupPairCodeCleanupCron } from './cron/pairCodeCleanupCron';
-
 let initialized = false;
 
 export function initializeServer() {
@@ -15,9 +13,8 @@ export function initializeServer() {
     console.log('🚀 Initializing server background services...');
 
     try {
-        // Initialize cron jobs
-        setupPairCodeCleanupCron();
-
+        // Initialize other services here as needed
+        
         initialized = true;
         console.log('✅ Server initialization completed successfully');
     } catch (error) {

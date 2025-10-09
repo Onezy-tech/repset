@@ -1,7 +1,8 @@
+import { razorpayService } from "@/lib/services/razorpay";
 import { PlatformPlan, PlatformPlanStatus, PrismaClient } from "@prisma/client";
 import { Decimal } from "@prisma/client/runtime/library";
 import { TRPCError } from "@trpc/server";
-import { razorpayService } from "@/lib/services/razorpay";
+import { FeatureManagementService } from "../features/featureManagementService";
 import {
     PlatformPlanError,
     createAuthorizationError,
@@ -19,6 +20,7 @@ function validatePlatformPlanInput(input: {
     duration: number;
     trialDuration?: number;
     gymLimit: number;
+    tier: number;
     features?: string[];
     status?: PlatformPlanStatus;
 }): void {
@@ -95,6 +97,19 @@ function validatePlatformPlanInput(input: {
         throw createValidationError('gymLimit', 'Gym limit cannot exceed 10,000');
     }
 
+    // Validate tier
+    if (typeof input.tier !== 'number' || !Number.isInteger(input.tier)) {
+        throw createValidationError('tier', 'Tier must be a whole number');
+    }
+
+    if (input.tier < 1) {
+        throw createValidationError('tier', 'Tier must be at least 1');
+    }
+
+    if (input.tier > 10) {
+        throw createValidationError('tier', 'Tier cannot exceed 10');
+    }
+
     // Validate status enum
     if (input.status && !Object.values(PlatformPlanStatus).includes(input.status)) {
         throw createValidationError('status', 'Invalid status value. Must be ACTIVE or INACTIVE');
@@ -146,8 +161,10 @@ export async function createPlatformPlan(
         duration: number;
         trialDuration?: number;
         gymLimit: number;
+        tier: number;
         features?: string[];
         status?: PlatformPlanStatus;
+        autoInitializeFeatures?: boolean;
     }
 ): Promise<PlatformPlan> {
     const { prisma, user } = ctx;
@@ -232,6 +249,7 @@ export async function createPlatformPlan(
                 duration: input.duration,
                 trialDuration: input.trialDuration ?? 0,
                 gymLimit: input.gymLimit,
+                tier: input.tier,
                 features: input.features ?? [],
                 status: input.status ?? PlatformPlanStatus.ACTIVE,
             },
@@ -252,6 +270,22 @@ export async function createPlatformPlan(
         });
     }
 
+    // Initialize features for the plan if requested (default: true)
+    const shouldInitializeFeatures = input.autoInitializeFeatures !== false;
+    let finalPlan = plan;
+
+    if (shouldInitializeFeatures && user) {
+        try {
+            const featureService = new FeatureManagementService(prisma, user.id);
+            await featureService.initializePlanFeatures(plan.id);
+            console.log(`✅ Features initialized for plan: ${plan.name} (ID: ${plan.id})`);
+        } catch (featureError) {
+            // Log feature initialization error but don't fail plan creation
+            console.error('Failed to initialize features for plan:', featureError);
+            console.warn(`Plan ${plan.id} created successfully but feature initialization failed`);
+        }
+    }
+
     // Attempt to create Razorpay plan and update the platform plan
     try {
         const razorpayPlan = await razorpayService.createPlan({
@@ -267,28 +301,23 @@ export async function createPlatformPlan(
 
         // Update platform plan with Razorpay plan ID
         try {
-            const updatedPlan = await prisma.platformPlan.update({
+            finalPlan = await prisma.platformPlan.update({
                 where: { id: plan.id },
                 data: { razorpayPlanId: razorpayPlan.id },
             });
-
-            return updatedPlan;
         } catch (updateError: any) {
             // Log update error but continue with original plan
             console.error('Failed to update platform plan with Razorpay ID:', updateError);
 
             // If update fails, log the Razorpay plan ID for manual reconciliation
             console.warn(`Razorpay plan created (ID: ${razorpayPlan.id}) but failed to update platform plan ${plan.id}`);
-
-            return plan;
         }
 
     } catch (razorpayError) {
         // Log Razorpay error but don't fail the platform plan creation
         console.error('Failed to create Razorpay plan:', razorpayError);
         console.info(`Platform plan ${plan.id} created successfully without Razorpay integration`);
-
-        // Return the platform plan even if Razorpay integration fails
-        return plan;
     }
+
+    return finalPlan;
 }

@@ -25,30 +25,29 @@ const getRecentActivitiesSchema = z.object({
 
 export const superAdminAnalyticsRouter = router({
   // Get platform statistics
-  getPlatformStats: superAdminProcedure.query(async ({ ctx }) => {
+  getPlatformStats: superAdminProcedure
+    .query(async () => {
+      try {
+        const stats = await getPlatformStats();
 
-    try {
-      const stats = await getPlatformStats();
-
-      return {
-        success: true,
-        data: stats,
-        message: "Platform statistics fetched successfully",
-      };
-    } catch (error) {
-      console.error("Error in getPlatformStats:", error);
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Failed to fetch platform statistics",
-      });
-    }
-  }),
+        return {
+          success: true,
+          data: stats,
+          message: "Platform statistics fetched successfully",
+        };
+      } catch (error) {
+        console.error("Error in getPlatformStats:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to fetch platform statistics",
+        });
+      }
+    }),
 
   // Get revenue analytics
   getRevenueAnalytics: superAdminProcedure
     .input(getRevenueAnalyticsSchema)
-    .query(async ({ ctx, input }) => {
-
+    .query(async ({ input }) => {
       try {
         const analytics = await getRevenueAnalytics(input.days);
 
@@ -69,8 +68,7 @@ export const superAdminAnalyticsRouter = router({
   // Get user growth analytics
   getUserGrowthAnalytics: superAdminProcedure
     .input(getUserGrowthAnalyticsSchema)
-    .query(async ({ ctx, input }) => {
-
+    .query(async ({ input }) => {
       try {
         const analytics = await getUserGrowthAnalytics(input.days);
 
@@ -91,8 +89,7 @@ export const superAdminAnalyticsRouter = router({
   // Get recent activities
   getRecentActivities: superAdminProcedure
     .input(getRecentActivitiesSchema)
-    .query(async ({ ctx, input }) => {
-
+    .query(async ({ input }) => {
       try {
         const activities = await getRecentActivities(input.limit);
 

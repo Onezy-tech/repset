@@ -24,7 +24,6 @@ export const DEFAULT_TIMEOUT_CONFIG: TimeoutConfig = {
         'gym.checkAccess': 8000,
         'gym.create.createMinimal': 30000, // 30 seconds for gym creation (includes DB transaction + email)
         'gym.create.create': 35000, // 35 seconds for full gym creation
-        'gym.pairCode.getPairCode': 30000, // 30 seconds for pair code generation
         'gym.attendanceStats': 25000, // 25 seconds for attendance stats
         'gym.invites.getAll': 15000, // 15 seconds for invites
         'gym.my.getMyGyms': 12000, // 12 seconds for user's gyms

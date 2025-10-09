@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { Crown, Sparkles, Zap } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 interface SidebarSubscriptionAlertProps {
     gymId?: string;
@@ -14,7 +15,20 @@ interface SidebarSubscriptionAlertProps {
 }
 
 export function SidebarSubscriptionAlert({ gymId, collapsed }: SidebarSubscriptionAlertProps) {
-    const subscriptionStatus = useSubscriptionStatus({ enabled: true });
+    const pathname = usePathname();
+
+    // Determine if this is a superadmin route
+    const isSuperAdmin = pathname?.startsWith('/superadmin');
+
+    // Always call hooks first, then do conditional logic
+    const subscriptionStatus = useSubscriptionStatus({
+        enabled: !isSuperAdmin
+    });
+
+    // Don't show subscription alerts for superadmin users
+    if (isSuperAdmin) {
+        return null;
+    }
 
     if (!subscriptionStatus.hasSubscription ||
         subscriptionStatus.urgencyLevel === "none" ||

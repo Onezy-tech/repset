@@ -152,12 +152,15 @@ export class OpenAIMetricsAggregator {
                 this.snapshots = this.snapshots.slice(-this.maxSnapshots);
             }
 
-            logger.debug('Metrics snapshot collected', {
-                timestamp: snapshot.timestamp.toISOString(),
-                totalRequests: metrics.totalRequests,
-                errorRate: snapshot.systemHealth.errorRate,
-                averageResponseTime: snapshot.systemHealth.averageResponseTime,
-            });
+            // Only log metrics if there are requests or errors to report
+            if (metrics.totalRequests > 0 || snapshot.systemHealth.errorRate > 0) {
+                logger.debug('Metrics snapshot collected', {
+                    timestamp: snapshot.timestamp.toISOString(),
+                    totalRequests: metrics.totalRequests,
+                    errorRate: snapshot.systemHealth.errorRate,
+                    averageResponseTime: snapshot.systemHealth.averageResponseTime,
+                });
+            }
 
         } catch (error) {
             logger.error('Failed to collect metrics snapshot', error);

@@ -1,16 +1,17 @@
-import { router, protectedProcedure } from "../../trpc";
-import { TRPCError } from "@trpc/server";
-import { z } from "zod";
-import { ApiResponse } from "@/types/types";
 import {
   createMeasurement,
-  getMeasurements,
-  getLatestMeasurements,
-  updateMeasurement,
   deleteMeasurement,
   getHeightAndWeight,
+  getLatestMeasurements,
+  getMeasurements,
   saveHeightAndWeight,
+  updateMeasurement,
 } from "@/server/services/member/measurementService";
+import { ApiResponse } from "@/types/types";
+import { PermissionLevel } from "@prisma/client";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { featureGuards, protectedProcedure, router } from "../../trpc";
 
 /**
  * Input validation schemas
@@ -83,6 +84,7 @@ export const memberMeasurementsRouter = router({
    * Create a new measurement entry
    */
   create: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(createMeasurementInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -115,6 +117,7 @@ export const memberMeasurementsRouter = router({
    * Get measurements for a member profile
    */
   getMeasurements: protectedProcedure
+    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getMeasurementsInput)
     .query(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -159,9 +162,17 @@ export const memberMeasurementsRouter = router({
    * Get the latest measurement for each type
    */
   getLatest: protectedProcedure
+    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getLatestMeasurementsInput)
     .query(async ({ ctx, input }) => {
+      console.log("🔍 getLatest measurements called with:", {
+        userId: ctx.user?.id,
+        memberProfileId: input.memberProfileId,
+        typeCodes: input.typeCodes
+      });
+
       if (!ctx.user) {
+        console.error("❌ No user in context for getLatest measurements");
         throw new TRPCError({
           code: "UNAUTHORIZED",
           message: "Authentication required",
@@ -175,13 +186,15 @@ export const memberMeasurementsRouter = router({
           input.typeCodes
         );
 
+        console.log("✅ getLatest measurements successful:", measurements.length, "measurements found");
+
         return {
           success: true,
           data: { measurements },
           message: "Latest measurements fetched successfully",
         } as ApiResponse<{ measurements: typeof measurements }>;
       } catch (error) {
-        console.error("Error in getLatest measurements:", error);
+        console.error("❌ Error in getLatest measurements:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -195,6 +208,7 @@ export const memberMeasurementsRouter = router({
    * Update a measurement entry
    */
   update: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(updateMeasurementInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -228,6 +242,7 @@ export const memberMeasurementsRouter = router({
    * Delete a measurement entry (soft delete)
    */
   delete: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(deleteMeasurementInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -260,6 +275,7 @@ export const memberMeasurementsRouter = router({
    * Get height and weight measurements
    */
   getHeightWeight: protectedProcedure
+    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getHeightWeightInput)
     .query(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -292,6 +308,7 @@ export const memberMeasurementsRouter = router({
    * Save height and weight measurements
    */
   saveHeightWeight: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(saveHeightWeightInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -325,6 +342,7 @@ export const memberMeasurementsRouter = router({
    * Create multiple measurements at once (for bulk entry like from measurement form)
    */
   createBulk: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(bulkCreateMeasurementsInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -336,7 +354,7 @@ export const memberMeasurementsRouter = router({
 
       try {
         const { memberProfileId, measurements, recordedAt } = input;
-        
+
         // Create all measurements
         const createdMeasurements = await Promise.all(
           measurements.map((measurement) =>
@@ -371,6 +389,7 @@ export const memberMeasurementsRouter = router({
    * Get measurement statistics for dashboard/charts
    */
   getStats: protectedProcedure
+    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(z.object({
       memberProfileId: z.string().min(1),
       typeCodes: z.array(z.string()).optional(),
@@ -428,22 +447,22 @@ export const memberMeasurementsRouter = router({
               trend: 'stable' as const,
             };
           }
-          
+
           acc[typeCode].measurements.push({
             value: measurement.value.toNumber(),
             date: measurement.recordedAt.toISOString(),
           });
-          
+
           return acc;
         }, {} as Record<string, any>);
 
         // Calculate latest, previous, and trend for each type
         Object.values(statsByType).forEach((stat: any) => {
           if (stat.measurements.length > 0) {
-            const sortedMeasurements = stat.measurements.sort((a: any, b: any) => 
+            const sortedMeasurements = stat.measurements.sort((a: any, b: any) =>
               new Date(b.date).getTime() - new Date(a.date).getTime()
             );
-            
+
             stat.latest = sortedMeasurements[0];
             if (sortedMeasurements.length > 1) {
               stat.previous = sortedMeasurements[1];

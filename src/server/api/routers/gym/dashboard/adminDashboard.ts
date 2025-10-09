@@ -1,6 +1,6 @@
+import { featureGuards, gymProcedure, router } from "@/server/api/trpc";
 import { z } from "zod";
 import { getActivityFeed, getAdminKPIs, getChartData } from "../../../../services/gym/dashboard";
-import { gymProcedure, router } from "../../../trpc";
 import { getEnhancedKPIs } from "../../../../services/gym/dashboard/enhancedKPIs";
 
 /**
@@ -46,6 +46,7 @@ export const adminDashboardRouter = router({
      * Returns key performance indicators for the specified gym
      */
     getKPIs: gymProcedure
+        .use(featureGuards.basicAnalytics())
         .input(getKPIsSchema)
         .query(async ({ ctx, input }) => {
             // Map tRPC context to ServiceContext
@@ -65,6 +66,7 @@ export const adminDashboardRouter = router({
      * Returns chart data for the specified gym, chart type, and time range
      */
     getChartData: gymProcedure
+        .use(featureGuards.advancedAnalytics())
         .input(getChartDataSchema)
         .query(async ({ ctx, input }) => {
             // Map tRPC context to ServiceContext
@@ -110,6 +112,7 @@ export const adminDashboardRouter = router({
      * Returns enhanced KPIs with revenue comparison and discount analytics
      */
     getEnhancedKPIs: gymProcedure
+        .use(featureGuards.advancedAnalytics())
         .input(getEnhancedKPIsSchema)
         .query(async ({ ctx, input }) => {
             // Map tRPC context to ServiceContext

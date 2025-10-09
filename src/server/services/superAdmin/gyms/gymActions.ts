@@ -58,10 +58,8 @@ export async function updateGymStatus(data: UpdateGymStatusData) {
 
     // Log the action (you might want to create an audit log table)
     console.log(
-      `Gym ${
-        gym.name
-      } status changed to ${status} by admin ${adminId}. Reason: ${
-        reason || "No reason provided"
+      `Gym ${gym.name
+      } status changed to ${status} by admin ${adminId}. Reason: ${reason || "No reason provided"
       }`
     );
 
@@ -115,8 +113,7 @@ export async function deleteGym(data: DeleteGymData) {
 
     // Log the action
     console.log(
-      `Gym ${gym.name} deleted by admin ${adminId}. Reason: ${
-        reason || "No reason provided"
+      `Gym ${gym.name} deleted by admin ${adminId}. Reason: ${reason || "No reason provided"
       }`
     );
 
@@ -176,13 +173,13 @@ export async function getGymDetails(gymId: string) {
             },
           },
         },
-        classes: {
-          where: {
-            startTime: {
-              gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // Last 30 days
-            },
-          },
-        },
+        // classes: { // Disabled - model doesn't exist
+        //   where: {
+        //     startTime: {
+        //       gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // Last 30 days
+        //     },
+        //   },
+        // },
         GymPlan: true,
         // amenities: true, // Using amenitiesJson instead
 
@@ -190,7 +187,6 @@ export async function getGymDetails(gymId: string) {
         _count: {
           select: {
             userRoles: true,
-            classes: true,
             GymPlan: true,
           },
         },
@@ -243,16 +239,8 @@ export async function getGymDetails(gymId: string) {
             role: true,
           },
         }),
-        // Class statistics
-        prisma.class.aggregate({
-          where: {
-            gymId,
-            startTime: {
-              gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-            },
-          },
-          _count: true,
-        }),
+        // Class statistics - temporarily disabled as class model doesn't exist
+        Promise.resolve({ _count: 0 }),
       ]);
 
     // Parse amenitiesJson into amenities array and remove amenitiesJson from response

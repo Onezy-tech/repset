@@ -33,12 +33,19 @@ const createPlatformPlanSchema = z.object({
         .int("Gym limit must be a whole number")
         .min(1, "Gym limit must be at least 1")
         .max(10000, "Gym limit cannot exceed 10,000"),
+    tier: z.number()
+        .int("Tier must be a whole number")
+        .min(1, "Tier must be at least 1")
+        .max(10, "Tier cannot exceed 10"),
     features: z.array(z.string().min(1, "Feature cannot be empty"))
         .default([])
         .refine(features => features.length <= 50, "Cannot have more than 50 features"),
     status: z.nativeEnum(PlatformPlanStatus, {
         errorMap: () => ({ message: "Status must be either ACTIVE or INACTIVE" })
     }).default(PlatformPlanStatus.ACTIVE),
+    autoInitializeFeatures: z.boolean()
+        .default(true)
+        .optional(),
 });
 
 export const createPlatfromPlanRouter = router({

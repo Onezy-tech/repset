@@ -1,25 +1,27 @@
 import { PrismaClient } from "@prisma/client";
 
 export async function findPlatformPlans(ctx: { prisma: PrismaClient }) {
+    // Optimize query by only fetching count, not all subscription data
     const plans = await ctx.prisma.platformPlan.findMany({
         orderBy: { price: "asc" },
         include: {
-            subscriptions: { select: { id: true } },
             _count: {
-                select: { subscriptions: true },
+                select: {
+                    subscriptions: {
+                        where: {
+                            status: "ACTIVE" // Only count active subscriptions
+                        }
+                    }
+                },
             },
         },
     });
 
-
+    // Calculate metrics more efficiently
     const plansWithMetrics = plans.map((plan: any) => {
         const activeSubscriptions = plan._count.subscriptions;
-        const totalRevenue = plan.subscriptions.length * plan.price.toNumber();
-
-        const isPopular =
-            plans.length > 0 &&
-            activeSubscriptions ===
-            Math.max(...plans.map((p: any) => p._count.subscriptions));
+        // Calculate revenue based on active subscriptions only
+        const totalRevenue = activeSubscriptions * plan.price.toNumber();
 
         return {
             id: plan.id,
@@ -29,13 +31,23 @@ export async function findPlatformPlans(ctx: { prisma: PrismaClient }) {
             trialDuration: plan.trialDuration,
             description: plan.description,
             gymLimit: plan.gymLimit,
+            tier: plan.tier,
             features: plan.features,
             razorpayPlanId: plan.razorpayPlanId,
             status: plan.status,
             activeSubscriptions,
             totalRevenue,
-            isPopular,
+            isPopular: false, // Will be calculated after all plans are loaded
         };
-    }); return plansWithMetrics;
+    });
 
+    // Calculate which plan is most popular after all data is loaded
+    if (plansWithMetrics.length > 0) {
+        const maxSubscriptions = Math.max(...plansWithMetrics.map(p => p.activeSubscriptions));
+        plansWithMetrics.forEach(plan => {
+            plan.isPopular = plan.activeSubscriptions === maxSubscriptions && maxSubscriptions > 0;
+        });
+    }
+
+    return plansWithMetrics;
 }

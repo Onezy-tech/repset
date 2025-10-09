@@ -110,6 +110,18 @@ export default function MigrationRequestDetailsPage() {
   // Get request details from API
   const { data: request, isLoading, error } = api.migration.getById.useQuery({ id: requestId });
 
+  // Extract data from parsedData for easier access
+  const requestData = request ? {
+    ...request,
+    priority: (request.parsedData as any)?.priority || 'NORMAL',
+    previousSoftwareName: (request.parsedData as any)?.previousSoftwareName,
+    expectedMemberCount: (request.parsedData as any)?.expectedMemberCount,
+    expectedPlanCount: (request.parsedData as any)?.expectedPlanCount,
+    additionalNotes: (request.parsedData as any)?.additionalNotes,
+    uploadedFiles: (request.parsedData as any)?.files || [],
+    dataDescription: (request.parsedData as any)?.description
+  } : null;
+
   if (isLoading) {
     return (
 
@@ -124,7 +136,7 @@ export default function MigrationRequestDetailsPage() {
     );
   }
 
-  if (!request) {
+  if (!requestData) {
     return (
 
       <div className="min-h-screen bg-gray-950 p-6">
@@ -211,17 +223,17 @@ export default function MigrationRequestDetailsPage() {
                 <i className="ri-database-2-line text-red-400 text-xl"></i>
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-white">{request.title}</h1>
+                <h1 className="text-2xl font-bold text-white">{requestData.title}</h1>
                 <p className="text-gray-400">Migration Request Details</p>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-4">
-            <StatusBadge status={request.status} />
-            <PriorityBadge priority={request.priority} />
+            <StatusBadge status={requestData.status} />
+            <PriorityBadge priority={requestData.priority} />
             <span className="text-gray-400 text-sm">
-              Created {formatDate(request.createdAt)}
+              Created {formatDate(requestData.createdAt)}
             </span>
           </div>
         </div>
@@ -236,37 +248,32 @@ export default function MigrationRequestDetailsPage() {
               <div className="grid grid-cols-2 gap-6 mb-6">
                 <div>
                   <h3 className="text-sm font-medium text-gray-300 mb-2">Previous Software</h3>
-                  <p className="text-white">{request.previousSoftwareName || 'Not specified'}</p>
+                  <p className="text-white">{requestData.previousSoftwareName || 'Not specified'}</p>
                 </div>
                 <div>
                   <h3 className="text-sm font-medium text-gray-300 mb-2">Estimated Members</h3>
-                  <p className="text-white">{request.expectedMemberCount?.toLocaleString() || 'Not specified'}</p>
+                  <p className="text-white">{requestData.expectedMemberCount?.toLocaleString() || 'Not specified'}</p>
                 </div>
                 <div>
                   <h3 className="text-sm font-medium text-gray-300 mb-2">Membership Plans</h3>
-                  <p className="text-white">{request.expectedPlanCount || 'Not specified'}</p>
+                  <p className="text-white">{requestData.expectedPlanCount || 'Not specified'}</p>
                 </div>
                 <div>
                   <h3 className="text-sm font-medium text-gray-300 mb-2">Files Uploaded</h3>
-                  <p className="text-white">{request.uploadedFiles?.length || 0}</p>
+                  <p className="text-white">{requestData.uploadedFiles?.length || 0}</p>
                 </div>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-sm font-medium text-gray-300 mb-2">Description</h3>
-                  <p className="text-gray-400">{request.description}</p>
-                </div>
-
-                <div>
                   <h3 className="text-sm font-medium text-gray-300 mb-2">Data to be Migrated</h3>
-                  <p className="text-gray-400">{request.description || 'No description provided'}</p>
+                  <p className="text-gray-400">{requestData.dataDescription || 'No description provided'}</p>
                 </div>
 
-                {request.additionalNotes && (
+                {requestData.additionalNotes && (
                   <div>
                     <h3 className="text-sm font-medium text-gray-300 mb-2">Additional Notes</h3>
-                    <p className="text-gray-400">{request.additionalNotes}</p>
+                    <p className="text-gray-400">{requestData.additionalNotes}</p>
                   </div>
                 )}
               </div>
@@ -274,11 +281,11 @@ export default function MigrationRequestDetailsPage() {
 
             {/* Uploaded Files */}
             <div className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 p-6">
-              <h2 className="text-lg font-semibold text-white mb-4">Uploaded Files ({request.uploadedFiles?.length || 0})</h2>
+              <h2 className="text-lg font-semibold text-white mb-4">Uploaded Files ({requestData.uploadedFiles?.length || 0})</h2>
 
               <div className="space-y-3">
-                {request.uploadedFiles?.map((file) => (
-                  <div key={file.id} className="bg-gray-800/50 rounded-lg p-4 flex items-center justify-between">
+                {requestData.uploadedFiles?.map((file: any, index: number) => (
+                  <div key={index} className="bg-gray-800/50 rounded-lg p-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center">
                         <i className={`${getFileIcon(file.fileType)} text-gray-400`}></i>
@@ -287,7 +294,7 @@ export default function MigrationRequestDetailsPage() {
                         <div className="text-white font-medium">{file.originalFileName}</div>
                         <div className="text-sm text-gray-400">{file.description}</div>
                         <div className="text-xs text-gray-500 mt-1">
-                          {formatFileSize(Number(file.fileSizeBytes))} • Uploaded {formatDate(file.uploadedAt)}
+                          {formatFileSize(Number(file.fileSizeBytes))}
                         </div>
                       </div>
                     </div>
@@ -309,7 +316,7 @@ export default function MigrationRequestDetailsPage() {
               <h2 className="text-lg font-semibold text-white mb-4">Migration Progress</h2>
 
               <div className="space-y-4">
-                {getTimelineFromRequest(request).map((step, index) => (
+                {getTimelineFromRequest(requestData).map((step, index) => (
                   <div key={index} className="flex items-start gap-3">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${step.status === 'completed' ? 'bg-green-500/20 text-green-400' :
                       step.status === 'current' ? 'bg-blue-500/20 text-blue-400' :
@@ -348,7 +355,7 @@ export default function MigrationRequestDetailsPage() {
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-gray-400">Request ID:</span>
-                  <span className="text-white font-mono text-sm">#{request.id}</span>
+                  <span className="text-white font-mono text-sm">#{requestData.id}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-400">Assigned to:</span>
@@ -356,11 +363,11 @@ export default function MigrationRequestDetailsPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-400">Status:</span>
-                  <span className="text-white">{statusConfig[request.status]?.label}</span>
+                  <span className="text-white">{statusConfig[requestData.status]?.label}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-400">Last Updated:</span>
-                  <span className="text-white text-sm">{formatDate(request.updatedAt)}</span>
+                  <span className="text-white text-sm">{formatDate(requestData.updatedAt)}</span>
                 </div>
               </div>
             </div>

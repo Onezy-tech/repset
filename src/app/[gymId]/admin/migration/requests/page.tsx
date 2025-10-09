@@ -254,7 +254,7 @@ export default function MigrationRequestsPage() {
                               <span>•</span>
                               <span>{request.expectedPlanCount} plans</span>
                               <span>•</span>
-                              <span>{request._count?.uploadedFiles || 0} files</span>
+                              <span>{request.uploadedFiles?.length || 0} files</span>
                             </div>
                           </div>
                         </div>

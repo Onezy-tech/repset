@@ -1,4 +1,4 @@
-import { protectedProcedure, router } from "@/server/api/trpc";
+import { featureGuards, protectedProcedure, router } from "@/server/api/trpc";
 import { payrollCalculationService } from "@/server/services/gym/staff/payrollCalculationService";
 import { AdjustmentType, PayrollStatus } from "@/types/enhanced-staff";
 import { TRPCError } from "@trpc/server";
@@ -29,6 +29,7 @@ export const payrollRouter = router({
      * Calculate monthly payroll for a specific staff member
      */
     calculateStaffPayroll: protectedProcedure
+        .use(featureGuards.staffPayroll())
         .input(z.object({
             gymId: z.string(),
             staffId: z.string(),
@@ -79,6 +80,7 @@ export const payrollRouter = router({
      * Generate monthly payroll for all staff in a gym
      */
     generateMonthlyPayroll: protectedProcedure
+        .use(featureGuards.staffPayroll())
         .input(z.object({
             gymId: z.string(),
             ...payrollPeriodSchema.shape
@@ -115,6 +117,7 @@ export const payrollRouter = router({
      * Get payroll records for a gym with filtering
      */
     getPayrollRecords: protectedProcedure
+        .use(featureGuards.staffPayroll())
         .input(z.object({
             gymId: z.string(),
             filters: payrollFilterSchema.optional(),

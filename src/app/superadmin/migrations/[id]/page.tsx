@@ -1,46 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter, useParams } from "next/navigation";
 import { format } from "date-fns";
-import { 
+import {
+  AlertCircle,
+  AlertTriangle,
   ArrowLeft,
-  FileText, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
-  XCircle, 
-  Eye,
-  Download,
-  Upload,
   Bot,
-  Database,
-  User,
-  Building2,
-  CreditCard,
   Calendar,
-  Zap,
-  Play,
-  AlertTriangle
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  Database,
+  Eye,
+  FileText,
+  Upload,
+  User,
+  XCircle,
+  Zap
 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 
 // UI Components
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -50,12 +35,22 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 
 // tRPC
 import { api } from "@/trpc/provider";
 
 // Types
-import { MigrationStatus, MigrationPriority } from "@prisma/client";
+import { MigrationPriority, MigrationStatus } from "@prisma/client";
 
 const statusConfig = {
   [MigrationStatus.PENDING]: {
@@ -104,7 +99,7 @@ const statusConfig = {
 
 const priorityConfig = {
   [MigrationPriority.LOW]: { label: "Low", color: "text-gray-600", bgColor: "bg-gray-100" },
-  [MigrationPriority.NORMAL]: { label: "Normal", color: "text-blue-600", bgColor: "bg-blue-100" },
+  [MigrationPriority.MEDIUM]: { label: "Medium", color: "text-blue-600", bgColor: "bg-blue-100" },
   [MigrationPriority.HIGH]: { label: "High", color: "text-orange-600", bgColor: "bg-orange-100" },
   [MigrationPriority.URGENT]: { label: "Urgent", color: "text-red-600", bgColor: "bg-red-100" },
 };
@@ -120,10 +115,10 @@ export default function MigrationDetailPage() {
 
   // Queries and mutations
   const { data: migration, isLoading, refetch } = api.migration.getDetailedById.useQuery({ id: migrationId });
-  
+
   // Type assertion to handle missing properties
   const migrationData = migration as any;
-  
+
   // Additional safety check
   if (migration && typeof migration === 'object') {
     // Spread all migration properties to migrationData to maintain compatibility
@@ -163,24 +158,23 @@ export default function MigrationDetailPage() {
     if (!selectedStatus) return;
 
     await updateStatusMutation.mutateAsync({
-      migrationRequestId: migrationId,
-      status: selectedStatus,
-      reason: statusUpdateReason || undefined
+      id: migrationId,
+      status: selectedStatus
     });
   };
 
   const handleProcessWithAI = async () => {
-    await processWithAIMutation.mutateAsync({ migrationRequestId: migrationId });
+    await processWithAIMutation.mutateAsync({ id: migrationId });
   };
 
   const handleGenerateSeed = async () => {
-    await generateSeedMutation.mutateAsync({ migrationRequestId: migrationId });
+    await generateSeedMutation.mutateAsync({ id: migrationId });
   };
 
   const StatusBadge = ({ status }: { status: MigrationStatus }) => {
     const config = statusConfig[status];
     const Icon = config.icon;
-    
+
     return (
       <Badge variant="secondary" className={`${config.bgColor} ${config.color} hover:${config.bgColor}`}>
         <Icon className="w-3 h-3 mr-1" />
@@ -191,7 +185,7 @@ export default function MigrationDetailPage() {
 
   const PriorityBadge = ({ priority }: { priority: MigrationPriority }) => {
     const config = priorityConfig[priority];
-    
+
     return (
       <Badge variant="outline" className={`${config.bgColor} ${config.color}`}>
         {config.label}
@@ -261,8 +255,8 @@ export default function MigrationDetailPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <Dialog>
           <DialogTrigger asChild>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               className="w-full"
               disabled={updateStatusMutation.isPending}
             >
@@ -303,8 +297,8 @@ export default function MigrationDetailPage() {
               </div>
             </div>
             <DialogFooter>
-              <Button 
-                onClick={handleStatusUpdate} 
+              <Button
+                onClick={handleStatusUpdate}
                 disabled={!selectedStatus || updateStatusMutation.isPending}
               >
                 {updateStatusMutation.isPending ? "Updating..." : "Update Status"}
@@ -313,7 +307,7 @@ export default function MigrationDetailPage() {
           </DialogContent>
         </Dialog>
 
-        <Button 
+        <Button
           onClick={handleProcessWithAI}
           disabled={migrationData.status !== 'PENDING' || processWithAIMutation.isPending || (migrationData._count?.uploadedFiles ?? 0) === 0}
           className="w-full"
@@ -331,7 +325,7 @@ export default function MigrationDetailPage() {
           )}
         </Button>
 
-        <Button 
+        <Button
           onClick={handleGenerateSeed}
           disabled={migrationData.status !== 'REVIEWING' || !extractedData || generateSeedMutation.isPending}
           className="w-full"
@@ -373,7 +367,7 @@ export default function MigrationDetailPage() {
                   <Label className="text-sm font-medium text-gray-600">Description</Label>
                   <p className="mt-1">{migrationData.description || "No description provided"}</p>
                 </div>
-                
+
                 {migrationData.previousSoftwareName && (
                   <div>
                     <Label className="text-sm font-medium text-gray-600">Previous Software</Label>
@@ -418,9 +412,9 @@ export default function MigrationDetailPage() {
                   <Label className="text-sm font-medium text-gray-600">Admin</Label>
                   <div className="mt-1 flex items-center space-x-3">
                     {migrationData.requester?.user?.imageUrl && (
-                      <img 
-                        src={migrationData.requester.user.imageUrl} 
-                        alt={migrationData.requester.user.name || 'Admin'} 
+                      <img
+                        src={migrationData.requester.user.imageUrl}
+                        alt={migrationData.requester.user.name || 'Admin'}
                         className="w-8 h-8 rounded-full"
                       />
                     )}
@@ -469,8 +463,8 @@ export default function MigrationDetailPage() {
                       </div>
                     </div>
                   )}
-                  
-                  {migration!.aiProcessingEndedAt && (
+
+                  {/* TODO: Add aiProcessingEndedAt field
                     <div className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg">
                       <CheckCircle2 className="w-5 h-5 text-purple-600" />
                       <div>
@@ -485,9 +479,9 @@ export default function MigrationDetailPage() {
                         </p>
                       </div>
                     </div>
-                  )}
-                  
-                  {migration!.seedGeneratedAt && (
+                  */}
+
+                  {/* TODO: Add seedGeneratedAt field
                     <div className="flex items-center space-x-3 p-3 bg-green-50 rounded-lg">
                       <Database className="w-5 h-5 text-green-600" />
                       <div>
@@ -497,14 +491,14 @@ export default function MigrationDetailPage() {
                         </p>
                       </div>
                     </div>
-                  )}
+                  */}
                 </div>
               </CardContent>
             </Card>
           )}
 
           {/* AI Summary */}
-          {migration!.aiSummary && (
+          {/* TODO: Add aiSummary field
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
@@ -523,23 +517,23 @@ export default function MigrationDetailPage() {
                 )}
               </CardContent>
             </Card>
-          )}
+          */}
         </TabsContent>
 
         <TabsContent value="files" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Uploaded Files ({migration!.uploadedFiles?.length || 0})</CardTitle>
+              <CardTitle>Uploaded Files ({(migration!.parsedData as any)?.files?.length || 0})</CardTitle>
             </CardHeader>
             <CardContent>
-              {(migration!.uploadedFiles?.length || 0) === 0 ? (
+              {((migration!.parsedData as any)?.files?.length || 0) === 0 ? (
                 <div className="text-center py-8">
                   <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                   <p className="text-gray-600">No files uploaded yet</p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {migration!.uploadedFiles?.map((file: any) => (
+                  {((migration!.parsedData as any)?.files || []).map((file: any) => (
                     <div key={file.id} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center space-x-3">
                         <FileText className="w-8 h-8 text-gray-400" />
@@ -742,12 +736,12 @@ export default function MigrationDetailPage() {
               <CardTitle>Status Updates</CardTitle>
             </CardHeader>
             <CardContent>
-              {(migration!.statusUpdates?.length || 0) === 0 ? (
-                <div className="text-center py-8">
-                  <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600">No status updates yet</p>
-                </div>
-              ) : (
+              {/* TODO: Add statusUpdates field */}
+              <div className="text-center py-8">
+                <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-600">No status updates yet</p>
+              </div>
+              {/* 
                 <div className="space-y-4">
                   {migration!.statusUpdates?.map((update: any) => (
                     <div key={update.id} className="flex items-start space-x-3 p-3 border-l-4 border-blue-200">
@@ -768,21 +762,21 @@ export default function MigrationDetailPage() {
                     </div>
                   ))}
                 </div>
-              )}
+              */}
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
 
       {/* Error Messages */}
-      {migration!.errorMessage && (
+      {/* TODO: Add errorMessage field
         <Alert className="mt-6">
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
             <strong>Error:</strong> {migration!.errorMessage}
           </AlertDescription>
         </Alert>
-      )}
+      */}
     </div>
   );
 }
