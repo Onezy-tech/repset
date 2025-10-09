@@ -109,7 +109,7 @@ export class WhatsAppInvitationService {
       );
 
       if (result.success) {
-        });
+        console.log(`WhatsApp invitation sent to member: ${this.maskPhoneNumber(invite.phone)}`);
 
         return {
           success: true,
@@ -221,7 +221,7 @@ export class WhatsAppInvitationService {
       );
 
       if (result.success) {
-        ,
+        console.log(`WhatsApp invitation sent to staff: ${this.maskPhoneNumber(invite.phone)}`, {
           employmentDetailsKeys: employmentDetails ? Object.keys(employmentDetails) : 'none'
         });
 

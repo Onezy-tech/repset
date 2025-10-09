@@ -171,8 +171,10 @@ export async function updateGym(
     // Clean up old images asynchronously (don't wait for completion)
     if (imagesToCleanup.length > 0) {
       Promise.all(imagesToCleanup.map(url => deleteFileByUrl(url)))
-        .then(() => )
-        .catch(error => process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error cleaning up old gym images:', error));
+        .then(() => {
+          // Image cleanup completed successfully
+        })
+        .catch(error => process.env.NODE_ENV === "development" && console.error('Error cleaning up old gym images:', error));
     }
 
     return updatedGym;

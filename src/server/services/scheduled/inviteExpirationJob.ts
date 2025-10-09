@@ -39,7 +39,7 @@ export class InviteExpirationJob {
     const startTime = new Date();
 
     try {
-      }] Starting invite expiration job...`);
+      process.env.NODE_ENV === "development" && console.log(`[${startTime.toISOString()}] Starting invite expiration job...`);
 
       // Create service context for the job (system context)
       const ctx: ServiceContext = {
@@ -54,7 +54,7 @@ export class InviteExpirationJob {
       const endTime = new Date();
       const duration = endTime.getTime() - startTime.getTime();
 
-      }] Invite expiration job completed in ${duration}ms`);
+      process.env.NODE_ENV === "development" && console.log(`[${endTime.toISOString()}] Invite expiration job completed in ${duration}ms`);
       if (result.errors.length > 0) {
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Invite expiration job errors:', result.errors);
       }

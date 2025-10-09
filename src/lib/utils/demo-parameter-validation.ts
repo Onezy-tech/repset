@@ -6,7 +6,7 @@
 import { RazorpayApiValidator } from './razorpay-api-validator';
 
 // Demo 1: listCustomers with invalid count parameter
-');
+console.log('Demo 1: listCustomers with invalid count parameter');
 const listCustomersResult = RazorpayApiValidator.validateListCustomersParams({ count: 1000, skip: 0 });
 // Demo 1.5: listCustomers with negative skip parameter
 const listCustomersSkipResult = RazorpayApiValidator.validateListCustomersParams({ count: 50, skip: -10 });

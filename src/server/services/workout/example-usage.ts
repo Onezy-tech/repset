@@ -118,6 +118,7 @@ export class WorkoutCacheExample {
     async invalidateExerciseCache(): Promise<void> {
         // Invalidate all exercise-related cache entries
         const exerciseCount = await this.exerciseCache.invalidate('exercises:*');
+        console.log(`Invalidated ${exerciseCount} exercise cache entries`);
         }
 
     /**
@@ -149,6 +150,7 @@ export class WorkoutCacheExample {
                 popularFilters.map(filters => this.getExercises(filters))
             );
 
+            console.log('Cache warm-up completed successfully');
             } catch (error) {
             process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Cache warm-up failed:', error);
         }
@@ -176,7 +178,7 @@ export async function demonstrateCacheUsage() {
         const exercises1 = await workoutCache.getExercises(filters);
         // 2. Second request (cache hit)
         const exercises2 = await workoutCache.getExercises(filters);
-        \n`);
+        console.log(`Fetched ${exercises1.length} exercises (first request), ${exercises2.length} exercises (second request)\n`);
 
         // 3. Get filter options
         const filterOptions = await workoutCache.getFilterOptions();
@@ -207,10 +209,10 @@ export function demonstrateCacheKeys() {
     const key2 = CacheKeyBuilder.exerciseList(filters2);
 
     // Other key types
-    );
-    );
-    );
-    );
+    console.log('Exercise by ID key:', CacheKeyBuilder.exerciseById('123'));
+    console.log('Filter options key:', CacheKeyBuilder.filterOptions());
+    console.log('Search results key:', CacheKeyBuilder.searchResults('push', { page: 1, limit: 5 }));
+    console.log('Keys are identical:', key1 === key2 ? 'Yes' : 'No');
 }
 
 // Run demonstrations if this file is executed directly

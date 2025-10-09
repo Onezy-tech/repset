@@ -86,7 +86,7 @@ export async function createMinimalGym(
       counter++;
     }
 
-    - startTime}ms`);
+    console.debug(`[createMinimalGym] Starting gym creation process after ${Date.now() - startTime}ms`);
 
     // Use distributed lock to prevent concurrent gym creation by the same user
     const lockKey = `gym_creation:${user.id}`;
@@ -123,7 +123,7 @@ export async function createMinimalGym(
     );
 
   } catch (error) {
-    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[createMinimalGym] Gym creation failed after ${Date.now() - startTime}ms:`, error);
+    process.env.NODE_ENV === "development" && console.error(`[createMinimalGym] Gym creation failed after ${Date.now() - startTime}ms:`, error);
 
     // Log gym creation failure
     try {
@@ -182,7 +182,7 @@ async function performMinimalGymCreation(
       const subscriptionValidationService = createSubscriptionValidationService(tx);
       gymCreationPermission = await subscriptionValidationService.validateGymCreation(adminProfile.id);
     } catch (validationError) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[createMinimalGym] Subscription validation failed, applying fallback`, {
+      process.env.NODE_ENV === "development" && console.error(`[createMinimalGym] Subscription validation failed, applying fallback`, {
         adminProfileId: adminProfile.id,
         error: validationError instanceof Error ? validationError.message : 'Unknown error'
       });
@@ -329,7 +329,7 @@ async function performMinimalGymCreation(
     timeout: 25000, // 25 second timeout for database transaction
   });
 
-  - startTime}ms`);
+  console.debug(`[createMinimalGym] Transaction completed successfully after ${Date.now() - startTime}ms`);
 
   // 9) Log successful gym creation with subscription context (after transaction commits)
   // Note: Audit logging is done after transaction to avoid foreign key constraint issues
@@ -338,7 +338,7 @@ async function performMinimalGymCreation(
     const auditLogger = getSubscriptionGymAuditLogger(prisma);
     await auditLogger.logGymCreationSuccess(result.auditContext);
   } catch (auditError) {
-    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log gym creation success audit:', auditError);
+    process.env.NODE_ENV === "development" && console.error('Failed to log gym creation success audit:', auditError);
     // Don't fail gym creation if audit logging fails
   }
 
@@ -348,7 +348,7 @@ async function performMinimalGymCreation(
       const emailService = getEmailNotificationService();
       await emailService.sendGymRegistrationNotification(result.gym.id);
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to send gym registration notification:", error);
+      process.env.NODE_ENV === "development" && console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
     }
   });
@@ -396,7 +396,7 @@ async function performMinimalGymCreation(
     requiresPayment = true;
   }
 
-  - startTime}ms`);
+  console.debug(`[createMinimalGym] Final gym creation process completed after ${Date.now() - startTime}ms`);
 
   return {
     gym: result.gym,
@@ -584,7 +584,7 @@ export async function createGym(
       const emailService = getEmailNotificationService();
       await emailService.sendGymRegistrationNotification(result.gym.id);
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to send gym registration notification:", error);
+      process.env.NODE_ENV === "development" && console.error("Failed to send gym registration notification:", error);
       // Don't fail gym creation if email fails
     }
   });

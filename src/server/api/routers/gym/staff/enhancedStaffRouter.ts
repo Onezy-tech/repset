@@ -1984,7 +1984,7 @@ export const enhancedStaffRouter = router({
                     const createdProfiles: { email: string; name: string | null; employeeId: string; profileId: string; }[] = [];
 
                     for (const user of staffUsersWithoutProfile) {
-                        `);
+                        console.log(`Creating profile for staff user: ${user.email} (${user.name || 'No Name'})`);
 
                         const employeeId = `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
 
@@ -2089,7 +2089,7 @@ export const enhancedStaffRouter = router({
                     const updatedProfiles = [];
 
                     for (const profile of staffProfilesToUpdate) {
-                        .user?.email} (${(profile as any).user?.name || 'No Name'})`);
+                        console.log(`Updating profile for staff: ${(profile as any).user?.email} (${(profile as any).user?.name || 'No Name'})`);
 
                         // Generate employee ID if missing
                         const employeeId = profile.employeeId || `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
@@ -2142,7 +2142,7 @@ export const enhancedStaffRouter = router({
                             profileId: profile.id
                         });
 
-                        .user?.email} with Employee ID: ${employeeId}`);
+                        console.log(`Updated staff profile: ${(profile as any).user?.email} with Employee ID: ${employeeId}`);
                     }
 
                     // Get summary of all staff profiles after sync

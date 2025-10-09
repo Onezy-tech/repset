@@ -52,7 +52,7 @@ export class RazorpayService {
                 interval: actualInterval,
             });
 
-            .id);
+            console.log('Created Razorpay plan with ID:', plan.id);
 
             return {
                 id: (plan as any).id,
@@ -122,7 +122,7 @@ export class RazorpayService {
      */
     async deactivatePlan(planId: string): Promise<{ id: string; status: string }> {
         try {
-            :', planId);
+            console.log('Deactivating Razorpay plan:', planId);
 
             // Razorpay doesn't support plan deactivation
             // In practice, you would stop creating new subscriptions with this plan

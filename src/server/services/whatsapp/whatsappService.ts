@@ -230,7 +230,8 @@ export class WhatsAppService implements IWhatsAppService {
 
             try {
                 // Debug log credentials (masked for security)
-                + '...',
+                console.log('Sending message with credentials:', {
+                    apiKeyPreview: credentials.apiKey.substring(0, 8) + '...',
                     hasClientId: !!credentials.clientId,
                     clientIdLength: credentials.clientId?.length,
                 });

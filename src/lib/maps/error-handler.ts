@@ -169,7 +169,7 @@ class MapsErrorHandler {
             console.groupEnd();
         } else {
             // In production, log structured data for monitoring
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Maps API Error:', JSON.stringify(logData));
+            console.error('Maps API Error:', JSON.stringify(logData));
         }
     }
 

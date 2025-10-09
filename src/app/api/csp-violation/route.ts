@@ -45,7 +45,8 @@ export async function POST(request: NextRequest) {
         cspViolationHandler.handleViolationReport(enhancedReport)
 
         // Log successful processing
-        .toISOString(),
+        console.log('CSP violation report processed:', {
+            timestamp: new Date().toISOString(),
             userAgent: request.headers.get('user-agent')
         })
 

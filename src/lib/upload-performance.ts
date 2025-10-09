@@ -126,10 +126,11 @@ export const uploadPerformanceTracker = {
       
       // Log performance data for analytics
       if (process.env.NODE_ENV === 'development') {
-        );
+        console.log(`Upload completed (${uploadId}):`, monitor.getReport());
         const recommendations = monitor.getOptimizationRecommendations();
         if (recommendations.length > 0) {
-          }
+          console.log('Optimization recommendations:', recommendations);
+        }
       }
       
       return metrics;

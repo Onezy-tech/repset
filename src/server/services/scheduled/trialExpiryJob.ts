@@ -38,7 +38,7 @@ export class TrialExpiryJob {
         const startTime = new Date();
 
         try {
-            }] Starting trial expiry job...`);
+            process.env.NODE_ENV === "development" && console.log(`[${startTime.toISOString()}] Starting trial expiry job...`);
 
             // Create trial management service
             const trialService = createTrialManagementService(prisma);
@@ -49,7 +49,7 @@ export class TrialExpiryJob {
             const endTime = new Date();
             const duration = endTime.getTime() - startTime.getTime();
 
-            }] Trial expiry job completed in ${duration}ms`);
+            process.env.NODE_ENV === "development" && console.log(`[${endTime.toISOString()}] Trial expiry job completed in ${duration}ms`);
             if (result.errors.length > 0) {
                 process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Trial expiry job errors:', result.errors);
             }

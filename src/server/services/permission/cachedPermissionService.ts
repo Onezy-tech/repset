@@ -368,7 +368,8 @@ export class CachedPermissionService extends PermissionService {
             const stats = await this.getCacheStats();
             const health = await this.getCacheHealth();
 
-            .toFixed(2)}%`,
+            console.log('Permission cache performance:', {
+                hitRate: `${stats.hitRate.toFixed(2)}%`,
                 totalKeys: stats.totalKeys,
                 memoryUsage: stats.memoryUsage,
                 latency: `${health.latency}ms`,
@@ -378,10 +379,12 @@ export class CachedPermissionService extends PermissionService {
 
             // Alert if performance is degraded
             if (stats.hitRate < 0.8) {
-                }
+                console.warn('Permission cache hit rate is low:', stats.hitRate);
+            }
 
             if (health.latency > 100) {
-                }
+                console.warn('Permission cache latency is high:', health.latency + 'ms');
+            }
 
             if (!health.connected) {
                 process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Permission cache is disconnected');

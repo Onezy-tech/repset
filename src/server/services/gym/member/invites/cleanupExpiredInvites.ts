@@ -53,8 +53,7 @@ export async function cleanupExpiredInvites(
       const now = new Date();
       const cleanupThreshold = new Date(now.getTime() - (maxAge * 24 * 60 * 60 * 1000));
 
-      `);
-      }`);
+      console.debug(`[CLEANUP] Starting cleanup for invites older than ${maxAge} days (before ${cleanupThreshold.toISOString()})`);
 
       try {
         // Find expired invites that are old enough to be cleaned up
@@ -169,7 +168,7 @@ export async function cleanupExpiredInvites(
             } catch (error) {
             const errorMsg = `Failed to cleanup invite ${invite.id}: ${error instanceof Error ? error.message : 'Unknown error'}`;
             result.errors.push(errorMsg);
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
+            process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
           }
         }
 
@@ -186,7 +185,7 @@ export async function cleanupExpiredInvites(
       } catch (error) {
         const errorMsg = `General error in cleanupExpiredInvites: ${error instanceof Error ? error.message : 'Unknown error'}`;
         result.errors.push(errorMsg);
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
+        process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
         return result;
       }
     },
@@ -308,22 +307,23 @@ async function cleanupOrphanedRecords(
         }
 
         result.orphanedRecordsCleaned++;
-        `);
+        console.debug(`[CLEANUP] Successfully cleaned orphaned user: ${user.id}`);
       } catch (error) {
         const errorMsg = `Failed to cleanup orphaned user ${user.id}: ${error instanceof Error ? error.message : 'Unknown error'}`;
         result.errors.push(errorMsg);
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
+        process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
       }
     }
 
     if (orphanedUsers.length > 0) {
-      }
+      console.info(`[CLEANUP] Processed ${orphanedUsers.length} orphaned user records`);
+    }
 
     return result;
   } catch (error) {
     const errorMsg = `Error in cleanupOrphanedRecords: ${error instanceof Error ? error.message : 'Unknown error'}`;
     result.errors.push(errorMsg);
-    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
+    process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
     return result;
   }
 }

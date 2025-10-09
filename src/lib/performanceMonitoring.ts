@@ -52,8 +52,7 @@ class PerformanceMonitor {
 
     // Log slow renders
     if (renderTime > 100) {
-      }ms`
-      );
+      console.warn(`Slow render detected in ${componentName}: ${renderTime.toFixed(2)}ms`);
     }
   }
 
@@ -158,8 +157,7 @@ export function measureQueryPerformance<T>(
     const duration = endTime - startTime;
 
     if (duration > 1000) {
-      }ms`
-      );
+      console.warn(`Slow query detected: ${queryName} took ${duration.toFixed(2)}ms`);
     }
   });
 }
@@ -172,7 +170,7 @@ export function logMemoryUsage(context: string) {
 
   if ("memory" in performance) {
     const memory = (performance as any).memory;
-    :`, {
+    console.log(`Memory usage (${context}):`, {
       used: `${(memory.usedJSHeapSize / 1024 / 1024).toFixed(2)} MB`,
       total: `${(memory.totalJSHeapSize / 1024 / 1024).toFixed(2)} MB`,
       limit: `${(memory.jsHeapSizeLimit / 1024 / 1024).toFixed(2)} MB`,

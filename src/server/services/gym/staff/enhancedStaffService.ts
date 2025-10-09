@@ -463,8 +463,6 @@ export async function getEnhancedStaffProfile(
                     }
                 });
 
-                }`);
-
                 // If user doesn't exist, check if there's a pending staff invite
                 if (!user) {
                     // Try to find a staff invite that matches this ID or related email
@@ -476,8 +474,6 @@ export async function getEnhancedStaffProfile(
                     });
 
                     if (staffInvite) {
-                        `);
-
                         // Create a mock user object for the invite
                         const mockUser = {
                             id: staffId,
@@ -532,8 +528,6 @@ export async function getEnhancedStaffProfile(
                 }
 
                 if (user && user.userRoles.length > 0) {
-                    `);
-
                     // Get the gym ID from the user's role
                     const userRole = user.userRoles[0];
                     if (!userRole) {
@@ -618,7 +612,6 @@ export async function getEnhancedStaffProfile(
                         }
                     });
 
-                    `);
                 } else {
                     const errorMessage = user
                         ? `User found but has no staff/admin roles. User roles: ${user.userRoles?.map(r => `${r.role}@${r.gymId}`).join(', ') || 'none'}`

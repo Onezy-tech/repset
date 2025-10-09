@@ -83,7 +83,8 @@ class TimeoutMonitor {
                 const recentEvents = storedEvents.slice(-100);
                 localStorage.setItem('timeout-events', JSON.stringify(recentEvents));
             } catch (error) {
-                }
+                console.error('Failed to store timeout events:', error);
+            }
         }
     }
 
@@ -112,7 +113,7 @@ class TimeoutMonitor {
         this.events.push(event);
 
         if (process.env.NODE_ENV === 'development') {
-            `);
+            console.log(`Retry successful for ${operation} at ${url} in ${duration}ms (attempt ${retryAttempt})`);
         }
     }
 

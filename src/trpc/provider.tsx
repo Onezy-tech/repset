@@ -84,7 +84,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
               if (error?.message?.includes('timeout') || error?.name === 'TimeoutError') {
                 const maxRetries = DEFAULT_TIMEOUT_CONFIG.retryStrategy.maxRetries;
                 if (failureCount < maxRetries) {
-                  :`, error.message);
+                  process.env.NODE_ENV === "development" && console.log(`Retrying timeout error: ${error.message}`);
                   return true;
                 }
                 process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Max timeout retries (${maxRetries}) exceeded for operation`);
@@ -105,7 +105,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
               if (error?.message?.includes('timeout') || error?.name === 'TimeoutError') {
                 const { backoffMultiplier, maxBackoffDelay } = DEFAULT_TIMEOUT_CONFIG.retryStrategy;
                 const delay = Math.min(1000 * Math.pow(backoffMultiplier, attemptIndex), maxBackoffDelay);
-                `);
+                process.env.NODE_ENV === "development" && console.log(`Using exponential backoff delay: ${delay}ms`);
                 return delay;
               }
 

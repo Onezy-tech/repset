@@ -64,7 +64,7 @@ export function withApiErrorHandling<T>(
 
       // Log successful requests in development
       if (process.env.NODE_ENV === 'development') {
-        - startTime}ms`);
+        console.log(`API ${req.method} ${req.nextUrl.pathname} completed in ${Date.now() - startTime}ms`);
       }
 
       // Return success response

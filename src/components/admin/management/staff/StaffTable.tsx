@@ -572,7 +572,7 @@ export default function StaffTable({
               transition={{ delay: Math.min(index * 0.02, 0.5) }} // Limit animation delay for performance
               className="p-4 hover:bg-gray-800/20 transition-colors"
               onClick={() => {
-                : Clicking on staff member:', {
+                console.log('Clicking on staff member:', {
                   id: member.id,
                   staffProfileId: member.staffProfileId,
                   userId: member.user?.id,

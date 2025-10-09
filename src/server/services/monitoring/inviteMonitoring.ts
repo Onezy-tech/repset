@@ -87,7 +87,13 @@ export class InviteMonitoringService {
     }
   ): Promise<void> {
     try {
-      .toISOString(),
+      console.log(`[INVITE-MONITOR] Pre-population SUCCESS for invite ${inviteId}:`, {
+        inviteId,
+        email: details.email,
+        gymId: details.gymId,
+        createdRecords: details.createdRecords,
+        duration: details.duration,
+        timestamp: new Date().toISOString(),
       });
 
       // Store success metrics in database or external monitoring system
@@ -154,7 +160,13 @@ export class InviteMonitoringService {
     }
   ): Promise<void> {
     try {
-      )} hours`,
+      const acceptanceTimeHours = details.acceptanceTime / (1000 * 60 * 60);
+      console.log(`[INVITE-MONITOR] Invite acceptance SUCCESS for invite ${inviteId}:`, {
+        inviteId,
+        email: details.email,
+        gymId: details.gymId,
+        userId: details.userId,
+        acceptanceTime: `${acceptanceTimeHours.toFixed(2)} hours`,
         timestamp: new Date().toISOString(),
       });
     } catch (error) {
@@ -386,7 +398,14 @@ export class InviteMonitoringService {
 
       // Log alerts
       for (const alert of newAlerts) {
-        }
+        console.log(`[INVITE-MONITOR] New alert: ${alert.type}`, {
+          id: alert.id,
+          severity: alert.severity,
+          message: alert.message,
+          gymId: alert.gymId,
+          timestamp: alert.timestamp.toISOString(),
+        });
+      }
 
       return newAlerts;
     } catch (error) {
@@ -404,7 +423,11 @@ export class InviteMonitoringService {
       
       // This would need to be implemented with proper failure logging in the database
       // For now, we'll just log that we should check failure rates
-      }`);
+      console.log('[INVITE-MONITOR] Checking failure rate for gym:', {
+        gymId,
+        oneHourAgo: oneHourAgo.toISOString(),
+        threshold: this.alertThresholds.maxFailuresPerHour,
+      });
     } catch (error) {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('[INVITE-MONITOR] Error checking failure rate alert:', error);
     }
@@ -437,7 +460,7 @@ export class InviteMonitoringService {
    */
   public updateAlertThresholds(newThresholds: Partial<AlertThresholds>): void {
     this.alertThresholds = { ...this.alertThresholds, ...newThresholds };
-    }
+  }
 
   /**
    * Get current alert thresholds

@@ -351,7 +351,6 @@ export default function InviteMemberModal({
         startDate: new Date(formData.startDate),
       };
 
-      );
       await createInviteMutation.mutateAsync(inviteData);
     } catch (error) {
 

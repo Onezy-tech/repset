@@ -1544,7 +1544,7 @@ export class PermissionService implements IPermissionService {
             // In a real implementation, this would write to a security audit log table
             // For now, we'll use console logging in development
             if (process.env.NODE_ENV === 'development') {
-                ` : ''}`);
+                console.log(`Permission check: ${event.userId} ${event.action} on ${event.resource}${event.gymId ? ` (gym: ${event.gymId})` : ''} - ${event.result}`);
             }
 
             // TODO: Implement proper audit logging in task 3.1
@@ -1570,7 +1570,7 @@ export class PermissionService implements IPermissionService {
         try {
             // In a real implementation, this would write to a security audit log table
             // For now, we'll use console logging
-            ` : ''}: ${event.error}`);
+            console.warn(`Security violation: ${event.userId} attempted ${event.action} on ${event.resource}${event.gymId ? ` (gym: ${event.gymId})` : ''}: ${event.error}`);
 
             // TODO: Implement proper security violation logging in task 3.1
         } catch (error) {

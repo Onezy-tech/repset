@@ -245,12 +245,16 @@ export class ExternalApiClient {
             // Apply client-side filtering for filters not supported by the API
             const filteredExercises = this.applyClientSideFilters(allExercises, filters);
 
-            / allExercises.length * 100).toFixed(1) + '%'
+            console.log('Exercise filtering completed:', {
+                totalFetched: allExercises.length,
+                filtered: filteredExercises.length,
+                filterSummary: this.getFilterSummary(filters),
+                efficiency: (filteredExercises.length / allExercises.length * 100).toFixed(1) + '%'
             });
 
             // Handle empty state when filter combinations return no results (Requirement 2.5)
             if (filteredExercises.length === 0 && this.hasActiveFilters(filters)) {
-                });
+                console.warn('No exercises found for filter combination:', this.getFilterSummary(filters));
             }
 
             return filteredExercises;
@@ -533,7 +537,7 @@ export class ExternalApiClient {
             // Get adaptive timeout for this operation (Requirement 4.2, 4.3)
             const adaptiveTimeout = TimeoutUtils.getTimeoutForOperation(operation);
 
-            });
+            console.log('Making API request:', { endpoint, operation, timeout: adaptiveTimeout });
 
             const response = await fetch(url, {
                 method: 'GET',
@@ -585,6 +589,11 @@ export class ExternalApiClient {
             TimeoutUtils.recordResponseTime(responseTime);
 
             // Log the response for debugging with performance metrics
+            console.log('API response received:', {
+                endpoint,
+                operation,
+                responseTime: responseTime + 'ms',
+                status: 'success'
             });
 
             return data as T;
@@ -653,6 +662,9 @@ export class ExternalApiClient {
 
                 // Log retry attempt with progress feedback (Requirement 4.2)
                 if (enhancedRetryConfig.showProgressFeedback) {
+                    console.log(`Retry attempt ${attempt + 1}/${enhancedRetryConfig.maxRetries} for ${operationName}`, {
+                        delay: Math.round(jitteredDelay) + 'ms',
+                        error: lastError.message
                     });
                 }
 
