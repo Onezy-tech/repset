@@ -1,0 +1,472 @@
+import { router, superAdminProcedure } from "@/server/api/trpc";
+import { createFeatureManagementService } from "@/server/services/superAdmin/features/featureManagementService";
+import { PermissionLevel } from "@prisma/client";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+
+// Input validation schemas
+const createFeatureDefinitionSchema = z.object({
+  code: z.string().min(1).max(100).regex(/^[A-Z][A-Z0-9_]*$/, "Code must be uppercase with underscores"),
+  name: z.string().min(1).max(200),
+  description: z.string().optional(),
+  category: z.string().min(1).max(100),
+  isCore: z.boolean().default(false),
+  requiredPlanTier: z.number().int().min(1).max(10).default(1),
+  metadata: z.any().optional()
+});
+
+const updateFeatureDefinitionSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1).max(100).regex(/^[A-Z][A-Z0-9_]*$/, "Code must be uppercase with underscores").optional(),
+  name: z.string().min(1).max(200).optional(),
+  description: z.string().optional(),
+  category: z.string().min(1).max(100).optional(),
+  isCore: z.boolean().optional(),
+  requiredPlanTier: z.number().int().min(1).max(10).optional(),
+  metadata: z.any().optional()
+});
+
+const assignFeatureToPlanSchema = z.object({
+  planId: z.string().min(1),
+  featureId: z.string().min(1),
+  isEnabled: z.boolean().default(true),
+  permissionLevel: z.nativeEnum(PermissionLevel).default(PermissionLevel.FULL),
+  limitations: z.any().optional()
+});
+
+const bulkAssignFeaturesToPlanSchema = z.object({
+  planId: z.string().min(1),
+  features: z.array(z.object({
+    featureId: z.string().min(1),
+    isEnabled: z.boolean(),
+    permissionLevel: z.nativeEnum(PermissionLevel),
+    limitations: z.any().optional()
+  }))
+});
+
+const removeFeatureFromPlanSchema = z.object({
+  planId: z.string().min(1),
+  featureId: z.string().min(1)
+});
+
+/**
+ * Helper function to transform tRPC context to ServiceContext
+ */
+function createServiceContext(ctx: any) {
+  if (!ctx.user?.id) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "User authentication required"
+    });
+  }
+
+  return {
+    prisma: ctx.prisma,
+    user: {
+      id: ctx.user.id,
+      clerkId: ctx.user.clerkId,
+    },
+    requestId: ctx.requestId,
+  };
+}
+
+/**
+ * Feature Management Router
+ * 
+ * Provides comprehensive feature management functionality for superadmins:
+ * - Create, update, and delete feature definitions
+ * - Assign features to platform plans with permissions and limitations
+ * - Bulk feature assignment operations
+ * - View and manage plan feature configurations
+ */
+export const featureManagementRouter = router({
+  /**
+   * Create a new feature definition
+   * Superadmin only - defines new features that can be assigned to plans
+   */
+  createFeatureDefinition: superAdminProcedure
+    .input(createFeatureDefinitionSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const feature = await service.createFeatureDefinition(input);
+
+        return {
+          success: true,
+          data: feature,
+          message: "Feature definition created successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to create feature definition",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Update an existing feature definition
+   * Superadmin only - modifies feature properties and requirements
+   */
+  updateFeatureDefinition: superAdminProcedure
+    .input(updateFeatureDefinitionSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const feature = await service.updateFeatureDefinition(input);
+
+        return {
+          success: true,
+          data: feature,
+          message: "Feature definition updated successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update feature definition",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Delete a feature definition
+   * Superadmin only - removes feature (cannot delete core features)
+   */
+  deleteFeatureDefinition: superAdminProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        await service.deleteFeatureDefinition(input.id);
+
+        return {
+          success: true,
+          message: "Feature definition deleted successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to delete feature definition",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Get all feature definitions
+   * Superadmin only - returns all available features with plan assignments
+   */
+  getAllFeatureDefinitions: superAdminProcedure
+    .query(async ({ ctx }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const features = await service.getAllFeatureDefinitions();
+
+        return {
+          success: true,
+          data: features,
+          message: "Feature definitions retrieved successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve feature definitions",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Get features by category
+   * Superadmin only - returns features filtered by category
+   */
+  getFeaturesByCategory: superAdminProcedure
+    .input(z.object({ category: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const features = await service.getFeaturesByCategory(input.category);
+
+        return {
+          success: true,
+          data: features,
+          message: `Features in category '${input.category}' retrieved successfully`
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve features by category",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Assign a feature to a platform plan
+   * Superadmin only - adds feature to plan with specific permissions and limitations
+   */
+  assignFeatureToPlan: superAdminProcedure
+    .input(assignFeatureToPlanSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const assignment = await service.assignFeatureToPlan(input);
+
+        return {
+          success: true,
+          data: assignment,
+          message: "Feature assigned to plan successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to assign feature to plan",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Bulk assign features to a platform plan
+   * Superadmin only - assigns multiple features to a plan in one operation
+   */
+  bulkAssignFeaturesToPlan: superAdminProcedure
+    .input(bulkAssignFeaturesToPlanSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const assignments = await service.bulkAssignFeaturesToPlan(input);
+
+        return {
+          success: true,
+          data: assignments,
+          message: `${assignments.length} features assigned to plan successfully`
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to bulk assign features to plan",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Remove a feature from a platform plan
+   * Superadmin only - removes feature assignment from plan (cannot remove core features)
+   */
+  removeFeatureFromPlan: superAdminProcedure
+    .input(removeFeatureFromPlanSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        await service.removeFeatureFromPlan(input.planId, input.featureId);
+
+        return {
+          success: true,
+          message: "Feature removed from plan successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to remove feature from plan",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Get all features for a specific platform plan
+   * Superadmin only - returns features assigned to a plan with their configurations
+   */
+  getPlanFeatures: superAdminProcedure
+    .input(z.object({ planId: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const features = await service.getPlanFeatures(input.planId);
+
+        return {
+          success: true,
+          data: features,
+          message: "Plan features retrieved successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve plan features",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Get plan features grouped by category
+   * Superadmin only - returns plan features organized by category
+   */
+  getPlanFeaturesGrouped: superAdminProcedure
+    .input(z.object({ planId: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const groupedFeatures = await service.getPlanFeaturesGrouped(input.planId);
+
+        return {
+          success: true,
+          data: groupedFeatures,
+          message: "Grouped plan features retrieved successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve grouped plan features",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Initialize features for a platform plan based on its tier
+   * Superadmin only - auto-assigns appropriate features when creating a new plan
+   */
+  initializePlanFeatures: superAdminProcedure
+    .input(z.object({ planId: z.string().min(1) }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const features = await service.initializePlanFeatures(input.planId);
+
+        return {
+          success: true,
+          data: features,
+          message: "Plan features initialized successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to initialize plan features",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Get feature usage analytics
+   * Superadmin only - returns analytics on feature adoption and usage patterns
+   */
+  getFeatureUsageAnalytics: superAdminProcedure
+    .input(z.object({
+      timeRange: z.string().optional(),
+      category: z.string().optional()
+    }))
+    .query(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const analytics = await service.getFeatureUsageAnalytics(input);
+
+        return {
+          success: true,
+          data: analytics,
+          message: "Feature usage analytics retrieved successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve feature usage analytics",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Get plan feature statistics
+   * Superadmin only - returns statistics about feature distribution across plans
+   */
+  getPlanFeatureStatistics: superAdminProcedure
+    .query(async ({ ctx }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const statistics = await service.getPlanFeatureStatistics();
+
+        return {
+          success: true,
+          data: statistics,
+          message: "Plan feature statistics retrieved successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve plan feature statistics",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Get upgrade opportunities
+   * Superadmin only - identifies potential upgrade opportunities based on feature usage
+   */
+  getUpgradeOpportunities: superAdminProcedure
+    .query(async ({ ctx }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const opportunities = await service.getUpgradeOpportunities();
+
+        return {
+          success: true,
+          data: opportunities,
+          message: "Upgrade opportunities retrieved successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve upgrade opportunities",
+          cause: error
+        });
+      }
+    }),
+});

@@ -356,7 +356,7 @@ export class MigrationNotificationService {
         return 'Migration Request Submitted';
       case 'PROCESSING':
         return 'Processing Your Data';
-      case 'REVIEWING':
+      // case 'REVIEWING': // Removed status
         return 'Under Review';
       case 'COMPLETED':
         return 'Migration Complete';

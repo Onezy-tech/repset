@@ -12,12 +12,6 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Testing
-coverage/
-.nyc_output
-*.lcov
-test-results/
-playwright-report/
 
 # Next.js
 .next/
@@ -34,7 +28,6 @@ next-env.d.ts
 .env*.local
 .env.development
 .env.production
-.env.test
 
 # Database
 *.db

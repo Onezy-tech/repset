@@ -346,15 +346,8 @@ async function getTodayStats(
     });
 
     // Get classes handled today (simplified)
-    const classesHandled = await ctx.prisma.class.count({
-        where: {
-            staffProfileId: staffId,
-            startTime: {
-                gte: today,
-                lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
-            }
-        }
-    });
+    // TODO: Re-enable when class model is available
+    const classesHandled = 0;
 
     return {
         workHours: todayRecord?.totalHours?.toNumber() || 0,

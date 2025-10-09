@@ -1,22 +1,24 @@
 // src/server/api/routers/gym/memberInvites.ts
-import { router, protectedProcedure } from "../../../trpc";
-import {
-  createMemberInviteInput,
-  getMemberInvitesInput,
-  deleteMemberInviteInput,
-} from "../gymSchema";
+import { AuthenticationError } from "@/lib/errors";
+import { featureGuards } from "@/server/api/trpc";
 import {
   createMemberInvite,
-  getMemberInvites,
   deleteMemberInvite,
+  getMemberInvites,
 } from "@/server/services/gym";
-import { ApiResponse, GymRole } from "@/types/types";
 import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
-import { AuthenticationError } from "@/lib/errors";
+import { GymRole } from "@/types/types";
+import { protectedProcedure, router } from "../../../trpc";
+import {
+  createMemberInviteInput,
+  deleteMemberInviteInput,
+  getMemberInvitesInput,
+} from "../gymSchema";
 
 export const memberInvitesRouter = router({
   // Create a new member invite
   createInvite: protectedProcedure
+    .use(featureGuards.memberManagement())
     .input(createMemberInviteInput)
     .mutation(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -29,8 +31,8 @@ export const memberInvitesRouter = router({
           }
 
           const memberInvite = await createMemberInvite(
-            { 
-              prisma: ctx.prisma, 
+            {
+              prisma: ctx.prisma,
               user: { id: ctx.user.id }
             },
             {
@@ -77,7 +79,7 @@ export const memberInvitesRouter = router({
             isPrePopulated: !!(memberInvite.createdUserId),
           };
 
-          const message = memberInvite.createdUserId 
+          const message = memberInvite.createdUserId
             ? "Pre-populated member invite created successfully with active subscription"
             : "Member invite created successfully";
 
@@ -93,6 +95,7 @@ export const memberInvitesRouter = router({
 
   // Get all member invites for a gym
   getInvites: protectedProcedure
+    .use(featureGuards.memberManagement())
     .input(getMemberInvitesInput)
     .query(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -105,8 +108,8 @@ export const memberInvitesRouter = router({
           }
 
           const memberInvites = await getMemberInvites(
-            { 
-              prisma: ctx.prisma, 
+            {
+              prisma: ctx.prisma,
               user: { id: ctx.user.id }
             },
             input.gymId,
@@ -131,6 +134,7 @@ export const memberInvitesRouter = router({
 
   // Delete/revoke a member invite
   deleteInvite: protectedProcedure
+    .use(featureGuards.memberManagement())
     .input(deleteMemberInviteInput)
     .mutation(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -143,8 +147,8 @@ export const memberInvitesRouter = router({
           }
 
           const result = await deleteMemberInvite(
-            { 
-              prisma: ctx.prisma, 
+            {
+              prisma: ctx.prisma,
               user: { id: ctx.user.id }
             },
             input.inviteId

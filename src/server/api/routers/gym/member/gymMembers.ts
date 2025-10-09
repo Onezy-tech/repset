@@ -1,6 +1,6 @@
 import { AuthenticationError } from "@/lib/errors";
 import { getMembers } from "@/server/services/gym/member/getMembers";
-import { protectedProcedure, router } from "@/server/trpc";
+import { featureGuards, protectedProcedure, router } from "@/server/trpc";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { z } from "zod";
 
@@ -25,6 +25,7 @@ const getMembersInput = z.object({
 export const gymMembersRouter = router({
   // Get all members for a gym
   getMembers: protectedProcedure
+    .use(featureGuards.memberManagement())
     .input(getMembersInput)
     .query(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -69,6 +70,7 @@ export const gymMembersRouter = router({
 
   // Get individual member details
   getMemberById: protectedProcedure
+    .use(featureGuards.memberManagement())
     .input(z.object({
       gymId: z.string(),
       memberId: z.string()
@@ -247,6 +249,7 @@ export const gymMembersRouter = router({
 
   // Get member statistics for a gym
   getMemberStats: protectedProcedure
+    .use(featureGuards.memberAnalytics())
     .input(z.object({ gymId: z.string() }))
     .query(async ({ ctx, input }) => {
       return await withServiceErrorHandling(

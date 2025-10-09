@@ -236,12 +236,6 @@ export default function UnifiedSidebar({
                 icon: CreditCard,
               },
               {
-                href: "/subscription/dashboard",
-                label: "My Subscription",
-                icon: Zap,
-                badge: "Direct",
-              },
-              {
                 href: "/superadmin/gyms",
                 label: "Gym Management",
                 icon: Building2,
@@ -925,8 +919,8 @@ export default function UnifiedSidebar({
             )}
           </TooltipProvider>
 
-          {/* Subscription Alert for Admin and SuperAdmin */}
-          {(role === "admin" || role === "superadmin") && (
+          {/* Subscription Alert for Admin only */}
+          {role === "admin" && (
             <SidebarSubscriptionAlert gymId={gymId} collapsed={collapsed} />
           )}
 

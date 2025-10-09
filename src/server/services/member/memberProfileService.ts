@@ -263,15 +263,8 @@ export async function getMemberProfileWithStats(ctx: ServiceContext) {
     });
 
     // Get class registration stats
-    const classCount = await ctx.prisma.classRegistration.count({
-      where: {
-        userId: user.id,
-        status: "ATTENDED",
-        createdAt: {
-          gte: new Date(new Date().getFullYear(), 0, 1), // This year
-        },
-      },
-    });
+    // TODO: Re-enable when classRegistration model is available
+    const classCount = 0;
 
     // Determine fitness level (simplified logic)
     let fitnessLevel = "Beginner";

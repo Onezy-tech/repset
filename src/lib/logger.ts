@@ -11,6 +11,14 @@ interface LogContext {
 
 class Logger {
   private isDevelopment = process.env.NODE_ENV === 'development';
+  private logLevel = process.env.LOG_LEVEL || 'info';
+
+  private shouldLog(level: LogLevel): boolean {
+    const levels = ['debug', 'info', 'warn', 'error'];
+    const currentLevelIndex = levels.indexOf(this.logLevel);
+    const messageLevelIndex = levels.indexOf(level);
+    return messageLevelIndex >= currentLevelIndex;
+  }
 
   private formatMessage(level: LogLevel, message: string, context?: LogContext): string {
     const timestamp = new Date().toISOString();
@@ -19,7 +27,7 @@ class Logger {
   }
 
   debug(message: string, context?: LogContext): void {
-    if (this.isDevelopment) {
+    if (this.isDevelopment && this.shouldLog('debug')) {
       console.debug(this.formatMessage('debug', message, context));
     }
   }

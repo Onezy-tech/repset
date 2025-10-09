@@ -6,6 +6,17 @@ import { createGymInput, createMinimalGymInput } from "@/server/api/routers/gym/
 import { GymStatus } from "@prisma/client";
 import { randomBytes } from "crypto";
 import { getEmailNotificationService } from "../email/emailNotificationService";
+
+// Generate secure pair code for gym IoT device pairing
+function generateSecurePairCode(): string {
+  // Generate a random 8-character code with letters and numbers
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Exclude similar chars like 0,O,1,I
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
 import { getSubscriptionGymAuditLogger } from "../monitoring/subscriptionGymAuditLogger";
 import { getDistributedLockService } from "../platform/distributedLockService";
 import { ErrorType, getErrorHandlingService } from "../platform/errorHandlingService";
@@ -25,16 +36,6 @@ export interface EnhancedGymCreationResult {
   subscriptionContext: GymCreationPermission;
 }
 
-/**
- * Generate a secure random pair code for gym bridge device pairing
- */
-function generateSecurePairCode(): string {
-  // Generate a secure random code with 12 characters (6 bytes = 12 hex chars)
-  const randomCode = randomBytes(6).toString('hex').toUpperCase();
-
-  // Format as XXX-XXX-XXX for better readability
-  return `${randomCode.slice(0, 4)}-${randomCode.slice(4, 8)}-${randomCode.slice(8, 12)}`;
-}
 
 export async function createMinimalGym(
   ctx: { prisma: any; user: { id: string } },

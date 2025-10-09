@@ -18,10 +18,6 @@ interface AttendanceEvent {
   checkInAt: string;
   checkOutAt?: string;
   source: string;
-  bridgeDevice?: {
-    hostname: string;
-    platform: string;
-  };
 }
 
 interface AttendanceStats {
@@ -91,8 +87,6 @@ export default function RealtimeAttendance({ gymId }: RealtimeAttendanceProps) {
     switch (source) {
       case 'MANUAL':
         return <Badge variant="secondary">Manual</Badge>;
-      case 'BRIDGE':
-        return <Badge variant="default">Auto</Badge>;
       default:
         return <Badge variant="outline">{source}</Badge>;
     }
@@ -197,11 +191,6 @@ export default function RealtimeAttendance({ gymId }: RealtimeAttendanceProps) {
                     <p className="text-xs text-muted-foreground">
                       {event.checkOutAt ? 'Checked out' : 'Checked in'} • {format(new Date(event.checkInAt), 'h:mm a')}
                     </p>
-                    {event.bridgeDevice && (
-                      <p className="text-xs text-muted-foreground">
-                        via {event.bridgeDevice.hostname}
-                      </p>
-                    )}
                   </div>
 
                   <div className="flex items-center space-x-2">

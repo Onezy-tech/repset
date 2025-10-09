@@ -5,12 +5,13 @@ import {
   getLatestMeasurements,
   getMeasurements,
   saveHeightAndWeight,
-  updateMeasurement,
+  updateMeasurement
 } from "@/server/services/member/measurementService";
 import { ApiResponse } from "@/types/types";
+import { PermissionLevel } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, router } from "../../trpc";
+import { featureGuards, protectedProcedure, router } from "../../trpc";
 
 /**
  * Input validation schemas
@@ -83,6 +84,7 @@ export const memberMeasurementsRouter = router({
    * Create a new measurement entry
    */
   create: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(createMeasurementInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -115,6 +117,7 @@ export const memberMeasurementsRouter = router({
    * Get measurements for a member profile
    */
   getMeasurements: protectedProcedure
+    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getMeasurementsInput)
     .query(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -159,9 +162,17 @@ export const memberMeasurementsRouter = router({
    * Get the latest measurement for each type
    */
   getLatest: protectedProcedure
+    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getLatestMeasurementsInput)
     .query(async ({ ctx, input }) => {
+      console.log("🔍 getLatest measurements called with:", {
+        userId: ctx.user?.id,
+        memberProfileId: input.memberProfileId,
+        typeCodes: input.typeCodes
+      });
+
       if (!ctx.user) {
+        console.error("❌ No user in context for getLatest measurements");
         throw new TRPCError({
           code: "UNAUTHORIZED",
           message: "Authentication required",
@@ -175,13 +186,15 @@ export const memberMeasurementsRouter = router({
           input.typeCodes
         );
 
+        console.log("✅ getLatest measurements successful:", measurements.length, "measurements found");
+
         return {
           success: true,
           data: { measurements },
           message: "Latest measurements fetched successfully",
         } as ApiResponse<{ measurements: typeof measurements }>;
       } catch (error) {
-        console.error("Error in getLatest measurements:", error);
+        console.error("❌ Error in getLatest measurements:", error);
         if (error instanceof TRPCError) throw error;
 
         throw new TRPCError({
@@ -195,6 +208,7 @@ export const memberMeasurementsRouter = router({
    * Update a measurement entry
    */
   update: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(updateMeasurementInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -228,6 +242,7 @@ export const memberMeasurementsRouter = router({
    * Delete a measurement entry (soft delete)
    */
   delete: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(deleteMeasurementInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -260,6 +275,7 @@ export const memberMeasurementsRouter = router({
    * Get height and weight measurements
    */
   getHeightWeight: protectedProcedure
+    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getHeightWeightInput)
     .query(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -292,6 +308,7 @@ export const memberMeasurementsRouter = router({
    * Save height and weight measurements
    */
   saveHeightWeight: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(saveHeightWeightInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -325,6 +342,7 @@ export const memberMeasurementsRouter = router({
    * Create multiple measurements at once (for bulk entry like from measurement form)
    */
   createBulk: protectedProcedure
+    .use(featureGuards.memberMeasurements())
     .input(bulkCreateMeasurementsInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -337,46 +355,19 @@ export const memberMeasurementsRouter = router({
       try {
         const { memberProfileId, measurements, recordedAt } = input;
 
-        // Create all measurements with staggered timestamps to avoid conflicts
-        const createdMeasurements = [];
-        const baseTimestamp = recordedAt ? recordedAt.getTime() : new Date().getTime();
-
-        // Process measurements sequentially to handle duplicates gracefully
-        for (let i = 0; i < measurements.length; i++) {
-          const measurement = measurements[i];
-          if (!measurement) continue;
-
-          // For bulk create, use the same base timestamp for all measurements
-          // The upsert in createMeasurement will handle any conflicts
-          const timestamp = recordedAt || new Date();
-
-          console.log(`Processing measurement ${i + 1}/${measurements.length}:`, {
-            typeCode: measurement.typeCode,
-            value: measurement.value,
-            unit: measurement.unit,
-            note: measurement.note,
-            timestamp: timestamp.toISOString()
-          });
-
-          try {
-            const createdMeasurement = await createMeasurement(ctx, {
+        // Create all measurements
+        const createdMeasurements = await Promise.all(
+          measurements.map((measurement) =>
+            createMeasurement(ctx, {
               memberProfileId,
               typeCode: measurement.typeCode,
               value: measurement.value,
-              unit: measurement.unit || undefined,
-              note: measurement.note === null ? undefined : measurement.note,
-              recordedAt: timestamp,
-            });
-
-            console.log(`Successfully processed measurement ${i + 1}:`, createdMeasurement.id);
-            createdMeasurements.push(createdMeasurement);
-          } catch (error) {
-            console.error(`Failed to process measurement ${i + 1}:`, error);
-            // Continue with other measurements instead of failing the entire batch
-            // You can decide whether to throw here or continue based on your requirements
-            throw error;
-          }
-        }
+              unit: measurement.unit,
+              note: measurement.note,
+              recordedAt: recordedAt,
+            })
+          )
+        );
 
         return {
           success: true,
@@ -385,24 +376,11 @@ export const memberMeasurementsRouter = router({
         } as ApiResponse<{ measurements: typeof createdMeasurements }>;
       } catch (error) {
         console.error("Error in createBulk measurements:", error);
-        console.error("Bulk create input:", {
-          memberProfileId: input.memberProfileId,
-          measurementCount: input.measurements?.length || 0,
-          recordedAt: input.recordedAt,
-          measurements: input.measurements
-        });
-        
         if (error instanceof TRPCError) throw error;
-
-        // Provide more specific error message
-        let errorMessage = "Failed to create bulk measurements";
-        if (error instanceof Error) {
-          errorMessage = `Failed to create measurements: ${error.message}`;
-        }
 
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: errorMessage,
+          message: "Failed to create bulk measurements",
         });
       }
     }),
@@ -411,6 +389,7 @@ export const memberMeasurementsRouter = router({
    * Get measurement statistics for dashboard/charts
    */
   getStats: protectedProcedure
+    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(z.object({
       memberProfileId: z.string().min(1),
       typeCodes: z.array(z.string()).optional(),

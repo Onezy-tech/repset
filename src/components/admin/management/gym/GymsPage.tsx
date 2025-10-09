@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import InlineLoader from "@/components/ui/InlineLoader";
+import { useCommonPermissions, FeatureGate } from "@/hooks/usePermissions";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ErrorDisplay } from "./ErrorDisplay";
 
@@ -13,7 +14,6 @@ import { ErrorDisplay } from "./ErrorDisplay";
 
 // New admin-shell UI from the second snippet
 
-import BridgeManagement from "@/components/gym/BridgeManagement";
 import { api } from "@/trpc";
 import { calculateOverallCompletion } from "../../../../lib/gym-completion-utils";
 import {
@@ -52,6 +52,15 @@ interface GymsPageInnerProps {
 function GymsPageInner({ gymId }: GymsPageInnerProps) {
   const [selectedGymId, setSelectedGymId] = useState<string>(gymId);
   const [activeSection, setActiveSection] = useState<string>("overview");
+  
+  // Check common permissions
+  const {
+    canManageMembers,
+    canCreatePlans,
+    hasAdvancedAnalytics,
+    canManageMultipleGyms,
+    isLoading: permissionsLoading
+  } = useCommonPermissions();
 
   const {
     data: myGymsResp,
@@ -112,6 +121,22 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
 
   // Calculate completion data for the selected gym
   const completionData = gym ? calculateOverallCompletion(gym) : null;
+  
+  // Filter sections based on permissions
+  const availableSections = sections.filter(section => {
+    switch (section.id) {
+      case "members":
+        return canManageMembers;
+      case "plans":
+        return canCreatePlans;
+      case "analytics":
+        return hasAdvancedAnalytics;
+      case "staff":
+        return canManageMembers; // Basic staff management tied to member management
+      default:
+        return true; // Core sections always available
+    }
+  });
 
   // Map sections to their completion status
   const getSectionCompletion = (sectionId: string) => {
@@ -146,7 +171,7 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
         className="rounded-xl border border-gray-800/50 bg-gray-900 p-2 backdrop-blur-xl"
       >
         <div className="flex justify-between gap-2">
-          {sections.map((s) => (
+          {availableSections.map((s) => (
             <motion.button
               key={s.id}
               whileHover={{ scale: 1.02 }}
@@ -201,7 +226,6 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
                   }}
                 />
               )}
-              <BridgeManagement gymId={selectedGymId} />
               <GymBasicInfo gymId={selectedGymId} />
               <GymWorkingHours gymId={selectedGymId} />
               <GymAmenities gymId={selectedGymId} />
@@ -230,9 +254,39 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
         {activeSection === "schedule" && (
           <GymWorkingHours gymId={selectedGymId} expanded showCompletionIndicator />
         )}
-        {activeSection === "staff" && <GymStaff gymId={selectedGymId} />}
-        {activeSection === "plans" && <GymPlans gymId={selectedGymId} />}
-        {activeSection === "members" && <GymMembers gymId={selectedGymId} />}
+        {activeSection === "staff" && (
+          <FeatureGate featureCode="STAFF_BASIC" fallback={
+            <div className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 p-8 text-center">
+              <i className="ri-lock-line text-gray-400 text-4xl mb-4"></i>
+              <h3 className="text-white text-xl font-semibold mb-2">Staff Management Locked</h3>
+              <p className="text-gray-400">Upgrade your plan to manage staff members.</p>
+            </div>
+          }>
+            <GymStaff gymId={selectedGymId} />
+          </FeatureGate>
+        )}
+        {activeSection === "plans" && (
+          <FeatureGate featureCode="CORE_PLAN_MANAGEMENT" fallback={
+            <div className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 p-8 text-center">
+              <i className="ri-lock-line text-gray-400 text-4xl mb-4"></i>
+              <h3 className="text-white text-xl font-semibold mb-2">Plan Management Locked</h3>
+              <p className="text-gray-400">Upgrade your plan to create and manage membership plans.</p>
+            </div>
+          }>
+            <GymPlans gymId={selectedGymId} />
+          </FeatureGate>
+        )}
+        {activeSection === "members" && (
+          <FeatureGate featureCode="CORE_MEMBER_MANAGEMENT" fallback={
+            <div className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 p-8 text-center">
+              <i className="ri-lock-line text-gray-400 text-4xl mb-4"></i>
+              <h3 className="text-white text-xl font-semibold mb-2">Member Management Locked</h3>
+              <p className="text-gray-400">Upgrade your plan to manage gym members.</p>
+            </div>
+          }>
+            <GymMembers gymId={selectedGymId} />
+          </FeatureGate>
+        )}
 
         {activeSection === "analytics" && (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8">
