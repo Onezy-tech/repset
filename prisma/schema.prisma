@@ -281,9 +281,9 @@ model StaffProfile {
   payrollRecords   StaffPayroll[] // Payroll records
   paymentRecords   StaffPaymentRecord[] // Manual payment records
 
-  createdAt   DateTime      @default(now()) // Profile creation time
-  updatedAt   DateTime      @updatedAt // Last update time
-  StaffInvite StaffInvite[]
+  createdAt     DateTime      @default(now()) // Profile creation time
+  updatedAt     DateTime      @updatedAt // Last update time
+  StaffInvite   StaffInvite[]
   staffInvite   StaffInvite?  @relation("StaffInviteProfiles", fields: [staffInviteId], references: [id])
   staffInviteId String?
   activatedAt   DateTime? // When profile was activated (temp ID replaced with real Clerk ID)
@@ -521,48 +521,47 @@ enum TrialStatus {
 
 // Main gym entity representing a physical fitness facility
 model Gym {
-  id                     String                  @id @default(cuid()) // Unique identifier
-  slug                   String                  @unique // URL-friendly unique identifier
-  name                   String // Gym name
-  address                String // Physical address
-  phone                  String? // Contact phone (optional)
-  email                  String? // Contact email (optional)
-  website                String? // Website URL (optional)
-  latitude               Float? // Geographic coordinates for mapping
-  longitude              Float? // Geographic coordinates for mapping
-  timezone               String // Local timezone for scheduling
-  description            String? // Detailed description
-  logoUrl                String? // Gym logo URL from UploadThing
-  coverImageUrl          String? // Cover image URL from UploadThing
-  workingHours           Json? // Operating hours as JSON object: [{day: string, openTime: string, closeTime: string, isOpen: boolean}]
-  amenitiesJson          Json? // Amenities as JSON array of strings
-  status                 GymStatus               @default(PENDING) // Current operational status
-  deletedAt              DateTime? // Soft delete timestamp (if deleted)
-  deletedByAdminId       String? // Admin who deleted this gym
-  creatorId              String // Admin who created this gym
-  creator                AdminProfile            @relation("GymCreator", fields: [creatorId], references: [id], onDelete: Cascade)
-  admins                 AdminProfile[]          @relation("GymAdmins") // Admins managing this gym
+  id                   String                @id @default(cuid()) // Unique identifier
+  slug                 String                @unique // URL-friendly unique identifier
+  name                 String // Gym name
+  address              String // Physical address
+  phone                String? // Contact phone (optional)
+  email                String? // Contact email (optional)
+  website              String? // Website URL (optional)
+  latitude             Float? // Geographic coordinates for mapping
+  longitude            Float? // Geographic coordinates for mapping
+  timezone             String // Local timezone for scheduling
+  description          String? // Detailed description
+  logoUrl              String? // Gym logo URL from UploadThing
+  coverImageUrl        String? // Cover image URL from UploadThing
+  workingHours         Json? // Operating hours as JSON object: [{day: string, openTime: string, closeTime: string, isOpen: boolean}]
+  amenitiesJson        Json? // Amenities as JSON array of strings
+  status               GymStatus             @default(PENDING) // Current operational status
+  deletedAt            DateTime? // Soft delete timestamp (if deleted)
+  deletedByAdminId     String? // Admin who deleted this gym
+  creatorId            String // Admin who created this gym
+  creator              AdminProfile          @relation("GymCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  admins               AdminProfile[]        @relation("GymAdmins") // Admins managing this gym
   userRoles            UserRole[] // User role assignments for this gym
   staffRoleDefinitions StaffRoleDefinition[] // Staff role types defined for this gym
   images               GymImage[] // Photo gallery
-  createdAt              DateTime                @default(now()) // When gym was created
-  updatedAt              DateTime                @updatedAt // Last update time
-  GymPlan                GymPlan[] // Membership plans offered
-  Payment                Payment[] // Payments associated with this gym
-  Attendance             Attendance[] // Attendance records at this gym
-  MemberInvite           MemberInvite[]
-  StaffInvite            StaffInvite[]
-  supportTickets         SupportTicket[]         @relation("GymSupportTickets") // Support tickets for this gym
-  SecurityAuditLog       SecurityAuditLog[]
-  PaymentMethodConfig    PaymentMethodConfig[]
-  invoices               Invoice[]               @relation("GymInvoices") // Invoices for this gym
-  StaffAttendance        StaffAttendance[]
-  StaffPayroll           StaffPayroll[]
-  StaffPaymentRecord     StaffPaymentRecord[]
+  createdAt            DateTime              @default(now()) // When gym was created
+  updatedAt            DateTime              @updatedAt // Last update time
+  GymPlan              GymPlan[] // Membership plans offered
+  Payment              Payment[] // Payments associated with this gym
+  Attendance           Attendance[] // Attendance records at this gym
+  MemberInvite         MemberInvite[]
+  StaffInvite          StaffInvite[]
+  supportTickets       SupportTicket[]       @relation("GymSupportTickets") // Support tickets for this gym
+  SecurityAuditLog     SecurityAuditLog[]
+  PaymentMethodConfig  PaymentMethodConfig[]
+  invoices             Invoice[]             @relation("GymInvoices") // Invoices for this gym
+  StaffAttendance      StaffAttendance[]
+  StaffPayroll         StaffPayroll[]
+  StaffPaymentRecord   StaffPaymentRecord[]
 
   // Migration system relations
   migrationRequests MigrationRequest[] // Migration requests targeting this gym
-
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -1158,19 +1157,19 @@ enum AttendanceSource {
 
 // Gym attendance record
 model Attendance {
-  id                String             @id @default(cuid()) // Unique identifier
-  userId            String // User who attended
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gymId  String // Gym that was visited
-  gym    Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  classId String? // Associated class (if applicable, for future use)
-  checkInAt         DateTime           @default(now()) // When member checked in
-  checkOutAt        DateTime? // When member checked out
-  source            AttendanceSource   @default(MANUAL) // How record was created
-  createdAt         DateTime           @default(now()) // When record was created
-  updatedAt         DateTime           @updatedAt // Last update time
-  staffProfileId    String? // Staff who recorded this (if manual)
-  StaffProfile      StaffProfile?      @relation(fields: [staffProfileId], references: [id])
+  id             String           @id @default(cuid()) // Unique identifier
+  userId         String // User who attended
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymId          String // Gym that was visited
+  gym            Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  classId        String? // Associated class (if applicable, for future use)
+  checkInAt      DateTime         @default(now()) // When member checked in
+  checkOutAt     DateTime? // When member checked out
+  source         AttendanceSource @default(MANUAL) // How record was created
+  createdAt      DateTime         @default(now()) // When record was created
+  updatedAt      DateTime         @updatedAt // Last update time
+  staffProfileId String? // Staff who recorded this (if manual)
+  StaffProfile   StaffProfile?    @relation(fields: [staffProfileId], references: [id])
 
   // Indexes for performance optimization
   @@index([userId, checkInAt]) // Optimize member attendance history
@@ -1180,7 +1179,6 @@ model Attendance {
   @@index([gymId, checkInAt, userId]) // Optimize daily attendance counts and patterns
   @@index([checkInAt]) // Optimize time-based attendance queries for charts
 }
-
 
 // =============================================================================
 // DATA MIGRATION SYSTEM (Simplified)
@@ -1201,16 +1199,16 @@ enum MigrationStatus {
 
 // Simplified migration request model
 model MigrationRequest {
-  id          String            @id @default(cuid())
+  id          String          @id @default(cuid())
   requesterId String
-  requester   AdminProfile      @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  requester   AdminProfile    @relation(fields: [requesterId], references: [id], onDelete: Cascade)
   gymId       String?
-  gym         Gym?              @relation(fields: [gymId], references: [id], onDelete: SetNull)
-  title       String            @db.VarChar(200)
-  description String?           @db.Text
-  status      MigrationStatus   @default(PENDING)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  gym         Gym?            @relation(fields: [gymId], references: [id], onDelete: SetNull)
+  title       String          @db.VarChar(200)
+  description String?         @db.Text
+  status      MigrationStatus @default(PENDING)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
 
   @@index([status, createdAt])
   @@index([requesterId])
@@ -1218,16 +1216,15 @@ model MigrationRequest {
 
 // Simplified migration notifications
 model MigrationNotification {
-  id          String   @id @default(cuid())
-  type        String   @db.VarChar(50)
-  title       String   @db.VarChar(200)
-  message     String   @db.Text
+  id          String    @id @default(cuid())
+  type        String    @db.VarChar(50)
+  title       String    @db.VarChar(200)
+  message     String    @db.Text
   recipientId String
-  recipient   User     @relation(fields: [recipientId], references: [id], onDelete: Cascade)
-  isRead      Boolean  @default(false)
+  recipient   User      @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  isRead      Boolean   @default(false)
   readAt      DateTime?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
 
   @@index([recipientId, isRead, createdAt])
 }
-
