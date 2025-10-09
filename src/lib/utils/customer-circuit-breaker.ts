@@ -258,8 +258,8 @@ export class CustomerCircuitBreaker extends CircuitBreaker {
         throw new CustomerError(
             'Customer service is temporarily unavailable',
             CustomerErrorType.CUSTOMER_CIRCUIT_BREAKER_OPEN,
-            { 
-                canRecover: true, 
+            {
+                canRecover: true,
                 strategy: 'circuit_breaker_wait',
                 estimatedRecoveryTime: this.config.recoveryTimeoutMs
             } as CustomerRecoveryStrategy,
@@ -437,7 +437,7 @@ export class CustomerCircuitBreaker extends CircuitBreaker {
         }
 
         this.healthCheckTimer = setInterval(async () => {
-            await this.updateHealthMetrics();
+            await this.updateHealthMetrics(true); // Force logging during scheduled health checks
 
             // Auto-recovery attempt if circuit breaker is open
             const currentState = this.getState();
@@ -450,7 +450,7 @@ export class CustomerCircuitBreaker extends CircuitBreaker {
     /**
      * Update health metrics
      */
-    private async updateHealthMetrics(): Promise<void> {
+    private async updateHealthMetrics(forceLog: boolean = false): Promise<void> {
         const currentState = this.getState();
 
         this.healthMetrics = {
@@ -465,7 +465,10 @@ export class CustomerCircuitBreaker extends CircuitBreaker {
             cacheHitRate: this.getCacheHitRate()
         };
 
-        logger.debug('Updated circuit breaker health metrics', this.healthMetrics);
+        // Only log during scheduled health checks or when there are issues
+        if (forceLog && (currentState.state !== 'CLOSED' || currentState.failures > 0)) {
+            logger.debug('Updated circuit breaker health metrics', this.healthMetrics);
+        }
     }
 
     /**
@@ -474,10 +477,10 @@ export class CustomerCircuitBreaker extends CircuitBreaker {
     async execute<T>(operation: () => Promise<T>): Promise<T> {
         try {
             const result = await super.execute(operation);
-            await this.updateHealthMetrics();
+            await this.updateHealthMetrics(); // Update metrics but don't log
             return result;
         } catch (error) {
-            await this.updateHealthMetrics();
+            await this.updateHealthMetrics(); // Update metrics but don't log
             throw error;
         }
     }

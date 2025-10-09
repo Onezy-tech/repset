@@ -2,7 +2,6 @@
 import { prisma } from '@/db';
 import { EmailData, getEmailService } from '@/lib/email';
 import {
-  classBookingConfirmationTemplate,
   contactFormTemplate,
   gymRegistrationNotificationTemplate,
   invoiceEmailTemplate,
@@ -15,7 +14,7 @@ import {
   staffRoleAssignmentTemplate,
   subscriptionExpiryReminderTemplate,
   subscriptionRenewalTemplate,
-  welcomeEmailTemplate,
+  welcomeEmailTemplate
 } from '@/lib/email-templates';
 import { whatsappInvitationService } from '../whatsapp/invitationService';
 
@@ -373,50 +372,9 @@ export class EmailNotificationService {
     userId: string;
   }): Promise<boolean> {
     try {
-      const registration = await prisma.classRegistration.findUnique({
-        where: {
-          classId_userId: {
-            classId: registrationData.classId,
-            userId: registrationData.userId,
-          },
-        },
-        include: {
-          class: {
-            include: {
-              gym: true,
-              staffProfile: {
-                include: {
-                  user: true,
-                },
-              },
-            },
-          },
-          user: true,
-        },
-      });
-
-      if (!registration) {
-        console.error('Class registration not found');
-        return false;
-      }
-
-      const template = classBookingConfirmationTemplate({
-        userName: registration.user.name || 'Member',
-        className: registration.class.title,
-        gymName: registration.class.gym.name,
-        startTime: registration.class.startTime.toISOString(),
-        endTime: registration.class.endTime.toISOString(),
-        instructorName: registration.class.staffProfile?.user.name ?? undefined,
-        location: registration.class.gym.address,
-        cancelUrl: `${process.env.NEXTAUTH_URL}/classes/${registration.classId}/cancel`,
-      });
-
-      return await this.emailService.sendEmail({
-        to: registration.user.email,
-        subject: template.subject,
-        html: template.html,
-        text: template.text,
-      });
+      // TODO: Re-enable when classRegistration model is available
+      console.log('Class booking confirmation disabled - model not available');
+      return false;
     } catch (error) {
       console.error('Failed to send class booking confirmation:', error);
       return false;
@@ -852,12 +810,12 @@ export class EmailNotificationService {
     try {
       // Send email first
       results.email = await this.sendMemberInvitation(data);
-      
+
       // Send WhatsApp invitation (optional)
       try {
         const whatsappResult = await whatsappInvitationService.sendMemberInvitation(data);
         results.whatsapp = whatsappResult.sent;
-        
+
         if (!whatsappResult.sent && whatsappResult.reason) {
           results.whatsappReason = whatsappResult.reason;
         }
@@ -886,12 +844,12 @@ export class EmailNotificationService {
     try {
       // Send email first
       results.email = await this.sendStaffInvitation(data);
-      
+
       // Send WhatsApp invitation (optional)
       try {
         const whatsappResult = await whatsappInvitationService.sendStaffInvitation(data);
         results.whatsapp = whatsappResult.sent;
-        
+
         if (!whatsappResult.sent && whatsappResult.reason) {
           results.whatsappReason = whatsappResult.reason;
         }

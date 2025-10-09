@@ -1,7 +1,7 @@
 // src/server/services/superAdmin/users/userManagement.ts
 
 import { prisma } from "@/db";
-import { Role, Prisma } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 
 export interface GetAllUsersOptions {
   page?: number;
@@ -253,8 +253,7 @@ export async function getUserDetails(userId: string) {
               include: {
                 _count: {
                   select: {
-                    userRoles: true,
-                    classes: true
+                    userRoles: true
                   }
                 }
               }
@@ -296,9 +295,9 @@ export async function getUserDetails(userId: string) {
                 }
               }
             },
-            routines: {
-              take: 5
-            },
+            // routines: { // Disabled - model doesn't exist
+            //   take: 5
+            // },
             measurements: {
               take: 10,
               orderBy: {
@@ -318,12 +317,12 @@ export async function getUserDetails(userId: string) {
                 }
               }
             },
-            classes: {
-              take: 10,
-              orderBy: {
-                startTime: 'desc'
-              }
-            }
+            // classes: { // Disabled - model doesn't exist
+            //   take: 10,
+            //   orderBy: {
+            //     startTime: 'desc'
+            //   }
+            // }
           }
         },
         userRoles: {

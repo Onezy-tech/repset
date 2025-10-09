@@ -6,8 +6,8 @@
 
 import { prisma } from "@/db";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
+import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 import { StaffRoleType } from "@/types/staff-roles";
-import { randomBytes } from "crypto";
 import {
   enhanceEmploymentDetailsWithDefaults,
   mapRoleTypeToDepartment,
@@ -19,7 +19,6 @@ import {
   getInvitationStats,
   updateInvitationEmailStatus
 } from "./staffInviteDatabaseOperations";
-import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 
 interface createStaffInviteData {
   gymId: string;
@@ -40,12 +39,7 @@ interface ServiceContext {
   };
 }
 
-/**
- * Generate a unique invitation token
- */
-function generateInvitationToken(): string {
-  return randomBytes(32).toString('hex');
-}
+// Token generation function removed - using ID-based URLs now
 
 /**
  * Generate a unique employee ID for the gym
@@ -69,11 +63,10 @@ async function generateEmployeeId(gymId: string, prisma: typeof import("@/db").p
 async function sendStaffInvitationEmailWithRetry(
   ctx: ServiceContext,
   inviteId: string,
-  token: string,
   maxRetries: number = 3
 ): Promise<{ success: boolean; error?: string; attempts: number }> {
   const emailService = getEmailNotificationService();
-  const invitationLink = `${process.env.NEXTAUTH_URL}/invitations/staff/accept/${token}`;
+  const invitationLink = `${process.env.NEXTAUTH_URL}/invitations/accept/${inviteId}`;
 
   let lastError: string = '';
   let attempts = 0;
@@ -157,7 +150,7 @@ export async function retryStaffInvitationEmail(
     // Get invitation details
     const invite = await ctx.prisma.staffInvite.findUnique({
       where: { id: inviteId },
-      select: { token: true, status: true, expiresAt: true }
+      select: { id: true, status: true, expiresAt: true }
     });
 
     if (!invite) {
@@ -172,11 +165,8 @@ export async function retryStaffInvitationEmail(
       throw new Error('Invitation has expired');
     }
 
-    // Retry email sending
-    if (!invite.token) {
-      throw new Error('Invitation token is missing');
-    }
-    const result = await sendStaffInvitationEmailWithRetry(ctx, inviteId, invite.token);
+    // Retry email sending using invitation ID
+    const result = await sendStaffInvitationEmailWithRetry(ctx, inviteId);
 
     return {
       success: result.success,
@@ -324,7 +314,6 @@ export async function createStaffInvite(
   const processedEmploymentDetails = prepareEmploymentDetailsForStorage(enhancedEmploymentDetails);
 
   // Generate required data
-  const token = generateInvitationToken();
   const employeeId = await generateEmployeeId(gymId, ctx.prisma);
   const finalDepartment = mapRoleTypeToDepartment(roleType, department);
 
@@ -345,23 +334,17 @@ export async function createStaffInvite(
       startDate: new Date(startDate),
       employmentDetails: processedEmploymentDetails,
       invitedByAdminProfileId: adminProfile.id,
-      token,
       employeeId,
     }
   );
 
   // Send invitation email (outside transaction to prevent rollback on email failure)
-  const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/staff/accept/${result.staffInvite.token}`;
-  
-  try {
-    if (!result.staffInvite.token) {
-      throw new Error('Invitation token is missing');
-    }
+  const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${result.staffInvite.id}`;
 
+  try {
     const emailResult = await sendStaffInvitationEmailWithRetry(
       ctx,
-      result.staffInvite.id,
-      result.staffInvite.token
+      result.staffInvite.id
     );
 
     if (!emailResult.success) {

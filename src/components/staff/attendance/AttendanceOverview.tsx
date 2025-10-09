@@ -65,16 +65,6 @@ export default function AttendanceOverview() {
         changeType: data.trends?.todayTrend?.startsWith('+') ? 'positive' : 'negative'
       },
       {
-        label: 'This Week',
-        value: data.weekHours?.toFixed(0) || '0',
-        unit: 'hrs',
-        icon: 'ri-calendar-week-line',
-        color: 'text-green-400',
-        bgColor: 'bg-green-500/10',
-        change: data.trends?.weekTrend || '+0',
-        changeType: data.trends?.weekTrend?.startsWith('+') ? 'positive' : 'negative'
-      },
-      {
         label: 'This Month',
         value: data.monthHours?.toFixed(0) || '0',
         unit: 'hrs',
@@ -84,16 +74,6 @@ export default function AttendanceOverview() {
         change: data.trends?.monthTrend || '+0',
         changeType: data.trends?.monthTrend?.startsWith('+') ? 'positive' : 'negative'
       },
-      {
-        label: 'Attendance Rate',
-        value: data.attendanceRate?.toFixed(0) || '0',
-        unit: '%',
-        icon: 'ri-calendar-check-line',
-        color: 'text-emerald-400',
-        bgColor: 'bg-emerald-500/10',
-        change: data.trends?.rateTrend || '+0%',
-        changeType: data.trends?.rateTrend?.startsWith('+') ? 'positive' : 'negative'
-      }
     ];
   };
 
@@ -112,7 +92,7 @@ export default function AttendanceOverview() {
   // Handle empty stats
   if (stats.length === 0) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div className="col-span-full bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-gray-500/10 rounded-lg flex items-center justify-center">
@@ -131,7 +111,7 @@ export default function AttendanceOverview() {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div className="grid grid-cols-1 md:grid-cols-2  gap-6 mb-8">
       {stats.map((stat, index) => (
         <div
           key={index}

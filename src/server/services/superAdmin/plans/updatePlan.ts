@@ -1,0 +1,113 @@
+import { PlatformPlanStatus, PrismaClient } from '@prisma/client';
+import { TRPCError } from '@trpc/server';
+import { razorpayService } from '../../razorpay/razorpayService';
+
+export interface UpdatePlatformPlanInput {
+  id: string;
+  name?: string;
+  description?: string;
+  price?: number;
+  duration?: number;
+  trialDuration?: number;
+  gymLimit?: number;
+  features?: string[];
+  status?: PlatformPlanStatus;
+  razorpayPlanId?: string;
+}
+
+export async function updatePlatformPlan(
+  ctx: { prisma: PrismaClient },
+  input: UpdatePlatformPlanInput
+) {
+  const { prisma } = ctx;
+  const { id, ...updateData } = input;
+
+  try {
+    // Check if plan exists
+    const existingPlan = await prisma.platformPlan.findUnique({
+      where: { id },
+    });
+
+    if (!existingPlan) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'Platform plan not found',
+      });
+    }
+
+    // Check if name is unique (if being updated)
+    if (updateData.name && updateData.name !== existingPlan.name) {
+      const nameExists = await prisma.platformPlan.findFirst({
+        where: {
+          name: updateData.name,
+          id: { not: id },
+        },
+      });
+
+      if (nameExists) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: 'A platform plan with this name already exists',
+        });
+      }
+    }
+
+    // If plan has Razorpay integration, update it there too
+    if (existingPlan.razorpayPlanId && (updateData.name || updateData.description)) {
+      try {
+        await razorpayService.updatePlan(existingPlan.razorpayPlanId, {
+          name: updateData.name,
+          description: updateData.description,
+          notes: {
+            platformPlanId: id,
+            lastUpdated: new Date().toISOString(),
+          }
+        });
+      } catch (razorpayError) {
+        console.error('Failed to update Razorpay plan:', razorpayError);
+        // Continue with database update even if Razorpay update fails
+        // You might want to handle this differently based on your requirements
+      }
+    }
+
+    // Update the plan
+    const updatedPlan = await prisma.platformPlan.update({
+      where: { id },
+      data: updateData,
+      include: {
+        _count: {
+          select: {
+            subscriptions: {
+              where: {
+                status: 'ACTIVE',
+              },
+            },
+          },
+        },
+      },
+    });
+
+    // Calculate metrics for response
+    const activeSubscriptions = updatedPlan._count.subscriptions;
+    const totalRevenue = activeSubscriptions * updatedPlan.price.toNumber();
+
+    return {
+      ...updatedPlan,
+      price: updatedPlan.price.toNumber(),
+      activeSubscriptions,
+      totalRevenue,
+      isPopular: false, // Will be calculated when fetching all plans
+    };
+  } catch (error) {
+    console.error('Error updating platform plan:', error);
+
+    if (error instanceof TRPCError) {
+      throw error;
+    }
+
+    throw new TRPCError({
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'Failed to update platform plan',
+    });
+  }
+}

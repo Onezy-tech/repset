@@ -1,31 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { format } from "date-fns";
-import { 
-  Users, 
-  FileText, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
-  XCircle, 
-  Eye,
-  Filter,
-  Search,
-  Upload,
-  Download,
-  TrendingUp,
+import {
   Activity,
-  Zap,
+  AlertTriangle,
   BarChart3,
-  AlertTriangle
+  CheckCircle2,
+  Clock,
+  Eye,
+  FileText,
+  Search,
+  TrendingUp,
+  Upload,
+  XCircle
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 // UI Components
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -42,14 +38,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // tRPC
 import { api } from "@/trpc/provider";
 
 // Types
-import { MigrationStatus, MigrationPriority } from "@prisma/client";
+import { MigrationPriority, MigrationStatus } from "@prisma/client";
 
 const statusConfig = {
   [MigrationStatus.PENDING]: {
@@ -98,7 +93,7 @@ const statusConfig = {
 
 const priorityConfig = {
   [MigrationPriority.LOW]: { label: "Low", color: "text-gray-600", bgColor: "bg-gray-100" },
-  [MigrationPriority.NORMAL]: { label: "Normal", color: "text-blue-600", bgColor: "bg-blue-100" },
+  [MigrationPriority.MEDIUM]: { label: "Medium", color: "text-blue-600", bgColor: "bg-blue-100" },
   [MigrationPriority.HIGH]: { label: "High", color: "text-orange-600", bgColor: "bg-orange-100" },
   [MigrationPriority.URGENT]: { label: "Urgent", color: "text-red-600", bgColor: "bg-red-100" },
 };
@@ -110,12 +105,12 @@ export default function SuperAdminMigrationsPage() {
   const [priorityFilter, setPriorityFilter] = useState<MigrationPriority | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  
+
   // Queries
   const { data: statsData, isLoading: statsLoading, error: statsError } = api.migration.getStats.useQuery();
   const { data: requestsData, isLoading: requestsLoading, error: requestsError } = api.migration.getAllRequests.useQuery({
     status: statusFilter === "all" ? undefined : statusFilter,
-    priority: priorityFilter === "all" ? undefined : priorityFilter,
+    // priority: priorityFilter === "all" ? undefined : priorityFilter, // TODO: Add priority filter to API
     page: currentPage,
     limit: 15,
   });
@@ -124,8 +119,8 @@ export default function SuperAdminMigrationsPage() {
     router.push(`/superadmin/migrations/${requestId}`);
   };
 
-  const filteredRequests = requestsData?.requests?.filter(request => 
-    searchQuery === "" || 
+  const filteredRequests = requestsData?.requests?.filter(request =>
+    searchQuery === "" ||
     request.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
     request.previousSoftwareName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
     request.requester?.user?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -135,7 +130,7 @@ export default function SuperAdminMigrationsPage() {
   const StatusBadge = ({ status }: { status: MigrationStatus }) => {
     const config = statusConfig[status];
     const Icon = config.icon;
-    
+
     return (
       <Badge variant="secondary" className={`${config.bgColor} ${config.color} hover:${config.bgColor}`}>
         <Icon className="w-3 h-3 mr-1" />
@@ -146,7 +141,7 @@ export default function SuperAdminMigrationsPage() {
 
   const PriorityBadge = ({ priority }: { priority: MigrationPriority }) => {
     const config = priorityConfig[priority];
-    
+
     return (
       <Badge variant="outline" className={`${config.bgColor} ${config.color}`}>
         {config.label}
@@ -235,24 +230,24 @@ export default function SuperAdminMigrationsPage() {
             />
             <StatsCard
               title="Pending Review"
-              value={statsData?.pendingRequests || 0}
+              value={statsData?.byStatus?.PENDING || 0}
               icon={Clock}
               color="bg-yellow-500"
               description="Awaiting processing"
             />
             <StatsCard
               title="In Progress"
-              value={statsData?.processingRequests || 0}
+              value={statsData?.byStatus?.PROCESSING || 0}
               icon={Activity}
               color="bg-purple-500"
               description="Being processed"
             />
             <StatsCard
               title="Completed"
-              value={statsData?.completedRequests || 0}
+              value={statsData?.byStatus?.COMPLETED || 0}
               icon={CheckCircle2}
               color="bg-green-500"
-              description={`${statsData?.completionRate ? statsData.completionRate.toFixed(1) : '0.0'}% success rate`}
+              description={`${statsData?.byStatus?.COMPLETED && statsData?.totalRequests ? ((statsData.byStatus.COMPLETED / statsData.totalRequests) * 100).toFixed(1) : '0.0'}% success rate`}
             />
           </div>
 
@@ -278,10 +273,10 @@ export default function SuperAdminMigrationsPage() {
                       </div>
                     </div>
                     <span className="font-semibold text-green-600">
-                      {statsData?.recentRequests || 0}
+                      {statsData?.byStatus?.PENDING || 0}
                     </span>
                   </div>
-                  
+
                   <div className="flex items-center justify-between py-3 border-b">
                     <div className="flex items-center space-x-3">
                       <div className="p-2 bg-blue-100 rounded-full">
@@ -293,11 +288,11 @@ export default function SuperAdminMigrationsPage() {
                       </div>
                     </div>
                     <span className="font-semibold text-blue-600">
-                      {statsData?.totalFiles || 0}
+                      {0} {/* TODO: Add totalFiles to stats */}
                     </span>
                   </div>
-                  
-                  {(statsData?.failedRequests ?? 0) > 0 && (
+
+                  {(statsData?.byStatus?.FAILED ?? 0) > 0 && (
                     <div className="flex items-center justify-between py-3">
                       <div className="flex items-center space-x-3">
                         <div className="p-2 bg-red-100 rounded-full">
@@ -309,7 +304,7 @@ export default function SuperAdminMigrationsPage() {
                         </div>
                       </div>
                       <span className="font-semibold text-red-600">
-                        {statsData?.failedRequests ?? 0}
+                        {statsData?.byStatus?.FAILED ?? 0}
                       </span>
                     </div>
                   )}
@@ -326,17 +321,17 @@ export default function SuperAdminMigrationsPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <Button 
-                    className="w-full justify-start" 
+                  <Button
+                    className="w-full justify-start"
                     variant="outline"
                     onClick={() => setActiveTab("requests")}
                   >
                     <Clock className="w-4 h-4 mr-2" />
-                    Review Pending Requests ({statsData?.pendingRequests || 0})
+                    Review Pending Requests ({statsData?.byStatus?.PENDING || 0})
                   </Button>
-                  
-                  <Button 
-                    className="w-full justify-start" 
+
+                  <Button
+                    className="w-full justify-start"
                     variant="outline"
                     onClick={() => {
                       setActiveTab("requests");
@@ -344,12 +339,12 @@ export default function SuperAdminMigrationsPage() {
                     }}
                   >
                     <Activity className="w-4 h-4 mr-2" />
-                    Monitor Processing ({statsData?.processingRequests || 0})
+                    Monitor Processing ({statsData?.byStatus?.PROCESSING || 0})
                   </Button>
-                  
-                  {(statsData?.failedRequests ?? 0) > 0 && (
-                    <Button 
-                      className="w-full justify-start" 
+
+                  {(statsData?.byStatus?.FAILED ?? 0) > 0 && (
+                    <Button
+                      className="w-full justify-start"
                       variant="outline"
                       onClick={() => {
                         setActiveTab("requests");
@@ -357,7 +352,7 @@ export default function SuperAdminMigrationsPage() {
                       }}
                     >
                       <AlertTriangle className="w-4 h-4 mr-2" />
-                      Fix Failed Migrations ({statsData?.failedRequests ?? 0})
+                      Fix Failed Migrations ({statsData?.byStatus?.FAILED ?? 0})
                     </Button>
                   )}
                 </div>
@@ -396,7 +391,7 @@ export default function SuperAdminMigrationsPage() {
                       ))}
                     </SelectContent>
                   </Select>
-                  
+
                   <Select value={priorityFilter} onValueChange={(value) => setPriorityFilter(value as MigrationPriority | "all")}>
                     <SelectTrigger className="w-40">
                       <SelectValue placeholder="Filter by priority" />
@@ -424,7 +419,7 @@ export default function SuperAdminMigrationsPage() {
                   No migration requests found
                 </h3>
                 <p className="text-gray-600">
-                  {requestsData?.requests.length === 0 
+                  {requestsData?.requests.length === 0
                     ? "No migration requests have been submitted yet."
                     : "Try adjusting your search query or filter criteria."
                   }
@@ -435,7 +430,7 @@ export default function SuperAdminMigrationsPage() {
             <Card>
               <CardHeader>
                 <CardTitle>
-                  Migration Requests ({requestsData?.total || 0})
+                  Migration Requests ({requestsData?.totalCount || 0})
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -472,7 +467,7 @@ export default function SuperAdminMigrationsPage() {
                               )}
                             </div>
                           </TableCell>
-                          
+
                           <TableCell>
                             <div>
                               <div className="font-medium text-gray-900">
@@ -483,27 +478,27 @@ export default function SuperAdminMigrationsPage() {
                               </div>
                             </div>
                           </TableCell>
-                          
+
                           <TableCell>
                             <StatusBadge status={request.status} />
                             <div className="text-xs text-gray-500 mt-1">
                               {statusConfig[request.status].description}
                             </div>
                           </TableCell>
-                          
+
                           <TableCell>
                             <PriorityBadge priority={request.priority} />
                           </TableCell>
-                          
+
                           <TableCell>
                             <div className="flex items-center space-x-2">
                               <FileText className="w-4 h-4 text-gray-400" />
                               <span className="text-sm">
-                                {request._count?.uploadedFiles ?? 0} file{(request._count?.uploadedFiles ?? 0) !== 1 ? 's' : ''}
+                                {request.uploadedFiles?.length ?? 0} file{(request.uploadedFiles?.length ?? 0) !== 1 ? 's' : ''}
                               </span>
                             </div>
                           </TableCell>
-                          
+
                           <TableCell>
                             <div className="text-sm text-gray-900">
                               {request.createdAt ? format(new Date(request.createdAt), 'MMM d, yyyy') : 'N/A'}
@@ -512,7 +507,7 @@ export default function SuperAdminMigrationsPage() {
                               {request.createdAt ? format(new Date(request.createdAt), 'h:mm a') : 'N/A'}
                             </div>
                           </TableCell>
-                          
+
                           <TableCell>
                             <Button
                               variant="outline"
@@ -528,12 +523,12 @@ export default function SuperAdminMigrationsPage() {
                     </TableBody>
                   </Table>
                 </div>
-                
+
                 {/* Pagination */}
-                {requestsData && (requestsData.pages ?? 0) > 1 && (
+                {requestsData && (requestsData.totalPages ?? 0) > 1 && (
                   <div className="flex items-center justify-between mt-6">
                     <div className="text-sm text-gray-600">
-                      Showing {((currentPage - 1) * 15) + 1} to {Math.min(currentPage * 15, requestsData.total ?? 0)} of {requestsData.total ?? 0} requests
+                      Showing {((currentPage - 1) * 15) + 1} to {Math.min(currentPage * 15, requestsData.totalCount ?? 0)} of {requestsData.totalCount ?? 0} requests
                     </div>
                     <div className="flex items-center space-x-2">
                       <Button
@@ -545,13 +540,13 @@ export default function SuperAdminMigrationsPage() {
                         Previous
                       </Button>
                       <span className="text-sm text-gray-600">
-                        Page {currentPage} of {requestsData.pages ?? 0}
+                        Page {currentPage} of {requestsData.totalPages ?? 0}
                       </span>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setCurrentPage(prev => Math.min(requestsData.pages ?? 0, prev + 1))}
-                        disabled={currentPage === (requestsData.pages ?? 0)}
+                        onClick={() => setCurrentPage(prev => Math.min(requestsData.totalPages ?? 0, prev + 1))}
+                        disabled={currentPage === (requestsData.totalPages ?? 0)}
                       >
                         Next
                       </Button>
@@ -565,13 +560,13 @@ export default function SuperAdminMigrationsPage() {
       </Tabs>
 
       {/* High Priority Alert */}
-      {statsData && ((statsData.pendingRequests ?? 0) > 5 || ((statsData.processingRequests ?? 0) > 0 && (statsData.failedRequests ?? 0) > 0)) && (
+      {statsData && ((statsData.byStatus?.PENDING ?? 0) > 5 || ((statsData.byStatus?.PROCESSING ?? 0) > 0 && (statsData.byStatus?.FAILED ?? 0) > 0)) && (
         <Alert className="mt-6">
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            <strong>Action Required:</strong> 
-            {(statsData.pendingRequests ?? 0) > 5 && ` ${statsData.pendingRequests} requests are pending review.`}
-            {(statsData.failedRequests ?? 0) > 0 && ` ${statsData.failedRequests} migrations have failed and need attention.`}
+            <strong>Action Required:</strong>
+            {(statsData.byStatus?.PENDING ?? 0) > 5 && ` ${statsData.byStatus?.PENDING} requests are pending review.`}
+            {(statsData.byStatus?.FAILED ?? 0) > 0 && ` ${statsData.byStatus?.FAILED} migrations have failed and need attention.`}
             Consider prioritizing these to maintain good service levels.
           </AlertDescription>
         </Alert>

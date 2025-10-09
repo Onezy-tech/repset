@@ -132,20 +132,41 @@ export async function getPlatformSubscriptionByAdminId(
   ctx: { prisma: PrismaClient },
   adminProfileId: string
 ): Promise<PlatformSubscriptionWithPlan | null> {
-  const subscription = await ctx.prisma.platformSubscription.findUnique({
-    where: { adminProfileId },
-    include: { plan: true },
-  });
+  try {
+    const subscription = await ctx.prisma.platformSubscription.findUnique({
+      where: { adminProfileId },
+      include: { 
+        plan: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            price: true,
+            duration: true,
+            gymLimit: true,
+            createdAt: true,
+            updatedAt: true
+          }
+        }
+      },
+    });
 
-  if (!subscription) return null;
+    if (!subscription) return null;
 
-  return {
-    ...subscription,
-    plan: {
-      ...subscription.plan,
-      price: subscription.plan.price.toNumber().toString(),
-    },
-  };
+    return {
+      ...subscription,
+      plan: {
+        ...subscription.plan,
+        price: subscription.plan.price.toNumber().toString(),
+      },
+    };
+  } catch (error) {
+    console.error('Error fetching platform subscription:', {
+      adminProfileId,
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+    throw error;
+  }
 }
 
 export async function activatePlatformSubscription(

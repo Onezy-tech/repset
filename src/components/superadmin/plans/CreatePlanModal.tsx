@@ -1,9 +1,9 @@
 
 'use client';
 
+import { api } from '@/trpc';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { api } from '../../../trpc';
 
 interface CreatePlanModalProps {
     isOpen: boolean;
@@ -20,6 +20,7 @@ export default function CreatePlanModal({ isOpen, onClose }: CreatePlanModalProp
         duration: 'monthly',
         trialDuration: '',
         gymLimit: '',
+        tier: '1',
         features: [] as string[],
         status: 'active'
     });
@@ -70,6 +71,7 @@ export default function CreatePlanModal({ isOpen, onClose }: CreatePlanModalProp
                 duration: formData.duration === 'monthly' ? 30 : 365, // Convert to days
                 trialDuration: formData.trialDuration ? Number(formData.trialDuration) : 0,
                 gymLimit: formData.gymLimit ? Number(formData.gymLimit) : 1,
+                tier: Number(formData.tier),
                 features: formData.features,
                 status: statusMap[formData.status],
             });
@@ -148,6 +150,27 @@ export default function CreatePlanModal({ isOpen, onClose }: CreatePlanModalProp
                                 <option value="inactive">Inactive</option>
                             </select>
                         </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">Plan Tier</label>
+                            <select
+                                value={formData.tier}
+                                onChange={(e) => setFormData(prev => ({ ...prev, tier: e.target.value }))}
+                                className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white pr-8"
+                                required
+                            >
+                                <option value="1">Tier 1 - Starter</option>
+                                <option value="2">Tier 2 - Professional</option>
+                                <option value="3">Tier 3 - Enterprise</option>
+                                <option value="4">Tier 4 - Premium</option>
+                                <option value="5">Tier 5 - Ultimate</option>
+                            </select>
+                            <p className="text-xs text-gray-400 mt-1">Higher tiers unlock more features automatically</p>
+                        </div>
+
+                        <div></div>
                     </div>
 
                     <div>

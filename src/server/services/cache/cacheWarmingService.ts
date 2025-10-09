@@ -325,34 +325,8 @@ export class CacheWarmingService {
      */
     private async warmUpcomingEventsCache(): Promise<void> {
         try {
-            // This would warm cache for users who have upcoming classes or bookings
-            // Implementation depends on your specific class/booking system
-
-            // Example: Get users with classes in the next 2 hours
-            const upcomingClasses = await prisma.class.findMany({
-                where: {
-                    startTime: {
-                        gte: new Date(),
-                        lte: new Date(Date.now() + 2 * 60 * 60 * 1000) // Next 2 hours
-                    }
-                },
-                select: {
-                    gymId: true,
-                    registrations: {
-                        select: { userId: true }
-                    }
-                }
-            });
-
-            for (const classItem of upcomingClasses) {
-                // Warm gym cache
-                await this.warmGymCache(classItem.gymId);
-
-                // Warm attendee permissions
-                for (const registration of classItem.registrations) {
-                    await this.warmUserSessionCache(registration.userId);
-                }
-            }
+            // TODO: Re-enable when class model is available
+            console.log('Upcoming events cache warming disabled - class model not available');
         } catch (error) {
             console.error('Error warming upcoming events cache:', error);
         }

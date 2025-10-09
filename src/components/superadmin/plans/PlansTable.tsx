@@ -1,9 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { api } from '../../../trpc';
+import { api } from '@/trpc';
+import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import EditPlanModal from './EditPlanModal';
 import PlanDetailModal from './PlanDetailModal';
+import { UiPlan } from './types';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +21,7 @@ import { Checkbox } from '../../ui/checkbox';
 type ApiPlan = {
     id: string;
     name: string;
-    price: string;                 // string from API
+    price: number;                 // Decimal converted to number
     duration: number;              // duration in days
     trialDuration: number;         // trial duration in days
     description: string;
@@ -32,23 +34,6 @@ type ApiPlan = {
     isPopular?: boolean;
 };
 
-type UiPlan = {
-    id: string;
-    name: string;
-    description: string;
-    priceNumber: number;
-    priceLabel: string;
-    durationLabel: string;
-    trialDurationLabel: string;
-    gymLimitLabel: string;
-    features: string[];
-    razorpayPlanId: string | null;
-    subscriptions: number;
-    revenueLabel: string;
-    statusRaw: 'ACTIVE' | 'INACTIVE';
-    statusUi: 'active' | 'inactive';
-    isPopular?: boolean;
-};
 
 const inr = new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -56,19 +41,55 @@ const inr = new Intl.NumberFormat('en-IN', {
     maximumFractionDigits: 0,
 });
 
-export default function PlansTable() {
+interface PlansTableProps {
+    searchQuery?: string;
+    onDataChange?: () => void;
+}
+
+export default function PlansTable({ searchQuery = '', onDataChange }: PlansTableProps) {
     const [selectedPlans, setSelectedPlans] = useState<string[]>([]);
     const [showEditModal, setShowEditModal] = useState(false);
     const [showDetailModal, setShowDetailModal] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState<UiPlan | null>(null);
     const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive'>('all');
+    const [sortBy, setSortBy] = useState<'name' | 'price' | 'subscriptions' | 'revenue'>('name');
+    const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     const { data, isLoading, error } = api.superAdmin.getPlatformPlans.getAllPlatformPlans.useQuery();
 
+    const utils = api.useUtils();
+
+    const deletePlanMutation = api.superAdmin.planManagement.deletePlatformPlan.useMutation({
+        onSuccess: () => {
+            toast.success('Plan deleted successfully!');
+            utils.superAdmin.getPlatformPlans.getAllPlatformPlans.invalidate();
+            onDataChange?.();
+        },
+        onError: (error) => {
+            toast.error(error.message || 'Failed to delete plan');
+        },
+    });
+
+    const toggleStatusMutation = api.superAdmin.planManagement.togglePlanStatus.useMutation({
+        onSuccess: (response) => {
+            toast.success(`Plan ${response.data.status.toLowerCase() === 'active' ? 'activated' : 'deactivated'} successfully!`);
+            utils.superAdmin.getPlatformPlans.getAllPlatformPlans.invalidate();
+            onDataChange?.();
+        },
+        onError: (error) => {
+            toast.error(error.message || 'Failed to update plan status');
+        },
+    });
+
     const plans: UiPlan[] = useMemo(() => {
         const apiPlans: ApiPlan[] = data?.plans ?? [];
-        return apiPlans.map((p) => {
-            const priceNumber = Number(p.price) || 0;
+        return apiPlans.map((p): UiPlan => {
+            const priceNumber = p.price || 0;
             const durationInDays = p.duration;
             const trialDurationInDays = p.trialDuration || 0;
 
@@ -77,9 +98,19 @@ export default function PlansTable() {
             const trialDurationInMonths = Math.round(trialDurationInDays / 30);
 
             return {
+                // Base PlatformPlan properties
                 id: p.id,
                 name: p.name,
                 description: p.description,
+                price: priceNumber, // Convert string to number
+                duration: p.duration,
+                trialDuration: p.trialDuration,
+                gymLimit: p.gymLimit,
+                features: p.features,
+                razorpayPlanId: p.razorpayPlanId,
+                status: p.status,
+
+                // UI-specific computed fields
                 priceNumber,
                 priceLabel: inr.format(priceNumber),
                 durationLabel: durationInMonths === 1 ? 'per month' : `per ${durationInMonths} months`,
@@ -87,21 +118,76 @@ export default function PlansTable() {
                     trialDurationInDays < 30 ? `${trialDurationInDays} days trial` :
                         trialDurationInMonths === 1 ? '1 month trial' : `${trialDurationInMonths} months trial`,
                 gymLimitLabel: p.gymLimit === -1 ? 'Unlimited gyms' : `${p.gymLimit} gyms`,
-                features: p.features,
-                razorpayPlanId: p.razorpayPlanId,
                 subscriptions: p.activeSubscriptions ?? 0,
                 revenueLabel: inr.format(p.totalRevenue ?? 0),
                 statusRaw: p.status,
                 statusUi: p.status === 'ACTIVE' ? 'active' : 'inactive',
+
+                // Additional UI fields
                 isPopular: p.isPopular,
+                activeSubscriptions: p.activeSubscriptions,
+                totalRevenue: p.totalRevenue,
             };
         });
     }, [data]);
 
-    const filteredPlans = useMemo(
-        () => plans.filter((p) => (filterStatus === 'all' ? true : p.statusUi === filterStatus)),
-        [plans, filterStatus]
-    );
+    const filteredPlans = useMemo(() => {
+        let filtered = plans;
+
+        // Apply status filter
+        if (filterStatus !== 'all') {
+            filtered = filtered.filter(p => p.statusUi === filterStatus);
+        }
+
+        // Apply search filter
+        if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase();
+            filtered = filtered.filter(p =>
+                p.name.toLowerCase().includes(query) ||
+                p.description.toLowerCase().includes(query) ||
+                p.features.some(f => f.toLowerCase().includes(query)) ||
+                p.priceLabel.toLowerCase().includes(query) ||
+                p.gymLimitLabel.toLowerCase().includes(query) ||
+                (p.razorpayPlanId && p.razorpayPlanId.toLowerCase().includes(query))
+            );
+        }
+
+        // Apply sorting
+        filtered.sort((a, b) => {
+            let aVal: any, bVal: any;
+
+            switch (sortBy) {
+                case 'name':
+                    aVal = a.name.toLowerCase();
+                    bVal = b.name.toLowerCase();
+                    break;
+                case 'price':
+                    aVal = a.priceNumber;
+                    bVal = b.priceNumber;
+                    break;
+                case 'subscriptions':
+                    aVal = a.subscriptions;
+                    bVal = b.subscriptions;
+                    break;
+                case 'revenue':
+                    // Extract numeric value from revenueLabel
+                    aVal = parseFloat(a.revenueLabel.replace(/[^0-9.-]+/g, '')) || 0;
+                    bVal = parseFloat(b.revenueLabel.replace(/[^0-9.-]+/g, '')) || 0;
+                    break;
+                default:
+                    aVal = a.name.toLowerCase();
+                    bVal = b.name.toLowerCase();
+            }
+
+            if (typeof aVal === 'string') {
+                return sortOrder === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+            } else {
+                return sortOrder === 'asc' ? aVal - bVal : bVal - aVal;
+            }
+        });
+
+        return filtered;
+    }, [plans, filterStatus, searchQuery, sortBy, sortOrder]);
 
     const allSelected = filteredPlans.length > 0 && selectedPlans.length === filteredPlans.length;
     const isIndeterminate = selectedPlans.length > 0 && !allSelected;
@@ -126,6 +212,48 @@ export default function PlansTable() {
     const handleViewDetails = (plan: UiPlan) => {
         setSelectedPlan(plan);
         setShowDetailModal(true);
+    };
+
+    const handleDeletePlan = (plan: UiPlan) => {
+        if (window.confirm(`Are you sure you want to delete the plan "${plan.name}"? This action cannot be undone.`)) {
+            deletePlanMutation.mutate({ id: plan.id });
+        }
+    };
+
+    const handleToggleStatus = (plan: UiPlan) => {
+        toggleStatusMutation.mutate({ id: plan.id });
+    };
+
+    const handleBulkDelete = () => {
+        const planNames = selectedPlans.map(id => {
+            const plan = filteredPlans.find(p => p.id === id);
+            return plan?.name || id;
+        }).join(', ');
+
+        if (window.confirm(
+            `Are you sure you want to delete ${selectedPlans.length} plan(s): ${planNames}? This action cannot be undone.`
+        )) {
+            selectedPlans.forEach(planId => {
+                deletePlanMutation.mutate({ id: planId });
+            });
+            setSelectedPlans([]);
+        }
+    };
+
+    const handleBulkToggleStatus = (targetStatus: 'ACTIVE' | 'INACTIVE') => {
+        const actionText = targetStatus === 'ACTIVE' ? 'activate' : 'deactivate';
+
+        if (window.confirm(
+            `Are you sure you want to ${actionText} ${selectedPlans.length} selected plan(s)?`
+        )) {
+            selectedPlans.forEach(planId => {
+                const plan = filteredPlans.find(p => p.id === planId);
+                if (plan && plan.statusRaw !== targetStatus) {
+                    toggleStatusMutation.mutate({ id: planId });
+                }
+            });
+            setSelectedPlans([]);
+        }
     };
 
     if (isLoading) {
@@ -153,6 +281,7 @@ export default function PlansTable() {
                         <h3 className="text-lg font-semibold text-white">All Platform Plans</h3>
 
                         <div className="flex items-center gap-3">
+                            {/* Status Filter */}
                             <select
                                 value={filterStatus}
                                 onChange={(e) => setFilterStatus(e.target.value as typeof filterStatus)}
@@ -163,21 +292,93 @@ export default function PlansTable() {
                                 <option value="inactive">Inactive</option>
                             </select>
 
-                            <Button variant="outline" className="border-gray-700 text-gray-300 hover:text-white bg-gray-800">
-                                <i className="ri-filter-line w-4 h-4" />
-                            </Button>
+                            {/* Sort Dropdown */}
+                            <select
+                                value={`${sortBy}-${sortOrder}`}
+                                onChange={(e) => {
+                                    const [field, order] = e.target.value.split('-');
+                                    setSortBy(field as typeof sortBy);
+                                    setSortOrder(order as typeof sortOrder);
+                                }}
+                                className="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm pr-8"
+                            >
+                                <option value="name-asc">Name A-Z</option>
+                                <option value="name-desc">Name Z-A</option>
+                                <option value="price-asc">Price Low-High</option>
+                                <option value="price-desc">Price High-Low</option>
+                                <option value="subscriptions-desc">Most Subscriptions</option>
+                                <option value="subscriptions-asc">Least Subscriptions</option>
+                                <option value="revenue-desc">Highest Revenue</option>
+                                <option value="revenue-asc">Lowest Revenue</option>
+                            </select>
+
+                            {/* Search/Filter Indicator */}
+                            {(searchQuery || filterStatus !== 'all') && (
+                                <div className="flex items-center gap-2 px-3 py-2 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                                    <i className="ri-filter-3-line text-blue-400 text-sm"></i>
+                                    <span className="text-blue-400 text-sm">
+                                        {filteredPlans.length} of {plans.length}
+                                    </span>
+                                    {(searchQuery || filterStatus !== 'all') && (
+                                        <button
+                                            onClick={() => {
+                                                setFilterStatus('all');
+                                                // Note: searchQuery reset is handled by parent component
+                                            }}
+                                            className="text-blue-400 hover:text-blue-300 text-xs"
+                                        >
+                                            <i className="ri-close-line"></i>
+                                        </button>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </div>
 
                     {selectedPlans.length > 0 && (
                         <div className="flex items-center gap-3 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                            <span className="text-sm text-blue-400">{selectedPlans.length} plans selected</span>
-                            <Button variant="ghost" className="px-3 py-1 bg-red-500/10 text-red-400 hover:bg-red-500/20 h-7">
-                                Deactivate
-                            </Button>
-                            <Button variant="ghost" className="px-3 py-1 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 h-7">
-                                Bulk Edit
-                            </Button>
+                            <span className="text-sm text-blue-400">{selectedPlans.length} plan{selectedPlans.length > 1 ? 's' : ''} selected</span>
+
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => handleBulkToggleStatus('ACTIVE')}
+                                    disabled={deletePlanMutation.isPending || toggleStatusMutation.isPending}
+                                    className="px-3 py-1 bg-green-500/10 text-green-400 hover:bg-green-500/20 h-7 text-xs"
+                                >
+                                    <i className="ri-check-line mr-1"></i>
+                                    Activate
+                                </Button>
+
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => handleBulkToggleStatus('INACTIVE')}
+                                    disabled={deletePlanMutation.isPending || toggleStatusMutation.isPending}
+                                    className="px-3 py-1 bg-orange-500/10 text-orange-400 hover:bg-orange-500/20 h-7 text-xs"
+                                >
+                                    <i className="ri-pause-line mr-1"></i>
+                                    Deactivate
+                                </Button>
+
+                                <Button
+                                    variant="ghost"
+                                    onClick={handleBulkDelete}
+                                    disabled={deletePlanMutation.isPending || toggleStatusMutation.isPending}
+                                    className="px-3 py-1 bg-red-500/10 text-red-400 hover:bg-red-500/20 h-7 text-xs"
+                                >
+                                    <i className="ri-delete-bin-line mr-1"></i>
+                                    Delete
+                                </Button>
+
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => setSelectedPlans([])}
+                                    className="px-3 py-1 bg-gray-500/10 text-gray-400 hover:bg-gray-500/20 h-7 text-xs"
+                                >
+                                    <i className="ri-close-line mr-1"></i>
+                                    Clear
+                                </Button>
+                            </div>
                         </div>
                     )}
                 </div>
@@ -267,7 +468,7 @@ export default function PlansTable() {
 
                                     <TableCell className="align-top">
                                         <div className="font-medium text-white">
-                                            {(plan.subscriptions ?? 0).toLocaleString('en-IN')}
+                                            {mounted ? (plan.subscriptions ?? 0).toLocaleString('en-IN') : (plan.subscriptions ?? 0)}
                                         </div>
                                         <div className="text-sm text-gray-400">active</div>
                                     </TableCell>
@@ -278,14 +479,17 @@ export default function PlansTable() {
                                     </TableCell>
 
                                     <TableCell className="align-top">
-                                        <span
-                                            className={`px-2 py-1 rounded-full text-xs ${plan.statusUi === 'active'
-                                                ? 'bg-green-500/10 text-green-400'
-                                                : 'bg-gray-500/10 text-gray-400'
+                                        <button
+                                            onClick={() => handleToggleStatus(plan)}
+                                            disabled={toggleStatusMutation.isPending}
+                                            className={`px-2 py-1 rounded-full text-xs cursor-pointer transition-colors hover:opacity-80 disabled:opacity-50 ${plan.statusUi === 'active'
+                                                ? 'bg-green-500/10 text-green-400 hover:bg-green-500/20'
+                                                : 'bg-gray-500/10 text-gray-400 hover:bg-gray-500/20'
                                                 }`}
+                                            title="Click to toggle status"
                                         >
-                                            {plan.statusUi}
-                                        </span>
+                                            {toggleStatusMutation.isPending ? '...' : plan.statusUi}
+                                        </button>
                                     </TableCell>
 
                                     <TableCell className="align-top">
@@ -308,7 +512,9 @@ export default function PlansTable() {
                                             </Button>
                                             <Button
                                                 variant="ghost"
-                                                className="w-8 h-8 text-gray-400 hover:text-red-400 hover:bg-red-500/10"
+                                                onClick={() => handleDeletePlan(plan)}
+                                                disabled={deletePlanMutation.isPending}
+                                                className="w-8 h-8 text-gray-400 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-50"
                                                 title="Delete"
                                             >
                                                 <i className="ri-delete-bin-line" />

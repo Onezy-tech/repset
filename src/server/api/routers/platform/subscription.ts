@@ -218,7 +218,7 @@ export const subscriptionRouter = router({
       }
     }),
 
-  getMy: createPlatformAdminProcedure('getMy').query(async ({ ctx }) => {
+  getMy: protectedProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new TRPCError({
         code: "UNAUTHORIZED",
@@ -226,83 +226,112 @@ export const subscriptionRouter = router({
       });
     }
 
-    const adminProfile = await ctx.prisma.adminProfile.findUnique({
-      where: { userId: ctx.user.id },
-    });
-
-    if (!adminProfile) {
-      return {
-        success: true,
-        data: null,
-      } as ApiResponse<null>;
-    }
-
-    // Use enhanced cache service with fallback to database query
-    const cacheService = getEnhancedCacheService();
-    const cacheKey = `platform_subscription:${adminProfile.id}`;
-
+    const startTime = Date.now();
+    console.log('getMy subscription endpoint called', { userId: ctx.user.id });
+    
     try {
-      const result = await cacheService.get(
-        cacheKey,
-        async () => {
-          // Fallback function - direct database query
-          return await getPlatformSubscriptionByAdminId(ctx, adminProfile.id);
-        },
-        300 // 5 minutes TTL for subscription data
-      );
-
-      // Log cache performance for monitoring
-      if (result.fromCache) {
-        console.log('Platform subscription served from cache', {
-          adminProfileId: adminProfile.id,
-          cacheKey,
-          latency: result.latency
-        });
-      } else if (result.fromFallback) {
-        console.log('Platform subscription served from database fallback', {
-          adminProfileId: adminProfile.id,
-          cacheKey,
-          latency: result.latency,
-          redisAvailable: cacheService.isCacheAvailable()
-        });
-      }
-
-      return {
-        success: true,
-        data: result.data,
-      } as ApiResponse<typeof result.data>;
-
-    } catch (error) {
-      // Enhanced error handling for Redis failures
-      console.error('Platform subscription query failed', {
-        adminProfileId: adminProfile.id,
-        error: error instanceof Error ? error.message : 'Unknown error',
-        cacheAvailable: cacheService.isCacheAvailable()
+      const adminProfile = await ctx.prisma.adminProfile.findUnique({
+        where: { userId: ctx.user.id },
       });
 
-      // If cache service fails completely, fall back to direct database query
-      try {
-        const subscription = await getPlatformSubscriptionByAdminId(ctx, adminProfile.id);
+      console.log('AdminProfile lookup completed', { 
+        userId: ctx.user.id, 
+        adminProfileFound: !!adminProfile,
+        adminProfileId: adminProfile?.id,
+        elapsed: Date.now() - startTime
+      });
 
-        console.warn('Platform subscription served via direct database query after cache failure', {
-          adminProfileId: adminProfile.id
-        });
+      if (!adminProfile) {
+        return {
+          success: true,
+          data: null,
+        } as ApiResponse<null>;
+      }
+
+      // Use enhanced cache service with fallback to database query
+      const cacheService = getEnhancedCacheService();
+      const cacheKey = `platform_subscription:${adminProfile.id}`;
+
+      try {
+        const result = await cacheService.get(
+          cacheKey,
+          async () => {
+            // Fallback function - direct database query
+            console.log('Cache miss, querying database for subscription', { adminProfileId: adminProfile.id });
+            return await getPlatformSubscriptionByAdminId(ctx, adminProfile.id);
+          },
+          300 // 5 minutes TTL for subscription data
+        );
+
+        // Log cache performance for monitoring
+        if (result.fromCache) {
+          console.log('Platform subscription served from cache', {
+            adminProfileId: adminProfile.id,
+            cacheKey,
+            latency: result.latency,
+            totalElapsed: Date.now() - startTime
+          });
+        } else if (result.fromFallback) {
+          console.log('Platform subscription served from database fallback', {
+            adminProfileId: adminProfile.id,
+            cacheKey,
+            latency: result.latency,
+            totalElapsed: Date.now() - startTime,
+            redisAvailable: cacheService.isCacheAvailable()
+          });
+        }
 
         return {
           success: true,
-          data: subscription,
-        } as ApiResponse<typeof subscription>;
-      } catch (dbError) {
-        console.error('Database fallback also failed for platform subscription', {
+          data: result.data,
+        } as ApiResponse<typeof result.data>;
+
+      } catch (error) {
+        // Enhanced error handling for Redis failures
+        console.error('Platform subscription query failed', {
           adminProfileId: adminProfile.id,
-          dbError: dbError instanceof Error ? dbError.message : 'Unknown database error'
+          error: error instanceof Error ? error.message : 'Unknown error',
+          totalElapsed: Date.now() - startTime,
+          cacheAvailable: cacheService.isCacheAvailable()
         });
 
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to retrieve subscription data",
-        });
+        // If cache service fails completely, fall back to direct database query
+        try {
+          const subscription = await getPlatformSubscriptionByAdminId(ctx, adminProfile.id);
+
+          console.warn('Platform subscription served via direct database query after cache failure', {
+            adminProfileId: adminProfile.id,
+            totalElapsed: Date.now() - startTime
+          });
+
+          return {
+            success: true,
+            data: subscription,
+          } as ApiResponse<typeof subscription>;
+        } catch (dbError) {
+          console.error('Database fallback also failed for platform subscription', {
+            adminProfileId: adminProfile.id,
+            totalElapsed: Date.now() - startTime,
+            dbError: dbError instanceof Error ? dbError.message : 'Unknown database error'
+          });
+
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to retrieve subscription data",
+          });
+        }
       }
+    } catch (outerError) {
+      console.error('Platform subscription endpoint error', {
+        userId: ctx.user.id,
+        error: outerError instanceof Error ? outerError.message : 'Unknown error',
+        totalElapsed: Date.now() - startTime
+      });
+
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to retrieve subscription data",
+      });
     }
   }),
 
@@ -1548,7 +1577,7 @@ export const subscriptionRouter = router({
   }),
 
   // Multi-gym management endpoints
-  checkGymEligibility: createPlatformAdminProcedure('checkGymEligibility').query(async ({ ctx }) => {
+  checkGymEligibility: protectedProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new TRPCError({
         code: "UNAUTHORIZED",
@@ -1764,7 +1793,7 @@ export const subscriptionRouter = router({
     }),
 
   // Get multi-gym status for admin
-  getMultiGymStatus: createPlatformAdminProcedure('getMultiGymStatus').query(async ({ ctx }) => {
+  getMultiGymStatus: protectedProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new TRPCError({
         code: "UNAUTHORIZED",

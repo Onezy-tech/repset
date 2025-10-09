@@ -171,7 +171,7 @@ export function formDataToMeasurements(
         typeCode: field.typeCode,
         value: parseFloat(value),
         unit: field.unit,
-        note: field.key === 'notes' ? undefined : formData.notes || undefined,
+        note: formData.notes && formData.notes.trim() !== '' ? formData.notes.trim() : undefined,
       });
     }
   });

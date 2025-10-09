@@ -1167,40 +1167,11 @@ export class PermissionService implements IPermissionService {
      */
     private async validateWorkoutAccess(userId: string, routineId: string, action: string): Promise<boolean> {
         try {
-            const routine = await prisma.workoutRoutine.findUnique({
-                where: {
-                    memberProfileId_routineId: {
-                        memberProfileId: userId,
-                        routineId: routineId
-                    }
-                },
-                include: {
-                    memberProfile: {
-                        select: { userId: true }
-                    },
-                    gym: {
-                        select: { id: true, status: true }
-                    }
-                }
-            });
-
-            if (!routine) {
-                return false;
-            }
-
-            // Owner can perform all actions
-            if (routine?.memberProfile?.userId === userId) {
-                return true;
-            }
-
-            // For non-owners, check gym-level permissions
-            if (routine.gymId) {
-                const permission = `workout.${action}`;
-                return await this.hasGymPermission(userId, routine.gymId, permission);
-            }
-
+            // TODO: Re-enable when workoutRoutine model is available
+            console.log('Workout access validation disabled - model not available');
             return false;
         } catch (error) {
+            console.error('Error validating workout access:', error);
             return false;
         }
     }
@@ -1266,30 +1237,35 @@ export class PermissionService implements IPermissionService {
      */
     private async validateClassAccess(userId: string, classId: string, action: string): Promise<boolean> {
         try {
-            const classInfo = await prisma.class.findUnique({
-                where: { id: classId },
-                select: {
-                    gymId: true,
-                    staffProfileId: true,
-                    staffProfile: {
-                        select: { userId: true }
-                    }
-                }
-            });
+            // TODO: Re-enable when class model is available
+            // const classInfo = await prisma.class.findUnique({
+            //     where: { id: classId },
+            //     select: {
+            //         gymId: true,
+            //         staffProfileId: true,
+            //         staffProfile: {
+            //             select: { userId: true }
+            //         }
+            //     }
+            // });
 
-            if (!classInfo) {
-                return false;
-            }
+            // if(!classInfo) {
+            //     return false;
+            // }
 
-            // Class instructor can manage their own classes
-            if (classInfo?.staffProfile?.userId === userId) {
-                return ['read', 'update', 'manage'].includes(action.toLowerCase());
-            }
+            // // Class instructor can manage their own classes
+            // if(classInfo?.staffProfile?.userId === userId) {
+            //     return ['read', 'update', 'manage'].includes(action.toLowerCase());
+            // }
 
-            // Check gym-level permissions
-            const permission = `class.${action}`;
-            return await this.hasGymPermission(userId, classInfo.gymId, permission);
+            // // Check gym-level permissions
+            // const permission = `class.${action}`;
+            // return await this.hasGymPermission(userId, classInfo.gymId, permission);
+
+            // Temporary: return false until class model is implemented
+            return false;
         } catch (error) {
+            console.error('Error validating class access:', error);
             return false;
         }
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSidebarContext } from "@/hooks/useSidebarContext";
+import { useMobileMenuContext } from "../../hooks/useMobileMenuContext";
 import UnifiedSidebar from "./UnifiedSidebar";
 
 /**
@@ -9,12 +10,15 @@ import UnifiedSidebar from "./UnifiedSidebar";
  */
 export default function AutoSidebar() {
   const context = useSidebarContext();
-  
+  const { mobileOpen, setMobileOpen } = useMobileMenuContext();
+
   return (
-    <UnifiedSidebar 
-      role={context.role} 
-      gymId={context.gymId} 
-      userId={context.userId} 
+    <UnifiedSidebar
+      role={context.role}
+      gymId={context.gymId}
+      userId={context.userId}
+      mobileOpen={mobileOpen}
+      onMobileOpenChange={setMobileOpen}
     />
   );
 }

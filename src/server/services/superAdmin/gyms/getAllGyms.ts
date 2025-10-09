@@ -78,10 +78,19 @@ export async function getAllGyms(options: GetAllGymsOptions = {}) {
               },
             },
           },
+          admins: {
+            include: {
+              user: {
+                select: {
+                  name: true,
+                  email: true,
+                },
+              },
+            },
+          },
           _count: {
             select: {
               userRoles: true,
-              classes: true,
               GymPlan: true,
             },
           },

@@ -3,7 +3,6 @@
 
 import MemberLayout from '@/components/member/MemberLayout';
 import ProgressSection from '@/components/member/ProgressSection';
-import TodaysActivity from '@/components/member/TodaysActivity';
 import SubscriptionCard from '@/components/member/subscription/dashboard-card/SubscriptionCard';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
@@ -53,22 +52,23 @@ export default function MemberDashboardPage() {
         {/* Progress Section */}
         <motion.div variants={itemVariants}>
           <ProgressSection
-            onShowWorkoutModal={setShowWorkoutModal}
+            onShowWorkoutModal={setShowAddMeasurementModal}
             onShowAddMeasurementModal={setShowAddMeasurementModal}
-            onShowAddWorkoutModal={setShowAddWorkoutModal}
-            onShowAddDietModal={setShowAddDietModal}
+            onShowAddWorkoutModal={setShowAddMeasurementModal}
+            onShowAddDietModal={setShowAddMeasurementModal}
             onSetSelectedRoutineId={setSelectedRoutineId}
           />
         </motion.div>
 
         {/* Main Dashboard Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-8">
+        <div>
 
           {/* Left Column - Primary Content */}
-          <div className="xl:col-span-8 space-y-6 sm:space-y-8">
+          <div>
             {/* Subscription Card - Requirements 1.1, 7.1 */}
 
-            <motion.div variants={itemVariants}>
+            <motion.div variants={itemVariants} className="space-y-6 sm:space-y-8"
+            >
               <SubscriptionCard gymId={gymId} />
             </motion.div>
           </div>
@@ -77,9 +77,9 @@ export default function MemberDashboardPage() {
           {/* Right Column - Secondary Content */}
           <div className="xl:col-span-4 space-y-6 sm:space-y-8">
             {/* Quick Actions */}
-            <motion.div variants={itemVariants}>
+            {/* <motion.div variants={itemVariants}>
               <TodaysActivity />
-            </motion.div>
+            </motion.div> */}
           </div>
         </div>
       </motion.div>

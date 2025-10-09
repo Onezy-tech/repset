@@ -4,6 +4,7 @@
  */
 
 import { AuthenticationError } from "@/lib/errors";
+import { featureGuards } from "@/server/api/trpc";
 import {
     createLeaveRequest,
     getAttendanceSummary,
@@ -45,6 +46,7 @@ const attendanceFiltersSchema = z.object({
 export const attendanceRouter = router({
     // Staff Panel Check-in/Check-out
     checkIn: protectedProcedure
+        .use(featureGuards.staffAttendance())
         .input(z.object({
             gymId: z.string(),
             notes: z.string().optional()
@@ -77,6 +79,7 @@ export const attendanceRouter = router({
         }),
 
     checkOut: protectedProcedure
+        .use(featureGuards.staffAttendance())
         .input(z.object({
             gymId: z.string(),
             notes: z.string().optional()
@@ -110,6 +113,7 @@ export const attendanceRouter = router({
 
     // Attendance Status and Records
     getCurrentStatus: protectedProcedure
+        .use(featureGuards.staffAttendance())
         .input(z.object({
             gymId: z.string(),
             staffId: z.string().optional() // Optional for admin to check other staff
@@ -147,6 +151,7 @@ export const attendanceRouter = router({
         }),
 
     getRecords: protectedProcedure
+        .use(featureGuards.staffAttendance())
         .input(z.object({
             staffId: z.string(),
             filters: attendanceFiltersSchema

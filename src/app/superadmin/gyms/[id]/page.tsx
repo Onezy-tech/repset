@@ -412,7 +412,7 @@ export default function SuperAdminGymDetailsPage() {
               </div>
               <div className="text-center">
                 <p className="text-2xl font-bold">
-                  {gym.gym._count?.classes || 0}
+                  {0} {/* TODO: Add classes count when model is available */}
                 </p>
                 <p className="text-sm text-black">Active Classes</p>
               </div>

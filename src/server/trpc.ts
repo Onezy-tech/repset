@@ -20,6 +20,7 @@ import superjson from "superjson";
 import { ZodError } from "zod";
 import "./init";
 import { AuthenticationLogger, authenticationLogger } from "./middleware/authenticationLogger";
+import { FeatureGuardOptions, createFeatureGuard, featureGuards } from "./middleware/featureGuard";
 import { createSecurityAwareErrorFormatter, createSecurityMiddlewareFactory } from "./middleware/securityErrorMiddleware";
 import { PermissionService } from "./services/permission/permissionService";
 import { securityAuditor } from "./services/security";
@@ -42,7 +43,9 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
   const requestId = generateRequestId();
 
   try {
+    console.log("🔍 Creating tRPC context for request:", requestId);
     const authData = await auth();
+    console.log("🔍 Auth data:", { userId: authData.userId, sessionId: authData.sessionId });
 
     let user = null;
     if (authData.userId) {
@@ -909,6 +912,10 @@ export const superAdminProcedure = protectedProcedure
   .use(requireDashboardContext)
   .use(requireSuperAdminRole);
 
+// Feature-protected procedures
+export const featureProtectedProcedure = (options: FeatureGuardOptions) =>
+  protectedProcedure.use(createFeatureGuard(options));
+
 // Enhanced secure procedure variants with comprehensive validation
 export const secureMemberProcedure = protectedProcedure
   .use(securePermissionMiddleware)
@@ -1331,3 +1338,7 @@ export const gymStaffProcedureSecure = protectedProcedure
       }
     });
   });
+// Export feature guard functions
+export { createFeatureGuard, featureGuards };
+export type { FeatureGuardOptions };
+

@@ -138,6 +138,10 @@ export default function AddMeasurementModal({ onClose, onSuccess }: AddMeasureme
             <div>
               <h2 className="text-2xl font-bold text-white">Add New Measurement</h2>
               <p className="text-gray-400">Record your body measurements and track progress</p>
+              <p className="text-xs text-yellow-400 mt-1">
+                <i className="ri-information-line mr-1"></i>
+                If measurements exist for the selected date, they will be updated
+              </p>
             </div>
           </div>
 

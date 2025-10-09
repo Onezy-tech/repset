@@ -1,8 +1,8 @@
-import { z } from "zod";
-import { publicProcedure } from "@/server/api/trpc";
+import { protectedProcedure } from "@/server/api/trpc";
 import { getAttendanceStats } from "@/server/services/gym/attendance/getAttendanceStats";
+import { z } from "zod";
 
-export const attendanceStatsRouter = publicProcedure
+export const attendanceStatsRouter = protectedProcedure
   .input(
     z.object({
       gymId: z.string().min(1, "Gym ID is required"),
@@ -11,7 +11,7 @@ export const attendanceStatsRouter = publicProcedure
   .query(async ({ ctx, input }) => {
     try {
       const stats = await getAttendanceStats(ctx, input);
-      
+
       return {
         success: true,
         data: stats,

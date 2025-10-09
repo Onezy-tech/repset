@@ -154,17 +154,15 @@ export class StaffSalaryService {
                 const yearStart = new Date(currentYear, 0, 1);
                 const yearEnd = new Date(currentYear, 11, 31);
 
-                // Get year-to-date payroll records with timeout
+                // Get year-to-date payment records with timeout
                 const ytdPayrolls = await Promise.race([
-                    ctx.prisma.staffPayroll.findMany({
+                    ctx.prisma.staffPaymentRecord.findMany({
                         where: {
                             staffId,
                             gymId,
-                            payPeriodStart: { gte: yearStart },
-                            payPeriodEnd: { lte: yearEnd },
-                            status: { in: [PayrollStatus.APPROVED, PayrollStatus.PAID] }
+                            paymentDate: { gte: yearStart, lte: yearEnd }
                         },
-                        orderBy: { payPeriodEnd: 'desc' }
+                        orderBy: { paymentDate: 'desc' }
                     }),
                     new Promise((_, reject) =>
                         setTimeout(() => reject(new Error('Database query timeout')), 10000)
@@ -177,13 +175,11 @@ export class StaffSalaryService {
                 const prevYearEnd = new Date(previousYear, 11, 31);
 
                 const prevYearPayrolls = await Promise.race([
-                    ctx.prisma.staffPayroll.findMany({
+                    ctx.prisma.staffPaymentRecord.findMany({
                         where: {
                             staffId,
                             gymId,
-                            payPeriodStart: { gte: prevYearStart },
-                            payPeriodEnd: { lte: prevYearEnd },
-                            status: { in: [PayrollStatus.APPROVED, PayrollStatus.PAID] }
+                            paymentDate: { gte: prevYearStart, lte: prevYearEnd }
                         }
                     }),
                     new Promise((_, reject) =>
@@ -194,14 +190,15 @@ export class StaffSalaryService {
                 console.log('Payroll records found:', { ytd: ytdPayrolls.length, prevYear: prevYearPayrolls.length });
 
                 // Calculate year-to-date totals (handle empty arrays)
-                const ytdTotal = ytdPayrolls?.reduce((sum, record) => sum + (record.netPay?.toNumber() || 0), 0) || 0;
-                const ytdBonuses = ytdPayrolls?.reduce((sum, record) => sum + (record.bonuses?.toNumber() || 0), 0) || 0;
-                const ytdDeductions = ytdPayrolls?.reduce((sum, record) => sum + (record.totalDeductions?.toNumber() || 0), 0) || 0;
+                // Since we don't have payment types, we'll treat all payments as salary
+                const ytdTotal = ytdPayrolls?.reduce((sum, record) => sum + (record.amount?.toNumber() || 0), 0) || 0;
+                const ytdBonuses = 0; // No bonus tracking in current schema
+                const ytdDeductions = 0; // No deduction tracking in current schema
 
                 // Calculate previous year totals for comparison (handle empty arrays)
-                const prevYearTotal = prevYearPayrolls?.reduce((sum, record) => sum + (record.netPay?.toNumber() || 0), 0) || 0;
-                const prevYearBonuses = prevYearPayrolls?.reduce((sum, record) => sum + (record.bonuses?.toNumber() || 0), 0) || 0;
-                const prevYearDeductions = prevYearPayrolls?.reduce((sum, record) => sum + (record.totalDeductions?.toNumber() || 0), 0) || 0;
+                const prevYearTotal = prevYearPayrolls?.reduce((sum, record) => sum + (record.amount?.toNumber() || 0), 0) || 0;
+                const prevYearBonuses = 0; // No bonus tracking in current schema
+                const prevYearDeductions = 0; // No deduction tracking in current schema
 
                 // Calculate changes
                 const earningsChange = this.calculatePercentageChange(ytdTotal, prevYearTotal);
@@ -255,67 +252,70 @@ export class StaffSalaryService {
             async () => {
                 // Staff access validation is done in router, so we can proceed directly
 
-                // Build where clause
+                // Build where clause for payment records
                 const whereClause: any = {
                     staffId,
                     gymId
                 };
 
-                if (filters.status?.length) {
-                    whereClause.status = { in: filters.status };
-                }
-
                 if (filters.payPeriod) {
-                    whereClause.payPeriodStart = { gte: filters.payPeriod.start };
-                    whereClause.payPeriodEnd = { lte: filters.payPeriod.end };
+                    whereClause.createdAt = {
+                        gte: filters.payPeriod.start,
+                        lte: filters.payPeriod.end
+                    };
                 }
 
                 if (filters.minAmount !== undefined) {
-                    whereClause.netPay = { gte: filters.minAmount };
+                    whereClause.amount = { gte: filters.minAmount };
                 }
 
                 if (filters.maxAmount !== undefined) {
-                    whereClause.netPay = {
-                        ...whereClause.netPay,
+                    whereClause.amount = {
+                        ...whereClause.amount,
                         lte: filters.maxAmount
                     };
                 }
 
-                // Get payroll records
+                // Get payment records
                 const [records, total] = await Promise.all([
-                    ctx.prisma.staffPayroll.findMany({
+                    ctx.prisma.staffPaymentRecord.findMany({
                         where: whereClause,
-                        orderBy: { payPeriodEnd: 'desc' },
+                        orderBy: { paymentDate: 'desc' },
                         skip: pagination.offset,
                         take: pagination.limit
                     }),
-                    ctx.prisma.staffPayroll.count({ where: whereClause })
+                    ctx.prisma.staffPaymentRecord.count({ where: whereClause })
                 ]);
 
-                // Map to PayrollRecord format
-                const mappedRecords: PayrollRecord[] = records.map(record => ({
-                    id: record.id,
-                    staffId: record.staffId,
-                    gymId: record.gymId,
-                    payPeriodStart: record.payPeriodStart,
-                    payPeriodEnd: record.payPeriodEnd,
-                    payDate: record.payDate,
-                    basePay: record.basePay.toNumber(),
-                    overtimePay: record.overtimePay.toNumber(),
-                    leavePayments: record.leavePayments.toNumber(),
-                    bonuses: record.bonuses.toNumber(),
-                    grossPay: record.grossPay.toNumber(),
-                    deductions: (record.deductions as any) || [],
-                    totalDeductions: record.totalDeductions.toNumber(),
-                    netPay: record.netPay.toNumber(),
-                    status: record.status as PayrollStatus,
-                    calculatedBy: record.calculatedBy || undefined,
-                    approvedBy: record.approvedBy || undefined,
-                    notes: record.notes || undefined,
-                    manualAdjustments: record.manualAdjustments as any,
-                    createdAt: record.createdAt,
-                    updatedAt: record.updatedAt
-                }));
+                // Map payment records to PayrollRecord format
+                const mappedRecords: PayrollRecord[] = records.map(record => {
+                    const payDate = record.paymentDate;
+                    const amount = record.amount.toNumber();
+
+                    return {
+                        id: record.id,
+                        staffId: record.staffId,
+                        gymId: record.gymId,
+                        payPeriodStart: new Date(payDate.getFullYear(), payDate.getMonth(), 1),
+                        payPeriodEnd: new Date(payDate.getFullYear(), payDate.getMonth() + 1, 0),
+                        payDate: payDate,
+                        basePay: amount, // Treat all payments as base pay
+                        overtimePay: 0,
+                        leavePayments: 0,
+                        bonuses: 0,
+                        grossPay: amount,
+                        deductions: [], // No deductions in current schema
+                        totalDeductions: 0,
+                        netPay: amount,
+                        status: 'PAID' as PayrollStatus,
+                        calculatedBy: undefined,
+                        approvedBy: undefined,
+                        notes: record.notes || undefined,
+                        manualAdjustments: [],
+                        createdAt: record.createdAt,
+                        updatedAt: record.updatedAt
+                    };
+                });
 
                 return {
                     records: mappedRecords,
@@ -415,56 +415,60 @@ export class StaffSalaryService {
                 const previousMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
                 const previousMonthEnd = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 0);
 
-                // Get payroll records for current and previous months
-                const [currentMonthPayroll, previousMonthPayroll, ytdPayrolls] = await Promise.all([
-                    ctx.prisma.staffPayroll.findFirst({
+                // Get payment records for current and previous months
+                const [currentMonthPayments, previousMonthPayments, ytdPayments] = await Promise.all([
+                    ctx.prisma.staffPaymentRecord.findMany({
                         where: {
                             staffId,
                             gymId,
-                            payPeriodStart: { gte: currentMonthStart },
-                            payPeriodEnd: { lte: currentMonthEnd },
-                            status: { in: [PayrollStatus.APPROVED, PayrollStatus.PAID] }
+                            paymentDate: { gte: currentMonthStart, lte: currentMonthEnd }
                         }
                     }),
-                    ctx.prisma.staffPayroll.findFirst({
+                    ctx.prisma.staffPaymentRecord.findMany({
                         where: {
                             staffId,
                             gymId,
-                            payPeriodStart: { gte: previousMonth },
-                            payPeriodEnd: { lte: previousMonthEnd },
-                            status: { in: [PayrollStatus.APPROVED, PayrollStatus.PAID] }
+                            paymentDate: { gte: previousMonth, lte: previousMonthEnd }
                         }
                     }),
-                    ctx.prisma.staffPayroll.findMany({
+                    ctx.prisma.staffPaymentRecord.findMany({
                         where: {
                             staffId,
                             gymId,
-                            payPeriodStart: { gte: period.start },
-                            payPeriodEnd: { lte: period.end },
-                            status: { in: [PayrollStatus.APPROVED, PayrollStatus.PAID] }
+                            paymentDate: { gte: period.start, lte: period.end }
                         }
                     })
                 ]);
 
-                // Calculate current month stats
+                // Calculate current month stats from payment records
+                const currentMonthTotal = currentMonthPayments.reduce((sum, record) => {
+                    return sum + record.amount.toNumber();
+                }, 0);
+
                 const currentMonthStats = {
-                    grossPay: currentMonthPayroll?.grossPay.toNumber() || 0,
-                    netPay: currentMonthPayroll?.netPay.toNumber() || 0,
-                    deductions: currentMonthPayroll?.totalDeductions.toNumber() || 0
+                    grossPay: currentMonthTotal,
+                    netPay: currentMonthTotal,
+                    deductions: 0 // No deductions in current schema
                 };
 
-                // Calculate previous month stats
+                // Calculate previous month stats from payment records
+                const previousMonthTotal = previousMonthPayments.reduce((sum, record) => {
+                    return sum + record.amount.toNumber();
+                }, 0);
+
                 const previousMonthStats = {
-                    grossPay: previousMonthPayroll?.grossPay.toNumber() || 0,
-                    netPay: previousMonthPayroll?.netPay.toNumber() || 0,
-                    deductions: previousMonthPayroll?.totalDeductions.toNumber() || 0
+                    grossPay: previousMonthTotal,
+                    netPay: previousMonthTotal,
+                    deductions: 0 // No deductions in current schema
                 };
 
                 // Calculate year-to-date stats
-                const ytdTotalGross = ytdPayrolls.reduce((sum, record) => sum + record.grossPay.toNumber(), 0);
-                const ytdTotalNet = ytdPayrolls.reduce((sum, record) => sum + record.netPay.toNumber(), 0);
-                const ytdTotalDeductions = ytdPayrolls.reduce((sum, record) => sum + record.totalDeductions.toNumber(), 0);
-                const averageMonthly = ytdPayrolls.length > 0 ? ytdTotalNet / ytdPayrolls.length : 0;
+                const ytdTotalNet = ytdPayments.reduce((sum, record) => {
+                    return sum + record.amount.toNumber();
+                }, 0);
+                const ytdTotalDeductions = 0; // No deductions in current schema
+                const ytdTotalGross = ytdTotalNet;
+                const averageMonthly = ytdPayments.length > 0 ? ytdTotalNet / Math.max(1, new Date().getMonth() + 1) : 0;
 
                 // Calculate trends
                 const grossPayChange = this.calculatePercentageChange(

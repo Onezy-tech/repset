@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { api } from "@/trpc/provider";
 import { useRouter } from "next/navigation";
+import { useFeatureAccess, FeatureGate } from "@/hooks/usePermissions";
 
 interface GymHeaderProps {
   gymId: string;
@@ -12,6 +13,10 @@ interface GymHeaderProps {
 export default function GymHeader({ gymId }: GymHeaderProps) {
   const [isClient, setIsClient] = useState(false);
   const router = useRouter();
+  
+  // Check permissions for gym management features
+  const { hasAccess: canEditGym } = useFeatureAccess('CORE_GYM_MANAGEMENT');
+  const { hasAccess: canManageAdvanced } = useFeatureAccess('MULTI_GYM_MANAGEMENT');
 
   useEffect(() => {
     setIsClient(true);
@@ -201,24 +206,44 @@ export default function GymHeader({ gymId }: GymHeaderProps) {
           </div>
 
           <div className="flex gap-3 w-full sm:w-auto">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleEditInfo}
-              className="flex-1 sm:flex-none px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg border border-gray-700 transition-all duration-200 whitespace-nowrap"
+            <FeatureGate 
+              featureCode="CORE_GYM_MANAGEMENT"
+              fallback={
+                <div className="flex-1 sm:flex-none px-4 py-2 bg-gray-800 text-gray-500 rounded-lg border border-gray-700 opacity-50 cursor-not-allowed whitespace-nowrap">
+                  <i className="ri-lock-line mr-2"></i>
+                  Edit Info
+                </div>
+              }
             >
-              <i className="ri-edit-line mr-2"></i>
-              Edit Info
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleManage}
-              className="flex-1 sm:flex-none px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 whitespace-nowrap"
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={handleEditInfo}
+                className="flex-1 sm:flex-none px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg border border-gray-700 transition-all duration-200 whitespace-nowrap"
+              >
+                <i className="ri-edit-line mr-2"></i>
+                Edit Info
+              </motion.button>
+            </FeatureGate>
+            <FeatureGate 
+              featureCode="CORE_GYM_MANAGEMENT"
+              fallback={
+                <div className="flex-1 sm:flex-none px-4 py-2 bg-gray-600 text-gray-400 rounded-lg opacity-50 cursor-not-allowed whitespace-nowrap">
+                  <i className="ri-lock-line mr-2"></i>
+                  Manage
+                </div>
+              }
             >
-              <i className="ri-settings-3-line mr-2"></i>
-              Manage
-            </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={handleManage}
+                className="flex-1 sm:flex-none px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 whitespace-nowrap"
+              >
+                <i className="ri-settings-3-line mr-2"></i>
+                Manage
+              </motion.button>
+            </FeatureGate>
           </div>
         </div>
 

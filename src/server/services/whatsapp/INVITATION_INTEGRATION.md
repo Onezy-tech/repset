@@ -102,7 +102,7 @@ You've been invited to join *Fitness Gym* as a Trainer.
 👤 *Invited by:* Admin User
 
 🔗 *Accept your invitation:*
-https://app.example.com/invitations/staff/accept/abc
+https://app.example.com/invitations/accept/abc
 
 Looking forward to having you on our team! 🤝
 ```

@@ -374,22 +374,6 @@ export default function CheckInOut() {
             </div>
             <i className="ri-pause-circle-line text-xl text-yellow-400"></i>
           </div>
-
-          <div className="flex items-center justify-between p-4 bg-gray-800/30 rounded-lg">
-            <div>
-              <p className="text-sm text-gray-400">Classes Handled</p>
-              <p className="text-lg font-semibold text-white">4</p>
-            </div>
-            <i className="ri-group-line text-xl text-green-400"></i>
-          </div>
-
-          <div className="flex items-center justify-between p-4 bg-gray-800/30 rounded-lg">
-            <div>
-              <p className="text-sm text-gray-400">Members Assisted</p>
-              <p className="text-lg font-semibold text-white">12</p>
-            </div>
-            <i className="ri-user-heart-line text-xl text-pink-400"></i>
-          </div>
         </div>
       </div>
     </div>

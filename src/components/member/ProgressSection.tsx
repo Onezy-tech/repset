@@ -130,8 +130,8 @@ export default function ProgressSection({
 
   const tabs = [
     { id: 'measurements', name: 'Measurements', icon: 'ri-ruler-line' },
-    { id: 'workouts', name: 'Workouts', icon: 'ri-dumbbell-line' },
-    { id: 'diet', name: 'Diet Plans', icon: 'ri-restaurant-line' }
+    // { id: 'workouts', name: 'Workouts', icon: 'ri-dumbbell-line' },
+    // { id: 'diet', name: 'Diet Plans', icon: 'ri-restaurant-line' }
   ];
 
   const getAddButtonConfig = () => {
@@ -183,7 +183,7 @@ export default function ProgressSection({
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex space-x-1 bg-gray-800/50 rounded-lg p-1 mb-6 overflow-x-auto">
+      {/* <div className="flex space-x-1 bg-gray-800/50 rounded-lg p-1 mb-6 overflow-x-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -197,7 +197,7 @@ export default function ProgressSection({
             <span className="text-xs sm:text-sm font-medium whitespace-nowrap">{tab.name}</span>
           </button>
         ))}
-      </div>
+      </div> */}
 
       {/* Tab Content */}
       <motion.div
