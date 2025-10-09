@@ -636,12 +636,13 @@ export default function UnifiedSidebar({
           {/* Top branding & controls */}
           <motion.div
             className={cn(
-              "sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm h-16 px-3 sm:px-4"
+              "sticky top-0 z-30 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm px-3 sm:px-4",
+              gymId && (isMobile || !collapsed) ? "py-3" : "py-4"
             )}
             layout
           >
-            {/* Left: Brand & Context */}
-            <div className="flex min-w-0 items-center gap-2 sm:gap-3 flex-1">
+            {/* Brand Section */}
+            <div className="flex items-center justify-between mb-3">
               <Link href={branding.logoHref} className="group flex items-center gap-2 sm:gap-3 flex-shrink-0">
                 <div
                   className={cn(
@@ -659,7 +660,7 @@ export default function UnifiedSidebar({
                   />
                 </div>
                 {!collapsed && (
-                  <div className="hidden sm:block flex-shrink-0">
+                  <div className="flex-shrink-0">
                     <div className="text-white font-bold text-base sm:text-lg font-['Pacifico']">Repset</div>
                     <div className="text-xs text-gray-400 font-medium uppercase tracking-wide">
                       {role === 'superadmin' ? 'Super Admin' :
@@ -670,46 +671,39 @@ export default function UnifiedSidebar({
                 )}
               </Link>
 
-              {/* Gym Switcher - Better mobile layout */}
-              {gymId && (isMobile || !collapsed) && (
-                <div className="flex-1 min-w-0">
-                  {/* Separator */}
-                  <Separator
-                    orientation="vertical"
-                    className="hidden sm:inline-flex h-6 border-gray-700 mr-2 sm:mr-3"
-                  />
-                  <div className="w-full max-w-[160px] sm:max-w-[200px] lg:max-w-none">
-                    <GymSwitcherWrapper currentGymId={gymId} />
-                  </div>
-                </div>
-              )}
+              {/* Collapse toggle (desktop only) */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <motion.button
+                    onClick={() => setCollapsed((c) => !c)}
+                    className={cn(
+                      "hidden md:flex rounded-md p-2 hover:bg-gray-800 transition-colors",
+                      collapsed && "mx-auto"
+                    )}
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  >
+                    <motion.div
+                      animate={{ rotate: collapsed ? 0 : 180 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <ChevronRight className="w-4 h-4 text-gray-400" />
+                    </motion.div>
+                  </motion.button>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  {collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                </TooltipContent>
+              </Tooltip>
             </div>
 
-            {/* Collapse toggle (desktop only) */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <motion.button
-                  onClick={() => setCollapsed((c) => !c)}
-                  className={cn(
-                    "hidden md:flex rounded-md p-2 hover:bg-gray-800 transition-colors",
-                    collapsed && "mx-auto"
-                  )}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                >
-                  <motion.div
-                    animate={{ rotate: collapsed ? 0 : 180 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <ChevronRight className="w-4 h-4 text-gray-400" />
-                  </motion.div>
-                </motion.button>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                {collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              </TooltipContent>
-            </Tooltip>
+            {/* Gym Switcher Section - Stacked below brand */}
+            {gymId && (isMobile || !collapsed) && (
+              <div className="w-full">
+                <GymSwitcherWrapper currentGymId={gymId} />
+              </div>
+            )}
           </motion.div>
 
 
