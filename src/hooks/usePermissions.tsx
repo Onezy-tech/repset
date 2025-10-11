@@ -76,12 +76,29 @@ export function useMyPermissions() {
 
   const permissionInfo = data?.data;
 
+  // Helper function to check if subscription provides access (including trials)
+  const isSubscriptionAccessible = (subscription: any) => {
+    if (!subscription) return false;
+    
+    // Active subscription always has access
+    if (subscription.status === 'ACTIVE') return true;
+    
+    // Trial users have access if trial is active or expiring soon
+    if (subscription.trialStatus === 'ACTIVE' || subscription.trialStatus === 'EXPIRING_SOON') {
+      return true;
+    }
+    
+    return false;
+  };
+
   return {
     permissionInfo,
     subscription: permissionInfo?.subscription,
-    hasActiveSubscription: !!permissionInfo?.subscription && permissionInfo.subscription.status === 'ACTIVE',
+    hasActiveSubscription: isSubscriptionAccessible(permissionInfo?.subscription),
     planName: permissionInfo?.subscription?.plan.name,
     planTier: permissionInfo?.subscription?.plan.tier,
+    platformPlanFeatures: permissionInfo?.subscription?.plan.features ?? [],
+    // Deprecated: use platformPlanFeatures instead
     features: permissionInfo?.subscription?.plan.features ?? [],
     isLoading,
     error,

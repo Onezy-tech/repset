@@ -25,10 +25,17 @@ export default function PlanDetailModal({ isOpen, onClose, plan, onDataChange }:
         }
     );
 
+    // Fetch platform plan features
+    const { data: planFeaturesData, isLoading: featuresLoading } = api.superAdmin.features.getPlanFeatures.useQuery(
+        { planId: plan?.id || '' },
+        { enabled: !!plan?.id && isOpen }
+    );
+
     // Early return after all hooks are called
     if (!isOpen || !plan) return null;
 
     const recentSubscriptions = subscriptionsData?.subscriptions || [];
+    const planFeatures = planFeaturesData?.data || [];
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -102,15 +109,115 @@ export default function PlanDetailModal({ isOpen, onClose, plan, onDataChange }:
 
                             {/* Features */}
                             <div className="bg-gray-800/50 rounded-lg p-6">
-                                <h3 className="text-lg font-semibold text-white mb-4">Included Features</h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                    {plan.features.map((feature: string, index: number) => (
-                                        <div key={index} className="flex items-center gap-3 p-3 bg-gray-900/50 rounded-lg">
-                                            <i className="ri-check-line text-green-400"></i>
-                                            <span className="text-white">{feature}</span>
-                                        </div>
-                                    ))}
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="text-lg font-semibold text-white">Included Features</h3>
+                                    <div className="flex items-center gap-2">
+                                        <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs">
+                                            Tier {plan.tier || 1}
+                                        </span>
+                                        {featuresLoading && (
+                                            <div className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+                                        )}
+                                    </div>
                                 </div>
+                                
+                                {featuresLoading ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        {[...Array(6)].map((_, i) => (
+                                            <div key={i} className="animate-pulse">
+                                                <div className="flex items-center gap-3 p-3 bg-gray-900/50 rounded-lg">
+                                                    <div className="w-4 h-4 bg-gray-700 rounded"></div>
+                                                    <div className="h-4 bg-gray-700 rounded w-3/4"></div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : planFeatures && planFeatures.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        {planFeatures.map((planFeature: any, index: number) => {
+                                            const getCategoryIcon = (category: string) => {
+                                                const iconMap: Record<string, string> = {
+                                                    'core': 'ri-shield-check-line',
+                                                    'analytics': 'ri-bar-chart-line',
+                                                    'staff': 'ri-team-line',
+                                                    'communication': 'ri-message-line',
+                                                    'advanced': 'ri-rocket-line',
+                                                    'support': 'ri-customer-service-line'
+                                                };
+                                                return iconMap[category] || 'ri-function-line';
+                                            };
+
+                                            const getCategoryColor = (category: string) => {
+                                                const colorMap: Record<string, string> = {
+                                                    'core': 'text-green-400',
+                                                    'analytics': 'text-blue-400',
+                                                    'staff': 'text-purple-400',
+                                                    'communication': 'text-yellow-400',
+                                                    'advanced': 'text-red-400',
+                                                    'support': 'text-indigo-400'
+                                                };
+                                                return colorMap[category] || 'text-gray-400';
+                                            };
+
+                                            const getPermissionColor = (level: string) => {
+                                                const colorMap: Record<string, string> = {
+                                                    'FULL': 'bg-green-500/20 text-green-400 border-green-500/30',
+                                                    'LIMITED': 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+                                                    'READ': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+                                                    'NONE': 'bg-red-500/20 text-red-400 border-red-500/30'
+                                                };
+                                                return colorMap[level] || 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+                                            };
+
+                                            return (
+                                                <div key={index} className="bg-gradient-to-r from-gray-900/50 to-gray-800/30 rounded-lg p-4 border border-gray-700/50 hover:border-gray-600/50 transition-all">
+                                                    <div className="flex items-start gap-3 mb-3">
+                                                        <div className={`p-2 rounded-lg bg-gray-800/50`}>
+                                                            <i className={`${getCategoryIcon(planFeature.feature.category)} ${getCategoryColor(planFeature.feature.category)} text-sm`}></i>
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <div className="flex items-center gap-2 mb-1">
+                                                                <h4 className="font-medium text-white text-sm truncate">{planFeature.feature.name}</h4>
+                                                                {planFeature.feature.isCore && (
+                                                                    <span className="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs flex-shrink-0">Core</span>
+                                                                )}
+                                                            </div>
+                                                            <p className="text-xs text-gray-400 leading-relaxed line-clamp-2">{planFeature.feature.description || 'No description available'}</p>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-xs text-gray-500 capitalize">{planFeature.feature.category}</span>
+                                                        <div className="flex items-center gap-2">
+                                                            <span className={`px-2 py-1 rounded-full text-xs border ${getPermissionColor(planFeature.permissionLevel)}`}>
+                                                                {planFeature.permissionLevel}
+                                                            </span>
+                                                            {planFeature.isEnabled ? (
+                                                                <span className="w-2 h-2 bg-green-400 rounded-full"></span>
+                                                            ) : (
+                                                                <span className="w-2 h-2 bg-gray-500 rounded-full"></span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                ) : (
+                                    <div className="text-center py-12">
+                                        <div className="mb-4">
+                                            <i className="ri-settings-3-line text-4xl text-gray-500 mb-2"></i>
+                                        </div>
+                                        <h4 className="text-lg font-medium text-gray-300 mb-2">No Features Assigned</h4>
+                                        <p className="text-sm text-gray-400 mb-4">This plan doesn't have any features assigned yet.</p>
+                                        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4 max-w-md mx-auto">
+                                            <p className="text-xs text-blue-300">
+                                                <i className="ri-lightbulb-line mr-1"></i>
+                                                Features are automatically assigned during plan creation based on tier level.
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
 

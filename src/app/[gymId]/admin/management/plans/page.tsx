@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { FeatureGate } from "@/components/common/FeatureGate";
 import { api } from "@/trpc";
 import { GymPlan } from "@/types/types";
 import {
@@ -17,6 +18,7 @@ import {
     ScrollText,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
+import { PermissionLevel } from "@prisma/client";
 
 function inr(n: number) {
   return `₹${Number.isFinite(n) ? n.toFixed(0) : "—"}`;
@@ -77,7 +79,23 @@ export default function PlansPage() {
   const plans = plansData?.plans ?? [];
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 p-4">
+    <FeatureGate 
+      featureCode="CORE_PLAN_MANAGEMENT" 
+      minimumLevel={PermissionLevel.FULL}
+      fallback={
+        <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-white mb-4">Plan Management</h1>
+            <p className="text-gray-400">This feature is not available in your current plan.</p>
+            <button className="mt-4 px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+                    onClick={() => window.location.href = '/subscription?action=upgrade'}>
+              Upgrade Plan
+            </button>
+          </div>
+        </div>
+      }
+    >
+      <div className="max-w-7xl mx-auto space-y-6 p-4">
       {/* Header */}
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-slate-100">Membership Plans</h1>
@@ -219,6 +237,7 @@ export default function PlansPage() {
           </CardContent>
         </Card>
       )}
-    </div>
+      </div>
+    </FeatureGate>
   );
 }

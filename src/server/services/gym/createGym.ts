@@ -7,16 +7,6 @@ import { GymStatus } from "@prisma/client";
 import { randomBytes } from "crypto";
 import { getEmailNotificationService } from "../email/emailNotificationService";
 
-// Generate secure pair code for gym IoT device pairing
-function generateSecurePairCode(): string {
-  // Generate a random 8-character code with letters and numbers
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Exclude similar chars like 0,O,1,I
-  let code = '';
-  for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-}
 import { getSubscriptionGymAuditLogger } from "../monitoring/subscriptionGymAuditLogger";
 import { getDistributedLockService } from "../platform/distributedLockService";
 import { ErrorType, getErrorHandlingService } from "../platform/errorHandlingService";
@@ -241,20 +231,18 @@ async function performMinimalGymCreation(
     if (!gymCreationPermission.hasActivePlan) {
       // No plan - gym goes to pending approval
       gymStatus = GymStatus.PENDING;
-      } else if (gymCreationPermission.planType === 'trial') {
+    } else if (gymCreationPermission.planType === 'trial') {
       // Trial plan - gym gets trial status
       gymStatus = GymStatus.ON_TRIAL;
-      } else if (gymCreationPermission.planType === 'active') {
+    } else if (gymCreationPermission.planType === 'active') {
       // Active paid plan - gym is immediately active
       gymStatus = GymStatus.ACTIVE;
-      } else {
+    } else {
       // Fallback to pending approval
       gymStatus = GymStatus.PENDING;
-      }
+    }
 
     // 5) create the Gym with minimal data and appropriate status
-    // Generate initial pair code for the gym
-    const pairCode = generateSecurePairCode();
 
     const gymCreateData = {
       name: input.name,
@@ -274,7 +262,6 @@ async function performMinimalGymCreation(
       website: null,
       status: gymStatus,
       creatorId: adminProfile.id,
-      pairCode,
     };
 
     const newGym = await tx.gym.create({
@@ -503,8 +490,6 @@ export async function createGym(
       ? amenities
       : null;
 
-    // Generate initial pair code for the gym
-    const pairCode = generateSecurePairCode();
 
     const gymCreateData = {
       ...gymData,
@@ -515,7 +500,6 @@ export async function createGym(
       coverImageUrl: coverImageUrl || null,
       status: gymStatus,
       creatorId: adminProfile.id,
-      pairCode,
     };
     const newGym = await tx.gym.create({
       data: gymCreateData,

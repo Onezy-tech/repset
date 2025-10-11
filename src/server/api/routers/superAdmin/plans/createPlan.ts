@@ -37,9 +37,6 @@ const createPlatformPlanSchema = z.object({
         .int("Tier must be a whole number")
         .min(1, "Tier must be at least 1")
         .max(10, "Tier cannot exceed 10"),
-    features: z.array(z.string().min(1, "Feature cannot be empty"))
-        .default([])
-        .refine(features => features.length <= 50, "Cannot have more than 50 features"),
     status: z.nativeEnum(PlatformPlanStatus, {
         errorMap: () => ({ message: "Status must be either ACTIVE or INACTIVE" })
     }).default(PlatformPlanStatus.ACTIVE),

@@ -1,6 +1,6 @@
 'use client';
 
-import { api } from '@/trpc/provider';
+import { api } from '@/trpc';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 
@@ -261,38 +261,42 @@ export default function PlanFeatureAssignment() {
 
                     <div className="space-y-2">
                       {(categoryFeatures as any[]).map((planFeature) => (
-                        <div key={planFeature.id} className="flex items-center justify-between p-3 bg-gray-900/50 rounded-lg">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className="text-white font-medium text-sm">{planFeature.feature.name}</span>
-                              {planFeature.feature.isCore && (
-                                <span className="px-2 py-0.5 bg-green-500/10 text-green-400 rounded text-xs border border-green-500/20">
-                                  Core
-                                </span>
+                        <div key={planFeature.id} className="flex items-start gap-3 p-3 bg-gray-900/50 rounded-lg">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-3 mb-1">
+                              <div className="flex items-center gap-2 min-w-0 flex-1">
+                                <span className="text-white font-medium text-sm truncate">{planFeature.feature.name}</span>
+                                {planFeature.feature.isCore && (
+                                  <span className="px-2 py-0.5 bg-green-500/10 text-green-400 rounded text-xs border border-green-500/20 whitespace-nowrap">
+                                    Core
+                                  </span>
+                                )}
+                              </div>
+
+                              {!planFeature.feature.isCore && (
+                                <button
+                                  onClick={() => handleRemoveFeature(planFeature.featureId)}
+                                  disabled={removeFeatureMutation.isLoading}
+                                  className="p-1 text-red-400 hover:bg-red-500/10 rounded transition-colors disabled:opacity-50 flex-shrink-0"
+                                >
+                                  <i className="ri-close-line text-sm"></i>
+                                </button>
                               )}
                             </div>
-                            <code className="text-xs text-gray-400 font-mono">{planFeature.feature.code}</code>
-                            <div className="flex items-center gap-3 mt-1">
-                              <span className={`text-xs ${getPermissionLevelColor(planFeature.permissionLevel)}`}>
+
+                            <code className="text-xs text-gray-400 font-mono block mb-1 break-all">{planFeature.feature.code}</code>
+
+                            <div className="flex items-center gap-3 text-xs">
+                              <span className={`${getPermissionLevelColor(planFeature.permissionLevel)} font-medium`}>
                                 {planFeature.permissionLevel}
                               </span>
                               {planFeature.isEnabled ? (
-                                <span className="text-xs text-green-400">Enabled</span>
+                                <span className="text-green-400">Enabled</span>
                               ) : (
-                                <span className="text-xs text-red-400">Disabled</span>
+                                <span className="text-red-400">Disabled</span>
                               )}
                             </div>
                           </div>
-
-                          {!planFeature.feature.isCore && (
-                            <button
-                              onClick={() => handleRemoveFeature(planFeature.featureId)}
-                              disabled={removeFeatureMutation.isLoading}
-                              className="p-1 text-red-400 hover:bg-red-500/10 rounded transition-colors disabled:opacity-50"
-                            >
-                              <i className="ri-close-line text-sm"></i>
-                            </button>
-                          )}
                         </div>
                       ))}
                     </div>
@@ -423,54 +427,58 @@ export default function PlanFeatureAssignment() {
                         key={feature.id}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        className={`flex items-center justify-between p-4 rounded-lg border transition-colors ${isSelected
+                        className={`flex items-start gap-3 p-4 rounded-lg border transition-colors ${isSelected
                           ? 'bg-blue-500/10 border-blue-500/30'
                           : 'bg-gray-800/30 border-gray-700 hover:border-gray-600'
                           } ${isRecommended ? 'ring-1 ring-blue-500/20' : ''}`}
                       >
-                        <div className="flex items-center gap-3 flex-1">
-                          {showBulkAssignment && (
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => toggleFeatureSelection(feature.id)}
-                              className="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500 focus:ring-2"
-                            />
-                          )}
+                        {showBulkAssignment && (
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleFeatureSelection(feature.id)}
+                            className="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500 focus:ring-2 mt-0.5 flex-shrink-0"
+                          />
+                        )}
 
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <i className={`${getCategoryIcon(feature.category)} ${getCategoryColor(feature.category)} text-sm`}></i>
-                              <span className="text-white font-medium text-sm">{feature.name}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-3 mb-2">
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                              <i className={`${getCategoryIcon(feature.category)} ${getCategoryColor(feature.category)} text-sm flex-shrink-0`}></i>
+                              <span className="text-white font-medium text-sm truncate">{feature.name}</span>
+                            </div>
+
+                            <div className="flex flex-wrap gap-1 items-center flex-shrink-0">
                               {feature.isCore && (
-                                <span className="px-2 py-0.5 bg-green-500/10 text-green-400 rounded text-xs border border-green-500/20">
+                                <span className="px-2 py-0.5 bg-green-500/10 text-green-400 rounded text-xs border border-green-500/20 whitespace-nowrap">
                                   Core
                                 </span>
                               )}
                               {isRecommended && (
-                                <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 rounded text-xs border border-blue-500/20">
+                                <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 rounded text-xs border border-blue-500/20 whitespace-nowrap">
                                   Recommended
                                 </span>
                               )}
-                              <span className="px-2 py-0.5 bg-gray-500/10 text-gray-400 rounded text-xs">
+                              <span className="px-2 py-0.5 bg-gray-500/10 text-gray-400 rounded text-xs whitespace-nowrap">
                                 Tier {feature.requiredPlanTier}+
                               </span>
                             </div>
-                            <code className="text-xs text-gray-400 font-mono">{feature.code}</code>
-                            {feature.description && (
-                              <p className="text-xs text-gray-500 mt-1 line-clamp-2">{feature.description}</p>
-                            )}
                           </div>
+
+                          <code className="text-xs text-gray-400 font-mono block mb-1 break-all">{feature.code}</code>
+                          {feature.description && (
+                            <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{feature.description}</p>
+                          )}
                         </div>
 
                         {!showBulkAssignment && (
                           <button
                             onClick={() => handleAssignFeature(feature.id)}
                             disabled={assignFeatureMutation.isLoading}
-                            className="ml-4 px-3 py-1.5 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 rounded-lg transition-colors text-sm disabled:opacity-50 flex items-center gap-2"
+                            className="px-3 py-1.5 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 rounded-lg transition-colors text-sm disabled:opacity-50 flex items-center gap-2 flex-shrink-0"
                           >
                             <i className="ri-add-line"></i>
-                            Assign
+                            <span className="hidden sm:inline">Assign</span>
                           </button>
                         )}
                       </motion.div>
@@ -485,16 +493,18 @@ export default function PlanFeatureAssignment() {
                       {availableFeatures
                         .filter(feature => selectedPlanDetails && feature.requiredPlanTier > selectedPlanDetails.tier)
                         .map((feature) => (
-                          <div key={feature.id} className="flex items-center justify-between p-3 bg-gray-800/20 rounded-lg border border-gray-800 opacity-60">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-1">
-                                <i className={`${getCategoryIcon(feature.category)} text-gray-500 text-sm`}></i>
-                                <span className="text-gray-400 font-medium text-sm">{feature.name}</span>
-                                <span className="px-2 py-0.5 bg-red-500/10 text-red-400 rounded text-xs">
+                          <div key={feature.id} className="flex items-start gap-3 p-3 bg-gray-800/20 rounded-lg border border-gray-800 opacity-60">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-3 mb-1">
+                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                  <i className={`${getCategoryIcon(feature.category)} text-gray-500 text-sm flex-shrink-0`}></i>
+                                  <span className="text-gray-400 font-medium text-sm truncate">{feature.name}</span>
+                                </div>
+                                <span className="px-2 py-0.5 bg-red-500/10 text-red-400 rounded text-xs flex-shrink-0 whitespace-nowrap">
                                   Requires Tier {feature.requiredPlanTier}
                                 </span>
                               </div>
-                              <code className="text-xs text-gray-500 font-mono">{feature.code}</code>
+                              <code className="text-xs text-gray-500 font-mono block break-all">{feature.code}</code>
                             </div>
                           </div>
                         ))}

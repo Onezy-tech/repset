@@ -14,6 +14,9 @@ COPY prisma ./prisma
 # Install dependencies (force install ignoring platform issues)
 RUN npm install --force
 
+# Verify critical dependencies are installed
+RUN npm list node-cron || npm install node-cron
+
 # Copy source code
 COPY . .
 

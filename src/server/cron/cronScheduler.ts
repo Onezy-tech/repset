@@ -4,7 +4,25 @@
  */
 
 import { logger } from '@/lib/logger';
-import cron from 'node-cron';
+
+// Dynamic import to avoid build-time module resolution issues
+let cron: any = null;
+
+// Function to lazily load node-cron
+async function loadCronModule() {
+    if (cron) return cron;
+
+    try {
+        // Use dynamic import to avoid build-time issues
+        const nodeCron = await import('node-cron');
+        cron = nodeCron.default || nodeCron;
+        logger.info('✓ Successfully loaded node-cron module');
+        return cron;
+    } catch (error) {
+        logger.warn('node-cron not available, cron jobs will be disabled:', { error: error instanceof Error ? error.message : String(error) });
+        return null;
+    }
+}
 
 // Import cron job functions
 import { runCleanupMaintenanceCron } from './cleanupMaintenanceCron';
@@ -39,12 +57,20 @@ class CronScheduler {
     /**
      * Initialize all cron jobs
      */
-    public initialize(): void {
+    public async initialize(): Promise<void> {
         if (this.isInitialized) {
             logger.warn('Cron scheduler already initialized');
             return;
         }
 
+        // Try to load cron module dynamically
+        const cronModule = await loadCronModule();
+        if (!cronModule) {
+            logger.warn('⏸️  Cron scheduler disabled: node-cron not available');
+            return;
+        }
+
+        cron = cronModule;
         logger.info('🚀 Initializing cron scheduler...');
 
         // Define all cron jobs with their schedules
@@ -121,6 +147,11 @@ class CronScheduler {
      * Schedule a single cron job
      */
     private scheduleJob(config: CronJobConfig): void {
+        if (!cron) {
+            logger.warn(`⏸️  Cannot schedule job ${config.name}: node-cron not available`);
+            return;
+        }
+
         if (!config.enabled) {
             logger.info(`⏸️  Skipping disabled job: ${config.name}`);
             return;

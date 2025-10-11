@@ -2,49 +2,29 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useQuery } from "@tanstack/react-query";
-import { ReactNode, useState } from "react";
+import { ReactNode } from "react";
 import { FeatureErrorHandler } from "./FeatureErrorHandler";
+import { useFeatureAccess } from "@/hooks/usePermissions";
+import { PermissionLevel } from "@prisma/client";
 
 interface FeatureGateProps {
     featureCode: string;
-    minimumLevel?: 'READ' | 'WRITE' | 'FULL';
+    minimumLevel?: PermissionLevel;
     children: ReactNode;
     fallback?: ReactNode;
     loadingComponent?: ReactNode;
     onUpgrade?: () => void;
 }
 
-// Mock function - in real implementation, this would call your tRPC endpoint
-async function checkFeatureAccess(featureCode: string, minimumLevel: string = 'READ') {
-    // This would be replaced with actual tRPC call
-    // For now, return a mock response
-    return {
-        hasAccess: true,
-        permissionLevel: 'FULL',
-        limitations: {},
-    };
-}
-
 export function FeatureGate({
     featureCode,
-    minimumLevel = 'READ',
+    minimumLevel = PermissionLevel.READ,
     children,
     fallback,
     loadingComponent,
     onUpgrade
 }: FeatureGateProps) {
-    const [retryCount, setRetryCount] = useState(0);
-
-    const { data: accessResult, isLoading, error } = useQuery({
-        queryKey: ['featureAccess', featureCode, minimumLevel, retryCount],
-        queryFn: () => checkFeatureAccess(featureCode, minimumLevel),
-        retry: false,
-    });
-
-    const handleRetry = () => {
-        setRetryCount(prev => prev + 1);
-    };
+    const { hasAccess, permissionLevel, isLoading, error, reason } = useFeatureAccess(featureCode);
 
     if (isLoading) {
         if (loadingComponent) {
@@ -83,7 +63,7 @@ export function FeatureGate({
             return (
                 <FeatureErrorHandler
                     error={errorData}
-                    onRetry={handleRetry}
+                    onRetry={() => window.location.reload()}
                     onUpgrade={onUpgrade}
                 />
             );
@@ -105,33 +85,64 @@ export function FeatureGate({
         );
     }
 
-    if (accessResult?.hasAccess) {
-        return <>{children}</>;
+    // Check feature access and minimum permission level
+    if (!hasAccess) {
+        if (fallback) {
+            return <>{fallback}</>;
+        }
+
+        return (
+            <FeatureErrorHandler
+                error={{
+                    type: 'FEATURE_ACCESS_DENIED',
+                    featureCode,
+                    reason: reason || 'This feature is not available in your current plan',
+                }}
+                onRetry={() => window.location.reload()}
+                onUpgrade={onUpgrade}
+            />
+        );
     }
 
-    // Access denied but no specific error - show generic message
-    if (fallback) {
-        return <>{fallback}</>;
+    // Check minimum permission level if specified
+    if (minimumLevel) {
+        const levelHierarchy = {
+            [PermissionLevel.NONE]: 0,
+            [PermissionLevel.READ]: 1,
+            [PermissionLevel.LIMITED]: 2,
+            [PermissionLevel.FULL]: 3
+        };
+
+        const currentLevel = levelHierarchy[permissionLevel];
+        const requiredLevel = levelHierarchy[minimumLevel];
+
+        if (currentLevel < requiredLevel) {
+            if (fallback) {
+                return <>{fallback}</>;
+            }
+
+            return (
+                <FeatureErrorHandler
+                    error={{
+                        type: 'FEATURE_ACCESS_DENIED',
+                        featureCode,
+                        reason: `This feature requires ${minimumLevel} permission level. Your current level is ${permissionLevel}.`,
+                    }}
+                    onRetry={() => window.location.reload()}
+                    onUpgrade={onUpgrade}
+                />
+            );
+        }
     }
 
-    return (
-        <FeatureErrorHandler
-            error={{
-                type: 'FEATURE_ACCESS_DENIED',
-                featureCode,
-                reason: 'This feature is not available in your current plan',
-            }}
-            onRetry={handleRetry}
-            onUpgrade={onUpgrade}
-        />
-    );
+    return <>{children}</>;
 }
 
 // Higher-order component version
 export function withFeatureGate<P extends object>(
     Component: React.ComponentType<P>,
     featureCode: string,
-    minimumLevel?: 'READ' | 'WRITE' | 'FULL'
+    minimumLevel?: PermissionLevel
 ) {
     return function FeatureGatedComponent(props: P) {
         return (

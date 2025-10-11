@@ -39,7 +39,6 @@ export interface RazorpayPlatformPlanInput {
     duration: number; // in days
     trialDuration?: number; // trial period in days
     gymLimit: number;
-    features?: string[];
 }
 
 export interface RazorpayPlan {
@@ -706,7 +705,6 @@ export class RazorpayService {
                         platform_plan_id: planData.id || '',
                         gym_limit: planData.gymLimit.toString(),
                         trial_duration: (planData.trialDuration || 0).toString(),
-                        features: JSON.stringify(planData.features || []),
                     },
                 };
 
@@ -778,9 +776,9 @@ export class RazorpayService {
 
     /**
      * Update a subscription plan in Razorpay
-     * Note: Razorpay doesn't support direct plan updates, so this creates a new plan
+     * Note: Razorpay doesn't support direct plan updates, so this creates a new plan for significant changes
      */
-    async updatePlan(planId: string, updates: Partial<RazorpayPlatformPlanInput>): Promise<RazorpayPlan> {
+    async updatePlan(planId: string, updates: Partial<RazorpayPlatformPlanInput>): Promise<RazorpayPlan & { oldPlanId?: string; isNewPlan?: boolean }> {
         this.ensureInitialized();
 
         return this.executeWithErrorHandling(
@@ -790,26 +788,51 @@ export class RazorpayService {
                 // Fetch existing plan first
                 const existingPlan = await this.getPlan(planId);
 
-                // Create updated plan data by merging existing with updates
-                const updatedPlanData: RazorpayPlatformPlanInput = {
-                    name: updates.name || existingPlan.item.name,
-                    description: updates.description || existingPlan.item.description,
-                    price: updates.price !== undefined ? updates.price : (existingPlan.item.amount / 100),
-                    duration: updates.duration || parseInt(existingPlan.notes.duration || '30'),
-                    trialDuration: updates.trialDuration !== undefined ? updates.trialDuration : parseInt(existingPlan.notes.trial_duration || '0'),
-                    gymLimit: updates.gymLimit !== undefined ? updates.gymLimit : parseInt(existingPlan.notes.gym_limit || '1'),
-                    features: updates.features || JSON.parse(existingPlan.notes.features || '[]'),
-                };
+                // Check if significant changes require creating a new plan
+                const hasPriceChange = updates.price !== undefined && updates.price !== (existingPlan.item.amount / 100);
+                const hasDurationChange = updates.duration !== undefined && updates.duration !== parseInt(existingPlan.notes.duration || '30');
+                const hasNameChange = updates.name !== undefined && updates.name !== existingPlan.item.name;
+                
+                const requiresNewPlan = hasPriceChange || hasDurationChange || hasNameChange;
+                
+                if (requiresNewPlan) {
+                    // Create updated plan data by merging existing with updates
+                    const updatedPlanData: RazorpayPlatformPlanInput = {
+                        name: updates.name || existingPlan.item.name,
+                        description: updates.description || existingPlan.item.description,
+                        price: updates.price !== undefined ? updates.price : (existingPlan.item.amount / 100),
+                        duration: updates.duration || parseInt(existingPlan.notes.duration || '30'),
+                        trialDuration: updates.trialDuration !== undefined ? updates.trialDuration : parseInt(existingPlan.notes.trial_duration || '0'),
+                        gymLimit: updates.gymLimit !== undefined ? updates.gymLimit : parseInt(existingPlan.notes.gym_limit || '1'),
+                    };
 
-                // Create new plan with updated data
-                const newPlan = await this.createPlan(updatedPlanData);
+                    // Create new plan with updated data
+                    const newPlan = await this.createPlan(updatedPlanData);
 
-                logger.info('Razorpay plan updated successfully (new plan created)', {
-                    oldPlanId: planId,
-                    newPlanId: newPlan.id
-                });
+                    logger.info('Razorpay plan updated successfully (new plan created)', {
+                        oldPlanId: planId,
+                        newPlanId: newPlan.id,
+                        changes: {
+                            priceChanged: hasPriceChange,
+                            durationChanged: hasDurationChange,
+                            nameChanged: hasNameChange
+                        }
+                    });
 
-                return newPlan;
+                    return {
+                        ...newPlan,
+                        oldPlanId: planId,
+                        isNewPlan: true
+                    };
+                } else {
+                    // Only minor changes (description), return existing plan
+                    logger.info('Razorpay plan update skipped (no significant changes)', { planId });
+                    
+                    return {
+                        ...existingPlan,
+                        isNewPlan: false
+                    } as RazorpayPlan & { oldPlanId?: string; isNewPlan?: boolean };
+                }
             },
             'updatePlan',
             { planId }

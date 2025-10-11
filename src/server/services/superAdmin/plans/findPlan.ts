@@ -14,6 +14,14 @@ export async function findPlatformPlans(ctx: { prisma: PrismaClient }) {
                     }
                 },
             },
+            platformPlanFeatures: {
+                where: {
+                    isEnabled: true
+                },
+                include: {
+                    feature: true
+                }
+            }
         },
     });
 
@@ -32,7 +40,7 @@ export async function findPlatformPlans(ctx: { prisma: PrismaClient }) {
             description: plan.description,
             gymLimit: plan.gymLimit,
             tier: plan.tier,
-            features: plan.features,
+            platformPlanFeatures: plan.platformPlanFeatures?.map((ppf: any) => ppf.feature.name) || [],
             razorpayPlanId: plan.razorpayPlanId,
             status: plan.status,
             activeSubscriptions,

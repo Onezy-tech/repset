@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
+import { razorpayService } from '../../razorpay/razorpayService';
 
 export async function deletePlatformPlan(
   ctx: { prisma: PrismaClient },
@@ -35,14 +36,35 @@ export async function deletePlatformPlan(
       });
     }
 
-    // Delete the plan
+    // Track Razorpay deactivation status
+    let razorpayDeactivated = false;
+    
+    // If plan has Razorpay integration, deactivate it there first
+    // Note: Razorpay doesn't support deleting plans directly, but we can deactivate them
+    if (existingPlan.razorpayPlanId) {
+      try {
+        console.log(`Attempting to deactivate Razorpay plan: ${existingPlan.razorpayPlanId}`);
+        const deactivationResult = await razorpayService.deactivatePlan(existingPlan.razorpayPlanId);
+        console.log(`Successfully deactivated Razorpay plan: ${existingPlan.razorpayPlanId}`, deactivationResult);
+        razorpayDeactivated = true;
+      } catch (razorpayError) {
+        // Log the error but don't fail the deletion - the plan might already be inactive or deleted in Razorpay
+        console.warn(`Failed to deactivate Razorpay plan ${existingPlan.razorpayPlanId}:`, razorpayError);
+        // Continue with database deletion even if Razorpay deactivation fails
+        // This ensures we don't leave orphaned plans in our database
+      }
+    }
+
+    // Delete the plan from database
     await prisma.platformPlan.delete({
       where: { id },
     });
 
     return {
       success: true,
-      message: 'Platform plan deleted successfully',
+      message: 'Platform plan deleted successfully' + (razorpayDeactivated ? ' and deactivated in Razorpay' : ''),
+      razorpayDeactivated,
+      razorpayPlanId: existingPlan.razorpayPlanId,
     };
   } catch (error) {
     process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error deleting platform plan:', error);

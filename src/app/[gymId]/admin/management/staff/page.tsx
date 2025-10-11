@@ -8,7 +8,8 @@ import ImportStaffModal from '@/components/admin/management/staff/ImportStaffMod
 import StaffFilters from '@/components/admin/management/staff/StaffFilters';
 import StaffStats from '@/components/admin/management/staff/StaffStats';
 import StaffTable from '@/components/admin/management/staff/StaffTable';
-import { GymRole } from '@prisma/client';
+import { FeatureGate } from '@/components/common/FeatureGate';
+import { GymRole, PermissionLevel } from '@prisma/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -165,8 +166,24 @@ export default function AdminStaffPage() {
   };
 
   return (
-    <div>
-      <div className="space-y-6">
+    <FeatureGate 
+      featureCode="ADVANCED_STAFF_MANAGEMENT" 
+      minimumLevel={PermissionLevel.FULL}
+      fallback={
+        <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-white mb-4">Staff Management</h1>
+            <p className="text-gray-400">This feature is not available in your current plan.</p>
+            <button className="mt-4 px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+                    onClick={() => window.location.href = '/subscription?action=upgrade'}>
+              Upgrade Plan
+            </button>
+          </div>
+        </div>
+      }
+    >
+      <div>
+        <div className="space-y-6">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -342,7 +359,8 @@ export default function AdminStaffPage() {
             toast.success('Staff profile updated successfully');
           }}
         />
+        </div>
       </div>
-    </div>
+    </FeatureGate>
   );
 }

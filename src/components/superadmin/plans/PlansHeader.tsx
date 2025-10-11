@@ -39,7 +39,7 @@ export default function PlansHeader({ setShowCreateModal, searchQuery = '', onSe
                 plan.duration,
                 plan.trialDuration || 0,
                 plan.gymLimit === -1 ? 'Unlimited' : plan.gymLimit,
-                plan.features.join('; '),
+                plan.platformPlanFeatures?.map((ppf: any) => ppf.feature.name).join('; '),
                 plan.status,
                 plan.activeSubscriptions || 0,
                 plan.totalRevenue || 0,

@@ -40,7 +40,7 @@ export default function PlansOverview() {
                     ? `${plan.activeSubscriptions} subs`
                     : 'No subs',
                 color: colors[index % colors.length],
-                features: plan.features.length,
+                features: (plan.platformPlanFeatures || []).length,
                 duration: plan.duration,
                 isPopular: plan.isPopular || false
             }))
@@ -86,7 +86,7 @@ export default function PlansOverview() {
 
         // Add activity for plans with many features
         data.plans
-            .filter(p => p.features.length > 3)
+            .filter(p => (p.platformPlanFeatures || []).length > 3)
             .slice(0, 1)
             .forEach(plan => {
                 activities.push({
@@ -96,7 +96,7 @@ export default function PlansOverview() {
                     time: 'Available',
                     icon: 'ri-star-line',
                     color: 'purple',
-                    details: `${plan.features.length} features`
+                    details: `${(plan.platformPlanFeatures || []).length} features`
                 });
             });
 

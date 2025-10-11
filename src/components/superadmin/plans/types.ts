@@ -37,6 +37,9 @@ export interface UiPlan extends Omit<PlatformPlan, 'description' | 'price' | 'cr
     activeSubscriptions?: number;
     totalRevenue?: number;
     tier?: number;
+    
+    // Platform plan features (relational)
+    platformPlanFeatures?: string[];
 }
 
 /**

@@ -8,7 +8,7 @@ import { initializeCronJobs } from './cron/cronScheduler';
 
 let initialized = false;
 
-export function initializeServer() {
+export async function initializeServer() {
     if (initialized) {
         return;
     }
@@ -16,15 +16,24 @@ export function initializeServer() {
     logger.info('🚀 Initializing server background services...');
 
     try {
-        // Initialize cron jobs
+        // Initialize cron jobs only in production or if explicitly enabled
         const shouldRunCronJobs = process.env.NODE_ENV === 'production' ||
             process.env.ENABLE_CRON_JOBS === 'true';
 
         if (shouldRunCronJobs) {
-            logger.info('📅 Initializing cron jobs...');
-            initializeCronJobs();
+            logger.info('📅 Attempting to initialize cron jobs...');
+            try {
+                // Check if node-cron is available before importing
+                await import('node-cron');
+                await initializeCronJobs();
+                logger.info('✅ Cron jobs initialized successfully');
+            } catch (error) {
+                logger.warn('⚠️  Cron jobs unavailable, continuing without scheduled tasks. This is normal in development.', {
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                });
+            }
         } else {
-            logger.info('⏸️  Cron jobs disabled (not in production, set ENABLE_CRON_JOBS=true to enable)');
+            logger.info('⏸️  Cron jobs disabled (not in production mode, set ENABLE_CRON_JOBS=true to enable)');
         }
 
         // Initialize other services here as needed
@@ -38,4 +47,6 @@ export function initializeServer() {
 }
 
 // Auto-initialize when this module is imported
-initializeServer();
+initializeServer().catch(error => {
+    logger.error('Failed to initialize server on startup:', error);
+});

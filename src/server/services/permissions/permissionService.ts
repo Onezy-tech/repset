@@ -10,6 +10,7 @@ export interface AdminPermissionInfo {
       id: string;
       name: string;
       tier: number;
+      // Normalized features from platformPlanFeatures relation
       features: {
         featureId: string;
         feature: {
@@ -23,6 +24,7 @@ export interface AdminPermissionInfo {
       }[];
     };
     status: string;
+    trialStatus: string;
   };
 }
 
@@ -37,6 +39,26 @@ export class PermissionService {
   constructor(
     private prisma: PrismaClient
   ) { }
+
+  /**
+   * Check if subscription provides access to features
+   * Access is granted if:
+   * - Subscription status is ACTIVE, OR
+   * - Trial status is ACTIVE or EXPIRING_SOON
+   */
+  private isSubscriptionAccessible(subscription: { status: string; trialStatus: string }): boolean {
+    // Active subscription always has access
+    if (subscription.status === 'ACTIVE') {
+      return true;
+    }
+
+    // Trial users have access if trial is active or expiring soon
+    if (subscription.trialStatus === 'ACTIVE' || subscription.trialStatus === 'EXPIRING_SOON') {
+      return true;
+    }
+
+    return false;
+  }
 
   /**
    * Check if an admin has access to a specific feature
@@ -58,8 +80,8 @@ export class PermissionService {
         };
       }
 
-      // Check if subscription is active
-      if (adminInfo.subscription.status !== 'ACTIVE') {
+      // Check if subscription is active or on trial
+      if (!this.isSubscriptionAccessible(adminInfo.subscription)) {
         return {
           hasAccess: false,
           permissionLevel: PermissionLevel.NONE,
@@ -232,7 +254,8 @@ export class PermissionService {
             limitations: ppf.limitations
           }))
         },
-        status: admin.platformSubscription.status
+        status: admin.platformSubscription.status,
+        trialStatus: admin.platformSubscription.trialStatus
       };
     }
 
@@ -328,14 +351,14 @@ export class PermissionService {
   }
 
   /**
-   * Validate admin subscription is active
+   * Validate admin subscription is active (including trial users)
    */
   async validateActiveSubscription(adminId: string): Promise<boolean> {
     const adminInfo = await this.getAdminPermissionInfo(adminId);
 
     return !!(
       adminInfo.subscription &&
-      adminInfo.subscription.status === 'ACTIVE'
+      this.isSubscriptionAccessible(adminInfo.subscription)
     );
   }
 }

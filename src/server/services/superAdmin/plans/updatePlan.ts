@@ -53,27 +53,51 @@ export async function updatePlatformPlan(
     }
 
     // If plan has Razorpay integration, update it there too
-    if (existingPlan.razorpayPlanId && (updateData.name || updateData.description)) {
+    let newRazorpayPlanId = existingPlan.razorpayPlanId;
+    
+    if (existingPlan.razorpayPlanId && (updateData.name || updateData.description || updateData.price)) {
       try {
-        await razorpayService.updatePlan(existingPlan.razorpayPlanId, {
+        const razorpayUpdateData: any = {
           name: updateData.name,
           description: updateData.description,
           notes: {
             platformPlanId: id,
             lastUpdated: new Date().toISOString(),
           }
-        });
+        };
+        
+        // Add amount if price is being updated (convert to paise)
+        if (updateData.price !== undefined) {
+          razorpayUpdateData.amount = Math.round(updateData.price * 100);
+        }
+        
+        const razorpayResult = await razorpayService.updatePlan(existingPlan.razorpayPlanId, razorpayUpdateData);
+        
+        // If a new plan was created due to price changes, update the reference
+        if (razorpayResult.oldPlanId && razorpayResult.id !== existingPlan.razorpayPlanId) {
+          newRazorpayPlanId = razorpayResult.id;
+          console.log(`Plan ${id}: Updated Razorpay plan from ${razorpayResult.oldPlanId} to ${razorpayResult.id}`);
+        }
+        
       } catch (razorpayError) {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to update Razorpay plan:', razorpayError);
+        process.env.NODE_ENV === "development" && console.error('Failed to update Razorpay plan:', razorpayError);
         // Continue with database update even if Razorpay update fails
-        // You might want to handle this differently based on your requirements
+        // Log the issue for manual resolution
+        console.warn(`Plan ${id}: Razorpay update failed, database will be updated but Razorpay sync is required`);
       }
     }
 
-    // Update the plan
+    // Update the plan (include new Razorpay plan ID if it changed)
+    const finalUpdateData = {
+      ...updateData,
+      ...(newRazorpayPlanId && newRazorpayPlanId !== existingPlan.razorpayPlanId && {
+        razorpayPlanId: newRazorpayPlanId
+      })
+    };
+    
     const updatedPlan = await prisma.platformPlan.update({
       where: { id },
-      data: updateData,
+      data: finalUpdateData,
       include: {
         _count: {
           select: {

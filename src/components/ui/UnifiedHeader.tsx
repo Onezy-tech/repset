@@ -186,7 +186,7 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
       case 'superadmin':
         return [
           { id: "n1", title: "New gym submitted", desc: "FitHaven requested approval." },
-          { id: "n2", title: "Payment captured", desc: "₹4,999 for Gold Plan." },
+          { id: "n2", title: "Payment captured", desc: "₹1,699 for Scale Plan." },
         ];
 
       case 'admin':

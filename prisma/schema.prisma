@@ -466,7 +466,6 @@ model PlatformPlan {
   duration             Int // Duration in days
   trialDuration        Int                    @default(0) // Trial period duration in days
   gymLimit             Int                    @default(1) // Maximum number of gyms allowed
-  features             String[] // Array of plan features (legacy - use platformPlanFeatures instead)
   tier                 Int                    @default(1) // Plan tier (1=Basic, 2=Pro, 3=Enterprise)
   razorpayPlanId       String?                @unique // Razorpay plan ID for integration
   subscriptions        PlatformSubscription[] // Active subscriptions to this plan

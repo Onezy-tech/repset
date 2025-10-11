@@ -41,9 +41,6 @@ const updatePlatformPlanSchema = z.object({
             message: "Gym limit cannot exceed 10,000"
         })
         .optional(),
-    features: z.array(z.string().min(1, "Feature cannot be empty"))
-        .max(50, "Cannot have more than 50 features")
-        .optional(),
     status: z.nativeEnum(PlatformPlanStatus, {
         errorMap: () => ({ message: "Status must be either ACTIVE or INACTIVE" })
     }).optional(),

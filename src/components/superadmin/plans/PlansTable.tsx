@@ -1,5 +1,6 @@
 'use client';
 
+import { showBulkDeleteConfirmation, showConfirmationToast, showDeleteConfirmation } from '@/lib/utils/confirmationToast';
 import { api } from '@/trpc';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -26,7 +27,8 @@ type ApiPlan = {
     trialDuration: number;         // trial duration in days
     description: string;
     gymLimit: number;              // -1 means unlimited
-    features: string[];
+    platformPlanFeatures?: { feature: { name: string } }[]; // New relationship
+    features?: string[];           // Deprecated - kept for compatibility
     razorpayPlanId: string | null; // Razorpay integration ID
     status: 'ACTIVE' | 'INACTIVE';
     activeSubscriptions: number;
@@ -65,8 +67,11 @@ export default function PlansTable({ searchQuery = '', onDataChange }: PlansTabl
     const utils = api.useUtils();
 
     const deletePlanMutation = api.superAdmin.planManagement.deletePlatformPlan.useMutation({
-        onSuccess: () => {
-            toast.success('Plan deleted successfully!');
+        onSuccess: (response) => {
+            const message = response.razorpayDeactivated
+                ? 'Plan deleted successfully and deactivated in Razorpay!'
+                : 'Plan deleted successfully!';
+            toast.success(message);
             utils.superAdmin.getPlatformPlans.getAllPlatformPlans.invalidate();
             onDataChange?.();
         },
@@ -106,7 +111,7 @@ export default function PlansTable({ searchQuery = '', onDataChange }: PlansTabl
                 duration: p.duration,
                 trialDuration: p.trialDuration,
                 gymLimit: p.gymLimit,
-                features: p.features,
+                platformPlanFeatures: p.platformPlanFeatures?.map(ppf => ppf.feature?.name).filter(Boolean) ?? [],
                 razorpayPlanId: p.razorpayPlanId,
                 status: p.status,
 
@@ -145,7 +150,6 @@ export default function PlansTable({ searchQuery = '', onDataChange }: PlansTabl
             filtered = filtered.filter(p =>
                 p.name.toLowerCase().includes(query) ||
                 p.description.toLowerCase().includes(query) ||
-                p.features.some(f => f.toLowerCase().includes(query)) ||
                 p.priceLabel.toLowerCase().includes(query) ||
                 p.gymLimitLabel.toLowerCase().includes(query) ||
                 (p.razorpayPlanId && p.razorpayPlanId.toLowerCase().includes(query))
@@ -215,9 +219,18 @@ export default function PlansTable({ searchQuery = '', onDataChange }: PlansTabl
     };
 
     const handleDeletePlan = (plan: UiPlan) => {
-        if (window.confirm(`Are you sure you want to delete the plan "${plan.name}"? This action cannot be undone.`)) {
-            deletePlanMutation.mutate({ id: plan.id });
-        }
+        const message = plan.razorpayPlanId
+            ? `Are you sure you want to delete the plan "${plan.name}"? This will also deactivate the plan in Razorpay. This action cannot be undone.`
+            : `Are you sure you want to delete the plan "${plan.name}"? This action cannot be undone.`;
+
+        showDeleteConfirmation(
+            plan.name,
+            () => deletePlanMutation.mutate({ id: plan.id }),
+            {
+                message,
+                confirmText: plan.razorpayPlanId ? 'Delete & Deactivate' : 'Delete'
+            }
+        );
     };
 
     const handleToggleStatus = (plan: UiPlan) => {
@@ -225,35 +238,64 @@ export default function PlansTable({ searchQuery = '', onDataChange }: PlansTabl
     };
 
     const handleBulkDelete = () => {
-        const planNames = selectedPlans.map(id => {
+        const selectedPlanDetails = selectedPlans.map(id => {
             const plan = filteredPlans.find(p => p.id === id);
-            return plan?.name || id;
-        }).join(', ');
+            return plan;
+        }).filter(Boolean) as UiPlan[];
 
-        if (window.confirm(
-            `Are you sure you want to delete ${selectedPlans.length} plan(s): ${planNames}? This action cannot be undone.`
-        )) {
-            selectedPlans.forEach(planId => {
-                deletePlanMutation.mutate({ id: planId });
-            });
-            setSelectedPlans([]);
-        }
+        const planNames = selectedPlanDetails.map(p => p.name).join(', ');
+        const hasRazorpayPlans = selectedPlanDetails.some(p => p.razorpayPlanId);
+
+        const message = hasRazorpayPlans
+            ? `Are you sure you want to delete ${selectedPlans.length} plan(s): ${planNames}? Plans with Razorpay integration will also be deactivated in Razorpay. This action cannot be undone.`
+            : `Are you sure you want to delete ${selectedPlans.length} plan(s): ${planNames}? This action cannot be undone.`;
+
+        showBulkDeleteConfirmation(
+            selectedPlans.length,
+            'plan',
+            planNames,
+            () => {
+                selectedPlans.forEach(planId => {
+                    deletePlanMutation.mutate({ id: planId });
+                });
+                setSelectedPlans([]);
+            },
+            {
+                message,
+                confirmText: hasRazorpayPlans ? `Delete & Deactivate ${selectedPlans.length} plans` : `Delete ${selectedPlans.length} plans`
+            }
+        );
     };
 
     const handleBulkToggleStatus = (targetStatus: 'ACTIVE' | 'INACTIVE') => {
         const actionText = targetStatus === 'ACTIVE' ? 'activate' : 'deactivate';
+        const actionTextCap = targetStatus === 'ACTIVE' ? 'Activate' : 'Deactivate';
 
-        if (window.confirm(
-            `Are you sure you want to ${actionText} ${selectedPlans.length} selected plan(s)?`
-        )) {
-            selectedPlans.forEach(planId => {
-                const plan = filteredPlans.find(p => p.id === planId);
-                if (plan && plan.statusRaw !== targetStatus) {
-                    toggleStatusMutation.mutate({ id: planId });
-                }
-            });
-            setSelectedPlans([]);
+        const plansToUpdate = selectedPlans.filter(planId => {
+            const plan = filteredPlans.find(p => p.id === planId);
+            return plan && plan.statusRaw !== targetStatus;
+        });
+
+        if (plansToUpdate.length === 0) {
+            toast.info(`All selected plans are already ${targetStatus.toLowerCase()}`);
+            return;
         }
+
+        showConfirmationToast(
+            {
+                title: `${actionTextCap} Plans`,
+                message: `Are you sure you want to ${actionText} ${plansToUpdate.length} selected plan(s)?`,
+                confirmText: actionTextCap,
+                cancelText: 'Cancel',
+                variant: targetStatus === 'ACTIVE' ? 'info' : 'warning'
+            },
+            () => {
+                plansToUpdate.forEach(planId => {
+                    toggleStatusMutation.mutate({ id: planId });
+                });
+                setSelectedPlans([]);
+            }
+        );
     };
 
     if (isLoading) {
@@ -429,14 +471,14 @@ export default function PlansTable({ searchQuery = '', onDataChange }: PlansTabl
                                             </div>
                                             <p className="text-sm text-gray-400 mt-1">{plan.description}</p>
                                             <div className="flex flex-wrap gap-1 mt-2">
-                                                {plan.features.slice(0, 2).map((f, i) => (
+                                                {(plan.platformPlanFeatures || []).slice(0, 2).map((f, i) => (
                                                     <span key={i} className="px-2 py-1 bg-blue-500/10 text-blue-400 text-xs rounded">
                                                         {f}
                                                     </span>
                                                 ))}
-                                                {plan.features.length > 2 && (
+                                                {(plan.platformPlanFeatures || []).length > 2 && (
                                                     <span className="px-2 py-1 bg-gray-700 text-gray-400 text-xs rounded">
-                                                        +{plan.features.length - 2} more
+                                                        +{(plan.platformPlanFeatures || []).length - 2} more
                                                     </span>
                                                 )}
                                             </div>

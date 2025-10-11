@@ -18,7 +18,7 @@ export interface MemberSubscriptionWithPlan {
     name: string;
     price: number;
     durationDays: number;
-    features: string[];
+    benefits: string[];
   };
   gym: {
     name: string;
@@ -408,7 +408,7 @@ export class SubscriptionService {
           name: subscription.plan.name,
           price: subscription.plan.price,
           durationDays: subscription.plan.durationDays,
-          features: subscription.plan.benefits,
+          benefits: subscription.plan.benefits,
         },
         gym: {
           name: subscription.plan.gym.name,
@@ -477,7 +477,7 @@ export class SubscriptionService {
           name: subscription.plan.name,
           price: subscription.plan.price,
           durationDays: subscription.plan.durationDays,
-          features: subscription.plan.benefits,
+          benefits: subscription.plan.benefits,
         },
         gym: {
           name: subscription.plan.gym.name,

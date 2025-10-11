@@ -1,84 +1,156 @@
 "use client";
 
-import { useState, useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import Link from "next/link";
+import { useRef, useState } from "react";
+
+const plans = [
+  {
+    name: 'Basic',
+    description: 'Perfect for small gyms getting started',
+    monthlyPrice: 49,
+    yearlyPrice: 39,
+    trialDays: 14,
+    popular: false,
+    features: [
+      'Up to 100 members',
+      'Basic member management',
+      'Payment processing',
+      'Mobile app access',
+      'Email support',
+      'Basic reporting'
+    ],
+    allFeatures: [
+      'Up to 100 members',
+      'Basic member management',
+      'Payment processing',
+      'Mobile app access',
+      'Email support',
+      'Basic reporting',
+      'Member check-in/out',
+      'Class scheduling (5 classes)',
+      'Basic analytics',
+      'Standard integrations'
+    ]
+  },
+  {
+    name: 'Pro',
+    description: 'Ideal for growing fitness businesses',
+    monthlyPrice: 99,
+    yearlyPrice: 79,
+    trialDays: 14,
+    popular: true,
+    features: [
+      'Up to 500 members',
+      'Advanced member management',
+      'Automated billing',
+      'Staff management',
+      'Priority support',
+      'Advanced analytics'
+    ],
+    allFeatures: [
+      'Up to 500 members',
+      'Advanced member management',
+      'Automated billing',
+      'Staff management',
+      'Priority support',
+      'Advanced analytics',
+      'Unlimited classes',
+      'Custom branding',
+      'Marketing tools',
+      'Equipment tracking',
+      'Member app customization',
+      'API access',
+      'Advanced reporting',
+      'Inventory management'
+    ]
+  },
+  {
+    name: 'Ultimate',
+    description: 'Complete solution for established gyms',
+    monthlyPrice: 199,
+    yearlyPrice: 159,
+    trialDays: 30,
+    popular: false,
+    features: [
+      'Unlimited members',
+      'Multi-location support',
+      'Advanced automation',
+      'Custom integrations',
+      'Dedicated support',
+      'White-label solution'
+    ],
+    allFeatures: [
+      'Unlimited members',
+      'Multi-location support',
+      'Advanced automation',
+      'Custom integrations',
+      'Dedicated support',
+      'White-label solution',
+      'Advanced member segmentation',
+      'Predictive analytics',
+      'Custom workflows',
+      'Advanced marketing automation',
+      'Revenue optimization',
+      'Custom mobile app',
+      'Advanced security features',
+      'Compliance management',
+      'Custom reporting dashboard'
+    ]
+  },
+  {
+    name: 'Enterprise',
+    description: 'Tailored solutions for large organizations',
+    monthlyPrice: null,
+    yearlyPrice: null,
+    trialDays: 30,
+    popular: false,
+    isCustom: true,
+    features: [
+      'Custom member limits',
+      'Enterprise integrations',
+      'Dedicated infrastructure',
+      'Custom development',
+      '24/7 phone support',
+      'On-site training'
+    ],
+    allFeatures: [
+      'Custom member limits',
+      'Enterprise integrations',
+      'Dedicated infrastructure',
+      'Custom development',
+      '24/7 phone support',
+      'On-site training',
+      'Custom SLA agreements',
+      'Advanced security compliance',
+      'Custom feature development',
+      'Dedicated account manager',
+      'Priority feature requests',
+      'Custom data migration',
+      'Advanced user permissions',
+      'Custom reporting suite',
+      'Enterprise-grade backup'
+    ]
+  }
+];
 
 export default function Pricing() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const [isAnnual, setIsAnnual] = useState(true);
-  const router = useRouter();
+  const [isYearly, setIsYearly] = useState(false);
+  const [expandedPlan, setExpandedPlan] = useState<string | null>(null);
 
-  const plans = [
-    {
-      name: "Starter",
-      description: "Perfect for small gyms and studios",
-      monthlyPrice: 99,
-      annualPrice: 79,
-      features: [
-        "Up to 200 members",
-        "Basic member management",
-        "Class scheduling",
-        "Payment processing",
-        "Mobile app access",
-        "Email support",
-      ],
-      popular: false,
-      cta: "Start Free Trial",
-      directPayment: true,
-    },
-    {
-      name: "Professional",
-      description: "Ideal for growing fitness businesses",
-      monthlyPrice: 199,
-      annualPrice: 159,
-      features: [
-        "Up to 1,000 members",
-        "Advanced analytics",
-        "Multi-location support",
-        "Staff management",
-        "Custom branding",
-        "API access",
-        "Priority support",
-      ],
-      popular: true,
-      cta: "Start Free Trial",
-      directPayment: true,
-    },
-    {
-      name: "Enterprise",
-      description: "For large chains and franchises",
-      monthlyPrice: 399,
-      annualPrice: 319,
-      features: [
-        "Unlimited members",
-        "White-label solution",
-        "Advanced integrations",
-        "Custom development",
-        "Dedicated account manager",
-        "24/7 phone support",
-        "SLA guarantee",
-      ],
-      popular: false,
-      cta: "Contact Sales",
-      directPayment: false,
-    },
-  ];
+  const toggleExpanded = (planName: string) => {
+    setExpandedPlan(expandedPlan === planName ? null : planName);
+  };
 
-  const handlePlanAction = (plan: any) => {
-    if (plan.directPayment) {
-      // Redirect to unified subscription dashboard for direct payment
-      router.push('/subscription/dashboard');
-      toast.success(`Redirecting to start your ${plan.name} trial...`);
-    } else if (plan.cta === "Contact Sales") {
-      // Handle contact sales action
-      window.open('mailto:sales@repset.com?subject=Enterprise Plan Inquiry', '_blank');
-    } else {
-      // Default action - redirect to subscription dashboard
-      router.push('/subscription/dashboard');
-    }
+  // Get features to display - just show what the plan includes (traditional approach)
+  const getDisplayFeatures = (plan: typeof plans[0], isExpanded: boolean) => {
+    const featuresToShow = isExpanded ? plan.allFeatures : plan.features;
+    return featuresToShow.map(feature => ({
+      name: feature,
+      included: true // For home page, just show included features
+    }));
   };
 
   return (
@@ -102,19 +174,20 @@ export default function Pricing() {
           className="text-center mb-6 sm:mb-12 lg:mb-16"
         >
           <div className="inline-flex items-center px-3 sm:px-4 py-2 rounded-full bg-red-500/10 border border-red-500/20 backdrop-blur-sm mb-4 sm:mb-6">
-            <span className="text-red-400 text-xs sm:text-sm font-medium uppercase tracking-wider">
-              Flexible Pricing
+            <i className="ri-star-line mr-2 text-red-400"></i>
+            <span className="text-red-400 text-xs sm:text-sm font-medium">
+              Choose Your Perfect Plan
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white mb-4 sm:mb-6 leading-tight px-4">
-            Choose Your{" "}
-            <span className="bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
-              Growth Plan
+            Simple, Transparent
+            <span className="block bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
+              Pricing
             </span>
           </h2>
           <p className="text-base sm:text-lg lg:text-xl text-gray-400 max-w-3xl mx-auto px-4">
-            Scale at your own pace with transparent pricing. No hidden fees, no
-            setup costs.
+            Scale your gym business with RepSet's powerful management platform. 
+            Choose the plan that fits your needs and grow with confidence.
           </p>
         </motion.div>
 
@@ -125,124 +198,157 @@ export default function Pricing() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="flex justify-center mb-6 sm:mb-10 px-4"
         >
-          <div className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 rounded-xl p-1 flex">
-            <button
-              onClick={() => setIsAnnual(false)}
-              className={`px-4 sm:px-6 py-2 sm:py-3 rounded-lg text-sm sm:text-base font-medium transition-all duration-300 whitespace-nowrap ${
-                !isAnnual
-                  ? "bg-red-500 text-white shadow-lg"
-                  : "text-gray-400 hover:text-white"
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setIsAnnual(true)}
-              className={`px-4 sm:px-6 py-2 sm:py-3 rounded-lg text-sm sm:text-base font-medium transition-all duration-300 relative whitespace-nowrap ${
-                isAnnual
-                  ? "bg-red-500 text-white shadow-lg"
-                  : "text-gray-400 hover:text-white"
-              }`}
-            >
-              Annual
-              <span className="absolute -top-1 -right-1 bg-green-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-                Save 20%
-              </span>
-            </button>
+          <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-full p-1">
+            <div className="flex items-center">
+              <button
+                onClick={() => setIsYearly(false)}
+                className={`px-4 sm:px-6 py-2 sm:py-3 rounded-full text-sm sm:text-base font-medium transition-all whitespace-nowrap ${
+                  !isYearly
+                    ? 'bg-red-500 text-white shadow-lg'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                Monthly
+              </button>
+              <button
+                onClick={() => setIsYearly(true)}
+                className={`px-4 sm:px-6 py-2 sm:py-3 rounded-full text-sm sm:text-base font-medium transition-all whitespace-nowrap ${
+                  isYearly
+                    ? 'bg-red-500 text-white shadow-lg'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                Yearly
+                <span className="ml-2 px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">
+                  Save 20%
+                </span>
+              </button>
+            </div>
           </div>
         </motion.div>
 
         {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {plans.map((plan, index) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {plans.map((plan, index: number) => (
             <motion.div
-              key={index}
+              key={plan.name}
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: index * 0.1 }}
               whileHover={{
-                y: -10,
-                transition: { duration: 0.2 },
+                scale: 1.05,
+                transition: { duration: 0.3 },
               }}
-              className={`relative bg-gray-800/40 backdrop-blur-sm border rounded-2xl p-6 sm:p-8 transition-all duration-300 ${
+              className={`relative bg-gray-900/50 backdrop-blur-sm border rounded-2xl p-8 transition-all duration-300 ${
                 plan.popular
-                  ? "border-red-500/50 bg-red-500/5"
-                  : "border-gray-700/50 hover:border-red-500/30"
+                  ? 'border-red-500 shadow-2xl shadow-red-500/20'
+                  : 'border-gray-800 hover:border-gray-700'
               }`}
             >
-              {/* Popular Badge */}
               {plan.popular && (
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <div className="bg-gradient-to-r from-red-500 to-red-600 text-white px-4 py-1 rounded-full text-sm font-bold">
+                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                  <div className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">
                     Most Popular
                   </div>
                 </div>
               )}
 
-              {/* Plan Header */}
-              <div className="text-center mb-6 sm:mb-8">
-                <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
-                  {plan.name}
-                </h3>
-                <p className="text-sm sm:text-base text-gray-400 mb-4 sm:mb-6">
-                  {plan.description}
-                </p>
-                <div className="flex items-baseline justify-center gap-1">
-                  <span className="text-3xl sm:text-4xl lg:text-5xl font-black text-white">
-                    ${isAnnual ? plan.annualPrice : plan.monthlyPrice}
-                  </span>
-                  <span className="text-gray-400 text-sm sm:text-base">
-                    /month
-                  </span>
-                </div>
-                {isAnnual && (
-                  <div className="text-green-400 text-xs sm:text-sm mt-1">
-                    Save ${(plan.monthlyPrice - plan.annualPrice) * 12}/year
+              <div className="text-center mb-8">
+                <h3 className="text-2xl font-bold text-white mb-2">{plan.name}</h3>
+                <p className="text-gray-400 text-sm mb-6">{plan.description}</p>
+                
+                {plan.isCustom ? (
+                  <div className="mb-4">
+                    <div className="text-4xl font-bold text-white mb-2">Custom</div>
+                    <div className="text-gray-400 text-sm">Contact for pricing</div>
+                  </div>
+                ) : (
+                  <div className="mb-4">
+                    <div className="text-4xl font-bold text-white mb-2">
+                      ${isYearly ? plan.yearlyPrice : plan.monthlyPrice}
+                      <span className="text-lg text-gray-400 font-normal">/month</span>
+                    </div>
+                    {isYearly && (
+                      <div className="text-sm text-green-400">
+                        Billed annually (${(plan.yearlyPrice! * 12).toLocaleString()}/year)
+                      </div>
+                    )}
                   </div>
                 )}
+
+                <div className="text-sm text-gray-400 mb-6">
+                  {plan.trialDays}-day free trial
+                </div>
               </div>
 
-              {/* Features */}
-              <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
-                {plan.features.map((feature, featureIndex) => (
-                  <div key={featureIndex} className="flex items-center gap-3">
-                    <div className="w-5 h-5 flex items-center justify-center">
-                      <i className="ri-check-line text-red-400 text-lg"></i>
-                    </div>
-                    <span className="text-sm sm:text-base text-gray-300">
-                      {feature}
+              {/* Comparative Features List */}
+              <div className="space-y-3 mb-8">
+                {getDisplayFeatures(plan, expandedPlan === plan.name).map((feature, featureIndex) => (
+                  <div key={featureIndex} className="flex items-start">
+                    {feature.included ? (
+                      <i className="ri-check-line text-green-400 mr-3 mt-0.5 flex-shrink-0"></i>
+                    ) : (
+                      <i className="ri-close-line text-gray-600 mr-3 mt-0.5 flex-shrink-0"></i>
+                    )}
+                    <span className={`text-sm ${
+                      feature.included ? 'text-gray-300' : 'text-gray-500 line-through'
+                    }`}>
+                      {feature.name}
                     </span>
                   </div>
                 ))}
               </div>
 
-              {/* CTA Button */}
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handlePlanAction(plan)}
-                className={`w-full py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 whitespace-nowrap ${
-                  plan.popular
-                    ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-xl"
-                    : "bg-gray-700/50 hover:bg-gray-600/50 text-white border border-gray-600/50 hover:border-red-500/50"
-                }`}
+              {/* View All Features Button */}
+              <button
+                onClick={() => toggleExpanded(plan.name)}
+                className="w-full text-red-400 hover:text-red-300 text-sm font-medium mb-6 transition-colors"
               >
-                {plan.directPayment ? `⚡ ${plan.cta}` : plan.cta}
-              </motion.button>
+                {expandedPlan === plan.name ? 'View Less Features' : 'View All Features'}
+                <i className={`ri-arrow-${expandedPlan === plan.name ? 'up' : 'down'}-s-line ml-1`}></i>
+              </button>
+
+              {/* CTA Button */}
+              {plan.isCustom ? (
+                <Link
+                  href="/contact"
+                  className="w-full bg-gray-800 hover:bg-gray-700 text-white py-3 px-6 rounded-xl font-medium transition-all duration-300 text-center block whitespace-nowrap"
+                >
+                  Contact Sales
+                </Link>
+              ) : (
+                <Link
+                  href="/gym/register"
+                  className={`w-full py-3 px-6 rounded-xl font-medium transition-all duration-300 text-center block whitespace-nowrap ${
+                    plan.popular
+                      ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg'
+                      : 'bg-gray-800 hover:bg-gray-700 text-white'
+                  }`}
+                >
+                  Start Free Trial
+                </Link>
+              )}
             </motion.div>
           ))}
         </div>
 
-        {/* Bottom Note */}
+        {/* Bottom CTA */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.8 }}
-          className="text-center mt-12 sm:mt-16 px-4"
+          className="text-center mt-16 px-4"
         >
-          <p className="text-sm sm:text-base text-gray-400">
-            All plans include 14-day free trial • No setup fees • Cancel anytime
+          <p className="text-gray-400 mb-4">
+            Need help choosing the right plan for your gym?
           </p>
+          <Link
+            href="/contact"
+            className="inline-flex items-center text-red-400 hover:text-red-300 font-medium transition-colors"
+          >
+            Talk to our experts
+            <i className="ri-arrow-right-line ml-2"></i>
+          </Link>
         </motion.div>
       </div>
     </section>
