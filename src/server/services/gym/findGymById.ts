@@ -42,7 +42,6 @@ export async function findGymById(ctx: { prisma: any }, id: string) {
             },
           },
           classes: true,
-          routines: true,
         },
       },
       // Limit userRoles to avoid large datasets
