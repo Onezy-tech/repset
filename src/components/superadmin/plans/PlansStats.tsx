@@ -56,7 +56,7 @@ export default function PlansStats() {
                     (plan.activeSubscriptions || 0).toString(),
                     (plan.totalRevenue || 0).toString(),
                     plan.status,
-                    plan.features.length.toString() + ' features'
+                    (plan.platformPlanFeatures?.length || 0).toString() + ' features'
                 ])
             ];
 

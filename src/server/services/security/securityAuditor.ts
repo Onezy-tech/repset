@@ -84,7 +84,7 @@ export class SecurityAuditor implements ISecurityAuditor {
 
             return null;
         } catch (error) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error resolving user ID:', error, { userId });
+            process.env.NODE_ENV === "development" && console.error('Error resolving user ID:', error, { userId });
             return null;
         }
     }
@@ -129,7 +129,39 @@ export class SecurityAuditor implements ISecurityAuditor {
 
             return null;
         } catch (error) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error validating user ID:', error, { userId });
+            process.env.NODE_ENV === "development" && console.error('Error validating user ID:', error, { userId });
+            return null;
+        }
+    }
+
+    /**
+     * Validate that a gym exists in the database
+     * @param gymId Gym ID to validate
+     * @returns Valid gym ID if exists, null otherwise
+     */
+    private async validateGymId(gymId?: string | null): Promise<string | null> {
+        try {
+            // Return null if no gymId provided (it's optional)
+            if (!gymId) {
+                return null;
+            }
+
+            const prisma = this.getPrisma();
+
+            // Check if gym exists
+            const gym = await prisma.gym.findUnique({
+                where: { id: gymId },
+                select: { id: true }
+            });
+
+            if (gym) {
+                return gym.id;
+            } else {
+                console.warn('Invalid gym ID for security audit event:', gymId);
+                return null;
+            }
+        } catch (error) {
+            process.env.NODE_ENV === "development" && console.error('Error validating gym ID:', error, { gymId });
             return null;
         }
     }
@@ -147,18 +179,10 @@ export class SecurityAuditor implements ISecurityAuditor {
                 return;
             }
 
+            // Validate that the gym exists if gymId is provided
+            const validGymId = await this.validateGymId(event.gymId);
+
             const prisma = this.getPrisma();
-
-            // Check if user exists before creating audit log
-            const userExists = await prisma.user.findUnique({
-                where: { id: event.userId },
-                select: { id: true }
-            });
-
-            if (!userExists) {
-                // Log the issue but don't fail the operation
-                return;
-            }
 
             await prisma.securityAuditLog.create({
                 data: {
@@ -167,7 +191,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                     action: event.action,
                     resource: event.resource,
                     resourceId: event.resourceId,
-                    gymId: event.gymId,
+                    gymId: validGymId, // Use validated gym ID (null if invalid/missing)
                     result: event.result as SecurityAuditResult,
                     reason: event.reason,
                     ipAddress: event.ipAddress,
@@ -180,7 +204,7 @@ export class SecurityAuditor implements ISecurityAuditor {
             });
         } catch (error) {
             // Log to console as fallback - don't throw to avoid breaking the main flow
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log security access event:', error);
+            process.env.NODE_ENV === "development" && console.error('Failed to log security access event:', error);
         }
     }
 
@@ -204,18 +228,10 @@ export class SecurityAuditor implements ISecurityAuditor {
                 return;
             }
 
+            // Validate that the gym exists if gymId is provided
+            const validGymId = await this.validateGymId(violationEvent.gymId);
+
             const prisma = this.getPrisma();
-
-            // Check if user exists before creating audit log
-            const userExists = await prisma.user.findUnique({
-                where: { id: violationEvent.userId },
-                select: { id: true }
-            });
-
-            if (!userExists) {
-                // Log the issue but don't fail the operation
-                return;
-            }
 
             await prisma.securityAuditLog.create({
                 data: {
@@ -224,7 +240,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                     action: violationEvent.action,
                     resource: violationEvent.resource,
                     resourceId: violationEvent.resourceId,
-                    gymId: violationEvent.gymId,
+                    gymId: validGymId, // Use validated gym ID (null if invalid/missing)
                     result: violationEvent.result as SecurityAuditResult,
                     reason: violationEvent.reason,
                     ipAddress: violationEvent.ipAddress,
@@ -242,7 +258,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                 }
         } catch (error) {
             // Log to console as fallback - don't throw to avoid breaking the main flow
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to log security violation event:', error);
+            process.env.NODE_ENV === "development" && console.error('Failed to log security violation event:', error);
         }
     }
 
@@ -324,7 +340,7 @@ export class SecurityAuditor implements ISecurityAuditor {
                 severity: log.severity
             }));
         } catch (error) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to query security events:', error);
+            process.env.NODE_ENV === "development" && console.error('Failed to query security events:', error);
             throw new Error('Failed to retrieve security events');
         }
     }

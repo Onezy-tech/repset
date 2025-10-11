@@ -1529,7 +1529,8 @@ export const subscriptionRouter = router({
       duration: plan.duration,
       trialDuration: plan.trialDuration,
       gymLimit: plan.gymLimit,
-      features: plan.features,
+      // Deprecated: features field removed - use platformPlanFeatures through API
+      // features: plan.features,
       status: plan.status,
     }));
 

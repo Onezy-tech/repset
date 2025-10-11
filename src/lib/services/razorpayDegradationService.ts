@@ -203,7 +203,6 @@ export class RazorpayDegradationService {
                 platform_plan_id: planData.id || '',
                 gym_limit: planData.gymLimit.toString(),
                 trial_duration: (planData.trialDuration || 0).toString(),
-                features: JSON.stringify(planData.features || []),
                 fallback: 'true',
             },
             created_at: Math.floor(Date.now() / 1000),

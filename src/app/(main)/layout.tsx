@@ -2,6 +2,7 @@
 
 import Header from "@/components/main/home/Header";
 import React from "react";
+import Footer from "../../components/main/home/Footer";
 
 export default function AdminLayout({
   children,

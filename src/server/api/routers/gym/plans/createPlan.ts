@@ -1,12 +1,14 @@
 // src/server/routers/createPlanRouter.ts
-import { protectedProcedure, router } from "../../../trpc";
+import { featureGuards, protectedProcedure, router } from "../../../trpc";
 import { GymPlanInput } from "../gymSchema";
 import { ApiResponse } from "@/types/types";
+import { PermissionLevel } from "@prisma/client";
 import z from "zod";
 import { createGymPlan, updateGymPlan } from "@/server/services/gym/plan";
 
 export const createPlanRouter = router({
   createPlan: protectedProcedure
+    .use(featureGuards.custom('CORE_PLAN_MANAGEMENT', { minimumLevel: PermissionLevel.FULL }))
     .input(GymPlanInput)
     .mutation(async ({ ctx, input }) => {
       const plan = await createGymPlan(
@@ -21,6 +23,7 @@ export const createPlanRouter = router({
     }),
 
   updatePlan: protectedProcedure
+    .use(featureGuards.custom('CORE_PLAN_MANAGEMENT', { minimumLevel: PermissionLevel.FULL }))
     .input(GymPlanInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -38,6 +41,7 @@ export const createPlanRouter = router({
     }),
 
   deletePlan: protectedProcedure
+    .use(featureGuards.custom('CORE_PLAN_MANAGEMENT', { minimumLevel: PermissionLevel.FULL }))
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {

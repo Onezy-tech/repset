@@ -21,7 +21,6 @@ function validatePlatformPlanInput(input: {
     trialDuration?: number;
     gymLimit: number;
     tier: number;
-    features?: string[];
     status?: PlatformPlanStatus;
 }): void {
     // Validate required fields first
@@ -130,26 +129,8 @@ function validatePlatformPlanInput(input: {
         }
     }
 
-    // Validate features array
-    if (input.features !== undefined) {
-        if (!Array.isArray(input.features)) {
-            throw createValidationError('features', 'Features must be an array');
-        }
-
-        if (input.features.length > 50) {
-            throw createValidationError('features', 'Cannot have more than 50 features');
-        }
-
-        input.features.forEach((feature, index) => {
-            if (typeof feature !== 'string') {
-                throw createValidationError('features', `Feature at index ${index} must be a string`);
-            }
-
-            if (feature.trim().length === 0) {
-                throw createValidationError('features', `Feature at index ${index} cannot be empty`);
-            }
-        });
-    }
+    // Features are now handled through platformPlanFeatures relation
+    // No validation needed here as features are managed automatically
 }
 
 export async function createPlatformPlan(
@@ -162,7 +143,6 @@ export async function createPlatformPlan(
         trialDuration?: number;
         gymLimit: number;
         tier: number;
-        features?: string[];
         status?: PlatformPlanStatus;
         autoInitializeFeatures?: boolean;
     }
@@ -250,7 +230,6 @@ export async function createPlatformPlan(
                 trialDuration: input.trialDuration ?? 0,
                 gymLimit: input.gymLimit,
                 tier: input.tier,
-                features: input.features ?? [],
                 status: input.status ?? PlatformPlanStatus.ACTIVE,
             },
         });
@@ -296,7 +275,6 @@ export async function createPlatformPlan(
             duration: plan.duration,
             trialDuration: plan.trialDuration,
             gymLimit: plan.gymLimit,
-            features: plan.features,
         });
 
         // Update platform plan with Razorpay plan ID

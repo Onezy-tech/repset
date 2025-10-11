@@ -244,19 +244,11 @@ export default function SubscriptionDetailsModal({
                                         <span className="text-sm font-medium">Gym Limit:</span>
                                         <span className="text-sm">{subscription.plan.gymLimit}</span>
                                     </div>
-                                    {subscription.plan.features && subscription.plan.features.length > 0 && (
-                                        <div>
-                                            <span className="text-sm font-medium">Features:</span>
-                                            <ul className="text-sm mt-1 space-y-1">
-                                                {subscription.plan.features.map((feature: string, index: number) => (
-                                                    <li key={index} className="flex items-center">
-                                                        <i className="ri-check-line text-green-600 mr-2"></i>
-                                                        {feature}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    )}
+                                    {/* TODO: Replace with platformPlanFeatures API call */}
+                                    <div className="text-sm text-gray-500">
+                                        <i className="ri-information-line mr-1"></i>
+                                        Feature details available in dedicated feature management.
+                                    </div>
                                 </CardContent>
                             </Card>
 

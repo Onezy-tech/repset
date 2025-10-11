@@ -16,7 +16,7 @@ export default function FeatureGatedDashboard() {
     isLoading
   } = useCommonPermissions();
 
-  const { planName, planTier, features } = useMyPermissions();
+  const { planName, planTier, platformPlanFeatures } = useMyPermissions();
 
   if (isLoading) {
     return (
@@ -61,7 +61,7 @@ export default function FeatureGatedDashboard() {
                 {planName || 'No Plan'} {planTier && `(Tier ${planTier})`}
               </span>
               <span className="text-gray-500 text-sm">
-                {features.length} features available
+                {platformPlanFeatures.length} features available
               </span>
             </div>
           </div>

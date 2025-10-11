@@ -660,7 +660,8 @@ export default function GymPendingClient() {
                             {plan.description}
                           </div>
                           <ul className="text-sm space-y-2">
-                            {plan.features.map((feature: any) => (
+                            {/* Note: This uses old features field from API - should be updated to use platformPlanFeatures */}
+                            {plan.features?.map((feature: any) => (
                               <li
                                 key={feature}
                                 className="flex items-center gap-2"

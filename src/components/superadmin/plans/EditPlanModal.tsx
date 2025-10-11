@@ -14,12 +14,9 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
         duration: 'monthly',
         trialDuration: '',
         gymLimit: '',
-        features: [] as string[],
         razorpayPlanId: '',
         status: 'active'
     });
-
-    const [newFeature, setNewFeature] = useState('');
 
     const utils = api.useUtils();
 
@@ -52,24 +49,6 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
         },
     });
 
-    const availableFeatures = [
-        'Basic Analytics',
-        'Advanced Analytics',
-        'AI Analytics',
-        'Member Management',
-        'Multiple Gyms',
-        'Unlimited Gyms',
-        'Email Support',
-        'Chat Support',
-        'Priority Support',
-        '24/7 Support',
-        'Custom Branding',
-        'API Access',
-        'Custom Integrations',
-        'Mobile App',
-        'Dedicated Manager'
-    ];
-
     useEffect(() => {
         if (plan) {
             // Debug log
@@ -89,7 +68,6 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
                 duration: getDurationFromLabel(plan.durationLabel || 'monthly'),
                 trialDuration: (plan.trialDuration && plan.trialDuration > 0) ? plan.trialDuration.toString() : '',
                 gymLimit: (plan.gymLimit && plan.gymLimit !== -1) ? plan.gymLimit.toString() : '',
-                features: Array.isArray(plan.features) ? plan.features : [],
                 razorpayPlanId: plan.razorpayPlanId || '',
                 status: (plan.status || plan.statusRaw) === 'ACTIVE' ? 'active' : 'inactive'
             });
@@ -143,35 +121,9 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
             duration: getDurationInDays(formData.duration),
             trialDuration: trialDurationValue || undefined,
             gymLimit: gymLimitValue,
-            features: formData.features,
             status: formData.status === 'active' ? 'ACTIVE' : 'INACTIVE',
             razorpayPlanId: formData.razorpayPlanId || undefined
         });
-    };
-    const addFeature = (feature: string) => {
-        if (!formData.features.includes(feature)) {
-            setFormData(prev => ({
-                ...prev,
-                features: [...prev.features, feature]
-            }));
-        }
-    };
-
-    const removeFeature = (feature: string) => {
-        setFormData(prev => ({
-            ...prev,
-            features: prev.features.filter(f => f !== feature)
-        }));
-    };
-
-    const addCustomFeature = () => {
-        if (newFeature && !formData.features.includes(newFeature)) {
-            setFormData(prev => ({
-                ...prev,
-                features: [...prev.features, newFeature]
-            }));
-            setNewFeature('');
-        }
     };
 
     const handleCreateRazorpayPlan = () => {
@@ -404,68 +356,16 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
                         )}
                     </div>
 
-                    {/* Features */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">Plan Features</label>
-
-                        {/* Selected Features */}
-                        {formData.features.length > 0 && (
-                            <div className="mb-4 p-3 bg-gray-800/50 rounded-lg">
-                                <div className="flex flex-wrap gap-2">
-                                    {formData.features.map((feature, index) => (
-                                        <span
-                                            key={index}
-                                            className="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-lg text-sm flex items-center gap-2"
-                                        >
-                                            {feature}
-                                            <button
-                                                type="button"
-                                                onClick={() => removeFeature(feature)}
-                                                className="w-4 h-4 flex items-center justify-center hover:text-red-400"
-                                            >
-                                                <i className="ri-close-line text-xs"></i>
-                                            </button>
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Available Features */}
-                        <div className="mb-4">
-                            <div className="flex flex-wrap gap-2">
-                                {availableFeatures
-                                    .filter(feature => !formData.features.includes(feature))
-                                    .map((feature, index) => (
-                                        <button
-                                            key={index}
-                                            type="button"
-                                            onClick={() => addFeature(feature)}
-                                            className="px-3 py-1 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-sm border border-gray-700"
-                                        >
-                                            + {feature}
-                                        </button>
-                                    ))}
-                            </div>
-                        </div>
-
-                        {/* Custom Feature */}
-                        <div className="flex gap-2">
-                            <input
-                                type="text"
-                                value={newFeature}
-                                onChange={(e) => setNewFeature(e.target.value)}
-                                className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400"
-                                placeholder="Add custom feature..."
-                            />
-                            <button
-                                type="button"
-                                onClick={addCustomFeature}
-                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg"
-                            >
-                                Add
-                            </button>
-                        </div>
+                    {/* Features Information */}
+                    <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                        <h4 className="text-blue-400 font-medium text-sm mb-2 flex items-center gap-2">
+                            <i className="ri-magic-line"></i>
+                            Plan Features
+                        </h4>
+                        <p className="text-xs text-gray-300 leading-relaxed">
+                            Features for this plan are automatically managed based on the platform's tier system. 
+                            The plan will have access to all features appropriate for its tier level.
+                        </p>
                     </div>
 
                     {/* Danger Zone */}

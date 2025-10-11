@@ -365,7 +365,6 @@ export interface PlatformPlan {
   duration: number;
   trialDuration: number;
   gymLimit: number;
-  features: string[];
   razorpayPlanId?: string;
   status: PlatformPlanStatus;
   createdAt: Date;

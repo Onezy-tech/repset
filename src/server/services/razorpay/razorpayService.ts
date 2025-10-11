@@ -80,26 +80,57 @@ export class RazorpayService {
     /**
      * Update an existing plan in Razorpay
      * Note: Razorpay doesn't allow updating plan details directly,
-     * so we update the notes field to store metadata
+     * so we create a new plan and deactivate the old one
      */
     async updatePlan(planId: string, updateData: {
         name?: string;
         description?: string;
+        amount?: number; // in paise
         notes?: Record<string, any>;
-    }): Promise<{ id: string; status: string }> {
+    }): Promise<{ id: string; status: string; oldPlanId?: string }> {
         try {
-            // First fetch the current plan
+            // First fetch the current plan to get existing details
             const currentPlan = await this.razorpay.plans.fetch(planId);
 
-            // Razorpay doesn't support direct plan updates, but we can add notes
-            // In a real implementation, you might need to create a new plan
-            return {
-                id: planId,
-                status: 'active'
-            };
+            // Check if price (amount) is being updated
+            const isPriceUpdate = updateData.amount && updateData.amount !== currentPlan.item.amount;
+
+            if (isPriceUpdate || updateData.name) {
+                // Create a new plan with updated details since Razorpay doesn't support price updates
+                const newPlanData = {
+                    name: updateData.name || currentPlan.item.name,
+                    description: updateData.description || currentPlan.item.description || '',
+                    amount: updateData.amount || Number(currentPlan.item.amount),
+                    currency: currentPlan.item.currency,
+                    period: currentPlan.period as 'daily' | 'weekly' | 'monthly' | 'yearly' | 'quarterly',
+                    interval: currentPlan.interval,
+                };
+
+                const newPlan = await this.createPlan(newPlanData);
+
+                console.log(`Created new Razorpay plan ${newPlan.id} to replace ${planId}`);
+
+                // Note: We don't delete the old plan immediately to avoid breaking existing subscriptions
+                // The old plan should be deactivated in the database separately
+
+                return {
+                    id: newPlan.id,
+                    status: 'active',
+                    oldPlanId: planId
+                };
+            } else {
+                // Only metadata updates, just return the existing plan
+                // Note: Razorpay doesn't support updating notes on existing plans
+                console.log(`No significant changes for plan ${planId}, returning existing plan`);
+
+                return {
+                    id: planId,
+                    status: 'active'
+                };
+            }
 
         } catch (error: any) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error updating Razorpay plan:', error);
+            process.env.NODE_ENV === "development" && console.error('Error updating Razorpay plan:', error);
 
             if (error.statusCode) {
                 throw new TRPCError({

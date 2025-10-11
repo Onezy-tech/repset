@@ -2,11 +2,12 @@
 import { createGym, createMinimalGym } from "@/server/services/gym";
 import { createSubscriptionValidationService } from "@/server/services/platform/subscriptionValidationService";
 import { TRPCError } from "@trpc/server";
-import { protectedProcedure, router } from "../../trpc";
+import { featureGuards, protectedProcedure, router } from "../../trpc";
 import { createGymInput, createMinimalGymInput } from "./gymSchema";
 
 export const createGymRouter = router({
   createMinimal: protectedProcedure
+    .use(featureGuards.gymCreation())
     .input(createMinimalGymInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -132,6 +133,7 @@ export const createGymRouter = router({
     }),
 
   createGym: protectedProcedure
+    .use(featureGuards.gymCreation())
     .input(createGymInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {

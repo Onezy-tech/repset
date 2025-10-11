@@ -392,7 +392,8 @@ export const superAdminSubscriptionsRouter = router({
                         duration: subscription.plan.duration,
                         trialDuration: subscription.plan.trialDuration,
                         gymLimit: subscription.plan.gymLimit,
-                        features: subscription.plan.features,
+                        // Deprecated: features field removed - use platformPlanFeatures through API
+                        // features: subscription.plan.features,
                     },
                     user: {
                         id: subscription.adminProfile.user.id,

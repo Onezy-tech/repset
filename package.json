@@ -39,6 +39,7 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed-plans": "tsx scripts/seed-pricing-plans.ts",
     "clean": "rm -rf .next node_modules/.cache",
     "vercel-build": "npm install --legacy-peer-deps && prisma generate && next build"
   },
@@ -65,6 +66,7 @@
     "@radix-ui/react-toggle": "^1.1.10",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@react-google-maps/api": "^2.20.7",
+    "@tailwindcss/line-clamp": "^0.4.4",
     "@tanstack/react-query": "^4.36.1",
     "@trpc/client": "^10.43.6",
     "@trpc/next": "^10.43.6",

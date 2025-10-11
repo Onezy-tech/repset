@@ -35,10 +35,8 @@ export default function SuperAdminPlansPage() {
 
             <CreatePlanModal
                 isOpen={showCreateModal}
-                onClose={() => {
-                    setShowCreateModal(false);
-                    handleGlobalRefresh(); // Refresh data after creating a plan
-                }}
+                onClose={() => setShowCreateModal(false)}
+                onSuccess={handleGlobalRefresh}
             />
         </div>
     );
