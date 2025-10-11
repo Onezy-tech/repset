@@ -52,6 +52,15 @@ export class FeatureLimitExceededError extends TRPCError {
     }
 }
 
+// Basic features that are always available and auto-create admin profiles
+const BASIC_FEATURES = [
+    'BASIC_GYM_MANAGEMENT',
+    'BASIC_MEMBER_MANAGEMENT',
+    'BASIC_STAFF_MANAGEMENT',
+    'BASIC_PAYMENT_TRACKING',
+    'BASIC_ANALYTICS'
+];
+
 export class FeatureAccessService {
     /**
      * Check if an admin has access to a specific feature
@@ -81,27 +90,27 @@ export class FeatureAccessService {
                 };
             }
 
-            // Get admin profile
-            const adminProfile = await prisma.adminProfile.findUnique({
+            // Get or create admin profile
+            let adminProfile = await prisma.adminProfile.findUnique({
                 where: { userId: adminId }
             });
 
             if (!adminProfile) {
-                return {
-                    hasAccess: false,
-                    reason: "Admin profile not found"
-                };
+                // Auto-create admin profile for basic features
+                if (BASIC_FEATURES.includes(featureCode)) {
+                    adminProfile = await prisma.adminProfile.create({
+                        data: { userId: adminId }
+                    });
+                } else {
+                    return {
+                        hasAccess: false,
+                        reason: "Admin profile not found"
+                    };
+                }
             }
 
             // For now, allow access to basic features and require upgrade for advanced ones
             // This can be enhanced when the subscription system is fully integrated
-            const basicFeatures = [
-                'BASIC_GYM_MANAGEMENT',
-                'BASIC_MEMBER_MANAGEMENT',
-                'BASIC_STAFF_MANAGEMENT',
-                'BASIC_PAYMENT_TRACKING',
-                'BASIC_ANALYTICS'
-            ];
 
             const professionalFeatures = [
                 'ADVANCED_STAFF_MANAGEMENT',
@@ -122,7 +131,7 @@ export class FeatureAccessService {
             ];
 
             // Check if it's a basic feature (always allowed)
-            if (basicFeatures.includes(featureCode)) {
+            if (BASIC_FEATURES.includes(featureCode)) {
                 return {
                     hasAccess: true,
                     permissionLevel: PermissionLevel.FULL,
