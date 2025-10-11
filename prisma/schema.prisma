@@ -55,6 +55,10 @@ model User {
   // Migration system (keep for data migration functionality)
   migrationNotifications MigrationNotification[]
 
+  // Class system relations
+  instructedClasses   ClassEnrollment[] @relation("ClassEnrollments")
+  classesAsInstructor GymClass[]        @relation("ClassInstructor")
+
   @@index([email])
   @@index([clerkId])
   @@index([createdAt])
@@ -614,6 +618,10 @@ model Gym {
 
   // Migration system relations
   migrationRequests MigrationRequest[] // Migration requests targeting this gym
+
+  // Class system relations
+  classes         GymClass[] // Classes offered at this gym
+  classCategories ClassCategory[] // Class categories for this gym
 
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
@@ -1192,12 +1200,108 @@ enum SimpleSupportMessageType {
 }
 
 // =============================================================================
-// WORKOUT AND FITNESS SYSTEM (Removed unused models)
+// WORKOUT AND FITNESS SYSTEM
 // =============================================================================
-// Note: Exercise, workout, diet, and class models have been removed as they
-// are not actively used in the current application. The frontend components
-// reference them in types but there are no backend queries or mutations.
-// These can be re-added when workout functionality is implemented.
+
+// Class categories for organizing different types of classes
+model ClassCategory {
+  id          String     @id @default(cuid())
+  name        String     @db.VarChar(100) // Category name (e.g., "Yoga", "Cardio", "Strength")
+  description String?    @db.Text
+  color       String?    @db.VarChar(7) // Hex color code for UI
+  gymId       String // Gym this category belongs to
+  gym         Gym        @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  classes     GymClass[] // Classes in this category
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@unique([gymId, name]) // Prevent duplicate category names within a gym
+}
+
+// Gym classes/sessions
+model GymClass {
+  id                String          @id @default(cuid())
+  title             String          @db.VarChar(200) // Class title
+  description       String?         @db.Text // Class description
+  gymId             String // Gym offering this class
+  gym               Gym             @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  categoryId        String? // Optional category
+  category          ClassCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  instructorId      String? // Staff member teaching the class
+  instructor        User?           @relation("ClassInstructor", fields: [instructorId], references: [id], onDelete: SetNull)
+  startTime         DateTime // Class start time
+  endTime           DateTime // Class end time
+  maxCapacity       Int             @default(20) // Maximum number of participants
+  currentEnrollment Int             @default(0) // Current number of enrolled participants
+  price             Float           @default(0) // Cost to attend (0 for included in membership)
+  status            ClassStatus     @default(SCHEDULED) // Current class status
+  isRecurring       Boolean         @default(false) // Whether this is a recurring class
+  recurringPattern  Json? // Recurring pattern details (days, frequency, etc.)
+  location          String?         @db.VarChar(200) // Room or area within gym
+  equipment         String[] // Required equipment
+  difficulty        ClassDifficulty @default(BEGINNER) // Difficulty level
+  tags              String[] // Searchable tags
+  imageUrl          String? // Class image URL
+  notes             String?         @db.Text // Additional notes for participants
+
+  // Relations
+  enrollments ClassEnrollment[] // Member enrollments
+  attendances Attendance[]      @relation("ClassAttendances") // Attendance records
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([gymId, startTime])
+  @@index([instructorId])
+  @@index([status])
+  @@index([startTime])
+}
+
+// Class enrollment tracking
+model ClassEnrollment {
+  id               String           @id @default(cuid())
+  classId          String // Class being enrolled in
+  class            GymClass         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  userId           String // User enrolling
+  user             User             @relation("ClassEnrollments", fields: [userId], references: [id], onDelete: Cascade)
+  enrolledAt       DateTime         @default(now()) // When user enrolled
+  status           EnrollmentStatus @default(ENROLLED) // Current enrollment status
+  waitlistPosition Int? // Position in waitlist if class is full
+  paymentRequired  Boolean          @default(false) // Whether payment is required
+  paymentStatus    PaymentStatus    @default(PENDING) // Payment status if required
+  notes            String?          @db.Text // Additional notes
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([classId, userId]) // Prevent duplicate enrollments
+  @@index([userId])
+  @@index([status])
+}
+
+// Enums for class system
+enum ClassStatus {
+  SCHEDULED // Class is scheduled and open for enrollment
+  FULL // Class has reached maximum capacity
+  CANCELLED // Class has been cancelled
+  COMPLETED // Class has finished
+  IN_PROGRESS // Class is currently happening
+}
+
+enum ClassDifficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  ALL_LEVELS
+}
+
+enum EnrollmentStatus {
+  ENROLLED // Successfully enrolled
+  WAITLISTED // On waiting list
+  CANCELLED // User cancelled enrollment
+  NO_SHOW // User didn't attend
+  ATTENDED // User attended the class
+}
 
 // Sources of attendance records
 enum AttendanceSource {
@@ -1212,7 +1316,8 @@ model Attendance {
   user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   gymId          String // Gym that was visited
   gym            Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  classId        String? // Associated class (if applicable, for future use)
+  classId        String? // Associated class (if applicable)
+  class          GymClass?        @relation("ClassAttendances", fields: [classId], references: [id], onDelete: SetNull)
   checkInAt      DateTime         @default(now()) // When member checked in
   checkOutAt     DateTime? // When member checked out
   source         AttendanceSource @default(MANUAL) // How record was created
