@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
 import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BarChart2,
   Briefcase,
   Building,
   Building2,
@@ -52,6 +51,8 @@ interface NavItem {
   label: string;
   icon: IconComponent;
   badge?: string;
+  /** Set to true to show "Coming Soon" badge and disable the link */
+  isComing?: boolean;
 }
 
 interface Group {
@@ -209,11 +210,13 @@ export default function UnifiedSidebar({
                 href: "/superadmin",
                 label: "Dashboard",
                 icon: LayoutDashboard,
+                isComing: false,
               },
               {
                 href: "/superadmin/analytics",
                 label: "Platform Analytics",
                 icon: LineChart,
+                isComing: false,
               },
             ],
           },
@@ -224,31 +227,37 @@ export default function UnifiedSidebar({
                 href: "/superadmin/users",
                 label: "User Management",
                 icon: Users,
+                isComing: false,
               },
               {
                 href: "/superadmin/plans",
                 label: "Plan Management",
                 icon: Briefcase,
+                isComing: false,
               },
               {
                 href: "/superadmin/subscriptions",
                 label: "Subscription Management",
                 icon: CreditCard,
+                isComing: false,
               },
               {
                 href: "/superadmin/gyms",
                 label: "Gym Management",
                 icon: Building2,
+                isComing: false,
               },
               {
                 href: "/superadmin/admins",
                 label: "Admin Management",
                 icon: UserCog,
+                isComing: false,
               },
               {
                 href: "/superadmin/migrations",
                 label: "Data Migrations",
                 icon: Database,
+                isComing: false,
               },
             ],
           },
@@ -259,6 +268,7 @@ export default function UnifiedSidebar({
                 href: "/superadmin/support",
                 label: "Support",
                 icon: Headphones,
+                isComing: false,
               },
             ],
           },
@@ -269,27 +279,32 @@ export default function UnifiedSidebar({
                 href: "/superadmin/settings",
                 label: "System Settings",
                 icon: Settings,
+                isComing: false,
               },
               {
                 href: "/superadmin/logs",
                 label: "Platform Logs",
                 icon: FileText,
+                isComing: false,
               },
               {
                 href: "/superadmin/security",
                 label: "Security Center",
                 icon: Shield,
+                isComing: false,
               },
               {
                 href: "/superadmin/features",
                 label: "Feature Flags",
                 icon: Flag,
                 badge: "Beta",
+                isComing: false,
               },
               {
                 href: "/superadmin/health",
                 label: "System Health",
                 icon: HeartPulse,
+                isComing: false,
               },
             ],
           },
@@ -304,6 +319,7 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/admin/dashboard`,
                 label: "Dashboard",
                 icon: LayoutDashboard,
+                isComing: false,
               },
             ],
           },
@@ -314,21 +330,25 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/admin/management/gyms`,
                 label: "Gyms",
                 icon: Building,
+                isComing: false,
               },
               {
                 href: `/${gymId}/admin/management/members`,
                 label: "Members",
                 icon: UserIcon,
+                isComing: false,
               },
               {
                 href: `/${gymId}/admin/management/staff`,
                 label: "Staff",
                 icon: Users,
+                isComing: false,
               },
               {
                 href: `/${gymId}/admin/management/plans`,
                 label: "Plans",
                 icon: Briefcase,
+                isComing: false,
               },
             ],
           },
@@ -340,6 +360,7 @@ export default function UnifiedSidebar({
                 label: "Subscription",
                 icon: Zap,
                 badge: subscriptionStatus.badgeText ?? undefined,
+                isComing: false,
               },
             ],
           },
@@ -350,11 +371,13 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/admin/migration`,
                 label: "Migrate Data",
                 icon: Database,
+                isComing: false,
               },
               {
                 href: `/${gymId}/admin/migration/requests`,
                 label: "Migration Requests",
                 icon: FileText,
+                isComing: false,
               },
             ],
           },
@@ -365,6 +388,7 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/admin/support`,
                 label: "Support",
                 icon: Headphones,
+                isComing: false,
               },
             ],
           },
@@ -379,6 +403,7 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/staff/attendance`,
                 label: "Attendance",
                 icon: CheckSquare,
+                isComing: false,
               },
             ],
           },
@@ -389,6 +414,7 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/staff/salary`,
                 label: "Salary",
                 icon: DollarSign,
+                isComing: false,
               },
             ],
           },
@@ -399,6 +425,7 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/staff/profile`,
                 label: "Profile",
                 icon: Users,
+                isComing: false,
               },
             ],
           },
@@ -409,6 +436,7 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/staff/support`,
                 label: "Support",
                 icon: Headphones,
+                isComing: false,
               },
             ],
           },
@@ -423,6 +451,7 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/member/me/dashboard`,
                 label: "My Dashboard",
                 icon: LayoutDashboard,
+                isComing: false,
               },
             ],
           },
@@ -433,6 +462,7 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/member/me/measurements`,
                 label: "My Measurements",
                 icon: Scale,
+                isComing: false,
               },
             ],
           },
@@ -443,11 +473,13 @@ export default function UnifiedSidebar({
                 href: `/${gymId}/member/me/membership`,
                 label: "My Membership",
                 icon: CreditCard,
+                isComing: false,
               },
               {
                 href: `/${gymId}/member/me/profile`,
                 label: "My Profile",
                 icon: Users,
+                isComing: false,
               },
             ],
           },
@@ -684,53 +716,84 @@ export default function UnifiedSidebar({
                               delay: (groupIndex * group.items.length + itemIndex) * 0.05,
                               duration: 0.3
                             }}
-                            whileHover={{ x: 4 }}
-                            whileTap={{ scale: 0.98 }}
+                            whileHover={!item.isComing ? { x: 4 } : {}}
+                            whileTap={!item.isComing ? { scale: 0.98 } : {}}
                           >
-                            <Link
-                              key={item.href}
-                              href={item.href}
-                              onClick={() => setMobileOpen(false)}
-                              className={cn(
-                                "group relative flex items-center justify-between rounded-lg px-3 text-sm",
-                                "transition-all duration-200 outline-none ring-0 focus-visible:ring-2 focus-visible:ring-red-400/40",
-                                "touch-manipulation", // Improve touch responsiveness
-                                isMobile ? "py-3 min-h-[44px]" : "py-2.5", // Better alignment and touch targets
-                                isActiveItem
-                                  ? "bg-red-600/20 text-red-400 ring-1 ring-red-600/20 shadow-sm"
-                                  : "text-gray-300 hover:bg-gray-800 hover:text-white"
-                              )}
-                              aria-current={isActiveItem ? "page" : undefined}
-                            >
-                              {/* Active left accent bar */}
-                              <motion.span
-                                className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-red-600"
-                                initial={{ height: 0 }}
-                                animate={{ height: isActiveItem ? 20 : 0 }}
-                                transition={{ duration: 0.2 }}
-                              />
+                            {item.isComing ? (
+                              <div
+                                className={cn(
+                                  "group relative flex items-center justify-between rounded-lg px-3 text-sm cursor-not-allowed",
+                                  "transition-all duration-200 outline-none",
+                                  "touch-manipulation", // Improve touch responsiveness
+                                  isMobile ? "py-3 min-h-[44px]" : "py-2.5", // Better alignment and touch targets
+                                  isMobile ? "opacity-70 text-gray-400" : "opacity-50 text-gray-500"
+                                )}
+                              >
+                                {/* Left side: Icon and Text */}
+                                <div className="flex items-center">
+                                  <Icon
+                                    className="w-5 h-5 transition-colors shrink-0 mr-3"
+                                  />
+                                  <span className="font-medium text-sm">{item.label}</span>
+                                </div>
 
-                              {/* Left side: Icon and Text */}
-                              <div className="flex items-center">
-                                <Icon
-                                  className="w-5 h-5 transition-colors shrink-0 mr-3"
-                                />
-                                <span className="font-medium text-sm">{item.label}</span>
-                              </div>
-
-                              {/* Right side: Badge */}
-                              {item.badge && (
+                                {/* Coming Soon Badge */}
                                 <Badge
-                                  variant={item.label === "Subscription" && subscriptionStatus.badgeVariant ? subscriptionStatus.badgeVariant : "secondary"}
+                                  variant="outline"
                                   className={cn(
-                                    "shrink-0 text-xs ml-auto",
-                                    item.label === "Subscription" && subscriptionStatus.urgencyLevel === "high" && "animate-pulse"
+                                    "shrink-0 ml-auto border-amber-500/50 text-amber-400 bg-amber-500/10",
+                                    isMobile ? "text-xs px-2 py-1" : "text-xs"
                                   )}
                                 >
-                                  {item.badge}
+                                  Coming Soon
                                 </Badge>
-                              )}
-                            </Link>
+                              </div>
+                            ) : (
+                              <Link
+                                key={item.href}
+                                href={item.href}
+                                onClick={() => setMobileOpen(false)}
+                                className={cn(
+                                  "group relative flex items-center justify-between rounded-lg px-3 text-sm",
+                                  "transition-all duration-200 outline-none ring-0 focus-visible:ring-2 focus-visible:ring-red-400/40",
+                                  "touch-manipulation", // Improve touch responsiveness
+                                  isMobile ? "py-3 min-h-[44px]" : "py-2.5", // Better alignment and touch targets
+                                  isActiveItem
+                                    ? "bg-red-600/20 text-red-400 ring-1 ring-red-600/20 shadow-sm"
+                                    : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                                )}
+                                aria-current={isActiveItem ? "page" : undefined}
+                              >
+                                {/* Active left accent bar */}
+                                <motion.span
+                                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-red-600"
+                                  initial={{ height: 0 }}
+                                  animate={{ height: isActiveItem ? 20 : 0 }}
+                                  transition={{ duration: 0.2 }}
+                                />
+
+                                {/* Left side: Icon and Text */}
+                                <div className="flex items-center">
+                                  <Icon
+                                    className="w-5 h-5 transition-colors shrink-0 mr-3"
+                                  />
+                                  <span className="font-medium text-sm">{item.label}</span>
+                                </div>
+
+                                {/* Right side: Badge */}
+                                {item.badge && (
+                                  <Badge
+                                    variant={item.label === "Subscription" && subscriptionStatus.badgeVariant ? subscriptionStatus.badgeVariant : "secondary"}
+                                    className={cn(
+                                      "shrink-0 text-xs ml-auto",
+                                      item.label === "Subscription" && subscriptionStatus.urgencyLevel === "high" && "animate-pulse"
+                                    )}
+                                  >
+                                    {item.badge}
+                                  </Badge>
+                                )}
+                              </Link>
+                            )}
                           </motion.div>
                         );
 
@@ -805,97 +868,162 @@ export default function UnifiedSidebar({
                                   delay: itemIndex * 0.05,
                                   duration: 0.2
                                 }}
-                                whileHover={{
+                                whileHover={!item.isComing ? {
                                   x: collapsed ? 0 : 4,
                                   scale: collapsed ? 1.05 : 1
-                                }}
-                                whileTap={{ scale: 0.98 }}
+                                } : {}}
+                                whileTap={!item.isComing ? { scale: 0.98 } : {}}
                               >
-                                <Link
-                                  key={item.href}
-                                  href={item.href}
-                                  onClick={() => setMobileOpen(false)}
-                                  data-active={active ? "true" : undefined}
-                                  className={cn(
-                                    "group relative flex items-center justify-between rounded-lg transition-colors",
-                                    "focus-visible:ring-2 focus-visible:ring-primary/40 outline-none",
-                                    "touch-manipulation", // Improve touch responsiveness
-                                    collapsed ? "justify-center p-3 mx-auto w-12 h-12" : "px-3 py-2", // Better padding for alignment
-                                    isMobile && "min-h-[44px]", // Ensure minimum touch target size
-                                    active
-                                      ? "bg-red-600/20 text-red-400 border border-red-600/30"
-                                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
-                                  )}
-                                >
-                                  {/* Active indicator (left bar or dot for collapsed) */}
-                                  {!collapsed ? (
-                                    <motion.span
-                                      className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-red-600"
-                                      initial={{ height: 0 }}
-                                      animate={{ height: active ? 20 : 0 }}
-                                      transition={{ duration: 0.2 }}
-                                      aria-hidden="true"
-                                    />
-                                  ) : active ? (
-                                    <motion.span
-                                      className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-600"
-                                      initial={{ scale: 0 }}
-                                      animate={{ scale: 1 }}
-                                      transition={{ duration: 0.2 }}
-                                      aria-hidden="true"
-                                    />
-                                  ) : null}
+                                {item.isComing ? (
+                                  <div
+                                    className={cn(
+                                      "group relative flex items-center justify-between rounded-lg transition-colors cursor-not-allowed",
+                                      "focus-visible:ring-2 focus-visible:ring-primary/40 outline-none",
+                                      "touch-manipulation", // Improve touch responsiveness
+                                      collapsed ? "justify-center p-3 mx-auto w-12 h-12" : "px-3 py-2", // Better padding for alignment
+                                      isMobile && "min-h-[44px]", // Ensure minimum touch target size
+                                      isMobile ? "opacity-70 text-gray-400" : "opacity-50 text-gray-500"
+                                    )}
+                                  >
+                                    {/* Active indicator (left bar or dot for collapsed) - disabled for coming soon */}
 
-                                  {/* Left side: Icon and Text */}
-                                  <div className={cn(
-                                    "flex items-center",
-                                    collapsed ? "justify-center w-full" : "flex-1"
-                                  )}>
-                                    <Icon
-                                      className={cn(
-                                        "transition-colors shrink-0",
-                                        collapsed ? "w-6 h-6" : "w-5 h-5",
-                                        !collapsed && "mr-3"
-                                      )}
-                                    />
-                                    <AnimatePresence mode="wait">
-                                      {!collapsed && (
-                                        <motion.span
-                                          className="font-medium truncate text-sm"
-                                          initial={{ opacity: 0, width: 0 }}
-                                          animate={{ opacity: 1, width: "auto" }}
-                                          exit={{ opacity: 0, width: 0 }}
+                                    {/* Left side: Icon and Text */}
+                                    <div className={cn(
+                                      "flex items-center",
+                                      collapsed ? "justify-center w-full" : "flex-1"
+                                    )}>
+                                      <Icon
+                                        className={cn(
+                                          "transition-colors shrink-0",
+                                          collapsed ? "w-6 h-6" : "w-5 h-5",
+                                          !collapsed && "mr-3"
+                                        )}
+                                      />
+                                      <AnimatePresence mode="wait">
+                                        {!collapsed && (
+                                          <motion.span
+                                            className="font-medium truncate text-sm"
+                                            initial={{ opacity: 0, width: 0 }}
+                                            animate={{ opacity: 1, width: "auto" }}
+                                            exit={{ opacity: 0, width: 0 }}
+                                            transition={{ duration: 0.2 }}
+                                          >
+                                            {item.label}
+                                          </motion.span>
+                                        )}
+                                      </AnimatePresence>
+                                    </div>
+
+                                    {/* Coming Soon Badge */}
+                                    <AnimatePresence>
+                                      {(!collapsed || isMobile) && (
+                                        <motion.div
+                                          initial={{ opacity: 0, scale: 0.8 }}
+                                          animate={{ opacity: 1, scale: 1 }}
+                                          exit={{ opacity: 0, scale: 0.8 }}
                                           transition={{ duration: 0.2 }}
+                                          className="ml-auto"
                                         >
-                                          {item.label}
-                                        </motion.span>
+                                          <Badge
+                                            variant="outline"
+                                            className={cn(
+                                              "shrink-0 border-amber-500/50 text-amber-400 bg-amber-500/10",
+                                              isMobile ? "text-xs px-2 py-1" : "text-xs"
+                                            )}
+                                          >
+                                            Coming Soon
+                                          </Badge>
+                                        </motion.div>
                                       )}
                                     </AnimatePresence>
                                   </div>
-
-                                  {/* Right side: Badge */}
-                                  <AnimatePresence>
-                                    {!collapsed && item.badge && (
-                                      <motion.div
-                                        initial={{ opacity: 0, scale: 0.8 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.8 }}
-                                        transition={{ duration: 0.2 }}
-                                        className="ml-auto"
-                                      >
-                                        <Badge
-                                          variant={item.label === "Subscription" && subscriptionStatus.badgeVariant ? subscriptionStatus.badgeVariant : "secondary"}
-                                          className={cn(
-                                            "shrink-0 text-xs",
-                                            item.label === "Subscription" && subscriptionStatus.urgencyLevel === "high" && "animate-pulse"
-                                          )}
-                                        >
-                                          {item.badge}
-                                        </Badge>
-                                      </motion.div>
+                                ) : (
+                                  <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setMobileOpen(false)}
+                                    data-active={active ? "true" : undefined}
+                                    className={cn(
+                                      "group relative flex items-center justify-between rounded-lg transition-colors",
+                                      "focus-visible:ring-2 focus-visible:ring-primary/40 outline-none",
+                                      "touch-manipulation", // Improve touch responsiveness
+                                      collapsed ? "justify-center p-3 mx-auto w-12 h-12" : "px-3 py-2", // Better padding for alignment
+                                      isMobile && "min-h-[44px]", // Ensure minimum touch target size
+                                      active
+                                        ? "bg-red-600/20 text-red-400 border border-red-600/30"
+                                        : "text-gray-300 hover:bg-gray-800 hover:text-white"
                                     )}
-                                  </AnimatePresence>
-                                </Link>
+                                  >
+                                    {/* Active indicator (left bar or dot for collapsed) */}
+                                    {!collapsed ? (
+                                      <motion.span
+                                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r bg-red-600"
+                                        initial={{ height: 0 }}
+                                        animate={{ height: active ? 20 : 0 }}
+                                        transition={{ duration: 0.2 }}
+                                        aria-hidden="true"
+                                      />
+                                    ) : active ? (
+                                      <motion.span
+                                        className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-600"
+                                        initial={{ scale: 0 }}
+                                        animate={{ scale: 1 }}
+                                        transition={{ duration: 0.2 }}
+                                        aria-hidden="true"
+                                      />
+                                    ) : null}
+
+                                    {/* Left side: Icon and Text */}
+                                    <div className={cn(
+                                      "flex items-center",
+                                      collapsed ? "justify-center w-full" : "flex-1"
+                                    )}>
+                                      <Icon
+                                        className={cn(
+                                          "transition-colors shrink-0",
+                                          collapsed ? "w-6 h-6" : "w-5 h-5",
+                                          !collapsed && "mr-3"
+                                        )}
+                                      />
+                                      <AnimatePresence mode="wait">
+                                        {!collapsed && (
+                                          <motion.span
+                                            className="font-medium truncate text-sm"
+                                            initial={{ opacity: 0, width: 0 }}
+                                            animate={{ opacity: 1, width: "auto" }}
+                                            exit={{ opacity: 0, width: 0 }}
+                                            transition={{ duration: 0.2 }}
+                                          >
+                                            {item.label}
+                                          </motion.span>
+                                        )}
+                                      </AnimatePresence>
+                                    </div>
+
+                                    {/* Right side: Badge */}
+                                    <AnimatePresence>
+                                      {!collapsed && item.badge && (
+                                        <motion.div
+                                          initial={{ opacity: 0, scale: 0.8 }}
+                                          animate={{ opacity: 1, scale: 1 }}
+                                          exit={{ opacity: 0, scale: 0.8 }}
+                                          transition={{ duration: 0.2 }}
+                                          className="ml-auto"
+                                        >
+                                          <Badge
+                                            variant={item.label === "Subscription" && subscriptionStatus.badgeVariant ? subscriptionStatus.badgeVariant : "secondary"}
+                                            className={cn(
+                                              "shrink-0 text-xs",
+                                              item.label === "Subscription" && subscriptionStatus.urgencyLevel === "high" && "animate-pulse"
+                                            )}
+                                          >
+                                            {item.badge}
+                                          </Badge>
+                                        </motion.div>
+                                      )}
+                                    </AnimatePresence>
+                                  </Link>
+                                )}
                               </motion.div>
                             );
 
