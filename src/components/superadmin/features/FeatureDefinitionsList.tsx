@@ -177,85 +177,70 @@ export default function FeatureDefinitionsList({ onCreateFeature }: FeatureDefin
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
           {filteredFeatures.map((feature, index) => (
             <motion.div
               key={feature.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
+              transition={{ delay: index * 0.02 }}
               whileHover={{ y: -2, transition: { duration: 0.2 } }}
-              className="bg-gradient-to-br from-gray-800/40 via-gray-800/30 to-gray-900/40 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-gray-700/50 hover:border-gray-600/70 transition-all duration-300 shadow-lg hover:shadow-xl flex flex-col h-full"
+              className="bg-gradient-to-br from-gray-800/40 via-gray-800/30 to-gray-900/40 backdrop-blur-sm rounded-xl p-4 border border-gray-700/50 hover:border-gray-600/70 transition-all duration-300 shadow-lg hover:shadow-xl flex flex-col h-full"
             >
               {/* Feature Header */}
-              <div className="flex items-start justify-between mb-4 gap-3">
+              <div className="flex items-start justify-between mb-3 gap-3">
                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center ${getCategoryColor(feature.category)} border shadow-lg flex-shrink-0`}>
-                    <i className={`${getCategoryIcon(feature.category)} text-base sm:text-lg`}></i>
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${getCategoryColor(feature.category)} border shadow-sm flex-shrink-0`}>
+                    <i className={`${getCategoryIcon(feature.category)} text-sm`}></i>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-base sm:text-lg font-bold text-white mb-1 line-clamp-2 leading-tight">{feature.name}</h3>
-                    <code className="text-xs text-gray-400 font-mono bg-gray-900/50 px-2 py-1 rounded break-all">{feature.code}</code>
+                    <h3 className="text-sm font-bold text-white mb-1 line-clamp-1 leading-tight">{feature.name}</h3>
+                    <code className="text-xs text-gray-400 font-mono bg-gray-900/50 px-1.5 py-0.5 rounded text-[10px] break-all">{feature.code}</code>
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5 items-end flex-shrink-0">
+                <div className="flex flex-col gap-1 items-end flex-shrink-0">
                   {feature.isCore && (
-                    <span className="px-2 py-0.5 bg-gradient-to-r from-emerald-500/20 to-green-500/20 text-emerald-400 rounded-full text-xs font-semibold border border-emerald-500/30 shadow-sm whitespace-nowrap">
-                      ✨ Core
+                    <span className="px-1.5 py-0.5 bg-gradient-to-r from-emerald-500/20 to-green-500/20 text-emerald-400 rounded text-[10px] font-semibold border border-emerald-500/30 whitespace-nowrap">
+                      Core
                     </span>
                   )}
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${getTierBadgeColor(feature.requiredPlanTier)} border whitespace-nowrap`}>
-                    Tier {feature.requiredPlanTier}+
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${getTierBadgeColor(feature.requiredPlanTier)} border whitespace-nowrap`}>
+                    T{feature.requiredPlanTier}+
                   </span>
                 </div>
               </div>
 
               {/* Feature Description */}
-              <div className="mb-4 flex-1">
-                <p className="text-gray-300 text-sm leading-relaxed line-clamp-3">
+              <div className="mb-3 flex-1">
+                <p className="text-gray-300 text-xs leading-relaxed line-clamp-2">
                   {feature.description || 'No description provided for this feature.'}
                 </p>
               </div>
 
               {/* Feature Stats Row */}
-              <div className="flex items-center justify-between mb-4 p-3 bg-gray-900/30 rounded-xl border border-gray-700/30">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-2 h-2 bg-blue-400 rounded-full flex-shrink-0"></div>
-                  <span className="text-xs text-gray-400 truncate">
+              <div className="flex items-center justify-between mb-3 p-2 bg-gray-900/30 rounded-lg border border-gray-700/30">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="w-1.5 h-1.5 bg-blue-400 rounded-full flex-shrink-0"></div>
+                  <span className="text-[10px] text-gray-400 truncate">
                     {feature.platformPlanFeatures?.length || 0} plan{(feature.platformPlanFeatures?.length || 0) !== 1 ? 's' : ''}
                   </span>
                 </div>
-                <span className={`px-2 py-1 rounded-md text-xs font-medium ${getCategoryColor(feature.category)} capitalize flex-shrink-0`}>
+                <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${getCategoryColor(feature.category)} capitalize flex-shrink-0`}>
                   {feature.category}
                 </span>
               </div>
 
-              {/* Feature Metadata Preview */}
-              {feature.metadata && Object.keys(feature.metadata).length > 0 && (
-                <div className="mb-4">
-                  <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 rounded-lg p-3">
-                    <div className="flex items-center gap-2 mb-2">
-                      <i className="ri-settings-3-line text-indigo-400 text-sm flex-shrink-0"></i>
-                      <span className="text-xs font-medium text-indigo-300 uppercase tracking-wide truncate">Configuration</span>
-                    </div>
-                    <div className="text-xs text-indigo-200/80">
-                      {Object.keys(feature.metadata).length} setting{Object.keys(feature.metadata).length !== 1 ? 's' : ''} configured
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {/* Actions */}
-              <div className="flex items-center gap-2 sm:gap-3 pt-2 mt-auto">
+              <div className="flex items-center gap-2 pt-1">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setEditingFeature(feature)}
-                  className="flex-1 px-3 sm:px-4 py-2.5 bg-gradient-to-r from-blue-600/20 to-indigo-600/20 hover:from-blue-600/30 hover:to-indigo-600/30 text-blue-300 hover:text-blue-200 rounded-xl transition-all duration-200 text-sm font-medium flex items-center justify-center gap-2 border border-blue-500/20 min-w-0"
+                  className="flex-1 px-3 py-2 bg-gradient-to-r from-blue-600/20 to-indigo-600/20 hover:from-blue-600/30 hover:to-indigo-600/30 text-blue-300 hover:text-blue-200 rounded-lg transition-all duration-200 text-xs font-medium flex items-center justify-center gap-1.5 border border-blue-500/20 min-w-0"
                 >
-                  <i className="ri-edit-line text-sm flex-shrink-0"></i>
-                  <span className="hidden sm:inline">Edit</span>
+                  <i className="ri-edit-line text-xs flex-shrink-0"></i>
+                  <span>Edit</span>
                 </motion.button>
 
                 {!feature.isCore && (
@@ -264,12 +249,12 @@ export default function FeatureDefinitionsList({ onCreateFeature }: FeatureDefin
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleDeleteFeature(feature.id, feature.name)}
                     disabled={deleteFeatureMutation.isLoading}
-                    className="px-3 sm:px-4 py-2.5 bg-gradient-to-r from-red-600/20 to-rose-600/20 hover:from-red-600/30 hover:to-rose-600/30 text-red-300 hover:text-red-200 rounded-xl transition-all duration-200 text-sm font-medium disabled:opacity-50 border border-red-500/20 flex items-center justify-center flex-shrink-0"
+                    className="px-3 py-2 bg-gradient-to-r from-red-600/20 to-rose-600/20 hover:from-red-600/30 hover:to-rose-600/30 text-red-300 hover:text-red-200 rounded-lg transition-all duration-200 text-xs font-medium disabled:opacity-50 border border-red-500/20 flex items-center justify-center flex-shrink-0"
                   >
                     {deleteFeatureMutation.isLoading ? (
-                      <div className="animate-spin w-4 h-4 border-2 border-red-400 border-t-transparent rounded-full"></div>
+                      <div className="animate-spin w-3 h-3 border-2 border-red-400 border-t-transparent rounded-full"></div>
                     ) : (
-                      <i className="ri-delete-bin-line text-sm"></i>
+                      <i className="ri-delete-bin-line text-xs"></i>
                     )}
                   </motion.button>
                 )}

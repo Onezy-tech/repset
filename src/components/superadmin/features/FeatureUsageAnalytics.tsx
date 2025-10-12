@@ -197,39 +197,39 @@ export default function FeatureUsageAnalytics() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                 {/* Feature Usage Statistics */}
-                <div className="bg-gray-800/30 rounded-xl p-6 border border-gray-700">
+                <div className="xl:col-span-2 bg-gray-800/30 rounded-xl p-4 border border-gray-700">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="text-lg font-semibold text-white">Feature Usage by Category</h3>
                         {loadingFeatureUsage && (
-                            <div className="animate-spin w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+                            <div className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
                         )}
                     </div>
 
-                    <div className="space-y-4">
-                        {featureUsageStats.slice(0, 10).map((feature) => (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 max-h-96 overflow-y-auto">
+                        {featureUsageStats.slice(0, 20).map((feature) => (
                             <motion.div
                                 key={feature.featureId}
                                 initial={{ opacity: 0, x: -20 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                className="flex items-start gap-3 p-3 bg-gray-900/50 rounded-lg"
+                                className="flex items-start gap-2 p-3 bg-gray-900/50 rounded-lg"
                             >
-                                <i className={`${getCategoryIcon(feature.category)} ${getCategoryColor(feature.category)} flex-shrink-0 mt-0.5`}></i>
+                                <i className={`${getCategoryIcon(feature.category)} ${getCategoryColor(feature.category)} flex-shrink-0 mt-0.5 text-sm`}></i>
 
                                 <div className="flex-1 min-w-0">
-                                    <div className="flex items-start justify-between gap-3 mb-1">
+                                    <div className="flex items-start justify-between gap-2 mb-1">
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-white font-medium text-sm truncate">{feature.featureName}</p>
-                                            <p className="text-xs text-gray-400 font-mono break-all">{feature.featureCode}</p>
+                                            <p className="text-white font-medium text-xs truncate">{feature.featureName}</p>
+                                            <p className="text-[10px] text-gray-400 font-mono break-all">{feature.featureCode}</p>
                                         </div>
 
                                         <div className="text-right flex-shrink-0">
-                                            <p className={`text-sm font-medium ${getUsageColor(feature.usagePercentage)}`}>
+                                            <p className={`text-xs font-medium ${getUsageColor(feature.usagePercentage)}`}>
                                                 {feature.usagePercentage.toFixed(1)}%
                                             </p>
-                                            <p className="text-xs text-gray-400 whitespace-nowrap">
-                                                {feature.activeSubscriptions} / {feature.totalSubscriptions}
+                                            <p className="text-[10px] text-gray-400 whitespace-nowrap">
+                                                {feature.activeSubscriptions}/{feature.totalSubscriptions}
                                             </p>
                                         </div>
                                     </div>
@@ -240,41 +240,41 @@ export default function FeatureUsageAnalytics() {
                 </div>
 
                 {/* Plan Feature Statistics */}
-                <div className="bg-gray-800/30 rounded-xl p-6 border border-gray-700">
+                <div className="bg-gray-800/30 rounded-xl p-4 border border-gray-700">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-lg font-semibold text-white">Plan Feature Distribution</h3>
+                        <h3 className="text-lg font-semibold text-white">Plan Distribution</h3>
                         {loadingPlanStats && (
-                            <div className="animate-spin w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+                            <div className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
                         )}
                     </div>
 
-                    <div className="space-y-4">
+                    <div className="space-y-3 max-h-96 overflow-y-auto">
                         {planStats.map((plan) => (
-                            <div key={plan.planId} className="p-4 bg-gray-900/50 rounded-lg">
-                                <div className="flex items-start justify-between gap-3 mb-3">
+                            <div key={plan.planId} className="p-3 bg-gray-900/50 rounded-lg">
+                                <div className="flex items-start justify-between gap-2 mb-2">
                                     <div className="min-w-0 flex-1">
-                                        <h4 className="text-white font-medium truncate">{plan.planName}</h4>
+                                        <h4 className="text-white font-medium truncate text-sm">{plan.planName}</h4>
                                         <p className="text-xs text-gray-400">Tier {plan.tier}</p>
                                     </div>
                                     <div className="text-right flex-shrink-0">
-                                        <p className="text-sm text-white whitespace-nowrap">{plan.totalFeatures} features</p>
-                                        <p className="text-xs text-gray-400 whitespace-nowrap">{plan.subscriptions} subscriptions</p>
+                                        <p className="text-xs text-white whitespace-nowrap">{plan.totalFeatures} features</p>
+                                        <p className="text-[10px] text-gray-400 whitespace-nowrap">{plan.subscriptions} subs</p>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <div className="grid grid-cols-2 gap-2 text-[10px]">
                                     <div className="flex justify-between">
                                         <span className="text-gray-400">Core:</span>
                                         <span className="text-green-400">{plan.coreFeatures}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-gray-400">Advanced:</span>
+                                        <span className="text-gray-400">Adv:</span>
                                         <span className="text-blue-400">{plan.advancedFeatures}</span>
                                     </div>
                                 </div>
 
                                 <div className="mt-2 pt-2 border-t border-gray-800">
-                                    <div className="flex justify-between text-xs">
+                                    <div className="flex justify-between text-[10px]">
                                         <span className="text-gray-400">Revenue:</span>
                                         <span className="text-yellow-400 break-all">{formatCurrency(plan.revenue)}</span>
                                     </div>
@@ -287,24 +287,24 @@ export default function FeatureUsageAnalytics() {
 
             {/* Upgrade Opportunities */}
             {upgradeOpportunities.length > 0 && (
-                <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-xl p-6 border border-purple-500/20">
-                    <div className="flex items-center gap-2 mb-4">
+                <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-xl p-4 border border-purple-500/20">
+                    <div className="flex items-center gap-2 mb-3">
                         <i className="ri-lightbulb-line text-purple-400"></i>
                         <h3 className="text-lg font-semibold text-purple-300">Upgrade Opportunities</h3>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {upgradeOpportunities.slice(0, 6).map((opportunity: any, index: number) => (
-                            <div key={index} className="p-4 bg-gray-900/30 rounded-lg border border-gray-700">
-                                <div className="flex items-start justify-between gap-3 mb-2">
-                                    <h4 className="text-white font-medium text-sm truncate flex-1">{opportunity.gymName}</h4>
-                                    <span className="px-2 py-1 bg-purple-500/20 text-purple-300 rounded text-xs flex-shrink-0 whitespace-nowrap">
-                                        Tier {opportunity.currentTier} → {opportunity.suggestedTier}
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                        {upgradeOpportunities.slice(0, 9).map((opportunity: any, index: number) => (
+                            <div key={index} className="p-3 bg-gray-900/30 rounded-lg border border-gray-700">
+                                <div className="flex items-start justify-between gap-2 mb-2">
+                                    <h4 className="text-white font-medium text-xs truncate flex-1">{opportunity.gymName}</h4>
+                                    <span className="px-1.5 py-0.5 bg-purple-500/20 text-purple-300 rounded text-[10px] flex-shrink-0 whitespace-nowrap">
+                                        T{opportunity.currentTier}→{opportunity.suggestedTier}
                                     </span>
                                 </div>
-                                <p className="text-xs text-gray-400 mb-2 line-clamp-2 leading-relaxed">{opportunity.reason}</p>
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-gray-400">Potential Revenue:</span>
+                                <p className="text-[10px] text-gray-400 mb-2 line-clamp-2 leading-relaxed">{opportunity.reason}</p>
+                                <div className="flex justify-between text-[10px]">
+                                    <span className="text-gray-400">Revenue:</span>
                                     <span className="text-green-400 break-all">{formatCurrency(opportunity.potentialRevenue)}</span>
                                 </div>
                             </div>

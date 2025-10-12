@@ -1,6 +1,7 @@
 import { ServiceContext } from "@/server/types/serviceContext";
 import { PermissionLevel, PrismaClient } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
+import { socketService } from "../../../../lib/socket/socketService";
 
 export interface CreateFeatureDefinitionInput {
   code: string;
@@ -39,6 +40,34 @@ export interface BulkAssignFeaturesToPlanInput {
     permissionLevel: PermissionLevel;
     limitations?: any;
   }[];
+}
+
+export interface MoveFeatureBetweenPlansInput {
+  featureId: string;
+  fromPlanId: string;
+  toPlanId: string;
+  permissionLevel?: PermissionLevel;
+  limitations?: any;
+}
+
+export interface BulkMoveFeaturesToPlanInput {
+  featureIds: string[];
+  fromPlanId: string;
+  toPlanId: string;
+  permissionLevel?: PermissionLevel;
+  limitations?: any;
+}
+
+export interface FeatureAssignmentValidation {
+  isValid: boolean;
+  canAssign: boolean;
+  reason?: string;
+  tierCompatible: boolean;
+  isCoreFeature: boolean;
+  currentlyAssigned: boolean;
+  requiredTier: number;
+  planTier: number;
+  validationMessages: string[];
 }
 
 export class FeatureManagementService {
@@ -217,7 +246,7 @@ export class FeatureManagementService {
     }
 
     // Upsert the plan feature assignment
-    return this.prisma.platformPlanFeature.upsert({
+    const result = await this.prisma.platformPlanFeature.upsert({
       where: {
         planId_featureId: {
           planId: input.planId,
@@ -241,6 +270,22 @@ export class FeatureManagementService {
         plan: true
       }
     });
+
+    // Broadcast real-time update
+    socketService.broadcastFeatureUpdate({
+      id: `update_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      type: 'feature_assigned',
+      timestamp: new Date(),
+      userId: this.userId,
+      userName: 'Super Admin', // You might want to get actual user name
+      data: {
+        featureId: input.featureId,
+        planId: input.planId,
+        operation: 'feature_assignment',
+      }
+    });
+
+    return result;
   }
 
   /**
@@ -306,6 +351,20 @@ export class FeatureManagementService {
         results.push(result);
       }
 
+      // Broadcast real-time update for bulk operation
+      socketService.broadcastFeatureUpdate({
+        id: `update_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+        type: 'bulk_operation',
+        timestamp: new Date(),
+        userId: this.userId,
+        userName: 'Super Admin',
+        data: {
+          featureIds: results.map(r => r.featureId),
+          planId: input.planId,
+          operation: 'bulk_assignment',
+        }
+      });
+
       return results;
     });
   }
@@ -328,12 +387,28 @@ export class FeatureManagementService {
       });
     }
 
-    return this.prisma.platformPlanFeature.deleteMany({
+    const result = await this.prisma.platformPlanFeature.deleteMany({
       where: {
         planId,
         featureId
       }
     });
+
+    // Broadcast real-time update
+    socketService.broadcastFeatureUpdate({
+      id: `update_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      type: 'feature_removed',
+      timestamp: new Date(),
+      userId: this.userId,
+      userName: 'Super Admin',
+      data: {
+        featureId,
+        planId,
+        operation: 'feature_removal',
+      }
+    });
+
+    return result;
   }
 
   /**
@@ -566,6 +641,386 @@ export class FeatureManagementService {
         revenue
       };
     });
+  }
+
+  /**
+   * Move a feature from one plan to another atomically
+   */
+  async moveFeatureBetweenPlans(input: MoveFeatureBetweenPlansInput) {
+    await this.validateSuperAdminAccess();
+
+    return this.prisma.$transaction(async (tx) => {
+      // Validate both plans exist
+      const [fromPlan, toPlan] = await Promise.all([
+        tx.platformPlan.findUnique({ where: { id: input.fromPlanId } }),
+        tx.platformPlan.findUnique({ where: { id: input.toPlanId } })
+      ]);
+
+      if (!fromPlan) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Source plan not found"
+        });
+      }
+
+      if (!toPlan) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Target plan not found"
+        });
+      }
+
+      // Validate feature exists
+      const feature = await tx.featureDefinition.findUnique({
+        where: { id: input.featureId }
+      });
+
+      if (!feature) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Feature not found"
+        });
+      }
+
+      // Check if feature is core - core features cannot be moved
+      if (feature.isCore) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Cannot move core features between plans"
+        });
+      }
+
+      // Check tier compatibility for target plan
+      if (toPlan.tier < feature.requiredPlanTier) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `Feature requires plan tier ${feature.requiredPlanTier} or higher, but target plan is tier ${toPlan.tier}`
+        });
+      }
+
+      // Check if feature is currently assigned to source plan
+      const existingAssignment = await tx.platformPlanFeature.findUnique({
+        where: {
+          planId_featureId: {
+            planId: input.fromPlanId,
+            featureId: input.featureId
+          }
+        }
+      });
+
+      if (!existingAssignment) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Feature is not assigned to the source plan"
+        });
+      }
+
+      // Remove from source plan
+      await tx.platformPlanFeature.delete({
+        where: {
+          planId_featureId: {
+            planId: input.fromPlanId,
+            featureId: input.featureId
+          }
+        }
+      });
+
+      // Add to target plan (upsert in case it already exists)
+      const newAssignment = await tx.platformPlanFeature.upsert({
+        where: {
+          planId_featureId: {
+            planId: input.toPlanId,
+            featureId: input.featureId
+          }
+        },
+        create: {
+          planId: input.toPlanId,
+          featureId: input.featureId,
+          isEnabled: true,
+          permissionLevel: input.permissionLevel || existingAssignment.permissionLevel,
+          limitations: input.limitations || existingAssignment.limitations
+        },
+        update: {
+          isEnabled: true,
+          permissionLevel: input.permissionLevel || existingAssignment.permissionLevel,
+          limitations: input.limitations || existingAssignment.limitations
+        },
+        include: {
+          feature: true,
+          plan: true
+        }
+      });
+
+      // Broadcast real-time update
+      socketService.broadcastFeatureUpdate({
+        id: `update_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+        type: 'feature_moved',
+        timestamp: new Date(),
+        userId: this.userId,
+        userName: 'Super Admin',
+        data: {
+          featureId: input.featureId,
+          fromPlanId: input.fromPlanId,
+          toPlanId: input.toPlanId,
+          operation: 'feature_move',
+        }
+      });
+
+      return {
+        moved: newAssignment,
+        fromPlan: fromPlan.name,
+        toPlan: toPlan.name,
+        feature: feature.name
+      };
+    });
+  }
+
+  /**
+   * Bulk move features from one plan to another
+   */
+  async bulkMoveFeaturesToPlan(input: BulkMoveFeaturesToPlanInput) {
+    await this.validateSuperAdminAccess();
+
+    return this.prisma.$transaction(async (tx) => {
+      // Validate both plans exist
+      const [fromPlan, toPlan] = await Promise.all([
+        tx.platformPlan.findUnique({ where: { id: input.fromPlanId } }),
+        tx.platformPlan.findUnique({ where: { id: input.toPlanId } })
+      ]);
+
+      if (!fromPlan) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Source plan not found"
+        });
+      }
+
+      if (!toPlan) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Target plan not found"
+        });
+      }
+
+      const moved: any[] = [];
+      const failed: any[] = [];
+
+      for (const featureId of input.featureIds) {
+        try {
+          // Validate feature exists
+          const feature = await tx.featureDefinition.findUnique({
+            where: { id: featureId }
+          });
+
+          if (!feature) {
+            failed.push({
+              featureId,
+              reason: "Feature not found"
+            });
+            continue;
+          }
+
+          // Skip core features
+          if (feature.isCore) {
+            failed.push({
+              featureId,
+              featureName: feature.name,
+              reason: "Cannot move core features"
+            });
+            continue;
+          }
+
+          // Check tier compatibility
+          if (toPlan.tier < feature.requiredPlanTier) {
+            failed.push({
+              featureId,
+              featureName: feature.name,
+              reason: `Requires tier ${feature.requiredPlanTier}, target plan is tier ${toPlan.tier}`
+            });
+            continue;
+          }
+
+          // Check if feature is assigned to source plan
+          const existingAssignment = await tx.platformPlanFeature.findUnique({
+            where: {
+              planId_featureId: {
+                planId: input.fromPlanId,
+                featureId: featureId
+              }
+            }
+          });
+
+          if (!existingAssignment) {
+            failed.push({
+              featureId,
+              featureName: feature.name,
+              reason: "Not assigned to source plan"
+            });
+            continue;
+          }
+
+          // Remove from source plan
+          await tx.platformPlanFeature.delete({
+            where: {
+              planId_featureId: {
+                planId: input.fromPlanId,
+                featureId: featureId
+              }
+            }
+          });
+
+          // Add to target plan
+          const newAssignment = await tx.platformPlanFeature.upsert({
+            where: {
+              planId_featureId: {
+                planId: input.toPlanId,
+                featureId: featureId
+              }
+            },
+            create: {
+              planId: input.toPlanId,
+              featureId: featureId,
+              isEnabled: true,
+              permissionLevel: input.permissionLevel || existingAssignment.permissionLevel,
+              limitations: input.limitations || existingAssignment.limitations
+            },
+            update: {
+              isEnabled: true,
+              permissionLevel: input.permissionLevel || existingAssignment.permissionLevel,
+              limitations: input.limitations || existingAssignment.limitations
+            },
+            include: {
+              feature: true
+            }
+          });
+
+          moved.push({
+            featureId,
+            featureName: feature.name,
+            assignment: newAssignment
+          });
+
+        } catch (error) {
+          failed.push({
+            featureId,
+            reason: error instanceof Error ? error.message : "Unknown error"
+          });
+        }
+      }
+
+      return {
+        moved,
+        failed,
+        summary: {
+          totalRequested: input.featureIds.length,
+          successful: moved.length,
+          failed: failed.length,
+          fromPlan: fromPlan.name,
+          toPlan: toPlan.name
+        }
+      };
+    });
+  }
+
+  /**
+   * Validate if a feature can be assigned to a plan
+   */
+  async validateFeatureAssignment(featureId: string, planId: string): Promise<FeatureAssignmentValidation> {
+    await this.validateSuperAdminAccess();
+
+    // Get feature and plan details
+    const [feature, plan, existingAssignment] = await Promise.all([
+      this.prisma.featureDefinition.findUnique({ where: { id: featureId } }),
+      this.prisma.platformPlan.findUnique({ where: { id: planId } }),
+      this.prisma.platformPlanFeature.findUnique({
+        where: {
+          planId_featureId: {
+            planId,
+            featureId
+          }
+        }
+      })
+    ]);
+
+    const validationMessages: string[] = [];
+    let isValid = true;
+    let canAssign = true;
+    let reason = "";
+
+    // Check if feature exists
+    if (!feature) {
+      isValid = false;
+      canAssign = false;
+      reason = "Feature not found";
+      validationMessages.push("The specified feature does not exist");
+    }
+
+    // Check if plan exists
+    if (!plan) {
+      isValid = false;
+      canAssign = false;
+      reason = "Plan not found";
+      validationMessages.push("The specified plan does not exist");
+    }
+
+    if (!feature || !plan) {
+      return {
+        isValid,
+        canAssign,
+        reason,
+        tierCompatible: false,
+        isCoreFeature: false,
+        currentlyAssigned: false,
+        requiredTier: 0,
+        planTier: 0,
+        validationMessages
+      };
+    }
+
+    const tierCompatible = plan.tier >= feature.requiredPlanTier;
+    const isCoreFeature = feature.isCore;
+    const currentlyAssigned = !!existingAssignment;
+
+    // Check tier compatibility
+    if (!tierCompatible) {
+      canAssign = false;
+      reason = `Feature requires plan tier ${feature.requiredPlanTier} or higher, but plan is tier ${plan.tier}`;
+      validationMessages.push(`This feature requires a minimum plan tier of ${feature.requiredPlanTier}`);
+      validationMessages.push(`The target plan "${plan.name}" is tier ${plan.tier}`);
+    }
+
+    // Check if already assigned
+    if (currentlyAssigned) {
+      validationMessages.push(`Feature is already assigned to plan "${plan.name}"`);
+      if (existingAssignment.isEnabled) {
+        validationMessages.push("Feature is currently enabled on this plan");
+      } else {
+        validationMessages.push("Feature is assigned but currently disabled on this plan");
+      }
+    }
+
+    // Core feature information
+    if (isCoreFeature) {
+      validationMessages.push("This is a core feature and cannot be removed from plans");
+    }
+
+    // Success case
+    if (tierCompatible && !currentlyAssigned) {
+      validationMessages.push(`Feature can be assigned to plan "${plan.name}"`);
+      validationMessages.push(`Plan tier ${plan.tier} meets the minimum requirement of ${feature.requiredPlanTier}`);
+    }
+
+    return {
+      isValid,
+      canAssign: canAssign && !currentlyAssigned,
+      reason,
+      tierCompatible,
+      isCoreFeature,
+      currentlyAssigned,
+      requiredTier: feature.requiredPlanTier,
+      planTier: plan.tier,
+      validationMessages
+    };
   }
 
   /**

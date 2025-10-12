@@ -49,6 +49,27 @@ const removeFeatureFromPlanSchema = z.object({
   featureId: z.string().min(1)
 });
 
+const moveFeatureBetweenPlansSchema = z.object({
+  featureId: z.string().min(1),
+  fromPlanId: z.string().min(1),
+  toPlanId: z.string().min(1),
+  permissionLevel: z.nativeEnum(PermissionLevel).optional(),
+  limitations: z.any().optional()
+});
+
+const bulkMoveFeaturesToPlanSchema = z.object({
+  featureIds: z.array(z.string().min(1)),
+  fromPlanId: z.string().min(1),
+  toPlanId: z.string().min(1),
+  permissionLevel: z.nativeEnum(PermissionLevel).optional(),
+  limitations: z.any().optional()
+});
+
+const validateFeatureAssignmentSchema = z.object({
+  featureId: z.string().min(1),
+  planId: z.string().min(1)
+});
+
 /**
  * Helper function to transform tRPC context to ServiceContext
  */
@@ -465,6 +486,90 @@ export const featureManagementRouter = router({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to retrieve upgrade opportunities",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Move a feature from one plan to another
+   * Superadmin only - atomically moves feature assignment between plans
+   */
+  moveFeatureBetweenPlans: superAdminProcedure
+    .input(moveFeatureBetweenPlansSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const result = await service.moveFeatureBetweenPlans(input);
+
+        return {
+          success: true,
+          data: result,
+          message: "Feature moved between plans successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to move feature between plans",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Bulk move features from one plan to another
+   * Superadmin only - moves multiple features between plans in a single transaction
+   */
+  bulkMoveFeaturesToPlan: superAdminProcedure
+    .input(bulkMoveFeaturesToPlanSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const result = await service.bulkMoveFeaturesToPlan(input);
+
+        return {
+          success: true,
+          data: result,
+          message: `${result.moved.length} features moved successfully, ${result.failed.length} failed`
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to bulk move features between plans",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Validate feature assignment to a plan
+   * Superadmin only - checks if a feature can be assigned to a plan and returns validation details
+   */
+  validateFeatureAssignment: superAdminProcedure
+    .input(validateFeatureAssignmentSchema)
+    .query(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const validation = await service.validateFeatureAssignment(input.featureId, input.planId);
+
+        return {
+          success: true,
+          data: validation,
+          message: "Feature assignment validation completed"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to validate feature assignment",
           cause: error
         });
       }

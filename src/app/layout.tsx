@@ -1,7 +1,6 @@
 import ServiceWorkerCleanup from "@/components/ServiceWorkerCleanup";
 import { ErrorHandlingProvider } from "@/components/providers/ErrorHandlingProvider";
 import { GoogleMapsProvider } from "@/components/providers/GoogleMapsProvider";
-import Loader from "@/components/ui/Loader";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorBoundary } from "@/lib/errors";
 import { TRPCProvider } from "@/trpc/provider";
@@ -68,9 +67,11 @@ export default function RootLayout({
       </head>
       <body className="antialiased h-full">
         <ErrorHandlingProvider>
-          <ClerkProvider appearance={{
-            cssLayerName: 'clerk',
-          }}>
+          <ClerkProvider
+            appearance={{
+              cssLayerName: 'clerk',
+            }}
+          >
             <TRPCProvider>
               <GoogleMapsProvider>
                 <ErrorBoundary>

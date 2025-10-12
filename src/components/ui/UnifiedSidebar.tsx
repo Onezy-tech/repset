@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
 import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BarChart2,
   Briefcase,
   Building,
   Building2,
@@ -26,6 +25,7 @@ import {
   Flag,
   Headphones,
   HeartPulse,
+  Layers,
   LayoutDashboard,
   LineChart,
   Scale,
@@ -42,6 +42,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import GymSwitcherWrapper from "../gym/GymSwitcherWrapper";
 import { SidebarSubscriptionAlert } from "../subscription/SidebarSubscriptionAlert";
+import { FEATURE_FLAGS } from "../../lib/constants";
 
 const logo = "/Logo_No_Bg.png";
 
@@ -286,6 +287,12 @@ export default function UnifiedSidebar({
                 icon: Flag,
                 badge: "Beta",
               },
+              ...(FEATURE_FLAGS.enableDragDropFeatureManagement ? [{
+                href: "/superadmin/feature-management",
+                label: "Feature Management",
+                icon: Layers,
+                badge: "New",
+              }] : []),
               {
                 href: "/superadmin/health",
                 label: "System Health",

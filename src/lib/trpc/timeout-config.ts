@@ -53,6 +53,21 @@ export const DEFAULT_TIMEOUT_CONFIG: TimeoutConfig = {
         // Analytics and reporting (can be slower)
         'analytics.getStats': 25000,
         'analytics.generateReport': 30000,
+
+        // SuperAdmin operations (can be slower due to complex queries)
+        'superAdmin.features.getAllFeatureDefinitions': 30000, // 30 seconds for feature definitions
+        'superAdmin.getPlatformPlans.getAllPlatformPlans': 25000, // 25 seconds for platform plans
+        'superAdmin.features.assignFeatureToPlan': 15000,
+        'superAdmin.features.removeFeatureFromPlan': 15000,
+        'superAdmin.features.bulkAssignFeaturesToPlan': 45000, // 45 seconds for bulk operations
+        'superAdmin.features.bulkMoveFeaturesToPlan': 45000,
+        'superAdmin.features.moveFeatureBetweenPlans': 20000,
+        'superAdmin.features.updateFeatureDefinition': 15000,
+        'superAdmin.features.createFeatureDefinition': 15000,
+        'superAdmin.features.deleteFeatureDefinition': 15000,
+        'superAdmin.features.getPlanFeatures': 20000,
+        'superAdmin.features.getFeatureUsageAnalytics': 35000,
+        'superAdmin.features.getPlanFeatureStatistics': 30000,
     },
     retryStrategy: {
         maxRetries: 3,

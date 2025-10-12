@@ -49,6 +49,7 @@ import {
   Headphones,
   Heart,
   HeartPulse,
+  Layers,
   LayoutDashboard,
   LineChart,
   Menu,
@@ -66,6 +67,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import WhatsAppHeaderButton from "../admin/whatsapp/WhatsAppHeaderButton";
 import WhatsAppSetupModal from "../admin/whatsapp/WhatsAppSetupModal";
+import { FEATURE_FLAGS } from "../../lib/constants";
 
 
 
@@ -132,6 +134,9 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
           { label: "Platform Logs", href: "/superadmin/logs", icon: FileText },
           { label: "Security Center", href: "/superadmin/security", icon: Shield },
           { label: "Feature Flags", href: "/superadmin/features", icon: Flag },
+          ...(FEATURE_FLAGS.enableDragDropFeatureManagement ? [
+            { label: "Feature Management", href: "/superadmin/feature-management", icon: Layers }
+          ] : []),
           { label: "System Health", href: "/superadmin/health", icon: HeartPulse },
         ];
 
