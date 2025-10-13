@@ -1,735 +1,764 @@
 {
-  "terms": {
-    "title": "Terms & Conditions",
-    "subtitle": "Legal terms governing RepSet usage",
-    "icon": "ri-file-text-line",
-    "lastUpdated": "December 2024",
-    "contactEmail": "legal@repset.com",
-    "contactLabel": "Contact Legal",
-    "sections": [
-      {
-        "id": "overview",
-        "title": "Overview",
-        "icon": "ri-information-line",
-        "content": {
-          "intro": "Welcome to RepSet, a comprehensive gym management platform designed to streamline fitness business operations. These Terms and Conditions (\"Terms\") constitute a legally binding agreement between you and RepSet Inc. (\"RepSet\", \"we\", \"us\", or \"our\").",
-          "description": "By accessing or using our services, you acknowledge that you have read, understood, and agree to be bound by these Terms. If you do not agree with any part of these Terms, you must not use our services.",
-          "notice": {
-            "title": "Important Notice",
-            "content": "These Terms may be updated from time to time. Continued use of our services after changes constitutes acceptance of the updated Terms. We recommend reviewing these Terms periodically."
-          }
-        }
-      },
-      {
-        "id": "acceptance",
-        "title": "Acceptance of Terms",
-        "icon": "ri-checkbox-circle-line",
-        "content": {
-          "intro": "By using RepSet's services, you represent and warrant that:",
-          "requirements": {
-            "title": "User Requirements",
-            "items": [
-              "You are at least 18 years old",
-              "You have legal capacity to enter contracts",
-              "You are authorized to bind your organization",
-              "All information provided is accurate"
-            ]
-          },
-          "scope": {
-            "title": "Agreement Scope",
-            "items": [
-              "Platform access and usage",
-              "Data processing and storage",
-              "Support and maintenance services",
-              "Third-party integrations"
-            ]
-          }
-        }
-      },
-      {
-        "id": "services",
-        "title": "Services Description",
-        "icon": "ri-service-line",
-        "content": {
-          "intro": "RepSet provides a comprehensive gym management platform including but not limited to:",
-          "categories": [
-            {
-              "title": "Management Tools",
-              "icon": "ri-dashboard-line",
-              "items": [
-                "Member management",
-                "Staff scheduling",
-                "Equipment tracking",
-                "Financial reporting"
-              ]
-            },
-            {
-              "title": "Mobile Access",
-              "icon": "ri-smartphone-line",
-              "items": [
-                "iOS and Android apps",
-                "Real-time notifications",
-                "Offline capabilities",
-                "Cross-device sync"
-              ]
-            },
-            {
-              "title": "Integrations",
-              "icon": "ri-links-line",
-              "items": [
-                "Payment processors",
-                "Marketing tools",
-                "Fitness equipment",
-                "Third-party APIs"
-              ]
-            }
-          ],
-          "availability": "We strive for 99.9% uptime but cannot guarantee uninterrupted service. Scheduled maintenance will be announced in advance when possible."
-        }
-      },
-      {
-        "id": "accounts",
-        "title": "User Accounts",
-        "icon": "ri-user-line",
-        "content": {
-          "creation": {
-            "title": "Account Creation",
-            "description": "To use RepSet services, you must create an account with accurate, complete, and current information.",
-            "requirements": [
-              "Provide accurate contact information",
-              "Choose a secure password",
-              "Verify your email address",
-              "Accept these Terms and Privacy Policy"
-            ]
-          },
-          "security": {
-            "title": "Account Security",
-            "description": "You are responsible for maintaining the security of your account and all activities under it.",
-            "requirements": [
-              "Keep login credentials confidential",
-              "Enable two-factor authentication",
-              "Report suspicious activity immediately",
-              "Log out from shared devices"
-            ]
-          },
-          "roles": [
-            {
-              "name": "Admin",
-              "icon": "ri-admin-line",
-              "color": "blue",
-              "description": "Full system access, user management, billing control"
-            },
-            {
-              "name": "Staff",
-              "icon": "ri-user-star-line",
-              "color": "green",
-              "description": "Member management, class scheduling, limited reporting"
-            },
-            {
-              "name": "Member",
-              "icon": "ri-user-line",
-              "color": "purple",
-              "description": "Personal profile, class booking, progress tracking"
-            }
+ "terms": {
+  "title": "Terms & Conditions",
+  "subtitle": "Legal agreement governing the use of RepSet services",
+  "icon": "ri-file-text-line",
+  "lastUpdated": "December 2024",
+  "contactEmail": "repset.onezy@gmail.com",
+  "contactLabel": "Contact Legal Team",
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introduction",
+      "icon": "ri-information-line",
+      "content": {
+        "intro": "These Terms & Conditions (“Terms”) constitute a legally binding agreement between you (“User,” “you,” or “your”) and RepSet (“Company,” “we,” “our,” or “us”) governing your use of our gym management platform and related services.",
+        "description": "By accessing or using RepSet, you agree to comply with and be bound by these Terms. If you do not agree, you must not use our platform. These Terms apply to all users, including gym administrators, staff, and members.",
+        "principles": {
+          "title": "Core Commitments",
+          "items": [
+            "Operate lawfully and ethically within the platform",
+            "Provide accurate and up-to-date information",
+            "Use RepSet for legitimate business or fitness purposes only",
+            "Comply with all applicable laws and regulations"
           ]
         }
-      },
-      {
-        "id": "conduct",
-        "title": "Acceptable Use & Conduct",
-        "icon": "ri-shield-check-line",
-        "content": {
-          "intro": "Users must comply with all applicable laws and these Terms when using RepSet services. The following activities are strictly prohibited:",
-          "prohibited": {
-            "title": "Prohibited Activities",
-            "items": [
-              "Unauthorized access to systems or data",
-              "Harassment or abuse of other users",
-              "Distribution of malware or viruses",
-              "Violation of intellectual property rights",
-              "Fraudulent or deceptive practices",
-              "Spam or unsolicited communications"
-            ]
+      }
+    },
+    {
+      "id": "eligibility",
+      "title": "Eligibility & Account Responsibilities",
+      "icon": "ri-user-check-line",
+      "content": {
+        "intro": "To use RepSet, you must be at least 18 years old or the age of legal majority in your jurisdiction. By creating an account, you represent and warrant that all information provided is truthful and accurate.",
+        "clauses": [
+          "You are responsible for maintaining the confidentiality of your login credentials.",
+          "Any actions taken under your account will be deemed authorized by you.",
+          "You agree to promptly update your information to ensure accuracy.",
+          "RepSet reserves the right to suspend or terminate accounts found in violation of these Terms."
+        ]
+      }
+    },
+    {
+      "id": "user-roles",
+      "title": "User Roles & Access Levels",
+      "icon": "ri-team-line",
+      "content": {
+        "intro": "RepSet supports multiple user roles with defined permissions to ensure secure and controlled platform access.",
+        "roles": [
+          {
+            "title": "Super Admin",
+            "description": "Has full control over all platform features, plans, and tenant configurations."
           },
-          "expected": {
-            "title": "Expected Behavior",
-            "items": [
-              "Respect other users and staff",
-              "Use services for legitimate purposes",
-              "Protect confidential information",
-              "Report security vulnerabilities",
-              "Follow community guidelines",
-              "Maintain professional conduct"
-            ]
+          {
+            "title": "Gym Admin",
+            "description": "Manages gyms, memberships, payments, and staff accounts under their organization."
           },
-          "enforcement": "Violations may result in account suspension, termination, or legal action. We reserve the right to investigate and take appropriate action for any suspected violations."
-        }
-      },
-      {
-        "id": "privacy",
-        "title": "Privacy & Data Protection",
-        "icon": "ri-lock-line",
-        "content": {
-          "intro": "Your privacy is important to us. Our data handling practices are governed by our Privacy Policy, which is incorporated into these Terms by reference.",
-          "collection": {
-            "title": "Data Collection",
-            "items": [
-              "Account and profile information",
-              "Usage analytics and performance data",
-              "Communication and support interactions",
-              "Payment and billing information"
-            ]
+          {
+            "title": "Staff",
+            "description": "Performs daily operational activities such as attendance, schedules, and class management."
           },
-          "protection": {
-            "title": "Data Protection",
-            "items": [
-              "Industry-standard encryption",
-              "Regular security audits",
-              "Access controls and monitoring",
-              "GDPR and CCPA compliance"
-            ]
-          },
-          "policyLink": "/privacypolicy"
-        }
-      },
-      {
-        "id": "liability",
-        "title": "Limitation of Liability",
-        "icon": "ri-scales-line",
-        "content": {
-          "intro": "RepSet provides services \"as is\" and \"as available\" without warranties of any kind, either express or implied.",
-          "disclaimers": {
-            "title": "Service Disclaimers",
-            "items": [
-              "No guarantee of uninterrupted service",
-              "No warranty of error-free operation",
-              "No guarantee of specific results",
-              "Third-party integrations may fail",
-              "Data backup is user responsibility"
-            ]
-          },
-          "limits": {
-            "title": "Liability Limits",
-            "items": [
-              "Limited to fees paid in last 12 months",
-              "No liability for indirect damages",
-              "No liability for lost profits",
-              "No liability for business interruption",
-              "User assumes risk of use"
-            ]
-          },
-          "jurisdiction": "Some jurisdictions do not allow limitation of liability for certain damages. In such cases, our liability is limited to the maximum extent permitted by law."
-        }
-      },
-      {
-        "id": "termination",
-        "title": "Termination",
-        "icon": "ri-close-circle-line",
-        "content": {
-          "intro": "Either party may terminate this agreement under certain conditions. Here's what you need to know about termination:",
-          "user": {
-            "title": "User Termination",
-            "description": "You may terminate your account at any time through your account settings or by contacting support.",
-            "terms": [
-              "30-day notice recommended",
-              "Data export available before termination",
-              "Refunds subject to refund policy"
-            ]
-          },
-          "repset": {
-            "title": "RepSet Termination",
-            "description": "We may terminate accounts for violations of these Terms or other legitimate reasons.",
-            "terms": [
-              "Notice provided when possible",
-              "Immediate termination for severe violations",
-              "Data retention per privacy policy"
-            ]
-          },
-          "postTermination": {
-            "title": "Post-Termination",
-            "content": "Upon termination, your access to services will cease immediately. Data may be retained for a limited period as outlined in our Privacy Policy. Certain provisions of these Terms will survive termination."
+          {
+            "title": "Member",
+            "description": "Accesses workouts, class bookings, and personal fitness tracking features."
           }
+        ]
+      }
+    },
+    {
+      "id": "license",
+      "title": "License & Intellectual Property",
+      "icon": "ri-copyright-line",
+      "content": {
+        "intro": "RepSet grants you a limited, non-exclusive, non-transferable license to use the platform in accordance with these Terms.",
+        "clauses": [
+          "You may not copy, modify, reverse-engineer, or distribute any part of RepSet without prior written permission.",
+          "All content, code, and design elements are proprietary to RepSet and protected by applicable intellectual property laws.",
+          "RepSet retains all rights, title, and interest in and to the platform and its services."
+        ]
+      }
+    },
+    {
+      "id": "payments",
+      "title": "Payments, Subscriptions & Billing",
+      "icon": "ri-bank-card-line",
+      "content": {
+        "intro": "RepSet offers subscription-based access for gyms and organizations. Payments are securely processed through Razorpay.",
+        "clauses": [
+          "By subscribing, you authorize RepSet to charge recurring fees as per your selected plan.",
+          "All charges are in INR and include applicable taxes unless stated otherwise.",
+          "Subscriptions renew automatically unless canceled before the next billing date.",
+          "No refunds are issued once a subscription is activated. Refer to the Refund Policy for details."
+        ]
+      }
+    },
+    {
+      "id": "data-privacy",
+      "title": "Data Privacy & Protection",
+      "icon": "ri-shield-keyhole-line",
+      "content": {
+        "intro": "Your use of RepSet is also governed by our Privacy Policy, which outlines how we collect, use, and protect your data.",
+        "clauses": [
+          "We implement encryption, access controls, and audit trails to ensure data security.",
+          "User data will not be shared or sold to third parties except as required for lawful processing or service delivery.",
+          "By using RepSet, you consent to our data practices as detailed in the Privacy Policy."
+        ],
+        "link": {
+          "href": "/privacypolicy",
+          "title": "View the Privacy Policy"
         }
       }
-    ],
-    "navigation": {
-      "prev": {
-        "href": "/refundpolicy",
-        "title": "Refund Policy"
-      },
-      "next": {
-        "href": "/privacypolicy",
-        "title": "Privacy Policy"
+    },
+    {
+      "id": "acceptable-use",
+      "title": "Acceptable Use & Prohibited Conduct",
+      "icon": "ri-shield-cross-line",
+      "content": {
+        "intro": "You agree to use RepSet only for lawful purposes and refrain from any misuse or disruption of services.",
+        "prohibitions": [
+          "Attempting to gain unauthorized access to systems or data",
+          "Uploading malicious code, viruses, or harmful scripts",
+          "Impersonating other users or misrepresenting your affiliation",
+          "Using RepSet for fraudulent or unethical business practices",
+          "Reselling or redistributing RepSet services without authorization"
+        ]
+      }
+    },
+    {
+      "id": "termination",
+      "title": "Termination & Suspension",
+      "icon": "ri-stop-circle-line",
+      "content": {
+        "intro": "RepSet may suspend or terminate your account immediately if we reasonably believe that you have violated these Terms or engaged in unlawful activity.",
+        "clauses": [
+          "Upon termination, your access to the platform will cease immediately.",
+          "All data associated with your account may be deleted as per our retention policy.",
+          "Termination does not relieve you of any outstanding payment obligations."
+        ]
+      }
+    },
+    {
+      "id": "liability",
+      "title": "Limitation of Liability",
+      "icon": "ri-alert-line",
+      "content": {
+        "intro": "To the maximum extent permitted by law, RepSet and its affiliates shall not be liable for any indirect, incidental, or consequential damages arising from your use of the platform.",
+        "clauses": [
+          "RepSet’s total liability for any claim shall not exceed the amount paid for your subscription in the preceding 3 months.",
+          "We are not responsible for any third-party integrations or external links accessed through our platform.",
+          "Use of the platform is at your own risk, and services are provided on an 'as-is' basis."
+        ]
+      }
+    },
+    {
+      "id": "indemnification",
+      "title": "Indemnification",
+      "icon": "ri-hand-coin-line",
+      "content": {
+        "intro": "You agree to indemnify, defend, and hold harmless RepSet, its affiliates, and employees from any claims, damages, or expenses arising from:",
+        "items": [
+          "Your violation of these Terms",
+          "Misuse of the platform or services",
+          "Infringement of intellectual property or third-party rights"
+        ]
+      }
+    },
+    {
+      "id": "governing-law",
+      "title": "Governing Law & Jurisdiction",
+      "icon": "ri-scales-line",
+      "content": {
+        "intro": "These Terms are governed by the laws of India. Any disputes arising hereunder shall be subject to the exclusive jurisdiction of the courts in Bhopal, Madhya Pradesh.",
+        "clauses": [
+          "Users agree to resolve disputes amicably before pursuing legal action.",
+          "RepSet reserves the right to seek injunctive relief for unauthorized use or intellectual property violations."
+        ]
+      }
+    },
+    {
+      "id": "modifications",
+      "title": "Policy Updates & Modifications",
+      "icon": "ri-edit-line",
+      "content": {
+        "intro": "RepSet reserves the right to modify or update these Terms at any time without prior notice. The updated version will be posted on our website with the effective date.",
+        "notifications": [
+          "Email notifications to registered users for significant changes",
+          "In-app alerts within the RepSet dashboard",
+          "Publication of the revision date at the top of this page"
+        ],
+        "notice": "Continued use of RepSet after updates constitutes acceptance of the revised Terms."
+      }
+    },
+    {
+      "id": "contact",
+      "title": "Contact Information",
+      "icon": "ri-mail-line",
+      "content": {
+        "intro": "If you have any questions about these Terms or your rights, contact us at:",
+        "contact": {
+          "email": "repset.onezy@gmail.com",
+          "phone": "+91-6268530480",
+          "hours": "Mon–Fri: 9 AM–6 PM IST"
+        },
+        "links": [
+          {
+            "href": "/privacypolicy",
+            "title": "Privacy Policy",
+            "icon": "ri-shield-line"
+          },
+          {
+            "href": "/refundpolicy",
+            "title": "Refund Policy",
+            "icon": "ri-refund-2-line"
+          },
+          {
+            "href": "/support",
+            "title": "Support Center",
+            "icon": "ri-customer-service-line"
+          }
+        ]
       }
     }
-  },
-  
-"privacypolicy": {
-    "title": "Privacy Policy",
-    "subtitle": "Your privacy is our priority",
-    "icon": "ri-shield-check-line",
-    "lastUpdated": "December 2024",
-    "contactEmail": "privacy@repset.com",
-    "contactLabel": "Contact Privacy Team",
-    "sections": [
-      {
-        "id": "introduction",
-        "title": "Introduction",
-        "icon": "ri-information-line",
-        "content": {
-          "intro": "Welcome to RepSet, the comprehensive gym management platform. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our platform, whether you're a gym owner, staff member, or member.",
-          "description": "We are committed to protecting your privacy and ensuring transparency about our data practices. This policy applies to all users of the RepSet platform and covers all aspects of our data handling procedures.",
-          "principles": {
-            "title": "Key Principles",
-            "items": [
-              "Transparency in data collection and use",
-              "User control over personal information",
-              "Strong security measures and encryption",
-              "Compliance with privacy regulations"
-            ]
-          }
-        }
-      },
-      {
-        "id": "information-collection",
-        "title": "Information We Collect",
-        "icon": "ri-database-line",
-        "content": {
-          "categories": [
-            {
-              "title": "Personal Information",
-              "items": [
-                "Name, email address, phone number",
-                "Profile photos and identification documents",
-                "Payment information and billing details",
-                "Emergency contact information"
-              ]
-            },
-            {
-              "title": "Fitness & Health Data",
-              "items": [
-                "Workout routines and exercise preferences",
-                "Body measurements and fitness goals",
-                "Attendance records and check-in data",
-                "Progress photos and measurements"
-              ]
-            },
-            {
-              "title": "Usage Information",
-              "items": [
-                "Platform usage patterns and preferences",
-                "Device information and IP addresses",
-                "Browser type and operating system",
-                "Cookies and similar tracking technologies"
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "id": "how-we-use",
-        "title": "How We Use Information",
-        "icon": "ri-settings-line",
-        "content": {
-          "categories": [
-            {
-              "title": "Service Provision",
-              "items": [
-                "Account creation and management",
-                "Membership and subscription processing",
-                "Workout tracking and progress monitoring",
-                "Class scheduling and notifications"
-              ]
-            },
-            {
-              "title": "Communication",
-              "items": [
-                "Service updates and announcements",
-                "Customer support and assistance",
-                "Marketing communications (with consent)",
-                "Security alerts and notifications"
-              ]
-            },
-            {
-              "title": "Platform Improvement",
-              "items": [
-                "Analytics and usage insights",
-                "Feature development and testing",
-                "Performance optimization",
-                "Bug fixes and security enhancements"
-              ]
-            },
-            {
-              "title": "Legal Compliance",
-              "items": [
-                "Regulatory compliance requirements",
-                "Legal proceedings and investigations",
-                "Fraud prevention and security",
-                "Terms of service enforcement"
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "id": "information-sharing",
-        "title": "Information Sharing",
-        "icon": "ri-share-line",
-        "content": {
-          "intro": "We do not sell, trade, or rent your personal information to third parties. We may share your information only in the following circumstances:",
-          "circumstances": [
-            {
-              "title": "Within Your Gym",
-              "icon": "ri-building-line",
-              "description": "Information shared with gym staff and trainers as necessary for service provision"
-            },
-            {
-              "title": "Service Providers",
-              "icon": "ri-service-line",
-              "description": "Trusted third-party services that help us operate our platform"
-            },
-            {
-              "title": "Legal Requirements",
-              "icon": "ri-scales-line",
-              "description": "When required by law or to protect our rights and safety"
-            }
-          ]
-        }
-      },
-      {
-        "id": "data-security",
-        "title": "Data Security",
-        "icon": "ri-shield-check-line",
-        "content": {
-          "intro": "We implement comprehensive security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction.",
-          "measures": [
-            {
-              "title": "Encryption",
-              "icon": "ri-lock-line",
-              "description": "End-to-end encryption for all data transmission"
-            },
-            {
-              "title": "Secure Storage",
-              "icon": "ri-server-line",
-              "description": "Industry-standard secure data centers"
-            },
-            {
-              "title": "Access Control",
-              "icon": "ri-eye-line",
-              "description": "Strict access controls and monitoring"
-            }
-          ]
-        }
-      },
-      {
-        "id": "your-rights",
-        "title": "Your Rights",
-        "icon": "ri-user-settings-line",
-        "content": {
-          "intro": "You have several rights regarding your personal information. Here's what you can do:",
-          "rights": [
-            {
-              "title": "Access your data",
-              "icon": "ri-eye-line"
-            },
-            {
-              "title": "Correct inaccuracies",
-              "icon": "ri-edit-line"
-            },
-            {
-              "title": "Export your data",
-              "icon": "ri-download-line"
-            },
-            {
-              "title": "Delete your account",
-              "icon": "ri-delete-bin-line"
-            },
-            {
-              "title": "Restrict processing",
-              "icon": "ri-pause-line"
-            },
-            {
-              "title": "Opt-out of marketing",
-              "icon": "ri-mail-unread-line"
-            }
-          ]
-        }
-      },
-      {
-        "id": "cookies",
-        "title": "Cookies & Tracking",
-        "icon": "ri-pie-chart-line",
-        "content": {
-          "intro": "We use cookies and similar technologies to enhance your experience, analyze usage, and provide personalized content.",
-          "types": [
-            {
-              "title": "Essential",
-              "description": "Required for platform functionality"
-            },
-            {
-              "title": "Analytics",
-              "description": "Help us understand usage patterns"
-            },
-            {
-              "title": "Marketing",
-              "description": "Personalized content and ads"
-            }
-          ]
-        }
-      },
-      {
-        "id": "contact",
-        "title": "Contact Us",
-        "icon": "ri-mail-line",
-        "content": {
-          "intro": "If you have any questions about this Privacy Policy or our data practices, please contact us:",
-          "contact": {
-            "email": "privacy@repset.com",
-            "support": "Available 24/7"
-          },
-          "links": [
-            {
-              "href": "/terms",
-              "title": "Terms & Conditions",
-              "icon": "ri-file-text-line"
-            },
-            {
-              "href": "/refundpolicy",
-              "title": "Refund Policy",
-              "icon": "ri-refund-2-line"
-            },
-            {
-              "href": "/support",
-              "title": "Support Center",
-              "icon": "ri-customer-service-line"
-            }
-          ]
-        }
-      }
-    ],
-    "navigation": {
-      "prev": {
-        "href": "/terms",
-        "title": "Terms & Conditions"
-      },
-      "next": {
-        "href": "/refundpolicy",
-        "title": "Refund Policy"
-      }
-    }
-  },
-  "refundpolicy": {
-    "title": "Refund Policy",
-    "subtitle": "Fair and transparent refund terms",
-    "icon": "ri-refund-2-line",
-    "lastUpdated": "December 2024",
-    "contactEmail": "support@repset.com",
-    "contactLabel": "Contact Support",
-    "sections": [
-      {
-        "id": "overview",
-        "title": "Overview",
-        "icon": "ri-information-line",
-        "content": {
-          "intro": "RepSet is committed to providing exceptional service and ensuring customer satisfaction. Our refund policy is designed to be fair, transparent, and customer-friendly while protecting the interests of all parties involved.",
-          "description": "We understand that circumstances may change, and we want to work with you to find the best solution. This policy applies to all RepSet services, including gym management software, member subscriptions, and additional features.",
-          "principles": {
-            "title": "Key Principles",
-            "items": [
-              "Fair and reasonable refund terms",
-              "Clear communication throughout the process",
-              "Timely processing of approved refunds",
-              "Consideration of individual circumstances"
-            ]
-          }
-        }
-      },
-      {
-        "id": "eligibility",
-        "title": "Refund Eligibility",
-        "icon": "ri-checkbox-circle-line",
-        "content": {
-          "eligible": {
-            "title": "Eligible for Refund",
-            "items": [
-              "Service cancellation within 30 days",
-              "Technical issues preventing service use",
-              "Billing errors or duplicate charges",
-              "Service not delivered as promised",
-              "Account closure due to our error"
-            ]
-          },
-          "notEligible": {
-            "title": "Not Eligible for Refund",
-            "items": [
-              "Services used for more than 30 days",
-              "Violation of terms of service",
-              "Change of mind after extended use",
-              "Third-party integration issues",
-              "Custom development work completed"
-            ]
-          }
-        }
-      },
-      {
-        "id": "process",
-        "title": "Refund Process",
-        "icon": "ri-flow-chart",
-        "content": {
-          "steps": [
-            {
-              "step": 1,
-              "title": "Submit Request",
-              "description": "Contact our support team with your refund request and reason"
-            },
-            {
-              "step": 2,
-              "title": "Review Process",
-              "description": "We review your request within 2-3 business days"
-            },
-            {
-              "step": 3,
-              "title": "Decision Notice",
-              "description": "You receive notification of our decision via email"
-            },
-            {
-              "step": 4,
-              "title": "Refund Processing",
-              "description": "Approved refunds are processed within 5-7 business days"
-            }
-          ],
-          "requirements": {
-            "title": "Required Information",
-            "items": [
-              "Account email address",
-              "Order or subscription ID",
-              "Reason for refund request",
-              "Supporting documentation (if applicable)"
-            ]
-          }
-        }
-      },
-      {
-        "id": "timeline",
-        "title": "Processing Timeline",
-        "icon": "ri-time-line",
-        "content": {
-          "intro": "We strive to process all refund requests as quickly as possible while ensuring thorough review of each case.",
-          "phases": [
-            {
-              "title": "Request Submission",
-              "icon": "ri-mail-send-line",
-              "duration": "Immediate confirmation"
-            },
-            {
-              "title": "Review Process",
-              "icon": "ri-search-line",
-              "duration": "2-3 business days"
-            },
-            {
-              "title": "Refund Processing",
-              "icon": "ri-money-dollar-circle-line",
-              "duration": "5-7 business days"
-            }
-          ]
-        }
-      },
-      {
-        "id": "exceptions",
-        "title": "Special Cases & Exceptions",
-        "icon": "ri-error-warning-line",
-        "content": {
-          "partial": {
-            "title": "Partial Refunds",
-            "description": "In certain circumstances, we may offer partial refunds based on usage and time elapsed:",
-            "items": [
-              "Pro-rated refunds for unused subscription periods",
-              "Partial refunds for services partially delivered",
-              "Adjusted refunds based on usage metrics"
-            ]
-          },
-          "enterprise": {
-            "title": "Enterprise Customers",
-            "description": "Enterprise customers with custom contracts may have different refund terms as specified in their individual agreements. Please refer to your contract or contact your account manager."
-          }
-        }
-      },
-      {
-        "id": "contact",
-        "title": "Contact Information",
-        "icon": "ri-customer-service-2-line",
-        "content": {
-          "contact": {
-            "email": "refunds@repset.com",
-            "phone": "1-800-REPSET-1",
-            "hours": "Mon-Fri: 9AM-6PM EST"
-          },
-          "links": [
-            {
-              "href": "/privacypolicy",
-              "title": "Privacy Policy",
-              "icon": "ri-shield-line"
-            },
-            {
-              "href": "/terms",
-              "title": "Terms & Conditions",
-              "icon": "ri-file-text-line"
-            },
-            {
-              "href": "/support",
-              "title": "Support Center",
-              "icon": "ri-customer-service-line"
-            }
-          ]
-        }
-      },
-      {
-        "id": "modifications",
-        "title": "Policy Modifications",
-        "icon": "ri-edit-line",
-        "content": {
-          "intro": "RepSet reserves the right to modify this refund policy at any time. We will notify users of significant changes through:",
-          "notifications": [
-            "Email notifications to registered users",
-            "In-app notifications and announcements",
-            "Updates posted on our website"
-          ],
-          "notice": "Continued use of RepSet services after policy changes constitutes acceptance of the updated terms. If you disagree with changes, please contact us before the effective date."
-        }
-      },
-      {
-        "id": "disputes",
-        "title": "Dispute Resolution",
-        "icon": "ri-scales-3-line",
-        "content": {
-          "intro": "If you disagree with our refund decision, we offer several options for dispute resolution:",
-          "options": [
-            {
-              "title": "Internal Review",
-              "description": "Request a second review by our senior support team within 30 days of the initial decision.",
-              "duration": "5-7 business days",
-              "icon": "ri-time-line"
-            },
-            {
-              "title": "Mediation",
-              "description": "For complex cases, we offer third-party mediation services to reach a fair resolution.",
-              "feature": "Neutral third party",
-              "icon": "ri-team-line"
-            }
-          ],
-          "commitment": "We are committed to fair resolution and will work with you to find a mutually acceptable solution. Most disputes are resolved through direct communication with our support team."
-        }
-      }
-    ],
-    "navigation": {
-      "prev": {
-        "href": "/privacypolicy",
-        "title": "Privacy Policy"
-      },
-      "next": {
-        "href": "/terms",
-        "title": "Terms & Conditions"
-      }
+  ],
+  "navigation": {
+    "prev": {
+      "href": "/refundpolicy",
+      "title": "Refund Policy"
+    },
+    "next": {
+      "href": "/privacypolicy",
+      "title": "Privacy Policy"
     }
   }
+}
+,
+  
+"privacypolicy": {
+  "title": "Privacy Policy",
+  "subtitle": "Your privacy is our priority",
+  "icon": "ri-shield-check-line",
+  "lastUpdated": "December 2024",
+  "contactEmail": "repset.onezy@gmail.com",
+  "contactLabel": "Contact Privacy Team",
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introduction",
+      "icon": "ri-information-line",
+      "content": {
+        "intro": "Welcome to RepSet (“we,” “our,” or “us”), a gym and fitness management platform designed to empower gyms, staff, and members through digital solutions. This Privacy Policy explains how we collect, use, store, and protect your personal information when you access or use our platform and services.",
+        "description": "By using RepSet, you acknowledge and consent to the data practices described herein. We are committed to maintaining your trust and protecting your privacy in compliance with applicable data protection laws, including the Digital Personal Data Protection Act, 2023 (India) and, where applicable, GDPR.",
+        "principles": {
+          "title": "Key Principles",
+          "items": [
+            "Transparency and fairness in all data practices",
+            "Purpose-limited and consent-based data collection",
+            "Secure handling and restricted data access",
+            "User control, correction, and deletion rights"
+          ]
+        }
+      }
+    },
+    {
+      "id": "information-collection",
+      "title": "Information We Collect",
+      "icon": "ri-database-line",
+      "content": {
+        "categories": [
+          {
+            "title": "Personal Information",
+            "items": [
+              "Full name, email address, and phone number",
+              "Profile photo, identity verification details (if required)",
+              "Billing and payment information processed via Razorpay",
+              "Emergency contact details for gym safety purposes"
+            ]
+          },
+          {
+            "title": "Fitness & Health Data",
+            "items": [
+              "Workout history, schedules, and preferences",
+              "Body composition and measurement data (if provided)",
+              "Attendance logs and performance tracking",
+              "Trainer feedback and goal-setting progress"
+            ]
+          },
+          {
+            "title": "Technical & Usage Data",
+            "items": [
+              "Device identifiers, browser type, and operating system",
+              "IP address, time zone, and login timestamps",
+              "Feature usage analytics and interaction metrics",
+              "Cookies and local storage identifiers for session continuity"
+            ]
+          },
+          {
+            "title": "Communication Data",
+            "items": [
+              "Emails, chat messages, and support interactions",
+              "Notification preferences and delivery records",
+              "Feedback forms and survey responses"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "how-we-use",
+      "title": "How We Use Your Information",
+      "icon": "ri-settings-line",
+      "content": {
+        "categories": [
+          {
+            "title": "Platform Operations",
+            "items": [
+              "Account registration, authentication, and management",
+              "Membership and subscription processing",
+              "Attendance tracking and scheduling services",
+              "Trainer assignments and member communication"
+            ]
+          },
+          {
+            "title": "Platform Enhancement",
+            "items": [
+              "Data-driven improvements and feature updates",
+              "Performance monitoring and error debugging",
+              "Testing new functionalities with anonymized metrics",
+              "AI-based analytics for personalized insights"
+            ]
+          },
+          {
+            "title": "Legal and Regulatory Compliance",
+            "items": [
+              "Identity verification for lawful usage",
+              "Prevention of fraud, abuse, or unauthorized access",
+              "Compliance with tax, billing, and consumer protection laws",
+              "Responding to lawful requests or court orders"
+            ]
+          },
+          {
+            "title": "Marketing & Communication (Optional)",
+            "items": [
+              "Informing users about offers, features, and updates",
+              "Conducting surveys and gathering feedback",
+              "Sending push or email notifications with prior consent",
+              "Users can opt out at any time via dashboard settings"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "information-sharing",
+      "title": "Information Sharing & Disclosure",
+      "icon": "ri-share-line",
+      "content": {
+        "intro": "We do not sell or rent personal data. Information is shared only when necessary for legitimate business operations, legal obligations, or user-requested actions.",
+        "circumstances": [
+          {
+            "title": "Within Your Gym Ecosystem",
+            "icon": "ri-building-line",
+            "description": "Limited sharing between gym admins, staff, and trainers for operational and fitness tracking purposes."
+          },
+          {
+            "title": "Service Providers & Integrations",
+            "icon": "ri-service-line",
+            "description": "Third-party vendors such as Razorpay (payments), Clerk (authentication), UploadThing (storage), and analytics partners strictly under confidentiality agreements."
+          },
+          {
+            "title": "Legal & Safety Obligations",
+            "icon": "ri-scales-line",
+            "description": "Information may be disclosed if required by law, subpoena, or to prevent harm, fraud, or security incidents."
+          },
+          {
+            "title": "Corporate Transactions",
+            "icon": "ri-exchange-line",
+            "description": "In case of merger, acquisition, or restructuring, data may be transferred securely to the new entity with notice to users."
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-security",
+      "title": "Data Security & Protection",
+      "icon": "ri-shield-check-line",
+      "content": {
+        "intro": "We apply industry-standard safeguards to prevent unauthorized access, alteration, or misuse of personal data. Security is integral to our design and operations.",
+        "measures": [
+          {
+            "title": "Encryption & Transport Security",
+            "icon": "ri-lock-line",
+            "description": "All data transmissions are encrypted via HTTPS/TLS and stored securely using AES-256 standards."
+          },
+          {
+            "title": "Infrastructure & Storage",
+            "icon": "ri-server-line",
+            "description": "Data is hosted on secure cloud environments (PostgreSQL, UploadThing) with restricted administrator access."
+          },
+          {
+            "title": "Access Control & Monitoring",
+            "icon": "ri-eye-line",
+            "description": "Role-based permissions and continuous audit logs monitor system activity for anomalies."
+          },
+          {
+            "title": "Breach Response Protocol",
+            "icon": "ri-alert-line",
+            "description": "In the event of a data breach, affected users will be notified within 72 hours as per applicable law."
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-retention",
+      "title": "Data Retention & Deletion",
+      "icon": "ri-timer-line",
+      "content": {
+        "intro": "We retain user data only for as long as necessary to fulfill service obligations or comply with legal and financial requirements.",
+        "clauses": [
+          "Inactive accounts are retained for up to 24 months before permanent deletion.",
+          "Users may request account deletion via the dashboard or by contacting support.",
+          "Upon deletion, residual backups may persist for up to 30 days in secure archives.",
+          "Certain transactional or legal data (e.g., invoices) may be retained for statutory audit purposes."
+        ]
+      }
+    },
+    {
+      "id": "your-rights",
+      "title": "Your Rights & Choices",
+      "icon": "ri-user-settings-line",
+      "content": {
+        "intro": "You have the right to control your personal data and exercise the following rights at any time:",
+        "rights": [
+          {
+            "title": "Access your information",
+            "icon": "ri-eye-line"
+          },
+          {
+            "title": "Request correction or update",
+            "icon": "ri-edit-line"
+          },
+          {
+            "title": "Export or port your data",
+            "icon": "ri-download-line"
+          },
+          {
+            "title": "Request deletion or account closure",
+            "icon": "ri-delete-bin-line"
+          },
+          {
+            "title": "Withdraw consent for processing",
+            "icon": "ri-pause-line"
+          },
+          {
+            "title": "Opt out of marketing communications",
+            "icon": "ri-mail-unread-line"
+          }
+        ],
+        "disclaimer": "Requests are verified and processed within 15 business days in accordance with applicable law."
+      }
+    },
+    {
+      "id": "cookies",
+      "title": "Cookies & Tracking Technologies",
+      "icon": "ri-pie-chart-line",
+      "content": {
+        "intro": "RepSet uses cookies and similar technologies to enable essential functions, analyze performance, and personalize user experience. You may manage your cookie preferences in your browser or within the platform.",
+        "types": [
+          {
+            "title": "Essential Cookies",
+            "description": "Required for authentication, session management, and security."
+          },
+          {
+            "title": "Analytics Cookies",
+            "description": "Used to understand user behavior and improve features through anonymized insights."
+          },
+          {
+            "title": "Marketing Cookies",
+            "description": "Enable relevant promotions or updates based on user preferences."
+          }
+        ]
+      }
+    },
+    {
+      "id": "children",
+      "title": "Children’s Privacy",
+      "icon": "ri-user-smile-line",
+      "content": {
+        "intro": "RepSet is not intended for individuals under the age of 16. We do not knowingly collect data from minors. If a minor’s data is discovered, it will be promptly deleted.",
+        "clauses": [
+          "Gym owners and trainers are responsible for ensuring compliance with age restrictions.",
+          "Parental or guardian consent is required where minors are involved in gym activities."
+        ]
+      }
+    },
+    {
+      "id": "international",
+      "title": "Cross-Border Data Transfers",
+      "icon": "ri-global-line",
+      "content": {
+        "intro": "Your data may be stored or processed in locations outside your country of residence, where data protection laws may differ. RepSet ensures all transfers are compliant with recognized safeguards such as Standard Contractual Clauses (SCCs)."
+      }
+    },
+    {
+      "id": "contact",
+      "title": "Contact Us",
+      "icon": "ri-mail-line",
+      "content": {
+        "intro": "For privacy inquiries, data access requests, or concerns about this Policy, contact us using the details below:",
+        "contact": {
+          "email": "repset.onezy@gmail.com",
+          "phone": "+91-6268530480",
+          "hours": "Mon–Fri: 9 AM–6 PM IST"
+        },
+        "links": [
+          {
+            "href": "/terms",
+            "title": "Terms & Conditions",
+            "icon": "ri-file-text-line"
+          },
+          {
+            "href": "/refundpolicy",
+            "title": "Refund Policy",
+            "icon": "ri-refund-2-line"
+          },
+          {
+            "href": "/support",
+            "title": "Support Center",
+            "icon": "ri-customer-service-line"
+          }
+        ]
+      }
+    },
+    {
+      "id": "updates",
+      "title": "Policy Updates & Notifications",
+      "icon": "ri-edit-line",
+      "content": {
+        "intro": "We may revise this Privacy Policy periodically to reflect operational, legal, or regulatory changes. Updates will be communicated through:",
+        "notifications": [
+          "Email notifications to registered users for material changes",
+          "In-app banners or dashboard notifications",
+          "Publication of the updated policy date on this page"
+        ],
+        "notice": "Your continued use of RepSet services after such updates constitutes acceptance of the revised Policy."
+      }
+    }
+  ],
+  "navigation": {
+    "prev": {
+      "href": "/terms",
+      "title": "Terms & Conditions"
+    },
+    "next": {
+      "href": "/refundpolicy",
+      "title": "Refund Policy"
+    }
+  }
+},
+"refundpolicy": {
+  "title": "Refund & Cancellation Policy",
+  "subtitle": "Legally binding no-refund terms for RepSet services",
+  "icon": "ri-refund-2-line",
+  "lastUpdated": "December 2024",
+  "contactEmail": "repset.onezy@gmail.com",
+  "contactLabel": "Contact Legal & Billing",
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "icon": "ri-information-line",
+      "content": {
+        "intro": "This Refund & Cancellation Policy (“Policy”) governs all payments made to RepSet, its subsidiaries, and affiliated entities. By subscribing to or using RepSet’s services, you acknowledge that you have read, understood, and agreed to the terms herein.",
+        "description": "RepSet provides digital software services delivered instantly upon activation. Because access to digital systems cannot be revoked once provisioned, all payments are strictly non-refundable except where expressly required by law or this Policy.",
+        "principles": {
+          "title": "Core Principles",
+          "items": [
+            "All payments are final and non-refundable after service activation.",
+            "Users are responsible for reviewing plan details and trial options before purchase.",
+            "Refunds or credits will not be provided for partial use, early cancellation, or unused time.",
+            "In the event of duplicate or erroneous transactions, corrective actions—not monetary refunds—may be issued."
+          ]
+        }
+      }
+    },
+    {
+      "id": "eligibility",
+      "title": "Refund Eligibility & Exceptions",
+      "icon": "ri-checkbox-circle-line",
+      "content": {
+        "eligible": {
+          "title": "Limited Eligibility (Exceptional Circumstances)",
+          "items": [
+            "Duplicate billing due to a verified payment gateway malfunction.",
+            "Unauthorized or fraudulent transactions proven and confirmed by Razorpay or our payment processor.",
+            "Service activation failure attributable solely to RepSet’s infrastructure or technical fault, verified by our engineering team."
+          ]
+        },
+        "notEligible": {
+          "title": "Not Eligible for Refund",
+          "items": [
+            "Subscription cancellations after activation or renewal.",
+            "Failure to cancel an auto-renewing subscription before billing date.",
+            "Dissatisfaction arising from features, performance, or user expectations.",
+            "Downtime, maintenance periods, or third-party integration failures.",
+            "Custom implementation or enterprise onboarding fees once work has commenced."
+          ]
+        }
+      }
+    },
+    {
+      "id": "process",
+      "title": "Dispute Resolution & Remediation Process",
+      "icon": "ri-flow-chart",
+      "content": {
+        "intro": "RepSet is committed to resolving billing disputes promptly and lawfully. While refunds are not offered, legitimate payment disputes may result in credits, service extensions, or corrective adjustments at RepSet’s sole discretion.",
+        "steps": [
+          {
+            "step": 1,
+            "title": "Submit a Billing Query",
+            "description": "Email repset.onezy@gmail.com or open a support ticket within seven (7) days of the transaction date, including payment ID and reason for dispute."
+          },
+          {
+            "step": 2,
+            "title": "Verification & Review",
+            "description": "RepSet’s billing and legal teams will coordinate with Razorpay to verify transaction details within five (5) business days."
+          },
+          {
+            "step": 3,
+            "title": "Resolution or Adjustment",
+            "description": "If a duplicate or failed transaction is confirmed, RepSet may issue an account credit or extend subscription time equivalent to the disputed amount. No cash refunds are provided."
+          }
+        ],
+        "requirements": {
+          "title": "Information Required for Review",
+          "items": [
+            "Registered account email address",
+            "Payment or order reference ID",
+            "Detailed description of issue",
+            "Supporting proof such as screenshots or bank statements (if applicable)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "timeline",
+      "title": "Resolution Timeline",
+      "icon": "ri-time-line",
+      "content": {
+        "intro": "RepSet strives to resolve all verified billing issues in a timely and transparent manner.",
+        "phases": [
+          {
+            "title": "Acknowledgment",
+            "icon": "ri-mail-send-line",
+            "duration": "Within 24 hours of receipt"
+          },
+          {
+            "title": "Verification Phase",
+            "icon": "ri-search-line",
+            "duration": "3–5 business days"
+          },
+          {
+            "title": "Final Resolution",
+            "icon": "ri-check-double-line",
+            "duration": "Up to 7 business days depending on payment gateway confirmation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "credits",
+      "title": "Account Credits in Lieu of Refunds",
+      "icon": "ri-money-dollar-circle-line",
+      "content": {
+        "intro": "Where applicable, RepSet may issue account credits or service extensions instead of cash refunds. Such credits:",
+        "points": [
+          "Are non-transferable and must be used within twelve (12) months.",
+          "Cannot be converted into monetary value or withdrawn.",
+          "May be applied automatically to the user’s next invoice or renewal cycle."
+        ],
+        "disclaimer": "Issuance of credits is discretionary and does not establish a precedent for future claims."
+      }
+    },
+    {
+      "id": "termination",
+      "title": "Cancellation & Termination of Services",
+      "icon": "ri-close-circle-line",
+      "content": {
+        "intro": "Users may cancel their subscription at any time through the dashboard. Cancellations take effect at the end of the current billing period.",
+        "clauses": [
+          "No pro-rated or partial refunds are provided for unused days.",
+          "If payment fails or remains outstanding, RepSet may suspend or terminate services without liability.",
+          "Data retention and account reactivation follow RepSet’s general Terms of Service."
+        ]
+      }
+    },
+    {
+      "id": "law",
+      "title": "Compliance with Applicable Laws",
+      "icon": "ri-balance-line",
+      "content": {
+        "intro": "This Policy is governed by and construed in accordance with the laws of India. All disputes arising under or in connection with this Policy shall be subject to the exclusive jurisdiction of the competent courts in Bhopal, Madhya Pradesh, India.",
+        "notes": [
+          "RepSet complies with applicable consumer protection and electronic commerce regulations.",
+          "Nothing in this Policy limits any mandatory statutory rights that cannot be waived under applicable law."
+        ]
+      }
+    },
+    {
+      "id": "contact",
+      "title": "Contact Information",
+      "icon": "ri-customer-service-2-line",
+      "content": {
+        "contact": {
+          "email": "repset.onezy@gmail.com",
+          "phone": "+91-6268530480",
+          "hours": "Mon–Fri: 9 AM–6 PM IST"
+        },
+        "links": [
+          {
+            "href": "/privacypolicy",
+            "title": "Privacy Policy",
+            "icon": "ri-shield-line"
+          },
+          {
+            "href": "/terms",
+            "title": "Terms & Conditions",
+            "icon": "ri-file-text-line"
+          },
+          {
+            "href": "/support",
+            "title": "Support Center",
+            "icon": "ri-customer-service-line"
+          }
+        ]
+      }
+    },
+    {
+      "id": "modifications",
+      "title": "Policy Revisions & Updates",
+      "icon": "ri-edit-line",
+      "content": {
+        "intro": "RepSet reserves the right to revise this Policy at its sole discretion at any time without prior notice. Updated versions will be posted on our official website and become effective immediately unless stated otherwise.",
+        "notifications": [
+          "Email notification to affected account holders for material changes.",
+          "In-app banner or notification within the RepSet dashboard.",
+          "Publication date updated in the Policy header."
+        ],
+        "notice": "Continued use of RepSet services after any update constitutes acknowledgment and acceptance of the revised terms. Users who do not agree must cease use and contact support for account termination."
+      }
+    }
+  ],
+  "navigation": {
+    "prev": {
+      "href": "/privacypolicy",
+      "title": "Privacy Policy"
+    },
+    "next": {
+      "href": "/terms",
+      "title": "Terms & Conditions"
+    }
+  }
+}
+
+
 }
