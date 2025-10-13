@@ -24,11 +24,11 @@ export function GymRegistrationBanner() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const reason = searchParams.get("reason");
-    const message = searchParams.get("message");
-    const currentCount = searchParams.get("currentCount");
-    const limit = searchParams.get("limit");
-    const planName = searchParams.get("planName");
+    const reason = searchParams?.get("reason");
+    const message = searchParams?.get("message");
+    const currentCount = searchParams?.get("currentCount");
+    const limit = searchParams?.get("limit");
+    const planName = searchParams?.get("planName");
 
     if (reason && (reason === "no_subscription" || reason === "gym_limit_exceeded")) {
       setBannerInfo({
@@ -165,7 +165,7 @@ export function GymRegistrationBanner() {
  */
 export function useGymRegistrationBanner() {
   const searchParams = useSearchParams();
-  const reason = searchParams.get("reason");
+  const reason = searchParams?.get("reason");
   
   return {
     shouldShow: reason === "no_subscription" || reason === "gym_limit_exceeded",
