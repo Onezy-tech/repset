@@ -32,7 +32,7 @@ export class CacheWarmingService {
             await this.warmCommonPlatformPermissions();
 
             const duration = Date.now() - startTime;
-            } catch (error) {
+        } catch (error) {
             process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during startup cache warming:', error);
         }
     }
@@ -162,7 +162,7 @@ export class CacheWarmingService {
             });
 
             const activeGymIds = userRoles
-                .filter(role => role.gym.status === 'ACTIVE')
+                .filter(role => role.gym.status === 'ACTIVE' || role.gym.status === 'ON_TRIAL')
                 .map(role => role.gymId);
 
             // Warm frequently accessed permissions
@@ -277,7 +277,7 @@ export class CacheWarmingService {
             await this.refreshHotCache();
 
             const duration = Date.now() - startTime;
-            } catch (error) {
+        } catch (error) {
             process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error during scheduled cache warming:', error);
         }
     }
@@ -312,7 +312,7 @@ export class CacheWarmingService {
     private async warmUpcomingEventsCache(): Promise<void> {
         try {
             // TODO: Re-enable when class model is available
-            } catch (error) {
+        } catch (error) {
             process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error warming upcoming events cache:', error);
         }
     }

@@ -177,9 +177,9 @@ export class PermissionService implements IPermissionService {
                 );
             }
 
-            if (gym.status !== 'ACTIVE') {
+            if (gym.status !== 'ACTIVE' && gym.status !== 'ON_TRIAL') {
                 throw new SecurityError(
-                    `Gym ${gymId} is not active`,
+                    `Gym ${gymId} is not accessible`,
                     ErrorCode.FORBIDDEN,
                     {
                         gymId: gymId,
@@ -317,9 +317,9 @@ export class PermissionService implements IPermissionService {
                 );
             }
 
-            if (gym.status !== 'ACTIVE') {
+            if (gym.status !== 'ACTIVE' && gym.status !== 'ON_TRIAL') {
                 throw new SecurityError(
-                    `Gym ${gymId} is not active`,
+                    `Gym ${gymId} is not accessible`,
                     ErrorCode.FORBIDDEN,
                     {
                         gymId: gymId,
@@ -544,7 +544,7 @@ export class PermissionService implements IPermissionService {
                 gymId: membership.gymId,
                 gymName: membership.gym?.name || 'Unknown Gym',
                 role: toGymRole(membership.role),
-                isActive: membership.gym?.status === 'ACTIVE'
+                isActive: membership.gym?.status === 'ACTIVE' || membership.gym?.status === 'ON_TRIAL'
             }));
         } catch (error) {
             throw new SecurityError("Failed to retrieve user gym memberships"
@@ -679,7 +679,7 @@ export class PermissionService implements IPermissionService {
                 });
 
                 for (const userRole of userRoles) {
-                    if (userRole.gym?.status === 'ACTIVE') {
+                    if (userRole.gym?.status === 'ACTIVE' || userRole.gym?.status === 'ON_TRIAL') {
                         const gymPermissions = await this.getGymPermissions(userId, userRole.gymId);
                         permissions.push(...gymPermissions);
                     }

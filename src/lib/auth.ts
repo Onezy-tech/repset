@@ -236,11 +236,11 @@ export async function verifyUserGymAccess(
       };
     }
 
-    // Verify the gym exists and is active
-    if (!userRole.gym || userRole.gym.status !== "ACTIVE") {
+    // Verify the gym exists and is active or on trial
+    if (!userRole.gym || (userRole.gym.status !== "ACTIVE" && userRole.gym.status !== "ON_TRIAL")) {
       return {
         isAuthorized: false,
-        error: "Gym not active or not found",
+        error: "Gym not accessible or not found",
       };
     }
 
