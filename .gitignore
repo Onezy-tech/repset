@@ -147,7 +147,6 @@ manifest-checksum.txt
 store_icon.png
 
 # Android Project Files
-app/
 build.gradle
 settings.gradle
 gradle.properties
