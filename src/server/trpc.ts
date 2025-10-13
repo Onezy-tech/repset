@@ -23,39 +23,7 @@ import { AuthenticationLogger, authenticationLogger } from "./middleware/authent
 import { createSecurityAwareErrorFormatter, createSecurityMiddlewareFactory } from "./middleware/securityErrorMiddleware";
 import { PermissionService } from "./services/permission/permissionService";
 import { securityAuditor } from "./services/security";
-// Feature guard system has been removed - create simple pass-through guards
-const createSimpleGuard = () => {
-  return async ({ next }: { next: any }) => {
-    return next();
-  };
-};
 
-// Types for feature guard options
-export interface FeatureGuardOptions {
-  featureCode?: string;
-  minimumLevel?: any;
-  resourceType?: string;
-  [key: string]: any;
-}
-
-// Create feature guard function - simplified since feature system was removed
-export const createFeatureGuard = (options: FeatureGuardOptions) => {
-  return createSimpleGuard();
-};
-
-export const featureGuards = {
-  memberMeasurements: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  gymCreation: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  basicAnalytics: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  advancedAnalytics: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  financialReports: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  staffManagement: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  staffPayroll: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  staffAttendance: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  memberManagement: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  memberAnalytics: (options?: FeatureGuardOptions) => createSimpleGuard(),
-  custom: (featureCode: string, options?: FeatureGuardOptions) => createSimpleGuard(),
-};
 
 export interface Context {
   auth: {
@@ -942,9 +910,6 @@ export const superAdminProcedure = protectedProcedure
   .use(requireDashboardContext)
   .use(requireSuperAdminRole);
 
-// Feature-protected procedures
-export const featureProtectedProcedure = (options: FeatureGuardOptions) =>
-  protectedProcedure.use(createFeatureGuard(options));
 
 // Enhanced secure procedure variants with comprehensive validation
 export const secureMemberProcedure = protectedProcedure

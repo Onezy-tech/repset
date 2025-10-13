@@ -12,6 +12,7 @@ export {
   secureMemberProcedure, secureSuperAdminProcedure, staffProcedure, superAdminProcedure
 } from "../trpc";
 
-export { createFeatureGuard, featureGuards, featureProtectedProcedure } from "../trpc";
 export type { Context } from "../trpc";
+
+
 

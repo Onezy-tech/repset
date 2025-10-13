@@ -2,7 +2,6 @@ import { razorpayService } from "@/lib/services/razorpay";
 import { PlatformPlan, PlatformPlanStatus, PrismaClient } from "@prisma/client";
 import { Decimal } from "@prisma/client/runtime/library";
 import { TRPCError } from "@trpc/server";
-import { FeatureManagementService } from "../features/featureManagementService";
 import {
     PlatformPlanError,
     createAuthorizationError,
@@ -249,21 +248,7 @@ export async function createPlatformPlan(
         });
     }
 
-    // Initialize features for the plan if requested (default: true)
-    const shouldInitializeFeatures = input.autoInitializeFeatures !== false;
     let finalPlan = plan;
-
-    if (shouldInitializeFeatures && user) {
-        try {
-            const featureService = new FeatureManagementService(prisma, user.id);
-            await featureService.initializePlanFeatures(plan.id);
-            console.log(`Initialized features for plan: ${plan.id}`);
-        } catch (featureError) {
-            // Log feature initialization error but don't fail plan creation
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to initialize features for plan:', featureError);
-            // Continue without throwing error to avoid failing plan creation
-            }
-    }
 
     // Attempt to create Razorpay plan and update the platform plan
     try {
@@ -295,7 +280,7 @@ export async function createPlatformPlan(
         // Log Razorpay error but don't fail the platform plan creation
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create Razorpay plan:', razorpayError);
         // Continue without throwing error - plan is still created in our database
-        }
+    }
 
     return finalPlan;
 }

@@ -67,7 +67,7 @@ model User {
 
 // System-wide roles for platform-level permissions
 enum Role {
-  SUPERADMIN // Has access to all platform features
+  SUPERADMIN // Has access to all platform
   ADMIN // Can manage gyms and users
   USER // Regular user with basic access
 }
@@ -463,71 +463,22 @@ model Notification {
 
 // Platform-level subscription plans
 model PlatformPlan {
-  id                   String                 @id @default(cuid()) // Unique identifier
-  name                 String // Plan name (e.g., "Basic", "Premium")
-  description          String? // Plan description
-  price                Decimal                @db.Decimal(10, 2) // Cost of the plan
-  duration             Int // Duration in days
-  trialDuration        Int                    @default(0) // Trial period duration in days
-  gymLimit             Int                    @default(1) // Maximum number of gyms allowed
-  tier                 Int                    @default(1) // Plan tier (1=Basic, 2=Pro, 3=Enterprise)
-  razorpayPlanId       String?                @unique // Razorpay plan ID for integration
-  subscriptions        PlatformSubscription[] // Active subscriptions to this plan
-  platformPlanFeatures PlatformPlanFeature[] // Structured feature assignments
-  createdAt            DateTime               @default(now()) // When plan was created
-  updatedAt            DateTime               @updatedAt // Last update time
-  status               PlatformPlanStatus     @default(ACTIVE) // Current plan status
+  id             String                 @id @default(cuid()) // Unique identifier
+  name           String // Plan name (e.g., "Basic", "Premium")
+  description    String? // Plan description
+  price          Decimal                @db.Decimal(10, 2) // Cost of the plan
+  duration       Int // Duration in days
+  trialDuration  Int                    @default(0) // Trial period duration in days
+  gymLimit       Int                    @default(1) // Maximum number of gyms allowed
+  tier           Int                    @default(1) // Plan tier (1=Basic, 2=Pro, 3=Enterprise)
+  razorpayPlanId String?                @unique // Razorpay plan ID for integration
+  subscriptions  PlatformSubscription[] // Active subscriptions to this plan
+  createdAt      DateTime               @default(now()) // When plan was created
+  updatedAt      DateTime               @updatedAt // Last update time
+  status         PlatformPlanStatus     @default(ACTIVE) // Current plan status
 
   @@index([tier])
   @@index([status])
-}
-
-// Feature definitions - defines all available features in the platform
-model FeatureDefinition {
-  id               String   @id @default(cuid()) // Unique identifier
-  code             String   @unique @db.VarChar(100) // Machine-readable feature code
-  name             String   @db.VarChar(200) // Human-readable feature name
-  description      String? // Feature description
-  category         String   @db.VarChar(100) // Feature category (core, analytics, staff, etc.)
-  isCore           Boolean  @default(false) // Whether this is a core feature (always included)
-  requiredPlanTier Int      @default(1) // Minimum plan tier required for this feature
-  metadata         Json? // Additional feature configuration and limits
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  // Relations
-  platformPlanFeatures PlatformPlanFeature[] // Plans that have this feature
-
-  @@index([category])
-  @@index([isCore])
-  @@index([requiredPlanTier])
-}
-
-// Junction table linking platform plans to their allowed features
-model PlatformPlanFeature {
-  id              String            @id @default(cuid())
-  planId          String // Platform plan reference
-  plan            PlatformPlan      @relation(fields: [planId], references: [id], onDelete: Cascade)
-  featureId       String // Feature definition reference
-  feature         FeatureDefinition @relation(fields: [featureId], references: [id], onDelete: Cascade)
-  isEnabled       Boolean           @default(true) // Whether this feature is enabled for this plan
-  permissionLevel PermissionLevel   @default(FULL) // Level of access to this feature
-  limitations     Json? // Feature-specific limitations (e.g., max users, max storage)
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-
-  @@unique([planId, featureId]) // Ensures one entry per plan-feature combination
-  @@index([planId])
-  @@index([featureId])
-  @@index([isEnabled])
-}
-
-// Permission levels for features
-enum PermissionLevel {
-  NONE // No access to this feature
-  READ // Read-only access
-  LIMITED // Limited access with restrictions
-  FULL // Full access to the feature
 }
 
 // Admin's subscription to the platform

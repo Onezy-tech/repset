@@ -7,11 +7,11 @@ import {
   saveHeightAndWeight,
   updateMeasurement
 } from "@/server/services/member/measurementService";
+
 import { ApiResponse } from "@/types/types";
-import { PermissionLevel } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { featureGuards, protectedProcedure, router } from "../../trpc";
+import { protectedProcedure, router } from "../../trpc";
 
 /**
  * Input validation schemas
@@ -84,7 +84,6 @@ export const memberMeasurementsRouter = router({
    * Create a new measurement entry
    */
   create: protectedProcedure
-    .use(featureGuards.memberMeasurements())
     .input(createMeasurementInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -117,7 +116,6 @@ export const memberMeasurementsRouter = router({
    * Get measurements for a member profile
    */
   getMeasurements: protectedProcedure
-    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getMeasurementsInput)
     .query(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -162,7 +160,6 @@ export const memberMeasurementsRouter = router({
    * Get the latest measurement for each type
    */
   getLatest: protectedProcedure
-    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getLatestMeasurementsInput)
     .query(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -200,7 +197,6 @@ export const memberMeasurementsRouter = router({
    * Update a measurement entry
    */
   update: protectedProcedure
-    .use(featureGuards.memberMeasurements())
     .input(updateMeasurementInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -234,7 +230,6 @@ export const memberMeasurementsRouter = router({
    * Delete a measurement entry (soft delete)
    */
   delete: protectedProcedure
-    .use(featureGuards.memberMeasurements())
     .input(deleteMeasurementInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -267,7 +262,6 @@ export const memberMeasurementsRouter = router({
    * Get height and weight measurements
    */
   getHeightWeight: protectedProcedure
-    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(getHeightWeightInput)
     .query(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -300,7 +294,6 @@ export const memberMeasurementsRouter = router({
    * Save height and weight measurements
    */
   saveHeightWeight: protectedProcedure
-    .use(featureGuards.memberMeasurements())
     .input(saveHeightWeightInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -334,7 +327,6 @@ export const memberMeasurementsRouter = router({
    * Create multiple measurements at once (for bulk entry like from measurement form)
    */
   createBulk: protectedProcedure
-    .use(featureGuards.memberMeasurements())
     .input(bulkCreateMeasurementsInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -381,7 +373,6 @@ export const memberMeasurementsRouter = router({
    * Get measurement statistics for dashboard/charts
    */
   getStats: protectedProcedure
-    .use(featureGuards.memberMeasurements({ minimumLevel: PermissionLevel.READ }))
     .input(z.object({
       memberProfileId: z.string().min(1),
       typeCodes: z.array(z.string()).optional(),
