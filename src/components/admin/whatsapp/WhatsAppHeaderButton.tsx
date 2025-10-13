@@ -189,7 +189,6 @@ export default function WhatsAppHeaderButton({
                             "relative",
                             buttonState.bgColor
                         )}
-                        disabled={connectionLoading || credentialsLoading || isManuallyChecking}
                     >
                         <MessageCircle
                             className={cn(
