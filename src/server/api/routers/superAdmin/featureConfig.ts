@@ -6,10 +6,23 @@
  */
 
 import { prisma } from "@/db";
-import { featureConfigService } from "@/server/services/features/featureConfigService";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { router, superAdminProcedure } from "../../trpc";
+// featureConfigService has been removed - create simple replacement
+const featureConfigService = {
+    clearCache: () => { },
+    clearCachePattern: (pattern: string) => { },
+    getAllFeatureTiers: async (featureCode: string) => [] as Array<{
+        tierLevel: number;
+        limitations: any;
+        capabilities: any;
+        restrictions: any;
+        isActive: boolean;
+    }>,
+    getAllPlanTierMappings: async () => [],
+    getAllCoreFeatures: async () => [],
+};
 
 // Input validation schemas
 const featureTierSchema = z.object({
@@ -324,15 +337,6 @@ export const featureConfigRouter = router({
         .mutation(async () => {
             featureConfigService.clearCache();
 
-            // Also clear database cache
-            await prisma.featureAccessCache.deleteMany({
-                where: {
-                    expiresAt: {
-                        lt: new Date(Date.now() + 24 * 60 * 60 * 1000) // Clear all cache entries
-                    }
-                }
-            });
-
             return { success: true, message: "All caches cleared successfully" };
         }),
 
@@ -617,28 +621,10 @@ export const featureConfigRouter = router({
             days: z.number().int().min(1).max(90).default(30)
         }))
         .query(async ({ input }) => {
-            const startDate = new Date(Date.now() - input.days * 24 * 60 * 60 * 1000);
-
-            // Get cache access patterns
-            const cacheStats = await prisma.featureAccessCache.groupBy({
-                by: ['featureCode'],
-                where: {
-                    ...(input.featureCode && { featureCode: input.featureCode }),
-                    createdAt: { gte: startDate }
-                },
-                _count: {
-                    userId: true
-                },
-                orderBy: {
-                    _count: {
-                        userId: 'desc'
-                    }
-                }
-            });
-
+            // Feature access cache has been removed
             return {
-                cacheStats,
-                totalUsers: cacheStats.reduce((sum, stat) => sum + stat._count.userId, 0),
+                cacheStats: [],
+                totalUsers: 0,
                 period: `${input.days} days`
             };
         })

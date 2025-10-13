@@ -97,36 +97,7 @@ export interface ConsolidatedFeatureDefinition {
     updatedAt: Date;
 }
 
-/**
- * Result of consolidated feature access check
- */
-export interface ConsolidatedFeatureAccess {
-    /** Whether the user has access to the feature */
-    hasAccess: boolean;
-    /** Permission level granted */
-    permissionLevel: PermissionLevel;
-    /** Available capabilities for the user's tier */
-    availableCapabilities: string[];
-    /** Restricted capabilities for the user's tier */
-    restrictedCapabilities: string[];
-    /** Current limitations applied */
-    limitations: Record<string, any>;
-    /** Tier information */
-    tierInfo: {
-        /** User's current tier */
-        currentTier: number;
-        /** Required tier for full access */
-        requiredTierForFullAccess: number;
-    };
-    /** Reason for access denial (if applicable) */
-    reason?: string;
-    /** Upgrade information (if access denied) */
-    upgradeRequired?: {
-        currentPlan: string;
-        requiredPlan: string;
-        upgradeUrl: string;
-    };
-}
+
 
 /**
  * Plan feature assignment with consolidated structure

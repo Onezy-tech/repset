@@ -4,7 +4,6 @@ import InviteMemberModal from '@/components/admin/dashboard/modals/InviteMemberM
 import MemberProfile from '@/components/admin/management/members/MemberProfile';
 import MembersDirectory from '@/components/admin/management/members/MembersDirectory';
 import MembersFilters from '@/components/admin/management/members/MembersFilters';
-import { FeatureGate } from '@/components/common/FeatureGate';
 import { api } from '@/trpc';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
@@ -62,24 +61,9 @@ export default function MembersPage() {
   };
 
   return (
-    <FeatureGate 
-      featureCode="ADVANCED_MEMBER_MANAGEMENT" 
-      minimumLevel={PermissionLevel.FULL}
-      fallback={
-        <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-white mb-4">Member Management</h1>
-            <p className="text-gray-400">This feature is not available in your current plan.</p>
-            <button className="mt-4 px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
-                    onClick={() => window.location.href = '/subscription?action=upgrade'}>
-              Upgrade Plan
-            </button>
-          </div>
-        </div>
-      }
-    >
-      <div className="min-h-screen">
-        <div className="container mx-auto px-4 py-8">
+
+    <div className="min-h-screen">
+      <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
           {/* Header */}
           <motion.div
@@ -357,8 +341,8 @@ export default function MembersPage() {
           onClose={() => setShowInviteModal(false)}
           onSuccess={handleInviteSuccess}
         />
-        </div>
       </div>
-    </FeatureGate>
+    </div>
+
   );
 }
