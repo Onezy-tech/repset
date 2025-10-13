@@ -32,39 +32,36 @@ export async function runSubscriptionGymSyncCron(): Promise<void> {
     try {
         const result = await subscriptionGymSyncJob.run();
 
-        if (result.success) {
-            logger.info('[CRON] Subscription-gym sync job completed successfully', {
-                trialExpirationsProcessed: result.trialExpirationsProcessed,
-                subscriptionRenewalsProcessed: result.subscriptionRenewalsProcessed,
-                gymStatusUpdates: result.gymStatusUpdates,
-                totalAdminsProcessed: result.totalAdminsProcessed,
-                duration: result.duration,
-                errors: result.errors.length,
-                startTime: result.startTime,
-                endTime: result.endTime,
-            });
+        // Only log if there were actual changes or errors
+        const hasChanges = result.trialExpirationsProcessed > 0 ||
+            result.subscriptionRenewalsProcessed > 0 ||
+            result.gymStatusUpdates > 0 ||
+            result.errors.length > 0;
 
-            // Log detailed statistics if available
-            if (result.statistics) {
-                logger.info('[CRON] Subscription-gym sync statistics', {
-                    expiredTrials: result.statistics.expiredTrials,
-                    renewedSubscriptions: result.statistics.renewedSubscriptions,
-                    suspendedGyms: result.statistics.suspendedGyms,
-                    reactivatedGyms: result.statistics.reactivatedGyms,
-                    inconsistentStates: result.statistics.inconsistentStates,
+        if (!result.success || hasChanges) {
+            if (result.success) {
+                logger.info('Subscription-gym sync job completed in ' + result.duration + 'ms', {
+                    trialExpirationsProcessed: result.trialExpirationsProcessed,
+                    subscriptionRenewalsProcessed: result.subscriptionRenewalsProcessed,
+                    gymStatusUpdates: result.gymStatusUpdates,
+                    totalAdminsProcessed: result.totalAdminsProcessed,
+                    errors: result.errors.length,
+                    success: result.success,
+                });
+            } else {
+                logger.error('[CRON] Subscription-gym sync job completed with errors', {
+                    errorDetails: {
+                        trialExpirationsProcessed: result.trialExpirationsProcessed,
+                        subscriptionRenewalsProcessed: result.subscriptionRenewalsProcessed,
+                        gymStatusUpdates: result.gymStatusUpdates,
+                        totalAdminsProcessed: result.totalAdminsProcessed,
+                        duration: result.duration,
+                        errors: result.errors,
+                        startTime: result.startTime,
+                        endTime: result.endTime,
+                    }
                 });
             }
-        } else {
-            logger.error('[CRON] Subscription-gym sync job completed with errors', {
-                trialExpirationsProcessed: result.trialExpirationsProcessed,
-                subscriptionRenewalsProcessed: result.subscriptionRenewalsProcessed,
-                gymStatusUpdates: result.gymStatusUpdates,
-                totalAdminsProcessed: result.totalAdminsProcessed,
-                duration: result.duration,
-                errors: result.errors,
-                startTime: result.startTime,
-                endTime: result.endTime,
-            });
         }
 
         // Log performance metrics

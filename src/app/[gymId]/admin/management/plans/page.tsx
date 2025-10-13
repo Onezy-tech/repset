@@ -5,17 +5,15 @@ import Loader from "@/components/ui/Loader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { FeatureGate } from "@/components/common/FeatureGate";
 import { api } from "@/trpc";
 import { GymPlan } from "@/types/types";
 import {
-    CheckCircle2,
-    Clock3,
-    FilePlus,
-    IndianRupee,
-    PlusCircle,
-    ScrollText,
+  CheckCircle2,
+  Clock3,
+  FilePlus,
+  IndianRupee,
+  PlusCircle,
+  ScrollText,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { PermissionLevel } from "@prisma/client";
@@ -32,7 +30,7 @@ function getPointers(plan: GymPlan): string[] {
   // Use the benefits field
   const benefits = (plan as any).benefits as string[] | undefined;
   if (Array.isArray(benefits) && benefits.length) return benefits.filter(Boolean);
-  
+
   // Fallback: parse description text
   const txt = (plan as any).description as string | undefined;
   if (!txt) return [];
@@ -48,8 +46,8 @@ export default function PlansPage() {
     typeof params.gymId === "string"
       ? params.gymId
       : Array.isArray(params.gymId)
-      ? params.gymId[0]
-      : "";
+        ? params.gymId[0]
+        : "";
   const router = useRouter();
 
   const {
@@ -79,23 +77,7 @@ export default function PlansPage() {
   const plans = plansData?.plans ?? [];
 
   return (
-    <FeatureGate 
-      featureCode="CORE_PLAN_MANAGEMENT" 
-      minimumLevel={PermissionLevel.FULL}
-      fallback={
-        <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-white mb-4">Plan Management</h1>
-            <p className="text-gray-400">This feature is not available in your current plan.</p>
-            <button className="mt-4 px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
-                    onClick={() => window.location.href = '/subscription?action=upgrade'}>
-              Upgrade Plan
-            </button>
-          </div>
-        </div>
-      }
-    >
-      <div className="max-w-7xl mx-auto space-y-6 p-4">
+    <div className="max-w-7xl mx-auto space-y-6 p-4">
       {/* Header */}
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-slate-100">Membership Plans</h1>
@@ -173,7 +155,6 @@ export default function PlansPage() {
                     </Badge>
                   </div>
 
-                  <Separator className="bg-slate-200" />
 
                   {/* Pointers preview */}
                   <div className="space-y-2">
@@ -237,7 +218,6 @@ export default function PlansPage() {
           </CardContent>
         </Card>
       )}
-      </div>
-    </FeatureGate>
+    </div>
   );
 }

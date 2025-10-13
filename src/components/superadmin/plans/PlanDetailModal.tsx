@@ -25,11 +25,11 @@ export default function PlanDetailModal({ isOpen, onClose, plan, onDataChange }:
         }
     );
 
-    // Fetch platform plan features
-    const { data: planFeaturesData, isLoading: featuresLoading } = api.superAdmin.features.getPlanFeatures.useQuery(
-        { planId: plan?.id || '' },
-        { enabled: !!plan?.id && isOpen }
-    );
+    // Mock plan features data for now
+    const planFeaturesData = { data: [] };
+    const featuresLoading = false;
+
+
 
     // Early return after all hooks are called
     if (!isOpen || !plan) return null;
@@ -120,7 +120,7 @@ export default function PlanDetailModal({ isOpen, onClose, plan, onDataChange }:
                                         )}
                                     </div>
                                 </div>
-                                
+
                                 {featuresLoading ? (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         {[...Array(6)].map((_, i) => (
@@ -185,7 +185,7 @@ export default function PlanDetailModal({ isOpen, onClose, plan, onDataChange }:
                                                             <p className="text-xs text-gray-400 leading-relaxed line-clamp-2">{planFeature.feature.description || 'No description available'}</p>
                                                         </div>
                                                     </div>
-                                                    
+
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-xs text-gray-500 capitalize">{planFeature.feature.category}</span>
                                                         <div className="flex items-center gap-2">

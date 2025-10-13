@@ -8,10 +8,8 @@ import MemberAnalytics from '@/components/admin/tracking/analytics/MemberAnalyti
 import OperationalAnalytics from '@/components/admin/tracking/analytics/OperationalAnalytics';
 import RevenueAnalytics from '@/components/admin/tracking/analytics/RevenueAnalytics';
 import StaffAnalytics from '@/components/admin/tracking/analytics/StaffAnalytics';
-import { FeatureGate } from '@/components/common/FeatureGate';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
-import { PermissionLevel } from '@prisma/client';
 
 export default function AnalyticsPage() {
   const [dateRange, setDateRange] = useState('30d');
@@ -35,24 +33,9 @@ export default function AnalyticsPage() {
   ];
 
   return (
-    <FeatureGate 
-      featureCode="ADVANCED_ANALYTICS" 
-      minimumLevel={PermissionLevel.READ}
-      fallback={
-        <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-white mb-4">Advanced Analytics</h1>
-            <p className="text-gray-400">This feature is not available in your current plan.</p>
-            <button className="mt-4 px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
-                    onClick={() => window.location.href = '/subscription?action=upgrade'}>
-              Upgrade Plan
-            </button>
-          </div>
-        </div>
-      }
-    >
-      <div>
-        <div className="space-y-6 sm:space-y-8">
+
+    <div>
+      <div className="space-y-6 sm:space-y-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -158,8 +141,8 @@ export default function AnalyticsPage() {
           {activeTab === 'equipment' && <EquipmentAnalytics dateRange={dateRange} />}
           {activeTab === 'classes' && <ClassAnalytics dateRange={dateRange} />}
         </motion.div>
-        </div>
       </div>
-    </FeatureGate>
+    </div>
+
   );
 }

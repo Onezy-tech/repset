@@ -2,12 +2,11 @@
 import { createGym, createMinimalGym } from "@/server/services/gym";
 import { createSubscriptionValidationService } from "@/server/services/platform/subscriptionValidationService";
 import { TRPCError } from "@trpc/server";
-import { featureGuards, protectedProcedure, router } from "../../trpc";
+import { protectedProcedure, router } from "../../trpc";
 import { createGymInput, createMinimalGymInput } from "./gymSchema";
 
 export const createGymRouter = router({
   createMinimal: protectedProcedure
-    .use(featureGuards.gymCreation())
     .input(createMinimalGymInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -121,7 +120,7 @@ export const createGymRouter = router({
 
         // In case of validation service error, we still allow creation but log the issue
         // This ensures the system remains functional even if validation fails
-        }
+      }
 
       const result = await createMinimalGym(
         { prisma: ctx.prisma, user: { id: ctx.user.id } },
@@ -133,7 +132,6 @@ export const createGymRouter = router({
     }),
 
   createGym: protectedProcedure
-    .use(featureGuards.gymCreation())
     .input(createGymInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.user) {
@@ -226,7 +224,7 @@ export const createGymRouter = router({
 
         // In case of validation service error, we still allow creation but log the issue
         // This ensures the system remains functional even if validation fails
-        }
+      }
 
       const result = await createGym(
         { prisma: ctx.prisma, user: { id: ctx.user.id } },

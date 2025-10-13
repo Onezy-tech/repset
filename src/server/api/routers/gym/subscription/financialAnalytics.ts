@@ -1,4 +1,4 @@
-import { adminProcedure, featureGuards, router } from "@/server/api/trpc";
+import { adminProcedure, router } from "@/server/api/trpc";
 import { createFinancialReportingService } from "@/server/services/gym/subscription/financialReportingService";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -128,7 +128,6 @@ export const financialAnalyticsRouter = router({
      * Admin only - returns accurate revenue calculations with discount impact
      */
     getRevenueAnalytics: adminProcedure
-        .use(featureGuards.financialReports())
         .input(getRevenueAnalyticsSchema)
         .query(async ({ ctx, input }) => {
             try {
@@ -161,7 +160,6 @@ export const financialAnalyticsRouter = router({
      * Admin only - shows impact of discounts on total revenue
      */
     getRevenueComparison: adminProcedure
-        .use(featureGuards.financialReports())
         .input(getRevenueComparisonSchema)
         .query(async ({ ctx, input }) => {
             try {
@@ -226,7 +224,6 @@ export const financialAnalyticsRouter = router({
      * Admin only - creates detailed financial report with all analytics
      */
     generateFinancialReport: adminProcedure
-        .use(featureGuards.financialReports())
         .input(generateFinancialReportSchema)
         .mutation(async ({ ctx, input }) => {
             try {

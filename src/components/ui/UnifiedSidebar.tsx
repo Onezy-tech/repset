@@ -25,6 +25,7 @@ import {
   Flag,
   Headphones,
   HeartPulse,
+  Layers,
   LayoutDashboard,
   LineChart,
   Scale,
@@ -41,6 +42,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import GymSwitcherWrapper from "../gym/GymSwitcherWrapper";
 import { SidebarSubscriptionAlert } from "../subscription/SidebarSubscriptionAlert";
+import { FEATURE_FLAGS } from "../../lib/constants";
 
 const logo = "/Logo_No_Bg.png";
 
@@ -300,6 +302,12 @@ export default function UnifiedSidebar({
                 badge: "Beta",
                 isComing: false,
               },
+              ...(FEATURE_FLAGS.enableDragDropFeatureManagement ? [{
+                href: "/superadmin/feature-management",
+                label: "Feature Management",
+                icon: Layers,
+                badge: "New",
+              }] : []),
               {
                 href: "/superadmin/health",
                 label: "System Health",

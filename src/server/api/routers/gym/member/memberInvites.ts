@@ -1,11 +1,11 @@
 // src/server/api/routers/gym/memberInvites.ts
 import { AuthenticationError } from "@/lib/errors";
-import { featureGuards } from "@/server/api/trpc";
 import {
   createMemberInvite,
   deleteMemberInvite,
   getMemberInvites,
 } from "@/server/services/gym";
+
 import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { GymRole } from "@/types/types";
 import { protectedProcedure, router } from "../../../trpc";
@@ -18,7 +18,6 @@ import {
 export const memberInvitesRouter = router({
   // Create a new member invite
   createInvite: protectedProcedure
-    .use(featureGuards.memberManagement())
     .input(createMemberInviteInput)
     .mutation(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -95,7 +94,6 @@ export const memberInvitesRouter = router({
 
   // Get all member invites for a gym
   getInvites: protectedProcedure
-    .use(featureGuards.memberManagement())
     .input(getMemberInvitesInput)
     .query(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -134,7 +132,6 @@ export const memberInvitesRouter = router({
 
   // Delete/revoke a member invite
   deleteInvite: protectedProcedure
-    .use(featureGuards.memberManagement())
     .input(deleteMemberInviteInput)
     .mutation(async ({ ctx, input }) => {
       return await withServiceErrorHandling(

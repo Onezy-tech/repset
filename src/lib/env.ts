@@ -54,6 +54,7 @@ const envSchema = z.object({
     NEXT_PUBLIC_ENABLE_ANALYTICS: z.string().transform(val => val === 'true').default('false'),
     NEXT_PUBLIC_ENABLE_PAYMENTS: z.string().transform(val => val === 'true').default('true'),
     NEXT_PUBLIC_ENABLE_NOTIFICATIONS: z.string().transform(val => val === 'true').default('true'),
+    NEXT_PUBLIC_ENABLE_DRAG_DROP_FEATURES: z.string().transform(val => val === 'true').default('false'),
 });
 
 // Validate environment variables

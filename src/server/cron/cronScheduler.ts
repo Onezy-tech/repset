@@ -32,6 +32,42 @@ import { runDailyMonitoringSummary, runMonitoringCron, runWeeklyMonitoringHealth
 import { runSubscriptionGymSyncCron } from './subscriptionGymSyncCron';
 import { runTrialExpiryCron } from './trialExpiryCron';
 
+// Inline configuration to avoid module resolution issues
+const cronConfig = {
+    enableDebugLogging: process.env.CRON_DEBUG === 'true' || process.env.NODE_ENV === 'development',
+    enableVerboseLogging: process.env.CRON_VERBOSE === 'true',
+    logOnlyChanges: process.env.CRON_LOG_ONLY_CHANGES !== 'false',
+    logJobStart: process.env.CRON_LOG_START === 'true' || process.env.NODE_ENV === 'development',
+    logJobCompletion: process.env.CRON_LOG_COMPLETION !== 'false',
+    maxJobDuration: parseInt(process.env.CRON_MAX_DURATION || '30000'),
+    logSlowJobs: process.env.CRON_LOG_SLOW !== 'false',
+    reducedFrequencyMode: process.env.CRON_REDUCED_FREQUENCY !== 'false' && process.env.NODE_ENV === 'production',
+};
+
+function shouldLogJobResult(config: typeof cronConfig, hasChanges: boolean, hasErrors: boolean, duration: number): boolean {
+    if (hasErrors) return true;
+    if (config.logSlowJobs && duration > config.maxJobDuration) return true;
+    if (config.enableVerboseLogging) return true;
+    if (config.logOnlyChanges) return hasChanges;
+    return config.logJobCompletion;
+}
+
+function getJobSchedules(config: typeof cronConfig) {
+    if (config.reducedFrequencyMode) {
+        return {
+            gymStatusSync: '0 */2 * * *',
+            subscriptionGymSync: '15 */4 * * *',
+            monitoring: '*/30 * * * *',
+        };
+    } else {
+        return {
+            gymStatusSync: '0 * * * *',
+            subscriptionGymSync: '0,30 * * * *',
+            monitoring: '*/15 * * * *',
+        };
+    }
+}
+
 interface CronJobConfig {
     name: string;
     schedule: string;
@@ -59,19 +95,34 @@ class CronScheduler {
      */
     public async initialize(): Promise<void> {
         if (this.isInitialized) {
-            logger.warn('Cron scheduler already initialized');
+            // Only warn in production to avoid spam in development
+            if (process.env.NODE_ENV === 'production') {
+                logger.warn('Cron scheduler already initialized');
+            }
             return;
         }
 
         // Try to load cron module dynamically
         const cronModule = await loadCronModule();
         if (!cronModule) {
-            logger.warn('⏸️  Cron scheduler disabled: node-cron not available');
+            if (process.env.NODE_ENV === 'production') {
+                logger.warn('⏸️  Cron scheduler disabled: node-cron not available');
+            }
             return;
         }
 
         cron = cronModule;
-        logger.info('🚀 Initializing cron scheduler...');
+
+        // Only log initialization in production or when explicitly enabled
+        const shouldLog = process.env.NODE_ENV === 'production' ||
+            process.env.ENABLE_CRON_LOGS === 'true';
+
+        if (shouldLog) {
+            logger.info('🚀 Initializing cron scheduler...');
+        }
+
+        // Get job schedules based on configuration
+        const jobSchedules = getJobSchedules(cronConfig);
 
         // Define all cron jobs with their schedules
         const cronJobs: CronJobConfig[] = [
@@ -91,14 +142,14 @@ class CronScheduler {
             },
             {
                 name: 'gymStatusSync',
-                schedule: '0 * * * *', // Every hour
+                schedule: jobSchedules.gymStatusSync,
                 handler: runGymStatusSyncCron,
                 enabled: true,
                 description: 'Sync gym statuses with subscription states'
             },
             {
                 name: 'subscriptionGymSync',
-                schedule: '0,30 * * * *', // Every 30 minutes
+                schedule: jobSchedules.subscriptionGymSync,
                 handler: runSubscriptionGymSyncCron,
                 enabled: true,
                 description: 'Comprehensive subscription and gym status sync'
@@ -112,7 +163,7 @@ class CronScheduler {
             },
             {
                 name: 'monitoring',
-                schedule: '*/15 * * * *', // Every 15 minutes
+                schedule: jobSchedules.monitoring,
                 handler: runMonitoringCron,
                 enabled: true,
                 description: 'System monitoring and alerting'
@@ -135,46 +186,64 @@ class CronScheduler {
 
         // Schedule each job
         for (const jobConfig of cronJobs) {
-            this.scheduleJob(jobConfig);
+            this.scheduleJob(jobConfig, shouldLog);
         }
 
         this.isInitialized = true;
-        logger.info(`✅ Cron scheduler initialized with ${this.jobs.size} jobs`);
-        this.logScheduledJobs();
+        if (shouldLog) {
+            logger.info(`✅ Cron scheduler initialized with ${this.jobs.size} jobs`);
+            this.logScheduledJobs();
+        }
     }
 
     /**
      * Schedule a single cron job
      */
-    private scheduleJob(config: CronJobConfig): void {
+    private scheduleJob(config: CronJobConfig, shouldLog: boolean = false): void {
         if (!cron) {
-            logger.warn(`⏸️  Cannot schedule job ${config.name}: node-cron not available`);
+            if (shouldLog) {
+                logger.warn(`⏸️  Cannot schedule job ${config.name}: node-cron not available`);
+            }
             return;
         }
 
         if (!config.enabled) {
-            logger.info(`⏸️  Skipping disabled job: ${config.name}`);
+            if (shouldLog) {
+                logger.info(`⏸️  Skipping disabled job: ${config.name}`);
+            }
             return;
         }
 
         try {
             // Validate cron expression
             if (!cron.validate(config.schedule)) {
-                logger.error(`❌ Invalid cron schedule for ${config.name}: ${config.schedule}`);
+                if (shouldLog) {
+                    logger.error(`❌ Invalid cron schedule for ${config.name}: ${config.schedule}`);
+                }
                 return;
             }
 
             // Create the scheduled task
             const task = cron.schedule(config.schedule, async () => {
                 const startTime = Date.now();
-                logger.info(`🔄 Starting cron job: ${config.name}`);
+
+                // Log start based on configuration and environment
+                if (cronConfig.logJobStart && shouldLog) {
+                    logger.info(`🔄 Starting cron job: ${config.name}`);
+                }
 
                 try {
                     await config.handler();
                     const duration = Date.now() - startTime;
-                    logger.info(`✅ Completed cron job: ${config.name} (${duration}ms)`);
+
+                    // Log completion based on configuration and job results
+                    const shouldLogResult = shouldLogJobResult(cronConfig, false, false, duration);
+                    if (shouldLogResult && shouldLog) {
+                        logger.info(`✅ Completed cron job: ${config.name} (${duration}ms)`);
+                    }
                 } catch (error) {
                     const duration = Date.now() - startTime;
+                    // Always log errors regardless of environment
                     logger.error(`❌ Failed cron job: ${config.name} (${duration}ms)`, error);
                 }
             }, {
@@ -187,7 +256,9 @@ class CronScheduler {
             // Start the task
             task.start();
 
-            logger.info(`📅 Scheduled job: ${config.name} (${config.schedule}) - ${config.description}`);
+            if (shouldLog) {
+                logger.info(`📅 Scheduled job: ${config.name} (${config.schedule}) - ${config.description}`);
+            }
 
         } catch (error) {
             logger.error(`❌ Failed to schedule job ${config.name}:`, error);
@@ -328,8 +399,8 @@ class CronScheduler {
         const jobConfigs = [
             { name: 'trialExpiry', schedule: '0 9 * * *', description: 'Daily at 9:00 AM - Trial expiry check' },
             { name: 'inviteExpiration', schedule: '0 2 * * *', description: 'Daily at 2:00 AM - Invite expiration' },
-            { name: 'gymStatusSync', schedule: '0 * * * *', description: 'Every hour - Gym status sync' },
-            { name: 'subscriptionGymSync', schedule: '0,30 * * * *', description: 'Every 30 min - Subscription sync' },
+            { name: 'gymStatusSync', schedule: '0 */2 * * *', description: 'Every 2 hours - Gym status sync' },
+            { name: 'subscriptionGymSync', schedule: '15 */4 * * *', description: 'Every 4 hours - Subscription sync' },
             { name: 'cleanupMaintenance', schedule: '0 3 * * 0', description: 'Weekly Sun 3:00 AM - Cleanup' },
             { name: 'monitoring', schedule: '*/15 * * * *', description: 'Every 15 min - Monitoring' },
             { name: 'dailyMonitoringSummary', schedule: '0 1 * * *', description: 'Daily at 1:00 AM - Summary' },

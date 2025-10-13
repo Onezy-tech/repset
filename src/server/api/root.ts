@@ -10,7 +10,8 @@ import { memberProfileRouter } from "./routers/member/memberProfile";
 import { migrationRouter } from "./routers/migration";
 import { subscriptionGymMonitoringRouter } from "./routers/monitoring/subscriptionGymMonitoring";
 import { openaiRouter } from "./routers/openai";
-import { permissionCheckRouter } from "./routers/permissions/permissionCheck";
+
+
 import { platformRouter } from "./routers/platform";
 import { simpleSupportRouter } from "./routers/simple-support";
 import { superAdminRouter } from "./routers/superAdmin";
@@ -38,7 +39,8 @@ export const appRouter = router({
   edgeCaseRecovery: edgeCaseRecoveryRouter,
   authDebug: authDebugRouter,
 
-  permissions: permissionCheckRouter,
+
+
 });
 
 // export type definition of API

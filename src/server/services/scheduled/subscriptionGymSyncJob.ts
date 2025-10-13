@@ -66,7 +66,7 @@ export class SubscriptionGymSyncJob {
     public async run(): Promise<SubscriptionGymSyncJobResult> {
         if (this.isRunning) {
             const error = 'Subscription-gym sync job is already running';
-            logger.warn(error);
+            // Don't log warning every time - this is expected behavior
             return {
                 success: false,
                 trialExpirationsProcessed: 0,

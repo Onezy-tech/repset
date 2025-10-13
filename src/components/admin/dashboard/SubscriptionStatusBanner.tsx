@@ -98,9 +98,9 @@ export default function SubscriptionStatusBanner() {
         </div>
         <div className="flex items-center gap-3">
           <span className={`px-3 py-1 rounded-full text-sm font-medium ${planTier === 1 ? 'bg-green-500/10 text-green-400' :
-              planTier === 2 ? 'bg-blue-500/10 text-blue-400' :
-                planTier === 3 ? 'bg-purple-500/10 text-purple-400' :
-                  'bg-gray-500/10 text-gray-400'
+            planTier === 2 ? 'bg-blue-500/10 text-blue-400' :
+              planTier === 3 ? 'bg-purple-500/10 text-purple-400' :
+                'bg-gray-500/10 text-gray-400'
             }`}>
             Tier {planTier}
           </span>

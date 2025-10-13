@@ -1,5 +1,5 @@
 import { AuthenticationError } from "@/lib/errors";
-import { featureGuards } from "@/server/api/trpc";
+
 import { getStaff } from "@/server/services/gym/staff/getStaff";
 import { getStaffById } from "@/server/services/gym/staff/getStaffById";
 import { protectedProcedure, router } from "@/server/trpc";
@@ -21,7 +21,6 @@ const getStaffInput = z.object({
 export const gymStaffRouter = router({
   // Get all staff for a gym
   getStaff: protectedProcedure
-    .use(featureGuards.staffManagement())
     .input(getStaffInput)
     .query(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -65,7 +64,6 @@ export const gymStaffRouter = router({
 
   // Get individual staff member details
   getStaffById: protectedProcedure
-    .use(featureGuards.staffManagement())
     .input(z.object({ staffId: z.string() }))
     .query(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -95,7 +93,6 @@ export const gymStaffRouter = router({
 
   // Get staff statistics for a gym
   getStaffStats: protectedProcedure
-    .use(featureGuards.staffManagement())
     .input(z.object({ gymId: z.string() }))
     .query(async ({ ctx, input }) => {
       return await withServiceErrorHandling(

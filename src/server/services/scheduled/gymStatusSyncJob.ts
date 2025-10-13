@@ -40,7 +40,7 @@ export class GymStatusSyncJob {
     public async run(): Promise<GymStatusSyncJobResult> {
         if (this.isRunning) {
             const error = 'Gym status sync job is already running';
-            logger.warn(error);
+            // Don't log warning every time - this is expected behavior
             return {
                 success: false,
                 processedSubscriptions: 0,
@@ -58,7 +58,11 @@ export class GymStatusSyncJob {
         const startTime = new Date();
 
         try {
-            logger.info(`Starting gym status sync job at ${startTime.toISOString()}`);
+            // Only log start in debug mode or if CRON_DEBUG is enabled
+            const shouldLogDebug = process.env.CRON_DEBUG === 'true' || process.env.NODE_ENV === 'development';
+            if (shouldLogDebug) {
+                logger.info(`Starting gym status sync job at ${startTime.toISOString()}`);
+            }
 
             const gymStatusService = createGymStatusManagementService(prisma);
             const result: GymStatusSyncJobResult = {
@@ -74,7 +78,7 @@ export class GymStatusSyncJob {
             };
 
             // Step 1: Check and update expired subscriptions
-            logger.info('Checking for expired subscriptions...');
+            // Reduced logging - only log start if debug mode or if it's been a while
             const expiredResult = await gymStatusService.checkAndUpdateExpiredSubscriptions();
 
             result.processedSubscriptions = expiredResult.processedSubscriptions;
@@ -86,16 +90,23 @@ export class GymStatusSyncJob {
                 result.success = false;
             }
 
-            logger.info('Expired subscription check completed', {
-                processedSubscriptions: expiredResult.processedSubscriptions,
-                expiredSubscriptions: expiredResult.expiredSubscriptions,
-                updatedGyms: expiredResult.updatedGyms,
-                errors: expiredResult.errors.length,
-            });
+            // Only log if there were actual changes or errors
+            if (expiredResult.expiredSubscriptions > 0 || expiredResult.errors.length > 0) {
+                logger.info('Expired subscription check completed', {
+                    processedSubscriptions: expiredResult.processedSubscriptions,
+                    expiredSubscriptions: expiredResult.expiredSubscriptions,
+                    updatedGyms: expiredResult.updatedGyms,
+                    errors: expiredResult.errors.length,
+                });
+            }
 
             // Step 2: Sync gym statuses for admins with inconsistent states
-            logger.info('Syncing gym statuses for consistency...');
+            // Only log if there are inconsistent admins to process
             const inconsistentAdmins = await this.findInconsistentGymStatuses();
+
+            if (inconsistentAdmins.length > 0) {
+                logger.info('Syncing gym statuses for consistency...', { count: inconsistentAdmins.length });
+            }
 
             for (const adminProfileId of inconsistentAdmins) {
                 try {
@@ -108,11 +119,14 @@ export class GymStatusSyncJob {
                         result.success = false;
                     }
 
-                    logger.info('Synced gym status for admin', {
-                        adminProfileId,
-                        updatedGyms: syncResult.updatedGyms,
-                        success: syncResult.success,
-                    });
+                    // Only log individual admin syncs if there were updates or errors
+                    if (syncResult.updatedGyms > 0 || !syncResult.success) {
+                        logger.info('Synced gym status for admin', {
+                            adminProfileId,
+                            updatedGyms: syncResult.updatedGyms,
+                            success: syncResult.success,
+                        });
+                    }
 
                 } catch (error) {
                     const errorMessage = `Failed to sync gym status for admin ${adminProfileId}: ${error instanceof Error ? error.message : 'Unknown error'}`;
@@ -126,14 +140,17 @@ export class GymStatusSyncJob {
             result.duration = endTime.getTime() - startTime.getTime();
             result.endTime = endTime.toISOString();
 
-            logger.info(`Gym status sync job completed in ${result.duration}ms`, {
-                processedSubscriptions: result.processedSubscriptions,
-                expiredSubscriptions: result.expiredSubscriptions,
-                updatedGyms: result.updatedGyms,
-                syncedAdmins: result.syncedAdmins,
-                errors: result.errors.length,
-                success: result.success,
-            });
+            // Only log completion if there were actual changes or errors
+            if (result.expiredSubscriptions > 0 || result.updatedGyms > 0 || result.errors.length > 0) {
+                logger.info(`Gym status sync job completed in ${result.duration}ms`, {
+                    processedSubscriptions: result.processedSubscriptions,
+                    expiredSubscriptions: result.expiredSubscriptions,
+                    updatedGyms: result.updatedGyms,
+                    syncedAdmins: result.syncedAdmins,
+                    errors: result.errors.length,
+                    success: result.success,
+                });
+            }
 
             return result;
 
@@ -193,10 +210,13 @@ export class GymStatusSyncJob {
 
             const adminIds = inconsistentCases.map(row => row.adminProfileId);
 
-            logger.info('Found potentially inconsistent gym statuses', {
-                count: adminIds.length,
-                adminIds: adminIds.slice(0, 10), // Log first 10 for debugging
-            });
+            // Only log if there are inconsistent statuses found
+            if (adminIds.length > 0) {
+                logger.info('Found potentially inconsistent gym statuses', {
+                    count: adminIds.length,
+                    adminIds: adminIds.slice(0, 5), // Log first 5 for debugging (reduced)
+                });
+            }
 
             return adminIds;
 

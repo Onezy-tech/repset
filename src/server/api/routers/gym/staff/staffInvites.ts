@@ -1,5 +1,5 @@
 import { AuthenticationError } from "@/lib/errors";
-import { featureGuards } from "@/server/api/trpc";
+
 import {
   createStaffInvite,
   deleteStaffInvite,
@@ -20,7 +20,6 @@ import {
 export const staffInvitesRouter = router({
   // Comprehensive staff invite endpoint
   createStaffInvite: protectedProcedure
-    .use(featureGuards.staffManagement())
     .input(createStaffInviteInput)
     .mutation(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -54,7 +53,6 @@ export const staffInvitesRouter = router({
     }),
 
   getInvites: protectedProcedure
-    .use(featureGuards.staffManagement())
     .input(getStaffInvitesInput)
     .query(async ({ ctx, input }) => {
       return await withServiceErrorHandling(
@@ -88,7 +86,6 @@ export const staffInvitesRouter = router({
     }),
 
   deleteInvite: protectedProcedure
-    .use(featureGuards.staffManagement())
     .input(deleteStaffInviteInput)
     .mutation(async ({ ctx, input }) => {
       return await withServiceErrorHandling(

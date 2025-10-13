@@ -284,6 +284,7 @@ export const FEATURE_FLAGS = {
   enablePayments: process.env.NEXT_PUBLIC_ENABLE_PAYMENTS === 'true',
   enableNotifications: process.env.NEXT_PUBLIC_ENABLE_NOTIFICATIONS === 'true',
   enableBetaFeatures: process.env.NODE_ENV === 'development',
+  enableDragDropFeatureManagement: process.env.NEXT_PUBLIC_ENABLE_DRAG_DROP_FEATURES === 'true' || process.env.NODE_ENV === 'development',
 } as const;
 
 // External Service URLs
