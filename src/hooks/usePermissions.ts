@@ -173,38 +173,40 @@ export function useCommonPermissions(): CommonPermissions {
  * Hook for accessing plan features data
  */
 export function usePlanFeatures(planId?: string): PlanFeaturesData {
-    const planFeaturesQuery = api.plans.getFeatures.useQuery(
-        { planId: planId ?? "" },
-        {
-            enabled: !!planId,
-            retry: false,
-        }
-    );
-
     return useMemo(() => {
-        const isLoading = planFeaturesQuery.isLoading;
-        const error = planFeaturesQuery.error?.message;
-
-        if (isLoading) {
-            return {
-                data: [],
-                isLoading: true,
-            };
-        }
-
-        if (error) {
-            return {
-                data: [],
-                isLoading: false,
-                error,
-            };
-        }
+        // Mock plan features data for now
+        const mockFeatures: PlanFeature[] = [
+            {
+                id: "member_management",
+                name: "Member Management",
+                description: "Manage gym members, profiles, and memberships",
+                category: "Core",
+                enabled: true,
+                tier: 1,
+            },
+            {
+                id: "staff_management",
+                name: "Staff Management",
+                description: "Manage staff members, roles, and permissions",
+                category: "Management",
+                enabled: planId !== "plan_free",
+                tier: 2,
+            },
+            {
+                id: "advanced_analytics",
+                name: "Advanced Analytics",
+                description: "Detailed reports and analytics dashboard",
+                category: "Analytics",
+                enabled: planId === "plan_premium",
+                tier: 3,
+            },
+        ];
 
         return {
-            data: planFeaturesQuery.data ?? [],
+            data: mockFeatures,
             isLoading: false,
         };
-    }, [planFeaturesQuery.isLoading, planFeaturesQuery.error, planFeaturesQuery.data]);
+    }, [planId]);
 }
 
 /**
@@ -213,36 +215,21 @@ export function usePlanFeatures(planId?: string): PlanFeaturesData {
 export function useFeatureAccess(featureName: string, gymId?: string) {
     const { user, isLoaded } = useUser();
 
-    const featureAccessQuery = api.user.checkFeatureAccess.useQuery(
-        { featureName, gymId },
-        {
-            enabled: isLoaded && !!user && !!featureName,
-            retry: false,
-        }
-    );
-
     return useMemo(() => {
-        if (!isLoaded || featureAccessQuery.isLoading) {
+        if (!isLoaded) {
             return {
                 hasAccess: false,
                 isLoading: true,
             };
         }
 
-        if (featureAccessQuery.error) {
-            return {
-                hasAccess: false,
-                isLoading: false,
-                error: featureAccessQuery.error.message,
-            };
-        }
-
+        // Mock feature access - allow all features for now
         return {
-            hasAccess: featureAccessQuery.data?.hasAccess ?? false,
+            hasAccess: true,
             isLoading: false,
-            reason: featureAccessQuery.data?.reason,
+            reason: "Access granted",
         };
-    }, [isLoaded, featureAccessQuery.isLoading, featureAccessQuery.error, featureAccessQuery.data]);
+    }, [isLoaded, featureName, gymId]);
 }
 
 /**
@@ -251,33 +238,23 @@ export function useFeatureAccess(featureName: string, gymId?: string) {
 export function useBulkPermissions(permissions: string[], gymId?: string) {
     const { user, isLoaded } = useUser();
 
-    const bulkPermissionsQuery = api.user.checkBulkPermissions.useQuery(
-        { permissions, gymId },
-        {
-            enabled: isLoaded && !!user && permissions.length > 0,
-            retry: false,
-        }
-    );
-
     return useMemo(() => {
-        if (!isLoaded || bulkPermissionsQuery.isLoading) {
+        if (!isLoaded) {
             return {
                 permissions: {},
                 isLoading: true,
             };
         }
 
-        if (bulkPermissionsQuery.error) {
-            return {
-                permissions: {},
-                isLoading: false,
-                error: bulkPermissionsQuery.error.message,
-            };
+        // Mock bulk permissions - allow all permissions for now
+        const mockPermissions: Record<string, boolean> = {};
+        for (const permission of permissions) {
+            mockPermissions[permission] = true;
         }
 
         return {
-            permissions: bulkPermissionsQuery.data ?? {},
+            permissions: mockPermissions,
             isLoading: false,
         };
-    }, [isLoaded, bulkPermissionsQuery.isLoading, bulkPermissionsQuery.error, bulkPermissionsQuery.data]);
+    }, [isLoaded, permissions, gymId]);
 }

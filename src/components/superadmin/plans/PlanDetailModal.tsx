@@ -25,14 +25,9 @@ export default function PlanDetailModal({ isOpen, onClose, plan, onDataChange }:
         }
     );
 
-    const { data: planFeaturesData, isLoading: featuresLoading } = api.plans.getFeatures.useQuery(
-        {
-            planId: plan?.id || ''
-        },
-        {
-            enabled: !!plan?.id && isOpen
-        }
-    );
+    // Mock plan features data for now
+    const planFeaturesData = { data: [] };
+    const featuresLoading = false;
 
 
 

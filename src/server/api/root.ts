@@ -10,7 +10,7 @@ import { memberProfileRouter } from "./routers/member/memberProfile";
 import { migrationRouter } from "./routers/migration";
 import { subscriptionGymMonitoringRouter } from "./routers/monitoring/subscriptionGymMonitoring";
 import { openaiRouter } from "./routers/openai";
-import { planFeaturesRouter } from "./routers/plans/features";
+
 
 import { platformRouter } from "./routers/platform";
 import { simpleSupportRouter } from "./routers/simple-support";
@@ -38,7 +38,7 @@ export const appRouter = router({
   subscriptionGymMonitoring: subscriptionGymMonitoringRouter,
   edgeCaseRecovery: edgeCaseRecoveryRouter,
   authDebug: authDebugRouter,
-  plans: planFeaturesRouter,
+
 
 
 });
