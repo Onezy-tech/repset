@@ -5,6 +5,33 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 // Input validation schemas
+// Enhanced validation schemas for consolidated features
+const tierLimitationSchema = z.object({
+  maxMembers: z.number().optional(),
+  maxStaff: z.number().optional(),
+  maxLocations: z.number().optional(),
+  features: z.array(z.string()),
+  restrictions: z.array(z.string())
+});
+
+const capabilityDefinitionSchema = z.object({
+  requiredTier: z.number().int().min(1).max(10),
+  description: z.string().min(1),
+  dependsOn: z.array(z.string()).optional(),
+  isDefault: z.boolean().optional()
+});
+
+const consolidatedFeatureMetadataSchema = z.object({
+  tierLimitations: z.record(z.string(), tierLimitationSchema),
+  capabilities: z.record(z.string(), capabilityDefinitionSchema),
+  config: z.object({
+    supportsMultiTenant: z.boolean().optional(),
+    defaultPermissionLevel: z.string().optional(),
+    category: z.string().optional(),
+    requiresIntegration: z.boolean().optional()
+  }).optional()
+});
+
 const createFeatureDefinitionSchema = z.object({
   code: z.string().min(1).max(100).regex(/^[A-Z][A-Z0-9_]*$/, "Code must be uppercase with underscores"),
   name: z.string().min(1).max(200),
@@ -12,7 +39,7 @@ const createFeatureDefinitionSchema = z.object({
   category: z.string().min(1).max(100),
   isCore: z.boolean().default(false),
   requiredPlanTier: z.number().int().min(1).max(10).default(1),
-  metadata: z.any().optional()
+  metadata: consolidatedFeatureMetadataSchema.optional()
 });
 
 const updateFeatureDefinitionSchema = z.object({
@@ -23,7 +50,7 @@ const updateFeatureDefinitionSchema = z.object({
   category: z.string().min(1).max(100).optional(),
   isCore: z.boolean().optional(),
   requiredPlanTier: z.number().int().min(1).max(10).optional(),
-  metadata: z.any().optional()
+  metadata: consolidatedFeatureMetadataSchema.optional()
 });
 
 const assignFeatureToPlanSchema = z.object({
@@ -570,6 +597,41 @@ export const featureManagementRouter = router({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to validate feature assignment",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Get consolidated feature by code
+   * Superadmin only - retrieves a consolidated feature with its metadata and plan assignments
+   */
+  getConsolidatedFeatureByCode: superAdminProcedure
+    .input(z.object({ code: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      try {
+        const service = createFeatureManagementService(createServiceContext(ctx));
+        const feature = await service.getConsolidatedFeatureByCode(input.code);
+
+        if (!feature) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Consolidated feature not found"
+          });
+        }
+
+        return {
+          success: true,
+          data: feature,
+          message: "Consolidated feature retrieved successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to retrieve consolidated feature",
           cause: error
         });
       }

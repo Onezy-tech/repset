@@ -10,7 +10,38 @@ export interface CreateFeatureDefinitionInput {
   category: string;
   isCore?: boolean;
   requiredPlanTier?: number;
-  metadata?: any;
+  metadata?: any; // Use any for Prisma JSON compatibility
+}
+
+// Enhanced metadata structure for consolidated features
+export interface ConsolidatedFeatureMetadata {
+  tierLimitations: Record<string, TierLimitation>; // Use string keys for JSON compatibility
+  capabilities: Record<string, CapabilityDefinition>;
+  config?: FeatureConfig;
+}
+
+export interface TierLimitation {
+  maxMembers?: number;
+  maxStaff?: number;
+  maxLocations?: number;
+  features: string[];
+  restrictions: string[];
+}
+
+export interface CapabilityDefinition {
+  requiredTier: number;
+  description: string;
+  dependsOn?: string[];
+  isDefault?: boolean;
+}
+
+
+
+export interface FeatureConfig {
+  supportsMultiTenant?: boolean;
+  defaultPermissionLevel?: string;
+  category?: string;
+  requiresIntegration?: boolean;
 }
 
 export interface UpdateFeatureDefinitionInput {
@@ -21,7 +52,7 @@ export interface UpdateFeatureDefinitionInput {
   category?: string;
   isCore?: boolean;
   requiredPlanTier?: number;
-  metadata?: any;
+  metadata?: any; // Use any for Prisma JSON compatibility
 }
 
 export interface AssignFeatureToPlanInput {
@@ -77,7 +108,7 @@ export class FeatureManagementService {
   ) { }
 
   /**
-   * Create a new feature definition
+   * Create a new consolidated feature definition
    */
   async createFeatureDefinition(input: CreateFeatureDefinitionInput) {
     // Validate user is superadmin
@@ -95,6 +126,34 @@ export class FeatureManagementService {
       });
     }
 
+    // Validate consolidated feature metadata structure
+    if (input.metadata) {
+      this.validateConsolidatedMetadata(input.metadata);
+    }
+
+    // Create default consolidated metadata if not provided
+    const defaultMetadata = input.metadata || {
+      tierLimitations: {
+        "1": {
+          features: ["basic_functionality"],
+          restrictions: []
+        }
+      },
+      capabilities: {
+        "basic_functionality": {
+          requiredTier: 1,
+          description: "Basic feature functionality",
+          isDefault: true
+        }
+      },
+      config: {
+        supportsMultiTenant: true,
+        defaultPermissionLevel: "FULL",
+        category: input.category,
+        requiresIntegration: false
+      }
+    };
+
     return this.prisma.featureDefinition.create({
       data: {
         code: input.code,
@@ -103,13 +162,13 @@ export class FeatureManagementService {
         category: input.category,
         isCore: input.isCore || false,
         requiredPlanTier: input.requiredPlanTier || 1,
-        metadata: input.metadata || {}
+        metadata: defaultMetadata
       }
     });
   }
 
   /**
-   * Update an existing feature definition
+   * Update an existing consolidated feature definition
    */
   async updateFeatureDefinition(input: UpdateFeatureDefinitionInput) {
     await this.validateSuperAdminAccess();
@@ -131,6 +190,11 @@ export class FeatureManagementService {
           message: "Feature with this code already exists"
         });
       }
+    }
+
+    // Validate consolidated metadata if provided
+    if (updateData.metadata) {
+      this.validateConsolidatedMetadata(updateData.metadata);
     }
 
     return this.prisma.featureDefinition.update({
@@ -208,7 +272,7 @@ export class FeatureManagementService {
   }
 
   /**
-   * Assign a feature to a platform plan
+   * Assign a consolidated feature to a platform plan with tier-based limitations
    */
   async assignFeatureToPlan(input: AssignFeatureToPlanInput) {
     await this.validateSuperAdminAccess();
@@ -245,6 +309,15 @@ export class FeatureManagementService {
       });
     }
 
+    // Generate tier-based limitations from feature metadata
+    const tierBasedLimitations = this.generateTierBasedLimitations(feature, plan.tier);
+
+    // Merge with any custom limitations provided
+    const finalLimitations = {
+      ...tierBasedLimitations,
+      ...(input.limitations || {})
+    };
+
     // Upsert the plan feature assignment
     const result = await this.prisma.platformPlanFeature.upsert({
       where: {
@@ -258,12 +331,12 @@ export class FeatureManagementService {
         featureId: input.featureId,
         isEnabled: input.isEnabled !== undefined ? input.isEnabled : true,
         permissionLevel: input.permissionLevel || PermissionLevel.FULL,
-        limitations: input.limitations || {}
+        limitations: finalLimitations
       },
       update: {
         isEnabled: input.isEnabled !== undefined ? input.isEnabled : true,
         permissionLevel: input.permissionLevel || PermissionLevel.FULL,
-        limitations: input.limitations || {}
+        limitations: finalLimitations
       },
       include: {
         feature: true,
@@ -281,7 +354,7 @@ export class FeatureManagementService {
       data: {
         featureId: input.featureId,
         planId: input.planId,
-        operation: 'feature_assignment',
+        operation: 'consolidated_feature_assignment'
       }
     });
 
@@ -449,7 +522,7 @@ export class FeatureManagementService {
   }
 
   /**
-   * Initialize features for a new platform plan based on its tier
+   * Initialize consolidated features for a new platform plan based on its tier
    */
   async initializePlanFeatures(planId: string) {
     await this.validateSuperAdminAccess();
@@ -465,7 +538,7 @@ export class FeatureManagementService {
       });
     }
 
-    // Get all features that are available for this plan tier
+    // Get all consolidated features that are available for this plan tier
     const availableFeatures = await this.prisma.featureDefinition.findMany({
       where: {
         requiredPlanTier: {
@@ -474,7 +547,7 @@ export class FeatureManagementService {
       }
     });
 
-    // Create feature assignments for all available features
+    // Create feature assignments for all available consolidated features
     const featureAssignments = availableFeatures.map(feature => {
       // Determine permission level based on feature type and plan tier
       let permissionLevel: PermissionLevel;
@@ -490,21 +563,15 @@ export class FeatureManagementService {
         permissionLevel = PermissionLevel.READ;
       }
 
-      // Apply feature limitations based on plan tier and metadata
-      let limitations = {};
-      if (feature.metadata && typeof feature.metadata === 'object') {
-        const metadata = feature.metadata as any;
-        if (metadata.limitations && metadata.limitations[plan.tier]) {
-          limitations = metadata.limitations[plan.tier];
-        }
-      }
+      // Generate tier-based limitations from consolidated feature metadata
+      const tierBasedLimitations = this.generateTierBasedLimitations(feature, plan.tier);
 
       return {
         planId: planId,
         featureId: feature.id,
         isEnabled: feature.isCore || plan.tier >= feature.requiredPlanTier,
         permissionLevel,
-        limitations
+        limitations: tierBasedLimitations
       };
     });
 
@@ -1112,6 +1179,135 @@ export class FeatureManagementService {
     // Sort by potential revenue descending
     return opportunities.sort((a, b) => b.potentialRevenue - a.potentialRevenue);
   }
+
+  /**
+   * Validate consolidated feature metadata structure
+   */
+  private validateConsolidatedMetadata(metadata: any) {
+    if (!metadata.tierLimitations || typeof metadata.tierLimitations !== 'object') {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Consolidated features must have tierLimitations in metadata"
+      });
+    }
+
+    if (!metadata.capabilities || typeof metadata.capabilities !== 'object') {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Consolidated features must have capabilities in metadata"
+      });
+    }
+
+    // Validate that each tier limitation has required fields
+    for (const [tier, limitation] of Object.entries(metadata.tierLimitations)) {
+      const limitationObj = limitation as any;
+      if (!limitationObj.features || !Array.isArray(limitationObj.features)) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `Tier ${tier} must have features array in tierLimitations`
+        });
+      }
+
+      if (!limitationObj.restrictions || !Array.isArray(limitationObj.restrictions)) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `Tier ${tier} must have restrictions array in tierLimitations`
+        });
+      }
+    }
+
+    // Validate that each capability has required fields
+    for (const [capabilityName, capability] of Object.entries(metadata.capabilities)) {
+      const capabilityObj = capability as any;
+      if (typeof capabilityObj.requiredTier !== 'number') {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `Capability ${capabilityName} must have requiredTier number`
+        });
+      }
+
+      if (!capabilityObj.description || typeof capabilityObj.description !== 'string') {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `Capability ${capabilityName} must have description string`
+        });
+      }
+    }
+  }
+
+  /**
+   * Generate tier-based limitations from consolidated feature metadata
+   */
+  private generateTierBasedLimitations(feature: any, planTier: number): any {
+    if (!feature.metadata || !feature.metadata.tierLimitations) {
+      return {};
+    }
+
+    const metadata = feature.metadata;
+    const tierLimitation = metadata.tierLimitations?.[planTier.toString()];
+
+    if (!tierLimitation) {
+      // If no specific tier limitation, use the highest available tier that's <= planTier
+      const availableTiers = Object.keys(metadata.tierLimitations)
+        .map(Number)
+        .filter(tier => tier <= planTier)
+        .sort((a, b) => b - a);
+
+      if (availableTiers.length > 0) {
+        const fallbackTier = availableTiers[0];
+        return {
+          tier: planTier,
+          appliedTierConfig: fallbackTier,
+          ...(fallbackTier !== undefined ? metadata.tierLimitations[fallbackTier.toString()] || {} : {}),
+          availableCapabilities: this.getAvailableCapabilitiesForTier(metadata.capabilities, planTier)
+        };
+      }
+
+      return {};
+    }
+
+    return {
+      tier: planTier,
+      appliedTierConfig: planTier,
+      ...tierLimitation,
+      availableCapabilities: this.getAvailableCapabilitiesForTier(metadata.capabilities, planTier)
+    };
+  }
+
+  /**
+   * Get available capabilities for a specific tier
+   */
+  private getAvailableCapabilitiesForTier(capabilities: Record<string, CapabilityDefinition>, tier: number): string[] {
+    return Object.entries(capabilities)
+      .filter(([_, capability]) => capability.requiredTier <= tier)
+      .map(([capabilityName, _]) => capabilityName);
+  }
+
+  /**
+   * Check if a capability is available for a specific tier
+   */
+  private isCapabilityAvailableForTier(capabilities: Record<string, CapabilityDefinition>, capabilityName: string, tier: number): boolean {
+    const capability = capabilities[capabilityName];
+    return capability ? capability.requiredTier <= tier : false;
+  }
+
+  /**
+   * Get consolidated feature by code (helper method for migration)
+   */
+  async getConsolidatedFeatureByCode(code: string) {
+    return this.prisma.featureDefinition.findUnique({
+      where: { code },
+      include: {
+        platformPlanFeatures: {
+          include: {
+            plan: true
+          }
+        }
+      }
+    });
+  }
+
+
 
   /**
    * Validate that the current user is a superadmin

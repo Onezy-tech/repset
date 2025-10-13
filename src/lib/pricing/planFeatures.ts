@@ -1,44 +1,185 @@
-// Feature definitions for each pricing plan
+// Consolidated feature definitions with tier-based metadata
 export const PLAN_FEATURES = {
-    // Starter Plan (Tier 1) - Basic features only
+    // Starter Plan (Tier 1) - Basic capabilities
     starter: {
         tier: 1,
         features: [
-            // Core Features
+            // Core Consolidated Features
             {
-                code: "MEMBER_MANAGEMENT_BASIC",
-                name: "Basic Member Management",
+                code: "MEMBER_MANAGEMENT",
+                name: "Member Management",
                 category: "core",
-                description: "Add, edit, and manage member profiles with basic information",
+                description: "Complete member management system with tier-based capabilities",
                 isCore: true,
                 requiredPlanTier: 1,
                 metadata: {
-                    maxMembers: 100,
-                    basicProfileOnly: true
+                    tierLimitations: {
+                        1: {
+                            maxMembers: 100,
+                            features: ["basic_profiles", "contact_management", "member_search"],
+                            restrictions: ["custom_fields", "document_upload", "photo_support", "bulk_import"]
+                        },
+                        2: {
+                            maxMembers: 1000,
+                            features: ["basic_profiles", "contact_management", "member_search", "custom_fields", "document_upload", "photo_support", "bulk_import"],
+                            restrictions: []
+                        },
+                        3: {
+                            maxMembers: 5000,
+                            features: ["basic_profiles", "contact_management", "member_search", "custom_fields", "document_upload", "photo_support", "bulk_import", "member_transfer"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "basic_profiles": {
+                            requiredTier: 1,
+                            description: "Basic member profile management"
+                        },
+                        "contact_management": {
+                            requiredTier: 1,
+                            description: "Contact information management"
+                        },
+                        "member_search": {
+                            requiredTier: 1,
+                            description: "Search and filter members"
+                        },
+                        "custom_fields": {
+                            requiredTier: 2,
+                            description: "Custom profile fields"
+                        },
+                        "document_upload": {
+                            requiredTier: 2,
+                            description: "Upload member documents"
+                        },
+                        "photo_support": {
+                            requiredTier: 2,
+                            description: "Member profile photos"
+                        },
+                        "bulk_import": {
+                            requiredTier: 2,
+                            description: "Bulk member import"
+                        },
+                        "member_transfer": {
+                            requiredTier: 3,
+                            description: "Transfer members between locations"
+                        }
+                    }
                 }
             },
             {
-                code: "ATTENDANCE_TRACKING_BASIC",
-                name: "Basic Attendance Tracking",
+                code: "ATTENDANCE_TRACKING",
+                name: "Attendance Tracking",
                 category: "core",
-                description: "Simple check-in/check-out functionality",
+                description: "Comprehensive attendance tracking with tier-based features",
                 isCore: true,
                 requiredPlanTier: 1,
                 metadata: {
-                    manualEntryOnly: true,
-                    basicReports: true
+                    tierLimitations: {
+                        1: {
+                            features: ["manual_checkin", "basic_reports", "attendance_history"],
+                            restrictions: ["qr_code_support", "mobile_checkin", "attendance_analytics", "automated_tracking"]
+                        },
+                        2: {
+                            features: ["manual_checkin", "basic_reports", "attendance_history", "qr_code_support", "mobile_checkin", "attendance_analytics", "automated_tracking"],
+                            restrictions: []
+                        },
+                        3: {
+                            features: ["manual_checkin", "basic_reports", "attendance_history", "qr_code_support", "mobile_checkin", "attendance_analytics", "automated_tracking", "multi_location_tracking"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "manual_checkin": {
+                            requiredTier: 1,
+                            description: "Manual check-in/check-out"
+                        },
+                        "basic_reports": {
+                            requiredTier: 1,
+                            description: "Basic attendance reports"
+                        },
+                        "attendance_history": {
+                            requiredTier: 1,
+                            description: "View attendance history"
+                        },
+                        "qr_code_support": {
+                            requiredTier: 2,
+                            description: "QR code check-in"
+                        },
+                        "mobile_checkin": {
+                            requiredTier: 2,
+                            description: "Mobile app check-in"
+                        },
+                        "attendance_analytics": {
+                            requiredTier: 2,
+                            description: "Advanced attendance analytics"
+                        },
+                        "automated_tracking": {
+                            requiredTier: 2,
+                            description: "Automated attendance tracking"
+                        },
+                        "multi_location_tracking": {
+                            requiredTier: 3,
+                            description: "Track attendance across multiple locations"
+                        }
+                    }
                 }
             },
             {
-                code: "PAYMENT_COLLECTION_BASIC",
-                name: "Basic Payment Collection",
+                code: "PAYMENT_PROCESSING",
+                name: "Payment Processing",
                 category: "core",
-                description: "Manual payment recording and basic receipt generation",
+                description: "Complete payment processing system with manual and automated capabilities",
                 isCore: true,
                 requiredPlanTier: 1,
                 metadata: {
-                    manualEntryOnly: true,
-                    basicReceipts: true
+                    tierLimitations: {
+                        1: {
+                            features: ["manual_payment_entry", "basic_receipts", "payment_history"],
+                            restrictions: ["recurring_payments", "online_gateway", "payment_reminders", "automated_processing"]
+                        },
+                        2: {
+                            features: ["manual_payment_entry", "basic_receipts", "payment_history", "recurring_payments", "online_gateway", "payment_reminders", "automated_processing"],
+                            restrictions: []
+                        },
+                        3: {
+                            features: ["manual_payment_entry", "basic_receipts", "payment_history", "recurring_payments", "online_gateway", "payment_reminders", "automated_processing", "multi_location_payments"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "manual_payment_entry": {
+                            requiredTier: 1,
+                            description: "Manual payment recording"
+                        },
+                        "basic_receipts": {
+                            requiredTier: 1,
+                            description: "Basic receipt generation"
+                        },
+                        "payment_history": {
+                            requiredTier: 1,
+                            description: "Payment history tracking"
+                        },
+                        "recurring_payments": {
+                            requiredTier: 2,
+                            description: "Automated recurring payments"
+                        },
+                        "online_gateway": {
+                            requiredTier: 2,
+                            description: "Online payment gateway integration"
+                        },
+                        "payment_reminders": {
+                            requiredTier: 2,
+                            description: "Automated payment reminders"
+                        },
+                        "automated_processing": {
+                            requiredTier: 2,
+                            description: "Automated payment processing"
+                        },
+                        "multi_location_payments": {
+                            requiredTier: 3,
+                            description: "Process payments across multiple locations"
+                        }
+                    }
                 }
             },
             {
@@ -49,8 +190,34 @@ export const PLAN_FEATURES = {
                 isCore: false,
                 requiredPlanTier: 1,
                 metadata: {
-                    emailOnly: true,
-                    basicTemplates: true
+                    tierLimitations: {
+                        1: {
+                            features: ["basic_email", "basic_templates"],
+                            restrictions: ["advanced_templates", "automation"]
+                        },
+                        2: {
+                            features: ["basic_email", "basic_templates", "advanced_templates", "automation"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "basic_email": {
+                            requiredTier: 1,
+                            description: "Basic email notifications"
+                        },
+                        "basic_templates": {
+                            requiredTier: 1,
+                            description: "Basic email templates"
+                        },
+                        "advanced_templates": {
+                            requiredTier: 2,
+                            description: "Advanced email templates"
+                        },
+                        "automation": {
+                            requiredTier: 2,
+                            description: "Email automation workflows"
+                        }
+                    }
                 }
             }
         ]
@@ -60,47 +227,7 @@ export const PLAN_FEATURES = {
     professional: {
         tier: 2,
         features: [
-            // All Starter features plus:
-            {
-                code: "MEMBER_MANAGEMENT_ADVANCED",
-                name: "Advanced Member Management",
-                category: "core",
-                description: "Complete member profiles with photos, documents, and custom fields",
-                isCore: true,
-                requiredPlanTier: 2,
-                metadata: {
-                    maxMembers: 1000,
-                    customFields: true,
-                    documentUpload: true,
-                    photoSupport: true
-                }
-            },
-            {
-                code: "ATTENDANCE_TRACKING_SMART",
-                name: "Smart Attendance Tracking",
-                category: "core",
-                description: "Automated attendance with QR codes, mobile check-in, and analytics",
-                isCore: true,
-                requiredPlanTier: 2,
-                metadata: {
-                    qrCodeSupport: true,
-                    mobileCheckin: true,
-                    attendanceAnalytics: true
-                }
-            },
-            {
-                code: "PAYMENT_PROCESSING_AUTOMATED",
-                name: "Automated Payment Processing",
-                category: "core",
-                description: "Automated recurring payments, online payment gateway integration",
-                isCore: true,
-                requiredPlanTier: 2,
-                metadata: {
-                    recurringPayments: true,
-                    onlineGateway: true,
-                    paymentReminders: true
-                }
-            },
+            // All consolidated features with tier 2 capabilities plus:
             {
                 code: "MULTI_CHANNEL_NOTIFICATIONS",
                 name: "Multi-Channel Notifications",
@@ -109,10 +236,34 @@ export const PLAN_FEATURES = {
                 isCore: false,
                 requiredPlanTier: 2,
                 metadata: {
-                    emailSupport: true,
-                    whatsAppSupport: true,
-                    smsSupport: false,
-                    automationRules: true
+                    tierLimitations: {
+                        2: {
+                            features: ["email_support", "whatsapp_support", "automation_rules"],
+                            restrictions: ["sms_support"]
+                        },
+                        3: {
+                            features: ["email_support", "whatsapp_support", "automation_rules", "sms_support"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "email_support": {
+                            requiredTier: 2,
+                            description: "Email notifications"
+                        },
+                        "whatsapp_support": {
+                            requiredTier: 2,
+                            description: "WhatsApp notifications"
+                        },
+                        "automation_rules": {
+                            requiredTier: 2,
+                            description: "Automated notification rules"
+                        },
+                        "sms_support": {
+                            requiredTier: 3,
+                            description: "SMS notifications"
+                        }
+                    }
                 }
             },
             {
@@ -123,22 +274,40 @@ export const PLAN_FEATURES = {
                 isCore: false,
                 requiredPlanTier: 2,
                 metadata: {
-                    staffProfiles: true,
-                    roleManagement: true,
-                    permissionSystem: true
-                }
-            },
-            {
-                code: "STAFF_ATTENDANCE",
-                name: "Staff Attendance Tracking",
-                category: "staff",
-                description: "Track staff attendance, working hours, and schedules",
-                isCore: false,
-                requiredPlanTier: 2,
-                metadata: {
-                    timeTracking: true,
-                    scheduleManagement: true,
-                    overtimeCalculation: true
+                    tierLimitations: {
+                        2: {
+                            maxStaff: 50,
+                            features: ["staff_profiles", "role_management", "permission_system", "attendance_tracking"],
+                            restrictions: ["multi_location_staff"]
+                        },
+                        3: {
+                            maxStaff: 200,
+                            features: ["staff_profiles", "role_management", "permission_system", "attendance_tracking", "multi_location_staff"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "staff_profiles": {
+                            requiredTier: 2,
+                            description: "Complete staff profile management"
+                        },
+                        "role_management": {
+                            requiredTier: 2,
+                            description: "Staff role and hierarchy management"
+                        },
+                        "permission_system": {
+                            requiredTier: 2,
+                            description: "Granular permission system"
+                        },
+                        "attendance_tracking": {
+                            requiredTier: 2,
+                            description: "Staff attendance and time tracking"
+                        },
+                        "multi_location_staff": {
+                            requiredTier: 3,
+                            description: "Manage staff across multiple locations"
+                        }
+                    }
                 }
             },
             {
@@ -149,100 +318,138 @@ export const PLAN_FEATURES = {
                 isCore: false,
                 requiredPlanTier: 2,
                 metadata: {
-                    salaryCalculation: true,
-                    paymentTracking: true,
-                    payslipGeneration: true
+                    tierLimitations: {
+                        2: {
+                            features: ["salary_calculation", "payment_tracking", "payslip_generation"],
+                            restrictions: ["multi_location_payroll"]
+                        },
+                        3: {
+                            features: ["salary_calculation", "payment_tracking", "payslip_generation", "multi_location_payroll"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "salary_calculation": {
+                            requiredTier: 2,
+                            description: "Automated salary calculations"
+                        },
+                        "payment_tracking": {
+                            requiredTier: 2,
+                            description: "Staff payment tracking"
+                        },
+                        "payslip_generation": {
+                            requiredTier: 2,
+                            description: "Automated payslip generation"
+                        },
+                        "multi_location_payroll": {
+                            requiredTier: 3,
+                            description: "Payroll across multiple locations"
+                        }
+                    }
                 }
             },
             {
-                code: "REVENUE_ANALYTICS",
-                name: "Revenue Analytics Dashboard",
+                code: "ANALYTICS",
+                name: "Analytics & Reporting",
                 category: "analytics",
-                description: "Comprehensive revenue tracking and financial insights",
+                description: "Comprehensive analytics, reporting, and business insights",
                 isCore: false,
                 requiredPlanTier: 2,
                 metadata: {
-                    revenueTracking: true,
-                    financialReports: true,
-                    trendAnalysis: true
-                }
-            },
-            {
-                code: "MEMBER_ENGAGEMENT_INSIGHTS",
-                name: "Member Engagement Insights",
-                category: "analytics",
-                description: "Track member activity, engagement patterns, and retention",
-                isCore: false,
-                requiredPlanTier: 2,
-                metadata: {
-                    engagementMetrics: true,
-                    retentionAnalysis: true,
-                    activityTracking: true
-                }
-            },
-            {
-                code: "ATTENDANCE_PATTERN_ANALYSIS",
-                name: "Attendance Pattern Analysis",
-                category: "analytics",
-                description: "Analyze gym usage patterns and peak hours",
-                isCore: false,
-                requiredPlanTier: 2,
-                metadata: {
-                    patternAnalysis: true,
-                    peakHourTracking: true,
-                    capacityPlanning: true
-                }
-            },
-            {
-                code: "CUSTOM_REPORT_GENERATION",
-                name: "Custom Report Generation",
-                category: "analytics",
-                description: "Create custom reports with flexible filters and export options",
-                isCore: false,
-                requiredPlanTier: 2,
-                metadata: {
-                    customReports: true,
-                    flexibleFilters: true,
-                    exportOptions: ["PDF", "Excel", "CSV"]
+                    tierLimitations: {
+                        2: {
+                            features: ["revenue_tracking", "financial_reports", "member_engagement", "attendance_patterns", "basic_reports"],
+                            restrictions: ["predictive_analytics", "ai_insights", "custom_dashboards"]
+                        },
+                        3: {
+                            features: ["revenue_tracking", "financial_reports", "member_engagement", "attendance_patterns", "basic_reports", "predictive_analytics", "ai_insights", "custom_dashboards"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "revenue_tracking": {
+                            requiredTier: 2,
+                            description: "Revenue tracking and financial insights"
+                        },
+                        "financial_reports": {
+                            requiredTier: 2,
+                            description: "Financial reporting and trend analysis"
+                        },
+                        "member_engagement": {
+                            requiredTier: 2,
+                            description: "Member engagement and retention analysis"
+                        },
+                        "attendance_patterns": {
+                            requiredTier: 2,
+                            description: "Attendance pattern and capacity analysis"
+                        },
+                        "basic_reports": {
+                            requiredTier: 2,
+                            description: "Basic custom report generation"
+                        },
+                        "predictive_analytics": {
+                            requiredTier: 3,
+                            description: "Predictive analytics and forecasting"
+                        },
+                        "ai_insights": {
+                            requiredTier: 3,
+                            description: "AI-powered member insights"
+                        },
+                        "custom_dashboards": {
+                            requiredTier: 3,
+                            description: "Custom analytics dashboards"
+                        }
+                    }
                 }
             },
             {
                 code: "AUTOMATED_COMMUNICATIONS",
-                name: "Automated Member Communications",
+                name: "Automated Communications",
                 category: "communication",
-                description: "Set up automated workflows for member communications",
+                description: "Advanced communication automation and bulk messaging",
                 isCore: false,
                 requiredPlanTier: 2,
                 metadata: {
-                    workflowAutomation: true,
-                    triggerBasedMessages: true,
-                    templateLibrary: true
-                }
-            },
-            {
-                code: "BULK_MESSAGING",
-                name: "Bulk Messaging System",
-                category: "communication",
-                description: "Send bulk messages to member groups with targeting options",
-                isCore: false,
-                requiredPlanTier: 2,
-                metadata: {
-                    bulkMessaging: true,
-                    memberGrouping: true,
-                    messageTargeting: true
-                }
-            },
-            {
-                code: "PAYMENT_REMINDERS",
-                name: "Automated Payment Reminders",
-                category: "communication",
-                description: "Automatic payment due reminders and overdue notifications",
-                isCore: false,
-                requiredPlanTier: 2,
-                metadata: {
-                    paymentReminders: true,
-                    overdueNotifications: true,
-                    customReminderSchedule: true
+                    tierLimitations: {
+                        2: {
+                            features: ["workflow_automation", "trigger_based_messages", "template_library", "bulk_messaging", "payment_reminders"],
+                            restrictions: ["advanced_segmentation", "ai_personalization"]
+                        },
+                        3: {
+                            features: ["workflow_automation", "trigger_based_messages", "template_library", "bulk_messaging", "payment_reminders", "advanced_segmentation", "ai_personalization"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "workflow_automation": {
+                            requiredTier: 2,
+                            description: "Automated communication workflows"
+                        },
+                        "trigger_based_messages": {
+                            requiredTier: 2,
+                            description: "Event-triggered messaging"
+                        },
+                        "template_library": {
+                            requiredTier: 2,
+                            description: "Communication template library"
+                        },
+                        "bulk_messaging": {
+                            requiredTier: 2,
+                            description: "Bulk messaging with targeting"
+                        },
+                        "payment_reminders": {
+                            requiredTier: 2,
+                            description: "Automated payment reminders"
+                        },
+                        "advanced_segmentation": {
+                            requiredTier: 3,
+                            description: "Advanced member segmentation"
+                        },
+                        "ai_personalization": {
+                            requiredTier: 3,
+                            description: "AI-powered message personalization"
+                        }
+                    }
                 }
             }
         ]
@@ -252,153 +459,187 @@ export const PLAN_FEATURES = {
     business: {
         tier: 3,
         features: [
-            // All Professional features plus:
+            // All consolidated features with tier 3 capabilities plus:
             {
                 code: "MULTI_LOCATIONS",
-                name: "Multi Gym Locations",
+                name: "Multi-Location Management",
                 category: "core",
-                description: "Manage up to 5 gym locations under one account",
+                description: "Manage multiple gym locations under one account",
                 isCore: true,
                 requiredPlanTier: 3,
                 metadata: {
-                    maxLocations: 5,
-                    multiLocationReporting: true,
-                    centralizedManagement: true
+                    tierLimitations: {
+                        3: {
+                            maxLocations: 5,
+                            features: ["centralized_management", "location_reporting", "cross_location_analytics"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "centralized_management": {
+                            requiredTier: 3,
+                            description: "Centralized multi-location management"
+                        },
+                        "location_reporting": {
+                            requiredTier: 3,
+                            description: "Per-location and consolidated reporting"
+                        },
+                        "cross_location_analytics": {
+                            requiredTier: 3,
+                            description: "Cross-location analytics and comparisons"
+                        }
+                    }
                 }
             },
             {
-                code: "ENHANCED_MEMBER_CAPACITY",
-                name: "Enhanced Member Capacity",
-                category: "core",
-                description: "Higher member limits across all locations",
-                isCore: true,
-                requiredPlanTier: 3,
-                metadata: {
-                    maxMembers: 5000,
-                    bulkMemberImport: true,
-                    memberTransfer: true
-                }
-            },
-            {
-                code: "STANDARD_MOBILE_APP",
-                name: "Standard Mobile App Access",
+                code: "MOBILE_APP_ACCESS",
+                name: "Mobile App Access",
                 category: "advanced",
-                description: "Access to standard mobile app for members",
+                description: "Member mobile app with push notifications and portal access",
                 isCore: false,
                 requiredPlanTier: 3,
                 metadata: {
-                    standardApp: true,
-                    pushNotifications: true,
-                    memberPortal: true
-                }
-            },
-            {
-                code: "AI_MEMBER_INSIGHTS",
-                name: "AI-Powered Member Insights",
-                category: "analytics",
-                description: "Machine learning insights for member behavior and predictions",
-                isCore: false,
-                requiredPlanTier: 3,
-                metadata: {
-                    behaviorPrediction: true,
-                    churnPrevention: true,
-                    personalizedRecommendations: true
-                }
-            },
-            {
-                code: "PREDICTIVE_ANALYTICS",
-                name: "Predictive Analytics",
-                category: "analytics",
-                description: "Forecast revenue, member growth, and business trends",
-                isCore: false,
-                requiredPlanTier: 3,
-                metadata: {
-                    revenueForecast: true,
-                    memberGrowthPrediction: true,
-                    trendAnalysis: true
+                    tierLimitations: {
+                        3: {
+                            features: ["standard_app", "push_notifications", "member_portal", "offline_access"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "standard_app": {
+                            requiredTier: 3,
+                            description: "Standard mobile app access"
+                        },
+                        "push_notifications": {
+                            requiredTier: 3,
+                            description: "Push notification support"
+                        },
+                        "member_portal": {
+                            requiredTier: 3,
+                            description: "Member self-service portal"
+                        },
+                        "offline_access": {
+                            requiredTier: 3,
+                            description: "Offline app functionality"
+                        }
+                    }
                 }
             },
             {
                 code: "ADVANCED_AUTOMATION",
-                name: "Advanced Automation Workflows",
+                name: "Advanced Business Automation",
                 category: "advanced",
-                description: "Complex automation rules and business process automation",
+                description: "Complex automation workflows and business process automation",
                 isCore: false,
                 requiredPlanTier: 3,
                 metadata: {
-                    complexWorkflows: true,
-                    conditionalLogic: true,
-                    businessProcessAutomation: true
+                    tierLimitations: {
+                        3: {
+                            features: ["complex_workflows", "conditional_logic", "business_process_automation", "api_integrations"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "complex_workflows": {
+                            requiredTier: 3,
+                            description: "Complex multi-step automation workflows"
+                        },
+                        "conditional_logic": {
+                            requiredTier: 3,
+                            description: "Advanced conditional logic in automations"
+                        },
+                        "business_process_automation": {
+                            requiredTier: 3,
+                            description: "End-to-end business process automation"
+                        },
+                        "api_integrations": {
+                            requiredTier: 3,
+                            description: "Third-party API integrations"
+                        }
+                    }
                 }
             },
             {
-                code: "ENHANCED_ANALYTICS_DASHBOARD",
-                name: "Enhanced Analytics Dashboard",
-                category: "analytics",
-                description: "Advanced reporting and analytics features",
-                isCore: false,
-                requiredPlanTier: 3,
-                metadata: {
-                    advancedReporting: true,
-                    customDashboards: true,
-                    dataExport: true
-                }
-            },
-            {
-                code: "PRIORITY_EMAIL_SUPPORT",
-                name: "Priority Email Support",
+                code: "PREMIUM_SUPPORT",
+                name: "Premium Support Package",
                 category: "support",
-                description: "Priority email support with faster response times",
+                description: "Priority support with phone access and implementation guidance",
                 isCore: false,
                 requiredPlanTier: 3,
                 metadata: {
-                    priorityEmailSupport: true,
-                    guaranteedResponseTime: "4 hours",
-                    businessHoursSupport: true
-                }
-            },
-            {
-                code: "BUSINESS_HOURS_PHONE_SUPPORT",
-                name: "Business Hours Phone Support",
-                category: "support",
-                description: "Phone support during business hours",
-                isCore: false,
-                requiredPlanTier: 3,
-                metadata: {
-                    phoneSupport: true,
-                    businessHours: "9 AM - 6 PM",
-                    supportHotline: true
-                }
-            },
-            {
-                code: "IMPLEMENTATION_GUIDANCE",
-                name: "Implementation Guidance",
-                category: "support",
-                description: "Guidance and support for implementing advanced features",
-                isCore: false,
-                requiredPlanTier: 3,
-                metadata: {
-                    implementationSupport: true,
-                    bestPracticesGuide: true,
-                    setupAssistance: true
+                    tierLimitations: {
+                        3: {
+                            features: ["priority_email", "phone_support", "implementation_guidance", "dedicated_account_manager"],
+                            restrictions: []
+                        }
+                    },
+                    capabilities: {
+                        "priority_email": {
+                            requiredTier: 3,
+                            description: "Priority email support (4-hour response)"
+                        },
+                        "phone_support": {
+                            requiredTier: 3,
+                            description: "Business hours phone support"
+                        },
+                        "implementation_guidance": {
+                            requiredTier: 3,
+                            description: "Feature implementation guidance"
+                        },
+                        "dedicated_account_manager": {
+                            requiredTier: 3,
+                            description: "Dedicated account manager"
+                        }
+                    }
                 }
             }
         ]
     }
 };
 
-// Helper function to get all features for a specific tier
-export function getFeaturesForTier(tier: number) {
+// Type definitions for consolidated features
+export interface TierLimitation {
+    maxMembers?: number;
+    maxStaff?: number;
+    maxLocations?: number;
+    features: string[];
+    restrictions: string[];
+}
+
+export interface CapabilityDefinition {
+    requiredTier: number;
+    description: string;
+    dependsOn?: string[];
+}
+
+export interface ConsolidatedFeatureMetadata {
+    tierLimitations: Record<number, TierLimitation>;
+    capabilities: Record<string, CapabilityDefinition>;
+}
+
+export interface ConsolidatedFeature {
+    code: string;
+    name: string;
+    category: string;
+    description: string;
+    isCore: boolean;
+    requiredPlanTier: number;
+    metadata: ConsolidatedFeatureMetadata;
+}
+
+// Helper function to get all consolidated features for a specific tier
+export function getFeaturesForTier(tier: number): any[] {
     const allFeatures = [
         ...PLAN_FEATURES.starter.features,
         ...PLAN_FEATURES.professional.features,
         ...PLAN_FEATURES.business.features
     ];
 
-    return allFeatures.filter(feature => feature.requiredPlanTier <= tier);
+    // Filter features available at this tier
+    return allFeatures.filter((feature: any) => feature.requiredPlanTier <= tier);
 }
 
-// Helper function to get plan by tier
+// Helper function to get plan configuration by tier
 export function getPlanByTier(tier: number) {
     switch (tier) {
         case 1:
@@ -412,7 +653,7 @@ export function getPlanByTier(tier: number) {
     }
 }
 
-// Helper function to check if a feature is available for a tier
+// Helper function to check if a consolidated feature is available for a tier
 export function isFeatureAvailableForTier(featureCode: string, tier: number): boolean {
     const allFeatures = [
         ...PLAN_FEATURES.starter.features,
@@ -420,6 +661,62 @@ export function isFeatureAvailableForTier(featureCode: string, tier: number): bo
         ...PLAN_FEATURES.business.features
     ];
 
-    const feature = allFeatures.find(f => f.code === featureCode);
+    const feature = allFeatures.find((f: any) => f.code === featureCode);
     return feature ? feature.requiredPlanTier <= tier : false;
 }
+
+// Helper function to check if a specific capability is available for a tier
+export function isCapabilityAvailableForTier(
+    featureCode: string,
+    capability: string,
+    tier: number
+): boolean {
+    const allFeatures = [
+        ...PLAN_FEATURES.starter.features,
+        ...PLAN_FEATURES.professional.features,
+        ...PLAN_FEATURES.business.features
+    ];
+
+    const feature = allFeatures.find((f: any) => f.code === featureCode);
+    if (!feature || feature.requiredPlanTier > tier) {
+        return false;
+    }
+
+    const capabilityDef = (feature.metadata?.capabilities as any)?.[capability];
+    return capabilityDef ? capabilityDef.requiredTier <= tier : false;
+}
+
+// Helper function to get available capabilities for a feature at a specific tier
+export function getAvailableCapabilities(featureCode: string, tier: number): string[] {
+    const allFeatures = [
+        ...PLAN_FEATURES.starter.features,
+        ...PLAN_FEATURES.professional.features,
+        ...PLAN_FEATURES.business.features
+    ];
+
+    const feature = allFeatures.find((f: any) => f.code === featureCode);
+    if (!feature || feature.requiredPlanTier > tier) {
+        return [];
+    }
+
+    return Object.entries(feature.metadata?.capabilities || {})
+        .filter(([_, capability]: [string, any]) => capability.requiredTier <= tier)
+        .map(([capabilityName]) => capabilityName);
+}
+
+// Helper function to get tier limitations for a feature
+export function getTierLimitations(featureCode: string, tier: number): any {
+    const allFeatures = [
+        ...PLAN_FEATURES.starter.features,
+        ...PLAN_FEATURES.professional.features,
+        ...PLAN_FEATURES.business.features
+    ];
+
+    const feature = allFeatures.find((f: any) => f.code === featureCode);
+    if (!feature || feature.requiredPlanTier > tier) {
+        return null;
+    }
+
+    return (feature.metadata?.tierLimitations as any)?.[tier] || null;
+}
+

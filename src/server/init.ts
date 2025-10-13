@@ -1,49 +1,85 @@
 /**
  * Server initialization file
  * This file is imported when the server starts to set up background jobs and services
+ * Updated to fix module resolution issues
  */
 
 import { logger } from '@/lib/logger';
 import { initializeCronJobs } from './cron/cronScheduler';
 
 let initialized = false;
+let initializationPromise: Promise<void> | null = null;
 
 export async function initializeServer() {
+    // If already initialized, return immediately
     if (initialized) {
         return;
     }
 
-    logger.info('🚀 Initializing server background services...');
+    // If initialization is in progress, wait for it
+    if (initializationPromise) {
+        return initializationPromise;
+    }
 
-    try {
-        // Initialize cron jobs only in production or if explicitly enabled
-        const shouldRunCronJobs = process.env.NODE_ENV === 'production' ||
-            process.env.ENABLE_CRON_JOBS === 'true';
-
-        if (shouldRunCronJobs) {
-            logger.info('📅 Attempting to initialize cron jobs...');
-            try {
-                // Check if node-cron is available before importing
-                await import('node-cron');
-                await initializeCronJobs();
-                logger.info('✅ Cron jobs initialized successfully');
-            } catch (error) {
-                logger.warn('⚠️  Cron jobs unavailable, continuing without scheduled tasks. This is normal in development.', {
-                    error: error instanceof Error ? error.message : 'Unknown error'
-                });
-            }
-        } else {
-            logger.info('⏸️  Cron jobs disabled (not in production mode, set ENABLE_CRON_JOBS=true to enable)');
+    // Start initialization
+    initializationPromise = (async () => {
+        // Double-check in case another call completed while we were waiting
+        if (initialized) {
+            return;
         }
 
-        // Initialize other services here as needed
+        // Only log in production or when explicitly enabled
+        const shouldLog = process.env.NODE_ENV === 'production' ||
+            process.env.ENABLE_SERVER_LOGS === 'true';
 
-        initialized = true;
-        logger.info('✅ Server initialization completed successfully');
-    } catch (error) {
-        logger.error('❌ Server initialization failed:', error);
-        throw error;
-    }
+        if (shouldLog) {
+            logger.info('🚀 Initializing server background services...');
+        }
+
+        try {
+            // Initialize cron jobs only in production or if explicitly enabled
+            const shouldRunCronJobs = process.env.NODE_ENV === 'production' ||
+                process.env.ENABLE_CRON_JOBS === 'true';
+
+            if (shouldRunCronJobs) {
+                if (shouldLog) {
+                    logger.info('📅 Attempting to initialize cron jobs...');
+                }
+                try {
+                    // Check if node-cron is available before importing
+                    await import('node-cron');
+                    await initializeCronJobs();
+                    if (shouldLog) {
+                        logger.info('✅ Cron jobs initialized successfully');
+                    }
+                } catch (error) {
+                    if (shouldLog) {
+                        logger.warn('⚠️  Cron jobs unavailable, continuing without scheduled tasks. This is normal in development.', {
+                            error: error instanceof Error ? error.message : 'Unknown error'
+                        });
+                    }
+                }
+            } else {
+                if (shouldLog) {
+                    logger.info('⏸️  Cron jobs disabled (not in production mode, set ENABLE_CRON_JOBS=true to enable)');
+                }
+            }
+
+            // Initialize other services here as needed
+
+            initialized = true;
+            if (shouldLog) {
+                logger.info('✅ Server initialization completed successfully');
+            }
+        } catch (error) {
+            logger.error('❌ Server initialization failed:', error);
+            throw error;
+        } finally {
+            initializationPromise = null;
+        }
+    })();
+
+    return initializationPromise;
 }
 
 // Auto-initialize when this module is imported

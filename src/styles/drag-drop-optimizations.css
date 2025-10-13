@@ -1,0 +1,142 @@
+/* Drag and Drop Performance Optimizations */
+
+/* Enable hardware acceleration for drag operations */
+.drag-item {
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+/* Optimize animations during drag */
+.dragging {
+  pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* Reduce animation complexity during drag */
+.drag-overlay {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Optimize drop zones */
+.drop-zone {
+  will-change: background-color, border-color;
+  transform: translateZ(0);
+}
+
+.drop-zone.drag-over {
+  transform: translateZ(0);
+  will-change: background-color, border-color, transform;
+}
+
+/* Reduce repaints during scroll */
+.scroll-container {
+  contain: layout style paint;
+  transform: translateZ(0);
+}
+
+/* Optimize feature cards */
+.feature-card {
+  contain: layout style;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.feature-card:hover {
+  will-change: transform, box-shadow;
+}
+
+/* Optimize plan cards */
+.plan-card {
+  contain: layout style;
+  transform: translateZ(0);
+}
+
+/* Reduce animation stagger for better performance */
+.animate-in {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Optimize transitions */
+.transition-optimized {
+  transition-property: transform, opacity, background-color, border-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+/* Disable animations during drag for better performance */
+.dragging * {
+  animation-duration: 0ms !important;
+  transition-duration: 0ms !important;
+}
+
+/* Optimize scrollbars */
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: rgba(156, 163, 175, 0.5);
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(156, 163, 175, 0.7);
+}
+
+/* Optimize grid layouts */
+.grid-optimized {
+  contain: layout;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+/* Reduce layout thrashing */
+.layout-stable {
+  contain: layout style;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Optimize backdrop blur */
+.backdrop-blur-optimized {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  will-change: backdrop-filter;
+}
+
+/* Performance hints for complex components */
+.complex-component {
+  contain: layout style paint;
+  isolation: isolate;
+}
+
+/* Optimize hover states */
+.hover-optimized {
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-optimized:hover {
+  transform: translateY(-2px) translateZ(0);
+}
+
+/* Reduce paint complexity */
+.paint-optimized {
+  contain: paint;
+  transform: translateZ(0);
+}

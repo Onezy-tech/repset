@@ -25,24 +25,31 @@ export async function runGymStatusSyncCron(): Promise<void> {
     try {
         const result = await gymStatusSyncJob.run();
 
-        if (result.success) {
-            logger.info('[CRON] Gym status sync job completed successfully', {
-                processedSubscriptions: result.processedSubscriptions,
-                expiredSubscriptions: result.expiredSubscriptions,
-                updatedGyms: result.updatedGyms,
-                syncedAdmins: result.syncedAdmins,
-                duration: result.duration,
-                errors: result.errors.length,
-            });
-        } else {
-            logger.error('[CRON] Gym status sync job completed with errors', {
-                errors: result.errors,
-                processedSubscriptions: result.processedSubscriptions,
-                expiredSubscriptions: result.expiredSubscriptions,
-                updatedGyms: result.updatedGyms,
-                syncedAdmins: result.syncedAdmins,
-                duration: result.duration,
-            });
+        // Only log if there were actual changes or errors
+        if (!result.success || result.expiredSubscriptions > 0 || result.updatedGyms > 0 || result.errors.length > 0) {
+            if (result.success) {
+                logger.info('[CRON] Gym status sync job completed successfully', {
+                    processedSubscriptions: result.processedSubscriptions,
+                    expiredSubscriptions: result.expiredSubscriptions,
+                    updatedGyms: result.updatedGyms,
+                    syncedAdmins: result.syncedAdmins,
+                    duration: result.duration,
+                    errors: result.errors.length,
+                });
+            } else {
+                logger.error('[CRON] Gym status sync job completed with errors', {
+                    errorDetails: {
+                        trialExpirationsProcessed: result.processedSubscriptions,
+                        subscriptionRenewalsProcessed: result.expiredSubscriptions,
+                        gymStatusUpdates: result.updatedGyms,
+                        totalAdminsProcessed: result.syncedAdmins,
+                        duration: result.duration,
+                        errors: result.errors,
+                        startTime: result.startTime,
+                        endTime: result.endTime,
+                    }
+                });
+            }
         }
     } catch (error) {
         logger.error('[CRON] Unexpected error in gym status sync cron', error);

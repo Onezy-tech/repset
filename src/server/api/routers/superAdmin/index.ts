@@ -2,6 +2,7 @@
 
 import { router } from "../../trpc";
 import { superAdminAnalyticsRouter } from "./analytics";
+import { featureConfigRouter } from "./featureConfig";
 import { featureManagementRouter } from "./features/featureManagement";
 import { superAdminGymsRouter } from "./gyms";
 import { createPlatfromPlanRouter } from "./plans/createPlan";
@@ -21,4 +22,5 @@ export const superAdminRouter = router({
   recentSubscriptions: getRecentSubscriptionsRouter,
   planManagement: planManagementRouter,
   features: featureManagementRouter,
+  featureConfig: featureConfigRouter,
 });
