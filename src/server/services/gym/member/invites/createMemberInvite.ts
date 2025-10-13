@@ -1,10 +1,62 @@
 import { prisma } from "@/db";
 import { generateUniqueTemporaryClerkId } from "@/lib/clerk-id-utils";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
+import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 import { GymRole } from "@/types/types";
 import { DiscountType, Gender, PaymentType } from "@prisma/client";
 import { createPaymentProcessingService, DiscountInput } from "../../subscription";
-import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
+
+/**
+ * Helper function to find or create a user for member invites
+ */
+async function findOrCreateUserForMemberInvite(
+  tx: any,
+  email: string,
+  gymId: string,
+  userData: {
+    name: string;
+    phone: string;
+    tempClerkId: string;
+  }
+) {
+  // Check if user with email already exists
+  let user = await tx.user.findUnique({
+    where: { email }
+  });
+
+  if (!user) {
+    // Create new user with temporary Clerk ID
+    user = await tx.user.create({
+      data: {
+        clerkId: userData.tempClerkId,
+        name: userData.name,
+        email,
+        phone: userData.phone,
+      }
+    }).catch((error: any) => {
+      process.env.NODE_ENV === "development" && console.error("Failed to create User record:", error);
+      throw new Error("Failed to create user record. Please try again.");
+    });
+  } else {
+    // User exists, check if they already have a member profile for this gym
+    const existingMemberProfile = await tx.memberProfile.findUnique({
+      where: { userId: user.id },
+      include: {
+        gymSubscriptions: {
+          where: {
+            plan: { gymId }
+          }
+        }
+      }
+    });
+
+    if (existingMemberProfile && existingMemberProfile.gymSubscriptions.length > 0) {
+      throw new Error("User is already a member of this gym.");
+    }
+  }
+
+  return user;
+}
 
 interface CreateMemberInviteData {
   gymId: string;
@@ -282,7 +334,7 @@ export async function createMemberInvite(
       }
     } catch (error) {
       // If validation service fails, continue with basic validation
-      }
+    }
   }
 
   // Determine if we should pre-populate (when payment details are provided)
@@ -307,19 +359,13 @@ export async function createMemberInvite(
           // Generate unique temporary Clerk ID
           const tempClerkId = generateUniqueTemporaryClerkId(existingClerkIds);
 
-          // 1. Create User record with temporary Clerk ID
-          const user = await tx.user.create({
-            data: {
-              clerkId: tempClerkId,
-              name: memberDetails?.firstName && memberDetails?.lastName
-                ? `${memberDetails.firstName} ${memberDetails.lastName}`
-                : name,
-              email,
-              phone,
-            }
-          }).catch((error) => {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create User record:", error);
-            throw new Error("Failed to create user record. Please try again.");
+          // 1. Find or create User record
+          const user = await findOrCreateUserForMemberInvite(tx, email, gymId, {
+            name: memberDetails?.firstName && memberDetails?.lastName
+              ? `${memberDetails.firstName} ${memberDetails.lastName}`
+              : name,
+            phone,
+            tempClerkId
           });
 
           // 2. Create MemberProfile with provided details
@@ -503,19 +549,13 @@ export async function createMemberInvite(
           // Generate unique temporary Clerk ID
           const tempClerkId = generateUniqueTemporaryClerkId(existingClerkIds);
 
-          // 1. Create User record with temporary Clerk ID
-          const user = await tx.user.create({
-            data: {
-              clerkId: tempClerkId,
-              name: memberDetails?.firstName && memberDetails?.lastName
-                ? `${memberDetails.firstName} ${memberDetails.lastName}`
-                : name,
-              email,
-              phone,
-            }
-          }).catch((error) => {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create User record:", error);
-            throw new Error("Failed to create user record. Please try again.");
+          // 1. Find or create User record
+          const user = await findOrCreateUserForMemberInvite(tx, email, gymId, {
+            name: memberDetails?.firstName && memberDetails?.lastName
+              ? `${memberDetails.firstName} ${memberDetails.lastName}`
+              : name,
+            phone,
+            tempClerkId
           });
 
           // 2. Create MemberProfile with provided details
@@ -666,7 +706,7 @@ export async function createMemberInvite(
 
   // Send invitation email (outside transaction to prevent rollback on email failure)
   const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${memberInvite.id}`;
-  
+
   try {
     const emailService = getEmailNotificationService();
     const emailSent = await emailService.sendMemberInvitation({
@@ -675,8 +715,8 @@ export async function createMemberInvite(
     });
 
     if (emailSent) {
-      } else {
-      }
+    } else {
+    }
   } catch (error) {
     process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send invitation email:', error);
     // Don't fail the invitation creation if email fails
@@ -692,10 +732,10 @@ export async function createMemberInvite(
     });
 
     if (whatsappResult.sent) {
-      } else if (whatsappResult.reason === 'no_phone') {
-      } else if (whatsappResult.reason === 'whatsapp_not_connected') {
-      } else if (whatsappResult.error) {
-      }
+    } else if (whatsappResult.reason === 'no_phone') {
+    } else if (whatsappResult.reason === 'whatsapp_not_connected') {
+    } else if (whatsappResult.error) {
+    }
   } catch (error) {
     process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp invitation service error (non-critical):', error);
     // WhatsApp failures are non-critical and shouldn't affect the invitation process

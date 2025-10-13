@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cmgpmkakh0031pn0ua6y43utl",
+    "userId": "cmgplpt6k0010pn0utp4z31rg",
+    "firstName": null,
+    "lastName": null,
+    "dateOfBirth": null,
+    "gender": null,
+    "address": null,
+    "emergencyContact": null,
+    "emergencyPhone": null,
+    "fitnessGoals": null,
+    "medicalConditions": null,
+    "previousInjuries": null,
+    "occupation": null,
+    "preferredWorkoutTime": null,
+    "sleepHours": null,
+    "stressLevel": null,
+    "availableDays": null,
+    "primaryGoal": null,
+    "targetTimeline": null,
+    "previousChallenges": null,
+    "successMeasurement": null,
+    "emailNotifications": true,
+    "smsNotifications": false,
+    "pushNotifications": true,
+    "classReminders": true,
+    "workoutReminders": true,
+    "createdAt": "2025-10-13 21:08:00.257",
+    "updatedAt": "2025-10-13 21:08:00.257"
+  }
+]

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "cmgpl2eqs0004rr0uedqjzhrf",
+    "slug": "test-demo-gym",
+    "name": "Test Demo Gym",
+    "address": "Plot No. 211 Kolar Road, Mahabali Nagar, Madhya Pradesh, 462042, India",
+    "phone": "62654 10421",
+    "email": "ranjeetsingh01266@gmail.com",
+    "website": null,
+    "latitude": 23.17884529889264,
+    "longitude": 77.41388254393418,
+    "timezone": "Asia/Kolkata",
+    "description": null,
+    "logoUrl": null,
+    "coverImageUrl": null,
+    "workingHours": null,
+    "amenitiesJson": null,
+    "status": "ON_TRIAL",
+    "deletedAt": null,
+    "deletedByAdminId": null,
+    "creatorId": "cmgpl2dep0002rr0uzaocoz9i",
+    "createdAt": "2025-10-13 20:26:06.244",
+    "updatedAt": "2025-10-13 20:27:08.006"
+  }
+]

@@ -148,7 +148,7 @@ export function getPreferredGym(gyms: GymOption[]): GymOption | null {
     const lastSelectedGymId = localStorage.getItem("lastSelectedGym");
     if (lastSelectedGymId) {
       const lastGym = gyms.find((gym) => gym.id === lastSelectedGymId);
-      if (lastGym && (lastGym.status === "ACTIVE" || lastGym.status === "ONTRIAL")) {
+      if (lastGym && (lastGym.status === "ACTIVE" || lastGym.status === "ON_TRIAL")) {
         return lastGym;
       }
     }
