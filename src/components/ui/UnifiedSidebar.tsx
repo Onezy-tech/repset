@@ -16,6 +16,7 @@ import {
   Briefcase,
   Building,
   Building2,
+  Calendar,
   CheckSquare,
   ChevronRight,
   CreditCard,
@@ -36,13 +37,15 @@ import {
   Users,
   Zap
 } from "lucide-react";
+
+import { Trophy } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FEATURE_FLAGS } from "../../lib/constants";
 import GymSwitcherWrapper from "../gym/GymSwitcherWrapper";
 import { SidebarSubscriptionAlert } from "../subscription/SidebarSubscriptionAlert";
-import { FEATURE_FLAGS } from "../../lib/constants";
 
 const logo = "/Logo_No_Bg.png";
 
@@ -360,6 +363,94 @@ export default function UnifiedSidebar({
               },
             ],
           },
+
+          {
+            label: "Class & Sessions",
+            items: [
+              {
+                href: `/${gymId}/admin/classes/management`,
+                label: "Class Management",
+                icon: Layers,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/admin/classes/schedule`,
+                label: "Class Schedule",
+                icon: Calendar,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/admin/classes/instructors`,
+                label: "Instructors",
+                icon: UserIcon,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/admin/classes/attendance`,
+                label: "Class Attendance",
+                icon: Users,
+                isComing: true,
+              },
+            ],
+          },
+          {
+            label: "Insights & Reporting",
+            items: [
+              {
+                href: `/${gymId}/admin/reports/engagement`,
+                label: "Engagement Reports",
+                icon: LineChart,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/admin/reports/financial`,
+                label: "Financial Reports",
+                icon: DollarSign,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/admin/reports/retention`,
+                label: "Member Retention",
+                icon: UserCog,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/admin/reports/multi-gym`,
+                label: "Multi-Gym Insights",
+                icon: Building2,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/admin/reports/custom-dashboards`,
+                label: "Custom Dashboards",
+                icon: Layers,
+                isComing: true,
+              },
+            ],
+          },
+          {
+            label: "Health & Fitness",
+            items: [
+              {
+                label: "Instructors",
+                icon: UserIcon,
+                isComing: true,
+                href: `/${gymId}/admin/fitness/instructors`,
+              },
+              {
+                href: `/${gymId}/admin/fitness/routines&exercises`,
+                label: "Routines & Exercises",
+                icon: HeartPulse,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/admin/fitness/diet&nutrition`,
+                label: "Diet & Nutrition",
+                icon: Scale,
+                isComing: true,
+              },
+            ],
+          },
           {
             label: "Subscription",
             items: [
@@ -398,6 +489,12 @@ export default function UnifiedSidebar({
                 icon: Headphones,
                 isComing: false,
               },
+              {
+                href: `/${gymId}/admin/support/ai-assistant`,
+                label: "AI  Assistant",
+                icon: Shield,
+                isComing: true,
+              },
             ],
           },
         ];
@@ -435,6 +532,29 @@ export default function UnifiedSidebar({
                 icon: Users,
                 isComing: false,
               },
+              {
+                href: `/${gymId}/staff/profile/training-plan`,
+                label: "Personal Training Plans",
+                icon: Layers,
+                isComing: true,
+              },
+            ],
+          },
+          {
+            label: "Tools & Scheduling",
+            items: [
+              {
+                href: `/${gymId}/staff/tools/scheduler`,
+                label: "Shift Scheduler",
+                icon: Calendar,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/staff/tools/checklists`,
+                label: "Operational Checklists",
+                icon: FileText,
+                isComing: true,
+              },
             ],
           },
           {
@@ -461,6 +581,24 @@ export default function UnifiedSidebar({
                 icon: LayoutDashboard,
                 isComing: false,
               },
+              {
+                href: `/${gymId}/member/me/goals`,
+                label: "Goals & Progress",
+                icon: LineChart,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/member/me/social`,
+                label: "Social Feed",
+                icon: Users,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/member/me/ai-coach`,
+                label: "AI Coach",
+                icon: UserCog,
+                isComing: true,
+              },
             ],
           },
           {
@@ -471,6 +609,18 @@ export default function UnifiedSidebar({
                 label: "My Measurements",
                 icon: Scale,
                 isComing: false,
+              },
+              {
+                href: `/${gymId}/member/me/classes`,
+                label: "Class Booking",
+                icon: Calendar,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/member/me/leaderboards`,
+                label: "Leaderboards",
+                icon: Trophy,
+                isComing: true,
               },
             ],
           },
@@ -488,6 +638,18 @@ export default function UnifiedSidebar({
                 label: "My Profile",
                 icon: Users,
                 isComing: false,
+              },
+              {
+                href: `/${gymId}/member/me/rewards`,
+                label: "Rewards & Challenges",
+                icon: Zap,
+                isComing: true,
+              },
+              {
+                href: `/${gymId}/member/me/mobile-links`,
+                label: "Mobile App Links",
+                icon: CreditCard,
+                isComing: true,
               },
             ],
           },
@@ -706,7 +868,7 @@ export default function UnifiedSidebar({
                 className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800"
                 layout
               >
-                <nav className="p-6">
+                <nav className="p-1">
                   <motion.ul className="space-y-1" layout>
                     {groups.flatMap((group, groupIndex) =>
                       group.items.map((item, itemIndex) => {
@@ -730,7 +892,7 @@ export default function UnifiedSidebar({
                             {item.isComing ? (
                               <div
                                 className={cn(
-                                  "group relative flex items-center justify-between rounded-lg px-3 text-sm cursor-not-allowed",
+                                  "group relative flex-col-reverse items-center justify-between rounded-lg px-3 text-sm cursor-not-allowed",
                                   "transition-all duration-200 outline-none",
                                   "touch-manipulation", // Improve touch responsiveness
                                   isMobile ? "py-3 min-h-[44px]" : "py-2.5", // Better alignment and touch targets
@@ -749,7 +911,7 @@ export default function UnifiedSidebar({
                                 <Badge
                                   variant="outline"
                                   className={cn(
-                                    "shrink-0 ml-auto border-amber-500/50 text-amber-400 bg-amber-500/10",
+                                    "shrink-0 border-amber-500/50 text-amber-400 bg-amber-500/10",
                                     isMobile ? "text-xs px-2 py-1" : "text-xs"
                                   )}
                                 >
@@ -831,7 +993,7 @@ export default function UnifiedSidebar({
               <motion.nav
                 className={cn(
                   "flex-1 space-y-6 overflow-y-auto scrollbar-hide",
-                  collapsed ? "px-2 py-3 space-y-2" : "p-6 space-y-6"
+                  collapsed ? "px-2 py-3 space-y-2" : "p-1 space-y-6"
                 )}
                 layout
               >
