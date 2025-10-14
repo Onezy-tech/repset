@@ -49,40 +49,11 @@ export const memberInvitesRouter = router({
             }
           );
 
-          // Enhanced response format with pre-created record references
-          const responseData = {
-            id: memberInvite.id,
-            gymId: memberInvite.gymId,
-            name: memberInvite.name,
-            email: memberInvite.email,
-            phone: memberInvite.phone,
-            role: memberInvite.role,
-            planId: memberInvite.planId,
-            inviteStatus: memberInvite.inviteStatus,
-            createdAt: memberInvite.createdAt,
-            updatedAt: memberInvite.updatedAt,
-            gym: memberInvite.gym,
-            invitedByAdminProfile: memberInvite.invitedByAdminProfile,
-            // Pre-created record references (if pre-populated)
-            preCreatedRecords: {
-              userId: memberInvite.createdUserId,
-              memberProfileId: memberInvite.createdMemberProfileId,
-              subscriptionId: memberInvite.createdSubscriptionId,
-              paymentId: memberInvite.createdPaymentId,
-            },
-            // Include associated data if available
-            createdUser: memberInvite.createdUser,
-            createdMemberProfile: memberInvite.createdMemberProfile,
-            createdSubscription: memberInvite.createdSubscription,
-            createdPayment: memberInvite.createdPayment,
-            isPrePopulated: !!(memberInvite.createdUserId),
-          };
-
           const message = memberInvite.createdUserId
             ? "Pre-populated member invite created successfully with active subscription"
             : "Member invite created successfully";
 
-          return createApiResponse(responseData, message);
+          return createApiResponse(memberInvite, message);
         },
         {
           operationName: "createMemberInvite",
