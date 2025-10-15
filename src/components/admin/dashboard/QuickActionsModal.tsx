@@ -4,19 +4,23 @@ import { useEffect, useState } from "react";
 import CreatePlanModal from "./modals/CreatePlanModal";
 import InviteMemberModal from "./modals/InviteMemberModal";
 import InviteStaffModal from "./modals/InviteStaffModal";
+import WhatsAppMessageModal from "./modals/WhatsAppMessageModal";
 
 interface QuickActionsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  gymId: string;
 }
 
 export default function QuickActionsModal({
   isOpen,
   onClose,
+  gymId,
 }: QuickActionsModalProps) {
   const [showInviteMember, setShowInviteMember] = useState(false);
   const [showInviteStaff, setShowInviteStaff] = useState(false);
   const [showCreatePlan, setShowCreatePlan] = useState(false);
+  const [showWhatsAppMessage, setShowWhatsAppMessage] = useState(false);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
 
   // Handle keyboard navigation and body scroll
@@ -91,6 +95,14 @@ export default function QuickActionsModal({
       category: "Business",
     },
     {
+      id: "whatsapp-message",
+      icon: "ri-whatsapp-line",
+      title: "WhatsApp Message",
+      description: "Send single or bulk WhatsApp messages to members",
+      color: "green",
+      category: "Communication",
+    },
+    {
       id: "send-notification",
       icon: "ri-notification-3-line",
       title: "Send Notification",
@@ -134,9 +146,12 @@ export default function QuickActionsModal({
     } else if (actionId === "create-plan") {
       setShowCreatePlan(true);
       onClose(); // Close quick actions modal
+    } else if (actionId === "whatsapp-message") {
+      setShowWhatsAppMessage(true);
+      onClose(); // Close quick actions modal
     } else {
       // Handle other actions
-      }
+    }
   };
 
   return (
@@ -318,6 +333,13 @@ export default function QuickActionsModal({
         onClose={() => setShowCreatePlan(false)}
       />
 
+      {/* WhatsApp Message Modal */}
+      <WhatsAppMessageModal
+        isOpen={showWhatsAppMessage}
+        onClose={() => setShowWhatsAppMessage(false)}
+        gymId={gymId}
+      />
+
       {/* Keyboard Shortcuts Modal */}
       <AnimatePresence>
         {showKeyboardShortcuts && (
@@ -439,7 +461,8 @@ export default function QuickActionsModal({
                         { key: "1", description: "Invite Member" },
                         { key: "2", description: "Invite Staff" },
                         { key: "3", description: "Create Plan" },
-                        { key: "4", description: "Schedule Class" },
+                        { key: "4", description: "WhatsApp Message" },
+                        { key: "5", description: "Send Notification" },
                       ].map((shortcut, index) => (
                         <div
                           key={index}
