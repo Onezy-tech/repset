@@ -40,45 +40,6 @@ export default function Benefits() {
 
   const roleFeatures: RoleFeatures[] = [
     {
-      role: 'superadmin',
-      title: "Super Admins",
-      subtitle: "Platform Control",
-      icon: "ri-shield-star-line",
-      groups: [
-        {
-          label: "Core",
-          items: [
-            { label: "Dashboard", description: "Comprehensive platform overview and analytics" },
-            { label: "Platform Analytics", description: "Deep insights into platform-wide performance" },
-          ],
-        },
-        {
-          label: "Management",
-          items: [
-            { label: "User Management", description: "Control all platform users and permissions" },
-            { label: "Plan Management", description: "Create and manage subscription plans" },
-            { label: "Subscription Management", description: "Monitor all platform subscriptions" },
-            { label: "Gym Management", description: "Oversee all gyms on the platform" },
-            { label: "Admin Management", description: "Manage gym administrators" },
-            { label: "Data Migrations", description: "Handle platform data migrations" },
-          ],
-        },
-        {
-          label: "System",
-          items: [
-            { label: "System Settings", description: "Configure platform-wide settings" },
-            { label: "Platform Logs", description: "Monitor system logs and activities" },
-            { label: "Security Center", description: "Manage platform security and compliance" },
-            { label: "Feature Flags", description: "Control feature rollouts across platform" },
-            { label: "System Health", description: "Monitor platform performance and uptime" },
-          ],
-        },
-      ],
-      image: "https://readdy.ai/api/search-image?query=Professional%20platform%20administrator%20using%20advanced%20dark%20control%20dashboard%20with%20red%20accent%20elements%2C%20system%20monitoring%20screens%2C%20enterprise%20SaaS%20management%20environment%2C%20authority%20and%20control%20theme&width=800&height=600&seq=superadmin&orientation=landscape",
-      stats: { control: "100%", oversight: "Platform-wide", security: "Enterprise" },
-      color: "red",
-    },
-    {
       role: 'admin',
       title: "Gym Admins",
       subtitle: "Business Management",
@@ -191,13 +152,15 @@ export default function Benefits() {
     <section
       id="benefits"
       ref={ref}
-      className="bg-gradient-to-b from-gray-900 via-gray-950 to-gray-900 relative overflow-hidden scroll-offset"
+      className="py-16 sm:py-24 lg:py-32 bg-gradient-to-br from-gray-950 via-gray-900 to-black relative overflow-hidden scroll-offset"
     >
-      {/* Background Elements */}
-      <motion.div style={{ y }} className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-500/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-600/5 rounded-full blur-3xl"></div>
-      </motion.div>
+      {/* Enhanced Background Elements */}
+      <div className="absolute inset-0">
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-red-900/10 via-transparent to-red-800/5"></div>
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-red-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-red-600/8 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-radial from-red-500/5 to-transparent rounded-full"></div>
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
@@ -224,18 +187,18 @@ export default function Benefits() {
           </p>
         </motion.div>
 
-        {/* Tab Navigation */}
+        {/* Enhanced Tab Navigation */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex flex-col md:flex-row justify-center gap-3 sm:gap-4 mb-6 sm:mb-16 px-4"
+          className="flex flex-wrap justify-center gap-3 sm:gap-4 mb-12 sm:mb-16 px-4"
         >
           {roleFeatures.map((roleFeature, index) => (
             <motion.button
               key={index}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => setActiveTab(index)}
               className={`group relative px-4 sm:px-6 lg:px-8 py-3 sm:py-4 rounded-xl transition-all duration-300 border-2 w-full md:w-auto ${activeTab === index
                 ? "bg-red-500/10 border-red-500 text-white"
@@ -257,68 +220,83 @@ export default function Benefits() {
           ))}
         </motion.div>
 
-        {/* Active Benefit Content */}
+        {/* Enhanced Active Benefit Content */}
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center"
         >
-          {/* Content */}
-          <div className="order-2 lg:order-1 px-4">
+          {/* Enhanced Content Section */}
+          <div className="order-2 lg:order-1 px-4 space-y-6 flex flex-col justify-center">
+            {/* Role Header */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="mb-6 sm:mb-8"
+              className="space-y-4"
             >
-              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-3 sm:mb-4">
-                {roleFeatures[activeTab]?.title}
-                <span className="text-red-500 block text-xl sm:text-2xl font-medium mt-2">
-                  {roleFeatures[activeTab]?.subtitle}
-                </span>
-              </h3>
+              <div className="flex items-center space-x-3">
+                <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center">
+                  <i className={`${roleFeatures[activeTab]?.icon} text-xl text-white`}></i>
+                </div>
+                <div>
+                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white">
+                    {roleFeatures[activeTab]?.title}
+                  </h3>
+                  <p className="text-red-400 text-lg font-medium">
+                    {roleFeatures[activeTab]?.subtitle}
+                  </p>
+                </div>
+              </div>
             </motion.div>
 
-            {/* Role-based Feature Groups */}
-            <div className="space-y-6 sm:space-y-8 mb-8 sm:mb-6">
+            {/* Enhanced Feature Groups */}
+            <div className="space-y-8">
               {roleFeatures[activeTab]?.groups?.map((group, groupIndex) => (
                 <motion.div
                   key={group.label}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * groupIndex }}
-                  className="space-y-3 sm:space-y-4"
+                  transition={{ delay: 0.3 + (0.1 * groupIndex) }}
+                  className="bg-gray-800/30 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6 hover:border-red-500/30 transition-all duration-300"
                 >
-                  {/* Group Label */}
-                  <h4 className="text-xs sm:text-sm font-bold text-red-400 uppercase tracking-wider">
-                    {group.label}
-                  </h4>
+                  {/* Enhanced Group Header */}
+                  <div className="flex items-center space-x-3 mb-4">
+                    <div className="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center">
+                      <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                    </div>
+                    <h4 className="text-sm font-bold text-red-400 uppercase tracking-wider">
+                      {group.label}
+                    </h4>
+                  </div>
 
-                  {/* Group Features */}
-                  <div className="space-y-2 sm:space-y-3">
+                  {/* Enhanced Group Features */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {group.items.map((item, itemIndex) => (
                       <motion.div
                         key={item.label}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.05 * itemIndex }}
-                        className="flex items-start gap-3 sm:gap-4 group hover:translate-x-2 transition-transform duration-200"
+                        className="flex items-start gap-3 p-3 rounded-lg bg-gray-900/30 hover:bg-gray-800/40 border border-gray-700/30 hover:border-red-500/30 group transition-all duration-300"
                       >
-                        <div className="w-2 h-2 bg-red-500 rounded-full mt-2 group-hover:scale-150 transition-transform duration-200 flex-shrink-0"></div>
-                        <div className="flex-1">
+                        <div className="w-6 h-6 bg-red-500/20 rounded-lg flex items-center justify-center mt-0.5 flex-shrink-0">
+                          <i className="ri-check-line text-red-400 text-sm"></i>
+                        </div>
+                        <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <p className="text-sm sm:text-base font-semibold text-white group-hover:text-red-300 transition-colors duration-200">
+                            <p className="text-sm font-semibold text-white group-hover:text-red-300 transition-colors duration-200 truncate">
                               {item.label}
                             </p>
                             {item.isComing && (
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
                                 Coming Soon
                               </span>
                             )}
                           </div>
-                          <p className="text-xs sm:text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-200">
+                          <p className="text-xs text-gray-400 group-hover:text-gray-300 transition-colors duration-200 line-clamp-2">
                             {item.description}
                           </p>
                         </div>
@@ -330,28 +308,56 @@ export default function Benefits() {
             </div>
           </div>
 
-          {/* Image */}
+          {/* Enhanced Image Section */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3 }}
-            className="order-1 lg:order-2 relative px-4"
+            className="order-1 lg:order-2 relative px-4 flex items-center justify-center"
           >
-            <div className="relative overflow-hidden rounded-2xl group">
+            <div className="relative overflow-hidden rounded-3xl group shadow-2xl">
               <img
                 src={roleFeatures[activeTab]?.image}
                 alt={roleFeatures[activeTab]?.title}
-                className="w-full h-80 sm:h-96 lg:h-[500px] object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-[400px] sm:h-[450px] lg:h-[520px] object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-gray-900/60 via-transparent to-transparent"></div>
-              <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 to-transparent"></div>
 
-              {/* Overlay Icon */}
-              <div className="absolute top-4 sm:top-6 right-4 sm:right-6">
-                <div className="w-12 sm:w-16 h-12 sm:h-16 bg-gray-900/80 backdrop-blur-sm border border-red-500/30 rounded-xl flex items-center justify-center">
+              {/* Enhanced Gradients */}
+              <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-gray-900/20 to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-red-500/15 via-transparent to-red-600/10"></div>
+
+              {/* Floating Stats Cards */}
+              <div className="absolute top-6 left-6 right-6 flex justify-between">
+                <div className="bg-gray-900/90 backdrop-blur-sm border border-red-500/30 rounded-xl px-4 py-2">
+                  <div className="text-red-400 text-xs font-medium uppercase tracking-wider">Active Users</div>
+                  <div className="text-white text-lg font-bold">2.5K+</div>
+                </div>
+                <div className="bg-gray-900/90 backdrop-blur-sm border border-red-500/30 rounded-xl px-4 py-2">
+                  <div className="text-red-400 text-xs font-medium uppercase tracking-wider">Success Rate</div>
+                  <div className="text-white text-lg font-bold">98%</div>
+                </div>
+              </div>
+
+              {/* Role Icon */}
+              <div className="absolute bottom-6 right-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl flex items-center justify-center shadow-lg">
                   <i
-                    className={`${roleFeatures[activeTab]?.icon} text-xl sm:text-2xl text-red-400`}
+                    className={`${roleFeatures[activeTab]?.icon} text-2xl text-white`}
                   ></i>
+                </div>
+              </div>
+
+              {/* Bottom Info Bar */}
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-gray-900/95 to-transparent p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-white font-bold text-lg">{roleFeatures[activeTab]?.title}</h4>
+                    <p className="text-red-400 text-sm">{roleFeatures[activeTab]?.subtitle}</p>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-white text-sm font-medium">Platform Usage</div>
+                    <div className="text-red-400 text-xs">24/7 Active</div>
+                  </div>
                 </div>
               </div>
             </div>

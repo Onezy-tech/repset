@@ -27,8 +27,14 @@ export default function About() {
     ];
 
     return (
-        <section id="about" className="py-20 sm:py-32 bg-gradient-to-b from-gray-950 to-gray-900 scroll-offset">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="about" className="py-20 sm:py-32 bg-gradient-to-tr from-black via-gray-950 to-gray-900 relative overflow-hidden scroll-offset">
+            {/* Background Elements */}
+            <div className="absolute inset-0">
+                <div className="absolute inset-0 bg-gradient-to-tr from-red-900/6 via-transparent to-red-800/3"></div>
+                <div className="absolute top-1/4 right-1/4 w-80 h-80 bg-red-500/8 rounded-full blur-3xl animate-pulse"></div>
+                <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-red-600/6 rounded-full blur-3xl animate-pulse delay-1000"></div>
+            </div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}

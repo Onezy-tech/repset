@@ -157,12 +157,15 @@ export default function Pricing() {
     <section
       id="pricing"
       ref={ref}
-      className="py-16 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-950 to-gray-900 relative overflow-hidden scroll-offset"
+      className="py-16 sm:py-24 lg:py-32 bg-gradient-to-bl from-gray-900 via-gray-950 to-black relative overflow-hidden scroll-offset"
     >
-      {/* Background Elements */}
+      {/* Enhanced Background Elements */}
       <div className="absolute inset-0">
-        <div className="absolute top-1/3 left-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-500/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/3 right-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-red-600/5 rounded-full blur-3xl"></div>
+        <div className="absolute inset-0 bg-gradient-to-bl from-red-900/8 via-transparent to-red-800/4"></div>
+        <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-red-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/3 right-1/4 w-96 h-96 bg-red-600/8 rounded-full blur-3xl animate-pulse delay-700"></div>
+        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-radial from-red-500/5 to-transparent rounded-full"></div>
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-gradient-radial from-red-600/4 to-transparent rounded-full"></div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -194,24 +197,6 @@ export default function Pricing() {
           <PricingPlans />
         </motion.div>
 
-        {/* Bottom CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className="text-center mt-16 px-4"
-        >
-          <p className="text-gray-400 mb-4">
-            Need help choosing the right plan for your gym?
-          </p>
-          <a
-            href="mailto:repset.onezy@gmail.com?subject=Plan Selection Help"
-            className="inline-flex items-center text-red-400 hover:text-red-300 font-medium transition-colors"
-          >
-            Talk to our experts
-            <i className="ri-arrow-right-line ml-2"></i>
-          </a>
-        </motion.div>
       </div>
     </section>
   );

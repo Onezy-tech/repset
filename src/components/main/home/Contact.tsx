@@ -28,8 +28,14 @@ export default function Contact() {
     ];
 
     return (
-        <section id="contact" className="py-20 sm:py-32 bg-gradient-to-b from-gray-900 to-black scroll-offset">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="contact" className="py-20 sm:py-32 bg-gradient-to-tl from-black via-gray-950 to-gray-900 relative overflow-hidden scroll-offset">
+            {/* Background Elements */}
+            <div className="absolute inset-0">
+                <div className="absolute inset-0 bg-gradient-to-tl from-red-900/8 via-transparent to-red-800/4"></div>
+                <div className="absolute top-1/3 left-1/3 w-96 h-96 bg-red-500/6 rounded-full blur-3xl animate-pulse"></div>
+                <div className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-red-600/4 rounded-full blur-3xl animate-pulse delay-500"></div>
+            </div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
