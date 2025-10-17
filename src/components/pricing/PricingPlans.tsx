@@ -1,7 +1,8 @@
 'use client';
 
 import { PRICING_PLANS } from '@/lib/pricing/data';
-import Link from 'next/link';
+import { Link } from 'lucide-react';
+
 import { useState } from 'react';
 
 export default function PricingPlans() {
@@ -33,12 +34,12 @@ export default function PricingPlans() {
         const planFeatures = getAllFeatures(plan);
         const allPossibleFeatures = getAllPossibleFeatures();
         const maxFeatures = isExpanded ? allPossibleFeatures.length : 10;
-        
+
         const displayFeatures = allPossibleFeatures.slice(0, maxFeatures).map(feature => ({
             name: feature,
             included: planFeatures.includes(feature)
         }));
-        
+
         return displayFeatures;
     };
 
@@ -143,9 +144,8 @@ export default function PricingPlans() {
                                         ) : (
                                             <i className="ri-close-line text-gray-600 mr-3 mt-0.5 flex-shrink-0"></i>
                                         )}
-                                        <span className={`text-sm ${
-                                            feature.included ? 'text-gray-300' : 'text-gray-500 line-through'
-                                        }`}>
+                                        <span className={`text-sm ${feature.included ? 'text-gray-300' : 'text-gray-500 line-through'
+                                            }`}>
                                             {feature.name}
                                         </span>
                                     </div>
@@ -165,12 +165,12 @@ export default function PricingPlans() {
 
                             {/* CTA Button */}
                             {plan.isCustom ? (
-                                <Link
-                                    href="/contact"
+                                <a
+                                    href="mailto:repset.onezy@gmail.com?subject=Custom Plan Inquiry"
                                     className="w-full bg-gray-800 hover:bg-gray-700 text-white py-3 px-6 rounded-xl font-medium transition-all duration-300 text-center block whitespace-nowrap"
                                 >
                                     Contact Sales
-                                </Link>
+                                </a>
                             ) : (
                                 <Link
                                     href="/gym/register"
@@ -191,13 +191,13 @@ export default function PricingPlans() {
                     <p className="text-gray-400 mb-4">
                         Need help choosing the right plan for your gym?
                     </p>
-                    <Link
-                        href="/contact"
+                    <a
+                        href="mailto:repset.onezy@gmail.com?subject=Plan Selection Help"
                         className="inline-flex items-center text-red-400 hover:text-red-300 font-medium transition-colors"
                     >
                         Talk to our experts
                         <i className="ri-arrow-right-line ml-2"></i>
-                    </Link>
+                    </a>
                 </div>
             </div>
         </section>

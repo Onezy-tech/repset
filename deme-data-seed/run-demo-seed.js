@@ -57,10 +57,10 @@ async function runDemoSeed() {
     console.log('🎬 Starting comprehensive demo seed generation...\n');
     
     // Step 1: Run the main realistic demo seed
-    await runScript('./realistic-demo-seed.js', 'Main Demo Seed');
+    await runScript(path.join(__dirname, 'realistic-demo-seed.js'), 'Main Demo Seed');
     
     // Step 2: Run the enhanced financial seed
-    await runScript('./enhanced-financial-seed.js', 'Enhanced Financial Seed');
+    await runScript(path.join(__dirname, 'enhanced-financial-seed.js'), 'Enhanced Financial Seed');
     
     console.log('🎉 DEMO SEED GENERATION COMPLETED SUCCESSFULLY!');
     console.log('===============================================');

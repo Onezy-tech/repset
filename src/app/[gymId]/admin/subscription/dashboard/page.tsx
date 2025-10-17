@@ -1,8 +1,8 @@
 "use client";
 
-import { UnifiedSubscriptionDashboard } from "@/components/subscription/UnifiedSubscriptionDashboard";
 import { SubscriptionDashboardSkeleton } from "@/components/subscription/SubscriptionLoadingStates";
 import ThemedSubscriptionWrapper from "@/components/subscription/ThemedSubscriptionWrapper";
+import { UnifiedSubscriptionDashboard } from "@/components/subscription/UnifiedSubscriptionDashboard";
 import { BreadcrumbItem } from "@/components/ui/SubscriptionBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -161,7 +161,7 @@ export default function SubscriptionDashboardPage() {
                         </div>
                         <div className="flex gap-2 justify-center">
                             <Button asChild>
-                                <Link href="/pricing">
+                                <Link href="/#pricing">
                                     <TrendingUp className="h-4 w-4 mr-2" />
                                     View Plans
                                 </Link>

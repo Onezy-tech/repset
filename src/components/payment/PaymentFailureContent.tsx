@@ -139,7 +139,7 @@ export function PaymentFailureContent({
 
                         <div className="grid grid-cols-2 gap-3">
                             <Button variant="outline" asChild>
-                                <Link href="/pricing">
+                                <Link href="/#pricing">
                                     <ArrowLeft className="mr-2 h-4 w-4" />
                                     Back to Plans
                                 </Link>

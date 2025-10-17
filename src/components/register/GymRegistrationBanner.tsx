@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { AlertTriangle, CreditCard, Zap, X } from "lucide-react";
+import { AlertTriangle, CreditCard, X, Zap } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -47,7 +47,7 @@ export function GymRegistrationBanner() {
       newUrl.searchParams.delete("currentCount");
       newUrl.searchParams.delete("limit");
       newUrl.searchParams.delete("planName");
-      
+
       window.history.replaceState({}, "", newUrl.toString());
     }
   }, [searchParams]);
@@ -94,7 +94,7 @@ export function GymRegistrationBanner() {
       case "no_subscription":
         return (
           <Button
-            onClick={() => router.push("/pricing")}
+            onClick={() => router.push("/#pricing")}
             size="sm"
             className="bg-blue-600 hover:bg-blue-700 text-white"
           >
@@ -105,7 +105,7 @@ export function GymRegistrationBanner() {
       case "gym_limit_exceeded":
         return (
           <Button
-            onClick={() => router.push("/pricing")}
+            onClick={() => router.push("/#pricing")}
             size="sm"
             className="bg-yellow-600 hover:bg-yellow-700 text-white"
           >
@@ -133,7 +133,7 @@ export function GymRegistrationBanner() {
               <p className="text-gray-300 text-sm mt-1">
                 {getDescription()}
               </p>
-              
+
               {/* Show usage info for gym limit exceeded */}
               {bannerInfo.reason === "gym_limit_exceeded" && bannerInfo.currentCount !== undefined && bannerInfo.limit !== undefined && (
                 <div className="mt-2 text-xs text-gray-400">
@@ -142,7 +142,7 @@ export function GymRegistrationBanner() {
               )}
             </div>
           </div>
-          
+
           <div className="flex items-center space-x-2">
             {getActions()}
             <Button
@@ -166,7 +166,7 @@ export function GymRegistrationBanner() {
 export function useGymRegistrationBanner() {
   const searchParams = useSearchParams();
   const reason = searchParams?.get("reason");
-  
+
   return {
     shouldShow: reason === "no_subscription" || reason === "gym_limit_exceeded",
     reason: reason || "",

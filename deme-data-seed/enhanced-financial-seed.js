@@ -4,9 +4,9 @@ const { faker } = require('@faker-js/faker');
 const prisma = new PrismaClient();
 
 // Your existing data IDs from the data folder
-const ADMIN_USER_ID = 'cmgpkyn3q0000rr0uvlkmer44';
-const ADMIN_PROFILE_ID = 'cmgpl2dep0002rr0uzaocoz9i';
-const DEMO_GYM_ID = 'cmgpl2eqs0004rr0uedqjzhrf'; // Test Demo Gym ID
+const ADMIN_USER_ID = 'cmgnr6g6w0000mh0uib65eq59';
+const ADMIN_PROFILE_ID = 'cmgnr9hw60002mh0uwtvxp5wu';
+const DEMO_GYM_ID = 'cmgnr9hzr0004mh0uh4h5ssdt'; // Test Demo Gym ID
 
 // Utility functions
 const createDateInRange = (startDate, endDate) => {
