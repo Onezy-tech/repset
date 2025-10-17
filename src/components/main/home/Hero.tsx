@@ -2,7 +2,8 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import OptimizedImage from "../../ui/OptimizedImage";
 
 export default function Hero() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -10,22 +11,37 @@ export default function Hero() {
   const y = useTransform(scrollY, [0, 500], [0, 150]);
   const opacity = useTransform(scrollY, [0, 300], [1, 0]);
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    setMousePosition({ x: e.clientX, y: e.clientY });
   }, []);
+
+  useEffect(() => {
+    // Throttle mouse move events for better performance
+    let timeoutId: NodeJS.Timeout;
+    const throttledMouseMove = (e: MouseEvent) => {
+      if (timeoutId) return;
+      timeoutId = setTimeout(() => {
+        handleMouseMove(e);
+        timeoutId = null as any;
+      }, 16); // ~60fps
+    };
+
+    window.addEventListener("mousemove", throttledMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", throttledMouseMove);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [handleMouseMove]);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background Image + Overlays */}
       <div className="absolute inset-0">
-        <img
+        <OptimizedImage
           src="https://readdy.ai/api/search-image?query=Professional%20modern%20gym%20interior%20with%20sophisticated%20dark%20lighting%20and%20red%20accent%20elements%2C%20high-end%20fitness%20equipment%2C%20contemporary%20industrial%20design%2C%20premium%20fitness%20center%20atmosphere%2C%20dramatic%20lighting%20with%20deep%20shadows%20and%20selective%20red%20highlights%2C%20sleek%20metal%20and%20glass%20surfaces&width=1920&height=1080&seq=hero-bg&orientation=landscape"
           alt="Premium Gym Background"
           className="w-full h-full object-cover"
+          priority={true}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-gray-950/90 via-gray-950/70 to-gray-950/90" />
         <div className="absolute inset-0 bg-gradient-to-r from-red-900/20 via-transparent to-red-900/20" />

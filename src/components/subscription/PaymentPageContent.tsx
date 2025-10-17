@@ -59,7 +59,7 @@ export function PaymentPageContent() {
                         </CardHeader>
                         <CardContent>
                             <Button asChild className="w-full">
-                                <Link href="/pricing">
+                                <Link href="/#pricing">
                                     <ArrowLeft className="mr-2 h-4 w-4" />
                                     Back to Plans
                                 </Link>
@@ -173,7 +173,7 @@ export function PaymentPageContent() {
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <Button variant="outline" asChild>
-                                        <Link href="/pricing">
+                                        <Link href="/#pricing">
                                             <ArrowLeft className="mr-2 h-4 w-4" />
                                             Back to Plans
                                         </Link>
@@ -252,7 +252,7 @@ export function PaymentPageContent() {
             breadcrumbs={breadcrumbs}
             headerActions={
                 <Button variant="ghost" asChild>
-                    <Link href="/pricing">
+                    <Link href="/#pricing">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Plans
                     </Link>

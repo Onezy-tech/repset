@@ -136,7 +136,7 @@ export function SubscriptionDashboard({ className }: SubscriptionDashboardProps)
                 </CardHeader>
                 <CardContent>
                     <Button asChild>
-                        <Link href="/pricing">View Plans</Link>
+                        <Link href="/#pricing">View Plans</Link>
                     </Button>
                 </CardContent>
             </Card>
@@ -258,7 +258,7 @@ export function SubscriptionDashboard({ className }: SubscriptionDashboardProps)
                         )}
 
                         <Button variant="outline" size="sm" asChild>
-                            <Link href="/pricing">
+                            <Link href="/#pricing">
                                 <TrendingUp className="h-4 w-4 mr-2" />
                                 Upgrade Plan
                             </Link>

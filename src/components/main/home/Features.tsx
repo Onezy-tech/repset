@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import Link from "next/link";
 import { useRef } from "react";
+import OptimizedImage from "../../ui/OptimizedImage";
 
 export default function Features() {
   const ref = useRef(null);
@@ -74,7 +75,7 @@ export default function Features() {
     <section
       id="features"
       ref={ref}
-      className="py-10 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-950 to-gray-900 relative overflow-hidden"
+      className="py-10 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-950 to-gray-900 relative overflow-hidden scroll-offset"
     >
       {/* Background Orbs */}
       <div className="absolute inset-0 pointer-events-none">
@@ -121,7 +122,7 @@ export default function Features() {
             >
               {/* Image */}
               <div className="h-40 sm:h-48 overflow-hidden relative">
-                <img
+                <OptimizedImage
                   src={feature.image}
                   alt={feature.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
@@ -164,7 +165,7 @@ export default function Features() {
           transition={{ duration: 0.8, delay: 0.8 }}
           className="text-center mt-12 sm:mt-16 lg:mt-20 px-4"
         >
-          <Link href="/features">
+          <Link href="#features">
             <motion.div
               whileHover={{
                 scale: 1.05,

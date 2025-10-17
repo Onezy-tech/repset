@@ -9,38 +9,29 @@ export default function Footer() {
       links: [
         { name: "Features", href: "#features" },
         { name: "Pricing", href: "#pricing" },
-        { name: "API Documentation", href: "#" },
-        { name: "Integration", href: "#" },
-        { name: "Changelog", href: "#" },
+        { name: "Documentation", href: "#" },
       ],
     },
     {
       title: "Company",
       links: [
-        { name: "About Us", href: "#" },
+        { name: "About", href: "#about" },
+        { name: "Contact", href: "#contact" },
         { name: "Careers", href: "#" },
-        { name: "Press Kit", href: "#" },
-        { name: "Contact", href: "#" },
-        { name: "Partners", href: "#" },
       ],
     },
     {
-      title: "Resources",
+      title: "Support",
       links: [
-        { name: "Blog", href: "#" },
         { name: "Help Center", href: "#" },
         { name: "Community", href: "#" },
-        { name: "Webinars", href: "#" },
-        { name: "Case Studies", href: "#" },
       ],
     },
     {
       title: "Legal",
       links: [
-        { name: "Privacy Policy", href: "#" },
-        { name: "Terms of Service", href: "#" },
-        { name: "Cookie Policy", href: "#" },
-        { name: "GDPR", href: "#" },
+        { name: "Privacy", href: "#" },
+        { name: "Terms", href: "#" },
         { name: "Security", href: "#" },
       ],
     },
@@ -78,6 +69,16 @@ export default function Footer() {
                   The complete gym management ecosystem connecting fitness
                   businesses, staff, and members in one powerful platform.
                 </p>
+                {/* Contact Us Button */}
+                <motion.a
+                  href="mailto:repset.onezy@gmail.com"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 mb-6"
+                >
+                  <i className="ri-mail-line text-lg"></i>
+                  Contact Us
+                </motion.a>
                 {/* Social Links */}
                 <div className="flex gap-3">
                   {socialLinks.map((social, index) => (

@@ -2,7 +2,6 @@
 
 import type { FAQItem } from '@/lib/pricing';
 import { FAQ_ITEMS } from '@/lib/pricing';
-import Link from 'next/link';
 import { useState } from 'react';
 
 export default function PricingFAQ() {
@@ -61,13 +60,13 @@ export default function PricingFAQ() {
                         <p className="text-gray-300 mb-6">
                             Can't find the answer you're looking for? Our friendly team is here to help.
                         </p>
-                        <Link
-                            href="/contact"
+                        <a
+                            href="mailto:repset.onezy@gmail.com?subject=Support Request"
                             className="inline-flex items-center px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition-all duration-300 whitespace-nowrap"
                         >
                             <i className="ri-customer-service-2-line mr-2"></i>
                             Contact Support
-                        </Link>
+                        </a>
                     </div>
                 </div>
             </div>
