@@ -150,10 +150,12 @@ export const useImagePreloader = (imageSources: string[]) => {
 
         results.forEach((result, index) => {
             const src = imageSources[index];
-            if (result.status === 'fulfilled') {
-                loaded.add(src);
-            } else {
-                failed.add(src);
+            if (src) {
+                if (result.status === 'fulfilled') {
+                    loaded.add(src);
+                } else {
+                    failed.add(src);
+                }
             }
         });
 
