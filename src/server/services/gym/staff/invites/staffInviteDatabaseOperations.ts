@@ -213,24 +213,47 @@ async function createUserWithTempClerkId(
     context: { requestId?: string; userId?: string }
 ): Promise<any> {
     try {
-        // Get existing Clerk IDs to ensure uniqueness
-        const existingUsers = await tx.user.findMany({
-            select: { clerkId: true }
+        // Check if user with email already exists
+        let user = await tx.user.findUnique({
+            where: { email: data.email }
         });
-        const existingClerkIds = new Set<string>(existingUsers.map((u: { clerkId: string }) => u.clerkId));
 
-        // Generate unique temporary Clerk ID
-        const tempClerkId = generateUniqueTemporaryClerkId(existingClerkIds);
+        if (!user) {
+            // Get existing Clerk IDs to ensure uniqueness
+            const existingUsers = await tx.user.findMany({
+                select: { clerkId: true }
+            });
+            const existingClerkIds = new Set<string>(existingUsers.map((u: { clerkId: string }) => u.clerkId));
 
-        // Create User record with temporary Clerk ID
-        const user = await tx.user.create({
-            data: {
-                clerkId: tempClerkId,
-                name: data.name,
-                email: data.email,
-                phone: data.phone,
+            // Generate unique temporary Clerk ID
+            const tempClerkId = generateUniqueTemporaryClerkId(existingClerkIds);
+
+            // Create User record with temporary Clerk ID
+            user = await tx.user.create({
+                data: {
+                    clerkId: tempClerkId,
+                    name: data.name,
+                    email: data.email,
+                    phone: data.phone,
+                }
+            });
+        } else {
+            // User exists, check if they already have a staff profile for this gym
+            const existingStaffProfile = await tx.staffProfile.findUnique({
+                where: { userId: user.id },
+                include: {
+                    roleAssignments: {
+                        where: {
+                            roleDefinition: { gymId: data.gymId }
+                        }
+                    }
+                }
+            });
+
+            if (existingStaffProfile && existingStaffProfile.roleAssignments.length > 0) {
+                throw new Error("User is already a staff member of this gym.");
             }
-        });
+        }
 
         return user;
     } catch (error) {

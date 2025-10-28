@@ -1,0 +1,61 @@
+[
+  {
+    "id": "cmgpmre8j003vpn0ujwiu4l3r",
+    "userId": "cmgpls5o70015pn0uxpba0vcd",
+    "startDate": "2025-10-13 00:00:00",
+    "salary": null,
+    "employeeId": "TES0098199MS",
+    "status": "ACTIVE",
+    "roleType": "PERSONAL_TRAINER",
+    "department": "Fitness",
+    "employmentDetails": {
+      "benefits": [
+        "Gym Membership",
+        "Training Certification Support",
+        "Performance Bonuses"
+      ],
+      "currency": "INR",
+      "baseSalary": 30000,
+      "salaryType": "MONTHLY",
+      "contractType": "FULL_TIME",
+      "noticePeriod": 30,
+      "overtimeRate": 1.5,
+      "paidHolidays": [],
+      "shiftPattern": { "type": "FIXED", "shifts": [] },
+      "workingHours": {
+        "endTime": "17:00",
+        "workDays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        "startTime": "09:00",
+        "regularHoursPerDay": 8,
+        "regularHoursPerWeek": 40
+      },
+      "computedFields": {
+        "annualHours": 2080,
+        "weeklyHours": 40,
+        "monthlyHours": 173.2,
+        "totalBenefitsValue": 3000,
+        "effectiveHourlyRate": 173.2101616628176
+      },
+      "probationPeriod": 90,
+      "storageMetadata": {
+        "version": "1.0",
+        "storedAt": "2025-10-13T21:13:29.657Z",
+        "dataStructure": "enhanced-employment-details"
+      },
+      "deductionPolicies": [],
+      "validationMetadata": {
+        "isValid": true,
+        "validatedAt": "2025-10-13T21:13:29.657Z",
+        "validationErrors": [],
+        "validationWarnings": []
+      },
+      "sickLeaveEntitlement": 12,
+      "annualLeaveEntitlement": 21
+    },
+    "endDate": null,
+    "createdAt": "2025-10-13 21:13:31.603",
+    "updatedAt": "2025-10-13 21:14:28.918",
+    "staffInviteId": "cmgpmrd49003tpn0uw77c1ecm",
+    "activatedAt": null
+  }
+]

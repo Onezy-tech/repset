@@ -58,6 +58,7 @@ export default function AdminDashboard({ id }: { id: string }) {
       <QuickActionsModal
         isOpen={showQuickActions}
         onClose={() => setShowQuickActions(false)}
+        gymId={id}
       />
     </>
   );

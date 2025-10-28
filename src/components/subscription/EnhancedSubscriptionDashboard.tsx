@@ -162,7 +162,7 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                 </CardHeader>
                 <CardContent>
                     <Button asChild>
-                        <Link href="/pricing">View Plans</Link>
+                        <Link href="/#pricing">View Plans</Link>
                     </Button>
                 </CardContent>
             </Card>
@@ -235,7 +235,7 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                                     )}
                                     <div className="space-x-2">
                                         <Button size="sm" asChild>
-                                            <Link href="/pricing">
+                                            <Link href="/#pricing">
                                                 <CreditCard className="h-4 w-4 mr-2" />
                                                 Upgrade Now
                                             </Link>
@@ -340,7 +340,7 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                         )}
 
                         <Button variant="outline" size="sm" asChild>
-                            <Link href="/pricing">
+                            <Link href="/#pricing">
                                 <TrendingUp className="h-4 w-4 mr-2" />
                                 Upgrade Plan
                             </Link>
@@ -415,7 +415,7 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                                         Consider upgrading your plan to register more gyms.
                                     </p>
                                     <Button variant="outline" size="sm" className="mt-3" asChild>
-                                        <Link href="/pricing">
+                                        <Link href="/#pricing">
                                             <TrendingUp className="h-4 w-4 mr-2" />
                                             View Upgrade Options
                                         </Link>
@@ -479,7 +479,7 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                                         Upgrade your plan to register more gyms.
                                     </p>
                                     <Button variant="outline" size="sm" className="mt-3" asChild>
-                                        <Link href="/pricing">
+                                        <Link href="/#pricing">
                                             <TrendingUp className="h-4 w-4 mr-2" />
                                             Upgrade Plan
                                         </Link>

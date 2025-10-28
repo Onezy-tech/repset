@@ -74,12 +74,14 @@ export default function Features() {
     <section
       id="features"
       ref={ref}
-      className="py-10 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-950 to-gray-900 relative overflow-hidden"
+      className="py-10 sm:py-24 lg:py-32 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 relative overflow-hidden scroll-offset"
     >
-      {/* Background Orbs */}
+      {/* Enhanced Background */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-0 w-64 sm:w-96 h-64 sm:h-96 bg-red-500/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-0 w-64 sm:w-96 h-64 sm:h-96 bg-red-600/5 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-red-900/10 via-transparent to-red-800/5"></div>
+        <div className="absolute top-1/4 left-0 w-96 h-96 bg-red-500/8 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-red-600/6 rounded-full blur-3xl animate-pulse delay-500"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-red-500/3 to-transparent rounded-full"></div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -164,7 +166,7 @@ export default function Features() {
           transition={{ duration: 0.8, delay: 0.8 }}
           className="text-center mt-12 sm:mt-16 lg:mt-20 px-4"
         >
-          <Link href="/features">
+          <Link href="#features">
             <motion.div
               whileHover={{
                 scale: 1.05,

@@ -1,10 +1,172 @@
 import { prisma } from "@/db";
 import { generateUniqueTemporaryClerkId } from "@/lib/clerk-id-utils";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
+import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 import { GymRole } from "@/types/types";
 import { DiscountType, Gender, PaymentType } from "@prisma/client";
 import { createPaymentProcessingService, DiscountInput } from "../../subscription";
-import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
+
+/**
+ * Helper function to find or create a user for member invites
+ */
+async function findOrCreateUserForMemberInvite(
+  tx: any,
+  email: string,
+  gymId: string,
+  userData: {
+    name: string;
+    phone: string;
+    tempClerkId: string;
+  }
+) {
+  // Check if user with email already exists
+  let user = await tx.user.findUnique({
+    where: { email },
+    include: {
+      memberProfile: {
+        include: {
+          gymSubscriptions: {
+            include: {
+              plan: {
+                include: {
+                  gym: true
+                }
+              }
+            }
+          }
+        }
+      },
+      userRoles: true
+    }
+  });
+
+  if (!user) {
+    // Create new user with temporary Clerk ID
+    user = await tx.user.create({
+      data: {
+        clerkId: userData.tempClerkId,
+        name: userData.name,
+        email,
+        phone: userData.phone,
+      },
+      include: {
+        memberProfile: {
+          include: {
+            gymSubscriptions: {
+              include: {
+                plan: {
+                  include: {
+                    gym: true
+                  }
+                }
+              }
+            }
+          }
+        },
+        userRoles: true
+      }
+    }).catch((error: any) => {
+      process.env.NODE_ENV === "development" && console.error("Failed to create User record:", error);
+      throw new Error("Failed to create user record. Please try again.");
+    });
+  } else {
+    // User exists, update their information
+    user = await tx.user.update({
+      where: { id: user.id },
+      data: {
+        name: userData.name,
+        phone: userData.phone,
+      },
+      include: {
+        memberProfile: {
+          include: {
+            gymSubscriptions: {
+              include: {
+                plan: {
+                  include: {
+                    gym: true
+                  }
+                }
+              }
+            }
+          }
+        },
+        userRoles: true
+      }
+    });
+
+    // Check for active subscriptions in other gyms
+    if (user.memberProfile) {
+      const activeSubscriptionsInOtherGyms = user.memberProfile.gymSubscriptions.filter(
+        (sub: any) => sub.status === 'ACTIVE' && sub.plan.gymId !== gymId
+      );
+
+      if (activeSubscriptionsInOtherGyms.length > 0) {
+        const gymNames = activeSubscriptionsInOtherGyms.map((sub: any) => sub.plan.gym.name).join(', ');
+        console.log(`Info: User ${email} has active subscriptions in other gyms: ${gymNames}. Multi-gym membership is allowed.`);
+      }
+
+      // Check for subscriptions in the current gym
+      const currentGymSubscriptions = user.memberProfile.gymSubscriptions.filter(
+        (sub: any) => sub.plan.gymId === gymId
+      );
+
+      const hasActiveSubscriptionInCurrentGym = currentGymSubscriptions.some(
+        (sub: any) => sub.status === 'ACTIVE'
+      );
+
+      if (hasActiveSubscriptionInCurrentGym) {
+        throw new Error("User already has an active membership to this gym.");
+      }
+
+      // Clean up user roles only from gyms where all subscriptions are expired/cancelled
+      // Keep roles for gyms with active subscriptions (multi-gym membership support)
+      const otherGymRoles = user.userRoles.filter((role: any) => role.gymId !== gymId);
+      for (const role of otherGymRoles) {
+        const hasActiveSubInThatGym = user.memberProfile.gymSubscriptions.some(
+          (sub: any) => sub.status === 'ACTIVE' && sub.plan.gymId === role.gymId
+        );
+
+        const hasAnySubInThatGym = user.memberProfile.gymSubscriptions.some(
+          (sub: any) => sub.plan.gymId === role.gymId
+        );
+
+        // Only remove role if they have no active subscriptions in that gym
+        // and either have no subscriptions at all, or all are expired/cancelled
+        if (!hasActiveSubInThatGym) {
+          if (!hasAnySubInThatGym) {
+            // No subscriptions at all in that gym
+            await tx.userRole.delete({
+              where: { id: role.id }
+            });
+            console.log(`Removed user role from gym ${role.gymId} due to no subscriptions`);
+          } else {
+            // Check if all subscriptions are expired/cancelled
+            const allSubsExpiredOrCancelled = user.memberProfile.gymSubscriptions
+              .filter((sub: any) => sub.plan.gymId === role.gymId)
+              .every((sub: any) => sub.status === 'EXPIRED' || sub.status === 'CANCELLED');
+
+            if (allSubsExpiredOrCancelled) {
+              await tx.userRole.delete({
+                where: { id: role.id }
+              });
+              console.log(`Removed user role from gym ${role.gymId} due to all subscriptions being expired/cancelled`);
+            }
+          }
+        } else {
+          console.log(`Keeping user role for gym ${role.gymId} due to active subscription (multi-gym membership)`);
+        }
+      }
+
+      // If they have expired subscriptions in current gym, log it
+      if (currentGymSubscriptions.length > 0) {
+        console.log(`User ${email} has expired subscriptions in current gym, proceeding with new membership`);
+      }
+    }
+  }
+
+  return user;
+}
 
 interface CreateMemberInviteData {
   gymId: string;
@@ -207,12 +369,23 @@ export async function createMemberInvite(
 
   // Enhanced validation for duplicate users and invites
   const [existingUser, existingInvite, gymPlanExists] = await Promise.all([
-    // Check if user already has access to the gym
+    // Check if user already exists and get all their gym subscriptions
     ctx.prisma.user.findUnique({
       where: { email },
       include: {
-        userRoles: {
-          where: { gymId },
+        userRoles: true, // Get all user roles, not just for current gym
+        memberProfile: {
+          include: {
+            gymSubscriptions: {
+              include: {
+                plan: {
+                  include: {
+                    gym: true // Include gym details for better error messages
+                  }
+                }
+              }
+            },
+          },
         },
       },
     }),
@@ -232,12 +405,68 @@ export async function createMemberInvite(
     }),
   ]);
 
-  // Validation errors
-  if (existingUser && existingUser.userRoles.length > 0) {
-    throw new Error("This user already has access to the gym");
+  // Enhanced validation for existing users
+  if (existingUser) {
+    // Check for active subscriptions in the current gym
+    const activeSubscriptionsInCurrentGym = existingUser.memberProfile?.gymSubscriptions?.filter(
+      sub => sub.status === 'ACTIVE' && sub.plan.gymId === gymId
+    ) || [];
+
+    if (activeSubscriptionsInCurrentGym.length > 0) {
+      throw new Error("This user already has an active membership to this gym");
+    }
+
+    // Check for active subscriptions in other gyms (informational only - multi-gym is allowed)
+    const activeSubscriptionsInOtherGyms = existingUser.memberProfile?.gymSubscriptions?.filter(
+      sub => sub.status === 'ACTIVE' && sub.plan.gymId !== gymId
+    ) || [];
+
+    if (activeSubscriptionsInOtherGyms.length > 0) {
+      const gymNames = activeSubscriptionsInOtherGyms.map(sub => sub.plan.gym.name).join(', ');
+      console.log(`Info: User ${email} has active memberships in other gyms: ${gymNames}. Adding membership to current gym (multi-gym membership allowed).`);
+    }
+
+    // Check for expired/cancelled subscriptions in current gym (former member)
+    const expiredSubscriptionsInCurrentGym = existingUser.memberProfile?.gymSubscriptions?.filter(
+      sub => (sub.status === 'EXPIRED' || sub.status === 'CANCELLED') && sub.plan.gymId === gymId
+    ) || [];
+
+    if (expiredSubscriptionsInCurrentGym.length > 0) {
+      console.log(`User ${email} is a former member of this gym, allowing re-invitation`);
+    }
+
+    // Check if user has roles in current gym but no active subscription (cleanup needed)
+    const hasRoleInCurrentGym = existingUser.userRoles.some(role => role.gymId === gymId);
+    const hasActiveSubInCurrentGym = activeSubscriptionsInCurrentGym.length > 0;
+
+    if (hasRoleInCurrentGym && !hasActiveSubInCurrentGym) {
+      console.log(`User ${email} has role in current gym but no active subscription, will clean up and re-add`);
+    }
   }
 
   if (existingInvite) {
+    // Check if the existing invite is recent (within last 5 minutes) - might be a duplicate request
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+    if (existingInvite.createdAt > fiveMinutesAgo) {
+      // Return the existing invite instead of throwing an error for recent duplicates
+      console.log(`Returning existing recent invite for ${email} to avoid duplicate processing`);
+
+      // Still send WhatsApp message if it wasn't sent before
+      const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${existingInvite.id}`;
+      try {
+        await whatsappInvitationService.sendMemberInvitation({
+          inviteId: existingInvite.id,
+          acceptUrl,
+          isPrePopulated: !!paymentDetails,
+        });
+      } catch (error) {
+        // WhatsApp failures are non-critical
+        console.error('WhatsApp invitation service error (non-critical):', error);
+      }
+
+      return existingInvite;
+    }
+
     throw new Error("An invite for this email already exists for this gym");
   }
 
@@ -282,7 +511,7 @@ export async function createMemberInvite(
       }
     } catch (error) {
       // If validation service fails, continue with basic validation
-      }
+    }
   }
 
   // Determine if we should pre-populate (when payment details are provided)
@@ -307,37 +536,53 @@ export async function createMemberInvite(
           // Generate unique temporary Clerk ID
           const tempClerkId = generateUniqueTemporaryClerkId(existingClerkIds);
 
-          // 1. Create User record with temporary Clerk ID
-          const user = await tx.user.create({
-            data: {
-              clerkId: tempClerkId,
-              name: memberDetails?.firstName && memberDetails?.lastName
-                ? `${memberDetails.firstName} ${memberDetails.lastName}`
-                : name,
-              email,
-              phone,
-            }
-          }).catch((error) => {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create User record:", error);
-            throw new Error("Failed to create user record. Please try again.");
+          // 1. Find or create User record
+          const user = await findOrCreateUserForMemberInvite(tx, email, gymId, {
+            name: memberDetails?.firstName && memberDetails?.lastName
+              ? `${memberDetails.firstName} ${memberDetails.lastName}`
+              : name,
+            phone,
+            tempClerkId
           });
 
-          // 2. Create MemberProfile with provided details
-          const memberProfile = await tx.memberProfile.create({
-            data: {
-              userId: user.id,
-              firstName: memberDetails?.firstName,
-              lastName: memberDetails?.lastName,
-              dateOfBirth: memberDetails?.dateOfBirth,
-              gender: memberDetails?.gender,
-              address: memberDetails?.address,
-              emergencyContact: memberDetails?.emergencyContact,
-              emergencyPhone: memberDetails?.emergencyPhone,
-            }
-          }).catch((error) => {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create MemberProfile record:", error);
-            throw new Error("Failed to create member profile. Please try again.");
-          });
+          // 2. Find or create MemberProfile with provided details
+          let memberProfile = user.memberProfile;
+
+          if (!memberProfile) {
+            // Create new member profile
+            memberProfile = await tx.memberProfile.create({
+              data: {
+                userId: user.id,
+                firstName: memberDetails?.firstName,
+                lastName: memberDetails?.lastName,
+                dateOfBirth: memberDetails?.dateOfBirth,
+                gender: memberDetails?.gender,
+                address: memberDetails?.address,
+                emergencyContact: memberDetails?.emergencyContact,
+                emergencyPhone: memberDetails?.emergencyPhone,
+              }
+            }).catch((error) => {
+              process.env.NODE_ENV === "development" && console.error("Failed to create MemberProfile record:", error);
+              throw new Error("Failed to create member profile. Please try again.");
+            });
+          } else {
+            // Update existing member profile with new details
+            memberProfile = await tx.memberProfile.update({
+              where: { id: memberProfile.id },
+              data: {
+                firstName: memberDetails?.firstName || memberProfile.firstName,
+                lastName: memberDetails?.lastName || memberProfile.lastName,
+                dateOfBirth: memberDetails?.dateOfBirth || memberProfile.dateOfBirth,
+                gender: memberDetails?.gender || memberProfile.gender,
+                address: memberDetails?.address || memberProfile.address,
+                emergencyContact: memberDetails?.emergencyContact || memberProfile.emergencyContact,
+                emergencyPhone: memberDetails?.emergencyPhone || memberProfile.emergencyPhone,
+              }
+            }).catch((error) => {
+              process.env.NODE_ENV === "development" && console.error("Failed to update MemberProfile record:", error);
+              throw new Error("Failed to update member profile. Please try again.");
+            });
+          }
 
           // 3. Create subscription directly within transaction
           // Use provided start date or default to today
@@ -503,39 +748,55 @@ export async function createMemberInvite(
           // Generate unique temporary Clerk ID
           const tempClerkId = generateUniqueTemporaryClerkId(existingClerkIds);
 
-          // 1. Create User record with temporary Clerk ID
-          const user = await tx.user.create({
-            data: {
-              clerkId: tempClerkId,
-              name: memberDetails?.firstName && memberDetails?.lastName
-                ? `${memberDetails.firstName} ${memberDetails.lastName}`
-                : name,
-              email,
-              phone,
-            }
-          }).catch((error) => {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create User record:", error);
-            throw new Error("Failed to create user record. Please try again.");
+          // 1. Find or create User record
+          const user = await findOrCreateUserForMemberInvite(tx, email, gymId, {
+            name: memberDetails?.firstName && memberDetails?.lastName
+              ? `${memberDetails.firstName} ${memberDetails.lastName}`
+              : name,
+            phone,
+            tempClerkId
           });
 
-          // 2. Create MemberProfile with provided details
-          const memberProfile = await tx.memberProfile.create({
-            data: {
-              userId: user.id,
-              firstName: memberDetails?.firstName,
-              lastName: memberDetails?.lastName,
-              dateOfBirth: memberDetails?.dateOfBirth,
-              gender: memberDetails?.gender,
-              address: memberDetails?.address,
-              emergencyContact: memberDetails?.emergencyContact,
-              emergencyPhone: memberDetails?.emergencyPhone,
-            }
-          }).catch((error) => {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to create MemberProfile record:", error);
-            throw new Error("Failed to create member profile. Please try again.");
-          });
+          // 2. Find or create MemberProfile with provided details
+          let memberProfile = user.memberProfile;
 
-          // 3. Create subscription with PENDING status and outstanding amount
+          if (!memberProfile) {
+            // Create new member profile
+            memberProfile = await tx.memberProfile.create({
+              data: {
+                userId: user.id,
+                firstName: memberDetails?.firstName,
+                lastName: memberDetails?.lastName,
+                dateOfBirth: memberDetails?.dateOfBirth,
+                gender: memberDetails?.gender,
+                address: memberDetails?.address,
+                emergencyContact: memberDetails?.emergencyContact,
+                emergencyPhone: memberDetails?.emergencyPhone,
+              }
+            }).catch((error) => {
+              process.env.NODE_ENV === "development" && console.error("Failed to create MemberProfile record:", error);
+              throw new Error("Failed to create member profile. Please try again.");
+            });
+          } else {
+            // Update existing member profile with new details
+            memberProfile = await tx.memberProfile.update({
+              where: { id: memberProfile.id },
+              data: {
+                firstName: memberDetails?.firstName || memberProfile.firstName,
+                lastName: memberDetails?.lastName || memberProfile.lastName,
+                dateOfBirth: memberDetails?.dateOfBirth || memberProfile.dateOfBirth,
+                gender: memberDetails?.gender || memberProfile.gender,
+                address: memberDetails?.address || memberProfile.address,
+                emergencyContact: memberDetails?.emergencyContact || memberProfile.emergencyContact,
+                emergencyPhone: memberDetails?.emergencyPhone || memberProfile.emergencyPhone,
+              }
+            }).catch((error) => {
+              process.env.NODE_ENV === "development" && console.error("Failed to update MemberProfile record:", error);
+              throw new Error("Failed to update member profile. Please try again.");
+            });
+          }
+
+          // 3. Create subscription with INACTIVE status and outstanding amount
           const subscriptionStartDate = subscriptionDetails.startDate || new Date();
           const currentPeriodEnd = subscriptionDetails.customPeriodEnd ||
             new Date(subscriptionStartDate.getTime() + (gymPlanExists.durationDays * 24 * 60 * 60 * 1000));
@@ -666,7 +927,7 @@ export async function createMemberInvite(
 
   // Send invitation email (outside transaction to prevent rollback on email failure)
   const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${memberInvite.id}`;
-  
+
   try {
     const emailService = getEmailNotificationService();
     const emailSent = await emailService.sendMemberInvitation({
@@ -675,8 +936,8 @@ export async function createMemberInvite(
     });
 
     if (emailSent) {
-      } else {
-      }
+    } else {
+    }
   } catch (error) {
     process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to send invitation email:', error);
     // Don't fail the invitation creation if email fails
@@ -692,10 +953,10 @@ export async function createMemberInvite(
     });
 
     if (whatsappResult.sent) {
-      } else if (whatsappResult.reason === 'no_phone') {
-      } else if (whatsappResult.reason === 'whatsapp_not_connected') {
-      } else if (whatsappResult.error) {
-      }
+    } else if (whatsappResult.reason === 'no_phone') {
+    } else if (whatsappResult.reason === 'whatsapp_not_connected') {
+    } else if (whatsappResult.error) {
+    }
   } catch (error) {
     process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp invitation service error (non-critical):', error);
     // WhatsApp failures are non-critical and shouldn't affect the invitation process

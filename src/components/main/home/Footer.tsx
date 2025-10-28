@@ -60,6 +60,16 @@ export default function Footer() {
                   The complete gym management ecosystem connecting fitness
                   businesses, staff, and members in one powerful platform.
                 </p>
+                {/* Contact Us Button */}
+                <motion.a
+                  href="mailto:repset.onezy@gmail.com"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 mb-6"
+                >
+                  <i className="ri-mail-line text-lg"></i>
+                  Contact Us
+                </motion.a>
                 {/* Social Links */}
                 <div className="flex gap-3">
                   {socialLinks.map((social, index) => (

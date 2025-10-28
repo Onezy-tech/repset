@@ -17,10 +17,10 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { id: "home", label: "Home", href: "/" },
-  { id: "features", label: "Features", href: "/features" },
-  { id: "pricing", label: "Pricing", href: "/pricing" },
-  { id: "about", label: "About", href: "/about" },
-  { id: "contact", label: "Contact", href: "/contact" },
+  { id: "features", label: "Features", href: "#features" },
+  { id: "pricing", label: "Pricing", href: "#pricing" },
+  { id: "about", label: "About", href: "#about" },
+  { id: "contact", label: "Contact", href: "#contact" },
 ];
 
 export default function Header() {

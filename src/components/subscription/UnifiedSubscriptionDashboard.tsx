@@ -186,7 +186,7 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
                 <CardContent>
                     <div className="flex gap-2">
                         <Button asChild>
-                            <Link href="/pricing">View Plans</Link>
+                            <Link href="/#pricing">View Plans</Link>
                         </Button>
                         <Button variant="outline" onClick={handleDirectPayment}>
                             <Zap className="h-4 w-4 mr-2" />
@@ -406,7 +406,7 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
                                     <span className="text-sm">Download Bills</span>
                                 </Button>
                                 <Button variant="outline" asChild className="h-auto flex-col p-4">
-                                    <Link href="/pricing">
+                                    <Link href="/#pricing">
                                         <TrendingUp className="h-6 w-6 mb-2" />
                                         <span className="text-sm">Upgrade Plan</span>
                                     </Link>

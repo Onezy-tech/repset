@@ -1,7 +1,6 @@
 'use client';
 
 import { COMPARISON_FEATURES, PRICING_PLANS } from '@/lib/pricing/data';
-import Link from 'next/link';
 import { useState } from 'react';
 
 export default function PlanComparator() {
@@ -89,20 +88,20 @@ export default function PlanComparator() {
               Our team is here to help you choose the perfect plan for your gym's unique needs.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/contact"
+              <a
+                href="mailto:repset.onezy@gmail.com?subject=Demo Request"
                 className="inline-flex items-center justify-center px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition-all duration-300 whitespace-nowrap"
               >
                 <i className="ri-phone-line mr-2"></i>
                 Schedule a Demo
-              </Link>
-              <Link
-                href="/contact"
+              </a>
+              <a
+                href="mailto:repset.onezy@gmail.com?subject=Sales Inquiry"
                 className="inline-flex items-center justify-center px-6 py-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl font-medium transition-all duration-300 whitespace-nowrap"
               >
                 <i className="ri-chat-3-line mr-2"></i>
                 Chat with Sales
-              </Link>
+              </a>
             </div>
           </div>
         </div>
