@@ -11,6 +11,7 @@ export function useBeforeUnload(
                 event.returnValue = message;
                 return message;
             }
+            return undefined;
         };
 
         if (shouldWarn) {

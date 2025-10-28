@@ -2,6 +2,7 @@
 
 import { ApiResponse, GymImageType } from "@/types/types";
 import { z } from "zod";
+import { deleteFileByUrl } from "../../../services/uploadthing/fileCleanup";
 import { protectedProcedure, router } from "../../trpc";
 
 const addGymImagesInput = z.object({
@@ -145,7 +146,7 @@ export const gymImagesRouter = router({
                 .then(() => {
                     console.log(`Successfully deleted image from UploadThing: ${image.url}`);
                 })
-                .catch((error) => {
+                .catch((error: unknown) => {
                     console.error(`Failed to delete image from UploadThing: ${image.url}`, error);
                 });
 
