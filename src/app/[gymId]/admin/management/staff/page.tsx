@@ -8,7 +8,7 @@ import ImportStaffModal from '@/components/admin/management/staff/ImportStaffMod
 import StaffFilters from '@/components/admin/management/staff/StaffFilters';
 import StaffStats from '@/components/admin/management/staff/StaffStats';
 import StaffTable from '@/components/admin/management/staff/StaffTable';
-import { GymRole, PermissionLevel } from '@prisma/client';
+import { GymRole } from '@prisma/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -37,6 +37,15 @@ export default function AdminStaffPage() {
   const [selectedStaffProfileId, setSelectedStaffProfileId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'name' | 'role' | 'startDate' | 'salary'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+
+  // Fetch gym data to get creator ID
+  const {
+    data: gymResponse,
+    isLoading: gymLoading,
+  } = api.gym.byId.getGymById.useQuery(
+    { id: gymId },
+    { enabled: !!gymId }
+  );
 
   // Fetch staff data from API
   const {
@@ -76,6 +85,7 @@ export default function AdminStaffPage() {
   // Extract staff data from API response
   const staff = (staffResponse?.data?.staff || []) as StaffMember[];
   const staffStats = statsResponse?.data || null;
+  const gymCreatorId = gymResponse?.data?.creatorId;
 
   // Handle API errors
   useEffect(() => {
@@ -313,6 +323,7 @@ export default function AdminStaffPage() {
           onViewAttendance={handleViewAttendance}
           onViewPayroll={handleViewPayroll}
           onEditEmployment={handleEditEmployment}
+          gymCreatorId={gymCreatorId}
         />
 
         {/* Modals & Drawers */}
@@ -342,6 +353,7 @@ export default function AdminStaffPage() {
             refetchStaff();
             toast.success('Staff profile updated successfully');
           }}
+          gymCreatorId={gymCreatorId}
         />
       </div>
     </div>

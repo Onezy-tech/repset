@@ -233,8 +233,8 @@ export function GymRegistrationForm() {
   // ---- Real tRPC mutation ----
   const createGymMutation = api.gym.create.createGym.useMutation({
     onSuccess: (gym: any) => {
-      
-      
+
+
       toast.success(
         "🎉 Gym registered successfully! Complete your subscription to proceed with approval."
       );
@@ -251,7 +251,7 @@ export function GymRegistrationForm() {
       }, 2000);
     },
     onError: (error) => {
-      
+
       let errorMessage = "Failed to register gym. Please try again.";
 
       if (error.message.includes("UNAUTHORIZED")) {
@@ -275,10 +275,10 @@ export function GymRegistrationForm() {
     setSubmitting(true);
     try {
       const payload = mapToCreateGymInput(gymData);
-      
+
       await createGymMutation.mutateAsync(payload);
     } catch (error) {
-      
+
       // Error handling is done in the mutation's onError callback
     } finally {
       setSubmitting(false);
@@ -330,6 +330,8 @@ export function GymRegistrationForm() {
             data={gymData.branding}
             onChange={(d) => update("branding", d)}
             errors={errors}
+            gymName={gymData.basics.gymName}
+            gymId={undefined} // During registration, gymId is not yet available
           />
         );
       case 5:
@@ -371,7 +373,7 @@ export function GymRegistrationForm() {
               Join our platform and connect with fitness enthusiasts in your
               area. Let's get your gym set up in just a few simple steps.
             </p>
-            
+
             {/* Information about the process */}
             <div className="mt-6 p-4 bg-blue-900/20 rounded-lg border border-blue-700/30">
               <div className="flex items-center justify-center gap-2 text-blue-400">
@@ -430,18 +432,16 @@ export function GymRegistrationForm() {
                   {steps.map((stepName, index) => (
                     <div key={stepName} className="flex flex-col items-center">
                       <div
-                        className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                          index <= step
+                        className={`w-3 h-3 rounded-full transition-all duration-300 ${index <= step
                             ? "bg-red-500 shadow-lg shadow-red-500/50"
                             : "bg-gray-700"
-                        }`}
+                          }`}
                       />
                       <span
-                        className={`text-xs mt-2 transition-colors duration-300 ${
-                          index <= step
+                        className={`text-xs mt-2 transition-colors duration-300 ${index <= step
                             ? "text-red-400 font-medium"
                             : "text-gray-500"
-                        }`}
+                          }`}
                       >
                         {stepName.charAt(0).toUpperCase() + stepName.slice(1)}
                       </span>

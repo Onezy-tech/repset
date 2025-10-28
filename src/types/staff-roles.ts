@@ -4,6 +4,7 @@
  */
 
 export enum StaffRoleType {
+    GYM_OWNER = 'GYM_OWNER',
     PERSONAL_TRAINER = 'PERSONAL_TRAINER',
     GROUP_FITNESS_INSTRUCTOR = 'GROUP_FITNESS_INSTRUCTOR',
     FRONT_DESK_ASSOCIATE = 'FRONT_DESK_ASSOCIATE',
@@ -15,6 +16,7 @@ export enum StaffRoleType {
 }
 
 export const STAFF_ROLE_LABELS: Record<StaffRoleType, string> = {
+    [StaffRoleType.GYM_OWNER]: 'Owner',
     [StaffRoleType.PERSONAL_TRAINER]: 'Personal Trainer',
     [StaffRoleType.GROUP_FITNESS_INSTRUCTOR]: 'Group Fitness Instructor',
     [StaffRoleType.FRONT_DESK_ASSOCIATE]: 'Front Desk Associate',
@@ -26,6 +28,7 @@ export const STAFF_ROLE_LABELS: Record<StaffRoleType, string> = {
 };
 
 export const STAFF_ROLE_DESCRIPTIONS: Record<StaffRoleType, string> = {
+    [StaffRoleType.GYM_OWNER]: 'Owns and has full control over the gym operations and management',
     [StaffRoleType.PERSONAL_TRAINER]: 'Provides one-on-one fitness training and personalized workout plans',
     [StaffRoleType.GROUP_FITNESS_INSTRUCTOR]: 'Leads group fitness classes and manages class schedules',
     [StaffRoleType.FRONT_DESK_ASSOCIATE]: 'Handles reception duties, member services, and facility access',

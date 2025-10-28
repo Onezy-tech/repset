@@ -5,10 +5,9 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import InlineLoader from "@/components/ui/InlineLoader";
-
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ErrorDisplay } from "./ErrorDisplay";
+import { GymsPageSkeleton } from "./GymsPageSkeleton";
 
 // Reuse existing content cards
 
@@ -87,7 +86,11 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
     }
   }, [gymId]);
 
-  if (loadingGyms) return <InlineLoader />;
+  // Show loading skeleton while data is loading
+  if (loadingGyms || loadingGym || permissionsLoading) {
+    return <GymsPageSkeleton />;
+  }
+
   if (errGyms || !myGymsResp?.success) {
     return (
       <ErrorDisplay
@@ -109,7 +112,6 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
       </div>
     );
   }
-  if (loadingGym || !selectedGymId) return <InlineLoader />;
   if (errGym || !gym) {
     return (
       <ErrorDisplay

@@ -84,10 +84,22 @@ export const updateGymInput = idInput.merge(
   z.object({
     name: z.string().min(1).max(100).optional(),
     address: z.string().min(1).optional(),
-    description: z.string().optional(),
-    phone: z.string().optional(),
-    email: z.string().email().optional(),
-    website: z.string().url().optional(),
+    description: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().optional()
+    ),
+    phone: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().optional()
+    ),
+    email: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().email().optional()
+    ),
+    website: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().url("Please enter a valid website URL").optional()
+    ),
     latitude: z.number().min(-90).max(90).optional(),
     longitude: z.number().min(-180).max(180).optional(),
     timezone: z.string().optional(),

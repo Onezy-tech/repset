@@ -15,11 +15,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,15 +28,15 @@ import { cardVariants, fadeVariants } from "@/lib/motion-config";
 import { api } from "@/trpc";
 import { motion } from "framer-motion";
 import {
-    Building2,
-    Clock,
-    Edit3,
-    Globe,
-    Mail,
-    MapPin,
-    Phone,
-    Save,
-    X,
+  Building2,
+  Clock,
+  Edit3,
+  Globe,
+  Mail,
+  MapPin,
+  Phone,
+  Save,
+  X,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -310,9 +310,8 @@ const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded, showComple
               />
             ) : (
               <p
-                className={`${valueCls} mt-1.5 ${
-                  expanded ? "" : "line-clamp-4"
-                }`}
+                className={`${valueCls} mt-1.5 ${expanded ? "" : "line-clamp-4"
+                  }`}
               >
                 {gym.description || (
                   <span className="text-muted-foreground">
@@ -323,102 +322,103 @@ const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded, showComple
             )}
           </div>
 
-          {/* Row 3: Address & Email */}
+          {/* Row 3: Address (full width) */}
+          <div className={fieldShell}>
+            <Label htmlFor="address" className={labelCls}>
+              Address
+            </Label>
+            {isEditing ? (
+              <Textarea
+                id="address"
+                rows={3}
+                placeholder="Enter street, city, state, etc."
+                value={formData.address}
+                onChange={(e) => handleInput("address", e.target.value)}
+                className="mt-2"
+              />
+            ) : (
+              <div className="mt-1.5 flex items-start gap-2">
+                <MapPin className="mt-1 h-4 w-4 text-muted-foreground" />
+                <address className={`${valueCls} not-italic`}>
+                  {gym.address || (
+                    <span className="text-muted-foreground">
+                      Not provided
+                    </span>
+                  )}
+                </address>
+              </div>
+            )}
+          </div>
+
+          {/* Row 4: Email & Website */}
           <div className="grid gap-6 sm:grid-cols-2">
             <div className={fieldShell}>
-              <Label htmlFor="address" className={labelCls}>
-                Address
-              </Label>
+              <span className={labelCls}>Email</span>
               {isEditing ? (
-                <Textarea
-                  id="address"
-                  rows={3}
-                  placeholder="Enter street, city, state, etc."
-                  value={formData.address}
-                  onChange={(e) => handleInput("address", e.target.value)}
+                <Input
+                  type="email"
+                  placeholder="Enter email address"
+                  value={formData.email}
+                  onChange={(e) => handleInput("email", e.target.value)}
                   className="mt-2"
                 />
               ) : (
-                <div className="mt-1.5 flex items-start gap-2">
-                  <MapPin className="mt-1 h-4 w-4 text-muted-foreground" />
-                  <address className={`${valueCls} not-italic`}>
-                    {gym.address || (
-                      <span className="text-muted-foreground">
-                        Not provided
-                      </span>
-                    )}
-                  </address>
+                <div className="mt-1.5 flex items-center gap-2 min-w-0">
+                  <Mail className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  {gym.email ? (
+                    <a
+                      href={`mailto:${gym.email}`}
+                      className={`${valueCls} hover:underline break-all min-w-0 flex-1`}
+                      title={gym.email}
+                    >
+                      {gym.email}
+                    </a>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">
+                      Not provided
+                    </span>
+                  )}
                 </div>
               )}
             </div>
 
-            <div className="grid gap-6">
-              <div className={fieldShell}>
-                <span className={labelCls}>Email</span>
-                {isEditing ? (
-                  <Input
-                    type="email"
-                    placeholder="Enter email address"
-                    value={formData.email}
-                    onChange={(e) => handleInput("email", e.target.value)}
-                    className="mt-2"
-                  />
-                ) : (
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-muted-foreground" />
-                    {gym.email ? (
-                      <a
-                        href={`mailto:${gym.email}`}
-                        className={`${valueCls} hover:underline`}
-                      >
-                        {gym.email}
-                      </a>
-                    ) : (
-                      <span className="text-sm text-muted-foreground">
-                        Not provided
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className={fieldShell}>
-                <span className={labelCls}>Website</span>
-                {isEditing ? (
-                  <Input
-                    placeholder="https://example.com"
-                    value={formData.website}
-                    onChange={(e) => handleInput("website", e.target.value)}
-                    className="mt-2"
-                  />
-                ) : (
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <Globe className="h-4 w-4 text-muted-foreground" />
-                    {gym.website ? (
-                      <a
-                        href={
-                          /^https?:\/\//i.test(gym.website)
-                            ? gym.website
-                            : `https://${gym.website}`
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`${valueCls} hover:underline`}
-                      >
-                        {gym.website}
-                      </a>
-                    ) : (
-                      <span className="text-sm text-muted-foreground">
-                        Not provided
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
+            <div className={fieldShell}>
+              <span className={labelCls}>Website</span>
+              {isEditing ? (
+                <Input
+                  placeholder="https://example.com"
+                  value={formData.website}
+                  onChange={(e) => handleInput("website", e.target.value)}
+                  className="mt-2"
+                />
+              ) : (
+                <div className="mt-1.5 flex items-center gap-2 min-w-0">
+                  <Globe className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  {gym.website ? (
+                    <a
+                      href={
+                        /^https?:\/\//i.test(gym.website)
+                          ? gym.website
+                          : `https://${gym.website}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${valueCls} hover:underline break-all min-w-0 flex-1`}
+                      title={gym.website}
+                    >
+                      {gym.website}
+                    </a>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">
+                      Not provided
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Row 4: Timezone + Status (when expanded) */}
+          {/* Row 5: Timezone + Status (when expanded) */}
           <div className="grid gap-6 sm:grid-cols-2">
             <div className={fieldShell}>
               <span className={labelCls}>Timezone</span>

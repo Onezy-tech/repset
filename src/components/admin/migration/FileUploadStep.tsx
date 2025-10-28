@@ -5,8 +5,8 @@ import { FileUploadStepProps, UploadedFile } from '@/types/migration';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-export default function FileUploadStep({ migrationData, onFilesUpload, onBack }: FileUploadStepProps) {
-  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+export default function FileUploadStep({ migrationData, onFilesUpload, onBack, existingFiles = [] }: FileUploadStepProps) {
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>(existingFiles);
   const [dragActive, setDragActive] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -14,7 +14,7 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
   // UploadThing hook for migration files
   const { startUpload, isUploading: uploadThingUploading } = useUploadThing('migrationFiles', {
     onClientUploadComplete: (res) => {
-      },
+    },
     onUploadError: (error) => {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Upload failed:', error);
       toast.error('File upload failed. Please try again.');
@@ -145,34 +145,38 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
   ];
 
   return (
-    <div className="p-8">
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold text-white mb-2">Upload Your Data Files</h2>
-        <p className="text-gray-400">Upload your existing gym data files so our AI can analyze and create a migration plan.</p>
-      </div>
+    <div className="p-4 lg:p-8">
+      <header className="mb-6 lg:mb-8">
+        <h2 className="text-xl lg:text-2xl font-semibold text-white mb-2">Upload Your Data Files</h2>
+        <p className="text-gray-400 text-sm lg:text-base">Upload your existing gym data files so our AI can analyze and create a migration plan.</p>
+      </header>
 
       {/* Migration Summary */}
-      <div className="bg-gray-800/50 rounded-lg p-4 mb-6">
-        <h3 className="text-sm font-medium text-gray-300 mb-3">Migration Request Summary</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-          <div>
-            <span className="text-gray-500">Previous Software:</span>
+      <div className="bg-gray-800/50 rounded-lg p-4 lg:p-6 mb-6 lg:mb-8">
+        <h3 className="text-sm font-medium text-gray-300 mb-4">Migration Request Summary</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div className="space-y-1">
+            <span className="text-gray-500 text-xs uppercase tracking-wide">Previous Software</span>
             <div className="text-white font-medium">{migrationData.previousSoftware}</div>
           </div>
-          <div>
-            <span className="text-gray-500">Members:</span>
+          <div className="space-y-1">
+            <span className="text-gray-500 text-xs uppercase tracking-wide">Members</span>
             <div className="text-white font-medium">{migrationData.memberCount}</div>
           </div>
-          <div>
-            <span className="text-gray-500">Plans:</span>
+          <div className="space-y-1">
+            <span className="text-gray-500 text-xs uppercase tracking-wide">Plans</span>
             <div className="text-white font-medium">{migrationData.planCount}</div>
           </div>
-          <div>
-            <span className="text-gray-500">Priority:</span>
-            <div className={`font-medium capitalize ${migrationData.urgency === 'urgent' ? 'text-red-400' :
+          <div className="space-y-1">
+            <span className="text-gray-500 text-xs uppercase tracking-wide">Priority</span>
+            <div className={`font-medium capitalize flex items-center gap-1 ${migrationData.urgency === 'urgent' ? 'text-red-400' :
               migrationData.urgency === 'high' ? 'text-orange-400' :
                 migrationData.urgency === 'medium' ? 'text-yellow-400' : 'text-green-400'
               }`}>
+              <div className={`w-2 h-2 rounded-full ${migrationData.urgency === 'urgent' ? 'bg-red-400' :
+                migrationData.urgency === 'high' ? 'bg-orange-400' :
+                  migrationData.urgency === 'medium' ? 'bg-yellow-400' : 'bg-green-400'
+                }`}></div>
               {migrationData.urgency}
             </div>
           </div>
@@ -181,14 +185,19 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
 
       {/* File Upload Area */}
       <div
-        className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all ${isUploading || uploadThingUploading ? 'border-blue-500 bg-blue-500/5 pointer-events-none' :
-          dragActive ? 'border-red-500 bg-red-500/5' :
-            'border-gray-700 hover:border-gray-600'
+        className={`relative border-2 border-dashed rounded-xl p-6 lg:p-8 text-center transition-all duration-300 ${isUploading || uploadThingUploading
+          ? 'border-blue-500 bg-blue-500/5 pointer-events-none' :
+          dragActive
+            ? 'border-red-500 bg-red-500/5 scale-[1.02]' :
+            'border-gray-700 hover:border-gray-600 hover:bg-gray-800/20'
           }`}
         onDragEnter={!isUploading ? handleDrag : undefined}
         onDragLeave={!isUploading ? handleDrag : undefined}
         onDragOver={!isUploading ? handleDrag : undefined}
         onDrop={!isUploading ? handleDrop : undefined}
+        role="button"
+        tabIndex={0}
+        aria-label="File upload area"
       >
         <input
           ref={fileInputRef}
@@ -196,16 +205,17 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
           multiple
           onChange={handleChange}
           accept=".csv,.xlsx,.xls,.json,.txt,.zip,.png,.jpg,.jpeg"
-          className="hidden"
+          className="sr-only"
+          aria-describedby="file-upload-description"
         />
 
         {isUploading || uploadThingUploading ? (
           <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <div className="w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
           </div>
         ) : (
           <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i className="ri-upload-cloud-2-line text-red-400 text-2xl"></i>
+            <i className="ri-upload-cloud-2-line text-red-400 text-2xl" aria-hidden="true"></i>
           </div>
         )}
 
@@ -218,7 +228,7 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="text-red-400 hover:text-red-300 underline"
+                className="text-red-400 hover:text-red-300 focus:text-red-300 underline focus:outline-none focus:ring-2 focus:ring-red-500/50 rounded"
                 disabled={isUploading || uploadThingUploading}
               >
                 browse
@@ -227,11 +237,13 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
           )}
         </h3>
 
-        <p className="text-gray-400 mb-4">Maximum file size: 50MB per file</p>
+        <p id="file-upload-description" className="text-gray-400 mb-4 text-sm lg:text-base">
+          Maximum file size: 50MB per file
+        </p>
 
         <div className="flex flex-wrap justify-center gap-2">
           {supportedFormats.map(format => (
-            <span key={format.ext} className="px-3 py-1 bg-gray-800 rounded-full text-xs text-gray-300">
+            <span key={format.ext} className="px-3 py-1.5 bg-gray-800 rounded-full text-xs text-gray-300 border border-gray-700">
               {format.ext}
             </span>
           ))}
@@ -239,70 +251,102 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
       </div>
 
       {/* Supported Formats */}
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-gray-800/30 rounded-lg p-4">
-          <h4 className="text-sm font-medium text-white mb-2">Supported File Types</h4>
-          <div className="space-y-1">
+      <div className="mt-6 lg:mt-8 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+        <div className="bg-gray-800/30 rounded-lg p-4 lg:p-6 border border-gray-700/50">
+          <h4 className="text-sm font-medium text-white mb-3 flex items-center gap-2">
+            <i className="ri-file-list-3-line text-gray-400" aria-hidden="true"></i>
+            Supported File Types
+          </h4>
+          <div className="space-y-2">
             {supportedFormats.map(format => (
-              <div key={format.ext} className="flex justify-between text-xs">
-                <span className="text-gray-300">{format.ext}</span>
+              <div key={format.ext} className="flex justify-between items-center text-xs">
+                <span className="text-gray-300 font-medium">{format.ext}</span>
                 <span className="text-gray-500">{format.desc}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-gray-800/30 rounded-lg p-4">
-          <h4 className="text-sm font-medium text-white mb-2">Common Data Types</h4>
-          <div className="text-xs text-gray-400 space-y-1">
-            <div>• Member information and profiles</div>
-            <div>• Membership plans and pricing</div>
-            <div>• Payment and billing history</div>
-            <div>• Attendance and check-in records</div>
-            <div>• Staff information and schedules</div>
-            <div>• Screenshots of existing software</div>
+        <div className="bg-gray-800/30 rounded-lg p-4 lg:p-6 border border-gray-700/50">
+          <h4 className="text-sm font-medium text-white mb-3 flex items-center gap-2">
+            <i className="ri-database-line text-gray-400" aria-hidden="true"></i>
+            Common Data Types
+          </h4>
+          <div className="text-xs text-gray-400 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-1 bg-gray-500 rounded-full"></div>
+              Member information and profiles
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-1 bg-gray-500 rounded-full"></div>
+              Membership plans and pricing
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-1 bg-gray-500 rounded-full"></div>
+              Payment and billing history
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-1 bg-gray-500 rounded-full"></div>
+              Attendance and check-in records
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-1 bg-gray-500 rounded-full"></div>
+              Staff information and schedules
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-1 bg-gray-500 rounded-full"></div>
+              Screenshots of existing software
+            </div>
           </div>
         </div>
       </div>
 
       {/* Uploaded Files */}
       {uploadedFiles.length > 0 && (
-        <div className="mt-6">
-          <h3 className="text-lg font-semibold text-white mb-4">
-            Files ({uploadedFiles.length}) - {uploadedFiles.filter(f => f.status === 'uploaded').length} uploaded
-          </h3>
+        <div className="mt-6 lg:mt-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-white">
+              Uploaded Files ({uploadedFiles.length})
+            </h3>
+            <div className="text-sm text-gray-400">
+              {uploadedFiles.filter(f => f.status === 'uploaded').length} of {uploadedFiles.length} uploaded
+            </div>
+          </div>
           <div className="space-y-3">
             {uploadedFiles.map(file => (
-              <div key={file.id} className="bg-gray-800/50 rounded-lg p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center">
-                    <i className={`${getFileIcon(file.type)} text-gray-400`}></i>
+              <div key={file.id} className="bg-gray-800/50 rounded-lg p-4 flex items-center justify-between border border-gray-700/50 hover:border-gray-600/50 transition-colors">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i className={`${getFileIcon(file.type)} text-gray-400`} aria-hidden="true"></i>
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <div className="text-white font-medium">{file.name}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="text-white font-medium truncate">{file.name}</div>
                       {file.status === 'uploaded' && (
-                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <div className="w-2 h-2 bg-green-500 rounded-full flex-shrink-0" aria-label="Uploaded"></div>
                       )}
                     </div>
                     <div className="text-sm text-gray-400">
                       {formatFileSize(file.size)}
-                      {file.status === 'uploaded' && ' • Uploaded to cloud'}
+                      {file.status === 'uploaded' && (
+                        <span className="ml-2 text-green-400">• Uploaded to cloud</span>
+                      )}
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-shrink-0">
                   {file.status === 'uploaded' ? (
-                    <div className="text-green-400">
-                      <i className="ri-check-circle-line"></i>
+                    <div className="text-green-400 w-8 h-8 flex items-center justify-center">
+                      <i className="ri-check-circle-line" aria-hidden="true"></i>
                     </div>
                   ) : (
                     <button
                       onClick={() => removeFile(file.id)}
-                      className="w-8 h-8 bg-red-500/20 hover:bg-red-500/30 rounded-full flex items-center justify-center text-red-400 transition-colors"
+                      className="w-8 h-8 bg-red-500/20 hover:bg-red-500/30 focus:bg-red-500/30 rounded-full flex items-center justify-center text-red-400 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500/50"
                       disabled={isUploading || uploadThingUploading}
+                      aria-label={`Remove ${file.name}`}
                     >
-                      <i className="ri-close-line"></i>
+                      <i className="ri-close-line" aria-hidden="true"></i>
                     </button>
                   )}
                 </div>
@@ -313,32 +357,32 @@ export default function FileUploadStep({ migrationData, onFilesUpload, onBack }:
       )}
 
       {/* Action Buttons */}
-      <div className="flex justify-between pt-6 border-t border-gray-800">
+      <div className="flex flex-col sm:flex-row justify-between gap-4 pt-6 lg:pt-8 border-t border-gray-800">
         <button
           onClick={onBack}
-          className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white font-medium rounded-lg transition-colors whitespace-nowrap"
+          className="px-6 py-3 bg-gray-700 hover:bg-gray-600 focus:bg-gray-600 focus:ring-2 focus:ring-gray-500/50 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
         >
-          <i className="ri-arrow-left-line mr-2"></i>
+          <i className="ri-arrow-left-line" aria-hidden="true"></i>
           Back
         </button>
 
         <button
           onClick={handleContinue}
           disabled={uploadedFiles.filter(f => f.status === 'uploaded').length === 0 || isUploading || uploadThingUploading}
-          className={`px-6 py-3 font-medium rounded-lg transition-colors whitespace-nowrap ${uploadedFiles.filter(f => f.status === 'uploaded').length === 0 || isUploading || uploadThingUploading
-            ? 'bg-gray-700 text-gray-400 cursor-not-allowed'
-            : 'bg-red-500 hover:bg-red-600 text-white'
+          className={`px-6 py-3 font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2 ${uploadedFiles.filter(f => f.status === 'uploaded').length === 0 || isUploading || uploadThingUploading
+              ? 'bg-gray-700 text-gray-400 cursor-not-allowed'
+              : 'bg-red-500 hover:bg-red-600 focus:bg-red-600 focus:ring-2 focus:ring-red-500/50 text-white'
             }`}
         >
           {isUploading || uploadThingUploading ? (
             <>
-              <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin mr-2"></div>
+              <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
               Uploading...
             </>
           ) : (
             <>
               Generate Migration Plan
-              <i className="ri-arrow-right-line ml-2"></i>
+              <i className="ri-arrow-right-line" aria-hidden="true"></i>
             </>
           )}
         </button>

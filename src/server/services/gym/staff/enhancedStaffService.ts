@@ -235,7 +235,7 @@ export async function updateEnhancedStaffProfile(
                         include: { user: true }
                     });
 
-                    } else {
+                } else {
                     throw new StaffManagementError(
                         "Staff member not found",
                         StaffErrorCode.STAFF_NOT_FOUND,
@@ -330,8 +330,32 @@ export async function getEnhancedStaffProfiles(
 ): Promise<{ staff: EnhancedStaffProfile[]; total: number }> {
     return withServiceErrorHandling(
         async () => {
+            // Get gym data to identify the creator/owner
+            const gym = await ctx.prisma.gym.findUnique({
+                where: { id: gymId },
+                select: { creatorId: true }
+            });
+
+            const gymCreatorId = gym?.creatorId;
+
             // Build where clause
-            const whereClause: any = {};
+            const whereClause: any = {
+                user: {
+                    userRoles: {
+                        some: {
+                            gymId: gymId
+                        }
+                    },
+                    // Exclude the gym creator from staff listings
+                    ...(gymCreatorId && {
+                        adminProfile: {
+                            NOT: {
+                                id: gymCreatorId
+                            }
+                        }
+                    })
+                }
+            };
 
             if (filters.status?.length) {
                 whereClause.status = { in: filters.status };
@@ -450,7 +474,7 @@ export async function getEnhancedStaffProfile(
                         }
                     }
                 });
-                }
+            }
 
             if (!staffProfile) {
                 // Check if user exists and has staff/admin role, then create profile if missing
@@ -662,7 +686,33 @@ export async function getStaffSummary(
 ): Promise<StaffSummary> {
     return withServiceErrorHandling(
         async () => {
+            // Get gym data to identify the creator/owner
+            const gym = await ctx.prisma.gym.findUnique({
+                where: { id: gymId },
+                select: { creatorId: true }
+            });
+
+            const gymCreatorId = gym?.creatorId;
+
+            // Get staff profiles for this specific gym, excluding the gym creator
             const staffProfiles = await ctx.prisma.staffProfile.findMany({
+                where: {
+                    user: {
+                        userRoles: {
+                            some: {
+                                gymId: gymId
+                            }
+                        },
+                        // Exclude the gym creator from staff statistics
+                        ...(gymCreatorId && {
+                            adminProfile: {
+                                NOT: {
+                                    id: gymCreatorId
+                                }
+                            }
+                        })
+                    }
+                },
                 include: { user: true }
             });
 

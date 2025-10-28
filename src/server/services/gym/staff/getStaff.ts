@@ -29,11 +29,29 @@ export async function getStaff(
         offset = 0,
       } = options;
 
-      // Get all user roles for this gym first
+      // Get gym data to identify the creator/owner
+      const gym = await ctx.prisma.gym.findUnique({
+        where: { id: gymId },
+        select: { creatorId: true }
+      });
+
+      const gymCreatorId = gym?.creatorId;
+
+      // Get all user roles for this gym first, excluding the gym creator
       const userRoles = await ctx.prisma.userRole.findMany({
         where: {
           gymId: gymId,
-          role: { in: roles && roles.length > 0 ? roles : [GymRole.ADMIN, GymRole.STAFF] }
+          role: { in: roles && roles.length > 0 ? roles : [GymRole.ADMIN, GymRole.STAFF] },
+          // Exclude the gym creator from staff listings
+          ...(gymCreatorId && {
+            user: {
+              adminProfile: {
+                NOT: {
+                  id: gymCreatorId
+                }
+              }
+            }
+          })
         },
         include: {
           user: {

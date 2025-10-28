@@ -20,7 +20,7 @@ export async function findGymById(ctx: { prisma: any }, id: string) {
       },
       // amenities: true, // Using amenitiesJson instead
       images: {
-        select: { id: true, url: true, order: true },
+        select: { id: true, url: true, order: true, imageType: true, caption: true },
         orderBy: { order: "asc" }
       },
       // workingHours is now a JSON column, no need for include
