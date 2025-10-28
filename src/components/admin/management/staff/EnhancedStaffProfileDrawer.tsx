@@ -31,17 +31,24 @@ interface EnhancedStaffProfileDrawerProps {
     isOpen: boolean;
     onClose: () => void;
     onUpdate?: (staff: EnhancedStaffProfile) => void;
+    gymCreatorId?: string; // ID of the gym creator to distinguish owners from regular staff
 }
 
 export default function EnhancedStaffProfileDrawer({
     staffId,
     isOpen,
     onClose,
-    onUpdate
+    onUpdate,
+    gymCreatorId
 }: EnhancedStaffProfileDrawerProps) {
     const [activeTab, setActiveTab] = useState('overview');
     const [isEditing, setIsEditing] = useState(false);
     const [editedStaff, setEditedStaff] = useState<Partial<ExtendedStaffProfileUpdateData>>({});
+
+    // Check if a staff member is the gym creator/owner
+    const isGymCreator = (staff: any) => {
+        return gymCreatorId && (staff.userId === gymCreatorId || staff.clerkId === gymCreatorId);
+    };
 
     // Fetch staff profile data using the improved staff API
     const {
@@ -126,7 +133,7 @@ export default function EnhancedStaffProfileDrawer({
     // Debug logging for ID mapping issues
     useEffect(() => {
         if (staffId && isOpen) {
-            }
+        }
     }, [staffId, isOpen, isLoading, error, staff]);
 
     if (!isOpen || !staffId) return null;
@@ -180,8 +187,14 @@ export default function EnhancedStaffProfileDrawer({
         }
     };
 
-    const getRoleColor = (role: StaffRoleType) => {
+    const getRoleColor = (role: StaffRoleType, staff?: any) => {
+        // Check if this staff member is the gym creator/owner
+        if (staff && isGymCreator(staff)) {
+            return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+        }
+
         switch (role) {
+            case StaffRoleType.GYM_OWNER: return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
             case StaffRoleType.GYM_MANAGER: return 'text-purple-400 bg-purple-500/10 border-purple-500/30';
             case StaffRoleType.PERSONAL_TRAINER: return 'text-blue-400 bg-blue-500/10 border-blue-500/30';
             case StaffRoleType.GROUP_FITNESS_INSTRUCTOR: return 'text-green-400 bg-green-500/10 border-green-500/30';
@@ -423,8 +436,8 @@ export default function EnhancedStaffProfileDrawer({
                             <p className="text-gray-400">Employee #{staff.employeeId || 'N/A'}</p>
                             <p className="text-gray-500 text-sm">{staff.email}</p>
                             <div className="flex items-center gap-3 mt-2">
-                                <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getRoleColor(staff.roleType as StaffRoleType)}`}>
-                                    {STAFF_ROLE_LABELS[staff.roleType as StaffRoleType] || staff.roleType}
+                                <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getRoleColor(staff.roleType as StaffRoleType, staff as any)}`}>
+                                    {isGymCreator(staff as any) ? STAFF_ROLE_LABELS[StaffRoleType.GYM_OWNER] : (STAFF_ROLE_LABELS[staff.roleType as StaffRoleType] || staff.roleType)}
                                 </div>
                                 <div className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(staff.status as StaffStatus)}`}>
                                     {STAFF_STATUS_LABELS[staff.status as StaffStatus] || staff.status.charAt(0).toUpperCase() + staff.status.slice(1)}
@@ -526,7 +539,7 @@ export default function EnhancedStaffProfileDrawer({
                                     ))}
                                 </select>
                             ) : (
-                                <div className="text-white mt-1">{STAFF_ROLE_LABELS[staff.roleType as StaffRoleType] || 'N/A'}</div>
+                                <div className="text-white mt-1">{isGymCreator(staff as any) ? STAFF_ROLE_LABELS[StaffRoleType.GYM_OWNER] : (STAFF_ROLE_LABELS[staff.roleType as StaffRoleType] || 'N/A')}</div>
                             )}
                         </div>
                         <div>

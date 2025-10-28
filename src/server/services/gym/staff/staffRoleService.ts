@@ -228,10 +228,33 @@ export async function getStaffByRole(
 ): Promise<StaffRoleMember[]> {
     return withServiceErrorHandling(
         async () => {
+            // Get gym data to identify the creator/owner
+            const gym = await ctx.prisma.gym.findUnique({
+                where: { id: gymId },
+                select: { creatorId: true }
+            });
+
+            const gymCreatorId = gym?.creatorId;
+
             const staffProfiles = await ctx.prisma.staffProfile.findMany({
                 where: {
                     roleType: roleType,
-                    status: { not: StaffStatus.TERMINATED }
+                    status: { not: StaffStatus.TERMINATED },
+                    user: {
+                        userRoles: {
+                            some: {
+                                gymId: gymId
+                            }
+                        },
+                        // Exclude the gym creator from staff listings
+                        ...(gymCreatorId && {
+                            adminProfile: {
+                                NOT: {
+                                    id: gymCreatorId
+                                }
+                            }
+                        })
+                    }
                 },
                 include: {
                     user: {
@@ -275,9 +298,32 @@ export async function getRoleDistribution(
 ): Promise<RoleDistribution> {
     return withServiceErrorHandling(
         async () => {
+            // Get gym data to identify the creator/owner
+            const gym = await ctx.prisma.gym.findUnique({
+                where: { id: gymId },
+                select: { creatorId: true }
+            });
+
+            const gymCreatorId = gym?.creatorId;
+
             const staffProfiles = await ctx.prisma.staffProfile.findMany({
                 where: {
-                    status: { not: StaffStatus.TERMINATED }
+                    status: { not: StaffStatus.TERMINATED },
+                    user: {
+                        userRoles: {
+                            some: {
+                                gymId: gymId
+                            }
+                        },
+                        // Exclude the gym creator from role distribution
+                        ...(gymCreatorId && {
+                            adminProfile: {
+                                NOT: {
+                                    id: gymCreatorId
+                                }
+                            }
+                        })
+                    }
                 }
             });
 

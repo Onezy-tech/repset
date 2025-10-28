@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, lazy, Suspense } from "react";
-import ScrollProgress from "@/components/ui/ScrollProgress";
 import LazySection from "@/components/ui/LazySection";
+import ScrollProgress from "@/components/ui/ScrollProgress";
 import { initializeSmoothScrolling } from "@/utils/smoothScroll";
-import Hero from "./Hero";
+import { Suspense, lazy, useEffect } from "react";
 import FloatingElements from "./FloatingElements";
+import Hero from "./Hero";
 
 // Lazy load non-critical components
 const Features = lazy(() => import("./Features"));
@@ -58,7 +58,13 @@ export default function Home() {
       <div className="relative min-h-screen">
         {/* Hero section loads immediately - critical above-the-fold content */}
         <Hero />
-        
+        <Features />
+        <Benefits />
+        <Pricing />
+        {/* <TestimonialsGridWithCenteredCarousel /> */}
+        <CTA />
+        <Footer />
+
         {/* Lazy load remaining sections */}
         <LazySection fallback={<SectionLoader />}>
           <Suspense fallback={<SectionLoader />}>

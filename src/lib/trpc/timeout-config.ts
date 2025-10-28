@@ -54,6 +54,16 @@ export const DEFAULT_TIMEOUT_CONFIG: TimeoutConfig = {
         'analytics.getStats': 25000,
         'analytics.generateReport': 30000,
 
+        // Migration operations (AI processing can be very slow)
+        'migration.processWithAI': 120000, // 2 minutes for AI processing
+        'migration.generateSeed': 60000, // 1 minute for seed generation
+        'migration.getDetailedById': 15000, // 15 seconds for detailed migration data
+        'migration.getAllRequests': 20000, // 20 seconds for all requests
+        'migration.getStats': 15000, // 15 seconds for migration stats
+        'migration.updateStatus': 10000, // 10 seconds for status updates
+        'migration.create': 15000, // 15 seconds for creating migration request
+        'migration.addFiles': 30000, // 30 seconds for adding files
+
         // SuperAdmin operations (can be slower due to complex queries)
         'superAdmin.features.getAllFeatureDefinitions': 30000, // 30 seconds for feature definitions
         'superAdmin.getPlatformPlans.getAllPlatformPlans': 25000, // 25 seconds for platform plans
@@ -99,6 +109,9 @@ export function isSlowOperation(operation: string): boolean {
         'exercise.getAll',
         'analytics.getStats',
         'analytics.generateReport',
+        'migration.processWithAI', // AI processing is inherently slow
+        'migration.generateSeed',
+        'migration.addFiles',
     ];
     return slowOperations.includes(operation);
 }

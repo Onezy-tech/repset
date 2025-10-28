@@ -19,6 +19,8 @@ interface FileUploadProps {
   className?: string;
   variant?: "button" | "dropzone" | "custom";
   multiple?: boolean;
+  gymName?: string;
+  gymId?: string;
 }
 
 interface UploadedFile {
@@ -37,6 +39,8 @@ export function FileUpload({
   className = "",
   variant = "dropzone",
   multiple = false,
+  gymName,
+  gymId,
 }: FileUploadProps) {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -46,6 +50,29 @@ export function FileUpload({
   const speedCalculator = useRef(new UploadSpeedCalculator());
 
   const { startUpload, isUploading: uploading } = useUploadThing(endpoint, {
+    onBeforeUploadBegin: (files) => {
+      // Rename files before upload for gym endpoints
+      if ((endpoint === "gymGallery" || endpoint === "gymLogo" || endpoint === "gymCoverImage") && gymName && gymId) {
+        return files.map((file) => {
+          const fileExtension = file.name.split('.').pop();
+          const sanitizedGymName = gymName.replace(/[^a-zA-Z0-9]/g, '_');
+          let newName: string;
+
+          if (endpoint === "gymLogo") {
+            newName = `${sanitizedGymName}_${gymId}_logo.${fileExtension}`;
+          } else if (endpoint === "gymCoverImage") {
+            newName = `${sanitizedGymName}_${gymId}_cover.${fileExtension}`;
+          } else {
+            const timestamp = Date.now();
+            newName = `${sanitizedGymName}_${gymId}_gallery_${timestamp}.${fileExtension}`;
+          }
+
+          console.log('Renaming file:', file.name, '->', newName);
+          return new File([file], newName, { type: file.type });
+        });
+      }
+      return files;
+    },
     onClientUploadComplete: (res) => {
       const files = res?.map((file) => ({
         url: file.ufsUrl,
@@ -71,7 +98,7 @@ export function FileUpload({
       toast.success("Upload completed successfully!");
     },
     onUploadError: (error) => {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Upload error:", error);
+      process.env.NODE_ENV === "development" && console.error("Upload error:", error);
       onUploadError?.(error);
       setIsUploading(false);
       setUploadProgress(0);
@@ -137,18 +164,28 @@ export function FileUpload({
         if (processedFiles.length === 0) return;
       }
 
-      // Upload with retry
-      await uploadWithRetry(
-        () => startUpload(processedFiles),
-        3,
-        1000
-      );
+      // Upload with retry - pass input parameters for gym endpoints
+      // Upload with retry - pass input parameters for gym endpoints
+      console.log('FileUpload: Uploading with gym params:', { gymName, gymId, endpoint });
+      if (endpoint === "gymGallery" || endpoint === "gymLogo" || endpoint === "gymCoverImage") {
+        await uploadWithRetry(
+          () => startUpload(processedFiles, { gymName, gymId } as any),
+          3,
+          1000
+        );
+      } else {
+        await uploadWithRetry(
+          () => startUpload(processedFiles),
+          3,
+          1000
+        );
+      }
 
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to process or upload files:", error);
+      process.env.NODE_ENV === "development" && console.error("Failed to process or upload files:", error);
       toast.error("Failed to upload files. Please try again.");
     }
-  }, [startUpload, uploadedFiles.length, maxFiles, endpoint]);
+  }, [startUpload, uploadedFiles.length, maxFiles, endpoint, gymName, gymId]);
 
   const removeFile = (index: number) => {
     setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
@@ -235,13 +272,7 @@ export function FileUpload({
             <div className="text-xs text-muted-foreground">
               Images are auto-compressed for faster uploads
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={disabled || isUploading || uploading}
-            >
-              Choose Files
-            </Button>
+
           </label>
         </div>
 

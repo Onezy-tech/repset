@@ -62,10 +62,13 @@ export interface FileUploadStepProps {
     migrationData: MigrationData;
     onFilesUpload: (files: UploadedFile[]) => void;
     onBack: () => void;
+    existingFiles?: UploadedFile[];
 }
 
 export interface MigrationRequestFormProps {
     onSubmit: (data: MigrationData) => void;
+    initialData?: MigrationData | null;
+    gymId?: string;
 }
 
 export interface MigrationPlanStepProps {
@@ -79,4 +82,5 @@ export interface RequestSubmissionStepProps {
     uploadedFiles: UploadedFile[];
     onBack: () => void;
     migrationRequestId: string;
+    onComplete?: () => void;
 }

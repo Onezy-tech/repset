@@ -1,8 +1,8 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 
 const logo = "/images/logo.png";
 
@@ -72,7 +72,7 @@ export default function UnifiedLoader({
   useEffect(() => {
     // Always start progress from 0 when component mounts
     setProgress(0);
-    
+
     // Text progression (only for dynamic text types)
     let textInterval: NodeJS.Timeout | undefined;
     if (showText && !customText && duration > 0) {
@@ -138,8 +138,8 @@ export default function UnifiedLoader({
     return (
       <div className={`flex items-center justify-center ${className}`}>
         <div className={`relative ${currentSize.container}`}>
-          <Image 
-            src={logo} 
+          <Image
+            src={logo}
             alt="Loading"
             className="object-contain"
             width={currentSize.logo}
@@ -148,7 +148,7 @@ export default function UnifiedLoader({
           />
           {/* Rotating glow effect around static logo */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <motion.div 
+            <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
               className={`${size === 'xs' ? 'w-6 h-6' : size === 'sm' ? 'w-8 h-8' : 'w-12 h-12'} border-2 border-transparent border-t-red-500 rounded-full`}
@@ -172,8 +172,8 @@ export default function UnifiedLoader({
           <div className="text-center">
             <div className="relative mb-4 flex items-center justify-center">
               <div className={`relative ${currentSize.container}`}>
-                <Image 
-                  src={logo} 
+                <Image
+                  src={logo}
                   alt="Loading"
                   className="object-contain"
                   width={currentSize.logo}
@@ -182,7 +182,7 @@ export default function UnifiedLoader({
                 />
                 {/* Rotating glow around static logo */}
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <motion.div 
+                  <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
                     className="w-16 h-16 border-2 border-transparent border-t-red-500 rounded-full"
@@ -190,7 +190,7 @@ export default function UnifiedLoader({
                 </div>
               </div>
             </div>
-            
+
             {showText && (
               <div className={`text-gray-300 ${currentSize.text} min-h-[20px] transition-all duration-300`}>
                 {loadingText}
@@ -225,8 +225,8 @@ export default function UnifiedLoader({
         <div className="relative mb-6 flex flex-col items-center">
           <div className="relative flex items-center justify-center">
             <div className={`relative ${currentSize.container}`}>
-              <Image 
-                src={logo} 
+              <Image
+                src={logo}
                 alt="Loading"
                 className="object-contain"
                 width={currentSize.logo}
@@ -235,7 +235,7 @@ export default function UnifiedLoader({
               />
               {/* Rotating glow around static logo */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <motion.div 
+                <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
                   className={`${size === 'xl' ? 'w-52 h-52' : 'w-16 h-16'} border-4 border-transparent border-t-red-500 border-r-red-400 rounded-full`}
@@ -243,7 +243,7 @@ export default function UnifiedLoader({
               </div>
               {/* Pulsing glow effect */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <motion.div 
+                <motion.div
                   animate={{ opacity: [0.2, 0.6, 0.2] }}
                   transition={{ duration: 2, repeat: Infinity }}
                   className={`${size === 'xl' ? 'w-20 h-20' : 'w-8 h-8'} bg-red-500/20 rounded-full`}
@@ -269,7 +269,7 @@ export default function UnifiedLoader({
             </div>
           </div>
         )}
-        
+
         {showText && (
           <div className={`text-gray-600 ${currentSize.text} min-h-[20px] text-center`}>
             {loadingText}
@@ -285,9 +285,9 @@ export default function UnifiedLoader({
       <div className="relative text-center">
         <div className="relative mb-8">
           {/* Static logo with rotating elements */}
-          <div className="w-[33vw] h-[33vh] relative mx-auto flex items-center justify-center">
-            <Image 
-              src={logo} 
+          <div className="w-52 h-52 relative mx-auto flex items-center justify-center">
+            <Image
+              src={logo}
               alt="Logo"
               className="object-contain"
               width={200}
@@ -297,7 +297,7 @@ export default function UnifiedLoader({
 
             {/* Rotating border around logo */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <motion.div 
+              <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
                 className="w-52 h-52 border-4 border-transparent border-t-red-500 border-r-red-400 rounded-full"
@@ -306,7 +306,7 @@ export default function UnifiedLoader({
 
             {/* Pulsing glow */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <motion.div 
+              <motion.div
                 animate={{ opacity: [0.2, 0.6, 0.2], scale: [1, 1.1, 1] }}
                 transition={{ duration: 2, repeat: Infinity }}
                 className="w-20 h-20 bg-red-500/20 rounded-full"
@@ -314,7 +314,7 @@ export default function UnifiedLoader({
             </div>
           </div>
         </div>
-        
+
         {/* Progress section */}
         {(showProgress || showText) && (
           <div className="w-80 mx-auto">

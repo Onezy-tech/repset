@@ -9,30 +9,21 @@ export default function Footer() {
       links: [
         { name: "Features", href: "#features" },
         { name: "Pricing", href: "#pricing" },
-        { name: "Documentation", href: "#" },
       ],
     },
     {
       title: "Company",
       links: [
-        { name: "About", href: "#about" },
-        { name: "Contact", href: "#contact" },
         { name: "Careers", href: "#" },
-      ],
-    },
-    {
-      title: "Support",
-      links: [
-        { name: "Help Center", href: "#" },
-        { name: "Community", href: "#" },
+        { name: "Contact", href: "#" },
       ],
     },
     {
       title: "Legal",
       links: [
-        { name: "Privacy", href: "#" },
-        { name: "Terms", href: "#" },
-        { name: "Security", href: "#" },
+        { name: "Privacy Policy", href: "/privacypolicy" },
+        { name: "Terms of Service", href: "/terms" },
+        { name: "Refund Policy", href: "/refundpolicy" },
       ],
     },
   ];
@@ -47,10 +38,10 @@ export default function Footer() {
 
   return (
     <footer className="bg-gradient-to-b from-gray-950 to-black border-t border-gray-800/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Footer Content */}
         <div className="py-12 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
             {/* Company Info */}
             <div className="lg:col-span-2">
               <motion.div

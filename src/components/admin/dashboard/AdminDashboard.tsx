@@ -1,17 +1,17 @@
 "use client";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import QuickActionsModal from "./QuickActionsModal";
 import ActivityFeed from "./overview/ActivityFeed";
 import Charts from "./overview/Charts";
 import KPICards from "./overview/KPICards";
-import QuickActionsModal from "./QuickActionsModal";
 
 export default function AdminDashboard({ id }: { id: string }) {
   const [showQuickActions, setShowQuickActions] = useState(false);
 
   return (
     <>
-      <div className="space-y-6 sm:space-y-8">
+      <div className="space-y-6 sm:space-y-8  scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600 ">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

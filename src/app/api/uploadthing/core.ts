@@ -1,107 +1,186 @@
 import { auth } from "@clerk/nextjs/server";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
- 
+import { z } from "zod";
+
 const f = createUploadthing();
- 
+
 export const ourFileRouter = {
   gymLogo: f({ image: { maxFileSize: "4MB", maxFileCount: 1 } })
-    .middleware(async ({ req }) => {
+    .input(z.object({
+      gymName: z.string().optional(),
+      gymId: z.string().optional()
+    }))
+    .middleware(async ({ req, input }) => {
       // Get the authenticated user from Clerk
       const { userId } = await auth();
-      
+
       // If no user is authenticated, allow upload for gym registration
       // In production, you might want to add additional validation
       if (!userId) {
         // For gym registration, we allow uploads without authentication
         // but you could add additional validation here
-        return { userId: "anonymous", isRegistration: true };
+        return {
+          userId: "anonymous",
+          isRegistration: true,
+          gymName: input?.gymName,
+          gymId: input?.gymId
+        };
       }
-      
-      return { userId, isRegistration: false };
+
+      return {
+        userId,
+        isRegistration: false,
+        gymName: input?.gymName,
+        gymId: input?.gymId
+      };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      return { 
+      // Generate custom filename if gym info is available
+      let customName = file.name;
+      if (metadata.gymName && metadata.gymId) {
+        const fileExtension = file.name.split('.').pop();
+        const sanitizedGymName = metadata.gymName.replace(/[^a-zA-Z0-9]/g, '_');
+        customName = `${sanitizedGymName}_${metadata.gymId}_logo.${fileExtension}`;
+      }
+
+      return {
         uploadedBy: metadata.userId,
         url: file.ufsUrl,
-        name: file.name,
+        name: customName,
+        originalName: file.name,
         size: file.size
       };
     }),
-    
+
   gymCoverImage: f({ image: { maxFileSize: "8MB", maxFileCount: 1 } })
-    .middleware(async ({ req }) => {
+    .input(z.object({
+      gymName: z.string().optional(),
+      gymId: z.string().optional()
+    }))
+    .middleware(async ({ req, input }) => {
       const { userId } = await auth();
-      
+
       if (!userId) {
-        return { userId: "anonymous", isRegistration: true };
+        return {
+          userId: "anonymous",
+          isRegistration: true,
+          gymName: input?.gymName,
+          gymId: input?.gymId
+        };
       }
-      
-      return { userId, isRegistration: false };
+
+      return {
+        userId,
+        isRegistration: false,
+        gymName: input?.gymName,
+        gymId: input?.gymId
+      };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      return { 
+      // Generate custom filename if gym info is available
+      let customName = file.name;
+      if (metadata.gymName && metadata.gymId) {
+        const fileExtension = file.name.split('.').pop();
+        const sanitizedGymName = metadata.gymName.replace(/[^a-zA-Z0-9]/g, '_');
+        customName = `${sanitizedGymName}_${metadata.gymId}_cover.${fileExtension}`;
+      }
+
+      return {
         uploadedBy: metadata.userId,
         url: file.ufsUrl,
-        name: file.name,
+        name: customName,
+        originalName: file.name,
         size: file.size
       };
     }),
-    
+
   gymGallery: f({ image: { maxFileSize: "8MB", maxFileCount: 10 } })
-    .middleware(async ({ req }) => {
+    .input(z.object({
+      gymName: z.string().optional(),
+      gymId: z.string().optional()
+    }))
+    .middleware(async ({ req, input }) => {
       const { userId } = await auth();
-      
+
       if (!userId) {
-        return { userId: "anonymous", isRegistration: true };
+        return {
+          userId: "anonymous",
+          isRegistration: true,
+          gymName: input?.gymName,
+          gymId: input?.gymId
+        };
       }
-      
-      return { userId, isRegistration: false };
+
+      return {
+        userId,
+        isRegistration: false,
+        gymName: input?.gymName,
+        gymId: input?.gymId
+      };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      return { 
+      // Debug logging
+      console.log('UploadThing gymGallery metadata:', metadata);
+      console.log('UploadThing gymGallery file:', { name: file.name, size: file.size });
+
+      // Generate custom filename if gym info is available
+      let customName = file.name;
+      if (metadata.gymName && metadata.gymId) {
+        const fileExtension = file.name.split('.').pop();
+        const sanitizedGymName = metadata.gymName.replace(/[^a-zA-Z0-9]/g, '_');
+        // For gallery images, add a timestamp to make them unique
+        const timestamp = Date.now();
+        customName = `${sanitizedGymName}_${metadata.gymId}_gallery_${timestamp}.${fileExtension}`;
+        console.log('Generated custom name:', customName);
+      } else {
+        console.log('Missing gymName or gymId:', { gymName: metadata.gymName, gymId: metadata.gymId });
+      }
+
+      return {
         uploadedBy: metadata.userId,
         url: file.ufsUrl,
-        name: file.name,
+        name: customName,
+        originalName: file.name,
         size: file.size
       };
     }),
-    
+
   // Additional endpoint for profile images (if needed)
   profileImage: f({ image: { maxFileSize: "2MB", maxFileCount: 1 } })
     .middleware(async ({ req }) => {
       const { userId } = await auth();
-      
+
       if (!userId) {
         throw new UploadThingError("Unauthorized - Please sign in to upload profile images");
       }
-      
+
       return { userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      return { 
+      return {
         uploadedBy: metadata.userId,
         url: file.ufsUrl
       };
     }),
 
   // Support ticket attachments endpoint
-  supportAttachments: f({ 
+  supportAttachments: f({
     image: { maxFileSize: "4MB", maxFileCount: 5 },
     pdf: { maxFileSize: "4MB", maxFileCount: 3 },
     text: { maxFileSize: "1MB", maxFileCount: 2 }
   })
     .middleware(async ({ req }) => {
       const { userId } = await auth();
-      
+
       if (!userId) {
         throw new UploadThingError("Unauthorized - Please sign in to upload support attachments");
       }
-      
+
       return { userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      return { 
+      return {
         uploadedBy: metadata.userId,
         url: file.ufsUrl,
         name: file.name,
@@ -123,15 +202,15 @@ export const ourFileRouter = {
   })
     .middleware(async ({ req }) => {
       const { userId } = await auth();
-      
+
       if (!userId) {
         throw new UploadThingError("Unauthorized - Please sign in to upload migration files");
       }
-      
+
       return { userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      return { 
+      return {
         uploadedBy: metadata.userId,
         url: file.ufsUrl,
         name: file.name,
@@ -140,5 +219,5 @@ export const ourFileRouter = {
       };
     }),
 } satisfies FileRouter;
- 
+
 export type OurFileRouter = typeof ourFileRouter;

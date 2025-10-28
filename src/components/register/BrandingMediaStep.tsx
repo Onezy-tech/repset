@@ -18,11 +18,15 @@ interface BrandingMediaStepProps {
   };
   onChange: (data: any) => void;
   errors?: { [key: string]: string };
+  gymName?: string;
+  gymId?: string;
 }
 
 export default function BrandingMediaStep({
   data,
   onChange,
+  gymName,
+  gymId,
 }: BrandingMediaStepProps) {
   const [editingCaption, setEditingCaption] = useState<number | null>(null);
   const [captionText, setCaptionText] = useState("");
@@ -95,7 +99,7 @@ export default function BrandingMediaStep({
         toast.info("Uploading logo...");
 
         try {
-          const res = await uploadLogo([file]);
+          const res = await uploadLogo([file], { gymName, gymId });
           if (res?.[0]) {
             onChange({ logoUrl: res[0].url });
             toast.success("Logo uploaded successfully!");
@@ -120,7 +124,7 @@ export default function BrandingMediaStep({
         toast.info("Uploading cover image...");
 
         try {
-          const res = await uploadCover([file]);
+          const res = await uploadCover([file], { gymName, gymId });
           if (res?.[0]) {
             onChange({ coverImageUrl: res[0].url });
             toast.success("Cover image uploaded successfully!");
@@ -158,7 +162,7 @@ export default function BrandingMediaStep({
         toast.info("Uploading gallery images...");
 
         try {
-          const res = await uploadGallery(validFiles);
+          const res = await uploadGallery(validFiles, { gymName, gymId });
           if (res && res.length > 0) {
             const newImages = res.map((file, index) => ({
               url: file.ufsUrl,
@@ -514,8 +518,8 @@ export default function BrandingMediaStep({
           <div className="text-center">
             <div
               className={`text-2xl font-black ${data.galleryImages.length > 0
-                  ? "text-blue-400"
-                  : "text-gray-500"
+                ? "text-blue-400"
+                : "text-gray-500"
                 }`}
             >
               {data.galleryImages.length}

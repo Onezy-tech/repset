@@ -77,7 +77,11 @@ export const GymDetailsCard: React.FC<Props> = ({ gym }) => {
         {email && (
           <div className="flex items-center space-x-2">
             <Mail className="w-5 h-5 text-blue-600 flex-shrink-0" />
-            <a href={`mailto:${email}`} className="hover:text-blue-600">
+            <a
+              href={`mailto:${email}`}
+              className="hover:text-blue-600 truncate"
+              title={email}
+            >
               {email}
             </a>
           </div>
@@ -91,7 +95,8 @@ export const GymDetailsCard: React.FC<Props> = ({ gym }) => {
               href={website}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-indigo-600"
+              className="hover:text-indigo-600 truncate"
+              title={website}
             >
               {new URL(website).hostname}
             </a>

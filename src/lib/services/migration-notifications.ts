@@ -1,7 +1,15 @@
 import { db } from '@/server/db';
-import { logger } from '../logger';
-import { MigrationStatus } from '@prisma/client';
 import nodemailer from 'nodemailer';
+import { logger } from '../logger';
+// Define MigrationStatus enum since it's not in Prisma schema yet
+enum MigrationStatus {
+  PENDING = "PENDING",
+  PROCESSING = "PROCESSING",
+  REVIEWING = "REVIEWING",
+  COMPLETED = "COMPLETED",
+  FAILED = "FAILED",
+  CANCELLED = "CANCELLED"
+}
 
 export class MigrationNotificationService {
   private transporter: nodemailer.Transporter;
@@ -356,7 +364,7 @@ export class MigrationNotificationService {
         return 'Migration Request Submitted';
       case 'PROCESSING':
         return 'Processing Your Data';
-      // case 'REVIEWING': // Removed status
+        // case 'REVIEWING': // Removed status
         return 'Under Review';
       case 'COMPLETED':
         return 'Migration Complete';
@@ -395,7 +403,7 @@ export class MigrationNotificationService {
     reason?: string;
   }): Promise<void> {
     const subject = `Migration Update: ${this.getStatusChangeTitle(data.toStatus)}`;
-    
+
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <div style="background-color: #f8f9fa; padding: 20px; text-align: center;">
@@ -448,7 +456,7 @@ export class MigrationNotificationService {
     confidence: number;
   }): Promise<void> {
     const subject = 'Data Processing Complete - Migration Update';
-    
+
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <div style="background-color: #f8f9fa; padding: 20px; text-align: center;">
@@ -505,7 +513,7 @@ export class MigrationNotificationService {
     };
   }): Promise<void> {
     const subject = '🎉 Migration Complete - Welcome to RepSet!';
-    
+
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <div style="background-color: #28a745; padding: 20px; text-align: center;">
@@ -574,7 +582,7 @@ export class MigrationNotificationService {
     errorMessage: string;
   }): Promise<void> {
     const subject = 'Migration Issue - We\'re Here to Help';
-    
+
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <div style="background-color: #dc3545; padding: 20px; text-align: center;">

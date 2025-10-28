@@ -2,9 +2,18 @@
 // Extended to handle migration requests with additional fields and file attachments
 
 import { db } from "@/server/db";
-import { MigrationStatus } from "@prisma/client";
 import { z } from "zod";
-import { router, secureAdminProcedure } from "../trpc";
+import { router, secureAdminProcedure, secureSuperAdminProcedure } from "../trpc";
+
+// Define MigrationStatus enum since it's not in Prisma schema yet
+enum MigrationStatus {
+  PENDING = "PENDING",
+  PROCESSING = "PROCESSING",
+  REVIEWING = "REVIEWING",
+  COMPLETED = "COMPLETED",
+  FAILED = "FAILED",
+  CANCELLED = "CANCELLED"
+}
 
 // Enhanced input schema to match UI expectations
 const createMigrationRequestSchema = z.object({
@@ -26,7 +35,7 @@ const addFilesSchema = z.object({
     uploadedFileName: z.string(),
     fileUrl: z.string(),
     fileType: z.string(),
-    fileSizeBytes: z.bigint(),
+    fileSizeBytes: z.number(), // Changed from z.bigint() to z.number()
     mimeType: z.string(),
     description: z.string().optional(),
     containsMembers: z.boolean().optional().default(false),
@@ -222,7 +231,7 @@ export const migrationRouter = router({
           expectedMemberCount: (parsedData as any).expectedMemberCount,
           expectedPlanCount: (parsedData as any).expectedPlanCount,
           additionalNotes: (parsedData as any).additionalNotes,
-          priority: (parsedData as any).priority || 'NORMAL',
+          priority: (parsedData as any).priority || 'MEDIUM',
           uploadedFiles: (parsedData as any).files || [],
           dataDescription: (parsedData as any).description
         };
@@ -239,8 +248,8 @@ export const migrationRouter = router({
       };
     }),
 
-  // Get detailed migration request by ID (for superadmin)
-  getDetailedById: secureAdminProcedure
+  // Get detailed migration request by ID (superadmin only)
+  getDetailedById: secureSuperAdminProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
       const migrationRequest = await db.migrationRequest.findUnique({
@@ -284,11 +293,11 @@ export const migrationRouter = router({
       };
     }),
 
-  // Update migration status
-  updateStatus: secureAdminProcedure
+  // Update migration status (superadmin only)
+  updateStatus: secureSuperAdminProcedure
     .input(z.object({
       id: z.string(),
-      status: z.nativeEnum(MigrationStatus),
+      status: z.enum(["PENDING", "PROCESSING", "REVIEWING", "COMPLETED", "FAILED", "CANCELLED"]),
     }))
     .mutation(async ({ ctx, input }) => {
       const updatedRequest = await db.migrationRequest.update({
@@ -300,22 +309,108 @@ export const migrationRouter = router({
     }),
 
   // Process migration with AI
-  processWithAI: secureAdminProcedure
+  processWithAI: secureSuperAdminProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
+      // Get the migration request first
+      const migrationRequest = await db.migrationRequest.findUnique({
+        where: { id: input.id },
+      });
+
+      if (!migrationRequest) {
+        throw new Error("Migration request not found");
+      }
+
       // Update status to processing
-      const updatedRequest = await db.migrationRequest.update({
+      await db.migrationRequest.update({
         where: { id: input.id },
         data: { status: MigrationStatus.PROCESSING },
       });
 
-      // Here you would implement AI processing logic
-      // For now, just return success
-      return { success: true, message: "AI processing started" };
+      // Parse existing data
+      let existingData = {};
+      try {
+        existingData = JSON.parse(migrationRequest.description || '{}');
+      } catch {
+        existingData = {};
+      }
+
+      // Get files from existing data
+      const files = (existingData as any).files || [];
+      if (files.length === 0) {
+        throw new Error("No files found to process");
+      }
+
+      try {
+        // Import and use the real AI service
+        const { processMigrationFiles } = await import('@/lib/services/migration-ai');
+
+        // Process files with AI
+        const processingResult = await processMigrationFiles(files);
+
+        if (!processingResult.success) {
+          // Update status to failed
+          await db.migrationRequest.update({
+            where: { id: input.id },
+            data: { status: MigrationStatus.FAILED },
+          });
+          throw new Error(processingResult.message);
+        }
+
+        // Update the migration request with extracted data
+        const updatedData = {
+          ...existingData,
+          aiExtractedData: processingResult.extractedData,
+          aiProcessingStartedAt: new Date().toISOString(),
+          aiProcessingCompletedAt: new Date().toISOString(),
+          aiConfidence: processingResult.confidence,
+          aiProcessingTime: processingResult.processingTime
+        };
+
+        await db.migrationRequest.update({
+          where: { id: input.id },
+          data: {
+            description: JSON.stringify(updatedData),
+            status: MigrationStatus.REVIEWING
+          },
+        });
+
+        // Generate dynamic success message based on extracted categories
+        const categories = processingResult.extractedData?.categories || [];
+        const totalItems = processingResult.extractedData?.summary?.totalItems || 0;
+        const categoryDescriptions = categories.map(cat => `${cat.totalCount} ${cat.category.toLowerCase()}`).join(', ');
+
+        return {
+          success: true,
+          message: totalItems > 0
+            ? `AI processing completed successfully! Extracted ${totalItems} items: ${categoryDescriptions}.`
+            : 'AI processing completed but no data was extracted from the uploaded files.',
+          extractedData: {
+            categories: categories.map(cat => ({
+              category: cat.category,
+              count: cat.totalCount,
+              description: cat.description
+            })),
+            totalItems,
+            categoriesFound: processingResult.extractedData?.summary?.categoriesFound || []
+          },
+          confidence: processingResult.confidence,
+          processingTime: processingResult.processingTime
+        };
+
+      } catch (error) {
+        // Update status to failed
+        await db.migrationRequest.update({
+          where: { id: input.id },
+          data: { status: MigrationStatus.FAILED },
+        });
+
+        throw new Error(`AI processing failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
     }),
 
   // Generate seed data
-  generateSeed: secureAdminProcedure
+  generateSeed: secureSuperAdminProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
       // Here you would implement seed generation logic
@@ -323,8 +418,8 @@ export const migrationRouter = router({
       return { success: true, message: "Seed generation started" };
     }),
 
-  // Get migration statistics
-  getStats: secureAdminProcedure
+  // Get migration statistics (superadmin only)
+  getStats: secureSuperAdminProcedure
     .query(async ({ ctx }) => {
       const stats = await db.migrationRequest.groupBy({
         by: ['status'],
@@ -344,8 +439,8 @@ export const migrationRouter = router({
       };
     }),
 
-  // Get all migration requests (for superadmin)
-  getAllRequests: secureAdminProcedure
+  // Get all migration requests (superadmin only)
+  getAllRequests: secureSuperAdminProcedure
     .input(z.object({
       status: z.string().optional(),
       page: z.number().optional().default(1),
@@ -403,7 +498,7 @@ export const migrationRouter = router({
           expectedMemberCount: (parsedData as any).expectedMemberCount,
           expectedPlanCount: (parsedData as any).expectedPlanCount,
           additionalNotes: (parsedData as any).additionalNotes,
-          priority: (parsedData as any).priority || 'NORMAL',
+          priority: (parsedData as any).priority || 'MEDIUM',
           uploadedFiles: (parsedData as any).files || [],
           dataDescription: (parsedData as any).description
         };

@@ -22,16 +22,31 @@ export default function SimplifiedAttendanceView({
     const [isCheckingOut, setIsCheckingOut] = useState(false);
     const [activeTab, setActiveTab] = useState<'overview' | 'records'>('overview');
 
+    // Get staff profile to ensure we have the correct StaffProfile ID
+    const {
+        data: staffResponse,
+        isLoading: staffLoading
+    } = api.gym.staff.getStaffById.useQuery(
+        { staffId: staffId! },
+        {
+            enabled: !!staffId,
+            retry: 1
+        }
+    );
+
+    // Use the actual StaffProfile ID from the response, not the passed staffId
+    const actualStaffProfileId = staffResponse?.data?.id;
+
     // Get current attendance status
     const {
         data: currentStatusResponse,
         isLoading: statusLoading,
         refetch: refetchStatus
     } = api.gym.simplifiedAttendance.getCurrentStatus.useQuery(
-        { gymId, staffId },
-        { 
+        { gymId, staffId: actualStaffProfileId! },
+        {
             refetchInterval: 30000, // Refresh every 30 seconds
-            enabled: !!staffId && !!gymId
+            enabled: !!actualStaffProfileId && !!gymId
         }
     );
 
@@ -42,12 +57,12 @@ export default function SimplifiedAttendanceView({
         refetch: refetchSummary
     } = api.gym.simplifiedAttendance.getAttendanceSummary.useQuery(
         {
-            staffId,
+            staffId: actualStaffProfileId!,
             gymId,
             startDate: dateRange.startDate,
             endDate: dateRange.endDate
         },
-        { enabled: !!staffId && !!gymId }
+        { enabled: !!actualStaffProfileId && !!gymId }
     );
 
     // Get attendance records
@@ -57,12 +72,12 @@ export default function SimplifiedAttendanceView({
         refetch: refetchRecords
     } = api.gym.simplifiedAttendance.getAttendanceRecords.useQuery(
         {
-            staffId,
+            staffId: actualStaffProfileId!,
             gymId,
             startDate: dateRange.startDate,
             endDate: dateRange.endDate
         },
-        { enabled: !!staffId && !!gymId }
+        { enabled: !!actualStaffProfileId && !!gymId }
     );
 
     // Check in mutation
@@ -102,13 +117,21 @@ export default function SimplifiedAttendanceView({
     const records = recordsResponse?.data || [];
 
     const handleCheckIn = () => {
+        if (!actualStaffProfileId) {
+            toast.error('Staff profile not found');
+            return;
+        }
         setIsCheckingIn(true);
-        checkInMutation.mutate({ gymId, staffId });
+        checkInMutation.mutate({ gymId, staffId: actualStaffProfileId });
     };
 
     const handleCheckOut = () => {
+        if (!actualStaffProfileId) {
+            toast.error('Staff profile not found');
+            return;
+        }
         setIsCheckingOut(true);
-        checkOutMutation.mutate({ gymId, staffId });
+        checkOutMutation.mutate({ gymId, staffId: actualStaffProfileId });
     };
 
     const formatTime = (date: string | Date | null | undefined) => {
@@ -130,10 +153,21 @@ export default function SimplifiedAttendanceView({
     };
 
     const renderOverviewTab = () => {
-        if (summaryLoading || statusLoading) {
+        if (summaryLoading || statusLoading || staffLoading) {
             return (
                 <div className="flex items-center justify-center py-12">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
+                </div>
+            );
+        }
+
+        if (!actualStaffProfileId) {
+            return (
+                <div className="flex items-center justify-center py-12">
+                    <div className="text-center">
+                        <i className="ri-error-warning-line text-4xl text-red-500 mb-4"></i>
+                        <p className="text-gray-400">Staff profile not found</p>
+                    </div>
                 </div>
             );
         }
@@ -193,14 +227,12 @@ export default function SimplifiedAttendanceView({
 
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div className="text-center">
-                            <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-3 ${
-                                currentStatus?.isCheckedIn 
-                                    ? 'bg-green-500/20 text-green-400' 
-                                    : 'bg-gray-500/20 text-gray-400'
-                            }`}>
-                                <i className={`text-2xl ${
-                                    currentStatus?.isCheckedIn ? 'ri-check-line' : 'ri-close-line'
-                                }`}></i>
+                            <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-3 ${currentStatus?.isCheckedIn
+                                ? 'bg-green-500/20 text-green-400'
+                                : 'bg-gray-500/20 text-gray-400'
+                                }`}>
+                                <i className={`text-2xl ${currentStatus?.isCheckedIn ? 'ri-check-line' : 'ri-close-line'
+                                    }`}></i>
                             </div>
                             <p className="text-gray-400 text-sm">Status</p>
                             <p className="text-white font-semibold">
@@ -292,10 +324,21 @@ export default function SimplifiedAttendanceView({
     };
 
     const renderRecordsTab = () => {
-        if (recordsLoading) {
+        if (recordsLoading || staffLoading) {
             return (
                 <div className="flex items-center justify-center py-12">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
+                </div>
+            );
+        }
+
+        if (!actualStaffProfileId) {
+            return (
+                <div className="flex items-center justify-center py-12">
+                    <div className="text-center">
+                        <i className="ri-error-warning-line text-4xl text-red-500 mb-4"></i>
+                        <p className="text-gray-400">Staff profile not found</p>
+                    </div>
                 </div>
             );
         }
@@ -340,11 +383,10 @@ export default function SimplifiedAttendanceView({
                                             {record.totalHours ? `${record.totalHours.toFixed(2)}h` : '-'}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                                record.attendanceStatus === 'PRESENT' 
-                                                    ? 'bg-green-500/20 text-green-400'
-                                                    : 'bg-red-500/20 text-red-400'
-                                            }`}>
+                                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${record.attendanceStatus === 'PRESENT'
+                                                ? 'bg-green-500/20 text-green-400'
+                                                : 'bg-red-500/20 text-red-400'
+                                                }`}>
                                                 {record.attendanceStatus}
                                             </span>
                                         </td>
@@ -364,22 +406,20 @@ export default function SimplifiedAttendanceView({
             <div className="flex border-b border-gray-700">
                 <button
                     onClick={() => setActiveTab('overview')}
-                    className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                        activeTab === 'overview'
-                            ? 'border-red-500 text-red-400'
-                            : 'border-transparent text-gray-400 hover:text-gray-300'
-                    }`}
+                    className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'overview'
+                        ? 'border-red-500 text-red-400'
+                        : 'border-transparent text-gray-400 hover:text-gray-300'
+                        }`}
                 >
                     <i className="ri-dashboard-line mr-2"></i>
                     Overview
                 </button>
                 <button
                     onClick={() => setActiveTab('records')}
-                    className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                        activeTab === 'records'
-                            ? 'border-red-500 text-red-400'
-                            : 'border-transparent text-gray-400 hover:text-gray-300'
-                    }`}
+                    className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'records'
+                        ? 'border-red-500 text-red-400'
+                        : 'border-transparent text-gray-400 hover:text-gray-300'
+                        }`}
                 >
                     <i className="ri-calendar-line mr-2"></i>
                     Records

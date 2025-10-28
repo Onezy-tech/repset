@@ -30,6 +30,7 @@ interface StaffTableProps {
   onViewAttendance?: (staff: StaffMember) => void;
   onViewPayroll?: (staff: StaffMember) => void;
   onEditEmployment?: (staff: StaffMember) => void;
+  gymCreatorId?: string; // ID of the gym creator to distinguish owners from regular staff
 }
 
 export default function StaffTable({
@@ -44,12 +45,18 @@ export default function StaffTable({
   onStaffUpdate,
   onViewAttendance,
   onViewPayroll,
-  onEditEmployment
+  onEditEmployment,
+  gymCreatorId
 }: StaffTableProps) {
   const [showConfirmDialog, setShowConfirmDialog] = useState<{
     type: 'suspend' | 'activate' | 'remove';
     staff: StaffMember;
   } | null>(null);
+
+  // Check if a staff member is the gym creator/owner
+  const isGymCreator = (member: StaffMember) => {
+    return gymCreatorId && member.user.id === gymCreatorId;
+  };
 
   const handleSelectAll = () => {
     if (selectedStaff.length === staff.length) {
@@ -78,7 +85,12 @@ export default function StaffTable({
   };
 
   // Enhanced role display using enum-based system
-  const getRoleDisplay = (role: string, roleDefinition?: string) => {
+  const getRoleDisplay = (member: StaffMember, role: string, roleDefinition?: string) => {
+    // Check if this staff member is the gym creator/owner
+    if (isGymCreator(member)) {
+      return STAFF_ROLE_LABELS[StaffRoleType.GYM_OWNER];
+    }
+
     // Try to match with enhanced role types first
     const enhancedRole = Object.values(StaffRoleType).find(
       roleType => roleType === role || roleType === roleDefinition
@@ -92,7 +104,12 @@ export default function StaffTable({
     return roleDefinition || role;
   };
 
-  const getRoleColor = (role: string) => {
+  const getRoleColor = (member: StaffMember, role: string) => {
+    // Check if this staff member is the gym creator/owner
+    if (isGymCreator(member)) {
+      return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+    }
+
     // Enhanced role colors based on role type
     const enhancedRole = Object.values(StaffRoleType).find(
       roleType => roleType === role
@@ -100,6 +117,7 @@ export default function StaffTable({
 
     if (enhancedRole) {
       switch (enhancedRole) {
+        case StaffRoleType.GYM_OWNER: return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
         case StaffRoleType.GYM_MANAGER: return 'text-purple-400 bg-purple-500/10 border-purple-500/30';
         case StaffRoleType.PERSONAL_TRAINER: return 'text-blue-400 bg-blue-500/10 border-blue-500/30';
         case StaffRoleType.GROUP_FITNESS_INSTRUCTOR: return 'text-green-400 bg-green-500/10 border-green-500/30';
@@ -439,8 +457,8 @@ export default function StaffTable({
                       </td>
                       <td className="p-4">
                         <div className="space-y-1">
-                          <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member.role)} max-w-full`}>
-                            <span className="truncate">{getRoleDisplay(member.role, member.roleDefinition)}</span>
+                          <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member, member.role)} max-w-full`}>
+                            <span className="truncate">{getRoleDisplay(member, member.role, member.roleDefinition)}</span>
                           </div>
                           {member.roleDefinition && member.roleDefinition !== member.role && (
                             <div className="text-gray-400 text-xs truncate">{member.roleDefinition}</div>
@@ -610,8 +628,8 @@ export default function StaffTable({
                     </div>
                   )}
                   <div className="flex items-center gap-2 mb-2 flex-wrap">
-                    <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member.role)} max-w-full`}>
-                      <span className="truncate">{getRoleDisplay(member.role, member.roleDefinition)}</span>
+                    <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member, member.role)} max-w-full`}>
+                      <span className="truncate">{getRoleDisplay(member, member.role, member.roleDefinition)}</span>
                     </div>
                     <span className="text-gray-500">•</span>
                     <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getAttendanceStatus(member).color}`}>
