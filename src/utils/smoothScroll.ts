@@ -19,7 +19,7 @@ export const initializeSmoothScrolling = () => {
             const href = this.getAttribute("href");
             if (href && href.startsWith("#")) {
                 const targetId = href.substring(1);
-                smoothScrollTo(targetId, 80); // 80px offset for fixed headers
+                smoothScrollTo(targetId, 0); // 120px offset for fixed headers
             }
         });
     });
