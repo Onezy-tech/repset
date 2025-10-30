@@ -16,7 +16,7 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "home", label: "Home", href: "/" },
+  { id: "home", label: "Home", href: "#home" },
   { id: "features", label: "Features", href: "#features" },
   { id: "pricing", label: "Pricing", href: "#pricing" },
   { id: "about", label: "About", href: "#about" },

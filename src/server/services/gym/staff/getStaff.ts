@@ -41,17 +41,7 @@ export async function getStaff(
       const userRoles = await ctx.prisma.userRole.findMany({
         where: {
           gymId: gymId,
-          role: { in: roles && roles.length > 0 ? roles : [GymRole.ADMIN, GymRole.STAFF] },
-          // Exclude the gym creator from staff listings
-          ...(gymCreatorId && {
-            user: {
-              adminProfile: {
-                NOT: {
-                  id: gymCreatorId
-                }
-              }
-            }
-          })
+          role: { in: roles && roles.length > 0 ? roles : [GymRole.ADMIN, GymRole.STAFF] }
         },
         include: {
           user: {
