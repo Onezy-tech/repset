@@ -1040,6 +1040,14 @@ button[data-provider]:hover {
   transform: translateY(-1px) !important;
 }
 
+.cl-userButtonPopoverActionButton__manageAccount{
+  display: none !important;
+}
+
+.cl-userButtonPopoverFooter{
+  display: none !important;
+}
+
 /* ===== DIVIDER ===== */
 .cl-dividerLine {
   height: 1px !important;
