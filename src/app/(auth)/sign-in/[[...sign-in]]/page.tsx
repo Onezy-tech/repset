@@ -2,11 +2,9 @@
 "use client";
 
 import ClerkErrorBoundary from "@/components/ClerkErrorBoundary";
-import { Card, CardContent } from "@/components/ui/card";
 import { SignIn } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import { Dumbbell, Trophy, Users } from "lucide-react";
-import Link from "next/link";
 
 export default function SignInPage() {
   return (
@@ -106,70 +104,15 @@ export default function SignInPage() {
             transition={{ duration: 0.28 }}
             className="flex items-center justify-center"
           >
-            <Card className="w-full max-w-md bg-card/80 backdrop-blur-sm shadow-2xl border-border/50">
-              <CardContent className="p-0">
-                {/* Mobile brand */}
-                <div className="lg:hidden flex items-center justify-center gap-3 border-b border-border/50 p-6">
-                  <div className="rounded-lg bg-primary p-2">
-                    <Dumbbell
-                      aria-hidden
-                      className="h-6 w-6 text-primary-foreground"
-                    />
-                  </div>
-                  <h1 className="font-heading text-2xl font-bold text-foreground">
-                    RepSet
-                  </h1>
-                </div>
-
-                <div className="p-6">
-                  <div className="mb-6 text-center">
-                    <h2 className="font-heading text-2xl font-bold text-foreground text-rose-500">
-                      Sign in
-                    </h2>
-                    <p className="mt-2 font-body text-muted-foreground">
-                      Welcome back! Access your account to continue.
-                    </p>
-                  </div>
-
-                  {/* Clerk SignIn with tuned appearance */}
-                  <div className="[&_.cl-card]:bg-transparent [&_.cl-card]:shadow-none [&_.cl-card]:border-none h-[90%]">
-                    <ClerkErrorBoundary>
-                      <SignIn
-                        fallbackRedirectUrl="/dashboard"
-                        signUpUrl="/sign-up"
-                      />
-                    </ClerkErrorBoundary>
-                  </div>
-
-                  <nav className="mt-6 border-t border-border/50 pt-6 text-center">
-                    <p className="font-body text-muted-foreground">
-                      Don&apos;t have an account?{" "}
-                      <Link
-                        href="/sign-up"
-                        className="font-subheading font-medium text-primary underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-primary/40 rounded"
-                      >
-                        Sign up
-                      </Link>
-                    </p>
-                  </nav>
-                </div>
-              </CardContent>
-            </Card>
+            <ClerkErrorBoundary>
+              <SignIn
+                fallbackRedirectUrl="/dashboard"
+                signUpUrl="/sign-up"
+              />
+            </ClerkErrorBoundary>
           </motion.section>
         </AnimatePresence>
       </div>
-
-      {/* Respect reduced motion */}
-      <style jsx global>{`
-        @media (prefers-reduced-motion: reduce) {
-          * {
-            animation-duration: 0.001ms !important;
-            animation-iteration-count: 1 !important;
-            transition-duration: 0.001ms !important;
-            scroll-behavior: auto !important;
-          }
-        }
-      `}</style>
     </main>
   );
 }

@@ -19,16 +19,8 @@ export default function ClientOnlySignInButton({
     }, []);
 
     if (!isMounted) {
-        // Return a placeholder button that matches the expected structure
-        return (
-            <button
-                className="text-gray-300 hover:text-white px-4 py-2 rounded-lg transition-colors duration-200 font-medium whitespace-nowrap cursor-pointer"
-                disabled
-                suppressHydrationWarning
-            >
-                Login
-            </button>
-        );
+        // Return a placeholder that matches the client-side structure
+        return <div suppressHydrationWarning>{children}</div>;
     }
 
     return (

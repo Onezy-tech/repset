@@ -1,32 +1,24 @@
 "use client";
 
-import { SignedIn, SignedOut } from "@clerk/nextjs";
+import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 
 interface ClientOnlyAuthProps {
-    children: React.ReactNode;
+    children: (props: { isSignedIn: boolean; isLoaded: boolean }) => React.ReactNode;
     fallback?: React.ReactNode;
-    type: "signedIn" | "signedOut";
 }
 
-export default function ClientOnlyAuth({
-    children,
-    fallback = null,
-    type
-}: ClientOnlyAuthProps) {
+export default function ClientOnlyAuth({ children, fallback = null }: ClientOnlyAuthProps) {
     const [isMounted, setIsMounted] = useState(false);
+    const { isSignedIn, isLoaded } = useUser();
 
     useEffect(() => {
         setIsMounted(true);
     }, []);
 
     if (!isMounted) {
-        return <>{fallback}</>;
+        return <div suppressHydrationWarning>{fallback}</div>;
     }
 
-    if (type === "signedIn") {
-        return <SignedIn>{children}</SignedIn>;
-    }
-
-    return <SignedOut>{children}</SignedOut>;
+    return <>{children({ isSignedIn: !!isSignedIn, isLoaded })}</>;
 }
