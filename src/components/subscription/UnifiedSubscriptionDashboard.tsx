@@ -1,40 +1,22 @@
 "use client";
 
-import { PaymentMethodManager } from "@/components/payment/PaymentMethodManager";
 import { RazorpayPaymentForm } from "@/components/payment/RazorpayPaymentForm";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/trpc";
 import { format } from "date-fns";
-import {
-    AlertCircle,
-    Building2,
-    CheckCircle,
-    Clock,
-    CreditCard,
-    Download,
-    ExternalLink,
-    Plus,
-    RefreshCw,
-    TrendingUp,
-    Users,
-    X,
-    Zap
-} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
 interface UnifiedSubscriptionDashboardProps {
     className?: string;
+    onRefresh?: () => void;
+    isRefreshing?: boolean;
 }
 
-export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionDashboardProps) {
-    const [isRefreshing, setIsRefreshing] = useState(false);
+export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshing: parentIsRefreshing }: UnifiedSubscriptionDashboardProps) {
     const [showDirectPayment, setShowDirectPayment] = useState(false);
+    const [showAutopayModal, setShowAutopayModal] = useState(false);
     const [selectedTab, setSelectedTab] = useState("overview");
 
     const {
@@ -55,19 +37,14 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
         refetch: refetchBilling
     } = api.platform.invoice.getUserInvoices.useQuery({ limit: 10 });
 
-    const cancelSubscriptionMutation = api.platform.subscription.cancelSubscription.useMutation();
+    const {
+        data: paymentMethods = [],
+        refetch: refetchPaymentMethods
+    } = api.platform.paymentMethod.getAll.useQuery();
 
-    const handleRefresh = async () => {
-        setIsRefreshing(true);
-        try {
-            await Promise.all([refetchSubscription(), refetchBilling(), refetchMultiGym()]);
-            toast.success("Dashboard refreshed");
-        } catch (error) {
-            toast.error("Failed to refresh dashboard");
-        } finally {
-            setIsRefreshing(false);
-        }
-    };
+    const cancelSubscriptionMutation = api.platform.subscription.cancelSubscription.useMutation();
+    const createCustomerMutation = api.platform.paymentMethod.createRazorpayCustomer.useMutation();
+    const createPaymentMethodMutation = api.platform.paymentMethod.create.useMutation();
 
     const handleCancelSubscription = async () => {
         if (!multiGymData?.data?.subscription?.id) return;
@@ -94,6 +71,84 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
         setShowDirectPayment(true);
     };
 
+    const handleAutopaySetup = () => {
+        if (paymentMethods && paymentMethods.length > 0) {
+            // User has payment methods, show the manager
+            setShowAutopayModal(true);
+        } else {
+            // User has no payment methods, directly start the add flow
+            handleAddPaymentMethodDirect();
+        }
+    };
+
+    const handleAddPaymentMethodDirect = async () => {
+        // Load Razorpay script if not already loaded
+        if (!window.Razorpay) {
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.async = true;
+            await new Promise((resolve, reject) => {
+                script.onload = resolve;
+                script.onerror = reject;
+                document.body.appendChild(script);
+            });
+        }
+
+        try {
+            let customerId = null;
+
+            // Check if user already has a customer ID from existing payment methods
+            if (paymentMethods && paymentMethods.length > 0 && paymentMethods[0]) {
+                customerId = paymentMethods[0].razorpayCustomerId;
+            }
+
+            // If no customer ID, create one
+            if (!customerId) {
+                const customerResult = await createCustomerMutation.mutateAsync();
+                customerId = customerResult.customerId;
+            }
+
+            const options = {
+                key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+                amount: 100, // ₹1 for payment method tokenization
+                currency: 'INR',
+                name: "Setup Autopay",
+                description: "Add payment method for automatic subscription payments",
+                customer_id: customerId,
+                handler: async (response: any) => {
+                    try {
+                        await createPaymentMethodMutation.mutateAsync({
+                            methodType: "CARD" as any,
+                            lastFourDigits: "1234",
+                            cardNetwork: "VISA",
+                            nickname: "Autopay Card ****1234",
+                            razorpayTokenId: response.razorpay_payment_id,
+                            isDefault: paymentMethods.length === 0,
+                        });
+                        toast.success("Autopay setup successfully!");
+                        refetchPaymentMethods();
+                    } catch (error) {
+                        toast.error("Failed to setup autopay. Please try again.");
+                    }
+                },
+                modal: {
+                    ondismiss: () => {
+                        toast.info("Autopay setup cancelled");
+                    },
+                },
+                theme: {
+                    color: "#ef4444",
+                },
+            };
+
+            const razorpay = new window.Razorpay(options);
+            razorpay.open();
+
+        } catch (error) {
+            toast.error("Failed to setup autopay. Please try again.");
+        }
+    };
+
     const handlePaymentSuccess = (paymentId: string) => {
         setShowDirectPayment(false);
         toast.success("Payment processed successfully!");
@@ -108,93 +163,119 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
 
     const getStatusBadge = (status: string, trialStatus?: string) => {
         if (trialStatus === "ACTIVE") {
-            return <Badge variant="secondary" className="bg-blue-100 text-blue-800">Trial Active</Badge>;
+            return <span className="px-3 py-1 bg-blue-500/20 text-blue-300 text-sm rounded-full border border-blue-500/30">Trial Active</span>;
         }
         if (trialStatus === "EXPIRING_SOON") {
-            return <Badge variant="destructive" className="bg-orange-100 text-orange-800">Trial Expiring</Badge>;
+            return <span className="px-3 py-1 bg-orange-500/20 text-orange-300 text-sm rounded-full border border-orange-500/30">Trial Expiring</span>;
         }
 
         switch (status) {
             case "ACTIVE":
-                return <Badge variant="default" className="bg-green-100 text-green-800">Active</Badge>;
+                return <span className="px-3 py-1 bg-green-500/20 text-green-300 text-sm rounded-full border border-green-500/30">Active</span>;
             case "CANCELLED":
-                return <Badge variant="destructive">Cancelled</Badge>;
+                return <span className="px-3 py-1 bg-red-500/20 text-red-300 text-sm rounded-full border border-red-500/30">Cancelled</span>;
             case "EXPIRED":
-                return <Badge variant="secondary">Expired</Badge>;
+                return <span className="px-3 py-1 bg-gray-500/20 text-gray-300 text-sm rounded-full border border-gray-500/30">Expired</span>;
             case "PENDING":
-                return <Badge variant="secondary">Pending</Badge>;
+                return <span className="px-3 py-1 bg-yellow-500/20 text-yellow-300 text-sm rounded-full border border-yellow-500/30">Pending</span>;
             default:
-                return <Badge variant="secondary">{status}</Badge>;
+                return <span className="px-3 py-1 bg-gray-500/20 text-gray-300 text-sm rounded-full border border-gray-500/30">{status}</span>;
         }
     };
 
     const getStatusIcon = (status: string, trialStatus?: string) => {
         if (trialStatus === "ACTIVE") {
-            return <Clock className="h-4 w-4 text-blue-600" />;
+            return <i className="ri-time-line text-blue-400 text-xl"></i>;
         }
         if (trialStatus === "EXPIRING_SOON") {
-            return <AlertCircle className="h-4 w-4 text-orange-600" />;
+            return <i className="ri-error-warning-line text-orange-400 text-xl"></i>;
         }
 
         switch (status) {
             case "ACTIVE":
-                return <CheckCircle className="h-4 w-4 text-green-600" />;
+                return <i className="ri-check-line text-green-400 text-xl"></i>;
             case "CANCELLED":
             case "EXPIRED":
-                return <AlertCircle className="h-4 w-4 text-red-600" />;
+                return <i className="ri-error-warning-line text-red-400 text-xl"></i>;
             default:
-                return <Clock className="h-4 w-4 text-gray-600" />;
+                return <i className="ri-time-line text-gray-400 text-xl"></i>;
         }
     };
 
     const getGymStatusBadge = (status: string) => {
         switch (status) {
             case "ACTIVE":
-                return <Badge variant="default" className="bg-green-100 text-green-800">Active</Badge>;
+                return <span className="px-3 py-1 bg-green-500/20 text-green-300 text-sm rounded-full border border-green-500/30">Active</span>;
             case "ON_TRIAL":
-                return <Badge variant="secondary" className="bg-blue-100 text-blue-800">On Trial</Badge>;
+                return <span className="px-3 py-1 bg-blue-500/20 text-blue-300 text-sm rounded-full border border-blue-500/30">On Trial</span>;
             case "EXPIRED":
-                return <Badge variant="destructive">Expired</Badge>;
+                return <span className="px-3 py-1 bg-red-500/20 text-red-300 text-sm rounded-full border border-red-500/30">Expired</span>;
             case "SUSPENDED":
-                return <Badge variant="destructive" className="bg-orange-100 text-orange-800">Suspended</Badge>;
+                return <span className="px-3 py-1 bg-orange-500/20 text-orange-300 text-sm rounded-full border border-orange-500/30">Suspended</span>;
             case "PENDING":
-                return <Badge variant="secondary">Pending </Badge>;
+                return <span className="px-3 py-1 bg-yellow-500/20 text-yellow-300 text-sm rounded-full border border-yellow-500/30">Pending</span>;
             default:
-                return <Badge variant="secondary">{status}</Badge>;
+                return <span className="px-3 py-1 bg-gray-500/20 text-gray-300 text-sm rounded-full border border-gray-500/30">{status}</span>;
         }
     };
 
     if (subscriptionLoading || multiGymLoading) {
         return (
-            <div className="space-y-6">
-                <div className="h-48 bg-muted animate-pulse rounded-lg" />
-                <div className="h-64 bg-muted animate-pulse rounded-lg" />
-                <div className="h-48 bg-muted animate-pulse rounded-lg" />
+            <div className="space-y-8">
+                {/* Header Skeleton */}
+                <div className="mb-8">
+                    <div className="flex items-center gap-3 mb-2">
+                        <div className="w-12 h-12 bg-gray-800 animate-pulse rounded-xl" />
+                        <div>
+                            <div className="h-8 w-48 bg-gray-800 animate-pulse rounded mb-2" />
+                            <div className="h-4 w-64 bg-gray-800 animate-pulse rounded" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Content Skeleton */}
+                <div className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 p-6">
+                    <div className="space-y-6">
+                        <div className="h-32 bg-gray-800/50 animate-pulse rounded-lg" />
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="h-40 bg-gray-800/50 animate-pulse rounded-lg" />
+                            <div className="h-40 bg-gray-800/50 animate-pulse rounded-lg" />
+                            <div className="h-40 bg-gray-800/50 animate-pulse rounded-lg" />
+                        </div>
+                        <div className="h-64 bg-gray-800/50 animate-pulse rounded-lg" />
+                    </div>
+                </div>
             </div>
         );
     }
 
     if (!multiGymData?.data?.subscription) {
         return (
-            <Card>
-                <CardHeader>
-                    <CardTitle>No Active Subscription</CardTitle>
-                    <CardDescription>
-                        You don't have an active subscription. Choose a plan to get started with your gym management platform.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex gap-2">
-                        <Button asChild>
-                            <Link href="/#pricing">View Plans</Link>
-                        </Button>
-                        <Button variant="outline" onClick={handleDirectPayment}>
-                            <Zap className="h-4 w-4 mr-2" />
-                            Start Trial Now
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
+            <div className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 p-8 text-center">
+                <div className="w-16 h-16 bg-red-500/20 rounded-xl flex items-center justify-center mx-auto mb-6">
+                    <i className="ri-award-line text-red-400 text-2xl"></i>
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-3">No Active Subscription</h3>
+                <p className="text-gray-400 mb-8 max-w-md mx-auto">
+                    You don't have an active subscription. Choose a plan to get started with your gym management platform.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    <Link
+                        href="/#pricing"
+                        className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2"
+                    >
+                        <i className="ri-award-line"></i>
+                        View Plans
+                    </Link>
+                    <button
+                        onClick={handleDirectPayment}
+                        className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2"
+                    >
+                        <i className="ri-play-circle-line"></i>
+                        Start Trial Now
+                    </button>
+                </div>
+            </div>
         );
     }
 
@@ -210,46 +291,61 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
     const trialRemainingDays = trialEndDate ? Math.max(0, Math.ceil((trialEndDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))) : 0;
     const isTrialExpiringSoon = trialRemainingDays <= 3 && trialRemainingDays > 0;
 
-    // Calculate gym status breakdown
-    const gymStatusBreakdown = gyms.reduce((acc: Record<string, number>, gym: any) => {
-        acc[gym.status] = (acc[gym.status] || 0) + 1;
-        return acc;
-    }, {});
-
     return (
-        <div className={`space-y-6 ${className}`}>
+        <div className={`space-y-8 ${className}`}>
             {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold">Subscription Management</h1>
-                    <p className="text-muted-foreground">
-                        Manage your subscription, payments, and gym network all in one place
-                    </p>
+            <div className="mb-8">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+                    <div className="relative">
+                        {/* Background glow */}
+                        <div className="absolute -inset-4 bg-gradient-to-r from-red-500/10 via-red-500/5 to-transparent rounded-2xl blur-xl" />
+
+                        <div className="relative">
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-lg">
+                                    <i className="ri-award-line text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <h1 className="text-3xl font-bold text-white">
+                                        Subscription Management
+                                    </h1>
+                                    <p className="text-gray-400 mt-1">
+                                        Manage your subscription, payments, and gym network
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={onRefresh}
+                            disabled={parentIsRefreshing}
+                            className="px-4 py-2 bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 hover:text-white rounded-lg border border-gray-700/50 hover:border-gray-600/50 transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
+                        >
+                            <i className={`ri-refresh-line ${parentIsRefreshing ? 'animate-spin' : ''}`}></i>
+                            Refresh
+                        </button>
+                    </div>
                 </div>
-                <div className="flex gap-2">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleRefresh}
-                        disabled={isRefreshing}
-                    >
-                        <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-                        Refresh
-                    </Button>
-                </div>
+
+                {/* Animated underline */}
+                <div className="h-px bg-gradient-to-r from-red-500/50 via-red-500/20 to-transparent mt-6" />
             </div>
 
-            {/* Trial Status Alert - Prominent Display with Direct Payment */}
+            {/* Trial Status Alert */}
             {subscription?.trialStatus === "ACTIVE" && (
-                <div className={`p-4 border rounded-lg ${isTrialExpiringSoon ? 'border-orange-200 bg-orange-50' : 'border-blue-200 bg-blue-50'}`}>
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                            <Clock className={`h-6 w-6 ${isTrialExpiringSoon ? 'text-orange-600' : 'text-blue-600'}`} />
+                <div className={`p-6 border rounded-xl ${isTrialExpiringSoon ? 'border-orange-500/30 bg-orange-900/20' : 'border-blue-500/30 bg-blue-900/20'}`}>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div className="flex items-center space-x-4">
+                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${isTrialExpiringSoon ? 'bg-orange-500/20' : 'bg-blue-500/20'}`}>
+                                <i className={`ri-time-line text-xl ${isTrialExpiringSoon ? 'text-orange-400' : 'text-blue-400'}`}></i>
+                            </div>
                             <div>
-                                <h3 className={`font-semibold text-lg ${isTrialExpiringSoon ? 'text-orange-800' : 'text-blue-800'}`}>
+                                <h3 className={`font-semibold text-xl ${isTrialExpiringSoon ? 'text-orange-300' : 'text-blue-300'}`}>
                                     Trial Period Active
                                 </h3>
-                                <p className={`text-sm ${isTrialExpiringSoon ? 'text-orange-700' : 'text-blue-700'}`}>
+                                <p className={`text-sm ${isTrialExpiringSoon ? 'text-orange-400' : 'text-blue-400'}`}>
                                     {trialRemainingDays > 0
                                         ? `${trialRemainingDays} day${trialRemainingDays === 1 ? '' : 's'} remaining`
                                         : 'Trial expires today'
@@ -257,264 +353,357 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
                                 </p>
                             </div>
                         </div>
-                        <div className="text-right">
+                        <div className="flex flex-col items-end gap-2">
                             {isTrialExpiringSoon && (
-                                <Badge variant="destructive" className="bg-orange-100 text-orange-800 mb-2">
+                                <span className="px-3 py-1 bg-orange-500/20 text-orange-300 text-sm rounded-full border border-orange-500/30">
                                     Expiring Soon
-                                </Badge>
+                                </span>
                             )}
-                            <div className="space-x-2">
-                                <Button size="sm" onClick={handleDirectPayment}>
-                                    <Zap className="h-4 w-4 mr-2" />
-                                    Pay Now
-                                </Button>
-                            </div>
+                            <button
+                                onClick={handleDirectPayment}
+                                className="px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                            >
+                                <i className="ri-money-dollar-circle-line"></i>
+                                Pay Now
+                            </button>
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* Trial Expired Alert with Direct Payment */}
+            {/* Trial Expired Alert */}
             {subscription?.trialStatus === "EXPIRED" && (
-                <div className="p-4 border border-red-200 bg-red-50 rounded-lg">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                            <AlertCircle className="h-6 w-6 text-red-600" />
+                <div className="p-6 border border-red-500/30 bg-red-900/20 rounded-xl">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div className="flex items-center space-x-4">
+                            <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
+                                <i className="ri-error-warning-line text-red-400 text-xl"></i>
+                            </div>
                             <div>
-                                <h3 className="font-semibold text-lg text-red-800">
+                                <h3 className="font-semibold text-xl text-red-300">
                                     Trial Expired
                                 </h3>
-                                <p className="text-sm text-red-700">
+                                <p className="text-sm text-red-400">
                                     Your trial has ended. Activate your subscription to continue using all features.
                                 </p>
                             </div>
                         </div>
-                        <div className="text-right">
-                            <Button size="sm" onClick={handleDirectPayment}>
-                                <Zap className="h-4 w-4 mr-2" />
+                        <div className="flex flex-col items-end">
+                            <button
+                                onClick={handleDirectPayment}
+                                className="px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                            >
+                                <i className="ri-money-dollar-circle-line"></i>
                                 Activate Now
-                            </Button>
+                            </button>
                         </div>
                     </div>
                 </div>
             )}
 
             {/* Main Content Tabs */}
-            <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
-                <TabsList className="grid w-full grid-cols-4">
-                    <TabsTrigger value="overview">Overview</TabsTrigger>
-                    <TabsTrigger value="gyms">Gyms</TabsTrigger>
-                    <TabsTrigger value="payments">Payments</TabsTrigger>
-                    <TabsTrigger value="billing">Billing</TabsTrigger>
-                </TabsList>
+            <div className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 shadow-2xl">
+                <div className="border-b border-gray-800 p-6 pb-0">
+                    <div className="flex justify-between items-center">
+                        <div className="flex space-x-1 bg-gray-800/50 p-1 rounded-lg">
+                            <button
+                                onClick={() => setSelectedTab("overview")}
+                                className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 ${selectedTab === "overview"
+                                    ? "bg-red-500 text-white shadow-lg"
+                                    : "text-gray-400 hover:text-white hover:bg-gray-700/50"
+                                    }`}
+                            >
+                                <i className="ri-dashboard-line mr-2"></i>
+                                Overview
+                            </button>
+                            <button
+                                onClick={() => setSelectedTab("gyms")}
+                                className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 ${selectedTab === "gyms"
+                                    ? "bg-red-500 text-white shadow-lg"
+                                    : "text-gray-400 hover:text-white hover:bg-gray-700/50"
+                                    }`}
+                            >
+                                <i className="ri-building-line mr-2"></i>
+                                Gyms
+                            </button>
+                            <button
+                                onClick={() => setSelectedTab("billing")}
+                                className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 ${selectedTab === "billing"
+                                    ? "bg-red-500 text-white shadow-lg"
+                                    : "text-gray-400 hover:text-white hover:bg-gray-700/50"
+                                    }`}
+                            >
+                                <i className="ri-file-list-3-line mr-2"></i>
+                                Billing
+                            </button>
+                        </div>
 
-                {/* Overview Tab */}
-                <TabsContent value="overview" className="space-y-6">
-                    {/* Current Plan */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Current Plan</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="flex items-center justify-between p-4 border rounded-lg">
-                                <div className="flex items-center space-x-4">
-                                    {getStatusIcon(subscription.status, subscription.trialStatus)}
-                                    <div>
-                                        <h3 className="font-semibold text-lg">{subscription.plan.name}</h3>
-                                        <p className="text-sm text-muted-foreground">
-                                            Platform subscription plan
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="text-right">
-                                    {getStatusBadge(subscription.status, subscription.trialStatus)}
-                                    <p className="text-2xl font-bold mt-1">
-                                        ₹{Number(subscription.plan.price).toLocaleString()}
-                                        <span className="text-sm font-normal text-muted-foreground">
-                                            /month
-                                        </span>
-                                    </p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
+                        {/* Add Autopay Button */}
+                        <button
+                            onClick={handleAutopaySetup}
+                            className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                        >
+                            <i className="ri-bank-line"></i>
+                            Add Autopay
+                        </button>
+                    </div>
+                </div>
 
-                    {/* Subscription Details */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Subscription Details</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="space-y-2">
-                                    <div className="flex items-center text-sm text-muted-foreground">
-                                        <CheckCircle className="h-4 w-4 mr-2" />
-                                        Status
-                                    </div>
-                                    <p className="font-medium">
-                                        {subscription.status}
-                                    </p>
+                {/* Tab Content */}
+                <div className="p-6">
+                    {/* Overview Tab */}
+                    {selectedTab === "overview" && (
+                        <div className="space-y-6">
+                            {/* Current Plan */}
+                            <div className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-6">
+                                <div className="flex items-center gap-2 mb-4">
+                                    <i className="ri-award-line text-red-400 text-xl"></i>
+                                    <h3 className="text-lg font-semibold text-white">Current Plan</h3>
                                 </div>
-
-                                {subscription.trialEndDate && (
-                                    <div className="space-y-2">
-                                        <div className="flex items-center text-sm text-muted-foreground">
-                                            <Clock className="h-4 w-4 mr-2" />
-                                            Trial Ends
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 border border-gray-700/30 rounded-lg bg-gray-800/20">
+                                    <div className="flex items-center space-x-4">
+                                        <div className="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center">
+                                            {getStatusIcon(subscription.status, subscription.trialStatus)}
                                         </div>
-                                        <p className={`font-medium ${isTrialExpiringSoon ? 'text-orange-600' : ''}`}>
-                                            {format(new Date(subscription.trialEndDate), "MMM dd, yyyy")}
-                                            {subscription.trialStatus === "ACTIVE" && (
-                                                <span className={`text-xs block ${isTrialExpiringSoon ? 'text-orange-600' : 'text-blue-600'}`}>
-                                                    {trialRemainingDays} day{trialRemainingDays === 1 ? '' : 's'} left
-                                                </span>
-                                            )}
+                                        <div>
+                                            <h4 className="font-semibold text-xl text-white">{subscription.plan.name}</h4>
+                                            <p className="text-sm text-gray-400">
+                                                Platform subscription plan
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-col items-end gap-2">
+                                        {getStatusBadge(subscription.status, subscription.trialStatus)}
+                                        <div className="text-right">
+                                            <p className="text-3xl font-bold text-white">
+                                                ₹{Number(subscription.plan.price).toLocaleString()}
+                                            </p>
+                                            <p className="text-sm text-gray-400">per month</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Subscription Details */}
+                            <div className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-6">
+                                <div className="flex items-center gap-2 mb-4">
+                                    <i className="ri-info-line text-red-400 text-xl"></i>
+                                    <h3 className="text-lg font-semibold text-white">Subscription Details</h3>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="space-y-3 p-4 rounded-lg bg-gray-800/40 border border-gray-700/30">
+                                        <div className="flex items-center text-sm text-gray-400">
+                                            <i className="ri-check-line mr-2"></i>
+                                            Status
+                                        </div>
+                                        <p className="font-semibold text-lg text-white">
+                                            {subscription.status}
                                         </p>
                                     </div>
-                                )}
 
-                                <div className="space-y-2">
-                                    <div className="flex items-center text-sm text-muted-foreground">
-                                        <Building2 className="h-4 w-4 mr-2" />
-                                        Gym Limit
-                                    </div>
-                                    <p className="font-medium">
-                                        {subscription.plan.gymLimit === -1 ? 'Unlimited' : subscription.plan.gymLimit}
-                                    </p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Quick Actions */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Quick Actions</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                <Button variant="outline" onClick={handleDirectPayment} className="h-auto flex-col p-4">
-                                    <Zap className="h-6 w-6 mb-2" />
-                                    <span className="text-sm">Pay Now</span>
-                                </Button>
-                                <Button variant="outline" onClick={() => setSelectedTab("payments")} className="h-auto flex-col p-4">
-                                    <CreditCard className="h-6 w-6 mb-2" />
-                                    <span className="text-sm">Manage Cards</span>
-                                </Button>
-                                <Button variant="outline" onClick={() => setSelectedTab("billing")} className="h-auto flex-col p-4">
-                                    <Download className="h-6 w-6 mb-2" />
-                                    <span className="text-sm">Download Bills</span>
-                                </Button>
-                                <Button variant="outline" asChild className="h-auto flex-col p-4">
-                                    <Link href="/#pricing">
-                                        <TrendingUp className="h-6 w-6 mb-2" />
-                                        <span className="text-sm">Upgrade Plan</span>
-                                    </Link>
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </TabsContent>
-
-                {/* Gyms Tab */}
-                <TabsContent value="gyms" className="space-y-6">
-                    {/* Gym Limit Status */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Building2 className="h-5 w-5" />
-                                Gym Management
-                            </CardTitle>
-                            <CardDescription>
-                                Manage your gyms under this subscription
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/50">
-                                <div className="flex items-center space-x-4">
-                                    <Users className="h-5 w-5 text-muted-foreground" />
-                                    <div>
-                                        <p className="font-medium">Gym Usage</p>
-                                        <p className="text-sm text-muted-foreground">
-                                            {currentGymCount} of {gymLimit === -1 ? 'unlimited' : gymLimit} gyms used
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="text-right">
-                                    {isAtGymLimit ? (
-                                        <Badge variant="destructive">Limit Reached</Badge>
-                                    ) : (
-                                        <Badge variant="secondary">
-                                            {gymLimit === -1 ? 'Unlimited' : `${gymLimit - currentGymCount} remaining`}
-                                        </Badge>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Gym List */}
-                            {gyms.length > 0 ? (
-                                <div className="space-y-3">
-                                    <h4 className="font-medium">Your Gyms</h4>
-                                    {gyms.map((gym: any) => (
-                                        <div
-                                            key={gym.id}
-                                            className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
-                                        >
-                                            <div className="flex items-center space-x-3">
-                                                <Building2 className="h-4 w-4 text-muted-foreground" />
-                                                <div>
-                                                    <p className="font-medium">{gym.name}</p>
-                                                    <p className="text-sm text-muted-foreground">
-                                                        {gym.address || 'No address provided'}
+                                    {subscription.trialEndDate && (
+                                        <div className="space-y-3 p-4 rounded-lg bg-gray-800/40 border border-gray-700/30">
+                                            <div className="flex items-center text-sm text-gray-400">
+                                                <i className="ri-time-line mr-2"></i>
+                                                Trial Ends
+                                            </div>
+                                            <div>
+                                                <p className={`font-semibold text-lg ${isTrialExpiringSoon ? 'text-orange-400' : 'text-white'}`}>
+                                                    {format(new Date(subscription.trialEndDate), "MMM dd, yyyy")}
+                                                </p>
+                                                {subscription.trialStatus === "ACTIVE" && (
+                                                    <p className={`text-sm ${isTrialExpiringSoon ? 'text-orange-400' : 'text-blue-400'}`}>
+                                                        {trialRemainingDays} day{trialRemainingDays === 1 ? '' : 's'} left
                                                     </p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center space-x-2">
-                                                {getGymStatusBadge(gym.status)}
-                                                <Button variant="ghost" size="sm" asChild>
-                                                    <Link href={`/${gym.id}/admin/dashboard`}>
-                                                        <ExternalLink className="h-4 w-4" />
-                                                    </Link>
-                                                </Button>
+                                                )}
                                             </div>
                                         </div>
-                                    ))}
+                                    )}
+
+                                    <div className="space-y-3 p-4 rounded-lg bg-gray-800/40 border border-gray-700/30">
+                                        <div className="flex items-center text-sm text-gray-400">
+                                            <i className="ri-building-line mr-2"></i>
+                                            Gym Limit
+                                        </div>
+                                        <p className="font-semibold text-lg text-white">
+                                            {subscription.plan.gymLimit === -1 ? 'Unlimited' : subscription.plan.gymLimit}
+                                        </p>
+                                    </div>
                                 </div>
-                            ) : (
-                                <div className="text-center py-8">
-                                    <Building2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                                    <p className="text-muted-foreground mb-4">No gyms registered yet</p>
-                                    <Button asChild>
-                                        <Link href="/gym/register">
-                                            <Plus className="h-4 w-4 mr-2" />
+                            </div>
+
+                            {/* Quick Actions */}
+                            <div className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-6">
+                                <div className="flex items-center gap-2 mb-4">
+                                    <i className="ri-rocket-line text-red-400 text-xl"></i>
+                                    <h3 className="text-lg font-semibold text-white">Quick Actions</h3>
+                                </div>
+                                <p className="text-gray-400 text-sm mb-6">Common tasks and shortcuts for managing your subscription</p>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <button
+                                        onClick={handleDirectPayment}
+                                        className="h-auto flex-col p-6 bg-gray-800/40 hover:bg-gray-700/50 border border-gray-700/30 hover:border-red-500/30 rounded-lg transition-all duration-200 flex items-center justify-center text-center group"
+                                    >
+                                        <div className="w-12 h-12 bg-red-500/20 group-hover:bg-red-500/30 rounded-xl flex items-center justify-center mb-3 transition-colors">
+                                            <i className="ri-money-dollar-circle-line text-red-400 text-xl"></i>
+                                        </div>
+                                        <span className="font-medium text-white">Pay Now</span>
+                                        <span className="text-xs text-gray-400 mt-1">Make payment</span>
+                                    </button>
+                                    <button
+                                        onClick={handleAutopaySetup}
+                                        className="h-auto flex-col p-6 bg-gray-800/40 hover:bg-gray-700/50 border border-gray-700/30 hover:border-red-500/30 rounded-lg transition-all duration-200 flex items-center justify-center text-center group"
+                                    >
+                                        <div className="w-12 h-12 bg-red-500/20 group-hover:bg-red-500/30 rounded-xl flex items-center justify-center mb-3 transition-colors">
+                                            <i className="ri-bank-line text-red-400 text-xl"></i>
+                                        </div>
+                                        <span className="font-medium text-white">Add Autopay</span>
+                                        <span className="text-xs text-gray-400 mt-1">Setup automatic payments</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setSelectedTab("billing")}
+                                        className="h-auto flex-col p-6 bg-gray-800/40 hover:bg-gray-700/50 border border-gray-700/30 hover:border-red-500/30 rounded-lg transition-all duration-200 flex items-center justify-center text-center group"
+                                    >
+                                        <div className="w-12 h-12 bg-red-500/20 group-hover:bg-red-500/30 rounded-xl flex items-center justify-center mb-3 transition-colors">
+                                            <i className="ri-download-line text-red-400 text-xl"></i>
+                                        </div>
+                                        <span className="font-medium text-white">Download Bills</span>
+                                        <span className="text-xs text-gray-400 mt-1">Invoice history</span>
+                                    </button>
+                                    <Link
+                                        href="/#pricing"
+                                        className="h-auto flex-col p-6 bg-gray-800/40 hover:bg-gray-700/50 border border-gray-700/30 hover:border-red-500/30 rounded-lg transition-all duration-200 flex items-center justify-center text-center group"
+                                    >
+                                        <div className="w-12 h-12 bg-red-500/20 group-hover:bg-red-500/30 rounded-xl flex items-center justify-center mb-3 transition-colors">
+                                            <i className="ri-arrow-up-line text-red-400 text-xl"></i>
+                                        </div>
+                                        <span className="font-medium text-white">Upgrade Plan</span>
+                                        <span className="text-xs text-gray-400 mt-1">View pricing</span>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Gyms Tab */}
+                    {selectedTab === "gyms" && (
+                        <div className="space-y-6">
+                            {/* Gym Limit Status */}
+                            <div className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-6">
+                                <div className="flex items-center gap-2 mb-4">
+                                    <i className="ri-building-line text-red-400 text-xl"></i>
+                                    <h3 className="text-lg font-semibold text-white">Gym Management</h3>
+                                </div>
+                                <p className="text-gray-400 text-sm mb-6">Manage your gyms under this subscription</p>
+
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 border border-gray-700/30 rounded-lg bg-gray-800/20">
+                                    <div className="flex items-center space-x-4">
+                                        <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
+                                            <i className="ri-group-line text-red-400 text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-lg text-white">Gym Usage</p>
+                                            <p className="text-sm text-gray-400">
+                                                {currentGymCount} of {gymLimit === -1 ? 'unlimited' : gymLimit} gyms used
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-col items-end gap-2">
+                                        {isAtGymLimit ? (
+                                            <span className="px-3 py-1 bg-red-500/20 text-red-300 text-sm rounded-full border border-red-500/30">Limit Reached</span>
+                                        ) : (
+                                            <span className="px-3 py-1 bg-green-500/20 text-green-300 text-sm rounded-full border border-green-500/30">
+                                                {gymLimit === -1 ? 'Unlimited' : `${gymLimit - currentGymCount} remaining`}
+                                            </span>
+                                        )}
+                                        <div className="text-right">
+                                            <p className="text-2xl font-bold text-white">{currentGymCount}</p>
+                                            <p className="text-xs text-gray-400">Active Gyms</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Gym List */}
+                                {gyms.length > 0 ? (
+                                    <div className="space-y-4 mt-6">
+                                        <div className="flex items-center justify-between">
+                                            <h4 className="font-semibold text-lg text-white">Your Gyms</h4>
+                                            {!isAtGymLimit && (
+                                                <Link
+                                                    href="/gym/register"
+                                                    className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                                                >
+                                                    <i className="ri-add-line"></i>
+                                                    Add Gym
+                                                </Link>
+                                            )}
+                                        </div>
+                                        <div className="grid gap-3">
+                                            {gyms.map((gym: any) => (
+                                                <div
+                                                    key={gym.id}
+                                                    className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 border border-gray-700/30 rounded-lg bg-gray-800/20 hover:bg-gray-700/30 hover:border-red-500/30 transition-all duration-200"
+                                                >
+                                                    <div className="flex items-center space-x-4">
+                                                        <div className="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center">
+                                                            <i className="ri-building-line text-red-400"></i>
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-semibold text-white">{gym.name}</p>
+                                                            <p className="text-sm text-gray-400">
+                                                                {gym.address || 'No address provided'}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center space-x-3">
+                                                        {getGymStatusBadge(gym.status)}
+                                                        <Link
+                                                            href={`/${gym.id}/admin/dashboard`}
+                                                            className="px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2"
+                                                        >
+                                                            <i className="ri-external-link-line"></i>
+                                                            Manage
+                                                        </Link>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="text-center py-12 mt-6">
+                                        <div className="w-16 h-16 bg-gray-800/50 rounded-xl flex items-center justify-center mx-auto mb-4">
+                                            <i className="ri-building-line text-gray-400 text-2xl"></i>
+                                        </div>
+                                        <h4 className="font-semibold text-lg mb-2 text-white">No gyms registered yet</h4>
+                                        <p className="text-gray-400 mb-6">Get started by registering your first gym</p>
+                                        <Link
+                                            href="/gym/register"
+                                            className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 w-fit mx-auto"
+                                        >
+                                            <i className="ri-add-line"></i>
                                             Register Your First Gym
                                         </Link>
-                                    </Button>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                </TabsContent>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
 
-                {/* Payments Tab */}
-                <TabsContent value="payments" className="space-y-6">
-                    <PaymentMethodManager />
-                </TabsContent>
 
-                {/* Billing Tab */}
-                <TabsContent value="billing" className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Billing History</CardTitle>
-                            <CardDescription>
-                                Your recent payments and invoices
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
+
+                    {/* Billing Tab */}
+                    {selectedTab === "billing" && (
+                        <div className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-6">
+                            <div className="flex items-center gap-2 mb-4">
+                                <i className="ri-file-list-3-line text-red-400 text-xl"></i>
+                                <h3 className="text-lg font-semibold text-white">Billing History</h3>
+                            </div>
+                            <p className="text-gray-400 text-sm mb-6">Your recent payments and invoices</p>
+
                             {billingLoading ? (
-                                <div className="space-y-3">
+                                <div className="space-y-4">
                                     {[...Array(3)].map((_, i) => (
-                                        <div key={i} className="h-16 bg-muted animate-pulse rounded" />
+                                        <div key={i} className="h-20 bg-gray-800/50 animate-pulse rounded-lg" />
                                     ))}
                                 </div>
                             ) : billingHistory?.invoices && billingHistory.invoices.length > 0 ? (
@@ -522,78 +711,81 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
                                     {billingHistory.invoices.map((invoice: any) => (
                                         <div
                                             key={invoice.id}
-                                            className="flex items-center justify-between p-4 border rounded-lg"
+                                            className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 border border-gray-700/30 rounded-lg bg-gray-800/20 hover:bg-gray-700/30 hover:border-red-500/30 transition-all duration-200"
                                         >
                                             <div className="flex items-center space-x-4">
-                                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
-                                                    <CheckCircle className="h-5 w-5 text-green-600" />
+                                                <div className="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center">
+                                                    <i className="ri-check-line text-green-400 text-xl"></i>
                                                 </div>
                                                 <div>
-                                                    <p className="font-medium">
+                                                    <p className="font-semibold text-lg text-white">
                                                         {invoice.description || "Platform Subscription"}
                                                     </p>
-                                                    <p className="text-sm text-muted-foreground">
+                                                    <p className="text-sm text-gray-400">
                                                         {format(new Date(invoice.createdAt), "MMM dd, yyyy 'at' h:mm a")}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="text-right">
-                                                <p className="font-semibold">
-                                                    ₹{Number(invoice.totalAmount).toLocaleString()}
-                                                </p>
-                                                <div className="flex items-center space-x-2">
-                                                    <Badge variant="secondary" className="bg-green-100 text-green-800">
+                                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                                <div className="text-right">
+                                                    <p className="font-bold text-xl text-white">
+                                                        ₹{Number(invoice.totalAmount).toLocaleString()}
+                                                    </p>
+                                                    <span className="px-3 py-1 bg-green-500/20 text-green-300 text-sm rounded-full border border-green-500/30 mt-1 inline-block">
                                                         {invoice.status}
-                                                    </Badge>
-                                                    <Button variant="ghost" size="sm">
-                                                        <Download className="h-4 w-4" />
-                                                    </Button>
+                                                    </span>
                                                 </div>
+                                                <button className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2">
+                                                    <i className="ri-download-line"></i>
+                                                    Download
+                                                </button>
                                             </div>
                                         </div>
                                     ))}
 
                                     {billingHistory.invoices.length === 10 && (
-                                        <div className="text-center pt-4">
-                                            <Button variant="outline" size="sm">
-                                                <ExternalLink className="h-4 w-4 mr-2" />
+                                        <div className="text-center pt-6">
+                                            <button className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2 mx-auto">
+                                                <i className="ri-external-link-line"></i>
                                                 View All Invoices
-                                            </Button>
+                                            </button>
                                         </div>
                                     )}
                                 </div>
                             ) : (
-                                <div className="text-center py-8">
-                                    <CreditCard className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                                    <p className="text-muted-foreground">No billing history available</p>
+                                <div className="text-center py-12">
+                                    <div className="w-16 h-16 bg-gray-800/50 rounded-xl flex items-center justify-center mx-auto mb-4">
+                                        <i className="ri-file-list-3-line text-gray-400 text-2xl"></i>
+                                    </div>
+                                    <h4 className="font-semibold text-lg mb-2 text-white">No billing history available</h4>
+                                    <p className="text-gray-400">Your payment history will appear here</p>
                                 </div>
                             )}
-                        </CardContent>
-                    </Card>
-                </TabsContent>
-            </Tabs>
+                        </div>
+                    )}
+                </div>
+            </div>
 
             {/* Direct Payment Modal */}
             <Dialog open={showDirectPayment} onOpenChange={setShowDirectPayment}>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-gray-900 border-gray-800">
                     <DialogHeader>
                         <div className="flex items-center justify-between">
                             <div>
-                                <DialogTitle>Complete Payment</DialogTitle>
-                                <DialogDescription>
+                                <DialogTitle className="text-white">Complete Payment</DialogTitle>
+                                <DialogDescription className="text-gray-400">
                                     {subscription?.trialStatus === "ACTIVE"
                                         ? "Convert your trial to an active subscription"
                                         : "Activate your subscription"
                                     }
                                 </DialogDescription>
                             </div>
-                            <Button
-                                variant="ghost"
-                                size="sm"
+                            <button
                                 onClick={() => setShowDirectPayment(false)}
+                                className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
                             >
-                                <X className="h-4 w-4" />
-                            </Button>
+                                <i className="ri-close-fill text-gray-400 text-xl"></i>
+                            </button>
                         </div>
                     </DialogHeader>
 
@@ -606,6 +798,82 @@ export function UnifiedSubscriptionDashboard({ className }: UnifiedSubscriptionD
                             onError={handlePaymentError}
                         />
                     )}
+                </DialogContent>
+            </Dialog>
+
+            {/* Autopay Setup Modal */}
+            <Dialog open={showAutopayModal} onOpenChange={setShowAutopayModal}>
+                <DialogContent className="max-w-2xl bg-gray-900 border-gray-800">
+                    <DialogHeader>
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <DialogTitle className="text-white flex items-center gap-2">
+                                    <i className="ri-bank-line text-red-400"></i>
+                                    Manage Autopay
+                                </DialogTitle>
+                                <DialogDescription className="text-gray-400">
+                                    Your saved payment methods for automatic payments
+                                </DialogDescription>
+                            </div>
+                            <button
+                                onClick={() => setShowAutopayModal(false)}
+                                className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+                            >
+                                <i className="ri-close-fill text-gray-400 text-xl"></i>
+                            </button>
+                        </div>
+                    </DialogHeader>
+
+                    <div className="mt-4 space-y-4">
+                        {paymentMethods && paymentMethods.length > 0 ? (
+                            <div className="space-y-3">
+                                {paymentMethods.map((method: any) => (
+                                    <div key={method.id} className="flex items-center justify-between p-4 border border-gray-700 rounded-lg bg-gray-800/30">
+                                        <div className="flex items-center space-x-3">
+                                            <div className="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center">
+                                                <i className="ri-bank-line text-red-400"></i>
+                                            </div>
+                                            <div>
+                                                <p className="font-medium text-white">
+                                                    {method.nickname || `${method.cardNetwork} •••• ${method.lastFourDigits}`}
+                                                </p>
+                                                <p className="text-sm text-gray-400">
+                                                    {method.isDefault ? "Default payment method" : "Available for autopay"}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {method.isDefault && (
+                                            <span className="px-3 py-1 bg-green-500/20 text-green-300 text-sm rounded-full border border-green-500/30">
+                                                Active
+                                            </span>
+                                        )}
+                                    </div>
+                                ))}
+                                <button
+                                    onClick={handleAddPaymentMethodDirect}
+                                    className="w-full p-4 border-2 border-dashed border-gray-600 rounded-lg text-gray-400 hover:text-white hover:border-red-500/50 transition-all duration-200 flex items-center justify-center gap-2"
+                                >
+                                    <i className="ri-add-line"></i>
+                                    Add Another Payment Method
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="text-center py-8">
+                                <div className="w-16 h-16 bg-gray-800/50 rounded-xl flex items-center justify-center mx-auto mb-4">
+                                    <i className="ri-bank-line text-gray-400 text-2xl"></i>
+                                </div>
+                                <h4 className="font-semibold text-lg mb-2 text-white">No payment methods</h4>
+                                <p className="text-gray-400 mb-6">Add a payment method to enable autopay</p>
+                                <button
+                                    onClick={handleAddPaymentMethodDirect}
+                                    className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 mx-auto"
+                                >
+                                    <i className="ri-add-line"></i>
+                                    Add Payment Method
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </DialogContent>
             </Dialog>
         </div>
