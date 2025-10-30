@@ -1,7 +1,9 @@
 "use client";
 
+import ClientOnlyMotion from "@/components/ui/ClientOnlyMotion";
+import ClientOnlySignInButton from "@/components/ui/ClientOnlySignInButton";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
-import { SignInButton, UserButton, useUser } from "@clerk/nextjs";
+import { UserButton, useUser } from "@clerk/nextjs";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,7 +26,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export default function Header() {
-  const { isSignedIn } = useUser();
+  const { isSignedIn, isLoaded } = useUser();
   const pathname = usePathname();
   const router = useRouter();
   const scrollDirection = useScrollDirection();
@@ -131,7 +133,8 @@ export default function Header() {
   }
 
   return (
-    <motion.header
+    <ClientOnlyMotion
+      as="header"
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6 }}
@@ -179,10 +182,10 @@ export default function Header() {
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-4">
-            {!isSignedIn ? (
+          <div className="hidden md:flex items-center gap-4" suppressHydrationWarning>
+            {isLoaded && !isSignedIn ? (
               <>
-                <SignInButton>
+                <ClientOnlySignInButton>
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -190,7 +193,7 @@ export default function Header() {
                   >
                     Login
                   </motion.button>
-                </SignInButton>
+                </ClientOnlySignInButton>
                 <Link href="/gym/register" >
                   <motion.button
                     whileHover={{
@@ -390,14 +393,14 @@ export default function Header() {
               );
             })}
 
-            <div className="pt-4 px-4 space-y-2 border-t border-gray-800/50">
-              {!isSignedIn ? (
+            <div className="pt-4 px-4 space-y-2 border-t border-gray-800/50" suppressHydrationWarning>
+              {isLoaded && !isSignedIn ? (
                 <>
-                  <SignInButton>
+                  <ClientOnlySignInButton>
                     <button className="w-full text-left text-gray-300 hover:text-white py-2 font-medium cursor-pointer">
                       Login
                     </button>
-                  </SignInButton>
+                  </ClientOnlySignInButton>
                   <Link href="/gym/register">
                     <button className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer">
                       Free Trial
@@ -530,6 +533,6 @@ export default function Header() {
           </div>
         </motion.div>
       </div>
-    </motion.header>
+    </ClientOnlyMotion>
   );
 }

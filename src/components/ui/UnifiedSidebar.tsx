@@ -1,5 +1,6 @@
 "use client";
 
+import ClientOnlySignInButton from "@/components/ui/ClientOnlySignInButton";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -10,7 +11,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useSubscriptionStatus } from "@/hooks/useSubscriptionStatus";
 import { cn } from "@/lib/utils";
-import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
+import { SignedIn, SignedOut } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Briefcase,
@@ -763,7 +764,7 @@ export default function UnifiedSidebar({
               x: mobileOpen ? 0 : "-100%",
             }
             : {
-              width: collapsed ? "86px" : "256px",
+              width: collapsed ? "86px" : "300px",
             }
         }
         transition={{
@@ -1290,13 +1291,13 @@ export default function UnifiedSidebar({
 
         <SignedOut>
           <div className="flex items-center justify-center h-full p-4">
-            <SignInButton>
+            <ClientOnlySignInButton>
               <button
                 className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors"
               >
                 Sign in to access
               </button>
-            </SignInButton>
+            </ClientOnlySignInButton>
           </div>
         </SignedOut>
       </motion.aside>

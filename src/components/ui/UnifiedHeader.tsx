@@ -1,5 +1,6 @@
 "use client";
 
+import ClientOnlySignInButton from "@/components/ui/ClientOnlySignInButton";
 import { Button } from "@/components/ui/button";
 import {
   CommandDialog,
@@ -25,7 +26,6 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
-  SignInButton,
   SignedIn,
   SignedOut,
   UserButton,
@@ -65,9 +65,9 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { FEATURE_FLAGS } from "../../lib/constants";
 import WhatsAppHeaderButton from "../admin/whatsapp/WhatsAppHeaderButton";
 import WhatsAppSetupModal from "../admin/whatsapp/WhatsAppSetupModal";
-import { FEATURE_FLAGS } from "../../lib/constants";
 
 
 
@@ -391,7 +391,7 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
             </div>
 
             {/* Right: Actions + Auth */}
-            <div className="flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2" suppressHydrationWarning>
               <TooltipProvider delayDuration={80}>
                 {/* Mobile Search */}
                 <Tooltip>
@@ -527,11 +527,11 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
               </SignedIn>
 
               <SignedOut>
-                <SignInButton mode="modal">
+                <ClientOnlySignInButton mode="modal">
                   <Button className="px-3 bg-red-600 text-white hover:bg-red-700" aria-label="Sign in">
                     Sign In
                   </Button>
-                </SignInButton>
+                </ClientOnlySignInButton>
               </SignedOut>
             </div>
           </div>

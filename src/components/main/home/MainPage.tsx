@@ -58,12 +58,6 @@ export default function Home() {
       <div className="relative min-h-screen">
         {/* Hero section loads immediately - critical above-the-fold content */}
         <Hero />
-        <Features />
-        <Benefits />
-        <Pricing />
-        {/* <TestimonialsGridWithCenteredCarousel /> */}
-        <CTA />
-        <Footer />
 
         {/* Lazy load remaining sections */}
         <LazySection fallback={<SectionLoader />}>
