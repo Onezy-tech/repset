@@ -1,9 +1,10 @@
 "use client";
 
+import ClientOnlyAuth from "@/components/ui/ClientOnlyAuth";
 import ClientOnlyMotion from "@/components/ui/ClientOnlyMotion";
 import ClientOnlySignInButton from "@/components/ui/ClientOnlySignInButton";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
-import { UserButton, useUser } from "@clerk/nextjs";
+import { UserButton } from "@clerk/nextjs";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,7 +27,6 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export default function Header() {
-  const { isSignedIn, isLoaded } = useUser();
   const pathname = usePathname();
   const router = useRouter();
   const scrollDirection = useScrollDirection();
@@ -138,7 +138,7 @@ export default function Header() {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${isScrolled
         ? "bg-gray-950/90 backdrop-blur-md border-b border-gray-800/50"
         : "bg-transparent"
         }`}
@@ -147,6 +147,7 @@ export default function Header() {
         backdropFilter: isScrolled ? 'blur(12px)' : 'none',
         borderBottom: isScrolled ? '1px solid rgba(31, 41, 55, 0.5)' : 'none',
       }}
+      suppressHydrationWarning
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[10vh] sm:h-[10vh]">
@@ -182,165 +183,171 @@ export default function Header() {
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-4" suppressHydrationWarning>
-            {isLoaded && !isSignedIn ? (
-              <>
-                <ClientOnlySignInButton>
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="text-gray-300 hover:text-white px-4 py-2 rounded-lg transition-colors duration-200 font-medium whitespace-nowrap cursor-pointer"
-                  >
-                    Login
-                  </motion.button>
-                </ClientOnlySignInButton>
-                <Link href="/gym/register" >
-                  <motion.button
-                    whileHover={{
-                      scale: 1.05,
-                      boxShadow: "0 10px 20px rgba(239, 68, 68, 0.3)",
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                    className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer"
-                  >
-                    Free Trial
-                  </motion.button>
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link href="/gym/register" >
-                  <motion.button
-                    whileHover={{
-                      scale: 1.05,
-                      boxShadow: "0 10px 20px rgba(239, 68, 68, 0.3)",
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                    className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer"
-                  >
-                    Free Trial
-                  </motion.button>
-                </Link>
-                <Link
-                  href="/redirect"
-                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap"
-                >
-                  Dashboard
-                </Link>
-                <UserButton
-                  appearance={{
-                    elements: {
-                      userButton: {
-                        width: "2.5rem",
-                        height: "2.5rem",
-                        borderRadius: "0.5rem",
-                        transition: "all 0.2s ease",
-                        overflow: "hidden",
-                        "&:hover": {
-                          transform: "scale(1.05)",
-                        }
-                      },
-                      userButtonTrigger: {
-                        width: "2.5rem",
-                        height: "2.5rem",
-                        borderRadius: "0.5rem",
-                        overflow: "hidden",
-                      },
-                      avatarBox: {
-                        width: "2.5rem",
-                        height: "2.5rem",
-                        borderRadius: "0.5rem",
-                        overflow: "hidden",
-                      },
-                      avatarImage: {
-                        borderRadius: "0.5rem",
-                        objectFit: "cover",
-                      },
-                      userButtonPopover: {
-                        zIndex: 9999,
-                      },
-                      userButtonPopoverCard: {
-                        background: "#111827",
-                        border: "1px solid #374151",
-                        borderRadius: "0.5rem",
-                        boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.4)",
-                        padding: "0",
-                        overflow: "hidden",
-                        minWidth: "280px",
-                        width: "280px",
-                        color: "#ffffff",
-                      },
-                      userButtonPopoverActions: {
-                        background: "#111827",
-                        padding: "0",
-                      },
-                      userButtonPopoverActionButton: {
-                        background: "transparent",
-                        color: "#d1d5db",
-                        border: "none",
-                        padding: "12px 16px",
-                        fontSize: "14px",
-                        fontWeight: "500",
-                        borderRadius: "0",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "12px",
-                        transition: "all 0.2s ease",
-                        width: "100%",
-                        textAlign: "left",
-                        margin: "0",
-                        "&:hover": {
-                          background: "#1f2937",
-                          color: "#ffffff",
-                        }
-                      },
-                      userButtonPopoverActionButtonIcon: {
-                        color: "#9ca3af",
-                        width: "16px",
-                        height: "16px",
-                      },
-                      userButtonPopoverFooter: {
-                        background: "#1f2937",
-                        borderTop: "1px solid #374151",
-                        padding: "12px 16px",
-                        fontSize: "12px",
-                        color: "#9ca3af",
-                        borderRadius: "0",
-                        margin: "0",
-                      },
-                      userPreview: {
-                        background: "#1f2937",
-                        padding: "16px",
-                        borderBottom: "1px solid #374151",
-                      },
-                      userPreviewMainIdentifier: {
-                        color: "#ffffff",
-                        fontWeight: "600",
-                        fontSize: "16px",
-                      },
-                      userPreviewSecondaryIdentifier: {
-                        color: "#9ca3af",
-                        fontSize: "14px",
-                      },
-                    },
-                    variables: {
-                      colorPrimary: "#ef4444",
-                      colorDanger: "#ef4444",
-                      colorSuccess: "#22c55e",
-                      colorWarning: "#f59e0b",
-                      colorNeutral: "#6b7280",
-                      colorText: "#ffffff",
-                      colorTextSecondary: "#9ca3af",
-                      colorBackground: "#111827",
-                      colorInputBackground: "#1f2937",
-                      colorInputText: "#ffffff",
-                      borderRadius: "0.5rem",
-                      spacingUnit: "1rem",
-                    }
-                  }}
-                />
-              </>
-            )}
+          <div className="hidden md:flex items-center gap-4">
+            <ClientOnlyAuth>
+              {({ isSignedIn, isLoaded }: { isSignedIn: boolean; isLoaded: boolean }) => (
+                <>
+                  {isLoaded && !isSignedIn ? (
+                    <>
+                      <ClientOnlySignInButton>
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          className="text-gray-300 hover:text-white px-4 py-2 rounded-lg transition-colors duration-200 font-medium whitespace-nowrap cursor-pointer"
+                        >
+                          Login
+                        </motion.button>
+                      </ClientOnlySignInButton>
+                      <Link href="/gym/register" >
+                        <motion.button
+                          whileHover={{
+                            scale: 1.05,
+                            boxShadow: "0 10px 20px rgba(239, 68, 68, 0.3)",
+                          }}
+                          whileTap={{ scale: 0.95 }}
+                          className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer"
+                        >
+                          Free Trial
+                        </motion.button>
+                      </Link>
+                    </>
+                  ) : isLoaded && isSignedIn ? (
+                    <>
+                      <Link href="/gym/register" >
+                        <motion.button
+                          whileHover={{
+                            scale: 1.05,
+                            boxShadow: "0 10px 20px rgba(239, 68, 68, 0.3)",
+                          }}
+                          whileTap={{ scale: 0.95 }}
+                          className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer"
+                        >
+                          Free Trial
+                        </motion.button>
+                      </Link>
+                      <Link
+                        href="/redirect"
+                        className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap"
+                      >
+                        Dashboard
+                      </Link>
+                      <UserButton
+                        appearance={{
+                          elements: {
+                            userButton: {
+                              width: "2.5rem",
+                              height: "2.5rem",
+                              borderRadius: "0.5rem",
+                              transition: "all 0.2s ease",
+                              overflow: "hidden",
+                              "&:hover": {
+                                transform: "scale(1.05)",
+                              }
+                            },
+                            userButtonTrigger: {
+                              width: "2.5rem",
+                              height: "2.5rem",
+                              borderRadius: "0.5rem",
+                              overflow: "hidden",
+                            },
+                            avatarBox: {
+                              width: "2.5rem",
+                              height: "2.5rem",
+                              borderRadius: "0.5rem",
+                              overflow: "hidden",
+                            },
+                            avatarImage: {
+                              borderRadius: "0.5rem",
+                              objectFit: "cover",
+                            },
+                            userButtonPopover: {
+                              zIndex: 9999,
+                            },
+                            userButtonPopoverCard: {
+                              background: "#111827",
+                              border: "1px solid #374151",
+                              borderRadius: "0.5rem",
+                              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.4)",
+                              padding: "0",
+                              overflow: "hidden",
+                              minWidth: "280px",
+                              width: "280px",
+                              color: "#ffffff",
+                            },
+                            userButtonPopoverActions: {
+                              background: "#111827",
+                              padding: "0",
+                            },
+                            userButtonPopoverActionButton: {
+                              background: "transparent",
+                              color: "#d1d5db",
+                              border: "none",
+                              padding: "12px 16px",
+                              fontSize: "14px",
+                              fontWeight: "500",
+                              borderRadius: "0",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "12px",
+                              transition: "all 0.2s ease",
+                              width: "100%",
+                              textAlign: "left",
+                              margin: "0",
+                              "&:hover": {
+                                background: "#1f2937",
+                                color: "#ffffff",
+                              }
+                            },
+                            userButtonPopoverActionButtonIcon: {
+                              color: "#9ca3af",
+                              width: "16px",
+                              height: "16px",
+                            },
+                            userButtonPopoverFooter: {
+                              background: "#1f2937",
+                              borderTop: "1px solid #374151",
+                              padding: "12px 16px",
+                              fontSize: "12px",
+                              color: "#9ca3af",
+                              borderRadius: "0",
+                              margin: "0",
+                            },
+                            userPreview: {
+                              background: "#1f2937",
+                              padding: "16px",
+                              borderBottom: "1px solid #374151",
+                            },
+                            userPreviewMainIdentifier: {
+                              color: "#ffffff",
+                              fontWeight: "600",
+                              fontSize: "16px",
+                            },
+                            userPreviewSecondaryIdentifier: {
+                              color: "#9ca3af",
+                              fontSize: "14px",
+                            },
+                          },
+                          variables: {
+                            colorPrimary: "#ef4444",
+                            colorDanger: "#ef4444",
+                            colorSuccess: "#22c55e",
+                            colorWarning: "#f59e0b",
+                            colorNeutral: "#6b7280",
+                            colorText: "#ffffff",
+                            colorTextSecondary: "#9ca3af",
+                            colorBackground: "#111827",
+                            colorInputBackground: "#1f2937",
+                            colorInputText: "#ffffff",
+                            borderRadius: "0.5rem",
+                            spacingUnit: "1rem",
+                          }
+                        }}
+                      />
+                    </>
+                  ) : null}
+                </>
+              )}
+            </ClientOnlyAuth>
           </div>
 
           {/* Mobile Menu Button */}
@@ -393,142 +400,148 @@ export default function Header() {
               );
             })}
 
-            <div className="pt-4 px-4 space-y-2 border-t border-gray-800/50" suppressHydrationWarning>
-              {isLoaded && !isSignedIn ? (
-                <>
-                  <ClientOnlySignInButton>
-                    <button className="w-full text-left text-gray-300 hover:text-white py-2 font-medium cursor-pointer">
-                      Login
-                    </button>
-                  </ClientOnlySignInButton>
-                  <Link href="/gym/register">
-                    <button className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer">
-                      Free Trial
-                    </button>
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/redirect"
-                    className="block font-medium text-gray-300 hover:text-red-400 py-2"
-                  >
-                    Dashboard
-                  </Link>
-                  <div className="py-2">
-                    <UserButton
-                      appearance={{
-                        elements: {
-                          userButton: {
-                            width: "100%",
-                            justifyContent: "flex-start",
-                            padding: "0",
-                            borderRadius: "0.5rem",
-                            transition: "all 0.2s ease",
-                          },
-                          userButtonTrigger: {
-                            width: "100%",
-                            justifyContent: "flex-start",
-                            padding: "0",
-                            borderRadius: "0.5rem",
-                            overflow: "hidden",
-                          },
-                          avatarBox: {
-                            width: "2rem",
-                            height: "2rem",
-                            borderRadius: "0.5rem",
-                            overflow: "hidden",
-                          },
-                          avatarImage: {
-                            borderRadius: "0.5rem",
-                            objectFit: "cover",
-                          },
-                          userButtonPopover: {
-                            zIndex: 9999,
-                          },
-                          userButtonPopoverCard: {
-                            background: "#111827",
-                            border: "1px solid #374151",
-                            borderRadius: "0.5rem",
-                            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.4)",
-                            padding: "0",
-                            overflow: "hidden",
-                            minWidth: "280px",
-                            width: "280px",
-                            color: "#ffffff",
-                          },
-                          userButtonPopoverActions: {
-                            background: "#111827",
-                            padding: "0",
-                          },
-                          userButtonPopoverActionButton: {
-                            background: "transparent",
-                            color: "#d1d5db",
-                            border: "none",
-                            padding: "12px 16px",
-                            fontSize: "14px",
-                            fontWeight: "500",
-                            borderRadius: "0",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "12px",
-                            transition: "all 0.2s ease",
-                            width: "100%",
-                            textAlign: "left",
-                            margin: "0",
-                            "&:hover": {
-                              background: "#1f2937",
-                              color: "#ffffff",
-                            }
-                          },
-                          userButtonPopoverActionButtonIcon: {
-                            color: "#9ca3af",
-                            width: "16px",
-                            height: "16px",
-                          },
-                          userButtonPopoverFooter: {
-                            background: "#1f2937",
-                            borderTop: "1px solid #374151",
-                            padding: "12px 16px",
-                            fontSize: "12px",
-                            color: "#9ca3af",
-                            borderRadius: "0",
-                            margin: "0",
-                          },
-                          userPreview: {
-                            background: "#1f2937",
-                            padding: "16px",
-                            borderBottom: "1px solid #374151",
-                          },
-                          userPreviewMainIdentifier: {
-                            color: "#ffffff",
-                            fontWeight: "600",
-                            fontSize: "16px",
-                          },
-                          userPreviewSecondaryIdentifier: {
-                            color: "#9ca3af",
-                            fontSize: "14px",
-                          },
-                        },
-                        variables: {
-                          colorPrimary: "#ef4444",
-                          colorDanger: "#ef4444",
-                          colorSuccess: "#22c55e",
-                          colorWarning: "#f59e0b",
-                          colorNeutral: "#6b7280",
-                          colorText: "#ffffff",
-                          colorTextSecondary: "#9ca3af",
-                          colorBackground: "#111827",
-                          colorInputBackground: "#1f2937",
-                          colorInputText: "#ffffff",
-                          borderRadius: "0.5rem",
-                          spacingUnit: "1rem",
-                        }
-                      }}
-                    />
-                  </div>
-                </>
-              )}
+            <div className="pt-4 px-4 space-y-2 border-t border-gray-800/50">
+              <ClientOnlyAuth>
+                {({ isSignedIn, isLoaded }: { isSignedIn: boolean; isLoaded: boolean }) => (
+                  <>
+                    {isLoaded && !isSignedIn ? (
+                      <>
+                        <ClientOnlySignInButton>
+                          <button className="w-full text-left text-gray-300 hover:text-white py-2 font-medium cursor-pointer">
+                            Login
+                          </button>
+                        </ClientOnlySignInButton>
+                        <Link href="/gym/register">
+                          <button className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer">
+                            Free Trial
+                          </button>
+                        </Link>
+                      </>
+                    ) : isLoaded && isSignedIn ? (
+                      <>
+                        <Link
+                          href="/redirect"
+                          className="block font-medium text-gray-300 hover:text-red-400 py-2"
+                        >
+                          Dashboard
+                        </Link>
+                        <div className="py-2">
+                          <UserButton
+                            appearance={{
+                              elements: {
+                                userButton: {
+                                  width: "100%",
+                                  justifyContent: "flex-start",
+                                  padding: "0",
+                                  borderRadius: "0.5rem",
+                                  transition: "all 0.2s ease",
+                                },
+                                userButtonTrigger: {
+                                  width: "100%",
+                                  justifyContent: "flex-start",
+                                  padding: "0",
+                                  borderRadius: "0.5rem",
+                                  overflow: "hidden",
+                                },
+                                avatarBox: {
+                                  width: "2rem",
+                                  height: "2rem",
+                                  borderRadius: "0.5rem",
+                                  overflow: "hidden",
+                                },
+                                avatarImage: {
+                                  borderRadius: "0.5rem",
+                                  objectFit: "cover",
+                                },
+                                userButtonPopover: {
+                                  zIndex: 9999,
+                                },
+                                userButtonPopoverCard: {
+                                  background: "#111827",
+                                  border: "1px solid #374151",
+                                  borderRadius: "0.5rem",
+                                  boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.4)",
+                                  padding: "0",
+                                  overflow: "hidden",
+                                  minWidth: "280px",
+                                  width: "280px",
+                                  color: "#ffffff",
+                                },
+                                userButtonPopoverActions: {
+                                  background: "#111827",
+                                  padding: "0",
+                                },
+                                userButtonPopoverActionButton: {
+                                  background: "transparent",
+                                  color: "#d1d5db",
+                                  border: "none",
+                                  padding: "12px 16px",
+                                  fontSize: "14px",
+                                  fontWeight: "500",
+                                  borderRadius: "0",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "12px",
+                                  transition: "all 0.2s ease",
+                                  width: "100%",
+                                  textAlign: "left",
+                                  margin: "0",
+                                  "&:hover": {
+                                    background: "#1f2937",
+                                    color: "#ffffff",
+                                  }
+                                },
+                                userButtonPopoverActionButtonIcon: {
+                                  color: "#9ca3af",
+                                  width: "16px",
+                                  height: "16px",
+                                },
+                                userButtonPopoverFooter: {
+                                  background: "#1f2937",
+                                  borderTop: "1px solid #374151",
+                                  padding: "12px 16px",
+                                  fontSize: "12px",
+                                  color: "#9ca3af",
+                                  borderRadius: "0",
+                                  margin: "0",
+                                },
+                                userPreview: {
+                                  background: "#1f2937",
+                                  padding: "16px",
+                                  borderBottom: "1px solid #374151",
+                                },
+                                userPreviewMainIdentifier: {
+                                  color: "#ffffff",
+                                  fontWeight: "600",
+                                  fontSize: "16px",
+                                },
+                                userPreviewSecondaryIdentifier: {
+                                  color: "#9ca3af",
+                                  fontSize: "14px",
+                                },
+                              },
+                              variables: {
+                                colorPrimary: "#ef4444",
+                                colorDanger: "#ef4444",
+                                colorSuccess: "#22c55e",
+                                colorWarning: "#f59e0b",
+                                colorNeutral: "#6b7280",
+                                colorText: "#ffffff",
+                                colorTextSecondary: "#9ca3af",
+                                colorBackground: "#111827",
+                                colorInputBackground: "#1f2937",
+                                colorInputText: "#ffffff",
+                                borderRadius: "0.5rem",
+                                spacingUnit: "1rem",
+                              }
+                            }}
+                          />
+                        </div>
+                      </>
+                    ) : null}
+                  </>
+                )}
+              </ClientOnlyAuth>
             </div>
           </div>
         </motion.div>

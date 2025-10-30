@@ -36,7 +36,12 @@ export default function ClientOnlyMotion({
         // Return a static element during SSR
         const StaticComponent = as as keyof JSX.IntrinsicElements;
         return (
-            <StaticComponent className={className} style={style} suppressHydrationWarning {...props}>
+            <StaticComponent
+                className={className}
+                style={style}
+                suppressHydrationWarning
+                {...props}
+            >
                 {children}
             </StaticComponent>
         );
