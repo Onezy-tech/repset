@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import ClientOnlyMotion from "@/components/ui/ClientOnlyMotion";
+import { useInView } from "framer-motion";
 import { ReactNode, Suspense, useRef } from "react";
 
 interface LazySectionProps {
@@ -29,13 +30,13 @@ export default function LazySection({
         <div ref={ref} className={className}>
             {isInView ? (
                 <Suspense fallback={fallback}>
-                    <motion.div
+                    <ClientOnlyMotion
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6 }}
                     >
                         {children}
-                    </motion.div>
+                    </ClientOnlyMotion>
                 </Suspense>
             ) : (
                 <div className="min-h-[400px] flex items-center justify-center">

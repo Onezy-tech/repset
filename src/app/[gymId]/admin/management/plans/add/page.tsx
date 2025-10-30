@@ -1,30 +1,10 @@
-// app/admin/[id]/management/plans/add/page.tsx
-"use client";
+'use client';
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { api } from "@/trpc";
-import {
-    ArrowDown,
-    ArrowUp,
-    BadgeCheck,
-    CalendarClock,
-    CheckCircle2,
-    ChevronLeft,
-    Edit2,
-    IndianRupee,
-    List,
-    Loader2,
-    Plus,
-    Save,
-    Trash2,
-    X,
-} from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
-import React, { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { api } from '@/trpc';
+import { motion } from 'framer-motion';
+import { useParams, useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 type Pointer = { id: string; text: string };
 
@@ -34,473 +14,615 @@ function uid() {
 
 export default function AddPlanPage() {
   const params = useParams() as { gymId: string | string[] };
-  const gymId =
-    typeof params.gymId === "string"
-      ? params.gymId
-      : Array.isArray(params.gymId)
+  const gymId = typeof params.gymId === "string"
+    ? params.gymId
+    : Array.isArray(params.gymId)
       ? params.gymId[0]
       : "";
   const router = useRouter();
 
-  const [name, setName] = useState("");
-  const [price, setPrice] = useState<number | "">("");
-  const [duration, setDuration] = useState<number | "">("");
+  const [currentStep, setCurrentStep] = useState(1);
+  const [formData, setFormData] = useState({
+    name: '',
+    price: '',
+    durationDays: '30',
+  });
   const [pointers, setPointers] = useState<Pointer[]>([]);
-  const [draftPointer, setDraftPointer] = useState("");
+  const [draftPointer, setDraftPointer] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-  const { mutate, isLoading } = api.gym.gymPlan.createPlan.useMutation({
-    onSuccess: () => {
-      toast.success("Plan created successfully");
+  const utils = api.useUtils();
+
+  const { mutate: createPlan, isLoading } = api.gym.gymPlan.createPlan.useMutation({
+    onSuccess: async () => {
+      toast.success('Plan created successfully');
+
+      // Invalidate plans data to trigger refetch when user returns to plans page
+      await utils.gym.plans.getAll.invalidate(gymId);
+
       router.push(`/${gymId}/admin/management/plans`);
     },
-    onError: (err) => toast.error(err.message),
+    onError: (err: any) => {
+      toast.dismiss('create-plan');
+      toast.error(err.message);
+    },
+    onMutate: async () => {
+      // Show immediate feedback
+      toast.loading('Creating plan...', { id: 'create-plan' });
+    },
   });
+
+  const steps = [
+    { id: 1, title: 'Basic Info', icon: 'ri-information-line' },
+    { id: 2, title: 'Features', icon: 'ri-list-check' },
+    { id: 3, title: 'Review', icon: 'ri-eye-line' }
+  ];
+
+  const perDay = useMemo(() => {
+    if (formData.price === '' || formData.durationDays === '' || Number(formData.durationDays) === 0) return null;
+    return Number(formData.price) / Number(formData.durationDays);
+  }, [formData.price, formData.durationDays]);
+
+  const updateFormData = (field: string, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+  };
 
   const validate = () => {
     const errs: typeof errors = {};
-    if (!name.trim()) errs.name = "Plan name is required.";
-    if (price === "" || price < 0) errs.price = "Price must be ≥ 0.";
-    if (duration === "" || duration < 1)
-      errs.duration = "Duration must be ≥ 1 day.";
-    if (pointers.length === 0) errs.description = "Add at least one pointer.";
+    if (!formData.name.trim()) errs.name = 'Plan name is required.';
+    if (formData.price === '' || Number(formData.price) < 0) errs.price = 'Price must be ≥ 0.';
+    if (formData.durationDays === '' || Number(formData.durationDays) < 1) errs.durationDays = 'Duration must be ≥ 1 day.';
+    if (pointers.length === 0) errs.features = 'Add at least one feature.';
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     if (!validate()) return;
 
     const benefits = pointers.map((p) => p.text.trim()).filter(Boolean);
 
-    mutate({
-      gymId: gymId || "",
-      name: name.trim(),
-      price: Number(price),
-      durationDays: Number(duration),
+    createPlan({
+      gymId: gymId || '',
+      name: formData.name.trim(),
+      price: Number(formData.price),
+      durationDays: Number(formData.durationDays),
       benefits: benefits,
     });
   };
 
-  const perDay = useMemo(() => {
-    if (price === "" || duration === "" || duration === 0) return null;
-    return Number(price) / Number(duration);
-  }, [price, duration]);
-
-  const isBlocked = isLoading;
-
-  // --- Pointer editor helpers ---
+  // Pointer management functions
   const addPointer = () => {
     const txt = draftPointer.trim();
     if (!txt) return;
-    setPointers((prev) => [...prev, { id: uid(), text: txt }]);
-    setDraftPointer("");
-    if (errors.description) setErrors((s) => ({ ...s, description: "" }));
+    setPointers(prev => [...prev, { id: uid(), text: txt }]);
+    setDraftPointer('');
+    if (errors.features) setErrors(prev => ({ ...prev, features: '' }));
   };
 
-  const removePointer = (id: string) =>
-    setPointers((prev) => prev.filter((p) => p.id !== id));
+  const removePointer = (id: string) => {
+    setPointers(prev => prev.filter(p => p.id !== id));
+  };
 
-  const movePointer = (id: string, dir: "up" | "down") =>
-    setPointers((prev) => {
-      const idx = prev.findIndex((p) => p.id === id);
+  const movePointer = (id: string, dir: 'up' | 'down') => {
+    setPointers(prev => {
+      const idx = prev.findIndex(p => p.id === id);
       if (idx < 0) return prev;
       const next = [...prev];
-      const swapWith = dir === "up" ? idx - 1 : idx + 1;
+      const swapWith = dir === 'up' ? idx - 1 : idx + 1;
       if (swapWith < 0 || swapWith >= next.length) return prev;
       const temp = next[idx];
       next[idx] = next[swapWith]!;
       next[swapWith] = temp!;
       return next;
     });
+  };
 
   const startEdit = (id: string) => setEditingId(id);
+
   const saveEdit = (id: string, text: string) => {
     const t = text.trim();
     if (!t) return;
-    setPointers((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, text: t } : p))
-    );
+    setPointers(prev => prev.map(p => p.id === id ? { ...p, text: t } : p));
     setEditingId(null);
   };
 
+  const nextStep = () => {
+    if (currentStep === 1) {
+      // Validate basic info before proceeding
+      const errs: typeof errors = {};
+      if (!formData.name.trim()) errs.name = 'Plan name is required.';
+      if (formData.price === '' || Number(formData.price) < 0) errs.price = 'Price must be ≥ 0.';
+      if (formData.durationDays === '' || Number(formData.durationDays) < 1) errs.durationDays = 'Duration must be ≥ 1 day.';
+
+      if (Object.keys(errs).length > 0) {
+        setErrors(errs);
+        return;
+      }
+    }
+
+    if (currentStep < steps.length) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
   return (
-    <div className="max-w-7xl mx-auto space-y-4">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* LEFT: Form */}
-        <Card className="lg:col-span-2 shadow-lg bg-white text-black border-none">
-          <CardContent className="p-6">
-            <div className="mb-6">
-              <h2 className="text-lg font-medium  text-black">Plan details</h2>
-              <p className="text-sm">
-                Name your plan and set its price, duration, and bullet-point
-                description.
-              </p>
+    <div className="min-h-screen bg-gray-950 p-6">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <div className="flex items-center gap-4 mb-4">
+            <button
+              onClick={() => router.back()}
+              className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors"
+            >
+              <i className="ri-arrow-left-line text-xl"></i>
+            </button>
+            <div>
+              <h1 className="text-3xl font-black text-white">Create New Plan</h1>
+              <p className="text-gray-400">Design a subscription plan for your gym members</p>
             </div>
+          </div>
+        </motion.div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {/* Name */}
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium ">
-                    Plan name <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <BadgeCheck className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
-                    <Input
-                      id="name"
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        if (errors.name) setErrors((s) => ({ ...s, name: "" }));
-                      }}
-                      placeholder="Monthly / Quarterly / Annual"
-                      aria-invalid={!!errors.name}
-                      className={`pl-9 placeholder:text-slate-500 ${
-                        errors.name ? "border-red-500" : ""
-                      }`}
-                      disabled={isBlocked}
-                    />
+        {/* Progress Steps */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-800/50 p-6 mb-8"
+        >
+          <div className="flex items-center justify-between">
+            {steps.map((step, index) => (
+              <div key={step.id} className="flex items-center flex-1">
+                <div className={`flex items-center gap-3 ${index !== steps.length - 1 ? 'flex-1' : ''}`}>
+                  <div className={`w-12 h-12 rounded-full flex items-center justify-center font-medium transition-colors ${currentStep >= step.id
+                    ? 'bg-red-500 text-white'
+                    : 'bg-gray-800 text-gray-400'
+                    }`}>
+                    <i className={step.icon}></i>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    Keep it short and descriptive.
-                  </p>
-                  {errors.name && (
-                    <p className="text-xs text-red-500">{errors.name}</p>
-                  )}
-                </div>
-
-                {/* Price */}
-                <div className="space-y-2">
-                  <label htmlFor="price" className="text-sm font-medium">
-                    Price (₹) <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <Input
-                      id="price"
-                      type="number"
-                      inputMode="decimal"
-                      min={0}
-                      step="0.01"
-                      value={price}
-                      onChange={(e) =>
-                        setPrice(
-                          e.target.value === "" ? "" : Number(e.target.value)
-                        )
-                      }
-                      onBlur={validate}
-                      aria-invalid={!!errors.price}
-                      className={`pl-9 placeholder:text-slate-500 ${
-                        errors.price ? "border-red-500" : ""
-                      }`}
-                      placeholder="e.g., 999"
-                      disabled={isBlocked}
-                    />
+                  <div>
+                    <div className={`font-medium ${currentStep >= step.id ? 'text-white' : 'text-gray-400'}`}>
+                      {step.title}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      Step {step.id} of {steps.length}
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    Inclusive of taxes if applicable.
-                  </p>
-                  {errors.price && (
-                    <p className="text-xs text-red-500">{errors.price}</p>
-                  )}
                 </div>
-
-                {/* Duration */}
-                <div className="space-y-2">
-                  <label htmlFor="duration" className="text-sm font-medium ">
-                    Duration (days) <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <CalendarClock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <Input
-                      id="duration"
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      step="1"
-                      value={duration}
-                      onChange={(e) =>
-                        setDuration(
-                          e.target.value === "" ? "" : Number(e.target.value)
-                        )
-                      }
-                      onBlur={validate}
-                      aria-invalid={!!errors.duration}
-                      className={`pl-9 placeholder:text-slate-500 ${
-                        errors.duration ? "border-red-500" : ""
-                      }`}
-                      placeholder="e.g., 30"
-                      disabled={isBlocked}
-                    />
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    Total length of the plan in days.
-                  </p>
-                  {errors.duration && (
-                    <p className="text-xs text-red-500">{errors.duration}</p>
-                  )}
-                </div>
-
-                {/* Description JSON (Pointers) */}
-                <div className="space-y-2 sm:col-span-2">
-                  <label className="text-sm font-medium  flex items-center gap-2">
-                    <List className="h-4 w-4" /> Description (as pointers)
-                    <span className="text-red-500">*</span>
-                  </label>
-
-                  {/* Add bar */}
-                  <div className="flex gap-2">
-                    <Input
-                      value={draftPointer}
-                      onChange={(e) => setDraftPointer(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          addPointer();
-                        }
-                      }}
-                      placeholder="Add a key benefit, access rule, or note…"
-                      className="placeholder:text-slate-500"
-                      disabled={isBlocked}
-                    />
-                    <Button
-                      type="button"
-                      onClick={addPointer}
-                      disabled={!draftPointer.trim() || isBlocked}
-                      className="bg-red-600 hover:bg-red-500"
-                    >
-                      <Plus className="h-4 w-4 mr-1" /> Add
-                    </Button>
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    Tip: press{" "}
-                    <kbd className="px-1.5 py-0.5 bg-white shadow-lg rounded-md p-4">
-                      Enter
-                    </kbd>{" "}
-                    to add quickly.
-                  </p>
-
-                  {/* List */}
-                  <div className="rounded-md border border-white/10 p-3">
-                    {pointers.length === 0 ? (
-                      <p className="text-sm bg-white shadow-lg rounded-md p-4 text-slate-500">
-                        No pointers yet.
-                      </p>
-                    ) : (
-                      <ul className="space-y-2">
-                        {pointers.map((p, i) => (
-                          <li
-                            key={p.id}
-                            className="group flex items-start gap-3 rounded-md border bg-white shadow-lg p-3"
-                          >
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 text-green-400 shrink-0" />
-                            {editingId === p.id ? (
-                              <div className="flex-1 flex items-center gap-2">
-                                <Input
-                                  defaultValue={p.text}
-                                  autoFocus
-                                  onKeyDown={(e) => {
-                                    if (e.key === "Enter") {
-                                      e.preventDefault();
-                                      // @ts-ignore
-                                      saveEdit(p.id, e.currentTarget.value);
-                                    }
-                                    if (e.key === "Escape") setEditingId(null);
-                                  }}
-                                  className="placeholder:text-slate-500"
-                                />
-                                <Button
-                                  type="button"
-                                  size="icon"
-                                  variant="ghost"
-                                  onClick={() => {
-                                    const el = (e: any) =>
-                                      (
-                                        e?.parentElement?.querySelector(
-                                          "input"
-                                        ) as HTMLInputElement
-                                      )?.value ?? p.text;
-                                    // hack to pull value without state; simpler for inline
-                                  }}
-                                  className="hidden"
-                                />
-                                <Button
-                                  type="button"
-                                  size="icon"
-                                  onClick={() => {
-                                    const input =
-                                      (document.activeElement as HTMLInputElement) ??
-                                      null;
-                                    saveEdit(p.id, input?.value ?? p.text);
-                                  }}
-                                  className="bg-slate-800 hover:bg-slate-700"
-                                >
-                                  <Save className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  size="icon"
-                                  variant="ghost"
-                                  onClick={() => setEditingId(null)}
-                                >
-                                  <X className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            ) : (
-                              <div className="flex-1 text-sm ">{p.text}</div>
-                            )}
-
-                            <div className="flex items-center gap-1">
-                              <Button
-                                type="button"
-                                size="icon"
-                                variant="ghost"
-                                onClick={() => movePointer(p.id, "up")}
-                                disabled={i === 0}
-                              >
-                                <ArrowUp className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                size="icon"
-                                variant="ghost"
-                                onClick={() => movePointer(p.id, "down")}
-                                disabled={i === pointers.length - 1}
-                              >
-                                <ArrowDown className="h-4 w-4" />
-                              </Button>
-                              {editingId !== p.id && (
-                                <Button
-                                  type="button"
-                                  size="icon"
-                                  variant="ghost"
-                                  onClick={() => startEdit(p.id)}
-                                >
-                                  <Edit2 className="h-4 w-4" />
-                                </Button>
-                              )}
-                              <Button
-                                type="button"
-                                size="icon"
-                                variant="ghost"
-                                onClick={() => removePointer(p.id)}
-                              >
-                                <Trash2 className="h-4 w-4 text-red-400" />
-                              </Button>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  {errors.description && (
-                    <p className="text-xs text-red-500">{errors.description}</p>
-                  )}
-                </div>
-              </div>
-
-              <Separator className="bg-white/10" />
-
-              {/* Actions */}
-              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => router.back()}
-                  className="justify-start"
-                  disabled={isBlocked}
-                >
-                  <ChevronLeft className="mr-2 h-4 w-4" />
-                  Cancel
-                </Button>
-
-                <Button
-                  type="submit"
-                  disabled={isBlocked}
-                  className="px-6 bg-red-600 hover:bg-red-500"
-                >
-                  {isBlocked ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Creating…
-                    </>
-                  ) : (
-                    "Create Plan"
-                  )}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-
-        {/* RIGHT: Summary / Preview */}
-        <div className="lg:sticky lg:top-6 lg:h-fit">
-          <Card className="shadow-lg bg-slate-900 border border-white/10">
-            <CardContent className="p-6 space-y-5">
-              <div>
-                <h3 className="text-base font-medium text-slate-100">
-                  Plan summary
-                </h3>
-                <p className="text-sm text-slate-400">
-                  Quick preview of what you’re creating.
-                </p>
-              </div>
-
-              <div className="rounded-md border border-white/10 bg-slate-950 p-4 text-sm">
-                <div className="mb-2 font-medium text-slate-100">
-                  {name || "—"}
-                </div>
-                <div className="space-y-1 text-slate-300">
-                  <p>Price: {price === "" ? "—" : `₹${price}`}</p>
-                  <p>
-                    Duration: {duration === "" ? "—" : `${duration} day(s)`}
-                  </p>
-                  <p>
-                    Per day:{" "}
-                    {perDay == null ? "—" : `₹${perDay.toFixed(2)} / day`}
-                  </p>
-                </div>
-              </div>
-
-              <Separator className="bg-white/10" />
-
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium ">Description</h4>
-                {pointers.length ? (
-                  <ul className="list-disc pl-5 space-y-1 text-sm text-slate-300">
-                    {pointers.map((p) => (
-                      <li key={p.id} className="marker:text-slate-500">
-                        {p.text}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-slate-500">No description yet.</p>
+                {index !== steps.length - 1 && (
+                  <div className={`flex-1 h-0.5 mx-6 ${currentStep > step.id ? 'bg-red-500' : 'bg-gray-800'}`}></div>
                 )}
               </div>
+            ))}
+          </div>
+        </motion.div>
 
-              <Separator className="bg-white/10" />
+        {/* Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Form Content */}
+          <div className="lg:col-span-2">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-800/50 p-8"
+            >
+              {/* Step 1: Basic Info */}
+              {currentStep === 1 && (
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="space-y-6"
+                >
+                  <div>
+                    <h2 className="text-xl font-bold text-white mb-2">Basic Information</h2>
+                    <p className="text-gray-400">Set up the fundamental details of your plan</p>
+                  </div>
 
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium ">Tips</h4>
-                <ul className="list-disc space-y-1 pl-5 text-sm text-slate-400">
-                  <li>
-                    Use common names like “Monthly”, “Quarterly”, “Annual”.
-                  </li>
-                  <li>
-                    Keep 4–8 concise pointers; lead with the strongest benefit.
-                  </li>
-                  <li>
-                    Mention access levels, renewal rules, pause/cancel policy.
-                  </li>
-                </ul>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Plan Name <span className="text-red-400">*</span>
+                      </label>
+                      <div className="relative">
+                        <i className="ri-vip-crown-line absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input
+                          type="text"
+                          value={formData.name}
+                          onChange={(e) => updateFormData('name', e.target.value)}
+                          placeholder="e.g., Premium Membership"
+                          className={`w-full bg-gray-800/50 border ${errors.name ? 'border-red-500' : 'border-gray-700'} text-white rounded-xl pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500`}
+                        />
+                      </div>
+                      {errors.name && <p className="text-xs text-red-400 mt-1">{errors.name}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Price (₹) <span className="text-red-400">*</span>
+                      </label>
+                      <div className="relative">
+                        <i className="ri-money-rupee-circle-line absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={formData.price}
+                          onChange={(e) => updateFormData('price', e.target.value)}
+                          placeholder="2999"
+                          className={`w-full bg-gray-800/50 border ${errors.price ? 'border-red-500' : 'border-gray-700'} text-white rounded-xl pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500`}
+                        />
+                      </div>
+                      {errors.price && <p className="text-xs text-red-400 mt-1">{errors.price}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Duration (Days) <span className="text-red-400">*</span>
+                      </label>
+                      <select
+                        value={formData.durationDays}
+                        onChange={(e) => updateFormData('durationDays', e.target.value)}
+                        className={`w-full bg-gray-800/50 border ${errors.durationDays ? 'border-red-500' : 'border-gray-700'} text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500 pr-8`}
+                      >
+                        <option value="30">30 Days (Monthly)</option>
+                        <option value="90">90 Days (Quarterly)</option>
+                        <option value="180">180 Days (Half-yearly)</option>
+                        <option value="365">365 Days (Yearly)</option>
+                      </select>
+                      {errors.durationDays && <p className="text-xs text-red-400 mt-1">{errors.durationDays}</p>}
+                    </div>
+                  </div>
+
+                  {formData.price && formData.durationDays && (
+                    <div className="bg-gray-800/30 rounded-xl p-4">
+                      <div className="text-sm text-gray-400 mb-2">Pricing Breakdown:</div>
+                      <div className="grid grid-cols-3 gap-4 text-sm">
+                        <div>
+                          <span className="text-gray-400">Per Day:</span>
+                          <span className="text-white ml-2 font-medium">₹{perDay?.toFixed(2)}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400">Per Month:</span>
+                          <span className="text-white ml-2 font-medium">₹{((perDay || 0) * 30).toFixed(0)}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400">Per Year:</span>
+                          <span className="text-white ml-2 font-medium">₹{((perDay || 0) * 365).toFixed(0)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* Step 2: Features */}
+              {currentStep === 2 && (
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="space-y-6"
+                >
+                  <div>
+                    <h2 className="text-xl font-bold text-white mb-2">Plan Features</h2>
+                    <p className="text-gray-400">Add features and benefits that come with this plan</p>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <label className="text-sm font-medium text-gray-300">
+                        Features <span className="text-red-400">*</span>
+                      </label>
+                      <span className="text-xs text-gray-500">{pointers.length} features added</span>
+                    </div>
+
+                    {/* Add Feature Input */}
+                    <div className="flex gap-3 mb-6">
+                      <div className="flex-1 relative">
+                        <i className="ri-add-line absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input
+                          type="text"
+                          value={draftPointer}
+                          onChange={(e) => setDraftPointer(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              addPointer();
+                            }
+                          }}
+                          placeholder="e.g., Access to all equipment"
+                          className="w-full bg-gray-800/50 border border-gray-700 text-white rounded-xl pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={addPointer}
+                        disabled={!draftPointer.trim()}
+                        className="bg-red-500 hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2"
+                      >
+                        <i className="ri-add-line"></i>
+                        Add
+                      </button>
+                    </div>
+
+                    {/* Features List */}
+                    <div className="space-y-3 max-h-96 overflow-y-auto">
+                      {pointers.length === 0 ? (
+                        <div className="text-center py-12 text-gray-500 bg-gray-800/20 rounded-xl">
+                          <i className="ri-list-check text-5xl mb-4"></i>
+                          <p className="text-lg font-medium mb-2">No features added yet</p>
+                          <p className="text-sm">Add features to describe what this plan includes</p>
+                        </div>
+                      ) : (
+                        pointers.map((pointer, index) => (
+                          <div key={pointer.id} className="flex items-center gap-3 bg-gray-800/30 rounded-xl p-4 hover:bg-gray-800/40 transition-colors">
+                            <i className="ri-check-line text-green-400 text-lg"></i>
+                            {editingId === pointer.id ? (
+                              <div className="flex-1 flex items-center gap-2">
+                                <input
+                                  type="text"
+                                  defaultValue={pointer.text}
+                                  autoFocus
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault();
+                                      saveEdit(pointer.id, (e.target as HTMLInputElement).value);
+                                    }
+                                    if (e.key === 'Escape') setEditingId(null);
+                                  }}
+                                  className="flex-1 bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500/50"
+                                />
+                                <button
+                                  onClick={() => {
+                                    const input = document.activeElement as HTMLInputElement;
+                                    saveEdit(pointer.id, input?.value || pointer.text);
+                                  }}
+                                  className="p-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+                                >
+                                  <i className="ri-check-line"></i>
+                                </button>
+                                <button
+                                  onClick={() => setEditingId(null)}
+                                  className="p-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"
+                                >
+                                  <i className="ri-close-line"></i>
+                                </button>
+                              </div>
+                            ) : (
+                              <>
+                                <span className="flex-1 text-white font-medium">{pointer.text}</span>
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    onClick={() => movePointer(pointer.id, 'up')}
+                                    disabled={index === 0}
+                                    className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    title="Move up"
+                                  >
+                                    <i className="ri-arrow-up-line"></i>
+                                  </button>
+                                  <button
+                                    onClick={() => movePointer(pointer.id, 'down')}
+                                    disabled={index === pointers.length - 1}
+                                    className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    title="Move down"
+                                  >
+                                    <i className="ri-arrow-down-line"></i>
+                                  </button>
+                                  <button
+                                    onClick={() => startEdit(pointer.id)}
+                                    className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
+                                    title="Edit"
+                                  >
+                                    <i className="ri-edit-line"></i>
+                                  </button>
+                                  <button
+                                    onClick={() => removePointer(pointer.id)}
+                                    className="p-2 text-red-400 hover:text-red-300 hover:bg-gray-700 rounded-lg transition-colors"
+                                    title="Delete"
+                                  >
+                                    <i className="ri-delete-bin-line"></i>
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                    {errors.features && <p className="text-xs text-red-400 mt-2">{errors.features}</p>}
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Step 3: Review */}
+              {currentStep === 3 && (
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="space-y-6"
+                >
+                  <div>
+                    <h2 className="text-xl font-bold text-white mb-2">Review & Create</h2>
+                    <p className="text-gray-400">Review your plan details before creating</p>
+                  </div>
+
+                  <div className="bg-gray-800/30 rounded-xl p-6">
+                    <h3 className="text-lg font-semibold text-white mb-4">Plan Preview</h3>
+
+                    <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700">
+
+
+                      <div className="flex items-baseline gap-2 mb-6">
+                        <span className="text-4xl font-black text-white">₹{Number(formData.price).toLocaleString()}</span>
+                        <span className="text-gray-400 text-lg">/{formData.durationDays} days</span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-4 mb-6 p-4 bg-gray-800/30 rounded-xl">
+                        <div className="text-center">
+                          <div className="text-xl font-bold text-blue-400">₹{perDay?.toFixed(2)}</div>
+                          <div className="text-xs text-gray-400">Per Day</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-xl font-bold text-green-400">{pointers.length}</div>
+                          <div className="text-xs text-gray-400">Features</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-xl font-bold text-purple-400">{formData.durationDays}</div>
+                          <div className="text-xs text-gray-400">Days</div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <h5 className="font-medium text-white mb-3">Features:</h5>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {pointers.map((pointer) => (
+                            <div key={pointer.id} className="flex items-center gap-2 text-sm">
+                              <i className="ri-check-line text-green-400"></i>
+                              <span className="text-gray-300">{pointer.text}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Navigation */}
+              <div className="flex items-center justify-between pt-8 border-t border-gray-800 mt-8">
+                <button
+                  onClick={prevStep}
+                  disabled={currentStep === 1}
+                  className="px-6 py-3 bg-gray-800 text-gray-300 rounded-xl font-medium hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                >
+                  <i className="ri-arrow-left-line"></i>
+                  Previous
+                </button>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => router.back()}
+                    className="px-6 py-3 bg-gray-800 text-gray-300 rounded-xl font-medium hover:bg-gray-700 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  {currentStep < steps.length ? (
+                    <button
+                      onClick={nextStep}
+                      className="px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition-colors flex items-center gap-2"
+                    >
+                      Next Step
+                      <i className="ri-arrow-right-line"></i>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleSubmit}
+                      disabled={isLoading}
+                      className="px-8 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {isLoading ? (
+                        <>
+                          <i className="ri-loader-4-line animate-spin"></i>
+                          Creating Plan...
+                        </>
+                      ) : (
+                        <>
+                          <i className="ri-add-line"></i>
+                          Create Plan
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
               </div>
-            </CardContent>
-          </Card>
+            </motion.div>
+          </div>
+
+          {/* Sidebar - Plan Summary */}
+          <div className="lg:sticky lg:top-6 lg:h-fit">
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-800/50 p-6"
+            >
+              <h3 className="text-lg font-bold text-white mb-4">Plan Summary</h3>
+
+              <div className="space-y-4">
+                <div className="bg-gray-800/30 rounded-xl p-4">
+                  <div className="text-sm text-gray-400 mb-1">Plan Name</div>
+                  <div className="text-white font-medium">{formData.name || '—'}</div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-gray-800/30 rounded-xl p-4">
+                    <div className="text-sm text-gray-400 mb-1">Price</div>
+                    <div className="text-white font-medium">
+                      {formData.price === '' ? '—' : `₹${Number(formData.price).toLocaleString()}`}
+                    </div>
+                  </div>
+                  <div className="bg-gray-800/30 rounded-xl p-4">
+                    <div className="text-sm text-gray-400 mb-1">Duration</div>
+                    <div className="text-white font-medium">
+                      {formData.durationDays === '' ? '—' : `${formData.durationDays} days`}
+                    </div>
+                  </div>
+                </div>
+
+                {perDay && (
+                  <div className="bg-gray-800/30 rounded-xl p-4">
+                    <div className="text-sm text-gray-400 mb-1">Per Day Cost</div>
+                    <div className="text-green-400 font-bold text-lg">₹{perDay.toFixed(2)}</div>
+                  </div>
+                )}
+
+                <div className="bg-gray-800/30 rounded-xl p-4">
+                  <div className="text-sm text-gray-400 mb-2">Features ({pointers.length})</div>
+                  {pointers.length > 0 ? (
+                    <div className="space-y-1 max-h-32 overflow-y-auto">
+                      {pointers.slice(0, 3).map((pointer) => (
+                        <div key={pointer.id} className="flex items-center gap-2 text-sm">
+                          <i className="ri-check-line text-green-400 text-xs"></i>
+                          <span className="text-gray-300 truncate">{pointer.text}</span>
+                        </div>
+                      ))}
+                      {pointers.length > 3 && (
+                        <div className="text-xs text-gray-500">+{pointers.length - 3} more features</div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-gray-500 text-sm">No features added</div>
+                  )}
+                </div>
+
+                {/* Tips */}
+                <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <i className="ri-lightbulb-line text-blue-400"></i>
+                    <div className="text-sm font-medium text-blue-400">Tips</div>
+                  </div>
+                  <ul className="text-xs text-blue-300 space-y-1">
+                    <li>• Use clear, descriptive plan names</li>
+                    <li>• Add 4-8 key features</li>
+                    <li>• Consider competitive pricing</li>
+                    <li>• Highlight unique benefits</li>
+                  </ul>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,13 +1,8 @@
 "use client";
 
 import { SubscriptionDashboardSkeleton } from "@/components/subscription/SubscriptionLoadingStates";
-import ThemedSubscriptionWrapper from "@/components/subscription/ThemedSubscriptionWrapper";
 import { UnifiedSubscriptionDashboard } from "@/components/subscription/UnifiedSubscriptionDashboard";
-import { BreadcrumbItem } from "@/components/ui/SubscriptionBreadcrumb";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/trpc";
-import { AlertCircle, RefreshCw, Settings, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -17,7 +12,6 @@ export default function SubscriptionDashboardPage() {
 
     // Check subscription status to determine loading and error states
     const {
-        data: subscriptionData,
         isLoading: subscriptionLoading,
         error: subscriptionError,
         refetch: refetchSubscription
@@ -29,18 +23,6 @@ export default function SubscriptionDashboardPage() {
         error: multiGymError,
         refetch: refetchMultiGym
     } = api.platform.subscription.getMultiGymStatus.useQuery();
-
-    // Define breadcrumbs for the dashboard page
-    const breadcrumbs: BreadcrumbItem[] = [
-        {
-            label: "Subscription",
-            href: "/subscription/dashboard"
-        },
-        {
-            label: "Dashboard",
-            current: true
-        }
-    ];
 
     // Handle refresh functionality
     const handleRefresh = async () => {
@@ -55,37 +37,14 @@ export default function SubscriptionDashboardPage() {
         }
     };
 
-    // Header actions for the dashboard
-    const headerActions = (
-        <>
-            <Button
-                variant="outline"
-                size="sm"
-                onClick={handleRefresh}
-                disabled={isRefreshing}
-            >
-                <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-                Refresh
-            </Button>
-            <Button variant="outline" size="sm" asChild>
-                <Link href="/subscription/manage">
-                    <Settings className="h-4 w-4 mr-2" />
-                    Manage
-                </Link>
-            </Button>
-        </>
-    );
-
     // Loading state
     if (subscriptionLoading || multiGymLoading) {
         return (
-            <ThemedSubscriptionWrapper
-                title="Subscription Dashboard"
-                description="Manage your platform subscription, billing, and gym network"
-                breadcrumbs={breadcrumbs}
-            >
-                <SubscriptionDashboardSkeleton />
-            </ThemedSubscriptionWrapper>
+            <div className="min-h-screen bg-gray-950">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+                    <SubscriptionDashboardSkeleton />
+                </div>
+            </div>
         );
     }
 
@@ -93,91 +52,87 @@ export default function SubscriptionDashboardPage() {
     if (subscriptionError || multiGymError) {
         const error = subscriptionError || multiGymError;
         return (
-            <ThemedSubscriptionWrapper
-                title="Subscription Dashboard"
-                description="Manage your platform subscription, billing, and gym network"
-                breadcrumbs={breadcrumbs}
-                headerActions={headerActions}
-            >
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-destructive">
-                            <AlertCircle className="h-5 w-5" />
-                            Error Loading Dashboard
-                        </CardTitle>
-                        <CardDescription>
-                            We encountered an issue while loading your subscription dashboard.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
-                            <p className="text-sm text-destructive">
+            <div className="min-h-screen bg-gray-950">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+                    <div className="bg-red-900/20 border border-red-500/30 rounded-xl p-6">
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
+                                <i className="ri-error-warning-line text-red-400 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-semibold text-white">Error Loading Dashboard</h3>
+                                <p className="text-gray-300">We encountered an issue while loading your subscription dashboard.</p>
+                            </div>
+                        </div>
+                        <div className="p-4 bg-red-900/30 border border-red-500/20 rounded-lg mb-4">
+                            <p className="text-sm text-red-300">
                                 {error?.message || "An unexpected error occurred"}
                             </p>
                         </div>
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outline"
+                        <div className="flex gap-3">
+                            <button
                                 onClick={handleRefresh}
                                 disabled={isRefreshing}
+                                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
                             >
-                                <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+                                <i className={`ri-refresh-line ${isRefreshing ? 'animate-spin' : ''}`}></i>
                                 Try Again
-                            </Button>
-                            <Button variant="outline" asChild>
-                                <Link href="/subscription/manage">
-                                    <Settings className="h-4 w-4 mr-2" />
-                                    Manage Subscription
-                                </Link>
-                            </Button>
+                            </button>
+                            <Link
+                                href="/subscription/manage"
+                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                            >
+                                <i className="ri-settings-3-line"></i>
+                                Manage Subscription
+                            </Link>
                         </div>
-                    </CardContent>
-                </Card>
-            </ThemedSubscriptionWrapper>
+                    </div>
+                </div>
+            </div>
         );
     }
 
     // No subscription state
     if (!multiGymData?.data?.subscription) {
         return (
-            <ThemedSubscriptionWrapper
-                title="Subscription Dashboard"
-                description="Get started with your gym management platform"
-                breadcrumbs={breadcrumbs}
-            >
-                <Card>
-                    <CardHeader>
-                        <CardTitle>No Active Subscription</CardTitle>
-                        <CardDescription>
+            <div className="min-h-screen bg-gray-950">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+                    <div className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 p-8 text-center">
+                        <div className="w-16 h-16 bg-red-500/20 rounded-xl flex items-center justify-center mx-auto mb-6">
+                            <i className="ri-vip-crown-line text-red-400 text-2xl"></i>
+                        </div>
+                        <h3 className="text-2xl font-bold text-white mb-3">No Active Subscription</h3>
+                        <p className="text-gray-400 mb-8 max-w-md mx-auto">
                             You don't have an active subscription. Choose a plan to get started with your gym management platform.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="text-center py-8">
-                            <TrendingUp className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                            <p className="text-muted-foreground mb-4">
-                                Start your journey with our powerful gym management tools
-                            </p>
+                        </p>
+                        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                            <Link
+                                href="/#pricing"
+                                className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2"
+                            >
+                                <i className="ri-vip-crown-line"></i>
+                                View Plans
+                            </Link>
+                            <Link
+                                href="/subscription/payment"
+                                className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2"
+                            >
+                                <i className="ri-play-circle-line"></i>
+                                Start Free Trial
+                            </Link>
                         </div>
-                        <div className="flex gap-2 justify-center">
-                            <Button asChild>
-                                <Link href="/#pricing">
-                                    <TrendingUp className="h-4 w-4 mr-2" />
-                                    View Plans
-                                </Link>
-                            </Button>
-                            <Button variant="outline" asChild>
-                                <Link href="/subscription/payment">
-                                    Start Free Trial
-                                </Link>
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
-            </ThemedSubscriptionWrapper>
+                    </div>
+                </div>
+            </div>
         );
     }
 
-    // Success state - render the unified dashboard without wrapper as it has its own header
-    return <UnifiedSubscriptionDashboard />;
+    // Success state - render the unified dashboard with platform styling
+    return (
+        <div className="min-h-screen bg-gray-950">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+                <UnifiedSubscriptionDashboard onRefresh={handleRefresh} isRefreshing={isRefreshing} />
+            </div>
+        </div>
+    );
 }
