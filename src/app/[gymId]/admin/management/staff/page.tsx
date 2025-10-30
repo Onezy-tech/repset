@@ -8,13 +8,13 @@ import ImportStaffModal from '@/components/admin/management/staff/ImportStaffMod
 import StaffFilters from '@/components/admin/management/staff/StaffFilters';
 import StaffStats from '@/components/admin/management/staff/StaffStats';
 import StaffTable from '@/components/admin/management/staff/StaffTable';
+import { api } from '@/trpc';
 import { GymRole } from '@prisma/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { StaffMember } from '../../../../../components/admin/management/gym/comprehensive';
-import { api } from '../../../../../trpc';
 
 export default function AdminStaffPage() {
   const params = useParams();
