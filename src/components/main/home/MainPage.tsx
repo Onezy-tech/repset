@@ -1,9 +1,8 @@
 "use client";
 
-import LazySection from "@/components/ui/LazySection";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import { initializeSmoothScrolling } from "@/utils/smoothScroll";
-import { Suspense, lazy, useEffect } from "react";
+import { lazy, useEffect } from "react";
 import FloatingElements from "./FloatingElements";
 import Hero from "./Hero";
 
@@ -56,57 +55,21 @@ export default function Home() {
       <ScrollProgress />
       <FloatingElements />
       <div className="relative min-h-screen">
-        {/* Hero section loads immediately - critical above-the-fold content */}
         <Hero />
+
         <Features />
+
         <Benefits />
+
         <Pricing />
-        {/* <TestimonialsGridWithCenteredCarousel /> */}
+
+        <About />
+
+        <Contact />
+
         <CTA />
+
         <Footer />
-
-        {/* Lazy load remaining sections */}
-        <LazySection fallback={<SectionLoader />}>
-          <Suspense fallback={<SectionLoader />}>
-            <Features />
-          </Suspense>
-        </LazySection>
-
-        <LazySection fallback={<SectionLoader />}>
-          <Suspense fallback={<SectionLoader />}>
-            <Benefits />
-          </Suspense>
-        </LazySection>
-
-        <LazySection fallback={<SectionLoader />}>
-          <Suspense fallback={<SectionLoader />}>
-            <Pricing />
-          </Suspense>
-        </LazySection>
-
-        <LazySection fallback={<SectionLoader />}>
-          <Suspense fallback={<SectionLoader />}>
-            <About />
-          </Suspense>
-        </LazySection>
-
-        <LazySection fallback={<SectionLoader />}>
-          <Suspense fallback={<SectionLoader />}>
-            <Contact />
-          </Suspense>
-        </LazySection>
-
-        <LazySection fallback={<SectionLoader />}>
-          <Suspense fallback={<SectionLoader />}>
-            <CTA />
-          </Suspense>
-        </LazySection>
-
-        <LazySection fallback={<SectionLoader />}>
-          <Suspense fallback={<SectionLoader />}>
-            <Footer />
-          </Suspense>
-        </LazySection>
       </div>
     </>
   );
