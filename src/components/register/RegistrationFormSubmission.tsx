@@ -143,7 +143,7 @@ export default function RegistrationFormSubmission({
   const showRetryOption = submissionState.lastError && submissionState.retryCount < 3;
 
   return (
-    <div className={`space-y-4 ${className}`}>
+    <div className={`${className}`}>
       {/* Network Status Warning */}
       {!isOnline && (
         <motion.div
@@ -194,38 +194,33 @@ export default function RegistrationFormSubmission({
       )}
 
       {/* Main Submit Button */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-        <div className="text-sm text-gray-400 flex items-center gap-2">
-          <i className="ri-information-line"></i>
-          <span>You can complete additional details from your dashboard later</span>
-        </div>
 
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={isDisabled}
-          className="px-8 py-4 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-3 min-w-[200px] justify-center"
-        >
-          {isSubmitting || submissionState.isRetrying ? (
-            <>
-              <i className="ri-loader-4-line animate-spin text-lg"></i>
-              <span>
-                {submissionState.isRetrying ? "Retrying..." : "Registering..."}
-              </span>
-            </>
-          ) : !isOnline ? (
-            <>
-              <i className="ri-wifi-off-line text-lg"></i>
-              <span>No Connection</span>
-            </>
-          ) : (
-            <>
-              <i className="ri-building-line text-lg"></i>
-              <span>Register Gym</span>
-            </>
-          )}
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={handleSubmit}
+        disabled={isDisabled}
+        className="px-8 w-full py-4 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-3 min-w-[200px] justify-center"
+      >
+        {isSubmitting || submissionState.isRetrying ? (
+          <>
+            <i className="ri-loader-4-line animate-spin text-lg"></i>
+            <span>
+              {submissionState.isRetrying ? "Retrying..." : "Registering..."}
+            </span>
+          </>
+        ) : !isOnline ? (
+          <>
+            <i className="ri-wifi-off-line text-lg"></i>
+            <span>No Connection</span>
+          </>
+        ) : (
+          <>
+            <i className="ri-building-line text-lg"></i>
+            <span>Register Gym</span>
+          </>
+        )}
+      </button>
+
 
       {/* Submission Progress Indicator */}
       {(isSubmitting || submissionState.isRetrying) && (

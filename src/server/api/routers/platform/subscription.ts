@@ -9,8 +9,10 @@ import {
 import { ApiResponse, PlatformRole } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { logger } from "../../../../lib/logger";
 import { getRateLimiterForProcedure } from "../../../../lib/middleware/tRPCRateLimiter";
 import { createAuditLogger } from "../../../../lib/security/auditLogger";
+import { razorpayService } from "../../../../lib/services/razorpay";
 import { getEnhancedCacheService } from "../../../services/cache/enhancedCacheService";
 import { getCachedPermissionService } from "../../../services/permission/cachedPermissionService";
 import {
@@ -96,6 +98,7 @@ export const subscriptionRouter = router({
     .input(
       z.object({
         planId: z.string(),
+        billingCycle: z.enum(["monthly", "yearly"]).optional().default("monthly"),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -232,7 +235,7 @@ export const subscriptionRouter = router({
         where: { userId: ctx.user.id },
       });
 
-        console.log(`Admin profile lookup completed in ${Date.now() - startTime}ms`);
+      console.log(`Admin profile lookup completed in ${Date.now() - startTime}ms`);
 
       if (!adminProfile) {
         return {
@@ -348,7 +351,9 @@ export const subscriptionRouter = router({
   createPaymentOrder: createPlatformAdminProcedure('createPaymentOrder')
     .input(
       z.object({
-        subscriptionId: z.string(),
+        subscriptionId: z.string().optional(),
+        planId: z.string().optional(),
+        billingCycle: z.enum(["monthly", "yearly"]).optional().default("monthly"),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -374,7 +379,20 @@ export const subscriptionRouter = router({
 
         // Use enhanced trial service for trial-aware payment order creation
         const enhancedTrialService = createEnhancedTrialManagementService(ctx.prisma);
-        const order = await enhancedTrialService.createTrialPaymentOrder(input.subscriptionId);
+
+        let order;
+        if (input.subscriptionId) {
+          // Existing flow: payment order for existing subscription
+          order = await enhancedTrialService.createTrialPaymentOrder(input.subscriptionId, input.billingCycle);
+        } else if (input.planId) {
+          // New flow: payment order for plan without creating subscription yet
+          order = await enhancedTrialService.createPaymentOrderForPlan(input.planId, input.billingCycle, ctx.user.id);
+        } else {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Either subscriptionId or planId is required",
+          });
+        }
 
         // Log successful payment order creation
         await ctx.auditLogger.logPaymentEvent({
@@ -388,6 +406,7 @@ export const subscriptionRouter = router({
           metadata: {
             procedure: 'createPaymentOrder',
             orderId: order.orderId,
+            billingCycle: input.billingCycle,
             trialAware: true,
             timestamp: new Date().toISOString()
           }
@@ -421,7 +440,7 @@ export const subscriptionRouter = router({
   verifyPayment: createPlatformAdminProcedure('verifyPayment')
     .input(
       z.object({
-        subscriptionId: z.string(),
+        subscriptionId: z.string().optional(),
         razorpay_order_id: z.string(),
         razorpay_payment_id: z.string(),
         razorpay_signature: z.string(),
@@ -435,31 +454,94 @@ export const subscriptionRouter = router({
         });
       }
 
-      try {
-        // Log payment verification attempt
-        await ctx.auditLogger.logPaymentEvent({
-          action: 'PAYMENT_COMPLETED',
-          subscriptionId: input.subscriptionId,
-          userId: ctx.user.id,
-          result: 'SUCCESS',
-          providerTransactionId: input.razorpay_payment_id,
-          metadata: {
-            procedure: 'verifyPayment',
-            orderId: input.razorpay_order_id,
-            signature: input.razorpay_signature ? '[MASKED]' : undefined,
-            trialAware: true,
-            timestamp: new Date().toISOString()
-          }
-        });
+      // Use enhanced trial service for payment verification
+      const enhancedTrialService = createEnhancedTrialManagementService(ctx.prisma);
+      let result: { verified: boolean; subscription?: any; paymentId?: string };
 
-        // Use enhanced trial service for trial-aware payment verification
-        const enhancedTrialService = createEnhancedTrialManagementService(ctx.prisma);
-        const result = await enhancedTrialService.verifyTrialPayment({
-          subscriptionId: input.subscriptionId,
-          razorpay_order_id: input.razorpay_order_id,
-          razorpay_payment_id: input.razorpay_payment_id,
-          razorpay_signature: input.razorpay_signature,
-        });
+      try {
+        if (input.subscriptionId) {
+          // Existing subscription - trial payment
+          result = await enhancedTrialService.verifyTrialPayment({
+            subscriptionId: input.subscriptionId,
+            razorpay_order_id: input.razorpay_order_id,
+            razorpay_payment_id: input.razorpay_payment_id,
+            razorpay_signature: input.razorpay_signature,
+          });
+        } else {
+          // Immediate payment - create subscription after payment
+          // Get plan and billing cycle from payment order notes
+          logger.info("Processing immediate payment verification", {
+            paymentId: input.razorpay_payment_id,
+            orderId: input.razorpay_order_id,
+            userId: ctx.user.id
+          });
+
+          const paymentResult = await razorpayService.getPayment(input.razorpay_payment_id);
+
+          logger.info("Retrieved payment details from Razorpay", {
+            success: paymentResult.success,
+            hasPayment: !!paymentResult.payment,
+            notes: paymentResult.payment?.notes
+          });
+
+          if (!paymentResult.success || !paymentResult.payment) {
+            logger.error("Failed to retrieve payment details from Razorpay", {
+              paymentId: input.razorpay_payment_id,
+              result: paymentResult
+            });
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Failed to retrieve payment details from Razorpay",
+            });
+          }
+
+          const planId = paymentResult.payment.notes?.plan_id;
+          const billingCycle = paymentResult.payment.notes?.billing_cycle || "monthly";
+
+          logger.info("Extracted payment details", {
+            planId,
+            billingCycle,
+            allNotes: paymentResult.payment.notes
+          });
+
+          if (!planId) {
+            logger.error("Plan ID not found in payment notes", {
+              paymentId: input.razorpay_payment_id,
+              notes: paymentResult.payment.notes
+            });
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Plan ID not found in payment notes. This might be a trial payment.",
+            });
+          }
+
+          try {
+            result = await enhancedTrialService.verifyImmediatePayment({
+              planId,
+              billingCycle: billingCycle as "monthly" | "yearly",
+              userId: ctx.user.id,
+              razorpay_order_id: input.razorpay_order_id,
+              razorpay_payment_id: input.razorpay_payment_id,
+              razorpay_signature: input.razorpay_signature,
+            });
+
+            logger.info("Immediate payment verification completed", {
+              success: result.verified,
+              subscriptionId: result.subscription?.id
+            });
+          } catch (verifyError) {
+            logger.error("Failed to verify immediate payment", {
+              error: verifyError,
+              planId,
+              billingCycle,
+              paymentId: input.razorpay_payment_id
+            });
+
+            // Ensure result is defined even in error case
+            result = { verified: false };
+            throw verifyError;
+          }
+        }
 
         if (!result.verified) {
           // Log failed verification
@@ -484,6 +566,22 @@ export const subscriptionRouter = router({
           });
         }
 
+        // Log successful payment verification
+        await ctx.auditLogger.logPaymentEvent({
+          action: 'PAYMENT_COMPLETED',
+          subscriptionId: result.subscription?.id || input.subscriptionId || 'unknown',
+          userId: ctx.user.id,
+          result: 'SUCCESS',
+          providerTransactionId: input.razorpay_payment_id,
+          metadata: {
+            procedure: 'verifyPayment',
+            orderId: input.razorpay_order_id,
+            signature: input.razorpay_signature ? '[MASKED]' : undefined,
+            trialAware: true,
+            timestamp: new Date().toISOString()
+          }
+        });
+
         // Get admin profile for gym status synchronization
         const adminProfile = await ctx.prisma.adminProfile.findUnique({
           where: { userId: ctx.user.id },
@@ -497,7 +595,7 @@ export const subscriptionRouter = router({
 
             // Log gym status synchronization after trial conversion
             await ctx.auditLogger.logSubscriptionEvent({
-              subscriptionId: input.subscriptionId,
+              subscriptionId: result.subscription?.id || input.subscriptionId || 'unknown',
               action: 'GYM_STATUS_SYNC',
               performedBy: ctx.user.id,
               reason: 'Gym status synchronization after trial conversion to active',
@@ -513,7 +611,7 @@ export const subscriptionRouter = router({
           } catch (syncError) {
             // Log sync failure but don't fail the payment verification
             await ctx.auditLogger.logSubscriptionEvent({
-              subscriptionId: input.subscriptionId,
+              subscriptionId: result.subscription?.id || input.subscriptionId || 'unknown',
               action: 'GYM_STATUS_SYNC',
               performedBy: ctx.user.id,
               reason: `Gym status sync failed after trial conversion: ${syncError instanceof Error ? syncError.message : 'Unknown error'}`,
@@ -532,7 +630,7 @@ export const subscriptionRouter = router({
         try {
           const { createTrialBillingVisibilityService } = await import('../../../services/platform/trialBillingVisibilityService');
           const billingService = createTrialBillingVisibilityService(ctx.prisma);
-          
+
           // Get the payment ID that was just verified
           const payment = await ctx.prisma.payment.findFirst({
             where: {
@@ -544,7 +642,7 @@ export const subscriptionRouter = router({
 
           if (payment) {
             paymentConfirmation = await billingService.processEarlyPaymentConfirmation(
-              input.subscriptionId,
+              result.subscription?.id || input.subscriptionId || '',
               payment.id
             );
           }
@@ -552,7 +650,7 @@ export const subscriptionRouter = router({
           // Log billing visibility error but don't fail the payment
           await ctx.auditLogger.logPaymentEvent({
             action: 'BILLING_VISIBILITY_SETUP',
-            subscriptionId: input.subscriptionId,
+            subscriptionId: result.subscription?.id || input.subscriptionId || 'unknown',
             userId: ctx.user.id,
             result: 'FAILURE',
             reason: `Billing visibility setup failed: ${billingError instanceof Error ? billingError.message : 'Unknown error'}`,
@@ -568,7 +666,7 @@ export const subscriptionRouter = router({
         // Log successful verification and subscription activation
         await ctx.auditLogger.logPaymentEvent({
           action: 'PAYMENT_COMPLETED',
-          subscriptionId: input.subscriptionId,
+          subscriptionId: result.subscription?.id || input.subscriptionId || 'unknown',
           userId: ctx.user.id,
           result: 'SUCCESS',
           providerTransactionId: input.razorpay_payment_id,
@@ -588,7 +686,7 @@ export const subscriptionRouter = router({
             subscription: result.subscription,
             billingConfirmation: paymentConfirmation
           },
-          message: paymentConfirmation 
+          message: paymentConfirmation
             ? paymentConfirmation.adminMessage
             : "Payment verified and trial converted to active subscription",
         } as ApiResponse<{ subscription: typeof result.subscription; billingConfirmation: typeof paymentConfirmation }>;
@@ -597,7 +695,7 @@ export const subscriptionRouter = router({
         // Log verification error
         await ctx.auditLogger.logPaymentEvent({
           action: 'PAYMENT_COMPLETED',
-          subscriptionId: input.subscriptionId,
+          subscriptionId: input.subscriptionId || 'unknown',
           userId: ctx.user.id,
           result: 'FAILURE',
           reason: error instanceof Error ? error.message : 'Unknown error',

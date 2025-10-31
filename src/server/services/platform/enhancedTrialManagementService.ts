@@ -29,14 +29,25 @@ import { createGymStatusManagementService } from "./gymStatusManagementService";
 export interface CreateTrialSubscriptionInput {
     planId: string;
     adminProfileId: string;
+    billingCycle?: "monthly" | "yearly";
 }
 
 export interface PaymentOrderInput {
     subscriptionId: string;
+    billingCycle?: "monthly" | "yearly";
 }
 
 export interface TrialPaymentVerificationInput {
     subscriptionId: string;
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+}
+
+export interface ImmediatePaymentVerificationInput {
+    planId: string;
+    billingCycle: "monthly" | "yearly";
+    userId: string;
     razorpay_order_id: string;
     razorpay_payment_id: string;
     razorpay_signature: string;
@@ -223,10 +234,96 @@ export class EnhancedTrialManagementService {
     }
 
     /**
+     * Create payment order for a plan without creating subscription (for immediate payments)
+     */
+    async createPaymentOrderForPlan(planId: string, billingCycle: "monthly" | "yearly" = "monthly", userId: string): Promise<PaymentOrderResult> {
+        const loggingContext = createLoggingContext({
+            operation: 'create_payment_order_for_plan',
+            metadata: { planId, billingCycle, userId }
+        });
+
+        logger.info("Creating payment order for plan without subscription", { planId, billingCycle });
+
+        // Get plan details
+        const plan = await this.prisma.platformPlan.findUnique({
+            where: { id: planId },
+        });
+
+        if (!plan) {
+            throw new PaymentProcessingError(
+                "Plan not found",
+                PaymentProcessingErrorCode.PAYMENT_ORDER_NOT_FOUND,
+                {
+                    userMessage: "Selected plan not found.",
+                    context: { planId },
+                    requestId: loggingContext.requestId
+                }
+            );
+        }
+
+        // Calculate amount based on billing cycle with immediate payment discounts
+        let amount: number;
+        const basePrice = plan.price.toNumber();
+
+        if (billingCycle === "yearly") {
+            // Apply 10% yearly discount + 10% immediate payment discount
+            amount = razorpayService.rupeesToPaise(basePrice * 12 * 0.81);
+        } else {
+            // Apply 10% immediate payment discount for monthly
+            amount = razorpayService.rupeesToPaise(basePrice * 0.9);
+        }
+
+        const orderData = {
+            amount,
+            currency: "INR",
+            receipt: razorpayService.generateReceiptId("immediate"),
+            notes: {
+                plan_id: planId,
+                user_id: userId,
+                billing_cycle: billingCycle,
+                payment_type: "immediate_payment",
+            },
+        };
+
+        try {
+            const order = await paymentCircuitBreaker.execute(async () => {
+                return await razorpayService.createOrder(orderData);
+            });
+
+            logger.info("Payment order created for immediate payment", {
+                planId,
+                orderId: order.id,
+                amount,
+                billingCycle
+            });
+
+            return {
+                orderId: order.id,
+                amount,
+                currency: "INR",
+                subscriptionId: "", // No subscription created yet
+            };
+
+        } catch (error) {
+            logger.error("Failed to create payment order for plan", { error, planId, billingCycle });
+            throw new PaymentProcessingError(
+                "Failed to create payment order",
+                PaymentProcessingErrorCode.RAZORPAY_ORDER_CREATION_FAILED,
+                {
+                    cause: error as Error,
+                    userMessage: "Failed to create payment order. Please try again.",
+                    context: { planId, billingCycle },
+                    requestId: loggingContext.requestId
+                }
+            );
+        }
+    }
+
+    /**
      * Create payment order during trial for early conversion
      * Requirement 1.3: Allow payment processing to enable early conversion from trial to active
      */
-    async createTrialPaymentOrder(subscriptionId: string): Promise<PaymentOrderResult> {
+    async createTrialPaymentOrder(subscriptionId: string, billingCycle: "monthly" | "yearly" = "monthly"): Promise<PaymentOrderResult> {
         const loggingContext = createLoggingContext({
             operation: 'create_trial_payment_order',
             metadata: { subscriptionId }
@@ -342,7 +439,19 @@ export class EnhancedTrialManagementService {
             if (!subscription) {
                 throw new Error("Subscription is null - this should not happen");
             }
-            const amount = razorpayService.rupeesToPaise(subscription.plan.price.toNumber());
+
+            // Calculate amount based on billing cycle with immediate payment discounts
+            let amount: number;
+            const basePrice = subscription.plan.price.toNumber();
+
+            if (billingCycle === "yearly") {
+                // Apply 10% yearly discount + 10% immediate payment discount
+                // Total: basePrice * 12 * 0.9 (yearly) * 0.9 (immediate) = basePrice * 12 * 0.81
+                amount = razorpayService.rupeesToPaise(basePrice * 12 * 0.81);
+            } else {
+                // Apply 10% immediate payment discount for monthly
+                amount = razorpayService.rupeesToPaise(basePrice * 0.9);
+            }
 
             const orderData = {
                 amount,
@@ -353,6 +462,7 @@ export class EnhancedTrialManagementService {
                     plan_id: subscription.planId,
                     admin_profile_id: subscription.adminProfileId,
                     conversion_type: "early_trial_conversion",
+                    billing_cycle: billingCycle,
                 },
             };
 
@@ -471,6 +581,306 @@ export class EnhancedTrialManagementService {
         });
 
         throw finalError;
+    }
+
+    /**
+     * Verify immediate payment and create subscription after successful payment
+     */
+    async verifyImmediatePayment(input: ImmediatePaymentVerificationInput): Promise<VerificationResult> {
+        const loggingContext = createLoggingContext({
+            operation: 'verify_immediate_payment',
+            metadata: {
+                planId: input.planId,
+                billingCycle: input.billingCycle,
+                orderId: input.razorpay_order_id,
+                paymentId: input.razorpay_payment_id
+            }
+        });
+
+        logger.info("Starting immediate payment verification", {
+            planId: input.planId,
+            billingCycle: input.billingCycle,
+            userId: input.userId,
+            orderId: input.razorpay_order_id,
+            paymentId: input.razorpay_payment_id
+        });
+
+        // Verify payment signature
+        let isValid: boolean;
+        try {
+            isValid = await paymentCircuitBreaker.execute(async () => {
+                return await razorpayService.verifyPayment({
+                    razorpay_order_id: input.razorpay_order_id,
+                    razorpay_payment_id: input.razorpay_payment_id,
+                    razorpay_signature: input.razorpay_signature,
+                });
+            });
+
+            logger.info("Payment signature verification result", {
+                isValid,
+                paymentId: input.razorpay_payment_id
+            });
+        } catch (verifyError) {
+            logger.error("Payment signature verification failed", {
+                error: verifyError,
+                paymentId: input.razorpay_payment_id
+            });
+            return { verified: false };
+        }
+
+        if (!isValid) {
+            logger.warn("Payment signature is invalid", { paymentId: input.razorpay_payment_id });
+            return { verified: false };
+        }
+
+        try {
+            // Get admin profile
+            logger.info("Looking up admin profile", { userId: input.userId });
+            const adminProfile = await this.prisma.adminProfile.findUnique({
+                where: { userId: input.userId },
+            });
+
+            if (!adminProfile) {
+                logger.error("Admin profile not found", { userId: input.userId });
+                throw new Error(`Admin profile not found for user: ${input.userId}`);
+            }
+
+            logger.info("Admin profile found", {
+                adminProfileId: adminProfile.id,
+                userId: input.userId
+            });
+
+            // Create subscription after successful payment
+            logger.info("Creating subscription after successful payment", {
+                planId: input.planId,
+                adminProfileId: adminProfile.id,
+                billingCycle: input.billingCycle
+            });
+
+            const subscription = await this.createTrialSubscription({
+                planId: input.planId,
+                adminProfileId: adminProfile.id,
+                billingCycle: input.billingCycle,
+            });
+
+            logger.info("Subscription created successfully", {
+                subscriptionId: subscription.id,
+                planId: input.planId,
+                status: subscription.status,
+                trialStatus: subscription.trialStatus
+            });
+
+            // Get payment details
+            logger.info("Retrieving payment details from Razorpay", { paymentId: input.razorpay_payment_id });
+            const paymentResult = await razorpayService.getPayment(input.razorpay_payment_id);
+
+            if (!paymentResult.success || !paymentResult.payment) {
+                logger.error("Failed to get payment details from Razorpay", {
+                    paymentId: input.razorpay_payment_id,
+                    success: paymentResult.success,
+                    hasPayment: !!paymentResult.payment
+                });
+                throw new Error("Failed to get payment details from Razorpay");
+            }
+
+            logger.info("Payment details retrieved", {
+                paymentId: input.razorpay_payment_id,
+                amount: paymentResult.payment.amount,
+                status: paymentResult.payment.status,
+                currency: paymentResult.payment.currency
+            });
+
+            // Create payment record
+            logger.info("Creating payment record in database", {
+                userId: input.userId,
+                subscriptionId: subscription.id,
+                amount: razorpayService.paiseToRupees(paymentResult.payment.amount)
+            });
+
+            const paymentRecord = await this.prisma.payment.create({
+                data: {
+                    userId: input.userId,
+                    platformSubscriptionId: subscription.id,
+                    planScope: PlanScope.PLATFORM,
+                    amount: razorpayService.paiseToRupees(paymentResult.payment.amount),
+                    currency: "INR",
+                    providerOrderId: input.razorpay_order_id,
+                    providerPaymentId: input.razorpay_payment_id,
+                    providerSignature: input.razorpay_signature,
+                    status: PaymentStatus.CAPTURED,
+                },
+            });
+
+            logger.info("Payment record created", { paymentRecordId: paymentRecord.id });
+
+            // Update subscription to active (immediate payment gets full access)
+            logger.info("Updating subscription to active status", { subscriptionId: subscription.id });
+            const updatedSubscription = await this.prisma.platformSubscription.update({
+                where: { id: subscription.id },
+                data: {
+                    status: SubscriptionStatus.ACTIVE,
+                    trialStatus: TrialStatus.CONVERTED, // Mark as converted since payment was immediate
+                },
+                include: { plan: true },
+            });
+
+            logger.info("Subscription updated to active", {
+                subscriptionId: updatedSubscription.id,
+                status: updatedSubscription.status,
+                trialStatus: updatedSubscription.trialStatus
+            });
+
+            // Create Razorpay subscription for recurring billing
+            let razorpaySubscriptionId: string | undefined;
+            try {
+                logger.info("Creating Razorpay subscription for recurring billing", {
+                    subscriptionId: subscription.id,
+                    billingCycle: input.billingCycle
+                });
+
+                // Get full plan details from database
+                const fullPlan = await this.prisma.platformPlan.findUnique({
+                    where: { id: input.planId },
+                });
+
+                if (!fullPlan) {
+                    throw new Error(`Plan ${input.planId} not found`);
+                }
+
+                // Ensure plan exists in Razorpay
+                let razorpayPlanId = fullPlan.razorpayPlanId;
+
+                if (!razorpayPlanId) {
+                    logger.info("Creating Razorpay plan", { planId: fullPlan.id });
+                    const razorpayPlan = await razorpayService.createPlan({
+                        id: fullPlan.id,
+                        name: fullPlan.name,
+                        description: fullPlan.description || undefined,
+                        price: fullPlan.price.toNumber(),
+                        duration: fullPlan.duration,
+                        trialDuration: fullPlan.trialDuration,
+                        gymLimit: fullPlan.gymLimit,
+                    });
+
+                    razorpayPlanId = razorpayPlan.id;
+
+                    await this.prisma.platformPlan.update({
+                        where: { id: fullPlan.id },
+                        data: { razorpayPlanId },
+                    });
+
+                    logger.info("Razorpay plan created and updated", {
+                        planId: fullPlan.id,
+                        razorpayPlanId
+                    });
+                }
+
+                // Calculate when Razorpay subscription should start (after total duration: plan + trial bonus)
+                const now = new Date();
+                const subscriptionStartDate = new Date(now);
+
+                // Add plan duration
+                if (input.billingCycle === "yearly") {
+                    subscriptionStartDate.setFullYear(subscriptionStartDate.getFullYear() + 1);
+                } else {
+                    subscriptionStartDate.setMonth(subscriptionStartDate.getMonth() + 1);
+                }
+
+                // Add trial duration as bonus
+                subscriptionStartDate.setDate(subscriptionStartDate.getDate() + fullPlan.trialDuration);
+
+                // Create Razorpay subscription starting after total duration (plan + trial bonus)
+                const razorpaySubscription = await razorpayService.createSubscription({
+                    plan_id: razorpayPlanId,
+                    customer_notify: true,
+                    total_count: 12,
+                    start_at: Math.floor(subscriptionStartDate.getTime() / 1000), // Start after total duration
+                    notes: {
+                        platform_subscription_id: subscription.id,
+                        admin_profile_id: adminProfile.id,
+                        conversion_type: "immediate_payment",
+                        billing_cycle: input.billingCycle,
+                        total_duration_days: String(input.billingCycle === "yearly" ? 365 + fullPlan.trialDuration : 30 + fullPlan.trialDuration),
+                    },
+                });
+
+                razorpaySubscriptionId = razorpaySubscription.id;
+
+                // Update local subscription with Razorpay subscription ID
+                await this.prisma.platformSubscription.update({
+                    where: { id: subscription.id },
+                    data: { razorpaySubscriptionId },
+                });
+
+                logger.info("Razorpay subscription created successfully", {
+                    subscriptionId: subscription.id,
+                    razorpaySubscriptionId: razorpaySubscription.id,
+                    billingCycle: input.billingCycle,
+                    nextDueDate: subscriptionStartDate.toISOString(),
+                    totalDurationDays: input.billingCycle === "yearly" ? 365 + fullPlan.trialDuration : 30 + fullPlan.trialDuration
+                });
+
+            } catch (razorpayError) {
+                logger.warn("Failed to create Razorpay subscription, continuing with local activation", {
+                    error: razorpayError,
+                    subscriptionId: subscription.id
+                });
+                // Don't fail the entire process if Razorpay subscription creation fails
+            }
+
+            // Update gym status to ACTIVE
+            logger.info("Updating gym status to ACTIVE", { adminProfileId: adminProfile.id });
+            const gymStatusService = createGymStatusManagementService(this.prisma);
+            await gymStatusService.updateGymStatusForAdmin({
+                adminProfileId: adminProfile.id,
+                newStatus: GymStatus.ACTIVE,
+                reason: "Immediate payment completed - full access granted",
+                subscriptionId: subscription.id,
+            });
+
+            logger.info("Immediate payment verification completed successfully", {
+                subscriptionId: subscription.id,
+                paymentId: input.razorpay_payment_id,
+                paymentRecordId: paymentRecord.id,
+                billingCycle: input.billingCycle,
+                adminProfileId: adminProfile.id,
+                razorpaySubscriptionId: razorpaySubscriptionId || 'not_created'
+            });
+
+            return {
+                verified: true,
+                subscription: {
+                    ...updatedSubscription,
+                    trialEndDate: updatedSubscription.trialEndDate!,
+                    plan: {
+                        ...updatedSubscription.plan,
+                        price: updatedSubscription.plan.price.toNumber().toString(),
+                    },
+                },
+                paymentId: paymentRecord.id,
+            };
+        } catch (error) {
+            logger.error("Failed to verify immediate payment - detailed error", {
+                error: error instanceof Error ? {
+                    message: error.message,
+                    stack: error.stack,
+                    name: error.name
+                } : error,
+                input: {
+                    planId: input.planId,
+                    billingCycle: input.billingCycle,
+                    userId: input.userId,
+                    orderId: input.razorpay_order_id,
+                    paymentId: input.razorpay_payment_id
+                },
+                operation: 'verify_immediate_payment'
+            });
+
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: `Failed to verify immediate payment: ${error instanceof Error ? error.message : "Unknown error"}`,
+            });
+        }
     }
 
     /**
@@ -648,24 +1058,80 @@ export class EnhancedTrialManagementService {
                         });
                     }
 
-                    // Create Razorpay subscription starting after trial ends
+                    // Calculate when Razorpay subscription should start (after total duration: plan + trial bonus)
+                    const now = new Date();
+                    const subscriptionStartDate = new Date(now);
+
+                    // Get billing cycle from payment notes
+                    const billingCycle = payment.notes?.billing_cycle || "monthly";
+
+                    // Add plan duration
+                    if (billingCycle === "yearly") {
+                        subscriptionStartDate.setFullYear(subscriptionStartDate.getFullYear() + 1);
+                    } else {
+                        subscriptionStartDate.setMonth(subscriptionStartDate.getMonth() + 1);
+                    }
+
+                    // Add trial duration as bonus
+                    subscriptionStartDate.setDate(subscriptionStartDate.getDate() + subscription.plan.trialDuration);
+
+                    // Create Razorpay subscription starting after total duration (plan + trial bonus)
                     const razorpaySubscription = await razorpayService.createSubscription({
                         plan_id: razorpayPlanId,
                         customer_notify: true,
                         total_count: 12,
-                        start_at: Math.floor(subscription.trialEndDate.getTime() / 1000), // Start after trial
+                        start_at: Math.floor(subscriptionStartDate.getTime() / 1000), // Start after total duration
                         notes: {
                             platform_subscription_id: input.subscriptionId,
                             admin_profile_id: subscription.adminProfileId,
                             conversion_type: "early_trial_conversion",
+                            billing_cycle: billingCycle,
+                            total_duration_days: String(billingCycle === "yearly" ? 365 + subscription.plan.trialDuration : 30 + subscription.plan.trialDuration),
                         },
                     });
 
                     razorpaySubscriptionId = razorpaySubscription.id;
+
+                    // Log successful Razorpay subscription creation with correct timing
+                    logger.info("Razorpay subscription created with correct duration", {
+                        subscriptionId: input.subscriptionId,
+                        razorpaySubscriptionId: razorpaySubscription.id,
+                        billingCycle,
+                        nextDueDate: subscriptionStartDate.toISOString(),
+                        totalDurationDays: billingCycle === "yearly" ? 365 + subscription.plan.trialDuration : 30 + subscription.plan.trialDuration
+                    });
                 } catch (error) {
                     logger.warn("Failed to create Razorpay subscription, continuing with local activation", { error });
                 }
             }
+
+            // Calculate subscription end date: plan duration + trial duration as bonus
+            const now = new Date();
+            const subscriptionEndDate = new Date(now);
+
+            // Get billing cycle from payment notes or default to monthly
+            const billingCycle = payment.notes?.billing_cycle || "monthly";
+
+            // Add plan duration
+            if (billingCycle === "yearly") {
+                subscriptionEndDate.setFullYear(subscriptionEndDate.getFullYear() + 1);
+            } else {
+                subscriptionEndDate.setMonth(subscriptionEndDate.getMonth() + 1);
+            }
+
+            // Add trial duration as bonus (everyone gets this)
+            subscriptionEndDate.setDate(subscriptionEndDate.getDate() + subscription.plan.trialDuration);
+
+            // Log the calculated duration for audit purposes
+            logger.info("Calculated subscription duration with trial bonus", {
+                subscriptionId: input.subscriptionId,
+                billingCycle,
+                planDuration: billingCycle === "yearly" ? "12 months" : "1 month",
+                trialBonus: `${subscription.plan.trialDuration} days`,
+                totalDurationDays: billingCycle === "yearly" ? 365 + subscription.plan.trialDuration : 30 + subscription.plan.trialDuration,
+                calculatedEndDate: subscriptionEndDate.toISOString(),
+                razorpayNextDue: subscriptionEndDate.toISOString()
+            });
 
             // Update subscription to active while maintaining trial period (Requirement 2.2)
             const updatedSubscription = await this.prisma.platformSubscription.update({
@@ -674,6 +1140,8 @@ export class EnhancedTrialManagementService {
                     status: SubscriptionStatus.ACTIVE, // Local status active
                     trialStatus: TrialStatus.CONVERTED,
                     razorpaySubscriptionId,
+                    // Note: Store subscription end date in notes or separate field if needed
+                    // For now, we'll calculate duration dynamically based on billing cycle
                 },
                 include: { plan: true },
             });

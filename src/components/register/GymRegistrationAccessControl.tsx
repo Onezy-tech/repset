@@ -14,11 +14,11 @@ interface GymRegistrationAccessControlProps {
  * Checks if user can register gyms based on subscription status and gym limits.
  * Redirects users who don't have permission.
  */
-export function GymRegistrationAccessControl({ 
-  children, 
-  redirectPath = "/dashboard" 
+export function GymRegistrationAccessControl({
+  children,
+  redirectPath = "/dashboard"
 }: GymRegistrationAccessControlProps) {
-  const { isLoading, canAccess, reason, scenario } = useGymRegistrationAccess();
+  const { isLoading, canAccess, reason, scenario, isAuthenticated } = useGymRegistrationAccess();
 
   // Show loading state while checking access
   if (isLoading || scenario === "loading") {
@@ -60,29 +60,34 @@ export function GymRegistrationAccessControl({
     );
   }
 
-  // If user can access registration, render the children (registration form)
+  // If user can access registration (authenticated with permission OR unauthenticated guest), render the children
   if (canAccess) {
     return <>{children}</>;
   }
 
-  // If user cannot access, the hook will handle the redirect
+  // If authenticated user cannot access, the hook will handle the redirect
   // This state should rarely be reached due to the redirect logic in the hook
-  return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-gray-900/90 via-gray-900/80 to-gray-900/60 relative">
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="max-w-md mx-auto p-6">
-          <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-6 text-center">
-            <div className="text-yellow-400 text-xl font-semibold mb-2">
-              Redirecting...
+  if (isAuthenticated && !canAccess) {
+    return (
+      <div className="min-h-screen w-full bg-gradient-to-br from-gray-900/90 via-gray-900/80 to-gray-900/60 relative">
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="max-w-md mx-auto p-6">
+            <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-6 text-center">
+              <div className="text-yellow-400 text-xl font-semibold mb-2">
+                Redirecting...
+              </div>
+              <p className="text-gray-300 text-sm">
+                {reason || "You will be redirected shortly."}
+              </p>
             </div>
-            <p className="text-gray-300 text-sm">
-              {reason || "You will be redirected shortly."}
-            </p>
           </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  }
+
+  // Fallback - should not reach here with new logic
+  return <>{children}</>;
 }
 
 /**

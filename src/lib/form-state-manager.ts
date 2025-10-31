@@ -14,6 +14,7 @@
  */
 export interface MinimalGymData {
   name: string;
+  description?: string;
   address: {
     street: string;
     city: string;
@@ -23,10 +24,18 @@ export interface MinimalGymData {
   };
   phone: string;
   email: string;
+  website?: string;
   coordinates: {
     latitude: number;
     longitude: number;
-  };
+  } | null;
+  operatingHours?: Record<string, {
+    open: string;
+    close: string;
+    isClosed: boolean;
+  }>;
+  amenities?: string[];
+  services?: string[];
 }
 
 /**
@@ -77,7 +86,7 @@ export class FormStateManager {
         returnUrl: window.location.pathname,
         sessionId: this.generateSessionId(),
       };
-      
+
       sessionStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(preservedData));
     } catch (error) {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to save form data:', error);
@@ -93,7 +102,7 @@ export class FormStateManager {
       if (!stored) return null;
 
       const preservedData: PreservedFormData = JSON.parse(stored);
-      
+
       // Check if data has expired
       if (Date.now() - preservedData.timestamp > SESSION_TIMEOUT_MS) {
         this.clearFormData();
@@ -153,7 +162,7 @@ export class FormStateManager {
       if (!stored) return null;
 
       const preservedData: PreservedFormData = JSON.parse(stored);
-      
+
       // Check if data has expired
       if (Date.now() - preservedData.timestamp > SESSION_TIMEOUT_MS) {
         return null;
@@ -286,8 +295,8 @@ export function convertToApiFormat(data: MinimalGymData) {
       .join(', '),
     phone: data.phone,
     email: data.email,
-    latitude: data.coordinates.latitude,
-    longitude: data.coordinates.longitude,
+    latitude: data.coordinates?.latitude || 0,
+    longitude: data.coordinates?.longitude || 0,
     // Auto-detect timezone from coordinates (placeholder for now)
     timezone: 'Asia/Kolkata', // Default timezone, can be enhanced with geocoding
   };
@@ -330,9 +339,9 @@ export function sanitizeFormData(data: MinimalGymData): MinimalGymData {
     },
     phone: sanitizeString(data.phone),
     email: sanitizeString(data.email),
-    coordinates: {
+    coordinates: data.coordinates ? {
       latitude: Number(data.coordinates.latitude),
       longitude: Number(data.coordinates.longitude),
-    },
+    } : null,
   };
 }
