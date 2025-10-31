@@ -59,24 +59,7 @@ export default function LazyMapPicker({
   const hasCoordinates = latitude !== undefined && longitude !== undefined;
 
   if (!shouldLoadMap && !hasCoordinates) {
-    return (
-      <div className="w-full h-[200px] bg-gray-800/50 border border-gray-700 rounded-xl flex items-center justify-center">
-        <div className="text-center">
-          <i className="ri-map-pin-line text-3xl text-gray-400 mb-2" />
-          <p className="text-white font-medium mb-2">Set Your Gym Location</p>
-          <p className="text-gray-400 text-xs mb-3">
-            Click to load the interactive map
-          </p>
-          <button
-            onClick={handleLoadMap}
-            className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition-colors flex items-center gap-2 mx-auto"
-          >
-            <i className="ri-map-line" />
-            Load Map
-          </button>
-        </div>
-      </div>
-    );
+    return;
   }
 
   if (mapError) {

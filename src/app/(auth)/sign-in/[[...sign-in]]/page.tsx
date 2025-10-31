@@ -5,8 +5,12 @@ import ClerkErrorBoundary from "@/components/ClerkErrorBoundary";
 import { SignIn } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import { Dumbbell, Trophy, Users } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
-export default function SignInPage() {
+function SignInContent() {
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect_url');
   return (
     <main
       role="main"
@@ -106,13 +110,29 @@ export default function SignInPage() {
           >
             <ClerkErrorBoundary>
               <SignIn
-                fallbackRedirectUrl="/dashboard"
+                fallbackRedirectUrl={redirectUrl || "/dashboard"}
                 signUpUrl="/sign-up"
+                forceRedirectUrl={redirectUrl || undefined}
               />
             </ClerkErrorBoundary>
           </motion.section>
         </AnimatePresence>
       </div>
     </main>
+  );
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-dvh relative flex items-center justify-center p-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-2 text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    }>
+      <SignInContent />
+    </Suspense>
   );
 }
