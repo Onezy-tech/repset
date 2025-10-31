@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useScroll } from "framer-motion";
 import { useRef, useState } from "react";
 
 // Role-based feature data structure matching UnifiedSidebar navigation
@@ -35,8 +35,6 @@ export default function Benefits() {
     target: ref,
     offset: ["start end", "end start"],
   });
-
-  const y = useTransform(scrollYProgress, [0, 1], [50, -50]);
 
   const roleFeatures: RoleFeatures[] = [
     {
@@ -226,7 +224,7 @@ export default function Benefits() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center"
+          className="items-center"
         >
           {/* Enhanced Content Section */}
           <div className="order-2 lg:order-1 px-4 space-y-6 flex flex-col justify-center">
@@ -253,14 +251,14 @@ export default function Benefits() {
             </motion.div>
 
             {/* Enhanced Feature Groups */}
-            <div className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {roleFeatures[activeTab]?.groups?.map((group, groupIndex) => (
                 <motion.div
                   key={group.label}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + (0.1 * groupIndex) }}
-                  className="bg-gray-800/30 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6 hover:border-red-500/30 transition-all duration-300"
+                  className="bg-gray-800/30 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6 hover:border-red-500/30 transition-all duration-300 h-full flex flex-col"
                 >
                   {/* Enhanced Group Header */}
                   <div className="flex items-center space-x-3 mb-4">
@@ -273,7 +271,7 @@ export default function Benefits() {
                   </div>
 
                   {/* Enhanced Group Features */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 flex-1">
                     {group.items.map((item, itemIndex) => (
                       <motion.div
                         key={item.label}
@@ -307,61 +305,6 @@ export default function Benefits() {
               ))}
             </div>
           </div>
-
-          {/* Enhanced Image Section */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.3 }}
-            className="order-1 lg:order-2 relative px-4 flex items-center justify-center"
-          >
-            <div className="relative overflow-hidden rounded-3xl group shadow-2xl">
-              <img
-                src={roleFeatures[activeTab]?.image}
-                alt={roleFeatures[activeTab]?.title}
-                className="w-full h-[400px] sm:h-[450px] lg:h-[520px] object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-
-              {/* Enhanced Gradients */}
-              <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-gray-900/20 to-transparent"></div>
-              <div className="absolute inset-0 bg-gradient-to-r from-red-500/15 via-transparent to-red-600/10"></div>
-
-              {/* Floating Stats Cards */}
-              <div className="absolute top-6 left-6 right-6 flex justify-between">
-                <div className="bg-gray-900/90 backdrop-blur-sm border border-red-500/30 rounded-xl px-4 py-2">
-                  <div className="text-red-400 text-xs font-medium uppercase tracking-wider">Active Users</div>
-                  <div className="text-white text-lg font-bold">2.5K+</div>
-                </div>
-                <div className="bg-gray-900/90 backdrop-blur-sm border border-red-500/30 rounded-xl px-4 py-2">
-                  <div className="text-red-400 text-xs font-medium uppercase tracking-wider">Success Rate</div>
-                  <div className="text-white text-lg font-bold">98%</div>
-                </div>
-              </div>
-
-              {/* Role Icon */}
-              <div className="absolute bottom-6 right-6">
-                <div className="w-16 h-16 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl flex items-center justify-center shadow-lg">
-                  <i
-                    className={`${roleFeatures[activeTab]?.icon} text-2xl text-white`}
-                  ></i>
-                </div>
-              </div>
-
-              {/* Bottom Info Bar */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-gray-900/95 to-transparent p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-white font-bold text-lg">{roleFeatures[activeTab]?.title}</h4>
-                    <p className="text-red-400 text-sm">{roleFeatures[activeTab]?.subtitle}</p>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-white text-sm font-medium">Platform Usage</div>
-                    <div className="text-red-400 text-xs">24/7 Active</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
         </motion.div>
       </div>
     </section>

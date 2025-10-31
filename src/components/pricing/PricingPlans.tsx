@@ -1,46 +1,51 @@
 'use client';
 
 import { PRICING_PLANS } from '@/lib/pricing/data';
-import { Link } from 'lucide-react';
-
+import Link from 'next/link';
 import { useState } from 'react';
 
 export default function PricingPlans() {
     const [isYearly, setIsYearly] = useState(false);
-    const [expandedPlan, setExpandedPlan] = useState<string | null>(null);
 
-    const toggleExpanded = (planId: string) => {
-        setExpandedPlan(expandedPlan === planId ? null : planId);
-    };
-
-    // Helper function to get all features from a plan
-    const getAllFeatures = (plan: typeof PRICING_PLANS[0]) => {
-        return plan.features.flatMap(category => category.items);
-    };
-
-    // Create a comprehensive list of all possible features across all plans
-    const getAllPossibleFeatures = () => {
-        const allFeatures = new Set<string>();
-        PRICING_PLANS.forEach(plan => {
-            plan.features.forEach(category => {
-                category.items.forEach(item => allFeatures.add(item));
-            });
-        });
-        return Array.from(allFeatures);
-    };
-
-    // Get features to display for each plan (with comparative ticks)
-    const getDisplayFeatures = (plan: typeof PRICING_PLANS[0], isExpanded: boolean) => {
-        const planFeatures = getAllFeatures(plan);
-        const allPossibleFeatures = getAllPossibleFeatures();
-        const maxFeatures = isExpanded ? allPossibleFeatures.length : 10;
-
-        const displayFeatures = allPossibleFeatures.slice(0, maxFeatures).map(feature => ({
-            name: feature,
-            included: planFeatures.includes(feature)
-        }));
-
-        return displayFeatures;
+    // Essential features for each plan (static, no expansion)
+    const getEssentialFeatures = (planId: string) => {
+        const essentialFeatures = {
+            launch: [
+                "Member onboarding system",
+                "Attendance tracking",
+                "Payment collection",
+                "Email communication",
+                "Up to 100 members",
+                "Branded mobile app",
+                "Basic analytics"
+            ],
+            scale: [
+                "Everything in Launch",
+                "1000 members per gym",
+                "AI member retention",
+                "Staff management",
+                "Advanced analytics",
+                "Multi-location (3 gyms)",
+                "WhatsApp integration",
+            ],
+            dominate: [
+                "Everything in Scale",
+                "Unlimited members",
+                "Up to 5 gym locations",
+                "Competitive intelligence",
+                "Priority development",
+            ],
+            enterprise: [
+                "Everything in Dominate",
+                "Unlimited locations",
+                "Custom development",
+                "White-label branding",
+                "Dedicated dev team",
+                "Custom integrations",
+                "Full customization"
+            ]
+        };
+        return essentialFeatures[planId as keyof typeof essentialFeatures] || [];
     };
 
     // Helper function to calculate yearly savings
@@ -135,33 +140,17 @@ export default function PricingPlans() {
                                 )}
                             </div>
 
-                            {/* Comparative Features List */}
+                            {/* Essential Features List */}
                             <div className="space-y-3 mb-8">
-                                {getDisplayFeatures(plan, expandedPlan === plan.id).map((feature, index) => (
+                                {getEssentialFeatures(plan.id).map((feature, index) => (
                                     <div key={index} className="flex items-start">
-                                        {feature.included ? (
-                                            <i className="ri-check-line text-green-400 mr-3 mt-0.5 flex-shrink-0"></i>
-                                        ) : (
-                                            <i className="ri-close-line text-gray-600 mr-3 mt-0.5 flex-shrink-0"></i>
-                                        )}
-                                        <span className={`text-sm ${feature.included ? 'text-gray-300' : 'text-gray-500 line-through'
-                                            }`}>
-                                            {feature.name}
+                                        <i className="ri-check-line text-green-400 mr-3 mt-0.5 flex-shrink-0"></i>
+                                        <span className="text-sm text-gray-300">
+                                            {feature}
                                         </span>
                                     </div>
                                 ))}
                             </div>
-
-                            {/* View All Features Button */}
-                            {getAllPossibleFeatures().length > 10 && (
-                                <button
-                                    onClick={() => toggleExpanded(plan.id)}
-                                    className="w-full text-red-400 hover:text-red-300 text-sm font-medium mb-6 transition-colors"
-                                >
-                                    {expandedPlan === plan.id ? 'View Less Features' : 'View All Features'}
-                                    <i className={`ri-arrow-${expandedPlan === plan.id ? 'up' : 'down'}-s-line ml-1`}></i>
-                                </button>
-                            )}
 
                             {/* CTA Button */}
                             {plan.isCustom ? (
