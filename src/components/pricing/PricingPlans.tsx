@@ -16,10 +16,12 @@ export default function PricingPlans() {
                 "Payment collection",
                 "Email communication",
                 "Up to 100 members",
+                "Branded mobile app",
                 "Basic analytics"
             ],
             scale: [
                 "Everything in Launch",
+                "1000 members per gym",
                 "AI member retention",
                 "Staff management",
                 "Advanced analytics",
@@ -28,12 +30,10 @@ export default function PricingPlans() {
             ],
             dominate: [
                 "Everything in Scale",
+                "Unlimited members",
                 "Up to 5 gym locations",
-                "Branded mobile app",
                 "Competitive intelligence",
-                "Dedicated success manager",
                 "Priority development",
-                "VIP support"
             ],
             enterprise: [
                 "Everything in Dominate",
