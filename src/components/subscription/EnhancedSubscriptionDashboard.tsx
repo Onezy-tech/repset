@@ -50,6 +50,17 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
 
     const cancelSubscriptionMutation = api.platform.subscription.cancelSubscription.useMutation();
 
+    const handleDownloadInvoice = async (invoiceId: string) => {
+        try {
+            // Open the invoice PDF URL directly in a new tab
+            const pdfUrl = `/api/invoices/pdf/${invoiceId}`;
+            window.open(pdfUrl, '_blank');
+        } catch (error) {
+            console.error('Failed to download invoice:', error);
+            toast.error("Failed to download invoice");
+        }
+    };
+
     const handleRefresh = async () => {
         setIsRefreshing(true);
         try {
@@ -546,7 +557,11 @@ export function EnhancedSubscriptionDashboard({ className }: EnhancedSubscriptio
                                             <Badge variant="secondary" className="bg-green-100 text-green-800">
                                                 {invoice.status}
                                             </Badge>
-                                            <Button variant="ghost" size="sm">
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => handleDownloadInvoice(invoice.id)}
+                                            >
                                                 <Download className="h-4 w-4" />
                                             </Button>
                                         </div>

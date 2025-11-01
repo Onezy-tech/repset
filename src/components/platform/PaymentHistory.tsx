@@ -187,14 +187,11 @@ export default function PaymentHistory() {
 
     const handleDownloadInvoice = async (invoiceId: string) => {
         try {
-            const response = await fetch(`/api/invoices/pdf/${invoiceId}`);
-            const data = await response.json();
-
-            if (data.success && data.pdfUrl) {
-                window.open(data.pdfUrl, '_blank');
-            }
+            // Open the invoice PDF URL directly in a new tab
+            const pdfUrl = `/api/invoices/pdf/${invoiceId}`;
+            window.open(pdfUrl, '_blank');
         } catch (error) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to download invoice:', error);
+            console.error('Failed to download invoice:', error);
         }
     };
 
@@ -216,7 +213,7 @@ export default function PaymentHistory() {
             const result = await resendEmailMutation.mutateAsync({ invoiceId });
             if (result.success) {
                 // Show success message
-                }
+            }
         } catch (error) {
             process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to resend invoice email:', error);
         }

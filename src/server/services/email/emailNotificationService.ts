@@ -148,7 +148,7 @@ export class EmailNotificationService {
         try {
           employmentDetails = invite.employmentDetails || invite.enhancedEmploymentDetails;
         } catch (error) {
-          }
+        }
       }
 
       const template = staffInvitationTemplate({
@@ -555,15 +555,11 @@ export class EmailNotificationService {
       });
 
       if (success) {
-        // Update invoice to mark as sent
-        await prisma.invoice.update({
-          where: { id: invoiceId },
-          data: {
-            status: 'SENT',
-            emailSentAt: new Date(),
-            emailSentTo: invoice.user.email,
-          },
-        });
+        // Update invoice to mark as sent using the invoice service
+        const { createInvoiceService } = await import("../../services/platform/invoiceService");
+        const invoiceService = createInvoiceService(prisma);
+
+        await invoiceService.markInvoiceAsSent(invoiceId, invoice.user.email);
       }
 
       return success;

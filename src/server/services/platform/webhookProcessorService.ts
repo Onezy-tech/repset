@@ -668,18 +668,30 @@ export class WebhookProcessorService {
                     // Get subscription details for billing period calculation
                     const subscription = await prisma.platformSubscription.findUnique({
                         where: { id: platformSubscription.id },
-                        include: { plan: true }
+                        include: {
+                            plan: true,
+                            adminProfile: {
+                                include: {
+                                    user: true
+                                }
+                            }
+                        }
                     });
 
-                    if (subscription) {
-                        const billingPeriodStart = new Date();
-                        const billingPeriodEnd = new Date(billingPeriodStart);
-                        billingPeriodEnd.setDate(billingPeriodEnd.getDate() + subscription.plan.duration);
+                    if (subscription && subscription.adminProfile) {
+                        // Calculate billing period based on subscription start date and plan duration
+                        const billingPeriodStart = subscription.currentPeriodEnd
+                            ? new Date(subscription.currentPeriodEnd.getTime() - (subscription.plan.duration * 24 * 60 * 60 * 1000))
+                            : subscription.startDate;
+
+                        const billingPeriodEnd = subscription.currentPeriodEnd || new Date(
+                            subscription.startDate.getTime() + (subscription.plan.duration * 24 * 60 * 60 * 1000)
+                        );
 
                         // Determine if this is a renewal (check if subscription was already active)
                         const isRenewal = subscription.status === "ACTIVE";
 
-                        await invoiceService.processSuccessfulPayment({
+                        const invoiceResult = await invoiceService.processSuccessfulPayment({
                             paymentId: paymentRecord.id,
                             userId: platformSubscription.adminProfile.userId,
                             planScope: PlanScope.PLATFORM,
@@ -693,12 +705,21 @@ export class WebhookProcessorService {
                         logger.info("Invoice generated for webhook payment", {
                             paymentId: payment.id,
                             platformSubscriptionId: platformSubscription.id,
+                            invoiceId: invoiceResult.invoice.id,
+                            invoiceNumber: invoiceResult.invoice.invoiceNumber,
+                            emailSent: invoiceResult.emailSent,
                             isRenewal,
+                        });
+                    } else {
+                        logger.error("Subscription or admin profile not found for invoice generation", {
+                            paymentId: payment.id,
+                            platformSubscriptionId: platformSubscription.id,
                         });
                     }
                 } catch (invoiceError) {
                     logger.error("Failed to generate invoice for webhook payment", {
                         error: invoiceError instanceof Error ? invoiceError.message : invoiceError,
+                        stack: invoiceError instanceof Error ? invoiceError.stack : undefined,
                         paymentId: payment.id,
                         platformSubscriptionId: platformSubscription.id,
                     });

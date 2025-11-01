@@ -22,6 +22,7 @@ export * from "./multiGymManagementService";
 // Invoice services
 export * from "./invoiceNotificationService";
 export * from "./invoiceService";
+export * from "./pdfGenerationService";
 
 // Webhook services
 export * from "./backupPaymentVerificationService";

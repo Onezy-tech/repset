@@ -2,7 +2,6 @@
 
 import Header from "@/components/main/home/Header";
 import React from "react";
-import Footer from "../../components/main/home/Footer";
 
 export default function AdminLayout({
   children,
@@ -15,7 +14,7 @@ export default function AdminLayout({
       <Header />
 
       {/* Scrollable main content */}
-      <main className="flex-1 overflow-auto mt-[10vh]">{children}</main>
+      <main className="flex-1 overflow-auto mt-[10vh] scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600">{children}</main>
     </div>
   );
 }

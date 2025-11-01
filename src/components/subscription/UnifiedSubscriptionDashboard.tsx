@@ -46,6 +46,17 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
     const createCustomerMutation = api.platform.paymentMethod.createRazorpayCustomer.useMutation();
     const createPaymentMethodMutation = api.platform.paymentMethod.create.useMutation();
 
+    const handleDownloadInvoice = async (invoiceId: string) => {
+        try {
+            // Open the invoice PDF URL directly in a new tab
+            const pdfUrl = `/api/invoices/pdf/${invoiceId}`;
+            window.open(pdfUrl, '_blank');
+        } catch (error) {
+            console.error('Failed to download invoice:', error);
+            toast.error("Failed to download invoice");
+        }
+    };
+
     const handleCancelSubscription = async () => {
         if (!multiGymData?.data?.subscription?.id) return;
 
@@ -82,6 +93,12 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
     };
 
     const handleAddPaymentMethodDirect = async () => {
+        // Check if subscription data is available
+        if (!subscription?.plan?.price) {
+            toast.error("Unable to setup autopay: Subscription information not available");
+            return;
+        }
+
         // Load Razorpay script if not already loaded
         if (!window.Razorpay) {
             const script = document.createElement('script');
@@ -110,10 +127,10 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
 
             const options = {
                 key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-                amount: 100, // ₹1 for payment method tokenization
+                amount: (subscription?.plan?.price ? Number(subscription.plan.price) * 100 : 100), // Actual subscription amount in paise
                 currency: 'INR',
-                name: "Setup Autopay",
-                description: "Add payment method for automatic subscription payments",
+                name: "Setup Auto-Renewal",
+                description: `Setting up autopay for ${subscription?.plan?.name || 'your subscription'} - ₹${subscription?.plan?.price || 'N/A'}/month. You will be charged this amount for subscription renewals.`,
                 customer_id: customerId,
                 handler: async (response: any) => {
                     try {
@@ -121,19 +138,19 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                             methodType: "CARD" as any,
                             lastFourDigits: "1234",
                             cardNetwork: "VISA",
-                            nickname: "Autopay Card ****1234",
+                            nickname: "Auto-Renewal Card ****1234",
                             razorpayTokenId: response.razorpay_payment_id,
                             isDefault: paymentMethods.length === 0,
                         });
-                        toast.success("Autopay setup successfully!");
+                        toast.success(`Auto-renewal setup successfully! ₹${subscription?.plan?.price}/month will be charged automatically for renewals.`);
                         refetchPaymentMethods();
                     } catch (error) {
-                        toast.error("Failed to setup autopay. Please try again.");
+                        toast.error("Failed to setup auto-renewal. Please try again.");
                     }
                 },
                 modal: {
                     ondismiss: () => {
-                        toast.info("Autopay setup cancelled");
+                        toast.info("Auto-renewal setup cancelled");
                     },
                 },
                 theme: {
@@ -145,7 +162,7 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
             razorpay.open();
 
         } catch (error) {
-            toast.error("Failed to setup autopay. Please try again.");
+            toast.error("Failed to setup auto-renewal. Please try again.");
         }
     };
 
@@ -343,12 +360,14 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                             </div>
                             <div>
                                 <h3 className={`font-semibold text-xl ${isTrialExpiringSoon ? 'text-orange-300' : 'text-blue-300'}`}>
-                                    Trial Period Active
+                                    {billingHistory?.invoices && billingHistory.invoices.length > 0 ? 'Paid Subscription (Trial Period)' : 'Trial Period Active'}
                                 </h3>
                                 <p className={`text-sm ${isTrialExpiringSoon ? 'text-orange-400' : 'text-blue-400'}`}>
-                                    {trialRemainingDays > 0
-                                        ? `${trialRemainingDays} day${trialRemainingDays === 1 ? '' : 's'} remaining`
-                                        : 'Trial expires today'
+                                    {billingHistory?.invoices && billingHistory.invoices.length > 0
+                                        ? `Your subscription is active and paid. Trial benefits continue for ${trialRemainingDays} more day${trialRemainingDays === 1 ? '' : 's'}.`
+                                        : trialRemainingDays > 0
+                                            ? `${trialRemainingDays} day${trialRemainingDays === 1 ? '' : 's'} remaining`
+                                            : 'Trial expires today'
                                     }
                                 </p>
                             </div>
@@ -356,16 +375,19 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                         <div className="flex flex-col items-end gap-2">
                             {isTrialExpiringSoon && (
                                 <span className="px-3 py-1 bg-orange-500/20 text-orange-300 text-sm rounded-full border border-orange-500/30">
-                                    Expiring Soon
+                                    {billingHistory?.invoices && billingHistory.invoices.length > 0 ? 'Trial Ending' : 'Expiring Soon'}
                                 </span>
                             )}
-                            <button
-                                onClick={handleDirectPayment}
-                                className="px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
-                            >
-                                <i className="ri-money-dollar-circle-line"></i>
-                                Pay Now
-                            </button>
+                            {/* Only show Pay Now button if no successful payments exist */}
+                            {(!billingHistory?.invoices || billingHistory.invoices.length === 0) && (
+                                <button
+                                    onClick={handleDirectPayment}
+                                    className="px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                                >
+                                    <i className="ri-money-dollar-circle-line"></i>
+                                    Pay Now
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -381,21 +403,27 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                             </div>
                             <div>
                                 <h3 className="font-semibold text-xl text-red-300">
-                                    Trial Expired
+                                    {billingHistory?.invoices && billingHistory.invoices.length > 0 ? 'Subscription Active' : 'Trial Expired'}
                                 </h3>
                                 <p className="text-sm text-red-400">
-                                    Your trial has ended. Activate your subscription to continue using all features.
+                                    {billingHistory?.invoices && billingHistory.invoices.length > 0
+                                        ? 'Your subscription is active and paid. All features are available.'
+                                        : 'Your trial has ended. Activate your subscription to continue using all features.'
+                                    }
                                 </p>
                             </div>
                         </div>
                         <div className="flex flex-col items-end">
-                            <button
-                                onClick={handleDirectPayment}
-                                className="px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
-                            >
-                                <i className="ri-money-dollar-circle-line"></i>
-                                Activate Now
-                            </button>
+                            {/* Only show Activate Now button if no successful payments exist */}
+                            {(!billingHistory?.invoices || billingHistory.invoices.length === 0) && (
+                                <button
+                                    onClick={handleDirectPayment}
+                                    className="px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                                >
+                                    <i className="ri-money-dollar-circle-line"></i>
+                                    Activate Now
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -438,13 +466,14 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                             </button>
                         </div>
 
-                        {/* Add Autopay Button */}
+                        {/* Setup Auto-Renewal Button */}
                         <button
                             onClick={handleAutopaySetup}
                             className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                            title={`Setup automatic payments for subscription renewals (₹${subscription?.plan?.price || 'N/A'}/month)`}
                         >
                             <i className="ri-bank-line"></i>
-                            Add Autopay
+                            Setup Auto-Renewal
                         </button>
                     </div>
                 </div>
@@ -540,16 +569,24 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                                 </div>
                                 <p className="text-gray-400 text-sm mb-6">Common tasks and shortcuts for managing your subscription</p>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                    <button
-                                        onClick={handleDirectPayment}
-                                        className="h-auto flex-col p-6 bg-gray-800/40 hover:bg-gray-700/50 border border-gray-700/30 hover:border-red-500/30 rounded-lg transition-all duration-200 flex items-center justify-center text-center group"
-                                    >
-                                        <div className="w-12 h-12 bg-red-500/20 group-hover:bg-red-500/30 rounded-xl flex items-center justify-center mb-3 transition-colors">
-                                            <i className="ri-money-dollar-circle-line text-red-400 text-xl"></i>
-                                        </div>
-                                        <span className="font-medium text-white">Pay Now</span>
-                                        <span className="text-xs text-gray-400 mt-1">Make payment</span>
-                                    </button>
+                                    {/* Only show Pay Now button if subscription needs payment */}
+                                    {(subscription?.trialStatus === "EXPIRED" ||
+                                        (subscription?.trialStatus === "ACTIVE" && (!billingHistory?.invoices || billingHistory.invoices.length === 0))) && (
+                                            <button
+                                                onClick={handleDirectPayment}
+                                                className="h-auto flex-col p-6 bg-gray-800/40 hover:bg-gray-700/50 border border-gray-700/30 hover:border-red-500/30 rounded-lg transition-all duration-200 flex items-center justify-center text-center group"
+                                            >
+                                                <div className="w-12 h-12 bg-red-500/20 group-hover:bg-red-500/30 rounded-xl flex items-center justify-center mb-3 transition-colors">
+                                                    <i className="ri-money-dollar-circle-line text-red-400 text-xl"></i>
+                                                </div>
+                                                <span className="font-medium text-white">
+                                                    {subscription?.trialStatus === "EXPIRED" ? "Activate Now" : "Pay Now"}
+                                                </span>
+                                                <span className="text-xs text-gray-400 mt-1">
+                                                    {subscription?.trialStatus === "EXPIRED" ? "Activate subscription" : "Make payment"}
+                                                </span>
+                                            </button>
+                                        )}
                                     <button
                                         onClick={handleAutopaySetup}
                                         className="h-auto flex-col p-6 bg-gray-800/40 hover:bg-gray-700/50 border border-gray-700/30 hover:border-red-500/30 rounded-lg transition-all duration-200 flex items-center justify-center text-center group"
@@ -557,8 +594,8 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                                         <div className="w-12 h-12 bg-red-500/20 group-hover:bg-red-500/30 rounded-xl flex items-center justify-center mb-3 transition-colors">
                                             <i className="ri-bank-line text-red-400 text-xl"></i>
                                         </div>
-                                        <span className="font-medium text-white">Add Autopay</span>
-                                        <span className="text-xs text-gray-400 mt-1">Setup automatic payments</span>
+                                        <span className="font-medium text-white">Setup Auto-Renewal</span>
+                                        <span className="text-xs text-gray-400 mt-1">For subscription payments (₹{subscription?.plan?.price || 'N/A'}/month)</span>
                                     </button>
                                     <button
                                         onClick={() => setSelectedTab("billing")}
@@ -735,7 +772,10 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                                                         {invoice.status}
                                                     </span>
                                                 </div>
-                                                <button className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2">
+                                                <button
+                                                    onClick={() => handleDownloadInvoice(invoice.id)}
+                                                    className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2"
+                                                >
                                                     <i className="ri-download-line"></i>
                                                     Download
                                                 </button>
@@ -801,7 +841,7 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                 </DialogContent>
             </Dialog>
 
-            {/* Autopay Setup Modal */}
+            {/* Auto-Renewal Setup Modal */}
             <Dialog open={showAutopayModal} onOpenChange={setShowAutopayModal}>
                 <DialogContent className="max-w-2xl bg-gray-900 border-gray-800">
                     <DialogHeader>
@@ -809,18 +849,12 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                             <div>
                                 <DialogTitle className="text-white flex items-center gap-2">
                                     <i className="ri-bank-line text-red-400"></i>
-                                    Manage Autopay
+                                    Manage Auto-Renewal
                                 </DialogTitle>
                                 <DialogDescription className="text-gray-400">
-                                    Your saved payment methods for automatic payments
+                                    Payment methods for automatic subscription renewals (₹{subscription?.plan?.price || 'N/A'}/month)
                                 </DialogDescription>
                             </div>
-                            <button
-                                onClick={() => setShowAutopayModal(false)}
-                                className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
-                            >
-                                <i className="ri-close-fill text-gray-400 text-xl"></i>
-                            </button>
                         </div>
                     </DialogHeader>
 
@@ -838,7 +872,7 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                                                     {method.nickname || `${method.cardNetwork} •••• ${method.lastFourDigits}`}
                                                 </p>
                                                 <p className="text-sm text-gray-400">
-                                                    {method.isDefault ? "Default payment method" : "Available for autopay"}
+                                                    {method.isDefault ? "Default payment method" : "Available for auto-renewal"}
                                                 </p>
                                             </div>
                                         </div>
@@ -863,7 +897,7 @@ export function UnifiedSubscriptionDashboard({ className, onRefresh, isRefreshin
                                     <i className="ri-bank-line text-gray-400 text-2xl"></i>
                                 </div>
                                 <h4 className="font-semibold text-lg mb-2 text-white">No payment methods</h4>
-                                <p className="text-gray-400 mb-6">Add a payment method to enable autopay</p>
+                                <p className="text-gray-400 mb-6">Add a payment method to enable auto-renewal</p>
                                 <button
                                     onClick={handleAddPaymentMethodDirect}
                                     className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 mx-auto"

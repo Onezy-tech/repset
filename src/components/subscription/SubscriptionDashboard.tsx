@@ -42,6 +42,17 @@ export function SubscriptionDashboard({ className }: SubscriptionDashboardProps)
 
     const cancelSubscriptionMutation = api.platform.subscription.cancelSubscription.useMutation();
 
+    const handleDownloadInvoice = async (invoiceId: string) => {
+        try {
+            // Open the invoice PDF URL directly in a new tab
+            const pdfUrl = `/api/invoices/pdf/${invoiceId}`;
+            window.open(pdfUrl, '_blank');
+        } catch (error) {
+            console.error('Failed to download invoice:', error);
+            toast.error("Failed to download invoice");
+        }
+    };
+
     const handleRefresh = async () => {
         setIsRefreshing(true);
         try {
@@ -310,7 +321,11 @@ export function SubscriptionDashboard({ className }: SubscriptionDashboardProps)
                                             <Badge variant="secondary" className="bg-green-100 text-green-800">
                                                 {payment.status}
                                             </Badge>
-                                            <Button variant="ghost" size="sm">
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => payment.invoiceId ? handleDownloadInvoice(payment.invoiceId) : toast.error("Invoice not available")}
+                                            >
                                                 <Download className="h-4 w-4" />
                                             </Button>
                                         </div>
