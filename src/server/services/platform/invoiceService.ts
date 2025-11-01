@@ -146,13 +146,62 @@ export class InvoiceService {
             // Check if invoice already exists for this payment
             const existingInvoice = await this.prisma.invoice.findUnique({
                 where: { paymentId: input.paymentId },
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                        },
+                    },
+                    payment: {
+                        select: {
+                            id: true,
+                            amount: true,
+                            currency: true,
+                            status: true,
+                            providerPaymentId: true,
+                            providerOrderId: true,
+                        },
+                    },
+                    gym: {
+                        select: {
+                            id: true,
+                            name: true,
+                        },
+                    },
+                    gymSubscription: {
+                        select: {
+                            id: true,
+                            plan: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                },
+                            },
+                        },
+                    },
+                    platformSubscription: {
+                        select: {
+                            id: true,
+                            plan: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                },
+                            },
+                        },
+                    },
+                },
             });
 
             if (existingInvoice) {
-                throw new TRPCError({
-                    code: "CONFLICT",
-                    message: "Invoice already exists for this payment",
+                logger.info("Invoice already exists for payment, returning existing invoice", {
+                    paymentId: input.paymentId,
+                    invoiceId: existingInvoice.id,
+                    invoiceNumber: existingInvoice.invoiceNumber,
                 });
+                return existingInvoice as InvoiceWithDetails;
             }
 
             // Generate invoice number
@@ -176,26 +225,62 @@ export class InvoiceService {
                 }
             }
 
-            // Create invoice
-            const invoice = await this.prisma.invoice.create({
-                data: {
-                    invoiceNumber,
-                    userId: input.userId,
-                    paymentId: input.paymentId,
-                    gymId: input.gymId,
-                    planScope: input.planScope,
-                    gymSubscriptionId: input.gymSubscriptionId,
-                    platformSubscriptionId: input.platformSubscriptionId,
-                    billingPeriodStart: input.billingPeriodStart,
-                    billingPeriodEnd: input.billingPeriodEnd,
-                    subtotal,
-                    discountAmount,
-                    taxAmount,
-                    totalAmount,
-                    status: InvoiceStatus.GENERATED,
-                    description,
-                    notes: input.notes,
+            // Create invoice with proper currency and fields based on plan scope
+            const invoiceData: any = {
+                invoiceNumber,
+                userId: input.userId,
+                paymentId: input.paymentId,
+                planScope: input.planScope,
+                billingPeriodStart: input.billingPeriodStart,
+                billingPeriodEnd: input.billingPeriodEnd,
+                subtotal,
+                discountAmount,
+                taxAmount,
+                totalAmount,
+                currency: payment.currency || "INR",
+                status: payment.status === PaymentStatus.CAPTURED ? InvoiceStatus.PAID : InvoiceStatus.GENERATED,
+                description,
+                notes: input.notes,
+                // Add Razorpay billing details to metadata
+                metadata: {
+                    razorpayOrderId: payment.providerOrderId,
+                    razorpayPaymentId: payment.providerPaymentId,
+                    razorpaySignature: payment.providerSignature,
+                    gatewayProvider: payment.gatewayProvider || "razorpay",
+                    paymentMethod: (payment.metadata && typeof payment.metadata === 'object' && !Array.isArray(payment.metadata))
+                        ? (payment.metadata as any)?.paymentMethod
+                        : undefined,
+                    originalAmount: payment.originalAmount || payment.amount,
+                    discountApplied: payment.discountAmount || 0,
+                    ...(input.planScope === PlanScope.PLATFORM && payment.platformSubscription ? {
+                        planName: payment.platformSubscription.plan.name,
+                        planPrice: payment.platformSubscription.plan.price,
+                        planDuration: payment.platformSubscription.plan.duration,
+                        subscriptionStartDate: payment.platformSubscription.startDate,
+                        subscriptionEndDate: payment.platformSubscription.currentPeriodEnd,
+                    } : {}),
+                    ...(input.planScope === PlanScope.GYM && payment.gymSubscription ? {
+                        planName: payment.gymSubscription.plan.name,
+                        gymName: payment.gymSubscription.plan.gym.name,
+                        planPrice: payment.gymSubscription.plan.price,
+                        planDuration: payment.gymSubscription.plan.durationDays,
+                    } : {}),
                 },
+            };
+
+            // Only set gym-related fields for GYM scope
+            if (input.planScope === PlanScope.GYM) {
+                invoiceData.gymId = input.gymId;
+                invoiceData.gymSubscriptionId = input.gymSubscriptionId;
+            }
+
+            // Only set platform subscription field for PLATFORM scope
+            if (input.planScope === PlanScope.PLATFORM) {
+                invoiceData.platformSubscriptionId = input.platformSubscriptionId;
+            }
+
+            const invoice = await this.prisma.invoice.create({
+                data: invoiceData,
                 include: {
                     user: {
                         select: {

@@ -41,7 +41,7 @@ export default function SubscriptionDashboardPage() {
     if (subscriptionLoading || multiGymLoading) {
         return (
             <div className="min-h-screen bg-gray-950">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+                <div className="max-w-7xl mx-auto">
                     <SubscriptionDashboardSkeleton />
                 </div>
             </div>
@@ -53,7 +53,7 @@ export default function SubscriptionDashboardPage() {
         const error = subscriptionError || multiGymError;
         return (
             <div className="min-h-screen bg-gray-950">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+                <div className="max-w-7xl mx-auto">
                     <div className="bg-red-900/20 border border-red-500/30 rounded-xl p-6">
                         <div className="flex items-center gap-3 mb-4">
                             <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
@@ -96,7 +96,7 @@ export default function SubscriptionDashboardPage() {
     if (!multiGymData?.data?.subscription) {
         return (
             <div className="min-h-screen bg-gray-950">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+                <div className="max-w-7xl mx-auto">
                     <div className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 p-8 text-center">
                         <div className="w-16 h-16 bg-red-500/20 rounded-xl flex items-center justify-center mx-auto mb-6">
                             <i className="ri-vip-crown-line text-red-400 text-2xl"></i>
@@ -130,7 +130,7 @@ export default function SubscriptionDashboardPage() {
     // Success state - render the unified dashboard with platform styling
     return (
         <div className="min-h-screen bg-gray-950">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+            <div className="max-w-7xl mx-auto">
                 <UnifiedSubscriptionDashboard onRefresh={handleRefresh} isRefreshing={isRefreshing} />
             </div>
         </div>

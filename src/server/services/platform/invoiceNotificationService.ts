@@ -70,12 +70,28 @@ export class InvoiceNotificationService {
                 logger.info("Invoice already exists for payment", {
                     paymentId: data.paymentId,
                     invoiceId: existingInvoice.id,
+                    invoiceNumber: existingInvoice.invoiceNumber,
+                    currentStatus: existingInvoice.status,
                 });
 
-                // Try to send email if not already sent
-                const emailSent = existingInvoice.status === 'GENERATED'
-                    ? await this.emailService.sendInvoiceEmail(existingInvoice.id)
-                    : true;
+                // Try to send email if not already sent (status is GENERATED)
+                let emailSent = existingInvoice.status !== 'GENERATED';
+
+                if (!emailSent) {
+                    try {
+                        emailSent = await this.emailService.sendInvoiceEmail(existingInvoice.id);
+                        logger.info("Email sent for existing invoice", {
+                            invoiceId: existingInvoice.id,
+                            emailSent,
+                        });
+                    } catch (emailError) {
+                        logger.error("Failed to send email for existing invoice", {
+                            error: emailError,
+                            invoiceId: existingInvoice.id,
+                        });
+                        emailSent = false;
+                    }
+                }
 
                 return {
                     invoice: existingInvoice,
@@ -231,6 +247,13 @@ export class InvoiceNotificationService {
      */
     async getInvoiceDetails(invoiceId: string): Promise<InvoiceWithDetails | null> {
         return this.invoiceService.getInvoiceById(invoiceId);
+    }
+
+    /**
+     * Get invoice details by payment ID
+     */
+    async getInvoiceByPaymentId(paymentId: string): Promise<InvoiceWithDetails | null> {
+        return this.invoiceService.getInvoiceByPaymentId(paymentId);
     }
 
     /**

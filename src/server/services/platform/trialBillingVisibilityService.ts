@@ -6,8 +6,7 @@
  * make early payments but don't see billing information until trial ends.
  */
 
-import { SubscriptionStatus, PaymentStatus, InvoiceStatus } from "@prisma/client";
-import { PrismaClient } from "@prisma/client";
+import { InvoiceStatus, PaymentStatus, PlanScope, PrismaClient, SubscriptionStatus } from "@prisma/client";
 import { logger } from "../../../lib/logger";
 
 export interface TrialBillingInfo {
@@ -89,7 +88,7 @@ export interface TrialPaymentConfirmation {
 }
 
 export class TrialBillingVisibilityService {
-  constructor(private prisma: PrismaClient) {}
+  constructor(private prisma: PrismaClient) { }
 
   /**
    * Get comprehensive trial billing information for admin dashboard
@@ -122,9 +121,9 @@ export class TrialBillingVisibilityService {
       }
 
       // Check if early payment was made
-      const earlyPayment = subscription.payments.find(p => 
-        p.status === 'CAPTURED' && 
-        subscription.trialEndDate && 
+      const earlyPayment = subscription.payments.find(p =>
+        p.status === 'CAPTURED' &&
+        subscription.trialEndDate &&
         p.createdAt <= subscription.trialEndDate
       );
 
@@ -143,12 +142,12 @@ export class TrialBillingVisibilityService {
       // Determine current billing cycle
       const now = new Date();
       let currentBillingCycle = null;
-      
+
       if (earlyPayment && subscription.trialEndDate) {
         // Early payment made - billing cycle starts from trial end
         const cycleEndDate = new Date(subscription.trialEndDate);
         cycleEndDate.setDate(cycleEndDate.getDate() + subscription.plan.duration);
-        
+
         currentBillingCycle = {
           startDate: subscription.trialEndDate,
           endDate: cycleEndDate,
@@ -185,7 +184,7 @@ export class TrialBillingVisibilityService {
       // Determine admin experience settings
       const hasEarlyPayment = !!earlyPayment;
       const isTrialActive = subscription.trialEndDate && now < subscription.trialEndDate;
-      
+
       let adminMessage = '';
       let actionRequired = undefined;
 
@@ -247,7 +246,7 @@ export class TrialBillingVisibilityService {
         }
       };
 
-      logger.info('Trial billing information prepared', { 
+      logger.info('Trial billing information prepared', {
         subscriptionId,
         hasEarlyPayment,
         isTrialActive,
@@ -279,7 +278,7 @@ export class TrialBillingVisibilityService {
       // Get subscription and payment details
       const subscription = await this.prisma.platformSubscription.findUnique({
         where: { id: subscriptionId },
-        include: { 
+        include: {
           plan: true,
           adminProfile: {
             include: { user: true }
@@ -302,7 +301,7 @@ export class TrialBillingVisibilityService {
       let subscriptionUpdated = false;
       if (paymentConfirmed && !subscription.nextBillingAt) {
         // Set next billing date to ensure billing visibility
-        const nextBillingDate = subscription.trialEndDate 
+        const nextBillingDate = subscription.trialEndDate
           ? new Date(subscription.trialEndDate.getTime() + (subscription.plan.duration * 24 * 60 * 60 * 1000))
           : new Date(Date.now() + (subscription.plan.duration * 24 * 60 * 60 * 1000));
 
@@ -316,66 +315,64 @@ export class TrialBillingVisibilityService {
         });
 
         subscriptionUpdated = true;
-        logger.info('Subscription updated with billing visibility', { 
+        logger.info('Subscription updated with billing visibility', {
           subscriptionId,
           nextBillingDate
         });
       }
 
-      // Step 3: Generate invoice immediately for admin visibility
+      // Step 3: Generate invoice immediately for admin visibility using proper service
       let invoiceGenerated = false;
       let invoiceId = undefined;
       let emailSent = false;
 
       try {
+        // Use the proper invoice notification service for consistent invoice generation
+        const { createInvoiceNotificationService } = await import('./invoiceNotificationService');
+        const invoiceService = createInvoiceNotificationService(this.prisma);
+
         // Check if invoice already exists for this payment
-        const existingInvoice = await this.prisma.invoice.findFirst({
-          where: { 
-            platformSubscriptionId: subscriptionId,
-            paymentId: paymentId
-          }
-        });
+        const existingInvoice = await invoiceService.getInvoiceByPaymentId(paymentId);
 
         if (!existingInvoice) {
-          // Generate invoice immediately
-          const invoice = await this.prisma.invoice.create({
-            data: {
-              invoiceNumber: `INV-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
-              userId: subscription.adminProfile.userId,
-              paymentId: paymentId,
-              planScope: 'PLATFORM',
-              platformSubscriptionId: subscriptionId,
-              subtotal: payment.finalAmount || payment.amount,
-              totalAmount: payment.finalAmount || payment.amount,
-              status: InvoiceStatus.PAID,
-              dueDate: new Date(Date.now() + (30 * 24 * 60 * 60 * 1000)), // 30 days from now
-              metadata: {
-                planName: subscription.plan.name,
-                billingPeriod: 'Trial Early Payment',
-                amount: payment.finalAmount || payment.amount,
-                paymentDate: payment.createdAt,
-                customerName: subscription.adminProfile.user.name,
-                customerEmail: subscription.adminProfile.user.email
-              }
-            }
+          // Calculate billing period for trial early payment
+          const billingPeriodStart = new Date();
+          const billingPeriodEnd = new Date(billingPeriodStart);
+          billingPeriodEnd.setDate(billingPeriodEnd.getDate() + subscription.plan.duration);
+
+          // Generate invoice using the proper service
+          const invoiceResult = await invoiceService.processSuccessfulPayment({
+            paymentId: paymentId,
+            userId: subscription.adminProfile.userId,
+            planScope: PlanScope.PLATFORM,
+            platformSubscriptionId: subscriptionId,
+            billingPeriodStart,
+            billingPeriodEnd,
+            isRenewal: false, // This is a trial early payment, not a renewal
           });
 
           invoiceGenerated = true;
-          invoiceId = invoice.id;
+          invoiceId = invoiceResult.invoice.id;
+          emailSent = invoiceResult.emailSent;
 
-          // TODO: Send invoice email
-          // For now, we'll mark as sent - implement actual email sending
-          emailSent = true;
-
-          logger.info('Invoice generated for early payment', {
+          logger.info('Invoice generated for early payment using proper service', {
             subscriptionId,
             paymentId,
-            invoiceId: invoice.id
+            invoiceId: invoiceResult.invoice.id,
+            invoiceNumber: invoiceResult.invoice.invoiceNumber,
+            emailSent
           });
         } else {
           invoiceGenerated = true;
           invoiceId = existingInvoice.id;
           emailSent = existingInvoice.status !== InvoiceStatus.GENERATED;
+
+          logger.info('Invoice already exists for early payment', {
+            subscriptionId,
+            paymentId,
+            invoiceId: existingInvoice.id,
+            invoiceNumber: existingInvoice.invoiceNumber
+          });
         }
 
       } catch (invoiceError) {
@@ -385,10 +382,12 @@ export class TrialBillingVisibilityService {
           error: invoiceError instanceof Error ? invoiceError.message : 'Unknown error'
         });
         // Don't fail the entire process if invoice generation fails
+        invoiceGenerated = false;
+        emailSent = false;
       }
 
       // Step 4: Prepare next billing information
-      const nextBillingDate = subscription.trialEndDate 
+      const nextBillingDate = subscription.trialEndDate
         ? new Date(subscription.trialEndDate.getTime() + (subscription.plan.duration * 24 * 60 * 60 * 1000))
         : new Date(Date.now() + (subscription.plan.duration * 24 * 60 * 60 * 1000));
 
@@ -407,7 +406,7 @@ export class TrialBillingVisibilityService {
           automatic: !!subscription.razorpaySubscriptionId,
           razorpaySubscriptionId: subscription.razorpaySubscriptionId || undefined
         },
-        adminMessage: paymentConfirmed 
+        adminMessage: paymentConfirmed
           ? `Payment confirmed! Your ${subscription.plan.name} subscription is secured. You can view your billing details and invoice in your dashboard immediately.`
           : 'Payment processing... Please check back shortly.'
       };
@@ -458,7 +457,7 @@ export class TrialBillingVisibilityService {
 
       // Get current subscription
       const subscription = await this.prisma.platformSubscription.findFirst({
-        where: { 
+        where: {
           adminProfileId,
           status: { not: 'CANCELLED' }
         },
@@ -518,8 +517,8 @@ export class TrialBillingVisibilityService {
         ...recentPayments.map(payment => ({
           type: 'PAYMENT' as const,
           title: `Payment ${payment.status.toLowerCase()}`,
-          description: payment.status === 'CAPTURED' 
-            ? 'Payment processed successfully' 
+          description: payment.status === 'CAPTURED'
+            ? 'Payment processed successfully'
             : `Payment ${payment.status.toLowerCase()}`,
           date: payment.createdAt,
           amount: payment.finalAmount || payment.amount,
@@ -573,5 +572,5 @@ export class TrialBillingVisibilityService {
   }
 }
 
-export const createTrialBillingVisibilityService = (prisma: PrismaClient) => 
+export const createTrialBillingVisibilityService = (prisma: PrismaClient) =>
   new TrialBillingVisibilityService(prisma);
