@@ -17,7 +17,6 @@ import {
   Briefcase,
   Building,
   Building2,
-  Calendar,
   CheckSquare,
   ChevronRight,
   CreditCard,
@@ -39,7 +38,6 @@ import {
   Zap
 } from "lucide-react";
 
-import { Trophy } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -364,94 +362,6 @@ export default function UnifiedSidebar({
               },
             ],
           },
-
-          {
-            label: "Class & Sessions",
-            items: [
-              {
-                href: `/${gymId}/admin/classes/management`,
-                label: "Class Management",
-                icon: Layers,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/admin/classes/schedule`,
-                label: "Class Schedule",
-                icon: Calendar,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/admin/classes/instructors`,
-                label: "Instructors",
-                icon: UserIcon,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/admin/classes/attendance`,
-                label: "Class Attendance",
-                icon: Users,
-                isComing: true,
-              },
-            ],
-          },
-          {
-            label: "Insights & Reporting",
-            items: [
-              {
-                href: `/${gymId}/admin/reports/engagement`,
-                label: "Engagement Reports",
-                icon: LineChart,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/admin/reports/financial`,
-                label: "Financial Reports",
-                icon: DollarSign,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/admin/reports/retention`,
-                label: "Member Retention",
-                icon: UserCog,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/admin/reports/multi-gym`,
-                label: "Multi-Gym Insights",
-                icon: Building2,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/admin/reports/custom-dashboards`,
-                label: "Custom Dashboards",
-                icon: Layers,
-                isComing: true,
-              },
-            ],
-          },
-          {
-            label: "Health & Fitness",
-            items: [
-              {
-                label: "Instructors",
-                icon: UserIcon,
-                isComing: true,
-                href: `/${gymId}/admin/fitness/instructors`,
-              },
-              {
-                href: `/${gymId}/admin/fitness/routines&exercises`,
-                label: "Routines & Exercises",
-                icon: HeartPulse,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/admin/fitness/diet&nutrition`,
-                label: "Diet & Nutrition",
-                icon: Scale,
-                isComing: true,
-              },
-            ],
-          },
           {
             label: "Subscription",
             items: [
@@ -490,12 +400,6 @@ export default function UnifiedSidebar({
                 icon: Headphones,
                 isComing: false,
               },
-              {
-                href: `/${gymId}/admin/support/ai-assistant`,
-                label: "AI  Assistant",
-                icon: Shield,
-                isComing: true,
-              },
             ],
           },
         ];
@@ -533,29 +437,6 @@ export default function UnifiedSidebar({
                 icon: Users,
                 isComing: false,
               },
-              {
-                href: `/${gymId}/staff/profile/training-plan`,
-                label: "Personal Training Plans",
-                icon: Layers,
-                isComing: true,
-              },
-            ],
-          },
-          {
-            label: "Tools & Scheduling",
-            items: [
-              {
-                href: `/${gymId}/staff/tools/scheduler`,
-                label: "Shift Scheduler",
-                icon: Calendar,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/staff/tools/checklists`,
-                label: "Operational Checklists",
-                icon: FileText,
-                isComing: true,
-              },
             ],
           },
           {
@@ -582,24 +463,6 @@ export default function UnifiedSidebar({
                 icon: LayoutDashboard,
                 isComing: false,
               },
-              {
-                href: `/${gymId}/member/me/goals`,
-                label: "Goals & Progress",
-                icon: LineChart,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/member/me/social`,
-                label: "Social Feed",
-                icon: Users,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/member/me/ai-coach`,
-                label: "AI Coach",
-                icon: UserCog,
-                isComing: true,
-              },
             ],
           },
           {
@@ -610,18 +473,6 @@ export default function UnifiedSidebar({
                 label: "My Measurements",
                 icon: Scale,
                 isComing: false,
-              },
-              {
-                href: `/${gymId}/member/me/classes`,
-                label: "Class Booking",
-                icon: Calendar,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/member/me/leaderboards`,
-                label: "Leaderboards",
-                icon: Trophy,
-                isComing: true,
               },
             ],
           },
@@ -639,18 +490,6 @@ export default function UnifiedSidebar({
                 label: "My Profile",
                 icon: Users,
                 isComing: false,
-              },
-              {
-                href: `/${gymId}/member/me/rewards`,
-                label: "Rewards & Challenges",
-                icon: Zap,
-                isComing: true,
-              },
-              {
-                href: `/${gymId}/member/me/mobile-links`,
-                label: "Mobile App Links",
-                icon: CreditCard,
-                isComing: true,
               },
             ],
           },

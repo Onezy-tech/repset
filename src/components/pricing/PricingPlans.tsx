@@ -12,20 +12,20 @@ export default function PricingPlans() {
         const essentialFeatures = {
             launch: [
                 "Member onboarding system",
+                "Up to 500 members",
                 "Attendance tracking",
                 "Payment collection",
                 "Email communication",
-                "Up to 100 members",
                 "Branded mobile app",
                 "Basic analytics"
             ],
             scale: [
                 "Everything in Launch",
+                "Multi-location (3 gyms)",
                 "1000 members per gym",
                 "AI member retention",
                 "Staff management",
                 "Advanced analytics",
-                "Multi-location (3 gyms)",
                 "WhatsApp integration",
             ],
             dominate: [
@@ -173,20 +173,6 @@ export default function PricingPlans() {
                             )}
                         </div>
                     ))}
-                </div>
-
-                {/* Bottom CTA */}
-                <div className="text-center mt-16">
-                    <p className="text-gray-400 mb-4">
-                        Need help choosing the right plan for your gym?
-                    </p>
-                    <a
-                        href="mailto:repset.onezy@gmail.com?subject=Plan Selection Help"
-                        className="inline-flex items-center text-red-400 hover:text-red-300 font-medium transition-colors"
-                    >
-                        Talk to our experts
-                        <i className="ri-arrow-right-line ml-2"></i>
-                    </a>
                 </div>
             </div>
         </section>
