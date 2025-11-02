@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - master
+      - production
+      - preview
   pull_request:
     branches:
       - master
+      - production
+      - preview
     types: [opened, synchronize, reopened]
 
 # Skip duplicate workflows
