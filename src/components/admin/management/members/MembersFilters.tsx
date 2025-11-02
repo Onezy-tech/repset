@@ -101,7 +101,7 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
     >
       {/* Top Bar */}
       <div className="p-4 sm:p-6">
-        <div className="flex flex-col lg:flex-row gap-4">
+        <div className="flex flex-col items-baseline lg:flex-row gap-4">
           {/* Global Search */}
           <div className="relative flex-1 max-w-md">
             <input
@@ -111,15 +111,6 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
               onChange={(e) => updateFilter('search', e.target.value)}
               className="w-full px-4 py-2.5 pl-11 bg-gray-800/50 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm"
             />
-            <i className="ri-search-line absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
-            {filters.search && (
-              <button
-                onClick={() => updateFilter('search', '')}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-white transition-colors duration-200"
-              >
-                <i className="ri-close-line"></i>
-              </button>
-            )}
           </div>
 
           {/* Quick Filters */}

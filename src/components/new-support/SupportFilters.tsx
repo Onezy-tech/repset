@@ -71,14 +71,10 @@ export default function SupportFilters({ filters, onFiltersChange }: SupportFilt
       <div className="absolute inset-0 bg-gradient-to-r from-gray-800/20 via-transparent to-gray-700/20 pointer-events-none" />
       
       <div className="relative z-10">
-        <div className="flex flex-col lg:flex-row gap-4">
+        <div className="flex flex-col items-baseline lg:flex-row gap-4">
           {/* Search */}
           <div className="flex-1">
             <div className="relative group">
-              <motion.i 
-                whileHover={{ scale: 1.1 }}
-                className="ri-search-line absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg group-hover:text-red-400 transition-colors"
-              ></motion.i>
               <input
                 type="text"
                 placeholder="Search by ticket title, creator name, or email..."
@@ -86,18 +82,6 @@ export default function SupportFilters({ filters, onFiltersChange }: SupportFilt
                 onChange={(e) => handleFilterChange('search', e.target.value)}
                 className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/50 transition-all hover:border-gray-600/50"
               />
-              {filters.search && (
-                <motion.button
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  onClick={() => handleFilterChange('search', '')}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
-                >
-                  <i className="ri-close-line"></i>
-                </motion.button>
-              )}
             </div>
           </div>
 

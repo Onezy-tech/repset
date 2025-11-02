@@ -196,7 +196,7 @@ export default function GymStaff({ gymId }: GymStaffProps) {
         className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6"
       >
         {/* Header */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+        <div className="flex flex-col lg:flex-row justify-between items-center lg:items-center gap-4 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
               <i className="ri-team-line text-purple-400"></i>
@@ -218,7 +218,7 @@ export default function GymStaff({ gymId }: GymStaffProps) {
               </p>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          <div className="flex flex-col items-baseline sm:flex-row gap-3 w-full lg:w-auto">
             {/* Search */}
             <div className="relative">
               <input
@@ -228,7 +228,6 @@ export default function GymStaff({ gymId }: GymStaffProps) {
                 onChange={(e) => handleSearchChange(e.target.value)}
                 className="w-full sm:w-64 px-4 py-2 pl-10 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm"
               />
-              <i className="ri-search-line absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
             </div>
             {/* Role Filter */}
             <select
@@ -466,7 +465,7 @@ export default function GymStaff({ gymId }: GymStaffProps) {
             onClearFilters={clearFilters}
             onInviteStaff={() => {
               // TODO: Implement invite staff functionality
-              }}
+            }}
           />
         )}
 
