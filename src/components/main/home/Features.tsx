@@ -1,7 +1,6 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import Link from "next/link";
 import { useRef } from "react";
 
 export default function Features() {
@@ -159,27 +158,6 @@ export default function Features() {
           ))}
         </div>
 
-        {/* Bottom CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className="text-center mt-12 sm:mt-16 lg:mt-20 px-4"
-        >
-          <Link href="#features">
-            <motion.div
-              whileHover={{
-                scale: 1.05,
-                boxShadow: "0 20px 40px rgba(239, 68, 68, 0.3)",
-              }}
-              whileTap={{ scale: 0.95 }}
-              className="inline-block bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-8 sm:px-10 py-3 sm:py-4 rounded-xl text-base sm:text-lg font-bold transition-all duration-300 shadow-xl whitespace-nowrap cursor-pointer"
-            >
-              Explore All Features
-              <i className="ri-arrow-right-line ml-2" />
-            </motion.div>
-          </Link>
-        </motion.div>
       </div>
     </section>
   );

@@ -48,9 +48,8 @@ export default function PlansFilters({
     return (
         <div className="bg-gray-900 rounded-2xl border border-gray-800 p-6 sticky top-0 z-50">
             {/* Search Bar */}
-            <div className="flex flex-col lg:flex-row gap-4 mb-6">
+            <div className="flex flex-col  items-baseline lg:flex-row gap-4 mb-6">
                 <div className="flex-1 relative">
-                    <i className="ri-search-line absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                     <input
                         type="text"
                         placeholder="Search plans by name..."
@@ -58,14 +57,6 @@ export default function PlansFilters({
                         onChange={(e) => onSearchChange(e.target.value)}
                         className="w-full bg-gray-800/50 border border-gray-700 text-white rounded-xl pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500"
                     />
-                    {searchQuery && (
-                        <button
-                            onClick={() => onSearchChange('')}
-                            className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
-                        >
-                            <i className="ri-close-line"></i>
-                        </button>
-                    )}
                 </div>
 
                 {/* View Mode Toggle */}
@@ -73,8 +64,8 @@ export default function PlansFilters({
                     <button
                         onClick={() => onViewModeChange('grid')}
                         className={`px-4 py-2 rounded-lg transition-all whitespace-nowrap ${viewMode === 'grid'
-                                ? 'bg-red-500 text-white'
-                                : 'text-gray-400 hover:text-white'
+                            ? 'bg-red-500 text-white'
+                            : 'text-gray-400 hover:text-white'
                             }`}
                     >
                         <i className="ri-grid-line mr-2"></i>
@@ -83,8 +74,8 @@ export default function PlansFilters({
                     <button
                         onClick={() => onViewModeChange('table')}
                         className={`px-4 py-2 rounded-lg transition-all whitespace-nowrap ${viewMode === 'table'
-                                ? 'bg-red-500 text-white'
-                                : 'text-gray-400 hover:text-white'
+                            ? 'bg-red-500 text-white'
+                            : 'text-gray-400 hover:text-white'
                             }`}
                     >
                         <i className="ri-list-check mr-2"></i>
