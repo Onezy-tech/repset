@@ -82,8 +82,27 @@ export default function PlansGrid({
             }
         }
 
+        // Apply active subscriptions filter
+        if (filters.hasActiveSubs) {
+            filtered = filtered.filter(plan =>
+                (plan as any).activeSubscriptions && (plan as any).activeSubscriptions > 0
+            );
+        }
+
+        // Apply status filter
+        if (filters.status && filters.status !== 'all') {
+            // For now, we'll assume all plans are active since we don't have a status field
+            // This can be enhanced when the status field is added to the plan data
+            if (filters.status === 'archived') {
+                filtered = []; // No archived plans for now
+            }
+        }
+
         // Apply sorting
         switch (sortBy) {
+            case 'popular':
+                filtered.sort((a, b) => ((b as any).activeSubscriptions || 0) - ((a as any).activeSubscriptions || 0));
+                break;
             case 'price-low':
                 filtered.sort((a, b) => a.price - b.price);
                 break;
@@ -93,11 +112,15 @@ export default function PlansGrid({
             case 'duration':
                 filtered.sort((a, b) => a.durationDays - b.durationDays);
                 break;
+            case 'revenue':
+                filtered.sort((a, b) => ((b as any).totalRevenue || 0) - ((a as any).totalRevenue || 0));
+                break;
             case 'newest':
                 filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
                 break;
             default:
-                // Keep original order for 'popular'
+                // Default to popular sorting
+                filtered.sort((a, b) => ((b as any).activeSubscriptions || 0) - ((a as any).activeSubscriptions || 0));
                 break;
         }
 
