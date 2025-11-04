@@ -8,9 +8,8 @@ on:
       - preview
   pull_request:
     branches:
-      - master
-      - production
-      - preview
+      - Production
+      - Preview
     types: [opened, synchronize, reopened]
 
 # Skip duplicate workflows

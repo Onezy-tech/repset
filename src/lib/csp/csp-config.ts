@@ -66,7 +66,7 @@ export const BASE_CSP_CONFIG: CSPConfig = {
         "https://maps.gstatic.com",
         "https://*.clerk.accounts.dev",
         "https://clerk.com",
-        "https://clerk.repset.onezy.in",
+        "https://clerk.repset.in",
         "https://challenges.cloudflare.com"
     ],
     'script-src-elem': [
@@ -76,7 +76,7 @@ export const BASE_CSP_CONFIG: CSPConfig = {
         "https://maps.gstatic.com",
         "https://*.clerk.accounts.dev",
         "https://clerk.com",
-        "https://clerk.repset.onezy.in",
+        "https://clerk.repset.in",
         "https://challenges.cloudflare.com"
     ],
     'style-src': [
@@ -100,7 +100,7 @@ export const BASE_CSP_CONFIG: CSPConfig = {
         "https://uploadthing.com",
         "https://*.uploadthing.com",
         "https://*.clerk.accounts.dev",
-        "https://clerk.repset.onezy.in"
+        "https://clerk.repset.in"
     ],
     'font-src': [
         "'self'",
@@ -117,7 +117,7 @@ export const BASE_CSP_CONFIG: CSPConfig = {
         "https://api.openai.com",
         "https://*.clerk.accounts.dev",
         "https://clerk.com",
-        "https://clerk.repset.onezy.in",
+        "https://clerk.repset.in",
         "https://clerk-telemetry.com",
         "https://api.razorpay.com",
         "https://checkout.razorpay.com",
@@ -135,7 +135,7 @@ export const BASE_CSP_CONFIG: CSPConfig = {
         "'self'",
         "https://maps.googleapis.com",
         "https://*.clerk.accounts.dev",
-        "https://clerk.repset.onezy.in",
+        "https://clerk.repset.in",
         "https://challenges.cloudflare.com"
     ],
     'worker-src': ["'self'", "blob:"],
