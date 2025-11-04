@@ -50,6 +50,7 @@ const nextConfig = {
   // Environment variables
   env: {
     NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+    NEXT_PUBLIC_CLERK_DOMAIN: process.env.NEXT_PUBLIC_CLERK_DOMAIN,
   },
 
   // TypeScript configuration
@@ -156,19 +157,19 @@ const nextConfig = {
             value: [
               "default-src 'self'",
               // Enhanced script-src for Razorpay with integrity checks and fallback handling
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://*.clerk.accounts.dev https://clerk.com https://clerk.repset.in https://challenges.cloudflare.com https://checkout.razorpay.com https://browser.sentry-cdn.com https://cdn.razorpay.com https://js.razorpay.com",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://*.clerk.accounts.dev https://clerk.com https://clerk.repset.in https://clerk.repset.onezy.in https://*.clerk.repset.onezy.in https://challenges.cloudflare.com https://checkout.razorpay.com https://browser.sentry-cdn.com https://cdn.razorpay.com https://js.razorpay.com",
               // Enhanced script-src-elem for Razorpay script loading and Vercel Live
-              "script-src-elem 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com https://*.clerk.accounts.dev https://clerk.com https://clerk.repset.in https://challenges.cloudflare.com https://checkout.razorpay.com https://browser.sentry-cdn.com https://cdn.razorpay.com https://js.razorpay.com https://vercel.live https://*.vercel.live",
+              "script-src-elem 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com https://*.clerk.accounts.dev https://clerk.com https://clerk.repset.in https://clerk.repset.onezy.in https://*.clerk.repset.onezy.in https://challenges.cloudflare.com https://checkout.razorpay.com https://browser.sentry-cdn.com https://cdn.razorpay.com https://js.razorpay.com https://vercel.live https://*.vercel.live",
               // Enhanced style-src for Razorpay checkout styling
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com https://cdn.jsdelivr.net https://checkout.razorpay.com https://cdn.razorpay.com",
               // Enhanced img-src for Razorpay logos, payment method icons, and UploadThing CDN
-              "img-src 'self' data: blob: https: https://maps.googleapis.com https://maps.gstatic.com https://static.exercisedb.dev https://images.unsplash.com https://utfs.io https://*.utfs.io https://uploadthing.com https://*.uploadthing.com https://*.clerk.accounts.dev https://clerk.repset.in https://cdn.razorpay.com https://checkout.razorpay.com https://*.razorpay.com",
+              "img-src 'self' data: blob: https: https://maps.googleapis.com https://maps.gstatic.com https://static.exercisedb.dev https://images.unsplash.com https://utfs.io https://*.utfs.io https://uploadthing.com https://*.uploadthing.com https://*.clerk.accounts.dev https://clerk.repset.in https://clerk.repset.onezy.in https://*.clerk.repset.onezy.in https://cdn.razorpay.com https://checkout.razorpay.com https://*.razorpay.com",
               // Enhanced font-src for Razorpay fonts
               "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://checkout.razorpay.com https://cdn.razorpay.com",
               // Enhanced connect-src for Razorpay API calls, UploadThing, analytics, and Vercel Live
-              "connect-src 'self' https://maps.googleapis.com https://maps.googleapis.com/maps/api/mapsjs/gen_204 https://maps.googleapis.com/maps/api/geocode/json https://maps.gstatic.com https://onezy-exercisedb.vercel.app https://api.openai.com https://*.clerk.accounts.dev https://clerk.com https://clerk.repset.in https://clerk-telemetry.com https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com https://analytics.razorpay.com https://cdn.razorpay.com https://sea1.ingest.uploadthing.com https://*.ingest.uploadthing.com https://api.uploadthing.com https://uploadthing.com https://vercel.live https://*.vercel.live wss: ws:",
+              "connect-src 'self' https://maps.googleapis.com https://maps.googleapis.com/maps/api/mapsjs/gen_204 https://maps.googleapis.com/maps/api/geocode/json https://maps.gstatic.com https://onezy-exercisedb.vercel.app https://api.openai.com https://*.clerk.accounts.dev https://clerk.com https://clerk.repset.in https://clerk.repset.onezy.in https://*.clerk.repset.onezy.in https://clerk-telemetry.com https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com https://analytics.razorpay.com https://cdn.razorpay.com https://sea1.ingest.uploadthing.com https://*.ingest.uploadthing.com https://api.uploadthing.com https://uploadthing.com https://vercel.live https://*.vercel.live wss: ws:",
               // Enhanced frame-src for Razorpay checkout iframe and 3DS authentication
-              "frame-src 'self' https://maps.googleapis.com https://*.clerk.accounts.dev https://clerk.repset.in https://challenges.cloudflare.com https://api.razorpay.com https://checkout.razorpay.com https://3ds.razorpay.com https://bank-redirects.razorpay.com",
+              "frame-src 'self' https://maps.googleapis.com https://*.clerk.accounts.dev https://clerk.repset.in https://clerk.repset.onezy.in https://*.clerk.repset.onezy.in https://challenges.cloudflare.com https://api.razorpay.com https://checkout.razorpay.com https://3ds.razorpay.com https://bank-redirects.razorpay.com",
               // Enhanced worker-src for Razorpay service workers
               "worker-src 'self' blob: https://checkout.razorpay.com",
               // Enhanced child-src for Razorpay payment flows
