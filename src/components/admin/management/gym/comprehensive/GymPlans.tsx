@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { useGymPlans } from "@/hooks/useGymPlans";
+import CreatePlanModal from "@/components/admin/dashboard/modals/CreatePlanModal";
+import PlansErrorBoundaryWrapper from "@/components/ui/error-boundaries/PlansErrorBoundary";
+import PlansEmptyState from "@/components/ui/error-states/PlansEmptyState";
+import PlansErrorDisplay from "@/components/ui/error-states/PlansErrorDisplay";
 import PlanCardSkeleton from "@/components/ui/skeletons/PlanCardSkeleton";
 import StatCardSkeleton from "@/components/ui/skeletons/StatCardSkeleton";
-import { ErrorDisplay } from "@/components/ui/error-states";
-import PlansEmptyState from "@/components/ui/error-states/PlansEmptyState";
-import GymComponentErrorBoundaryWrapper from "@/components/ui/error-boundaries/GymComponentErrorBoundary";
-import CreatePlanModal from "@/components/admin/dashboard/modals/CreatePlanModal";
+import { useErrorRecovery } from "@/hooks/useErrorRecovery";
+import { useGymPlans } from "@/hooks/useGymPlans";
+import { motion } from "framer-motion";
+import { useState } from "react";
 
 interface GymPlansProps {
   gymId: string;
@@ -17,6 +18,25 @@ interface GymPlansProps {
 export default function GymPlans({ gymId }: GymPlansProps) {
   const [sortBy, setSortBy] = useState("popular");
   const [createPlan, setCreatePlan] = useState(false);
+  const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create');
+  const [selectedPlanId, setSelectedPlanId] = useState<string | undefined>(undefined);
+
+  // Error recovery hook for additional error handling
+  const {
+    error: recoveryError,
+    handleError,
+    retry,
+    clearError,
+    executeWithRecovery
+  } = useErrorRecovery({
+    maxRetries: 3,
+    onError: (error: any, context?: string) => {
+      console.error(`GymPlans Error (${context}):`, error);
+    },
+    onRetrySuccess: () => {
+      console.log("GymPlans operation completed successfully after retry");
+    }
+  });
 
   const {
     data: sortedPlans,
@@ -55,12 +75,24 @@ export default function GymPlans({ gymId }: GymPlansProps) {
   const totalRevenue =
     sortedPlans?.reduce((sum, plan) => sum + plan.totalRevenue, 0) || 0;
 
+  // Enhanced error handling with retry mechanism
+  const handleRetryWithRecovery = async () => {
+    try {
+      await executeWithRecovery(async () => {
+        await refetch();
+      }, "GymPlans Refetch");
+    } catch (error) {
+      console.error("Failed to retry GymPlans:", error);
+    }
+  };
+
   // Error handling
   if (error) {
     return (
-      <GymComponentErrorBoundaryWrapper
+      <PlansErrorBoundaryWrapper
         componentName="GymPlans"
-        onRetry={refetch}
+        level="section"
+        onRetry={handleRetryWithRecovery}
       >
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -68,21 +100,24 @@ export default function GymPlans({ gymId }: GymPlansProps) {
           transition={{ duration: 0.6 }}
           className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6"
         >
-          <ErrorDisplay
-            title="Failed to Load Plans"
+          <PlansErrorDisplay
+            title="Failed to Load Gym Plans"
             error={error}
-            onRetry={refetch}
+            onRetry={handleRetryWithRecovery}
+            context="Gym Plans"
             showReload={true}
+            showContactSupport={true}
           />
         </motion.div>
-      </GymComponentErrorBoundaryWrapper>
+      </PlansErrorBoundaryWrapper>
     );
   }
 
   return (
-    <GymComponentErrorBoundaryWrapper
+    <PlansErrorBoundaryWrapper
       componentName="GymPlans"
-      onRetry={refetch}
+      level="section"
+      onRetry={handleRetryWithRecovery}
     >
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -101,9 +136,8 @@ export default function GymPlans({ gymId }: GymPlansProps) {
               <p className="text-gray-400 text-sm">
                 {isLoading
                   ? "Loading..."
-                  : `${
-                      sortedPlans?.length || 0
-                    } plans • ${totalActiveSubscriptions} active subscriptions`}
+                  : `${sortedPlans?.length || 0
+                  } plans • ${totalActiveSubscriptions} active subscriptions`}
               </p>
             </div>
           </div>
@@ -124,6 +158,8 @@ export default function GymPlans({ gymId }: GymPlansProps) {
               whileTap={{ scale: 0.95 }}
               className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 text-sm whitespace-nowrap"
               onClick={() => {
+                setSelectedPlanId(undefined);
+                setModalMode('create');
                 setCreatePlan(true);
               }}
             >
@@ -219,11 +255,10 @@ export default function GymPlans({ gymId }: GymPlansProps) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className={`relative bg-gray-800/30 rounded-2xl p-6 border transition-all duration-200 group hover:bg-gray-800/50 ${
-                  plan.isPopular
-                    ? "border-yellow-500/50 ring-2 ring-yellow-500/20"
-                    : "border-gray-700/50 hover:border-gray-600/50"
-                }`}
+                className={`relative bg-gray-800/30 rounded-2xl p-6 border transition-all duration-200 group hover:bg-gray-800/50 ${plan.isPopular
+                  ? "border-yellow-500/50 ring-2 ring-yellow-500/20"
+                  : "border-gray-700/50 hover:border-gray-600/50"
+                  }`}
               >
                 {/* Popular Badge */}
                 {plan.isPopular && (
@@ -306,11 +341,25 @@ export default function GymPlans({ gymId }: GymPlansProps) {
                     Created {formatDate(plan.createdAt)}
                   </div>
                   <div className="flex gap-2">
-                    <button className="px-3 py-1.5 bg-gray-700/50 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 text-xs">
+                    <button
+                      onClick={() => {
+                        setSelectedPlanId(plan.id);
+                        setModalMode('edit');
+                        setCreatePlan(true);
+                      }}
+                      className="px-3 py-1.5 bg-gray-700/50 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 text-xs"
+                    >
                       <i className="ri-edit-line mr-1"></i>
                       Edit
                     </button>
-                    <button className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-all duration-200 text-xs">
+                    <button
+                      onClick={() => {
+                        setSelectedPlanId(plan.id);
+                        setModalMode('view');
+                        setCreatePlan(true);
+                      }}
+                      className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-all duration-200 text-xs"
+                    >
                       <i className="ri-eye-line mr-1"></i>
                       View
                     </button>
@@ -323,8 +372,10 @@ export default function GymPlans({ gymId }: GymPlansProps) {
             <div className="col-span-full">
               <PlansEmptyState
                 onCreatePlan={() => {
-                  // TODO: Implement create plan functionality
-                  }}
+                  setSelectedPlanId(undefined);
+                  setModalMode('create');
+                  setCreatePlan(true);
+                }}
               />
             </div>
           )}
@@ -333,9 +384,25 @@ export default function GymPlans({ gymId }: GymPlansProps) {
       <CreatePlanModal
         isOpen={createPlan}
         onClose={() => {
-          setCreatePlan(!createPlan);
+          setCreatePlan(false);
+          setSelectedPlanId(undefined);
+          setModalMode('create');
+        }}
+        mode={modalMode}
+        planId={selectedPlanId}
+        onPlanCreated={() => {
+          refetch();
+          setCreatePlan(false);
+          setSelectedPlanId(undefined);
+          setModalMode('create');
+        }}
+        onPlanUpdated={() => {
+          refetch();
+          setCreatePlan(false);
+          setSelectedPlanId(undefined);
+          setModalMode('create');
         }}
       />
-    </GymComponentErrorBoundaryWrapper>
+    </PlansErrorBoundaryWrapper>
   );
 }
