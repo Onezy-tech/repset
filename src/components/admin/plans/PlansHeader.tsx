@@ -1,8 +1,9 @@
 'use client';
 
+import { StatsGrid } from '@/components/admin/dashboard/stats/StatsGrid';
 import { api } from '@/trpc';
+import { calculatePlanStatistics } from '@/utils/planStatistics';
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
 
 interface PlansHeaderProps {
     onCreatePlan: () => void;
@@ -10,35 +11,15 @@ interface PlansHeaderProps {
 }
 
 export default function PlansHeader({ onCreatePlan, gymId }: PlansHeaderProps) {
-    const [kpis, setKpis] = useState({
-        totalPlans: 0,
-        activeSubscriptions: 0,
-        mrr: 0,
-        loading: true
-    });
-
-    const { data: plansData } = api.gym.plans.getAll.useQuery(gymId, {
+    const { data: plansData, isLoading, error } = api.gym.plans.getAll.useQuery(gymId, {
         enabled: !!gymId,
     });
 
     // TODO: Add gym data API call when needed
     const gymData = { name: 'Current Gym' };
 
-    useEffect(() => {
-        if (plansData) {
-            // Calculate KPIs from actual data
-            const plans = plansData.plans || [];
-            const totalPlans = plans.length;
-
-            // Mock data for subscriptions and MRR - you can replace with actual API calls
-            setKpis({
-                totalPlans,
-                activeSubscriptions: 145, // Replace with actual subscription count
-                mrr: 387500, // Replace with actual MRR calculation
-                loading: false
-            });
-        }
-    }, [plansData]);
+    // Calculate statistics from plans data
+    const statistics = plansData?.plans ? calculatePlanStatistics(plansData.plans) : null;
 
     return (
         <motion.div
@@ -47,71 +28,42 @@ export default function PlansHeader({ onCreatePlan, gymId }: PlansHeaderProps) {
             className="space-y-6"
         >
             {/* Header */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-black text-white mb-2">Plans</h1>
-                    <p className="text-gray-400">Manage subscription plans and pricing for your gym</p>
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center">
+                        <i className="ri-vip-crown-line text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h1 className="text-xl font-bold text-white">Membership Plans</h1>
+                        <p className="text-gray-400 text-sm">
+                            {statistics
+                                ? `${statistics.totalPlans} plans • ${statistics.activeSubscriptions} active subscriptions`
+                                : 'Manage subscription plans and pricing for your gym'
+                            }
+                        </p>
+                    </div>
                 </div>
                 <div className="flex items-center gap-3">
                     <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
                         onClick={onCreatePlan}
-                        className="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl font-medium transition-colors flex items-center gap-2 whitespace-nowrap"
+                        className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 text-sm whitespace-nowrap"
                     >
-                        <i className="ri-add-line text-lg"></i>
+                        <i className="ri-add-line mr-2"></i>
                         Create Plan
                     </motion.button>
                 </div>
             </div>
 
-            {/* Gym Info & KPIs */}
-            <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-800/50 p-6">
-                <div className="flex flex-col lg:flex-row lg:items-center gap-6">
-                    <div className="flex-1">
-                        <label className="block text-sm font-medium text-gray-400 mb-2">Active Gym Location</label>
-                        <div className="bg-gray-800/50 border border-gray-700 text-white rounded-xl px-4 py-2.5">
-                            {gymData?.name || 'Loading...'}
-                        </div>
-                    </div>
 
-                    {/* KPIs */}
-                    <div className="flex-1">
-                        <div className="grid grid-cols-3 gap-6">
-                            <div className="text-center">
-                                <div className="text-2xl font-bold text-white">
-                                    {kpis.loading ? (
-                                        <div className="h-8 bg-gray-800 rounded animate-pulse"></div>
-                                    ) : (
-                                        kpis.totalPlans
-                                    )}
-                                </div>
-                                <div className="text-sm text-gray-400">Total Plans</div>
-                            </div>
-                            <div className="text-center">
-                                <div className="text-2xl font-bold text-green-400">
-                                    {kpis.loading ? (
-                                        <div className="h-8 bg-gray-800 rounded animate-pulse"></div>
-                                    ) : (
-                                        kpis.activeSubscriptions
-                                    )}
-                                </div>
-                                <div className="text-sm text-gray-400">Active Subs</div>
-                            </div>
-                            <div className="text-center">
-                                <div className="text-2xl font-bold text-blue-400">
-                                    {kpis.loading ? (
-                                        <div className="h-8 bg-gray-800 rounded animate-pulse"></div>
-                                    ) : (
-                                        `₹${(kpis.mrr / 1000).toFixed(0)}K`
-                                    )}
-                                </div>
-                                <div className="text-sm text-gray-400">Monthly Revenue</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+
+            {/* Statistics Dashboard */}
+            <StatsGrid
+                statistics={statistics}
+                isLoading={isLoading}
+                error={error?.message || null}
+            />
         </motion.div>
     );
 }
