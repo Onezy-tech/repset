@@ -1,6 +1,6 @@
 # RepSet - Modern Gym Management Platform
 
-A comprehensive, full-stack gym management platform built with Next.js 14, TypeScript, Prisma, tRPC, and Clerk authentication.
+A comprehensive, full-stack gym management platform built with Next.js, TypeScript, Prisma, tRPC, and Clerk authentication.
 
 ## 🏋️ Platform Overview
 
@@ -8,7 +8,7 @@ RepSet is a multi-tenant gym management system that allows gym owners to manage 
 
 ## 🚀 Tech Stack
 
-- **Frontend**: Next.js 14, React 18, TypeScript
+- **Frontend**: Next.js 15, React 18, TypeScript
 - **Backend**: tRPC, Prisma ORM, PostgreSQL
 - **Authentication**: Clerk
 - **Payments**: Razorpay integration
