@@ -162,7 +162,7 @@ const nextConfig = {
               // Enhanced style-src for Razorpay checkout styling
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com https://cdn.jsdelivr.net https://checkout.razorpay.com https://cdn.razorpay.com",
               // Enhanced img-src for Razorpay logos, payment method icons, and UploadThing CDN
-              "img-src 'self' data: blob: https: https://maps.googleapis.com https://maps.gstatic.com https://static.exercisedb.dev https://images.unsplash.com https://utfs.io https://*.utfs.io https://uploadthing.com https://*.uploadthing.com https://*.clerk.accounts.dev https://clerk.repset.onezy.in https://cdn.razorpay.com https://checkout.razorpay.com https://*.razorpay.com",
+              "img-src 'self' data: blob: https: https://maps.googleapis.com https://maps.gstatic.com https://static.exercisedb.dev https://images.unsplash.com https://utfs.io https://*.utfs.io https://uploadthing.com https://*.uploadthing.com https://*.clerk.accounts.dev https://clerk.repset.in https://cdn.razorpay.com https://checkout.razorpay.com https://*.razorpay.com",
               // Enhanced font-src for Razorpay fonts
               "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://checkout.razorpay.com https://cdn.razorpay.com",
               // Enhanced connect-src for Razorpay API calls, UploadThing, analytics, and Vercel Live
