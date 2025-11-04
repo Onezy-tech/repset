@@ -2,7 +2,6 @@
 
 import CreatePlanModal from '@/components/admin/dashboard/modals/CreatePlanModal';
 import BulkActionsBar from '@/components/admin/plans/BulkActionsBar';
-import PlanDetailDrawer from '@/components/admin/plans/PlanDetailDrawer';
 import PlansFilters from '@/components/admin/plans/PlansFilters';
 import PlansGrid from '@/components/admin/plans/PlansGrid';
 import PlansHeader from '@/components/admin/plans/PlansHeader';
@@ -237,8 +236,11 @@ function PlansContent({ gymId }: { gymId: string | undefined }) {
                   sortBy={sortBy}
                   selectedPlans={selectedPlans}
                   onSelectionChange={setSelectedPlans}
-                  onPlanSelect={setSelectedPlanId}
+                  onPlanSelect={handleViewPlan}
+                  onPlanEdit={handleEditPlan}
                   gymId={gymId}
+                  error={error}
+                  onRetry={handleRetryWithRecovery}
                 />
               )}
             </motion.div>
@@ -253,13 +255,6 @@ function PlansContent({ gymId }: { gymId: string | undefined }) {
           planId={selectedPlanId || undefined}
           onPlanCreated={handlePlanCreated}
           onPlanUpdated={handlePlanUpdated}
-        />
-
-        <PlanDetailDrawer
-          planId={selectedPlanId}
-          isOpen={selectedPlanId !== null}
-          onClose={() => setSelectedPlanId(null)}
-          gymId={gymId}
         />
       </motion.div>
     </GymComponentErrorBoundaryWrapper>

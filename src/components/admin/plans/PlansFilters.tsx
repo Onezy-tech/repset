@@ -48,9 +48,8 @@ export default function PlansFilters({
     return (
         <div>
             {/* Search Bar */}
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <div className="flex flex-col items-baseline sm:flex-row gap-3 sm:gap-4 mb-4 sm:mb-6">
                 <div className="flex-1 relative">
-                    <i className="ri-search-line absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm sm:text-base"></i>
                     <input
                         type="text"
                         placeholder="Search plans by name..."
@@ -161,49 +160,6 @@ export default function PlansFilters({
                         <span className="text-xs sm:text-sm text-gray-300">Has Active Subs</span>
                     </label>
                 </div>
-            </div>
-
-            {/* Quick Actions */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-                <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-                    <button
-                        onClick={() => onSortChange('popular')}
-                        className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg transition-all duration-200 text-xs sm:text-sm whitespace-nowrap ${sortBy === 'popular'
-                            ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                            : 'bg-gray-800/30 border border-gray-700/50 text-gray-300 hover:bg-gray-800/50'
-                            }`}
-                    >
-                        Popular Plans
-                    </button>
-                    <button
-                        onClick={() => updateFilter('duration', '30')}
-                        className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg transition-all duration-200 text-xs sm:text-sm whitespace-nowrap ${filters.duration === '30'
-                            ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                            : 'bg-gray-800/30 border border-gray-700/50 text-gray-300 hover:bg-gray-800/50'
-                            }`}
-                    >
-                        Monthly Plans
-                    </button>
-                    <button
-                        onClick={() => updateFilter('priceRange', '5000+')}
-                        className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg transition-all duration-200 text-xs sm:text-sm whitespace-nowrap ${filters.priceRange === '5000+'
-                            ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                            : 'bg-gray-800/30 border border-gray-700/50 text-gray-300 hover:bg-gray-800/50'
-                            }`}
-                    >
-                        Premium Plans
-                    </button>
-                </div>
-
-                {hasActiveFilters && (
-                    <button
-                        onClick={clearFilters}
-                        className="text-red-400 hover:text-red-300 text-xs sm:text-sm font-medium flex items-center gap-1 whitespace-nowrap transition-colors duration-200 self-end sm:self-auto"
-                    >
-                        <i className="ri-close-line"></i>
-                        Clear Filters
-                    </button>
-                )}
             </div>
         </div>
     );
