@@ -1,23 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import ConfirmationDialog from "@/components/ui/dialogs/ConfirmationDialog";
+import { ErrorDisplay } from "@/components/ui/error-states";
+import PaymentsEmptyState from "@/components/ui/error-states/PaymentsEmptyState";
+import PaymentRowSkeleton from "@/components/ui/skeletons/PaymentRowSkeleton";
+import StatCardSkeleton from "@/components/ui/skeletons/StatCardSkeleton";
+import { ToastContainer } from "@/components/ui/toast";
+import { useGymCacheInvalidation } from "@/hooks/useGymCacheInvalidation";
 import {
+  PaymentFilters,
   useGymPayments,
   useGymPaymentStats,
   useProcessRefund,
-  PaymentFilters,
 } from "@/hooks/useGymPayments";
-import PaymentRowSkeleton from "@/components/ui/skeletons/PaymentRowSkeleton";
-import StatCardSkeleton from "@/components/ui/skeletons/StatCardSkeleton";
-import { ErrorDisplay } from "@/components/ui/error-states";
-import PaymentsEmptyState from "@/components/ui/error-states/PaymentsEmptyState";
-import ConfirmationDialog from "@/components/ui/dialogs/ConfirmationDialog";
-import { PaymentStatus } from "@prisma/client";
-import { useGymCacheInvalidation } from "@/hooks/useGymCacheInvalidation";
 import { usePaymentRealTimeUpdates } from "@/hooks/usePaymentRealTimeUpdates";
 import { useToast } from "@/hooks/useToast";
-import { ToastContainer } from "@/components/ui/toast";
+import { PaymentStatus } from "@prisma/client";
+import { motion } from "framer-motion";
+import { useState } from "react";
 
 /* Small UI helpers */
 const Chip = ({
@@ -113,7 +113,7 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
 
   const processRefundMutation = useProcessRefund(gymId);
   const { invalidatePaymentData } = useGymCacheInvalidation();
-  
+
   // Set up real-time updates for payment data
   const { refetchNow, forceRefetch } = usePaymentRealTimeUpdates({
     gymId,
@@ -133,25 +133,25 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
     s === "CAPTURED"
       ? "bg-green-500/15 text-green-400 ring-green-500/25"
       : s === "PENDING" || s === "AUTHORIZED"
-      ? "bg-yellow-500/15 text-yellow-300 ring-yellow-500/25"
-      : s === "FAILED"
-      ? "bg-red-500/15 text-red-400 ring-red-500/25"
-      : s === "REFUNDED"
-      ? "bg-purple-500/15 text-purple-300 ring-purple-500/25"
-      : "bg-gray-500/15 text-gray-300 ring-gray-500/25";
+        ? "bg-yellow-500/15 text-yellow-300 ring-yellow-500/25"
+        : s === "FAILED"
+          ? "bg-red-500/15 text-red-400 ring-red-500/25"
+          : s === "REFUNDED"
+            ? "bg-purple-500/15 text-purple-300 ring-purple-500/25"
+            : "bg-gray-500/15 text-gray-300 ring-gray-500/25";
 
   const getStatusLabel = (s: PaymentStatus) =>
     s === "CAPTURED"
       ? "Successful"
       : s === "PENDING"
-      ? "Pending"
-      : s === "AUTHORIZED"
-      ? "Authorized"
-      : s === "FAILED"
-      ? "Failed"
-      : s === "REFUNDED"
-      ? "Refunded"
-      : s;
+        ? "Pending"
+        : s === "AUTHORIZED"
+          ? "Authorized"
+          : s === "FAILED"
+            ? "Failed"
+            : s === "REFUNDED"
+              ? "Refunded"
+              : s;
 
   const getPaymentMethod = (p: Payment) => {
     const id = p.providerOrderId?.toLowerCase() || "";
@@ -165,19 +165,19 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
     m === "card"
       ? "ri-bank-card-line"
       : m === "upi"
-      ? "ri-smartphone-line"
-      : m === "bank_transfer"
-      ? "ri-bank-line"
-      : "ri-wallet-line";
+        ? "ri-smartphone-line"
+        : m === "bank_transfer"
+          ? "ri-bank-line"
+          : "ri-wallet-line";
 
   const methodLabel = (m: string) =>
     m === "card"
       ? "Credit/Debit Card"
       : m === "upi"
-      ? "UPI"
-      : m === "bank_transfer"
-      ? "Bank Transfer"
-      : m;
+        ? "UPI"
+        : m === "bank_transfer"
+          ? "Bank Transfer"
+          : m;
 
   const formatAmount = (n: number) => `₹${n.toLocaleString()}`;
   const formatDateTime = (d: string) =>
@@ -276,9 +276,8 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
               <p className="text-xs text-gray-400">
                 {paymentsLoading
                   ? "Loading…"
-                  : `${payments.length}${
-                      pagination ? ` of ${pagination.total}` : ""
-                    } transactions`}
+                  : `${payments.length}${pagination ? ` of ${pagination.total}` : ""
+                  } transactions`}
               </p>
               {paymentsData && !paymentsLoading && (
                 <div className="flex items-center gap-1 text-xs text-green-400">
@@ -326,14 +325,6 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
               <option value="bank_transfer">Bank Transfer</option>
               <option value="cash">Cash</option>
             </select>
-            <button
-              onClick={refetchNow}
-              disabled={paymentsLoading}
-              className="px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-gray-300 hover:text-white hover:bg-gray-700/50 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Refresh payment data"
-            >
-              <i className={`ri-refresh-line ${paymentsLoading ? 'animate-spin' : ''}`} />
-            </button>
           </div>
         </div>
       </div>
@@ -503,15 +494,14 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
                   <div>
                     <div className="text-xs text-gray-400">Amount</div>
                     <div
-                      className={`text-lg font-extrabold ${
-                        p.status === "CAPTURED"
+                      className={`text-lg font-extrabold ${p.status === "CAPTURED"
                           ? "text-green-400"
                           : p.status === "REFUNDED"
-                          ? "text-purple-300"
-                          : p.status === "FAILED"
-                          ? "text-red-400"
-                          : "text-yellow-300"
-                      }`}
+                            ? "text-purple-300"
+                            : p.status === "FAILED"
+                              ? "text-red-400"
+                              : "text-yellow-300"
+                        }`}
                     >
                       {formatAmount(p.amount)}
                     </div>

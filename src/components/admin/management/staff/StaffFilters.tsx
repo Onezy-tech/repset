@@ -87,7 +87,7 @@ export default function StaffFilters({
       className="bg-gray-900/80 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6 sticky top-4 z-30 shadow-lg"
     >
       {/* Search */}
-      <div className="flex flex-col lg:flex-row gap-4 mb-4">
+      <div className="flex flex-col items-baseline lg:flex-row gap-4 mb-4">
         <div className="relative flex-1">
           <input
             type="text"
@@ -96,15 +96,6 @@ export default function StaffFilters({
             onChange={(e) => onSearchChange(e.target.value)}
             className="w-full px-4 py-3 pl-12 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
           />
-          <i className="ri-search-line absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
-          {searchTerm && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-white bg-gray-700 hover:bg-gray-600 rounded-full transition-all duration-200"
-            >
-              <i className="ri-close-line text-sm"></i>
-            </button>
-          )}
         </div>
 
         {activeFiltersCount > 0 && (

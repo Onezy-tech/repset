@@ -3,8 +3,9 @@ name: CI/CD pipeline
 on:
   push:
     branches:
-      - Production
-      - Preview
+      - master
+      - production
+      - preview
   pull_request:
     branches:
       - Production

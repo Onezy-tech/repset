@@ -59,8 +59,6 @@ export default function Home() {
 
         <Features />
 
-        <Benefits />
-
         <Pricing />
 
         <About />
