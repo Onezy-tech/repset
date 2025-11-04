@@ -3,10 +3,12 @@ name: CI/CD pipeline
 on:
   push:
     branches:
-      - master
+      - Production
+      - Preview
   pull_request:
     branches:
-      - master
+      - Production
+      - Preview
     types: [opened, synchronize, reopened]
 
 # Skip duplicate workflows
