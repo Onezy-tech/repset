@@ -323,6 +323,18 @@ export const gymMembersRouter = router({
           const totalDiscountAmount = members.reduce((sum, m) => sum + (m.discountAmount || 0), 0);
           const averageDiscount = membersWithDiscounts > 0 ? totalDiscountAmount / membersWithDiscounts : 0;
 
+          // Query member statistics (this month)
+          const queriesThisMonth = await ctx.prisma.memberInvite.count({
+            where: {
+              gymId: input.gymId,
+              inviteStatus: "QUERIED",
+              createdAt: {
+                gte: monthStart,
+                lte: monthEnd,
+              },
+            },
+          });
+
           return {
             success: true,
             data: {
@@ -344,6 +356,7 @@ export const gymMembersRouter = router({
               expiredInvites,
               membersWithDiscounts,
               averageDiscount,
+              queriesThisMonth,
             },
           };
         },

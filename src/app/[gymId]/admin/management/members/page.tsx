@@ -8,11 +8,12 @@ import { api } from '@/trpc';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { PermissionLevel } from '@prisma/client';
+import QueryMemberModal from '@/components/admin/dashboard/modals/QueryMemberModal';
 
 export default function MembersPage() {
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [showQueryModal, setShowQueryModal] = useState(false);
   const params = useParams();
   const gymId = params?.gymId as string;
 
@@ -82,6 +83,15 @@ export default function MembersPage() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
+                onClick={() => setShowQueryModal(true)}
+                className="px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+              >
+                <i className="ri-question-line mr-2"></i>
+                Add Query
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setShowInviteModal(true)}
                 className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
               >
@@ -96,7 +106,7 @@ export default function MembersPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
           >
             {/* Stats Error Handling */}
             {statsError && (
@@ -303,6 +313,34 @@ export default function MembersPage() {
                 <div className="text-gray-500 text-sm">invites</div>
               </div>
             </div>
+
+            {/* Queries This Month */}
+            <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-orange-500/20 rounded-xl flex items-center justify-center">
+                  <i className="ri-question-line text-2xl text-orange-400"></i>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-white">
+                    {statsLoading ? (
+                      <div className="w-12 h-8 bg-gray-700 rounded animate-pulse"></div>
+                    ) : statsError ? (
+                      <span className="text-red-400 text-lg">--</span>
+                    ) : (
+                      memberStats?.data?.queriesThisMonth || 0
+                    )}
+                  </div>
+                  <div className="text-gray-400 text-sm">Queries This Month</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="text-gray-400 text-sm">
+                  <i className="ri-calendar-line"></i>
+                  Member inquiries
+                </div>
+                <div className="text-gray-500 text-sm">tracked</div>
+              </div>
+            </div>
           </motion.div>
 
           {/* Main Content */}
@@ -339,6 +377,13 @@ export default function MembersPage() {
         <InviteMemberModal
           isOpen={showInviteModal}
           onClose={() => setShowInviteModal(false)}
+          onSuccess={handleInviteSuccess}
+        />
+
+        {/* Query Member Modal */}
+        <QueryMemberModal
+          isOpen={showQueryModal}
+          onClose={() => setShowQueryModal(false)}
           onSuccess={handleInviteSuccess}
         />
       </div>

@@ -11,6 +11,7 @@ import { GymRole } from "@/types/types";
 import { protectedProcedure, router } from "../../../trpc";
 import {
   createMemberInviteInput,
+  createQueryMemberInput,
   deleteMemberInviteInput,
   getMemberInvitesInput,
 } from "../gymSchema";
@@ -126,6 +127,75 @@ export const memberInvitesRouter = router({
         },
         {
           operationName: "deleteMemberInvite",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
+        }
+      );
+    }),
+
+  // Create a query member (for tracking inquiries)
+  createQueryMember: protectedProcedure
+    .input(createQueryMemberInput)
+    .mutation(async ({ ctx, input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "createQueryMember" }
+            });
+          }
+
+          // Create a member invite with QUERIED status
+          const queryMember = await ctx.prisma.memberInvite.create({
+            data: {
+              gymId: input.gymId,
+              name: input.name,
+              email: input.email,
+              phone: input.phone,
+              role: "MEMBER",
+              planId: "", // No plan for query members
+              inviteStatus: "QUERIED",
+              invitedByAdminProfileId: input.invitedByAdminProfileId,
+            },
+            include: {
+              gym: true,
+              invitedByAdminProfile: {
+                include: {
+                  user: true,
+                },
+              },
+            },
+          });
+
+          // Send WhatsApp and Email notifications
+          try {
+            const { whatsappInvitationService } = await import('@/server/services/whatsapp/invitationService');
+            const { getEmailNotificationService } = await import('@/server/services/email/emailNotificationService');
+            const emailNotificationService = getEmailNotificationService();
+
+            // Send WhatsApp message (non-blocking)
+            whatsappInvitationService.sendQueryMemberMessage({
+              queryMemberId: queryMember.id,
+            }).catch((error: any) => {
+              console.error('Failed to send query member WhatsApp:', error);
+            });
+
+            // Send Email (non-blocking)
+            emailNotificationService.sendQueryMemberEmail({
+              queryMemberId: queryMember.id,
+            }).catch((error: any) => {
+              console.error('Failed to send query member email:', error);
+            });
+          } catch (error) {
+            console.error('Error sending query member notifications:', error);
+            // Don't fail the request if notifications fail
+          }
+
+          return createApiResponse(queryMember, "Query member added successfully. Thank you message sent!");
+        },
+        {
+          operationName: "createQueryMember",
           userId: ctx.user?.id,
           requestId: ctx.requestId,
         }
