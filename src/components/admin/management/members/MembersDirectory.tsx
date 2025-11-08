@@ -53,7 +53,7 @@ interface Member {
   hasDiscount: boolean;
 
   // New invite fields
-  inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct';
+  inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct' | 'queried';
   inviteDate?: string | Date;
   inviteAcceptedDate?: string | Date;
 
@@ -192,7 +192,7 @@ export default function MembersDirectory({
           const originalPlanPrice = typeof apiMember.originalPlanPrice === 'number' ? apiMember.originalPlanPrice : planPrice;
 
           // Determine invite status with error handling
-          let inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct' = 'direct';
+          let inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct' | 'queried' = 'direct';
           let inviteDate: string | Date | undefined;
           let inviteAcceptedDate: string | Date | undefined;
 
@@ -211,6 +211,9 @@ export default function MembersDirectory({
                 case 'DECLINED':
                 case 'EXPIRED':
                   inviteStatus = 'expired';
+                  break;
+                case 'QUERIED':
+                  inviteStatus = 'queried';
                   break;
                 default:
                   inviteStatus = 'direct';

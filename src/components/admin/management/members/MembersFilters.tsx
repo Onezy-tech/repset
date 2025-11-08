@@ -126,6 +126,7 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
               <option value="pending">Pending</option>
               <option value="suspended">Suspended</option>
               <option value="cancelled">Cancelled</option>
+              <option value="queried">Queried</option>
             </select>
 
             <select
@@ -285,6 +286,7 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
                     <option value="accepted">Accepted</option>
                     <option value="expired">Expired</option>
                     <option value="direct">Direct</option>
+                    <option value="queried">Queried</option>
                   </select>
                 </div>
               </div>

@@ -19,7 +19,7 @@ const getMembersInput = z.object({
 
   // New filter parameters
   outstandingAmountFilter: z.enum(["all", "has_outstanding", "no_outstanding", "high_amount"]).optional(),
-  inviteStatusFilter: z.enum(["all", "pending", "accepted", "expired", "direct"]).optional(),
+  inviteStatusFilter: z.enum(["all", "pending", "accepted", "expired", "direct", "queried"]).optional(),
   hasDiscount: z.boolean().optional(),
 });
 

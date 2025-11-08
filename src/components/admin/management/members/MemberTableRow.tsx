@@ -44,7 +44,7 @@ interface MemberTableRowProps {
         lastPaymentDate?: string | Date;
         nextBillingDate?: string | Date;
         // New invite fields
-        inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct';
+        inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct' | 'queried';
         inviteDate?: string | Date;
         inviteAcceptedDate?: string | Date;
     };
@@ -113,22 +113,24 @@ export default function MemberTableRow({
         }
     };
 
-    const getInviteStatusColor = (status: 'pending' | 'accepted' | 'expired' | 'direct') => {
+    const getInviteStatusColor = (status: 'pending' | 'accepted' | 'expired' | 'direct' | 'queried') => {
         switch (status) {
             case 'accepted': return 'bg-green-500/20 text-green-400 border-green-500/30';
             case 'pending': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
             case 'expired': return 'bg-red-500/20 text-red-400 border-red-500/30';
             case 'direct': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+            case 'queried': return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
             default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
         }
     };
 
-    const getInviteStatusIcon = (status: 'pending' | 'accepted' | 'expired' | 'direct') => {
+    const getInviteStatusIcon = (status: 'pending' | 'accepted' | 'expired' | 'direct' | 'queried') => {
         switch (status) {
             case 'accepted': return 'ri-check-line';
             case 'pending': return 'ri-time-line';
             case 'expired': return 'ri-close-line';
             case 'direct': return 'ri-user-add-line';
+            case 'queried': return 'ri-question-line';
             default: return 'ri-question-line';
         }
     };
@@ -229,10 +231,10 @@ export default function MemberTableRow({
                     {(() => {
                         try {
                             // Use the correctly calculated outstanding amount from the service with enhanced validation
-                            const outstandingAmount = typeof member.outstandingAmount === 'number' 
-                                ? Math.max(0, member.outstandingAmount) 
+                            const outstandingAmount = typeof member.outstandingAmount === 'number'
+                                ? Math.max(0, member.outstandingAmount)
                                 : 0;
-                            
+
                             // Additional validation: check if the value is a valid number
                             const validOutstandingAmount = isNaN(outstandingAmount) ? 0 : outstandingAmount;
 

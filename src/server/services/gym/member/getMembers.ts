@@ -13,7 +13,7 @@ export interface GetMembersOptions {
 
   // New filter options
   outstandingAmountFilter?: "all" | "has_outstanding" | "no_outstanding" | "high_amount";
-  inviteStatusFilter?: "all" | "pending" | "accepted" | "expired" | "direct";
+  inviteStatusFilter?: "all" | "pending" | "accepted" | "expired" | "direct" | "queried";
   hasDiscount?: boolean;
 }
 
@@ -242,11 +242,11 @@ export async function getMembers(
               .filter(payment => payment.status === 'CAPTURED')
               .reduce((sum, payment) => {
                 // Use finalAmount (after discount) if available, otherwise fall back to amount
-                const paymentAmount = typeof payment.finalAmount === 'number' 
-                  ? payment.finalAmount 
-                  : typeof payment.amount === 'number' 
-                  ? payment.amount 
-                  : 0;
+                const paymentAmount = typeof payment.finalAmount === 'number'
+                  ? payment.finalAmount
+                  : typeof payment.amount === 'number'
+                    ? payment.amount
+                    : 0;
                 return sum + paymentAmount;
               }, 0);
 
@@ -254,17 +254,17 @@ export async function getMembers(
             // This matches the subscription management service logic
             // If payments (including discounted amounts) >= plan price, then fully paid
             outstandingAmount = Math.max(0, planPrice - totalPaid);
-            
+
             // Handle the case where the member got a discount but paid the discounted amount
             // Check if there's a discount and if payments cover the discounted amount
             const latestPayment = activeSubscription.payments[0];
-            if (latestPayment && 
-                typeof latestPayment.discountAmount === 'number' && 
-                latestPayment.discountAmount > 0) {
-              
+            if (latestPayment &&
+              typeof latestPayment.discountAmount === 'number' &&
+              latestPayment.discountAmount > 0) {
+
               // Calculate what the member actually owes after discount
               let discountedPrice = planPrice;
-              
+
               if (typeof latestPayment.finalAmount === 'number' && latestPayment.finalAmount > 0) {
                 // If finalAmount exists, that's what the member owes
                 discountedPrice = latestPayment.finalAmount;
@@ -275,7 +275,7 @@ export async function getMembers(
                 // Fallback: subtract discount from plan price
                 discountedPrice = Math.max(0, planPrice - latestPayment.discountAmount);
               }
-              
+
               // Outstanding = discounted price - total paid
               // If member paid the discounted amount, outstanding should be 0
               outstandingAmount = Math.max(0, discountedPrice - totalPaid);
@@ -284,26 +284,26 @@ export async function getMembers(
             // No payments recorded yet
             // Use subscription's totalPaid field if available
             totalPaid = typeof activeSubscription?.totalPaid === 'number' ? activeSubscription.totalPaid : 0;
-            
+
             // Prefer the subscription's stored outstanding amount if it exists and is valid
             // This handles cases where the subscription was manually adjusted or recalculated
-            if (activeSubscription && 
-                typeof activeSubscription.outstandingAmount === 'number' && 
-                !isNaN(activeSubscription.outstandingAmount)) {
+            if (activeSubscription &&
+              typeof activeSubscription.outstandingAmount === 'number' &&
+              !isNaN(activeSubscription.outstandingAmount)) {
               outstandingAmount = Math.max(0, activeSubscription.outstandingAmount);
             } else {
               // Calculate as plan price minus any recorded payments
               outstandingAmount = Math.max(0, planPrice - totalPaid);
             }
           }
-          
+
           // Final validation: if subscription has stored outstanding amount that differs significantly
           // from our calculation, prefer the stored value (it might have been manually adjusted)
-          if (activeSubscription && 
-              typeof activeSubscription.outstandingAmount === 'number' && 
-              !isNaN(activeSubscription.outstandingAmount) &&
-              Math.abs(outstandingAmount - activeSubscription.outstandingAmount) > 0.01) {
-            
+          if (activeSubscription &&
+            typeof activeSubscription.outstandingAmount === 'number' &&
+            !isNaN(activeSubscription.outstandingAmount) &&
+            Math.abs(outstandingAmount - activeSubscription.outstandingAmount) > 0.01) {
+
             // Log the discrepancy for debugging
             // Use stored value if it seems more accurate (e.g., manually adjusted)
             outstandingAmount = Math.max(0, activeSubscription.outstandingAmount);
@@ -313,7 +313,7 @@ export async function getMembers(
           planPrice = isNaN(planPrice) ? 0 : Math.max(0, planPrice);
           totalPaid = isNaN(totalPaid) ? 0 : Math.max(0, totalPaid);
           outstandingAmount = isNaN(outstandingAmount) ? 0 : Math.max(0, outstandingAmount);
-          
+
         } catch (error) {
           process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`Error calculating financial data for member ${profile.id}:`, error);
           planPrice = 0;
@@ -372,6 +372,9 @@ export async function getMembers(
               case "DECLINED":
               case "EXPIRED":
                 inviteStatus = "expired";
+                break;
+              case "QUERIED":
+                inviteStatus = "queried";
                 break;
               default:
                 inviteStatus = "direct";
@@ -480,8 +483,69 @@ export async function getMembers(
         };
       });
 
+      // Fetch query members (QUERIED status) and add them to the list
+      const queryMembers = await ctx.prisma.memberInvite.findMany({
+        where: {
+          gymId: gymId,
+          inviteStatus: "QUERIED",
+          ...(search ? {
+            OR: [
+              { name: { contains: search, mode: "insensitive" } },
+              { email: { contains: search, mode: "insensitive" } },
+              { phone: { contains: search, mode: "insensitive" } },
+            ],
+          } : {}),
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
+      // Transform query members to match member format
+      const transformedQueryMembers = queryMembers.map((qm) => ({
+        id: qm.id,
+        user: {
+          id: qm.id, // Use invite ID as user ID for query members
+          name: qm.name || "",
+          email: qm.email || "",
+          phone: qm.phone || "",
+          imageUrl: null,
+          createdAt: qm.createdAt,
+          updatedAt: qm.updatedAt,
+        },
+        gymId: gymId,
+        joinDate: qm.createdAt,
+        status: "queried" as any,
+        avatar: null,
+        lastCheckIn: null,
+        totalVisits: 0,
+        renewalDate: null,
+        paymentStatus: "pending" as any,
+        monthlyVisits: 0,
+        averageSessionDuration: 0,
+        outstandingAmount: 0,
+        totalPaid: 0,
+        originalPlanPrice: 0,
+        hasDiscount: false,
+        discountAmount: 0,
+        discountType: null,
+        originalAmount: 0,
+        finalAmount: 0,
+        lastPaymentDate: null,
+        inviteStatus: "queried" as any,
+        inviteDate: qm.createdAt,
+        inviteAcceptedDate: null,
+        plan: null,
+        subscription: null,
+        createdAt: qm.createdAt,
+        updatedAt: qm.updatedAt,
+      }));
+
+      // Merge query members with regular members
+      const allMembers = [...members, ...transformedQueryMembers];
+
       // Apply new filters
-      let filteredMembers = members;
+      let filteredMembers = allMembers;
 
       // Filter by outstanding amount
       if (options.outstandingAmountFilter && options.outstandingAmountFilter !== "all") {
