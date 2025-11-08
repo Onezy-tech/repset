@@ -743,23 +743,63 @@ div[data-clerk-component="UserButton"] .cl-userPreviewMainIdentifierText,
   color: #ffffff !important;
 }
 
-/* Responsive improvements */
+/* Responsive improvements - Smaller UserButton on mobile */
 @media (max-width: 640px) {
+  /* Smaller UserButton itself */
+  .cl-userButton-root {
+    width: 2rem !important;
+    height: 2rem !important;
+  }
+  
+  .cl-userButton-trigger {
+    width: 2rem !important;
+    height: 2rem !important;
+  }
+  
+  /* Smaller popover card */
   div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
   .cl-userButtonPopoverCard {
-    min-width: 280px !important;
-    width: 280px !important;
-    margin: 8px !important;
+    min-width: 260px !important;
+    width: 260px !important;
+    margin: 6px !important;
   }
   
+  /* Smaller user preview section */
   div[data-clerk-component="UserButton"] .cl-userPreview,
   .cl-userPreview {
-    padding: 16px !important;
+    padding: 12px !important;
   }
   
+  /* Smaller avatar in preview */
+  div[data-clerk-component="UserButton"] .cl-userPreviewAvatarBox,
+  .cl-userPreviewAvatarBox {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  
+  /* Smaller text in preview */
+  div[data-clerk-component="UserButton"] .cl-userPreviewMainIdentifier,
+  .cl-userPreviewMainIdentifier {
+    font-size: 14px !important;
+  }
+  
+  div[data-clerk-component="UserButton"] .cl-userPreviewSecondaryIdentifier,
+  .cl-userPreviewSecondaryIdentifier {
+    font-size: 11px !important;
+  }
+  
+  /* Smaller action buttons */
   div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton,
   .cl-userButtonPopoverActionButton {
-    padding: 12px 14px !important;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+  }
+  
+  /* Smaller icons */
+  div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButtonIcon,
+  .cl-userButtonPopoverActionButtonIcon {
+    width: 16px !important;
+    height: 16px !important;
   }
 }
 
@@ -962,7 +1002,7 @@ body:has(.cl-modalBackdrop) {
 .cl-rootBox,
 div[data-clerk-component] .cl-card {
   /* Dimensions */
-  max-width: 90vw !important;
+  width: 100% !important;
   min-height: auto !important;
   
   /* Layout */
@@ -1258,22 +1298,70 @@ button[type="submit"]:active {
   display: none !important;
 }
 
-/* ===== MOBILE RESPONSIVE ===== */
+/* ===== MOBILE RESPONSIVE - SMALLER CLERK COMPONENTS ===== */
 @media (max-width: 640px) {
+  /* Make modal cards smaller on mobile */
   .cl-card,
   .cl-rootBox {
-    width: calc(100vw - 32px) !important;
-    padding: 24px !important;
-    margin: 16px !important;
+    width: calc(100vw - 30vw) !important;
+    padding: 10px !important;
+    margin: 12px !important;
+    border-radius: 12px !important;
   }
   
+  /* Smaller header text */
   .cl-headerTitle {
-    font-size: 20px !important;
+    font-size: 18px !important;
+    margin-bottom: 6px !important;
   }
   
   .cl-headerSubtitle {
-    font-size: 14px !important;
-    margin-bottom: 24px !important;
+    font-size: 13px !important;
+    margin-bottom: 20px !important;
+  }
+  
+  /* Smaller form inputs */
+  .cl-formFieldInput,
+  .cl-input,
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    height: 42px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    margin-bottom: 16px !important;
+  }
+  
+  /* Smaller buttons */
+  .cl-formButtonPrimary,
+  .cl-socialButtonsBlockButton,
+  button[data-provider] {
+    height: 42px !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+    margin-bottom: 12px !important;
+  }
+  
+  /* Smaller field labels */
+  .cl-formFieldLabel,
+  label {
+    font-size: 12px !important;
+    margin-bottom: 4px !important;
+  }
+  
+  /* Smaller divider text */
+  .cl-dividerText {
+    font-size: 11px !important;
+    padding: 0 12px !important;
+  }
+  
+  /* Smaller footer text */
+  .cl-footerActionText {
+    font-size: 12px !important;
+  }
+  
+  .cl-footerActionLink {
+    font-size: 12px !important;
   }
 }
 
@@ -1569,10 +1657,10 @@ input[data-input-otp="true"] {
   .cl-modalContent,
   .cl-card,
   .cl-rootBox {
-    width: calc(100vw - 16px) !important;
+    width: auto !important;
     min-width: 280px !important;
     margin: 8px !important;
-    padding: 16px !important;
+    padding: 10px !important;
     border-radius: 12px !important;
   }
   
@@ -1641,7 +1729,7 @@ input[data-input-otp="true"] {
   .cl-modalContent,
   .cl-card,
   .cl-rootBox {
-    width: calc(100vw - 24px) !important;
+    width: auto !important;
     margin: 12px !important;
     padding: 20px !important;
   }
@@ -1659,129 +1747,265 @@ input[data-input-otp="true"] {
   }
 }
 
-/* Tablet (768px and up) */
+/* Tablet (768px and up) - Medium size components */
 @media (min-width: 768px) {
   .cl-card {
     max-width: 480px !important;
     margin: 3rem auto !important;
+    padding: 28px !important;
   }
-
+  
+  .cl-headerTitle {
+    font-size: 22px !important;
+  }
+  
+  .cl-headerSubtitle {
+    font-size: 15px !important;
+  }
   
   .cl-main {
-    padding: 0 32px 32px !important;
+    padding: 0 28px 28px !important;
+  }
+  
+  .cl-formFieldInput,
+  .cl-input,
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    height: 46px !important;
+    font-size: 14px !important;
+  }
+  
+  .cl-formButtonPrimary,
+  .cl-socialButtonsBlockButton {
+    height: 46px !important;
+    font-size: 14px !important;
   }
   
   .cl-otpCodeFieldInput {
     width: 56px !important;
     height: 64px !important;
-    font-size: 24px !important;
+    font-size: 22px !important;
   }
   
   .cl-otpCodeFieldInputs {
-    gap: 20px !important;
+    gap: 18px !important;
+  }
+  
+  /* UserButton medium size on tablet */
+  .cl-userButton-root {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+  
+  .cl-userButton-trigger {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+  
+  div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
+  .cl-userButtonPopoverCard {
+    min-width: 290px !important;
+    width: 290px !important;
   }
 }
 
-/* Desktop (1024px and up) */
+/* Desktop (1024px and up) - Maintain larger sizes */
 @media (min-width: 1024px) {
   .cl-card {
-    max-width: 520px !important;
+    max-width: 100% !important;
+    padding: 32px !important;
+  }
+  
+  .cl-headerTitle {
+    font-size: 24px !important;
+  }
+  
+  .cl-headerSubtitle {
+    font-size: 16px !important;
+  }
+  
+  .cl-formFieldInput,
+  .cl-input,
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    height: 48px !important;
+    font-size: 14px !important;
+  }
+  
+  .cl-formButtonPrimary,
+  .cl-socialButtonsBlockButton {
+    height: 48px !important;
+    font-size: 14px !important;
   }
   
   .cl-otpCodeFieldInput {
     width: 60px !important;
     height: 68px !important;
+    font-size: 24px !important;
+  }
+  
+  /* UserButton maintains normal size on desktop */
+  .cl-userButton-root {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+  }
+  
+  .cl-userButton-trigger {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+  }
+  
+  div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
+  .cl-userButtonPopoverCard {
+    min-width: 300px !important;
+    width: 300px !important;
   }
 }
 
-/* Small Mobile (320px to 479px) */
+/* Small Mobile (320px to 479px) - Smaller OTP components */
 @media (max-width: 479px) {
   .cl-card {
-    width: calc(100vw - 24px) !important;
-    margin: 1rem 12px !important;
-    border-radius: 12px !important;
+    width: auto !important;
+    margin: 0.75rem 10px !important;
+    border-radius: 10px !important;
+    padding: 14px !important;
   }
   
   .cl-header {
-    padding: 24px 16px 20px 16px !important;
-    margin-bottom: 24px !important;
+    padding: 16px 12px 14px 12px !important;
+    margin-bottom: 16px !important;
   }
   
   .cl-headerTitle {
-    font-size: 20px !important;
+    font-size: 17px !important;
+    margin-bottom: 4px !important;
   }
   
   .cl-headerSubtitle {
-    font-size: 14px !important;
-    margin-bottom: 20px !important;
+    font-size: 12px !important;
+    margin-bottom: 16px !important;
   }
   
   .cl-main {
-    padding: 0 16px 16px !important;
+    padding: 0 12px 12px !important;
   }
   
+  /* Smaller OTP inputs */
   .cl-otpCodeFieldInputs {
-    gap: 8px !important;
+    gap: 6px !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
-    padding: 0 4px !important;
+    padding: 0 2px !important;
   }
   
   .cl-otpCodeFieldInput {
-    width: 42px !important;
-    height: 50px !important;
-    font-size: 18px !important;
+    width: 36px !important;
+    height: 44px !important;
+    font-size: 16px !important;
     flex-shrink: 0 !important;
+    border-radius: 8px !important;
   }
   
+  /* Smaller identity preview */
   .cl-identityPreview {
     flex-direction: column !important;
-    gap: 12px !important;
-    padding: 16px !important;
+    gap: 8px !important;
+    padding: 12px !important;
+    border-radius: 8px !important;
   }
   
   .cl-identityPreviewText {
-    font-size: 13px !important;
+    font-size: 11px !important;
     word-break: break-all !important;
     text-align: center !important;
   }
   
+  /* Smaller close button */
   .cl-modalCloseButton {
-    top: 12px !important;
-    right: 12px !important;
-    width: 28px !important;
-    height: 28px !important;
+    top: 8px !important;
+    right: 8px !important;
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 6px !important;
   }
   
   .cl-modalCloseButton svg {
-    width: 14px !important;
-    height: 14px !important;
+    width: 12px !important;
+    height: 12px !important;
+  }
+  
+  /* Smaller resend button */
+  .cl-formResendCodeLink {
+    font-size: 12px !important;
+    padding: 8px 12px !important;
+    margin: 12px 0 16px 0 !important;
+  }
+  
+  /* Smaller primary button */
+  .cl-formButtonPrimary {
+    height: 40px !important;
+    font-size: 13px !important;
+    margin: 6px 0 16px 0 !important;
   }
 }
 
-/* Extra Small Mobile (280px to 319px) */
+/* Extra Small Mobile (280px to 319px) - Ultra compact */
 @media (max-width: 319px) {
   .cl-card {
-    width: calc(100vw - 16px) !important;
-    margin: 0.5rem 8px !important;
+    width: auto !important;
+    margin: 0.5rem 6px !important;
+    padding: 12px !important;
+  }
+  
+  .cl-header {
+    padding: 12px 8px 10px 8px !important;
+    margin-bottom: 12px !important;
+  }
+  
+  .cl-main {
+    padding: 0 8px 10px !important;
   }
   
   .cl-otpCodeFieldInputs {
-    gap: 6px !important;
+    gap: 4px !important;
   }
   
   .cl-otpCodeFieldInput {
-    width: 38px !important;
-    height: 46px !important;
-    font-size: 16px !important;
+    width: 32px !important;
+    height: 40px !important;
+    font-size: 14px !important;
+    border-radius: 6px !important;
   }
   
   .cl-headerTitle {
-    font-size: 18px !important;
+    font-size: 16px !important;
+    margin-bottom: 3px !important;
   }
   
   .cl-headerSubtitle {
-    font-size: 13px !important;
+    font-size: 11px !important;
+    margin-bottom: 12px !important;
+  }
+  
+  .cl-identityPreview {
+    padding: 8px !important;
+    margin-top: 8px !important;
+  }
+  
+  .cl-identityPreviewText {
+    font-size: 10px !important;
+  }
+  
+  .cl-formResendCodeLink {
+    font-size: 11px !important;
+    padding: 6px 10px !important;
+  }
+  
+  .cl-formButtonPrimary {
+    height: 36px !important;
+    font-size: 12px !important;
   }
 }
 
@@ -2161,8 +2385,8 @@ ADDITIONAL RESPONSIVE FIXES ===== */
   
   .cl-card,
   .cl-rootBox {
-    width: calc(100vw - 8px) !important;
-    min-width: 312px !important;
+    width: auto !important;
+    /* min-width: 312px !important; */
     margin: 4px !important;
     padding: 12px !important;
   }
@@ -2551,9 +2775,9 @@ ADDITIONAL RESPONSIVE FIXES ===== */
   .cl-modalContent[aria-modal="true"]:has(.cl-signIn-emailCode),
   .cl-card.cl-signIn-emailCode,
   .cl-rootBox.cl-signIn-root:has(.cl-signIn-emailCode) {
-    width: calc(100vw - 16px) !important;
-    margin: 8px !important;
-    padding: 16px !important;
+    width: auto !important;
+    margin: 0px !important;
+    padding: 0px !important;
     border-radius: 12px !important;
   }
   
@@ -2641,7 +2865,7 @@ ADDITIONAL RESPONSIVE FIXES ===== */
 @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
   .cl-modalContent[aria-modal="true"]:has(.cl-signIn-emailCode),
   .cl-card.cl-signIn-emailCode {
-    max-width: 480px !important;
+    max-width: 100% !important;
     margin: 2rem auto !important;
   }
   

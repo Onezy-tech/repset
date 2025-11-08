@@ -113,21 +113,36 @@ const nextConfig = {
       // Client-side optimizations
       if (!isServer) {
         config.watchOptions = {
-          poll: 300,
-          aggregateTimeout: 200,
+          poll: 1000,
+          aggregateTimeout: 300,
           ignored: /node_modules/,
         };
         
-        // Reduce bundle size in development
+        // Improve chunk loading reliability
         config.optimization = {
           ...config.optimization,
           removeAvailableModules: false,
           removeEmptyChunks: false,
-          splitChunks: false,
+          splitChunks: {
+            chunks: 'all',
+            cacheGroups: {
+              default: {
+                minChunks: 2,
+                priority: -20,
+                reuseExistingChunk: true,
+              },
+              vendor: {
+                test: /[\\/]node_modules[\\/]/,
+                name: 'vendors',
+                priority: -10,
+                chunks: 'all',
+              },
+            },
+          },
         };
       }
       
-      // Faster builds
+      // Faster builds with better caching
       config.cache = {
         type: 'filesystem',
       };
@@ -147,11 +162,30 @@ const nextConfig = {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
     // Development performance improvements
     ...(process.env.NODE_ENV === 'development' && {
-      webpackBuildWorker: true,
+      webpackBuildWorker: false, // Disable to prevent chunk loading issues
       optimizeCss: false,
+      turbo: {
+        rules: {
+          '*.svg': {
+            loaders: ['@svgr/webpack'],
+            as: '*.js',
+          },
+        },
+      },
     }),
-
   },
+
+  // Development server configuration
+  ...(process.env.NODE_ENV === 'development' && {
+    devIndicators: {
+      buildActivity: true,
+      buildActivityPosition: 'bottom-right',
+    },
+    onDemandEntries: {
+      maxInactiveAge: 25 * 1000,
+      pagesBufferLength: 2,
+    },
+  }),
 
   // Security headers
   async headers() {

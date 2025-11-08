@@ -176,14 +176,14 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-8">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.id} {...item} />
             ))}
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-4">
             <ClientOnlyAuth>
               {({ isSignedIn, isLoaded }: { isSignedIn: boolean; isLoaded: boolean }) => (
                 <>
@@ -353,7 +353,7 @@ export default function Header() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white transition-colors duration-200"
+            className="lg:hidden w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white transition-colors duration-200"
           >
             <motion.i
               animate={{ rotate: isMobileMenuOpen ? 90 : 0 }}
@@ -374,7 +374,7 @@ export default function Header() {
             opacity: isMobileMenuOpen ? 1 : 0,
           }}
           transition={{ duration: 0.3 }}
-          className="md:hidden overflow-hidden bg-gray-900/95 backdrop-blur-md border-t border-gray-800/50"
+          className="lg:hidden overflow-hidden bg-gray-900/95 backdrop-blur-md border-t border-gray-800/50"
         >
           <div className="py-4 space-y-1">
             {NAV_ITEMS.map(({ id, label, href }) => {
@@ -388,7 +388,7 @@ export default function Header() {
                   key={id}
                   onClick={() => handleClick(href, id)}
                   whileTap={{ scale: 0.95 }}
-                  className={`block w-full text-left px-4 py-3 rounded-lg transition-all duration-200 font-medium ${isRegisterButton
+                  className={`block w-full text-center px-4 py-3 rounded-lg transition-all duration-200 font-medium ${isRegisterButton
                     ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg animate-pulse"
                     : isActive
                       ? "text-red-400 bg-gray-800/50"
@@ -400,23 +400,21 @@ export default function Header() {
               );
             })}
 
-            <div className="pt-4 px-4 space-y-2 border-t border-gray-800/50">
+            <div className="pt-4 px-4 space-y-2 border-t border-gray-800/50 ">
               <ClientOnlyAuth>
                 {({ isSignedIn, isLoaded }: { isSignedIn: boolean; isLoaded: boolean }) => (
                   <>
                     {isLoaded && !isSignedIn ? (
-                      <>
+                      <div className="flex flex-col items-center gap-5">
                         <ClientOnlySignInButton>
-                          <button className="w-full text-left text-gray-300 hover:text-white py-2 font-medium cursor-pointer">
+                          <button className="w-1/2 bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer">
                             Login
                           </button>
                         </ClientOnlySignInButton>
-                        <Link href="/gym/register">
-                          <button className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer">
-                            Free Trial
-                          </button>
+                        <Link className="w-1/2 text-center bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer" href="/gym/register">
+                          Free Trial
                         </Link>
-                      </>
+                      </div>
                     ) : isLoaded && isSignedIn ? (
                       <>
                         <Link
