@@ -19,7 +19,7 @@ const getMembersInput = z.object({
 
   // New filter parameters
   outstandingAmountFilter: z.enum(["all", "has_outstanding", "no_outstanding", "high_amount"]).optional(),
-  inviteStatusFilter: z.enum(["all", "pending", "accepted", "expired", "direct"]).optional(),
+  inviteStatusFilter: z.enum(["all", "pending", "accepted", "expired", "direct", "queried"]).optional(),
   hasDiscount: z.boolean().optional(),
 });
 
@@ -323,6 +323,18 @@ export const gymMembersRouter = router({
           const totalDiscountAmount = members.reduce((sum, m) => sum + (m.discountAmount || 0), 0);
           const averageDiscount = membersWithDiscounts > 0 ? totalDiscountAmount / membersWithDiscounts : 0;
 
+          // Query member statistics (this month)
+          const queriesThisMonth = await ctx.prisma.memberInvite.count({
+            where: {
+              gymId: input.gymId,
+              inviteStatus: "QUERIED",
+              createdAt: {
+                gte: monthStart,
+                lte: monthEnd,
+              },
+            },
+          });
+
           return {
             success: true,
             data: {
@@ -344,6 +356,7 @@ export const gymMembersRouter = router({
               expiredInvites,
               membersWithDiscounts,
               averageDiscount,
+              queriesThisMonth,
             },
           };
         },

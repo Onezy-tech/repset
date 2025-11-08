@@ -286,3 +286,11 @@ export const getMemberInvitesInput = z.object({
 export const deleteMemberInviteInput = z.object({
   inviteId: z.string(),
 });
+
+export const createQueryMemberInput = z.object({
+  gymId: z.string(),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email(),
+  phone: z.string(),
+  invitedByAdminProfileId: z.string(),
+});

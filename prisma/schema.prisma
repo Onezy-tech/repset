@@ -1018,6 +1018,7 @@ enum InviteStatus {
   ACCEPTED // Invite accepted, user created
   DECLINED // Invite declined by user
   EXPIRED // Invite expired without action
+  QUERIED // Member came for query/inquiry only
 }
 
 // =============================================================================
