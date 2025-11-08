@@ -795,7 +795,7 @@ export default function MembersDirectory({
                                 onClick={() => handleSort('status')}
                                 className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
                               >
-                                Status
+                                Subscription Status
                                 {sortBy === 'status' && (
                                   <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                                 )}
