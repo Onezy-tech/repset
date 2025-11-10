@@ -9,7 +9,7 @@ import {
   logError,
   normalizeError
 } from "@/lib/errors/error-handler";
-import { ErrorContext } from "@/lib/errors/error-types";
+import { BaseAppError, ErrorContext } from "@/lib/errors/error-types";
 import { checkUserGymPermission, requireApprovedGym } from "@/lib/gym-security";
 import { logger } from "@/lib/logger";
 import { GymRole, PlatformRole, toPlatformRole } from "@/types/types";
@@ -223,7 +223,9 @@ const t = initTRPC.context<Context>().create({
     }
 
     // Otherwise, use the existing error handling
-    const normalizedError = normalizeError(error, context);
+    // Check if the error has a BaseAppError as cause (from withServiceErrorHandling)
+    const errorToNormalize = error.cause instanceof BaseAppError ? error.cause : error;
+    const normalizedError = normalizeError(errorToNormalize, context);
     logError(normalizedError);
 
     return {

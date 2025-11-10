@@ -125,17 +125,28 @@ async function checkExistingRecords(
             throw new Error("User already has access to this gym");
         }
 
-        // Check for existing pending invitation
+        // Check for existing invitation (any status)
         const existingInvite = await ctx.prisma.staffInvite.findFirst({
             where: {
                 gymId,
                 email,
-                status: "PENDING",
             },
+            orderBy: {
+                createdAt: 'desc'
+            }
         });
 
         if (existingInvite) {
-            throw new Error("A pending invitation already exists for this email");
+            const status = existingInvite.status.toUpperCase();
+
+            // Only throw error for active invitations
+            // Expired/declined invitations should be handled by the caller
+            if (status === "PENDING" || status === "SENT") {
+                throw new Error("An active invitation already exists for this email");
+            } else if (status === "ACCEPTED") {
+                throw new Error("This user has already accepted an invitation");
+            }
+            // For EXPIRED, DECLINED, or REJECTED, we allow the caller to handle cleanup
         }
     } catch (error) {
         logDatabaseError("checkExistingRecords", error, {

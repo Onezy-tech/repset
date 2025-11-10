@@ -4,6 +4,7 @@ import { router, secureAdminProcedure } from "../../trpc";
 import { cleanupMaintenanceRouter } from "./cleanupMaintenance";
 import { inviteExpirationRouter } from "./inviteExpiration";
 import { monitoringRouter } from "./monitoring";
+import { adminQRAttendanceRouter } from "./qrAttendance";
 import { whatsappRouter } from "./whatsapp";
 
 export const adminRouter = router({
@@ -15,4 +16,5 @@ export const adminRouter = router({
   inviteExpiration: inviteExpirationRouter,
   monitoring: monitoringRouter,
   whatsapp: whatsappRouter,
+  qrAttendance: adminQRAttendanceRouter,
 });

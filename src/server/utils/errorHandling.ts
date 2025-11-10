@@ -1,3 +1,4 @@
+import { BaseAppError } from "@/lib/errors/error-types";
 import { ApiResponse } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 import { isSecurityError } from "../services/security/securityError";
@@ -15,10 +16,27 @@ export async function withServiceErrorHandling<T>(
 ): Promise<T> {
   try {
     return await operation();
-  } catch (error) {
+  } catch (error: unknown) {
     // Handle SecurityError instances by converting them to TRPCError
     if (isSecurityError(error)) {
       throw error.toTRPCError();
+    }
+
+    // Handle ValidationError and other BaseAppError instances
+    if (error instanceof BaseAppError) {
+      const trpcError = new TRPCError({
+        code: error.statusCode === 400 ? "BAD_REQUEST" :
+          error.statusCode === 401 ? "UNAUTHORIZED" :
+            error.statusCode === 403 ? "FORBIDDEN" :
+              error.statusCode === 404 ? "NOT_FOUND" :
+                error.statusCode === 409 ? "CONFLICT" :
+                  "INTERNAL_SERVER_ERROR",
+        message: error.message,
+        cause: error,
+      });
+      // Attach userMessage to the error for the formatter to pick up
+      (trpcError as any).userMessage = error.userMessage;
+      throw trpcError;
     }
 
     if (error instanceof TRPCError) {

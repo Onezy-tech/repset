@@ -1,16 +1,18 @@
 /**
  * Staff Panel Integration Service
  * Connects staff panel check-in/checkout with admin dashboard real-time data
+ * Now uses the unified AttendanceService for consistency with QR check-in
  */
 
+import { AttendanceService } from "@/server/services/qr/attendanceService";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { ServiceContext } from "@/types/service";
-import { AttendanceCheckData, AttendanceRecord, AttendanceStatus } from "@/types/staff-attendance";
+import { AttendanceRecord, AttendanceStatus } from "@/types/staff-attendance";
 import { getCurrentAttendanceStatus } from "./attendanceService";
-import { recordCheckInWithRealtime, recordCheckOutWithRealtime } from "./realtimeAttendanceService";
 
 /**
  * Staff panel check-in with admin dashboard integration
+ * Uses unified AttendanceService for consistency with QR check-in
  */
 export async function staffPanelCheckIn(
     ctx: ServiceContext,
@@ -24,18 +26,69 @@ export async function staffPanelCheckIn(
 }> {
     return withServiceErrorHandling(
         async () => {
-            const checkData: AttendanceCheckData = {
+            // Use the unified attendance service
+            const attendanceService = new AttendanceService(ctx.prisma);
+
+            // Check for duplicate check-in
+            const duplicateCheck = await attendanceService.checkDuplicateCheckIn(
                 staffId,
                 gymId,
-                timestamp: new Date(),
-                type: 'CHECK_IN',
-                notes
-            };
+                "staff"
+            );
 
-            const attendanceRecord = await recordCheckInWithRealtime(ctx, checkData);
+            if (duplicateCheck.isDuplicate) {
+                const lastCheckInTime = duplicateCheck.lastCheckIn && 'checkInTime' in duplicateCheck.lastCheckIn
+                    ? duplicateCheck.lastCheckIn.checkInTime
+                    : null;
+
+                const formattedTime = lastCheckInTime
+                    ? new Date(lastCheckInTime).toLocaleString('en-IN', {
+                        timeZone: 'Asia/Kolkata',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true
+                    })
+                    : 'unknown time';
+
+                throw new Error(`Already checked in today at ${formattedTime}`);
+            }
+
+            // Process check-in using unified service
+            const attendance = await attendanceService.processCheckIn({
+                userId: staffId,
+                gymId,
+                qrCodeId: '', // Empty for manual check-in
+                verificationToken: 'MANUAL_CHECKIN',
+                userType: 'staff',
+            });
+
+            // Update notes if provided
+            if (notes && 'id' in attendance) {
+                await ctx.prisma.staffAttendance.update({
+                    where: { id: attendance.id },
+                    data: { notes }
+                });
+            }
 
             // Emit real-time update for admin dashboard
-            await emitAttendanceUpdate(ctx, gymId, staffId, 'CHECK_IN', attendanceRecord);
+            await emitAttendanceUpdate(ctx, gymId, staffId, 'CHECK_IN', attendance);
+
+            // Convert to AttendanceRecord format
+            const attendanceRecord: AttendanceRecord = {
+                id: attendance.id,
+                staffId: 'staffId' in attendance ? attendance.staffId : staffId,
+                gymId: attendance.gymId,
+                date: 'date' in attendance ? attendance.date : new Date(),
+                checkInTime: ('checkInTime' in attendance ? attendance.checkInTime : undefined) || undefined,
+                checkOutTime: ('checkOutTime' in attendance ? attendance.checkOutTime : undefined) || undefined,
+                totalHours: 'totalHours' in attendance ? attendance.totalHours : 0,
+                regularHours: 'regularHours' in attendance ? attendance.regularHours : 0,
+                overtimeHours: 'overtimeHours' in attendance ? attendance.overtimeHours : 0,
+                attendanceStatus: ('attendanceStatus' in attendance ? attendance.attendanceStatus : AttendanceStatus.PRESENT) as AttendanceStatus,
+                notes: notes || undefined,
+                createdAt: attendance.createdAt,
+                updatedAt: attendance.updatedAt
+            };
 
             return {
                 success: true,
@@ -52,6 +105,7 @@ export async function staffPanelCheckIn(
 
 /**
  * Staff panel check-out with admin dashboard integration
+ * Uses unified AttendanceService for consistency with QR check-in
  */
 export async function staffPanelCheckOut(
     ctx: ServiceContext,
@@ -70,18 +124,62 @@ export async function staffPanelCheckOut(
 }> {
     return withServiceErrorHandling(
         async () => {
-            const checkData: AttendanceCheckData = {
-                staffId,
-                gymId,
-                timestamp: new Date(),
-                type: 'CHECK_OUT',
-                notes
-            };
+            // Find today's attendance record
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
 
-            const attendanceRecord = await recordCheckOutWithRealtime(ctx, checkData);
+            const existingRecord = await ctx.prisma.staffAttendance.findFirst({
+                where: {
+                    staffId,
+                    gymId,
+                    date: today,
+                    checkInTime: { not: null },
+                    checkOutTime: null
+                }
+            });
+
+            if (!existingRecord) {
+                throw new Error('No active check-in found. Please check in first.');
+            }
+
+            // Use the unified attendance service for check-out
+            const attendanceService = new AttendanceService(ctx.prisma);
+            const attendance = await attendanceService.processCheckOut(
+                existingRecord.id,
+                'staff'
+            );
+
+            // Update notes if provided
+            if (notes) {
+                await ctx.prisma.staffAttendance.update({
+                    where: { id: existingRecord.id },
+                    data: {
+                        notes: existingRecord.notes
+                            ? `${existingRecord.notes}\n${notes}`
+                            : notes
+                    }
+                });
+            }
 
             // Emit real-time update for admin dashboard
-            await emitAttendanceUpdate(ctx, gymId, staffId, 'CHECK_OUT', attendanceRecord);
+            await emitAttendanceUpdate(ctx, gymId, staffId, 'CHECK_OUT', attendance);
+
+            // Convert to AttendanceRecord format
+            const attendanceRecord: AttendanceRecord = {
+                id: attendance.id,
+                staffId: 'staffId' in attendance ? attendance.staffId : staffId,
+                gymId: attendance.gymId,
+                date: 'date' in attendance ? attendance.date : new Date(),
+                checkInTime: ('checkInTime' in attendance ? attendance.checkInTime : undefined) || undefined,
+                checkOutTime: ('checkOutTime' in attendance ? attendance.checkOutTime : undefined) || undefined,
+                totalHours: 'totalHours' in attendance ? attendance.totalHours : 0,
+                regularHours: 'regularHours' in attendance ? attendance.regularHours : 0,
+                overtimeHours: 'overtimeHours' in attendance ? attendance.overtimeHours : 0,
+                attendanceStatus: ('attendanceStatus' in attendance ? attendance.attendanceStatus : AttendanceStatus.PRESENT) as AttendanceStatus,
+                notes: notes || undefined,
+                createdAt: attendance.createdAt,
+                updatedAt: attendance.updatedAt
+            };
 
             const workingSummary = {
                 totalHours: attendanceRecord.totalHours,

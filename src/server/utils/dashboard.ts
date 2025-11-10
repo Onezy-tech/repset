@@ -152,7 +152,8 @@ export function getDateRange(timeRange: '7d' | '30d' | '90d' | '1y'): {
  * Gets start and end of current month
  */
 export function getCurrentMonthRange(): { startDate: Date; endDate: Date } {
-    const now = new Date();
+    // Get current date in IST
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
     const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
     const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
 
@@ -163,7 +164,8 @@ export function getCurrentMonthRange(): { startDate: Date; endDate: Date } {
  * Gets start and end of previous month
  */
 export function getPreviousMonthRange(): { startDate: Date; endDate: Date } {
-    const now = new Date();
+    // Get current date in IST
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
     const startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const endDate = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
 
@@ -174,7 +176,8 @@ export function getPreviousMonthRange(): { startDate: Date; endDate: Date } {
  * Gets start and end of current day
  */
 export function getCurrentDayRange(): { startDate: Date; endDate: Date } {
-    const now = new Date();
+    // Get current date in IST
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
     const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
@@ -185,7 +188,8 @@ export function getCurrentDayRange(): { startDate: Date; endDate: Date } {
  * Gets start and end of previous day
  */
 export function getPreviousDayRange(): { startDate: Date; endDate: Date } {
-    const now = new Date();
+    // Get current date in IST
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
 

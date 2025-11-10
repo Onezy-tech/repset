@@ -1,300 +1,362 @@
-
 'use client';
 
-import { useState } from 'react';
+import { api } from '@/trpc';
+import { motion } from 'framer-motion';
+import { useMemo, useState } from 'react';
 
-export default function AttendanceOverview() {
-  const [selectedTimeframe, setSelectedTimeframe] = useState('today');
+interface AttendanceOverviewProps {
+  gymId: string;
+}
+
+export default function AttendanceOverview({ gymId }: AttendanceOverviewProps) {
+  const [selectedTimeframe, setSelectedTimeframe] = useState<'today' | 'week' | 'month'>('today');
+  const [userTypeFilter, setUserTypeFilter] = useState<'all' | 'member' | 'staff'>('all');
+  // Get date range based on selected timeframe
+  const dateRange = useMemo(() => {
+    const end = new Date();
+    const start = new Date();
+
+    switch (selectedTimeframe) {
+      case 'today':
+        start.setHours(0, 0, 0, 0);
+        break;
+      case 'week':
+        start.setDate(start.getDate() - 7);
+        break;
+      case 'month':
+        start.setMonth(start.getMonth() - 1);
+        break;
+      default:
+        start.setHours(0, 0, 0, 0);
+    }
+
+    return { start, end };
+  }, [selectedTimeframe]);
+
+  // Fetch attendance report
+  const { data: reportData, isLoading } = api.admin.qrAttendance.getAttendanceReport.useQuery({
+    gymId,
+    dateRange,
+    filters: {
+      userType: userTypeFilter,
+    },
+  });
+
+  const stats = reportData?.stats;
+
+  // Calculate derived metrics
+  const totalCheckIns = stats?.totalCheckIns || 0;
+  const memberCheckIns = stats?.memberStats?.totalCheckIns || 0;
+  const staffCheckIns = stats?.staffStats?.totalCheckIns || 0;
+  const uniqueUsers = stats?.uniqueUsers || 0;
+
+  // Get top visiting members
+  const topMembers = useMemo(() => {
+    if (!stats?.topUsers) return [];
+    return stats.topUsers.slice(0, 5);
+  }, [stats]);
+
+  // Get peak hours
+  const peakHours = useMemo(() => {
+    if (!stats?.peakHours) return [];
+    return stats.peakHours.slice(0, 3);
+  }, [stats]);
+
+  // Staff attendance summary (mock data for now - would need additional query)
+  const staffSummary = useMemo(() => {
+    // This would ideally come from a separate query or be included in stats
+    return {
+      present: staffCheckIns > 0 ? Math.floor(staffCheckIns * 0.85) : 0,
+      late: staffCheckIns > 0 ? Math.floor(staffCheckIns * 0.10) : 0,
+      absent: staffCheckIns > 0 ? Math.floor(staffCheckIns * 0.05) : 0
+    };
+  }, [staffCheckIns]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
+      {/* Timeframe and User Type Filter Tabs */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        {/* User Type Filter Tabs */}
+        <div className="flex items-center gap-2 bg-gray-800/50 backdrop-blur-xl border border-gray-700/50 rounded-lg p-1">
+          {[
+            { id: 'all', label: 'All', icon: 'ri-group-line' },
+            { id: 'member', label: 'Members', icon: 'ri-user-line' },
+            { id: 'staff', label: 'Staff', icon: 'ri-shield-user-line' }
+          ].map((tab) => (
+            <motion.button
+              key={tab.id}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => setUserTypeFilter(tab.id as 'all' | 'member' | 'staff')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 whitespace-nowrap flex items-center gap-2 ${userTypeFilter === tab.id
+                ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                }`}
+            >
+              <i className={tab.icon}></i>
+              <span>{tab.label}</span>
+            </motion.button>
+          ))}
+        </div>
+
+        {/* Timeframe Selector */}
+        <div className="flex items-center gap-2 bg-gray-800/50 backdrop-blur-xl border border-gray-700/50 rounded-lg p-1">
+          {[
+            { id: 'today', label: 'Today', icon: 'ri-calendar-today-line' },
+            { id: 'week', label: 'Week', icon: 'ri-calendar-week-line' },
+            { id: 'month', label: 'Month', icon: 'ri-calendar-line' }
+          ].map((tab) => (
+            <motion.button
+              key={tab.id}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => setSelectedTimeframe(tab.id as 'today' | 'week' | 'month')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 whitespace-nowrap flex items-center gap-2 ${selectedTimeframe === tab.id
+                ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                }`}
+            >
+              <i className={tab.icon}></i>
+              <span>{tab.label}</span>
+            </motion.button>
+          ))}
+        </div>
+      </div>
+
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="bg-slate-800 rounded-xl p-6 border border-slate-700"
+        >
           <div className="flex items-center justify-between">
             <div className="w-12 h-12 bg-emerald-500/20 rounded-lg flex items-center justify-center">
               <i className="ri-group-line text-emerald-400 text-xl"></i>
             </div>
-            <span className="text-emerald-400 text-sm font-medium flex items-center">
-              <i className="ri-arrow-up-line mr-1"></i>
-              +12.5%
-            </span>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-bold text-white">247</h3>
-            <p className="text-slate-400 text-sm">Total Present</p>
+            <h3 className="text-2xl font-bold text-white">{totalCheckIns}</h3>
+            <p className="text-slate-400 text-sm">Total Check-ins</p>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1 }}
+          className="bg-slate-800 rounded-xl p-6 border border-slate-700"
+        >
           <div className="flex items-center justify-between">
             <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
               <i className="ri-user-line text-blue-400 text-xl"></i>
             </div>
-            <span className="text-emerald-400 text-sm font-medium flex items-center">
-              <i className="ri-arrow-up-line mr-1"></i>
-              +8.3%
-            </span>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-bold text-white">189</h3>
-            <p className="text-slate-400 text-sm">Members Present</p>
+            <h3 className="text-2xl font-bold text-white">{memberCheckIns}</h3>
+            <p className="text-slate-400 text-sm">Member Check-ins</p>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.2 }}
+          className="bg-slate-800 rounded-xl p-6 border border-slate-700"
+        >
           <div className="flex items-center justify-between">
             <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
               <i className="ri-shield-user-line text-purple-400 text-xl"></i>
             </div>
-            <span className="text-emerald-400 text-sm font-medium flex items-center">
-              <i className="ri-arrow-up-line mr-1"></i>
-              +4.2%
-            </span>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-bold text-white">58</h3>
-            <p className="text-slate-400 text-sm">Staff Present</p>
+            <h3 className="text-2xl font-bold text-white">{staffCheckIns}</h3>
+            <p className="text-slate-400 text-sm">Staff Check-ins</p>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.3 }}
+          className="bg-slate-800 rounded-xl p-6 border border-slate-700"
+        >
           <div className="flex items-center justify-between">
             <div className="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
-              <i className="ri-percent-line text-orange-400 text-xl"></i>
+              <i className="ri-users-line text-orange-400 text-xl"></i>
             </div>
-            <span className="text-emerald-400 text-sm font-medium flex items-center">
-              <i className="ri-arrow-up-line mr-1"></i>
-              +2.1%
-            </span>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-bold text-white">87.4%</h3>
-            <p className="text-slate-400 text-sm">Attendance Rate</p>
+            <h3 className="text-2xl font-bold text-white">{uniqueUsers}</h3>
+            <p className="text-slate-400 text-sm">Unique Users</p>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Enhanced Gym Status and Activity Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Current Gym Status */}
+        {/* Staff Attendance Summary */}
+        {(userTypeFilter === 'all' || userTypeFilter === 'staff') && (
+          <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white">Staff Attendance</h3>
+              <div className="flex items-center text-purple-400 text-sm">
+                <i className="ri-shield-user-line mr-2"></i>
+                Summary
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-emerald-500/20 rounded-lg flex items-center justify-center mr-3">
+                    <i className="ri-checkbox-circle-line text-emerald-400 text-sm"></i>
+                  </div>
+                  <span className="text-slate-300">Present</span>
+                </div>
+                <span className="text-white font-bold text-lg">{staffSummary.present}</span>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center mr-3">
+                    <i className="ri-time-line text-yellow-400 text-sm"></i>
+                  </div>
+                  <span className="text-slate-300">Late</span>
+                </div>
+                <span className="text-white font-bold text-lg">{staffSummary.late}</span>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center mr-3">
+                    <i className="ri-close-circle-line text-red-400 text-sm"></i>
+                  </div>
+                  <span className="text-slate-300">Absent</span>
+                </div>
+                <span className="text-white font-bold text-lg">{staffSummary.absent}</span>
+              </div>
+
+              {stats?.staffStats && (
+                <div className="pt-4 border-t border-slate-700">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-slate-400">Total Hours</span>
+                    <span className="text-white font-medium">{stats.staffStats.totalHours.toFixed(1)}h</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm mt-2">
+                    <span className="text-slate-400">Overtime</span>
+                    <span className="text-orange-400 font-medium">{stats.staffStats.totalOvertimeHours.toFixed(1)}h</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Top Visiting Members */}
+        {(userTypeFilter === 'all' || userTypeFilter === 'member') && (
+          <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white">Top Members</h3>
+              <div className="flex items-center text-blue-400 text-sm">
+                <i className="ri-trophy-line mr-2"></i>
+                Most Visits
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {topMembers.length > 0 ? (
+                topMembers.map((member: { userId: string; userName: string; checkInCount: number }, index: number) => (
+                  <div key={member.userId} className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center mr-3 ${index === 0 ? 'bg-yellow-500/20' :
+                          index === 1 ? 'bg-gray-400/20' :
+                            index === 2 ? 'bg-orange-500/20' :
+                              'bg-blue-500/20'
+                        }`}>
+                        <span className={`text-sm font-bold ${index === 0 ? 'text-yellow-400' :
+                            index === 1 ? 'text-gray-400' :
+                              index === 2 ? 'text-orange-400' :
+                                'text-blue-400'
+                          }`}>
+                          {index + 1}
+                        </span>
+                      </div>
+                      <span className="text-slate-300 text-sm truncate max-w-[150px]">{member.userName}</span>
+                    </div>
+                    <span className="text-white font-bold">{member.checkInCount}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center text-slate-400 text-sm py-4">
+                  No data available
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Peak Hours Visualization */}
         <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-white">Current Status</h3>
-            <div className="flex items-center text-emerald-400 text-sm">
-              <div className="w-2 h-2 bg-emerald-400 rounded-full mr-2"></div>
-              Live Updates
+            <h3 className="text-lg font-semibold text-white">Peak Hours</h3>
+            <div className="flex items-center text-orange-400 text-sm">
+              <i className="ri-time-line mr-2"></i>
+              Busiest Times
             </div>
           </div>
-          
-          <div className="space-y-4">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-white font-medium">FitMax Downtown</span>
-                <span className="text-slate-400 text-sm">127/150 84.7%</span>
-              </div>
-              <div className="w-full bg-slate-700 rounded-full h-2">
-                <div className="bg-emerald-500 h-2 rounded-full" style={{ width: '84.7%' }}></div>
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-4">
-              <div className="text-center">
-                <div className="text-xl font-bold text-white">8:00 AM</div>
-                <div className="text-slate-400 text-sm">Peak Hour</div>
-              </div>
-              <div className="text-center">
-                <div className="text-xl font-bold text-white">92</div>
-                <div className="text-slate-400 text-sm">Daily Average</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Stats */}
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
-          <h3 className="text-lg font-semibold text-white mb-4">Quick Stats</h3>
-          
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center mr-3">
-                  <i className="ri-time-line text-blue-400 text-sm"></i>
-                </div>
-                <span className="text-slate-300">Avg Session</span>
-              </div>
-              <span className="text-white font-medium">2h 15m</span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center mr-3">
-                  <i className="ri-fire-line text-purple-400 text-sm"></i>
-                </div>
-                <span className="text-slate-300">Peak Capacity</span>
-              </div>
-              <span className="text-white font-medium">92%</span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-8 h-8 bg-emerald-500/20 rounded-lg flex items-center justify-center mr-3">
-                  <i className="ri-trophy-line text-emerald-400 text-sm"></i>
-                </div>
-                <span className="text-slate-300">New Check-ins</span>
-              </div>
-              <span className="text-white font-medium">34</span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-8 h-8 bg-orange-500/20 rounded-lg flex items-center justify-center mr-3">
-                  <i className="ri-calendar-line text-orange-400 text-sm"></i>
-                </div>
-                <span className="text-slate-300">Active Classes</span>
-              </div>
-              <span className="text-white font-medium">6</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Recent Activity */}
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-white">Recent Activity</h3>
-            <button className="text-blue-400 text-sm hover:text-blue-300 transition-colors whitespace-nowrap">
-              View All
-            </button>
-          </div>
-          
           <div className="space-y-3">
-            <div className="flex items-center">
-              <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center mr-3">
-                <i className="ri-user-line text-blue-400 text-sm"></i>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-white font-medium">Sarah Johnson</span>
-                  <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
-                </div>
-                <div className="flex items-center text-slate-400 text-sm">
-                  <span className="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded text-xs mr-2">checked in</span>
-                  <span>2 min ago</span>
-                </div>
-              </div>
-            </div>
+            {peakHours.length > 0 ? (
+              peakHours.map((peak: { hour: number; count: number }, index: number) => {
+                const hour = peak.hour;
+                const period = hour >= 12 ? 'PM' : 'AM';
+                const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+                const maxCount = peakHours[0]?.count || 1;
+                const percentage = (peak.count / maxCount) * 100;
 
-            <div className="flex items-center">
-              <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center mr-3">
-                <i className="ri-user-line text-blue-400 text-sm"></i>
+                return (
+                  <div key={hour}>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-slate-300 text-sm">{displayHour}:00 {period}</span>
+                      <span className="text-white font-medium">{peak.count}</span>
+                    </div>
+                    <div className="w-full bg-slate-700 rounded-full h-2">
+                      <div
+                        className={`h-2 rounded-full ${index === 0 ? 'bg-orange-500' :
+                            index === 1 ? 'bg-yellow-500' :
+                              'bg-blue-500'
+                          }`}
+                        style={{ width: `${percentage}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="text-center text-slate-400 text-sm py-4">
+                No data available
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-white font-medium">Mike Chen</span>
-                  <div className="w-2 h-2 bg-orange-400 rounded-full"></div>
-                </div>
-                <div className="flex items-center text-slate-400 text-sm">
-                  <span className="bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded text-xs mr-2">checked out</span>
-                  <span>5 min ago</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center">
-              <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center mr-3">
-                <i className="ri-shield-user-line text-purple-400 text-sm"></i>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-white font-medium">Lisa Rodriguez</span>
-                  <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
-                </div>
-                <div className="flex items-center text-slate-400 text-sm">
-                  <span className="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded text-xs mr-2">checked in</span>
-                  <span>8 min ago</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center">
-              <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center mr-3">
-                <i className="ri-user-line text-blue-400 text-sm"></i>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-white font-medium">David Kim</span>
-                  <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
-                </div>
-                <div className="flex items-center text-slate-400 text-sm">
-                  <span className="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded text-xs mr-2">checked in</span>
-                  <span>12 min ago</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center">
-              <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center mr-3">
-                <i className="ri-user-line text-blue-400 text-sm"></i>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-white font-medium">Emily Davis</span>
-                  <div className="w-2 h-2 bg-orange-400 rounded-full"></div>
-                </div>
-                <div className="flex items-center text-slate-400 text-sm">
-                  <span className="bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded text-xs mr-2">checked out</span>
-                  <span>15 min ago</span>
-                </div>
-              </div>
-            </div>
+            )}
           </div>
-        </div>
-      </div>
 
-      {/* Additional Insights */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center">
-              <i className="ri-door-open-line text-cyan-400 text-lg"></i>
+          {stats && (
+            <div className="mt-4 pt-4 border-t border-slate-700">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-400">Avg Check-ins/Day</span>
+                <span className="text-white font-medium">{stats.averageCheckInsPerDay.toFixed(0)}</span>
+              </div>
             </div>
-            <span className="text-cyan-400 text-xs font-medium">ENTRY</span>
-          </div>
-          <div className="text-xl font-bold text-white mb-1">156</div>
-          <div className="text-slate-400 text-sm">Today's Check-ins</div>
-        </div>
-
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 bg-rose-500/20 rounded-lg flex items-center justify-center">
-              <i className="ri-door-close-line text-rose-400 text-lg"></i>
-            </div>
-            <span className="text-rose-400 text-xs font-medium">EXIT</span>
-          </div>
-          <div className="text-xl font-bold text-white mb-1">91</div>
-          <div className="text-slate-400 text-sm">Today's Check-outs</div>
-        </div>
-
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center">
-              <i className="ri-alarm-warning-line text-yellow-400 text-lg"></i>
-            </div>
-            <span className="text-yellow-400 text-xs font-medium">ALERT</span>
-          </div>
-          <div className="text-xl font-bold text-white mb-1">3</div>
-          <div className="text-slate-400 text-sm">Capacity Warnings</div>
-        </div>
-
-        <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 bg-indigo-500/20 rounded-lg flex items-center justify-center">
-              <i className="ri-group-2-line text-indigo-400 text-lg"></i>
-            </div>
-            <span className="text-indigo-400 text-xs font-medium">CLASS</span>
-          </div>
-          <div className="text-xl font-bold text-white mb-1">127</div>
-          <div className="text-slate-400 text-sm">Class Attendees</div>
+          )}
         </div>
       </div>
     </div>

@@ -340,7 +340,7 @@ export async function getUserProfilesAndRoles(clerkUserId: string) {
         userRoles: {
           where: {
             gym: {
-              status: "ACTIVE",
+              status: { in: ["ACTIVE", "ON_TRIAL"] },
               deletedAt: null,
             },
           },
