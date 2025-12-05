@@ -273,8 +273,8 @@ export default function RevenueAnalyticsDashboard({ gymId }: RevenueAnalyticsDas
                                     axisLine={false}
                                     tickLine={false}
                                     tickFormatter={(value) => {
-                                        if (value >= 100000) return `₹${(value / 100000).toFixed(0)}L`;
-                                        if (value >= 1000) return `₹${(value / 1000).toFixed(0)}k`;
+                                        if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+                                        if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`;
                                         return `₹${value}`;
                                     }}
                                 />
@@ -355,8 +355,8 @@ export default function RevenueAnalyticsDashboard({ gymId }: RevenueAnalyticsDas
                                     axisLine={false}
                                     tickLine={false}
                                     tickFormatter={(value) => {
-                                        if (value >= 100000) return `₹${(value / 100000).toFixed(0)}L`;
-                                        if (value >= 1000) return `₹${(value / 1000).toFixed(0)}k`;
+                                        if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+                                        if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`;
                                         return `₹${value}`;
                                     }}
                                 />

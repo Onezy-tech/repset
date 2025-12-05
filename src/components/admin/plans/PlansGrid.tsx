@@ -1,6 +1,7 @@
 'use client';
 
 import { GymPlan } from '@/types/types';
+import { formatRevenue } from '@/utils/planStatistics';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -351,7 +352,7 @@ export default function PlansGrid({
                                 </div>
                                 <div className="bg-gray-700/30 rounded-lg p-2 sm:p-3">
                                     <div className="text-green-400 font-bold text-base sm:text-lg">
-                                        ₹{((plan as any).totalRevenue ? ((plan as any).totalRevenue / 100000).toFixed(1) + 'L' : '0')}
+                                        {(plan as any).totalRevenue ? formatRevenue((plan as any).totalRevenue) : '₹0'}
                                     </div>
                                     <div className="text-gray-400 text-xs">Total Revenue</div>
                                 </div>
