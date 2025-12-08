@@ -2,6 +2,7 @@
 
 # ── Stage 0: Install & generate Prisma client ──
 FROM node:22-bullseye AS deps
+RUN npm install -g npm@11.6.4
 WORKDIR /app
 
 # Copy manifests & schema
@@ -16,6 +17,7 @@ RUN npx prisma generate
 
 # ── Stage 1: Build your app ──
 FROM node:22-bullseye AS builder
+RUN npm install -g npm@11.6.4
 WORKDIR /app
 
 # Bring in deps and source
