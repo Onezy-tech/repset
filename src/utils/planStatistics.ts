@@ -90,3 +90,22 @@ export function formatNumber(num: number): string {
     }
     return num.toString();
 }
+
+/**
+ * Format revenue with Indian numbering system (K for thousands, L for lakhs)
+ * - Less than 1000: shows as is (₹500)
+ * - 1000 to 99,999: shows in thousands with K (₹5K, ₹50K)
+ * - 100,000 and above: shows in lakhs with L (₹1L, ₹5L)
+ */
+export function formatRevenue(amount: number): string {
+    if (amount >= 100000) {
+        // Format in lakhs (L) - only for amounts >= 1 lakh
+        return `₹${(amount / 100000).toFixed(1)}L`;
+    }
+    if (amount >= 1000) {
+        // Format in thousands (K)
+        return `₹${(amount / 1000).toFixed(1)}K`;
+    }
+    // For amounts less than 1000, show as is
+    return `₹${amount}`;
+}

@@ -8,6 +8,7 @@ import PlanCardSkeleton from "@/components/ui/skeletons/PlanCardSkeleton";
 import StatCardSkeleton from "@/components/ui/skeletons/StatCardSkeleton";
 import { useErrorRecovery } from "@/hooks/useErrorRecovery";
 import { useGymPlans } from "@/hooks/useGymPlans";
+import { formatRevenue } from "@/utils/planStatistics";
 import { motion } from "framer-motion";
 import { useState } from "react";
 
@@ -58,9 +59,7 @@ export default function GymPlans({ gymId }: GymPlansProps) {
     return `${days} Days`;
   };
 
-  const formatRevenue = (revenue: number) => {
-    return `₹${(revenue / 100000).toFixed(1)}L`;
-  };
+
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {

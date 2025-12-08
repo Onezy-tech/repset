@@ -1,6 +1,7 @@
 'use client';
 
 import { GymPlan } from '@/types/types';
+import { formatRevenue } from '@/utils/planStatistics';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -340,7 +341,7 @@ export default function PlansTable({
                                         </td>
                                         <td className="p-4">
                                             <div className="text-green-400 font-semibold">
-                                                ₹{((plan as any).totalRevenue ? ((plan as any).totalRevenue / 100000).toFixed(1) + 'L' : '0')}
+                                                {(plan as any).totalRevenue ? formatRevenue((plan as any).totalRevenue) : '₹0'}
                                             </div>
                                             <div className="text-sm text-gray-400">total</div>
                                         </td>
