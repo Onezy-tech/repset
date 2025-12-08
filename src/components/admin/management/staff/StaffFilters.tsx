@@ -28,6 +28,7 @@ interface StaffFiltersProps {
   };
   onFiltersChange: (filters: any) => void;
   staff: StaffMember[];
+  gymCreatorId?: string;
 }
 
 export default function StaffFilters({
@@ -35,15 +36,19 @@ export default function StaffFilters({
   onSearchChange,
   filters,
   onFiltersChange,
-  staff
+  staff,
+  gymCreatorId
 }: StaffFiltersProps) {
+  // Filter out gym creator from filter options
+  const filteredStaff = staff.filter(s => !gymCreatorId || s.user.id !== gymCreatorId);
+
   // Enhanced role filtering using enum-based system
-  const roles = Array.from(new Set(staff.map(s => s.role)));
+  const roles = Array.from(new Set(filteredStaff.map(s => s.role)));
   const enhancedRoles = Object.values(StaffRoleType);
-  const statuses = Array.from(new Set(staff.map(s => s.status)));
+  const statuses = Array.from(new Set(filteredStaff.map(s => s.status)));
   const enhancedStatuses = Object.values(StaffStatus);
-  const locations = Array.from(new Set(staff.flatMap(s => s.locations || [])));
-  const departments = Array.from(new Set(staff.map(s => s.department).filter((dept): dept is string => Boolean(dept))));
+  const locations = Array.from(new Set(filteredStaff.flatMap(s => s.locations || [])));
+  const departments = Array.from(new Set(filteredStaff.map(s => s.department).filter((dept): dept is string => Boolean(dept))));
   const contractTypes = Object.values(ContractType);
   const attendanceStatuses = Object.values(AttendanceStatus);
 
@@ -84,17 +89,18 @@ export default function StaffFilters({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="bg-gray-900/80 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6 sticky top-4 z-30 shadow-lg"
+      className="bg-gray-900/95 backdrop-blur-xl border border-gray-800/50 rounded-xl p-4 shadow-lg"
     >
       {/* Search */}
-      <div className="flex flex-col items-baseline lg:flex-row gap-4 mb-4">
+      <div className="flex flex-col sm:flex-row items-stretch gap-3 mb-4">
         <div className="relative flex-1">
+          <i className="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
           <input
             type="text"
-            placeholder="Search staff by name, email, or role..."
+            placeholder="Search by name, email, or role..."
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full px-4 py-3 pl-12 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
+            className="w-full px-4 py-2.5 pl-11 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200"
           />
         </div>
 
@@ -103,25 +109,25 @@ export default function StaffFilters({
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             onClick={clearFilters}
-            className="px-4 py-3 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg border border-red-500/30 transition-all duration-200 whitespace-nowrap"
+            className="px-4 py-2.5 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg border border-red-500/30 transition-all duration-200 whitespace-nowrap"
           >
             <i className="ri-close-line mr-2"></i>
-            Clear Filters ({activeFiltersCount})
+            Clear ({activeFiltersCount})
           </motion.button>
         )}
       </div>
 
       {/* Filter Controls */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
         {/* Role Filter */}
         <div>
-          <label className="block text-white font-medium mb-2 text-sm">Role</label>
+          <label className="block text-gray-400 font-medium mb-1.5 text-xs">Role</label>
           <select
             value={filters.role}
             onChange={(e) => onFiltersChange({ ...filters, role: e.target.value })}
-            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+            className="w-full px-2.5 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500/20 transition-all"
           >
-            <option value="all">All Roles</option>
+            <option value="all">All</option>
             {roles.map(role => (
               <option key={role} value={role}>{getRoleDisplayName(role)}</option>
             ))}
@@ -130,57 +136,28 @@ export default function StaffFilters({
 
         {/* Status Filter */}
         <div>
-          <label className="block text-white font-medium mb-2 text-sm">Status</label>
+          <label className="block text-gray-400 font-medium mb-1.5 text-xs">Status</label>
           <select
             value={filters.status}
             onChange={(e) => onFiltersChange({ ...filters, status: e.target.value })}
-            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+            className="w-full px-2.5 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500/20 transition-all"
           >
-            <option value="all">All Status</option>
+            <option value="all">All</option>
             {statuses.map(status => (
               <option key={status} value={status}>{getStatusDisplayName(status)}</option>
             ))}
           </select>
         </div>
 
-        {/* Location Filter */}
-        <div>
-          <label className="block text-white font-medium mb-2 text-sm">Location</label>
-          <select
-            value={filters.location}
-            onChange={(e) => onFiltersChange({ ...filters, location: e.target.value })}
-            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
-          >
-            <option value="all">All Locations</option>
-            {locations.map(location => (
-              <option key={location} value={location}>{location}</option>
-            ))}
-          </select>
-        </div>
-
-        {/* Shift Filter */}
-        <div>
-          <label className="block text-white font-medium mb-2 text-sm">Today's Shift</label>
-          <select
-            value={filters.shift}
-            onChange={(e) => onFiltersChange({ ...filters, shift: e.target.value })}
-            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
-          >
-            <option value="all">All Shifts</option>
-            <option value="scheduled">Scheduled Today</option>
-            <option value="off">Off Today</option>
-          </select>
-        </div>
-
         {/* Department Filter */}
         <div>
-          <label className="block text-white font-medium mb-2 text-sm">Department</label>
+          <label className="block text-gray-400 font-medium mb-1.5 text-xs">Department</label>
           <select
             value={filters.department}
             onChange={(e) => onFiltersChange({ ...filters, department: e.target.value })}
-            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+            className="w-full px-2.5 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500/20 transition-all"
           >
-            <option value="all">All Departments</option>
+            <option value="all">All</option>
             {departments.map(dept => (
               <option key={dept} value={dept}>{dept}</option>
             ))}
@@ -189,13 +166,13 @@ export default function StaffFilters({
 
         {/* Contract Type Filter */}
         <div>
-          <label className="block text-white font-medium mb-2 text-sm">Contract Type</label>
+          <label className="block text-gray-400 font-medium mb-1.5 text-xs">Contract</label>
           <select
             value={filters.contractType}
             onChange={(e) => onFiltersChange({ ...filters, contractType: e.target.value })}
-            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+            className="w-full px-2.5 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500/20 transition-all"
           >
-            <option value="all">All Contracts</option>
+            <option value="all">All</option>
             {contractTypes.map(type => (
               <option key={type} value={type}>{CONTRACT_TYPE_LABELS[type]}</option>
             ))}
@@ -204,13 +181,13 @@ export default function StaffFilters({
 
         {/* Attendance Status Filter */}
         <div>
-          <label className="block text-white font-medium mb-2 text-sm">Attendance Today</label>
+          <label className="block text-gray-400 font-medium mb-1.5 text-xs">Attendance</label>
           <select
             value={filters.attendanceStatus}
             onChange={(e) => onFiltersChange({ ...filters, attendanceStatus: e.target.value })}
-            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+            className="w-full px-2.5 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500/20 transition-all"
           >
-            <option value="all">All Status</option>
+            <option value="all">All</option>
             {attendanceStatuses.map(status => (
               <option key={status} value={status}>{status}</option>
             ))}
@@ -219,14 +196,14 @@ export default function StaffFilters({
 
         {/* Certification Filter */}
         <div>
-          <label className="block text-white font-medium mb-2 text-sm">Certifications</label>
+          <label className="block text-gray-400 font-medium mb-1.5 text-xs">Certs</label>
           <select
             value={filters.certification}
             onChange={(e) => onFiltersChange({ ...filters, certification: e.target.value })}
-            className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm pr-8"
+            className="w-full px-2.5 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-white text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500/20 transition-all"
           >
-            <option value="all">All Certs</option>
-            <option value="expiring">Expiring Soon</option>
+            <option value="all">All</option>
+            <option value="expiring">Expiring</option>
             <option value="expired">Expired</option>
           </select>
         </div>
@@ -234,30 +211,28 @@ export default function StaffFilters({
 
       {/* Quick Filter Buttons */}
       <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-800/50">
-        <span className="text-gray-400 text-sm font-medium mr-2">Quick filters:</span>
+        <span className="text-gray-400 text-xs font-medium mr-1 self-center">Quick:</span>
 
         {[
-          { label: 'Active Staff', filters: { status: 'active' }, icon: 'ri-user-check-line' },
-          { label: 'Pending Invites', filters: { status: 'pending' }, icon: 'ri-user-add-line' },
-          { label: 'Present Today', filters: { attendanceStatus: AttendanceStatus.PRESENT }, icon: 'ri-calendar-check-line' },
-          { label: 'Absent Today', filters: { attendanceStatus: AttendanceStatus.ABSENT }, icon: 'ri-calendar-close-line' },
+          { label: 'Active', filters: { status: 'active' }, icon: 'ri-user-check-line' },
+          { label: 'Pending', filters: { status: 'pending' }, icon: 'ri-user-add-line' },
+          { label: 'Present', filters: { attendanceStatus: AttendanceStatus.PRESENT }, icon: 'ri-calendar-check-line' },
+          { label: 'Absent', filters: { attendanceStatus: AttendanceStatus.ABSENT }, icon: 'ri-calendar-close-line' },
           { label: 'Full Time', filters: { contractType: ContractType.FULL_TIME }, icon: 'ri-briefcase-line' },
           { label: 'Part Time', filters: { contractType: ContractType.PART_TIME }, icon: 'ri-briefcase-2-line' },
-          { label: 'Personal Trainers', filters: { role: StaffRoleType.PERSONAL_TRAINER }, icon: 'ri-user-star-line' },
+          { label: 'Trainers', filters: { role: StaffRoleType.PERSONAL_TRAINER }, icon: 'ri-user-star-line' },
           { label: 'Front Desk', filters: { role: StaffRoleType.FRONT_DESK_ASSOCIATE }, icon: 'ri-customer-service-line' },
-          { label: 'Gym Managers', filters: { role: StaffRoleType.GYM_MANAGER }, icon: 'ri-user-settings-line' },
-          { label: 'Nutritionists', filters: { role: StaffRoleType.NUTRITIONIST }, icon: 'ri-heart-pulse-line' },
-          { label: 'Physiotherapists', filters: { role: StaffRoleType.PHYSIOTHERAPIST }, icon: 'ri-health-book-line' }
+          { label: 'Managers', filters: { role: StaffRoleType.GYM_MANAGER }, icon: 'ri-user-settings-line' }
         ].map((quickFilter, index) => (
           <motion.button
             key={quickFilter.label}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1 * index }}
+            transition={{ delay: 0.05 * index }}
             onClick={() => onFiltersChange({ ...filters, ...quickFilter.filters })}
-            className="px-3 py-1.5 bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 hover:text-white rounded-lg border border-gray-700 hover:border-gray-600 transition-all duration-200 text-sm whitespace-nowrap"
+            className="px-2.5 py-1 bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 hover:text-white rounded-md border border-gray-700 hover:border-gray-600 transition-all duration-200 text-xs whitespace-nowrap"
           >
-            <i className={`${quickFilter.icon} mr-1.5`}></i>
+            <i className={`${quickFilter.icon} mr-1`}></i>
             {quickFilter.label}
           </motion.button>
         ))}

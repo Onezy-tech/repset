@@ -8,7 +8,7 @@ import { api } from '@/trpc';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { PermissionLevel } from '@prisma/client';
+
 
 export default function MembersPage() {
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
@@ -96,7 +96,7 @@ export default function MembersPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {/* Stats Error Handling */}
             {statsError && (
@@ -270,11 +270,11 @@ export default function MembersPage() {
               </div>
             </div>
 
-            {/* Invited Members */}
+            {/* Inactive Members */}
             <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center">
-                  <i className="ri-user-add-line text-2xl text-blue-400"></i>
+                <div className="w-12 h-12 bg-orange-500/20 rounded-xl flex items-center justify-center">
+                  <i className="ri-user-unfollow-line text-2xl text-orange-400"></i>
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold text-white">
@@ -283,24 +283,24 @@ export default function MembersPage() {
                     ) : statsError ? (
                       <span className="text-red-400 text-lg">--</span>
                     ) : (
-                      memberStats?.data?.invitedMembers || 0
+                      memberStats?.data?.suspendedMembers || 0
                     )}
                   </div>
-                  <div className="text-gray-400 text-sm">Invited Members</div>
+                  <div className="text-gray-400 text-sm">Inactive Members</div>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <div className="text-gray-400 text-sm">
-                  <i className="ri-time-line"></i>
+                  <i className="ri-user-forbid-line"></i>
                   {statsLoading ? (
                     <div className="w-8 h-4 bg-gray-700 rounded animate-pulse inline-block ml-1"></div>
                   ) : statsError ? (
                     <span className="text-red-400">--</span>
                   ) : (
-                    `${memberStats?.data?.pendingInvites || 0} pending`
+                    `${memberStats?.data?.expiredMembers || 0} expired`
                   )}
                 </div>
-                <div className="text-gray-500 text-sm">invites</div>
+                <div className="text-gray-500 text-sm">members</div>
               </div>
             </div>
           </motion.div>

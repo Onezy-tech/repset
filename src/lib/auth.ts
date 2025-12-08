@@ -124,13 +124,33 @@ export async function checkForPendingInvitations(
   clerkUserId: string
 ): Promise<string | null> {
   try {
-    const client = await clerkClient();
-    const clerkUser = await client.users.getUser(clerkUserId);
+    // First, try to get the user from our database to get their email
+    const user = await prisma.user.findUnique({
+      where: { clerkId: clerkUserId },
+      select: { email: true },
+    });
 
-    const primaryEmail =
-      clerkUser.emailAddresses?.find(
-        (e) => e.id === clerkUser.primaryEmailAddressId
-      )?.emailAddress ?? clerkUser.emailAddresses?.[0]?.emailAddress;
+    let primaryEmail = user?.email;
+
+    // If we don't have the email in our database, try to get it from Clerk
+    if (!primaryEmail) {
+      try {
+        const client = await clerkClient();
+        const clerkUser = await client.users.getUser(clerkUserId);
+
+        primaryEmail =
+          clerkUser.emailAddresses?.find(
+            (e) => e.id === clerkUser.primaryEmailAddressId
+          )?.emailAddress ?? clerkUser.emailAddresses?.[0]?.emailAddress;
+      } catch (clerkError: any) {
+        // Log Clerk API error but continue with database check
+        console.error("Clerk API error (continuing with database check):", {
+          message: clerkError?.message,
+          status: clerkError?.status,
+          clerkTraceId: clerkError?.clerkTraceId,
+        });
+      }
+    }
 
     if (!primaryEmail) {
       return null;
@@ -174,7 +194,7 @@ export async function checkForPendingInvitations(
 
     return null;
   } catch (error) {
-    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error checking for invitations:", error);
+    console.error("Error checking for invitations:", error);
     return null;
   }
 }
