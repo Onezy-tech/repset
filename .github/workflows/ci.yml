@@ -99,6 +99,7 @@ jobs:
         SKIP_ENV_VALIDATION: true
         # OpenAI Configuration
         OPENAI_API_KEY: "sk-proj-PuKk2hj4UfsdfsdgfdgdfgdfgdfgdfgfdKk78OisWkmHB1z8lGOUcfr_abVFS3CaduNJwdYqiT3BlbkFJldRw_gPFDzol8dOb6FcV0-1zMpHpm2FpH6OaziLmvY7YwXyzC-9rEwS4MY7iUOHkUSD8g30EcA"
+        QR_CODE_SECRET: 5feedab956fedfb290c1e350f78fd3b6570edfc5c0f945b09952fcd7a07c6fab
         OPENAI_BASE_URL: "https://api.openai.com/v1"
         OPENAI_TIMEOUT: "30000"
         OPENAI_MAX_RETRIES: "3"
@@ -168,6 +169,7 @@ jobs:
         UPLOADTHING_APP_ID: dummy_uploadthing_app_id
         SKIP_ENV_VALIDATION: true
         # OpenAI Configuration (required for build)
+        QR_CODE_SECRET: 5feedab956fedfb290c1e350f78fd3b6570edfc5c0f945b09952fcd7a07c6fab
         OPENAI_API_KEY: "sk-proj-PuKk2hj4UfsdfsdgfdgdfgdfgdfgdfgfdKk78OisWkmHB1z8lGOUcfr_abVFS3CaduNJwdYqiT3BlbkFJldRw_gPFDzol8dOb6FcV0-1zMpHpm2FpH6OaziLmvY7YwXyzC-9rEwS4MY7iUOHkUSD8g30EcA"
         OPENAI_BASE_URL: "https://api.openai.com/v1"
         OPENAI_TIMEOUT: "30000"
