@@ -110,6 +110,11 @@ export default function AdminStaffPage() {
 
   const filteredAndSortedStaff = staff
     .filter(member => {
+      // Exclude gym creator from staff list
+      if (gymCreatorId && member.user.id === gymCreatorId) {
+        return false;
+      }
+
       const matchesSearch =
         (member.user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
         member.user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -216,12 +221,8 @@ export default function AdminStaffPage() {
           <div className="flex items-start gap-3">
             <i className="ri-information-line text-blue-400 text-lg mt-0.5"></i>
             <div>
-              <h3 className="text-white font-semibold mb-1">Simplified Staff Management</h3>
               <p className="text-gray-300 text-sm">
-                This system focuses on essential staff management features: basic info, attendance tracking, and manual payment records.
-              </p>
-              <p className="text-gray-400 text-xs mt-1">
-                Advanced payroll automation and leave management will be added in future updates.
+                Manage staff info, attendance, and payments. Advanced payroll features coming soon.
               </p>
             </div>
           </div>
@@ -234,6 +235,7 @@ export default function AdminStaffPage() {
           loading={statsLoading}
           error={!!statsError}
           onRetry={() => window.location.reload()}
+          gymCreatorId={gymCreatorId}
         />
 
         {/* Error State */}
@@ -274,6 +276,7 @@ export default function AdminStaffPage() {
             filters={filters}
             onFiltersChange={setFilters}
             staff={staff}
+            gymCreatorId={gymCreatorId}
           />
         </div>
 

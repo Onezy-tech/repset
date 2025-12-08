@@ -21,6 +21,10 @@ const page = async ({ searchParams }: PageProps) => {
   const resolvedSearchParams = await searchParams;
   const forceSelect = resolvedSearchParams.select === "true";
 
+  // Check for QR check-in redirect (stored in session after sign-in)
+  // Note: This would need to be handled client-side since we can't access sessionStorage server-side
+  // The client-side redirect is already handled in the QR check-in page
+
   // Check for pending invitations before proceeding
   const pendingInviteId = await checkForPendingInvitations(session.user.id);
   if (pendingInviteId) {
@@ -53,7 +57,7 @@ const page = async ({ searchParams }: PageProps) => {
     if (userWithRoles.adminProfile) {
       redirect("/gym/register");
     } else {
-      redirect("/explore");
+      redirect("/gym/register");
     }
   }
 

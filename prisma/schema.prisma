@@ -320,6 +320,11 @@ model StaffAttendance {
   createdAt        DateTime  @default(now()) // Record creation time
   updatedAt        DateTime  @updatedAt // Last update time
 
+  // QR code attendance fields
+  qrCodeId          String? // Reference to QR code used for check-in
+  qrCode            GymQRCode? @relation("StaffAttendanceQR", fields: [qrCodeId], references: [id], onDelete: SetNull)
+  verificationToken String? // Token used for verification
+
   // Relations
   staff StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
   gym   Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
@@ -331,6 +336,7 @@ model StaffAttendance {
   @@index([attendanceStatus])
   @@index([checkInTime])
   @@index([leaveType])
+  @@index([qrCodeId]) // Optimize QR code statistics
   @@index([staffId, gymId, date])
 }
 
@@ -621,6 +627,9 @@ model Gym {
   classes         GymClass[] // Classes offered at this gym
   classCategories ClassCategory[] // Class categories for this gym
 
+  // QR code attendance system
+  qrCodes GymQRCode[] // QR codes for this gym
+
   // Indexes for performance optimization
   @@index([latitude, longitude]) // Optimize geographic queries
   @@index([status]) // Optimize filtering by status
@@ -654,6 +663,43 @@ enum GymImageType {
   LOGO // Gym logo
   COVER // Cover/hero image
   GALLERY // Gallery/showcase images
+}
+
+// =============================================================================
+// QR CODE ATTENDANCE SYSTEM
+// =============================================================================
+
+// QR code model for gym attendance tracking
+model GymQRCode {
+  id    String @id @default(cuid()) // Unique identifier
+  gymId String // Gym this QR code belongs to
+  gym   Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  // QR Code data
+  code      String @unique // Unique identifier for this QR code
+  signature String // HMAC signature for verification
+
+  // Metadata
+  name        String? @db.VarChar(100) // Optional name (e.g., "Main Entrance", "Side Door")
+  description String? @db.Text // Optional description
+  isActive    Boolean @default(true) // Whether QR code is active
+
+  // Usage tracking
+  scanCount     Int       @default(0) // Number of times scanned
+  lastScannedAt DateTime? // Last scan timestamp
+
+  // Audit
+  createdBy String // Admin who created this QR code
+  createdAt DateTime @default(now()) // When QR code was created
+  updatedAt DateTime @updatedAt // Last update time
+
+  // Relations
+  memberAttendances Attendance[]      @relation("MemberAttendanceQR") // Member check-ins using this QR code
+  staffAttendances  StaffAttendance[] @relation("StaffAttendanceQR") // Staff check-ins using this QR code
+
+  // Indexes for performance optimization
+  @@index([code]) // Fast QR code lookup
+  @@index([gymId, isActive]) // Active QR codes per gym
 }
 
 // Membership plan offered by a gym
@@ -1306,6 +1352,7 @@ enum EnrollmentStatus {
 enum AttendanceSource {
   MANUAL // Manually recorded by staff
   CLASS // Automatically recorded from class check-in
+  QR // QR code check-in
 }
 
 // Gym attendance record
@@ -1325,10 +1372,16 @@ model Attendance {
   staffProfileId String? // Staff who recorded this (if manual)
   StaffProfile   StaffProfile?    @relation(fields: [staffProfileId], references: [id])
 
+  // QR code attendance fields
+  qrCodeId          String? // Reference to QR code used for check-in
+  qrCode            GymQRCode? @relation("MemberAttendanceQR", fields: [qrCodeId], references: [id], onDelete: SetNull)
+  verificationToken String? // Token used for verification
+
   // Indexes for performance optimization
   @@index([userId, checkInAt]) // Optimize member attendance history
   @@index([gymId, checkInAt]) // Optimize gym attendance reports
   @@index([staffProfileId]) // Optimize staff-recorded attendance
+  @@index([qrCodeId]) // Optimize QR code statistics
   // Dashboard performance indexes
   @@index([gymId, checkInAt, userId]) // Optimize daily attendance counts and patterns
   @@index([checkInAt]) // Optimize time-based attendance queries for charts

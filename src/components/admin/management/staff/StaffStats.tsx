@@ -21,23 +21,27 @@ interface StaffStatsProps {
   loading?: boolean;
   error?: boolean;
   onRetry?: () => void;
+  gymCreatorId?: string;
 }
 
-export default function StaffStats({ staff, stats, loading, error, onRetry }: StaffStatsProps) {
+export default function StaffStats({ staff, stats, loading, error, onRetry, gymCreatorId }: StaffStatsProps) {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
+  // Filter out gym creator from staff calculations
+  const filteredStaff = staff.filter(s => !gymCreatorId || s.user.id !== gymCreatorId);
+
   // Use API stats if available, otherwise calculate from staff data
   const calculatedStats = {
-    total: stats?.totalStaff ?? staff.length,
-    active: stats?.activeStaff ?? staff.filter(s => s.status === 'active').length,
-    pending: stats?.pendingStaff ?? staff.filter(s => s.status === 'pending').length,
-    inactive: stats?.inactiveStaff ?? staff.filter(s => s.status === 'inactive').length,
-    adminCount: stats?.adminCount ?? staff.filter(s => s.role === 'ADMIN').length,
-    staffCount: stats?.staffCount ?? staff.filter(s => s.role === 'STAFF').length,
+    total: stats?.totalStaff ?? filteredStaff.length,
+    active: stats?.activeStaff ?? filteredStaff.filter(s => s.status === 'active').length,
+    pending: stats?.pendingStaff ?? filteredStaff.filter(s => s.status === 'pending').length,
+    inactive: stats?.inactiveStaff ?? filteredStaff.filter(s => s.status === 'inactive').length,
+    adminCount: stats?.adminCount ?? filteredStaff.filter(s => s.role === 'ADMIN').length,
+    staffCount: stats?.staffCount ?? filteredStaff.filter(s => s.role === 'STAFF').length,
     avgSalary: stats?.avgSalary ?? 0
   };
 
@@ -146,24 +150,24 @@ export default function StaffStats({ staff, stats, loading, error, onRetry }: St
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
       {statCards.map((stat, index) => (
         <motion.div
           key={stat.title}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.1 }}
-          className={`${stat.bgColor} ${stat.borderColor} border rounded-xl p-4 hover:scale-105 transition-all duration-200`}
+          transition={{ delay: index * 0.05 }}
+          className={`${stat.bgColor} ${stat.borderColor} border rounded-xl p-3 hover:scale-105 transition-all duration-200`}
         >
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 ${stat.bgColor} rounded-lg flex items-center justify-center border ${stat.borderColor}`}>
-              <i className={`${stat.icon} ${stat.textColor} text-lg`}></i>
+          <div className="flex items-start gap-2">
+            <div className={`w-9 h-9 ${stat.bgColor} rounded-lg flex items-center justify-center border ${stat.borderColor} flex-shrink-0`}>
+              <i className={`${stat.icon} ${stat.textColor} text-base`}></i>
             </div>
             <div className="min-w-0 flex-1">
-              <div className={`text-2xl font-bold ${stat.textColor}`}>
+              <div className={`text-xl font-bold ${stat.textColor} truncate`}>
                 {stat.value}
               </div>
-              <div className="text-gray-400 text-sm font-medium truncate">
+              <div className="text-gray-400 text-xs font-medium truncate">
                 {stat.title}
               </div>
             </div>
@@ -171,26 +175,26 @@ export default function StaffStats({ staff, stats, loading, error, onRetry }: St
 
           {/* Progress indicator for specific stats */}
           {stat.title === 'Active' && calculatedStats.total > 0 && (
-            <div className="mt-3">
+            <div className="mt-2">
               <div className="flex justify-between text-xs text-gray-400 mb-1">
-                <span>Activity Rate</span>
-                <span>{Math.round((calculatedStats.active / calculatedStats.total) * 100)}%</span>
+                <span className="text-[10px]">Rate</span>
+                <span className="text-[10px]">{Math.round((calculatedStats.active / calculatedStats.total) * 100)}%</span>
               </div>
-              <div className="w-full bg-gray-800 rounded-full h-1.5">
+              <div className="w-full bg-gray-800 rounded-full h-1">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${(calculatedStats.active / calculatedStats.total) * 100}%` }}
                   transition={{ delay: 0.5, duration: 1 }}
-                  className="bg-green-500 h-1.5 rounded-full"
+                  className="bg-green-500 h-1 rounded-full"
                 />
               </div>
             </div>
           )}
 
           {stat.title === 'Pending Invites' && typeof stat.value === 'number' && stat.value > 0 && (
-            <div className="mt-2">
-              <div className="text-xs text-yellow-400 font-medium">
-                Awaiting Response
+            <div className="mt-1.5">
+              <div className="text-[10px] text-yellow-400 font-medium">
+                Awaiting
               </div>
             </div>
           )}

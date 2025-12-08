@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc";
-import { useAuth, UserButton } from "@clerk/nextjs";
+import { UserButton, useAuth } from "@clerk/nextjs";
 import {
   Building2,
   CheckCircle2,
@@ -36,10 +36,11 @@ const statusConfig: Record<
 function formatDate(d?: string | Date) {
   if (!d) return "Unknown date";
   const dt = typeof d === "string" ? new Date(d) : d;
-  return dt.toLocaleDateString(undefined, {
+  return dt.toLocaleDateString("en-IN", {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "Asia/Kolkata", // IST timezone
   });
 }
 function relativeTime(d?: string | Date) {
@@ -81,34 +82,47 @@ export default function InvitationAcceptPage() {
         toast.error(result.message || "Failed to accept invitation");
       }
     },
-    onError: (error) => {
-      if (error.message?.includes("already been accepted")) {
+    onError: (error: any) => {
+      // Extract user-friendly message from error shape
+      const userMessage = error?.shape?.data?.userMessage || error?.data?.userMessage;
+      const errorMessage = error?.message || error?.toString();
+
+      // Use the user-friendly message if available, otherwise fall back to pattern matching
+      if (userMessage) {
+        toast.error(userMessage, { duration: 6000 });
+        // Refetch if it's a status-related error
+        if (errorMessage?.includes("already been accepted") ||
+          errorMessage?.includes("expired") ||
+          errorMessage?.includes("cancelled")) {
+          refetch();
+        }
+      } else if (errorMessage?.includes("already been accepted")) {
         const message = isStaffInvitation
           ? "This staff invitation has already been accepted"
           : "This invitation has already been accepted";
         toast.error(message);
         refetch();
-      } else if (error.message?.includes("expired")) {
+      } else if (errorMessage?.includes("expired")) {
         const message = isStaffInvitation
           ? "This staff invitation has expired. Please contact the gym administrator for a new invitation."
           : "This invitation has expired";
         toast.error(message);
         refetch();
-      } else if (error.message?.includes("cancelled")) {
+      } else if (errorMessage?.includes("cancelled")) {
         const message = isStaffInvitation
           ? "This staff invitation has been cancelled"
           : "This invitation has been cancelled";
         toast.error(message);
         refetch();
-      } else if (error.message?.includes("different email")) {
-        toast.error("This invitation was sent to a different email address. Please sign in with the correct account.");
-      } else if (error.message?.includes("linked to a different user")) {
-        toast.error("This invitation is linked to a different user account. Please contact the gym administrator.");
+      } else if (errorMessage?.includes("different email") || errorMessage?.includes("Email mismatch")) {
+        toast.error("This invitation was sent to a different email address. Please sign out and sign in with the correct account.", { duration: 6000 });
+      } else if (errorMessage?.includes("linked to a different") || errorMessage?.includes("already in use")) {
+        toast.error("You are signed in with the wrong account. Please sign out and sign in with the account that received this invitation.", { duration: 6000 });
       } else {
         const message = isStaffInvitation
           ? "Failed to accept staff invitation. Please try again or contact the gym administrator."
           : "Failed to accept invitation. Please try again.";
-        toast.error(error.message || message);
+        toast.error(errorMessage || message, { duration: 5000 });
       }
     },
   });

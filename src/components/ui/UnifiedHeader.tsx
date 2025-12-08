@@ -487,47 +487,23 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
                         {user?.primaryEmailAddress?.emailAddress}
                       </p>
                     </div>
-                    <UserButton
-                      appearance={{
-                        elements: {
-                          avatarBox: "w-8 h-8",
-                          userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
-                          userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
-                        }
-                      }}
-                    />
+                    <UserButton />
                   </div>
                 )}
 
                 {role !== 'superadmin' && (
-                  <UserButton
-                    appearance={{
-                      elements: {
-                        avatarBox: "w-10 h-10",
-                        userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
-                        userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
-                      },
-                    }}
-                  />
+                  <UserButton />
                 )}
 
                 {role === 'superadmin' && (
                   <div className="sm:hidden">
-                    <UserButton
-                      appearance={{
-                        elements: {
-                          avatarBox: "w-8 h-8",
-                          userButtonPopoverCard: "bg-gray-900 border border-gray-700 shadow-xl",
-                          userButtonPopoverActionButton: "text-gray-300 hover:text-white hover:bg-gray-800",
-                        }
-                      }}
-                    />
+                    <UserButton />
                   </div>
                 )}
               </SignedIn>
 
               <SignedOut>
-                <ClientOnlySignInButton mode="modal">
+                <ClientOnlySignInButton>
                   <Button className="px-3 bg-red-600 text-white hover:bg-red-700" aria-label="Sign in">
                     Sign In
                   </Button>

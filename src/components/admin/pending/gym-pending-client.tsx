@@ -61,7 +61,6 @@ export default function GymPendingClient() {
   });
 
   // tRPC queries and mutations
-  // Use useMemo to stabilize the query options
   const queryOptions = useMemo(
     () => ({
       enabled: !!gymId,
@@ -97,7 +96,7 @@ export default function GymPendingClient() {
     }
   }, [gymStatusData]);
 
-  // Set default selected plan - separate useEffect to avoid dependency issues
+  // Set default selected plan
   useEffect(() => {
     if (
       !selectedPlan &&
@@ -105,7 +104,6 @@ export default function GymPendingClient() {
       platformPlans.data &&
       platformPlans.data.length > 0
     ) {
-      // Find professional plan or default to first plan
       const professionalPlan = platformPlans.data.find(
         (p: any) => p.name.toLowerCase() === "professional"
       );
@@ -121,17 +119,18 @@ export default function GymPendingClient() {
     []
   );
 
+
+  console.log("gymData", gymData)
   // Load Razorpay script
   useEffect(() => {
     const loadRazorpayScript = () => {
       return new Promise((resolve) => {
-        if (typeof window !== 'undefined' && window.Razorpay) {
+        if (typeof window !== "undefined" && window.Razorpay) {
           setRazorpayLoaded(true);
           resolve(true);
           return;
         }
 
-        // Validate configuration before loading script
         logRazorpayConfigStatus(false);
         logClientConfig();
 
@@ -143,8 +142,12 @@ export default function GymPendingClient() {
           resolve(true);
         };
         script.onerror = (error) => {
-          process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to load Razorpay script:", error);
-          showToastMessage("error", "Failed to load payment system. Please check your internet connection and try again.");
+          process.env.NODE_ENV === "development" &&
+            console.error("Failed to load Razorpay script:", error);
+          showToastMessage(
+            "error",
+            "Could not load payment system. Check your connection and try again."
+          );
           resolve(false);
         };
         document.body.appendChild(script);
@@ -157,17 +160,13 @@ export default function GymPendingClient() {
   // Handle status changes and show notifications
   useEffect(() => {
     if (gymData?.status === "ACTIVE") {
-      showToastMessage(
-        "success",
-        "🎉 Congratulations! Your gym has been approved!"
-      );
+      showToastMessage("success", "Your gym is approved.");
 
-      // Automatically redirect to dashboard after a short delay
       setTimeout(() => {
         router.push(`/${gymData.id}/admin/dashboard`);
       }, 2000);
     }
-  }, [gymData?.status, gymData?.id, router]);
+  }, [gymData?.status, gymData?.id, router, showToastMessage]);
 
   const handleTrialActivation = async () => {
     if (
@@ -183,14 +182,13 @@ export default function GymPendingClient() {
     );
 
     if (!selectedPlanData) {
-      showToastMessage("error", "Please select a valid subscription plan.");
+      showToastMessage("error", "Please select a valid plan.");
       return;
     }
 
     setIsTrialLoading(true);
 
     try {
-      // Create subscription with trial-first logic (this will start the trial)
       const subscriptionResult = await createSubscriptionMutation.mutateAsync({
         planId: selectedPlan,
         billingCycle: billingCycle,
@@ -202,25 +200,23 @@ export default function GymPendingClient() {
 
       showToastMessage(
         "success",
-        `🎉 Trial activated! Your ${selectedPlanData.name} plan trial has started. When you pay, you'll get the full plan duration plus the complete trial period as a bonus.`
+        `Trial started for ${selectedPlanData.name}. Your free days stay even after payment.`
       );
 
-      // Invalidate all relevant tRPC caches and refetch
       await utils.gym.invalidate();
       await utils.platform.subscription.invalidate();
-      // Specifically invalidate gym.byId queries which are used by useGymAccess
       if (utils.gym.byId) {
         await utils.gym.byId.invalidate();
       }
       await refetch();
 
-      // Small delay to ensure cache updates propagate
       setTimeout(() => {
         router.refresh();
       }, 1000);
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Trial activation failed:", error);
-      showToastMessage("error", "Failed to activate trial. Please try again.");
+      process.env.NODE_ENV === "development" &&
+        console.error("Trial activation failed:", error);
+      showToastMessage("error", "Could not start trial. Please try again.");
     } finally {
       setIsTrialLoading(false);
     }
@@ -240,14 +236,13 @@ export default function GymPendingClient() {
     );
 
     if (!selectedPlanData) {
-      showToastMessage("error", "Please select a valid subscription plan.");
+      showToastMessage("error", "Please select a valid plan.");
       return;
     }
 
     setIsPaymentLoading(true);
 
     try {
-      // Create payment order without creating subscription (subscription created after payment)
       const orderResult = await createPaymentOrderMutation.mutateAsync({
         planId: selectedPlan,
         billingCycle: billingCycle,
@@ -259,37 +254,34 @@ export default function GymPendingClient() {
 
       const { orderId, amount, currency } = orderResult.data;
 
-      // Log client configuration for debugging
       logClientConfig();
 
-      // Validate Razorpay configuration
       const configValidation = validateClientRazorpayConfig();
 
       if (!configValidation.isValid) {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Razorpay configuration errors:", configValidation.errors);
-        throw new Error(`Razorpay configuration error: ${configValidation.errors.join(', ')}`);
+        process.env.NODE_ENV === "development" &&
+          console.error("Razorpay configuration errors:", configValidation.errors);
+        throw new Error(`Razorpay configuration error`);
       }
 
-      // Get Razorpay configuration using robust method
       let razorpayConfig;
       try {
         razorpayConfig = getRazorpayClientConfig();
       } catch (error) {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to get Razorpay configuration:", error);
-        throw new Error("Razorpay is not properly configured. Please contact support.");
+        process.env.NODE_ENV === "development" &&
+          console.error("Failed to get Razorpay configuration:", error);
+        throw new Error("Razorpay is not configured. Please contact support.");
       }
 
-      // Initialize Razorpay payment
       const options = {
         key: razorpayConfig.keyId,
         amount: amount,
         currency: currency,
         name: "RepSet Platform",
-        description: `${selectedPlanData.name} Plan Subscription`,
+        description: `${selectedPlanData.name} Plan`,
         order_id: orderId,
         handler: async function (response: any) {
           try {
-            // Verify payment (subscription will be created during verification)
             const verificationResult = await verifyPaymentMutation.mutateAsync({
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
@@ -299,19 +291,16 @@ export default function GymPendingClient() {
             if (verificationResult.success) {
               showToastMessage(
                 "success",
-                "🎉 Payment successful! Your gym has been submitted for approval and will be reviewed within 24-48 hours."
+                "Payment successful. Your gym is now in review (24–48 hours)."
               );
 
-              // Invalidate all relevant tRPC caches and refetch
               await utils.gym.invalidate();
               await utils.platform.subscription.invalidate();
-              // Specifically invalidate gym.byId queries which are used by useGymAccess
               if (utils.gym.byId) {
                 await utils.gym.byId.invalidate();
               }
               await refetch();
 
-              // Small delay to ensure cache updates propagate
               setTimeout(() => {
                 router.refresh();
               }, 1000);
@@ -319,8 +308,12 @@ export default function GymPendingClient() {
               throw new Error("Payment verification failed");
             }
           } catch (verifyError) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment verification failed:", verifyError);
-            showToastMessage("error", "Payment verification failed. Please contact support.");
+            process.env.NODE_ENV === "development" &&
+              console.error("Payment verification failed:", verifyError);
+            showToastMessage(
+              "error",
+              "Payment verification failed. Please contact support."
+            );
           } finally {
             setIsPaymentLoading(false);
           }
@@ -328,53 +321,53 @@ export default function GymPendingClient() {
         modal: {
           ondismiss: function () {
             setIsPaymentLoading(false);
-            showToastMessage("info", "Payment cancelled by user.");
+            showToastMessage("info", "Payment cancelled.");
           },
         },
         theme: {
-          color: "#dc2626", // red-600
+          color: "#dc2626",
         },
       };
 
-      // Check if Razorpay is loaded
       if (!razorpayLoaded || !window.Razorpay) {
-        throw new Error("Razorpay SDK not loaded. Please refresh the page and try again.");
+        throw new Error("Razorpay SDK not loaded. Refresh and try again.");
       }
 
-      // Log Razorpay configuration status
-      console.log('Razorpay configuration loaded:', razorpayLoaded ? 'success' : 'failed');
+      console.log("Razorpay configuration loaded:", razorpayLoaded ? "success" : "failed");
 
       const rzp = new window.Razorpay(options);
 
-      // Add error handler for Razorpay initialization
-      rzp.on('payment.failed', function (response: any) {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Razorpay payment failed:', response);
-        showToastMessage("error", `Payment failed: ${response.error?.description || 'Unknown error'}`);
+      rzp.on("payment.failed", function (response: any) {
+        process.env.NODE_ENV === "development" &&
+          console.error("Razorpay payment failed:", response);
+        showToastMessage(
+          "error",
+          `Payment failed: ${response.error?.description || "Unknown error"}`
+        );
         setIsPaymentLoading(false);
       });
 
       rzp.open();
-
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment failed:", error);
+      process.env.NODE_ENV === "development" &&
+        console.error("Payment failed:", error);
       showToastMessage("error", "Payment failed. Please try again.");
       setIsPaymentLoading(false);
     }
   };
 
   const handleSupportTicket = () => {
-    // Implement support ticket creation
-    showToastMessage("info", "Support ticket feature coming soon!");
+    showToastMessage("info", "Support ticket feature coming soon.");
   };
 
   const handleRetryConnection = useCallback(async () => {
     try {
       await refetch();
-      showToastMessage("success", "Connection restored!");
+      showToastMessage("success", "Connection restored.");
     } catch (error) {
       showToastMessage(
         "error",
-        "Still having connection issues. Please try again."
+        "Still facing connection issues. Please try again."
       );
     }
   }, [refetch, showToastMessage]);
@@ -405,7 +398,7 @@ export default function GymPendingClient() {
       case "CLOSED":
         return "Closed";
       default:
-        return "Pending ";
+        return "Pending";
     }
   };
 
@@ -527,8 +520,8 @@ export default function GymPendingClient() {
           </div>
           <p className="text-gray-400 text-lg mb-6 max-w-2xl mx-auto">
             {!gymData.hasActiveSubscription
-              ? "Complete your subscription to proceed with gym approval."
-              : "Your subscription is active! Our team is reviewing your gym and will notify you once approved."}
+              ? "Complete your subscription to move your gym to review."
+              : "Your subscription is active. We’re reviewing your gym and will update you soon."}
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <div
@@ -563,38 +556,11 @@ export default function GymPendingClient() {
                   <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-bold">
                     1
                   </div>
-                  <h2 className="text-xl font-bold">Complete Your Subscription</h2>
+                  <h2 className="text-xl font-bold">Choose Your Plan</h2>
                   <div className="ml-auto px-3 py-1 bg-red-600/20 text-red-400 text-sm rounded-full border border-red-600/30">
                     Required
                   </div>
                 </div>
-
-                {/* <div className="mb-6 p-4 bg-amber-900/20 border border-amber-700/30 rounded-lg">
-                  <div className="flex items-center gap-3 text-amber-400">
-                    <i className="ri-information-line text-lg"></i>
-                    <div>
-                      <p className="font-medium">Choose Your Payment Timing</p>
-                      <p className="text-sm text-amber-300/80">
-                        Your gym has been registered successfully! Select a plan and choose when to pay.
-                        Both options give you the same total plan duration.
-                      </p>
-                    </div>
-                  </div>
-                </div> */}
-
-                {/* Plan Duration Guarantee */}
-                {/* <div className="mb-6 p-4 bg-blue-900/20 border border-blue-700/30 rounded-lg">
-                  <div className="flex items-center gap-3 text-blue-400">
-                    <i className="ri-shield-check-line text-lg"></i>
-                    <div>
-                      <p className="font-medium">Trial Duration Bonus</p>
-                      <p className="text-sm text-blue-300/80">
-                        Everyone gets the full plan duration PLUS the trial period as a bonus!
-                        Pay immediately for extra savings: Monthly gets 10% off, Yearly gets 19% off (compound discounts). Same total duration either way.
-                      </p>
-                    </div>
-                  </div>
-                </div> */}
 
                 {/* Billing Cycle Toggle */}
                 <div className="flex justify-center mb-6">
@@ -629,8 +595,10 @@ export default function GymPendingClient() {
                     platformPlans.data.map((plan: any) => {
                       const monthlyPrice = Number(plan.price);
                       const yearlyPrice = monthlyPrice * 12 * 0.9; // 10% discount for yearly
-                      const displayPrice = billingCycle === "yearly" ? yearlyPrice : monthlyPrice;
-                      const pricePerMonth = billingCycle === "yearly" ? yearlyPrice / 12 : monthlyPrice;
+                      const displayPrice =
+                        billingCycle === "yearly" ? yearlyPrice : monthlyPrice;
+                      const pricePerMonth =
+                        billingCycle === "yearly" ? yearlyPrice / 12 : monthlyPrice;
 
                       return (
                         <motion.div
@@ -674,7 +642,9 @@ export default function GymPendingClient() {
 
                               {billingCycle === "yearly" && (
                                 <div className="text-sm text-gray-400 mt-1">
-                                  <span className="line-through">₹{(monthlyPrice * 12).toLocaleString()}</span>
+                                  <span className="line-through">
+                                    ₹{(monthlyPrice * 12).toLocaleString()}
+                                  </span>
                                   <span className="text-green-400 ml-2">
                                     ₹{Math.round(pricePerMonth).toLocaleString()}/month
                                   </span>
@@ -685,7 +655,7 @@ export default function GymPendingClient() {
                             {/* Trial Information */}
                             <div className="mb-3 space-y-1">
                               <div className="px-2 py-1 bg-blue-600/20 text-blue-400 text-xs rounded-full border border-blue-600/30">
-                                {plan.trialDuration || 7} days free trial
+                                {plan.trialDuration || 7}-day free trial
                               </div>
                               {billingCycle === "yearly" && (
                                 <div className="px-2 py-1 bg-green-600/20 text-green-400 text-xs rounded-full border border-green-600/30">
@@ -708,17 +678,17 @@ export default function GymPendingClient() {
                                 </li>
                               ))}
 
-                              {/* Additional plan details */}
                               <li className="flex items-center gap-2 pt-2 border-t border-gray-700">
                                 <div className="w-3 h-3 flex items-center justify-center">
                                   <i className="ri-building-line text-blue-400 text-xs"></i>
                                 </div>
                                 <span className="text-blue-400">
-                                  {plan.gymLimit === -1 ? "Unlimited gyms" : `Up to ${plan.gymLimit} gym${plan.gymLimit > 1 ? 's' : ''}`}
+                                  {plan.gymLimit === -1
+                                    ? "Unlimited gyms"
+                                    : `Up to ${plan.gymLimit} gym${plan.gymLimit > 1 ? "s" : ""
+                                    }`}
                                 </span>
                               </li>
-
-
                             </ul>
                           </div>
                         </motion.div>
@@ -732,76 +702,100 @@ export default function GymPendingClient() {
                     <div className="w-5 h-5 flex items-center justify-center">
                       <i className="ri-payment-line text-blue-400"></i>
                     </div>
-                    Choose Your Payment Option
+                    Payment Options
                   </h4>
                   <p className="text-sm text-gray-400 mb-4">
-                    Everyone gets plan duration + trial duration as a bonus. Pay now for 10% discount, or try first - same total duration either way.
+                    You always keep your trial days. Pay now for a discount, or start a
+                    free trial and pay later.
                   </p>
 
                   {/* Pricing Summary */}
-                  {selectedPlan && platformPlans?.success && platformPlans.data && (
-                    <div className="bg-gray-900/50 rounded-lg p-4 mb-4 border border-gray-700">
-                      {(() => {
-                        const plan = platformPlans.data.find((p: any) => p.id === selectedPlan);
-                        if (!plan) return null;
+                  {selectedPlan &&
+                    platformPlans?.success &&
+                    platformPlans.data && (
+                      <div className="bg-gray-900/50 rounded-lg p-4 mb-4 border border-gray-700">
+                        {(() => {
+                          const plan = platformPlans.data.find(
+                            (p: any) => p.id === selectedPlan
+                          );
+                          if (!plan) return null;
 
-                        const monthlyPrice = Number(plan.price);
-                        const yearlyBasePrice = monthlyPrice * 12; // Full yearly price without discounts
-                        const yearlyWithDiscount = monthlyPrice * 12 * 0.9; // 10% yearly discount
+                          const monthlyPrice = Number(plan.price);
+                          const yearlyBasePrice = monthlyPrice * 12;
+                          const yearlyWithDiscount = monthlyPrice * 12 * 0.9;
 
-                        let basePrice, discountedPrice, yearlyDiscount = 0, immediateDiscount = 0;
+                          let basePrice,
+                            discountedPrice,
+                            yearlyDiscount = 0,
+                            immediateDiscount = 0;
 
-                        if (billingCycle === "yearly") {
-                          basePrice = yearlyBasePrice;
-                          yearlyDiscount = yearlyBasePrice - yearlyWithDiscount; // 10% yearly discount
-                          discountedPrice = yearlyWithDiscount * 0.9; // Additional 10% immediate payment discount
-                          immediateDiscount = yearlyWithDiscount - discountedPrice;
-                        } else {
-                          basePrice = monthlyPrice;
-                          discountedPrice = monthlyPrice * 0.9; // 10% immediate payment discount
-                          immediateDiscount = basePrice - discountedPrice;
-                        }
+                          if (billingCycle === "yearly") {
+                            basePrice = yearlyBasePrice;
+                            yearlyDiscount = yearlyBasePrice - yearlyWithDiscount;
+                            discountedPrice = yearlyWithDiscount * 0.9;
+                            immediateDiscount = yearlyWithDiscount - discountedPrice;
+                          } else {
+                            basePrice = monthlyPrice;
+                            discountedPrice = monthlyPrice * 0.9;
+                            immediateDiscount = basePrice - discountedPrice;
+                          }
 
-                        const totalSavings = basePrice - discountedPrice;
+                          const totalSavings = basePrice - discountedPrice;
 
-                        return (
-                          <div className="text-center">
-                            <h5 className="font-semibold text-white mb-2">
-                              {plan.name} Plan - {billingCycle === "yearly" ? "Yearly" : "Monthly"}
-                            </h5>
-                            <div className="space-y-2">
-                              <div className="flex justify-between items-center">
-                                <span className="text-gray-400">{billingCycle === "yearly" ? "Yearly" : "Monthly"} Base Price:</span>
-                                <span className="text-white">₹{Math.round(basePrice).toLocaleString()}</span>
-                              </div>
-                              {billingCycle === "yearly" && (
-                                <div className="flex justify-between items-center text-green-400">
-                                  <span>Yearly Discount (10%):</span>
-                                  <span>-₹{Math.round(yearlyDiscount).toLocaleString()}</span>
+                          return (
+                            <div className="text-center">
+                              <h5 className="font-semibold text-white mb-2">
+                                {plan.name} –{" "}
+                                {billingCycle === "yearly" ? "Yearly" : "Monthly"}
+                              </h5>
+                              <div className="space-y-2">
+                                <div className="flex justify-between items-center">
+                                  <span className="text-gray-400">
+                                    {billingCycle === "yearly"
+                                      ? "Yearly base price:"
+                                      : "Monthly base price:"}
+                                  </span>
+                                  <span className="text-white">
+                                    ₹{Math.round(basePrice).toLocaleString()}
+                                  </span>
                                 </div>
-                              )}
-                              <div className="flex justify-between items-center text-orange-400">
-                                <span>Pay Now Bonus (10%):</span>
-                                <span>-₹{Math.round(immediateDiscount).toLocaleString()}</span>
-                              </div>
-                              <div className="border-t border-gray-600 pt-2">
-                                <div className="flex justify-between items-center text-lg font-bold">
-                                  <span className="text-white">Total with Pay Now:</span>
-                                  <span className="text-green-400">₹{Math.round(discountedPrice).toLocaleString()}</span>
+                                {billingCycle === "yearly" && (
+                                  <div className="flex justify-between items-center text-green-400">
+                                    <span>Yearly discount (10%):</span>
+                                    <span>
+                                      -₹{Math.round(yearlyDiscount).toLocaleString()}
+                                    </span>
+                                  </div>
+                                )}
+                                <div className="flex justify-between items-center text-orange-400">
+                                  <span>Pay-now discount (10%):</span>
+                                  <span>
+                                    -₹{Math.round(immediateDiscount).toLocaleString()}
+                                  </span>
                                 </div>
-                                <div className="text-sm text-gray-400">
-                                  {billingCycle === "yearly" ?
-                                    `Save ₹${Math.round(totalSavings).toLocaleString()} total (19% off)` :
-                                    `Save ₹${Math.round(totalSavings).toLocaleString()} (10% off)`
-                                  }
+                                <div className="border-t border-gray-600 pt-2">
+                                  <div className="flex justify-between items-center text-lg font-bold">
+                                    <span className="text-white">Total:</span>
+                                    <span className="text-green-400">
+                                      ₹{Math.round(discountedPrice).toLocaleString()}
+                                    </span>
+                                  </div>
+                                  <div className="text-sm text-gray-400">
+                                    {billingCycle === "yearly"
+                                      ? `Total savings: ₹${Math.round(
+                                        totalSavings
+                                      ).toLocaleString()} (~19% off)`
+                                      : `Savings: ₹${Math.round(
+                                        totalSavings
+                                      ).toLocaleString()} (10% off)`}
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
+                          );
+                        })()}
+                      </div>
+                    )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Pay Now Option */}
@@ -820,18 +814,24 @@ export default function GymPendingClient() {
                       </div>
 
                       <p className="text-sm text-gray-300 mb-3">
-                        Complete payment immediately and get an additional 10% discount plus instant access. Yearly plans get double savings: 10% yearly discount, then 10% more on the discounted price. You'll receive your full plan duration plus the trial period as a bonus.
+                        Pay now to unlock the extra 10% discount and get instant access.
+                        Trial days are added on top of your plan.
                       </p>
 
                       <div className="bg-orange-500/20 border border-orange-500/30 rounded-lg p-2 mb-3">
                         <div className="text-xs text-orange-400 font-medium">
-                          🎉 Limited Time: Extra 10% off for immediate payment!
+                          Limited-time extra discount on immediate payment.
                         </div>
                       </div>
 
                       <button
                         onClick={handlePayment}
-                        disabled={isPaymentLoading || !razorpayLoaded || isTrialLoading || !selectedPlan}
+                        disabled={
+                          isPaymentLoading ||
+                          !razorpayLoaded ||
+                          isTrialLoading ||
+                          !selectedPlan
+                        }
                         className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors"
                       >
                         {isPaymentLoading ? (
@@ -869,14 +869,22 @@ export default function GymPendingClient() {
                       </div>
 
                       <p className="text-sm text-gray-300 mb-3">
-                        Start your {platformPlans?.success && platformPlans.data && selectedPlan ?
-                          platformPlans.data.find((p: any) => p.id === selectedPlan)?.trialDuration || 7 : 7
-                        }-day free trial now and pay later. You'll get the full plan duration plus the complete trial period as a bonus.
+                        Start your{" "}
+                        {platformPlans?.success &&
+                          platformPlans.data &&
+                          selectedPlan
+                          ? platformPlans.data.find(
+                            (p: any) => p.id === selectedPlan
+                          )?.trialDuration || 7
+                          : 7}
+                        -day free trial now and pay later. Plan time starts after the
+                        trial.
                       </p>
 
                       <div className="bg-blue-500/20 border border-blue-500/30 rounded-lg p-2 mb-3">
                         <div className="text-xs text-blue-400">
-                          💡 You can upgrade to yearly billing anytime during trial for the 10% discount
+                          You can switch to yearly anytime during trial to get the yearly
+                          discount.
                         </div>
                       </div>
 
@@ -910,7 +918,7 @@ export default function GymPendingClient() {
                     <div className="w-4 h-4 flex items-center justify-center">
                       <i className="ri-time-line"></i>
                     </div>
-                    Typical review time: 24-48 hours
+                    Review time: usually 24–48 hours
                   </div>
                 </div>
               </motion.div>
@@ -932,11 +940,15 @@ export default function GymPendingClient() {
                   </h3>
                   <p className="text-sm text-gray-400">
                     {gymData.subscriptionPlan && gymData.subscriptionAmount
-                      ? `${gymData.subscriptionPlan} Plan - INR ${Number(
+                      ? `${gymData.subscriptionPlan} – ₹${Number(
                         gymData.subscriptionAmount
                       ).toLocaleString()}/month`
-                      : "Platform subscription active"}
+                      : "Platform subscription is active."}
                   </p>
+
+                  <div>
+                    <Link href="/dashboard">Dashboard</Link>
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -1002,100 +1014,9 @@ export default function GymPendingClient() {
                 </div>
               </motion.div>
             )}
-
-            {/* Dashboard Access */}
-            {/* <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="bg-gray-900 rounded-xl p-6 border border-gray-800"
-            >
-              <h3 className="text-xl font-bold mb-4">Access Your Dashboard</h3>
-
-              {gymData.status === "ACTIVE" ? (
-                <div className="bg-green-500/20 border border-green-500/30 rounded-lg p-4 mb-4">
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-5 h-5 flex items-center justify-center">
-                      <i className="ri-check-circle-line text-green-400"></i>
-                    </div>
-                    <span className="font-semibold text-green-400">
-                      Congratulations!
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-300">
-                    Your gym has been approved. You can now access your full
-                    dashboard.
-                  </p>
-                </div>
-              ) : gymData.status === "ON_TRIAL" ? (
-                <div className="bg-blue-500/20 border border-blue-500/30 rounded-lg p-4 mb-4">
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-5 h-5 flex items-center justify-center">
-                      <i className="ri-time-line text-blue-400"></i>
-                    </div>
-                    <span className="font-semibold text-blue-400">
-                      Trial Active!
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-300">
-                    Your trial is active. You can access your dashboard and explore all features.
-                  </p>
-                </div>
-              ) : null}
-
-              <Link
-                href={
-                  gymData.status === "ACTIVE" || gymData.status === "ON_TRIAL"
-                    ? `/${gymData.id}/admin/dashboard`
-                    : "#"
-                }
-              >
-                <button
-                  disabled={gymData.status !== "ACTIVE" && gymData.status !== "ON_TRIAL"}
-                  className={`w-full py-3 px-6 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors ${gymData.status === "ACTIVE" || gymData.status === "ON_TRIAL"
-                    ? "bg-red-600 hover:bg-red-700 text-white"
-                    : "bg-gray-800 text-gray-500 cursor-not-allowed"
-                    }`}
-                  title={
-                    gymData.status !== "ACTIVE" && gymData.status !== "ON_TRIAL"
-                      ? "Available after approval or trial activation"
-                      : ""
-                  }
-                >
-                  {gymData.status === "ACTIVE" || gymData.status === "ON_TRIAL" ? (
-                    <>
-                      Go to Dashboard
-                      <div className="w-4 h-4 flex items-center justify-center">
-                        <i className="ri-arrow-right-line"></i>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-4 h-4 flex items-center justify-center">
-                        <i className="ri-shield-line"></i>
-                      </div>
-                      Available after approval
-                    </>
-                  )}
-                </button>
-              </Link>
-              <div className="mt-4 p-3 bg-gray-800/50 rounded-lg">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-400">Gym ID:</span>
-                  <span className="font-mono text-gray-300">{gymData.id}</span>
-                </div>
-                <div className="flex items-center justify-between text-sm mt-2">
-                  <span className="text-gray-400">Last Updated:</span>
-                  <span className="text-gray-300">
-                    {new Date(gymData.lastUpdated).toLocaleDateString()}
-                  </span>
-                </div>
-              </div>
-            </motion.div> */}
           </div>
         </div>
       </div>
-
     </div>
   );
 }

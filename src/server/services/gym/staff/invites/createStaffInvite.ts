@@ -274,17 +274,40 @@ export async function createStaffInvite(
     throw new Error("This user already has access to the gym");
   }
 
-  // Check for existing pending invitation
+  // Check for existing invitation (any status)
   const existingInvite = await ctx.prisma.staffInvite.findFirst({
     where: {
       gymId,
       email,
-      status: "PENDING",
     },
+    orderBy: {
+      createdAt: 'desc'
+    }
   });
 
   if (existingInvite) {
-    throw new Error("A pending invitation already exists for this email");
+    // Handle different invitation statuses
+    const status = existingInvite.status.toUpperCase();
+
+    if (status === "PENDING" || status === "SENT") {
+      throw new Error("An active invitation already exists for this email. Please wait for the user to accept or cancel the existing invitation first.");
+    } else if (status === "ACCEPTED") {
+      throw new Error("This user has already accepted an invitation and is part of your gym staff.");
+    } else if (status === "EXPIRED" || status === "DECLINED" || status === "REJECTED") {
+      // For expired, declined, or rejected invitations, delete the old one and create a new one
+      try {
+        await ctx.prisma.staffInvite.delete({
+          where: { id: existingInvite.id }
+        });
+        console.log(`Deleted old ${status} invitation for ${email} to create a new one`);
+      } catch (deleteError) {
+        process.env.NODE_ENV === "development" && console.error('Failed to delete old invitation:', deleteError);
+        throw new Error("Unable to create new invitation. An invitation for this email already exists. Please try again or contact support.");
+      }
+    } else {
+      // Unknown status - be safe and inform the user
+      throw new Error(`An invitation for this email already exists with status: ${existingInvite.status}. Please contact support if you need to resend the invitation.`);
+    }
   }
 
   // Enhance employment details with role-specific defaults
@@ -304,25 +327,34 @@ export async function createStaffInvite(
   const finalDepartment = mapRoleTypeToDepartment(roleType, department);
 
   // Create invitation using comprehensive database operations
-  const result = await createStaffInvitationTransaction(
-    {
-      prisma: ctx.prisma,
-      requestId: `staff-invite-${Date.now()}`,
-      userId: ctx.user.id,
-    },
-    {
-      gymId,
-      name,
-      email,
-      phone,
-      roleType,
-      department: finalDepartment,
-      startDate: new Date(startDate),
-      employmentDetails: processedEmploymentDetails,
-      invitedByAdminProfileId: adminProfile.id,
-      employeeId,
+  let result;
+  try {
+    result = await createStaffInvitationTransaction(
+      {
+        prisma: ctx.prisma,
+        requestId: `staff-invite-${Date.now()}`,
+        userId: ctx.user.id,
+      },
+      {
+        gymId,
+        name,
+        email,
+        phone,
+        roleType,
+        department: finalDepartment,
+        startDate: new Date(startDate),
+        employmentDetails: processedEmploymentDetails,
+        invitedByAdminProfileId: adminProfile.id,
+        employeeId,
+      }
+    );
+  } catch (error: any) {
+    // Handle Prisma unique constraint error as a fallback
+    if (error?.code === 'P2002' || error?.message?.includes('Unique constraint failed')) {
+      throw new Error("An invitation for this email already exists. Please cancel the existing invitation first or use a different email address.");
     }
-  );
+    throw error;
+  }
 
   // Send invitation email (outside transaction to prevent rollback on email failure)
   const acceptUrl = `${process.env.NEXTAUTH_URL}/invitations/accept/${result.staffInvite.id}`;
@@ -349,10 +381,10 @@ export async function createStaffInvite(
     });
 
     if (whatsappResult.sent) {
-      } else if (whatsappResult.reason === 'no_phone') {
-      } else if (whatsappResult.reason === 'whatsapp_not_connected') {
-      } else if (whatsappResult.error) {
-      }
+    } else if (whatsappResult.reason === 'no_phone') {
+    } else if (whatsappResult.reason === 'whatsapp_not_connected') {
+    } else if (whatsappResult.error) {
+    }
   } catch (error) {
     process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp invitation service error (non-critical):', error);
     // WhatsApp failures are non-critical and shouldn't affect the invitation process

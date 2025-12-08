@@ -29,6 +29,7 @@ import {
   Layers,
   LayoutDashboard,
   LineChart,
+  QrCodeIcon,
   Scale,
   Settings,
   Shield,
@@ -363,6 +364,24 @@ export default function UnifiedSidebar({
             ],
           },
           {
+            label: "Tracking",
+            items: [
+              {
+                href: `/${gymId}/admin/tracking/attendance`,
+                label: "Attendance",
+                icon: CheckSquare,
+                isComing: false,
+              },
+              {
+                href: `/${gymId}/admin/tracking/qr`,
+                label: "QR Codes",
+                icon: QrCodeIcon,
+                isComing: false,
+              },
+            ],
+          },
+
+          {
             label: "Subscription",
             items: [
               {
@@ -603,7 +622,7 @@ export default function UnifiedSidebar({
               x: mobileOpen ? 0 : "-100%",
             }
             : {
-              width: collapsed ? "86px" : "300px",
+              width: collapsed ? "7vw" : "18vw",
             }
         }
         transition={{
@@ -618,7 +637,8 @@ export default function UnifiedSidebar({
           isMobile
             ? "fixed top-0 left-0 z-50 h-full w-80 shadow-2xl"
             : // Desktop: Responsive width with smooth transitions
-            "relative z-40 h-full shadow-sm"
+            "relative z-40 h-full shadow-sm",
+          !collapsed && "px-5"
         )}
         aria-label={`${branding.title} Navigation`}
         role="navigation"
@@ -628,13 +648,12 @@ export default function UnifiedSidebar({
           {/* Top branding & controls */}
           <motion.div
             className={cn(
-              "sticky top-0 z-30 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm px-3 sm:px-4",
-              gymId && (isMobile || !collapsed) ? "py-3" : "py-4"
+              "sticky top-0 z-30 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm"
             )}
             layout
           >
             {/* Brand Section */}
-            <div className="flex items-center justify-between mb-3">
+            <div className={cn("flex items-center justify-between mb-3 py-4", collapsed && "pl-5")}>
               <Link href={branding.logoHref} className="group flex items-center gap-2 sm:gap-3 flex-shrink-0">
                 <div
                   className={cn(
@@ -670,7 +689,7 @@ export default function UnifiedSidebar({
                     onClick={() => setCollapsed((c) => !c)}
                     className={cn(
                       "hidden md:flex rounded-md p-2 hover:bg-gray-800 transition-colors",
-                      collapsed && "mx-auto"
+                      collapsed && "ml-auto"
                     )}
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
@@ -833,7 +852,7 @@ export default function UnifiedSidebar({
               <motion.nav
                 className={cn(
                   "flex-1 space-y-6 overflow-y-auto scrollbar-hide",
-                  collapsed ? "px-2 py-3 space-y-2" : "p-1 space-y-6"
+                  collapsed ? "py-3 space-y-2" : "p-1 space-y-6"
                 )}
                 layout
               >
@@ -957,7 +976,7 @@ export default function UnifiedSidebar({
                                       "group relative flex items-center justify-between rounded-lg transition-colors",
                                       "focus-visible:ring-2 focus-visible:ring-primary/40 outline-none",
                                       "touch-manipulation", // Improve touch responsiveness
-                                      collapsed ? "justify-center p-3 mx-auto w-12 h-12" : "px-3 py-2", // Better padding for alignment
+                                      collapsed ? "justify-center p-3 mx-5 w-12 h-12" : "px-3 py-2", // Better padding for alignment
                                       isMobile && "min-h-[44px]", // Ensure minimum touch target size
                                       active
                                         ? "bg-red-600/20 text-red-400 border border-red-600/30"

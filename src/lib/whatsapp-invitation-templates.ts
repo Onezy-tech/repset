@@ -67,15 +67,15 @@ export function memberWhatsAppInvitationTemplate(data: MemberWhatsAppInvitationD
 
   if (isPrePopulated && subscriptionDetails) {
     message += `\n\n✅ *Your membership is ready!*`;
-    message += `\n📅 *Start Date:* ${new Date(subscriptionDetails.startDate).toLocaleDateString()}`;
-    message += `\n📅 *End Date:* ${new Date(subscriptionDetails.endDate).toLocaleDateString()}`;
+    message += `\n📅 *Start Date:* ${new Date(subscriptionDetails.startDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
+    message += `\n📅 *End Date:* ${new Date(subscriptionDetails.endDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
     message += `\n📊 *Status:* ${subscriptionDetails.status}`;
   }
 
   if (paymentDetails) {
     message += `\n\n💳 *Payment Recorded:*`;
     message += `\n💰 *Amount:* ${paymentDetails.currency} ${paymentDetails.amount}`;
-    message += `\n📅 *Date:* ${new Date(paymentDetails.paymentDate).toLocaleDateString()}`;
+    message += `\n📅 *Date:* ${new Date(paymentDetails.paymentDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
   }
 
   message += `\n\n👤 *Invited by:* ${inviterName}`;
@@ -128,7 +128,7 @@ export function staffWhatsAppInvitationTemplate(data: StaffWhatsAppInvitationDat
   }
 
   if (startDate) {
-    message += `\n📅 *Start Date:* ${new Date(startDate).toLocaleDateString()}`;
+    message += `\n📅 *Start Date:* ${new Date(startDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
   }
 
   if (salary && currency) {
@@ -212,7 +212,7 @@ export function staffWhatsAppInvitationTemplate(data: StaffWhatsAppInvitationDat
   message += `\n\n🔗 *Accept your invitation:*\n${acceptUrl}`;
 
   if (expiryDate) {
-    message += `\n\n⏰ *Expires:* ${new Date(expiryDate).toLocaleDateString()}`;
+    message += `\n\n⏰ *Expires:* ${new Date(expiryDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
   }
 
   message += `\n\nLooking forward to having you on our team! 🤝`;

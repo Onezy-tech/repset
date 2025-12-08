@@ -1,104 +1,118 @@
 
 'use client';
 
-import { useState } from 'react';
+import { api } from '@/trpc';
+import { useParams } from 'next/navigation';
+import { useMemo, useState } from 'react';
 
-export default function AttendanceTable() {
+interface AttendanceTableProps {
+  dateRange?: { start: Date; end: Date };
+  userTypeFilter?: 'all' | 'member' | 'staff';
+}
+
+export default function AttendanceTable({ dateRange, userTypeFilter = 'all' }: AttendanceTableProps) {
+  const params = useParams();
+  const gymId = params.gymId as string;
+
   const [currentPage, setCurrentPage] = useState(1);
   const [sortBy, setSortBy] = useState('checkIn');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const itemsPerPage = 10;
 
-  const attendanceData = [
-    {
-      id: 1,
-      name: 'Sarah Johnson',
-      type: 'Member',
-      avatar: 'https://readdy.ai/api/search-image?query=professional%20headshot%20of%20young%20woman%20with%20short%20brown%20hair%20smiling%20warmly%20at%20camera%20wearing%20casual%20fitness%20attire%20in%20modern%20gym%20setting&width=40&height=40&seq=1&orientation=squarish',
-      checkIn: '08:30 AM',
-      checkOut: '10:15 AM',
-      duration: '1h 45m',
-      status: 'Completed',
-      membershipPlan: 'Premium'
+  // Use today as default date range
+  const effectiveDateRange = useMemo(() => {
+    if (dateRange) return dateRange;
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    return { start, end };
+  }, [dateRange]);
+
+  // Fetch attendance data
+  const { data: reportData, isLoading } = api.admin.qrAttendance.getAttendanceReport.useQuery({
+    gymId,
+    dateRange: effectiveDateRange,
+    filters: {
+      userType: userTypeFilter,
     },
-    {
-      id: 2,
-      name: 'Mike Rodriguez',
-      type: 'Staff',
-      avatar: 'https://readdy.ai/api/search-image?query=professional%20headshot%20of%20middle%20aged%20hispanic%20man%20with%20beard%20smiling%20confidently%20wearing%20gym%20staff%20uniform%20in%20fitness%20center%20environment&width=40&height=40&seq=2&orientation=squarish',
-      checkIn: '07:00 AM',
-      checkOut: '-',
-      duration: '7h 32m',
-      status: 'Present',
-      role: 'Personal Trainer'
-    },
-    {
-      id: 3,
-      name: 'Emily Chen',
-      type: 'Member',
-      avatar: 'https://readdy.ai/api/search-image?query=professional%20headshot%20of%20young%20asian%20woman%20with%20long%20black%20hair%20smiling%20brightly%20wearing%20workout%20clothes%20in%20modern%20fitness%20facility&width=40&height=40&seq=3&orientation=squarish',
-      checkIn: '09:15 AM',
-      checkOut: '-',
-      duration: '5h 17m',
-      status: 'Present',
-      membershipPlan: 'Basic'
-    },
-    {
-      id: 4,
-      name: 'David Wilson',
-      type: 'Member',
-      avatar: 'https://readdy.ai/api/search-image?query=professional%20headshot%20of%20middle%20aged%20caucasian%20man%20with%20glasses%20smiling%20warmly%20wearing%20athletic%20wear%20in%20contemporary%20gym%20setting&width=40&height=40&seq=4&orientation=squarish',
-      checkIn: '06:45 AM',
-      checkOut: '08:30 AM',
-      duration: '1h 45m',
-      status: 'Completed',
-      membershipPlan: 'Premium'
-    },
-    {
-      id: 5,
-      name: 'Lisa Park',
-      type: 'Staff',
-      avatar: 'https://readdy.ai/api/search-image?query=professional%20headshot%20of%20young%20korean%20woman%20with%20shoulder%20length%20hair%20smiling%20professionally%20wearing%20gym%20trainer%20outfit%20in%20fitness%20center&width=40&height=40&seq=5&orientation=squarish',
-      checkIn: '08:00 AM',
-      checkOut: '04:00 PM',
-      duration: '8h 0m',
-      status: 'Completed',
-      role: 'Front Desk Manager'
-    },
-    {
-      id: 6,
-      name: 'Alex Thompson',
-      type: 'Member',
-      avatar: 'https://readdy.ai/api/search-image?query=professional%20headshot%20of%20young%20caucasian%20man%20with%20short%20blonde%20hair%20smiling%20confidently%20wearing%20athletic%20wear%20in%20modern%20gym%20environment&width=40&height=40&seq=6&orientation=squarish',
-      checkIn: '10:00 AM',
-      checkOut: '-',
-      duration: '4h 32m',
-      status: 'Present',
-      membershipPlan: 'Premium'
-    },
-    {
-      id: 7,
-      name: 'Maria Garcia',
-      type: 'Member',
-      avatar: 'https://readdy.ai/api/search-image?query=professional%20headshot%20of%20middle%20aged%20latina%20woman%20with%20curly%20hair%20smiling%20warmly%20wearing%20fitness%20attire%20in%20contemporary%20gym%20setting&width=40&height=40&seq=7&orientation=squarish',
-      checkIn: '07:30 AM',
-      checkOut: '09:45 AM',
-      duration: '2h 15m',
-      status: 'Completed',
-      membershipPlan: 'Basic'
-    },
-    {
-      id: 8,
-      name: 'James Wright',
-      type: 'Staff',
-      avatar: 'https://readdy.ai/api/search-image?query=professional%20headshot%20of%20young%20african%20american%20man%20with%20short%20hair%20smiling%20professionally%20wearing%20gym%20staff%20polo%20shirt%20in%20fitness%20facility&width=40&height=40&seq=8&orientation=squarish',
-      checkIn: '09:00 AM',
-      checkOut: '-',
-      duration: '5h 32m',
-      status: 'Present',
-      role: 'Group Fitness Instructor'
+  });
+
+  // Transform data for table display
+  const attendanceData = useMemo(() => {
+    if (!reportData?.detailedRecords) return [];
+
+    const records: any[] = [];
+
+    // Add member records
+    if (reportData.detailedRecords.members) {
+      reportData.detailedRecords.members.forEach((record: any) => {
+        const checkInTime = new Date(record.checkInAt);
+        const checkOutTime = record.checkOutAt ? new Date(record.checkOutAt) : null;
+        const duration = checkOutTime
+          ? Math.floor((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60))
+          : Math.floor((new Date().getTime() - checkInTime.getTime()) / (1000 * 60));
+
+        const hours = Math.floor(duration / 60);
+        const minutes = duration % 60;
+
+        records.push({
+          id: record.id,
+          name: record.user?.name || 'Unknown',
+          email: record.user?.email || '',
+          type: 'Member',
+          checkIn: checkInTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+          checkOut: checkOutTime ? checkOutTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '-',
+          duration: `${hours}h ${minutes}m`,
+          status: checkOutTime ? 'Completed' : 'Present',
+          details: record.qrCode?.name || 'QR Check-in',
+          checkInTimestamp: checkInTime.getTime(),
+        });
+      });
     }
-  ];
+
+    // Add staff records
+    if (reportData.detailedRecords.staff) {
+      reportData.detailedRecords.staff.forEach((record: any) => {
+        const checkInTime = record.checkInTime ? new Date(record.checkInTime) : null;
+        const checkOutTime = record.checkOutTime ? new Date(record.checkOutTime) : null;
+
+        records.push({
+          id: record.id,
+          name: record.staff?.user?.name || 'Unknown',
+          email: record.staff?.user?.email || '',
+          type: 'Staff',
+          checkIn: checkInTime ? checkInTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '-',
+          checkOut: checkOutTime ? checkOutTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '-',
+          duration: `${record.totalHours.toFixed(1)}h`,
+          status: checkOutTime ? 'Completed' : 'Present',
+          details: `${record.regularHours.toFixed(1)}h regular${record.overtimeHours > 0 ? `, ${record.overtimeHours.toFixed(1)}h OT` : ''}`,
+          checkInTimestamp: checkInTime ? checkInTime.getTime() : 0,
+        });
+      });
+    }
+
+    return records;
+  }, [reportData]);
+
+  // Sort data
+  const sortedData = useMemo(() => {
+    const sorted = [...attendanceData];
+    sorted.sort((a, b) => {
+      let aVal = a[sortBy as keyof typeof a];
+      let bVal = b[sortBy as keyof typeof b];
+
+      if (sortBy === 'checkIn') {
+        aVal = a.checkInTimestamp;
+        bVal = b.checkInTimestamp;
+      }
+
+      if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
+      return 0;
+    });
+    return sorted;
+  }, [attendanceData, sortBy, sortOrder]);
 
   const handleSort = (column: string) => {
     if (sortBy === column) {
@@ -118,10 +132,20 @@ export default function AttendanceTable() {
     return styles[status as keyof typeof styles] || 'bg-gray-500/20 text-gray-400';
   };
 
-  const totalPages = Math.ceil(attendanceData.length / itemsPerPage);
+  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const currentData = attendanceData.slice(startIndex, endIndex);
+  const currentData = sortedData.slice(startIndex, endIndex);
+
+  if (isLoading) {
+    return (
+      <div className="bg-gray-800/60 backdrop-blur-xl border border-gray-700/50 rounded-xl overflow-hidden">
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-gray-800/60 backdrop-blur-xl border border-gray-700/50 rounded-xl overflow-hidden">
@@ -130,7 +154,7 @@ export default function AttendanceTable() {
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">Individual Attendance</h3>
           <div className="flex items-center gap-2 text-sm text-gray-400">
-            <span>Showing {startIndex + 1}-{Math.min(endIndex, attendanceData.length)} of {attendanceData.length}</span>
+            <span>Showing {sortedData.length > 0 ? startIndex + 1 : 0}-{Math.min(endIndex, sortedData.length)} of {sortedData.length}</span>
           </div>
         </div>
       </div>
@@ -143,7 +167,7 @@ export default function AttendanceTable() {
               <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 User
               </th>
-              <th 
+              <th
                 className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:text-white transition-colors"
                 onClick={() => handleSort('checkIn')}
               >
@@ -155,7 +179,7 @@ export default function AttendanceTable() {
               <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Check Out
               </th>
-              <th 
+              <th
                 className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:text-white transition-colors"
                 onClick={() => handleSort('duration')}
               >
@@ -176,52 +200,62 @@ export default function AttendanceTable() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-700/50">
-            {currentData.map((record) => (
-              <tr key={record.id} className="hover:bg-gray-700/30 transition-colors duration-200">
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
-                    <img 
-                      src={record.avatar} 
-                      alt={record.name}
-                      className="w-10 h-10 rounded-full object-cover"
-                    />
-                    <div className="ml-3">
-                      <div className="text-sm font-medium text-white">{record.name}</div>
-                      <div className="text-sm text-gray-400">
-                        {record.type} {record.type === 'Member' ? `• ${record.membershipPlan}` : `• ${record.role}`}
+            {currentData.length > 0 ? (
+              currentData.map((record) => (
+                <tr key={record.id} className="hover:bg-gray-700/30 transition-colors duration-200">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${record.type === 'Member' ? 'bg-blue-500/20' : 'bg-purple-500/20'
+                        }`}>
+                        <i className={`${record.type === 'Member' ? 'ri-user-line text-blue-400' : 'ri-shield-user-line text-purple-400'} text-lg`}></i>
+                      </div>
+                      <div className="ml-3">
+                        <div className="text-sm font-medium text-white">{record.name}</div>
+                        <div className="text-sm text-gray-400">
+                          {record.type} • {record.email}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
-                  {record.checkIn}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
-                  {record.checkOut}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
-                  {record.duration}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusBadge(record.status)}`}>
-                    {record.status}
-                  </span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
-                  {record.type === 'Member' ? record.membershipPlan : record.role}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
-                  <div className="flex items-center justify-end gap-2">
-                    <button className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-gray-700/50 transition-all duration-200">
-                      <i className="ri-eye-line"></i>
-                    </button>
-                    <button className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-gray-700/50 transition-all duration-200">
-                      <i className="ri-more-2-line"></i>
-                    </button>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
+                    {record.checkIn}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
+                    {record.checkOut}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
+                    {record.duration}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusBadge(record.status)}`}>
+                      {record.status}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                    {record.details}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
+                    <div className="flex items-center justify-end gap-2">
+                      <button className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-gray-700/50 transition-all duration-200">
+                        <i className="ri-eye-line"></i>
+                      </button>
+                      <button className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-gray-700/50 transition-all duration-200">
+                        <i className="ri-more-2-line"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={7} className="px-6 py-12 text-center">
+                  <div className="flex flex-col items-center justify-center text-gray-400">
+                    <i className="ri-calendar-close-line text-4xl mb-2"></i>
+                    <p className="text-sm">No attendance records found</p>
                   </div>
                 </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
@@ -230,7 +264,7 @@ export default function AttendanceTable() {
       <div className="px-6 py-4 border-t border-gray-700/50">
         <div className="flex items-center justify-between">
           <div className="text-sm text-gray-400">
-            Showing {startIndex + 1} to {Math.min(endIndex, attendanceData.length)} of {attendanceData.length} results
+            Showing {sortedData.length > 0 ? startIndex + 1 : 0} to {Math.min(endIndex, sortedData.length)} of {sortedData.length} results
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -240,21 +274,20 @@ export default function AttendanceTable() {
             >
               <i className="ri-arrow-left-s-line"></i>
             </button>
-            
+
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
               <button
                 key={page}
                 onClick={() => setCurrentPage(page)}
-                className={`px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
-                  currentPage === page
-                    ? 'bg-red-600 text-white'
-                    : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
-                }`}
+                className={`px-3 py-2 text-sm rounded-lg transition-all duration-200 ${currentPage === page
+                  ? 'bg-red-600 text-white'
+                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                  }`}
               >
                 {page}
               </button>
             ))}
-            
+
             <button
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}

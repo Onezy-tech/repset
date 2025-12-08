@@ -809,7 +809,7 @@ async function fetchAttendanceHistory(
         return {
             id: record.id,
             date: record.date,
-            day: record.date.toLocaleDateString('en-US', { weekday: 'long' }),
+            day: record.date.toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' }),
             checkInTime: record.checkInTime || undefined,
             checkOutTime: record.checkOutTime || undefined,
             totalHours: record.totalHours?.toNumber() || 0,

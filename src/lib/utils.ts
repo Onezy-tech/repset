@@ -24,7 +24,7 @@ export function formatCurrency(amount: number, currency = "INR"): string {
 }
 
 /**
- * Formats a date to a readable string
+ * Formats a date to a readable string in IST timezone
  * @param date - The date to format
  * @param options - Intl.DateTimeFormat options
  * @returns Formatted date string
@@ -38,7 +38,10 @@ export function formatDate(
   }
 ): string {
   const dateObj = typeof date === "string" ? new Date(date) : date;
-  return new Intl.DateTimeFormat("en-IN", options).format(dateObj);
+  return new Intl.DateTimeFormat("en-IN", {
+    ...options,
+    timeZone: "Asia/Kolkata", // IST timezone
+  }).format(dateObj);
 }
 
 /**
@@ -185,11 +188,11 @@ export function calculateAge(dateOfBirth: Date | string): number {
   const today = new Date();
   let age = today.getFullYear() - dob.getFullYear();
   const monthDiff = today.getMonth() - dob.getMonth();
-  
+
   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
     age--;
   }
-  
+
   return age;
 }
 
