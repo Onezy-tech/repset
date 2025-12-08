@@ -55,6 +55,13 @@ const envSchema = z.object({
     NEXT_PUBLIC_ENABLE_PAYMENTS: z.string().transform(val => val === 'true').default('true'),
     NEXT_PUBLIC_ENABLE_NOTIFICATIONS: z.string().transform(val => val === 'true').default('true'),
     NEXT_PUBLIC_ENABLE_DRAG_DROP_FEATURES: z.string().transform(val => val === 'true').default('false'),
+
+    // QR Code Attendance System
+    QR_CODE_SECRET: z.string().min(32, 'QR code secret must be at least 32 characters for security'),
+    QR_CODE_DUPLICATE_WINDOW_HOURS: z.string().transform(Number).pipe(z.number().positive()).default('4'),
+    QR_CODE_MAX_SCANS_PER_MINUTE: z.string().transform(Number).pipe(z.number().positive()).default('100'),
+    ENABLE_QR_ATTENDANCE: z.string().transform(val => val === 'true').default('true'),
+    ENABLE_QR_CHECKOUT: z.string().transform(val => val === 'true').default('true'),
 });
 
 // Validate environment variables
@@ -96,7 +103,17 @@ export const razorpayConfig = {
     publicKeyId: env.NEXT_PUBLIC_RAZORPAY_KEY_ID || env.RAZORPAY_KEY_ID, // Fallback to server key for development
 } as const;
 
+// QR Code Attendance specific configuration
+export const qrAttendanceConfig = {
+    secret: env.QR_CODE_SECRET,
+    duplicateWindowHours: env.QR_CODE_DUPLICATE_WINDOW_HOURS,
+    maxScansPerMinute: env.QR_CODE_MAX_SCANS_PER_MINUTE,
+    enabled: env.ENABLE_QR_ATTENDANCE,
+    checkoutEnabled: env.ENABLE_QR_CHECKOUT,
+} as const;
+
 // Type exports for better TypeScript support
 export type Environment = z.infer<typeof envSchema>;
 export type OpenAIConfig = typeof openaiConfig;
 export type RazorpayConfig = typeof razorpayConfig;
+export type QRAttendanceConfig = typeof qrAttendanceConfig;

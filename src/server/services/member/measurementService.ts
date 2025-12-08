@@ -126,8 +126,8 @@ export async function createMeasurement(
       });
     }
 
-    // Create the measurement with unique timestamp to preserve history
-    let recordedAt = input.recordedAt || new Date();
+    // Create the measurement with unique timestamp to preserve history in IST
+    let recordedAt = input.recordedAt || new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
 
     // Check if a measurement already exists for this exact timestamp
     // If so, add seconds to make it unique while preserving history
@@ -201,11 +201,11 @@ export async function createMeasurement(
       stack: error instanceof Error ? error.stack : 'No stack trace',
       input: input
     });
-    
+
     if (error instanceof TRPCError) {
       throw error;
     }
-    
+
     // Provide more specific error message based on the error type
     let errorMessage = "Failed to create measurement";
     if (error instanceof Error) {
@@ -217,7 +217,7 @@ export async function createMeasurement(
         errorMessage = `Failed to create measurement: ${error.message}`;
       }
     }
-    
+
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: errorMessage,

@@ -13,6 +13,7 @@ import { openaiRouter } from "./routers/openai";
 
 
 import { platformRouter } from "./routers/platform";
+import { qrAttendanceRouter } from "./routers/qrAttendance";
 import { simpleSupportRouter } from "./routers/simple-support";
 import { superAdminRouter } from "./routers/superAdmin";
 import { userRouter } from "./routers/user/user";
@@ -38,6 +39,7 @@ export const appRouter = router({
   subscriptionGymMonitoring: subscriptionGymMonitoringRouter,
   edgeCaseRecovery: edgeCaseRecoveryRouter,
   authDebug: authDebugRouter,
+  qrAttendance: qrAttendanceRouter,
 
 
 

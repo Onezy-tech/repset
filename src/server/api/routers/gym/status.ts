@@ -1,8 +1,8 @@
-import { router, protectedProcedure } from "../../trpc";
-import { z } from "zod";
 import { ApiResponse } from "@/types/types";
-import { TRPCError } from "@trpc/server";
 import { GymStatus } from "@prisma/client";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { protectedProcedure, router } from "../../trpc";
 
 export const gymStatusRouter = router({
   getStatus: protectedProcedure
@@ -56,7 +56,7 @@ export const gymStatusRouter = router({
       // Calculate completeness percentage
       let completeness = 0;
       const totalFields = 8;
-      
+
       if (gym.name) completeness++;
       if (gym.address) completeness++;
       if (gym.phone) completeness++;
@@ -70,7 +70,7 @@ export const gymStatusRouter = router({
 
       // Determine verification steps
       const hasActiveSubscription = gym.creator.platformSubscription?.status === 'ACTIVE';
-      
+
       const verificationSteps = [
         {
           id: "registration",
@@ -85,17 +85,10 @@ export const gymStatusRouter = router({
           timestamp: hasActiveSubscription ? gym.creator.platformSubscription?.createdAt?.toISOString() : null,
         },
         {
-          id: "review",
-          label: "Admin Review",
-          status: gym.status === GymStatus.ACTIVE ? "completed" : 
-                 hasActiveSubscription ? "current" : "pending",
-          timestamp: gym.status === GymStatus.ACTIVE ? gym.updatedAt.toISOString() : null,
-        },
-        {
           id: "approved",
           label: "Gym Approved",
-          status: gym.status === GymStatus.ACTIVE ? "completed" : "pending",
-          timestamp: gym.status === GymStatus.ACTIVE ? gym.updatedAt.toISOString() : null,
+          status: gym.status === GymStatus.ACTIVE || GymStatus.ON_TRIAL ? "completed" : "pending",
+          timestamp: gym.status === GymStatus.ACTIVE || GymStatus.ON_TRIAL ? gym.updatedAt.toISOString() : null,
         },
       ];
 

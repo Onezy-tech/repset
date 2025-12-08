@@ -314,7 +314,7 @@ export class WhatsAppInvitationService {
 
           // Also check for individual fields on the invite object itself
           const directFields: any = {};
-          
+
           // Only add direct fields if they exist and are not undefined
           if ((invite as any).workingHours !== undefined) directFields.workingHours = (invite as any).workingHours;
           if ((invite as any).probationPeriod !== undefined) directFields.probationPeriod = (invite as any).probationPeriod;
@@ -329,15 +329,15 @@ export class WhatsAppInvitationService {
           if ((invite as any).noticePeriodDays !== undefined) directFields.noticePeriod = (invite as any).noticePeriodDays;
           if ((invite as any).specialInstructions !== undefined) directFields.specialInstructions = (invite as any).specialInstructions;
           if ((invite as any).additionalNotes !== undefined) directFields.specialInstructions = (invite as any).additionalNotes;
-          
+
           // Merge direct fields with parsed employment details (direct fields override only if they exist)
           if (employmentDetails) {
             employmentDetails = { ...employmentDetails, ...directFields };
           } else {
             employmentDetails = directFields;
           }
-          
-          } catch (error) {
+
+        } catch (error) {
           employmentDetails = null;
         }
       }
@@ -370,6 +370,53 @@ export class WhatsAppInvitationService {
   }
 
   /**
+   * Generate WhatsApp message for query member
+   */
+  private generateQueryMemberWhatsAppMessage(queryMember: any): string {
+    try {
+      const { queryMemberWhatsAppTemplate } = require('@/lib/whatsapp-invitation-templates');
+
+      // Parse amenities if they exist
+      let facilities: string[] = [];
+      if (queryMember.gym.amenitiesJson) {
+        try {
+          const amenities = typeof queryMember.gym.amenitiesJson === 'string'
+            ? JSON.parse(queryMember.gym.amenitiesJson)
+            : queryMember.gym.amenitiesJson;
+
+          if (Array.isArray(amenities)) {
+            facilities = amenities.map((a: any) =>
+              typeof a === 'string' ? a : a.name || a.label || ''
+            ).filter(Boolean);
+          }
+        } catch (error) {
+          console.error('Error parsing amenities:', error);
+        }
+      }
+
+      const templateData = {
+        memberName: queryMember.name,
+        gymName: queryMember.gym.name,
+        gymAddress: queryMember.gym.address,
+        plans: queryMember.gym.GymPlan?.map((plan: any) => ({
+          name: plan.name,
+          price: plan.price,
+          durationDays: plan.durationDays,
+        })),
+        gymPhone: queryMember.gym.phone,
+        gymEmail: queryMember.gym.email,
+        facilities,
+      };
+
+      return queryMemberWhatsAppTemplate(templateData);
+    } catch (error) {
+      process.env.NODE_ENV === "development" && console.error('Error generating query member WhatsApp message:', error);
+      // Fallback message
+      return `🏋️ Thank You for Visiting ${queryMember.gym.name}!\n\nHello ${queryMember.name}! 👋\n\nThank you for your interest in ${queryMember.gym.name}. We're excited to help you achieve your fitness goals!\n\n${queryMember.gym.phone ? `📞 Phone: ${queryMember.gym.phone}\n` : ''}${queryMember.gym.email ? `📧 Email: ${queryMember.gym.email}\n` : ''}\nWe look forward to welcoming you to our fitness family! 🤝`;
+    }
+  }
+
+  /**
    * Mask phone number for logging
    */
   private maskPhoneNumber(phone: string): string {
@@ -380,6 +427,111 @@ export class WhatsAppInvitationService {
     const end = phone.substring(phone.length - 2);
     const middle = '*'.repeat(phone.length - 4);
     return `${start}${middle}${end}`;
+  }
+
+  /**
+   * Send WhatsApp message for query member (thank you + gym info)
+   */
+  async sendQueryMemberMessage(data: {
+    queryMemberId: string;
+  }): Promise<WhatsAppInvitationResult> {
+    try {
+      // Get query member details
+      const queryMember = await prisma.memberInvite.findUnique({
+        where: { id: data.queryMemberId },
+        include: {
+          gym: {
+            include: {
+              GymPlan: {
+                orderBy: {
+                  price: 'asc',
+                },
+                take: 5, // Show top 5 plans
+              },
+            },
+          },
+          invitedByAdminProfile: {
+            include: {
+              user: true,
+            },
+          },
+        },
+      });
+
+      if (!queryMember) {
+        return {
+          success: false,
+          sent: false,
+          error: 'Query member not found',
+          reason: 'send_failed'
+        };
+      }
+
+      // Check if phone number exists
+      if (!queryMember.phone || queryMember.phone.trim() === '') {
+        return {
+          success: true,
+          sent: false,
+          reason: 'no_phone'
+        };
+      }
+
+      // Get admin profile ID
+      const adminProfileId = queryMember.invitedByAdminProfile?.id;
+      if (!adminProfileId) {
+        return {
+          success: false,
+          sent: false,
+          error: 'Admin profile not found',
+          reason: 'admin_not_found'
+        };
+      }
+
+      // Check if WhatsApp is ready for this admin
+      const isWhatsAppReady = await this.whatsappService.isWhatsAppReady(adminProfileId);
+      if (!isWhatsAppReady) {
+        return {
+          success: true,
+          sent: false,
+          reason: 'whatsapp_not_connected'
+        };
+      }
+
+      // Generate WhatsApp message
+      const whatsappMessage = this.generateQueryMemberWhatsAppMessage(queryMember);
+
+      // Send WhatsApp message
+      const result = await this.whatsappService.sendMessage(
+        adminProfileId,
+        queryMember.phone,
+        whatsappMessage
+      );
+
+      if (result.success) {
+        console.log(`WhatsApp query message sent to: ${this.maskPhoneNumber(queryMember.phone)}`);
+
+        return {
+          success: true,
+          sent: true
+        };
+      } else {
+        return {
+          success: false,
+          sent: false,
+          error: result.message || 'Failed to send WhatsApp message',
+          reason: 'send_failed'
+        };
+      }
+
+    } catch (error) {
+      process.env.NODE_ENV === "development" && console.error('Error sending query member WhatsApp message:', error);
+      return {
+        success: false,
+        sent: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+        reason: 'send_failed'
+      };
+    }
   }
 
   /**

@@ -67,15 +67,15 @@ export function memberWhatsAppInvitationTemplate(data: MemberWhatsAppInvitationD
 
   if (isPrePopulated && subscriptionDetails) {
     message += `\n\n✅ *Your membership is ready!*`;
-    message += `\n📅 *Start Date:* ${new Date(subscriptionDetails.startDate).toLocaleDateString()}`;
-    message += `\n📅 *End Date:* ${new Date(subscriptionDetails.endDate).toLocaleDateString()}`;
+    message += `\n📅 *Start Date:* ${new Date(subscriptionDetails.startDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
+    message += `\n📅 *End Date:* ${new Date(subscriptionDetails.endDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
     message += `\n📊 *Status:* ${subscriptionDetails.status}`;
   }
 
   if (paymentDetails) {
     message += `\n\n💳 *Payment Recorded:*`;
     message += `\n💰 *Amount:* ${paymentDetails.currency} ${paymentDetails.amount}`;
-    message += `\n📅 *Date:* ${new Date(paymentDetails.paymentDate).toLocaleDateString()}`;
+    message += `\n📅 *Date:* ${new Date(paymentDetails.paymentDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
   }
 
   message += `\n\n👤 *Invited by:* ${inviterName}`;
@@ -128,7 +128,7 @@ export function staffWhatsAppInvitationTemplate(data: StaffWhatsAppInvitationDat
   }
 
   if (startDate) {
-    message += `\n📅 *Start Date:* ${new Date(startDate).toLocaleDateString()}`;
+    message += `\n📅 *Start Date:* ${new Date(startDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
   }
 
   if (salary && currency) {
@@ -212,7 +212,7 @@ export function staffWhatsAppInvitationTemplate(data: StaffWhatsAppInvitationDat
   message += `\n\n🔗 *Accept your invitation:*\n${acceptUrl}`;
 
   if (expiryDate) {
-    message += `\n\n⏰ *Expires:* ${new Date(expiryDate).toLocaleDateString()}`;
+    message += `\n\n⏰ *Expires:* ${new Date(expiryDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
   }
 
   message += `\n\nLooking forward to having you on our team! 🤝`;
@@ -237,6 +237,82 @@ export function simpleWhatsAppInvitationTemplate(
   message += `You've been invited to join *${gymName}*.`;
   message += `\n\n🔗 *Accept your invitation:*\n${acceptUrl}`;
   message += `\n\nWe look forward to having you! 🤝`;
+
+  return message;
+}
+
+interface QueryMemberWhatsAppData {
+  memberName: string;
+  gymName: string;
+  gymAddress?: string;
+  plans?: Array<{
+    name: string;
+    price: number;
+    durationDays: number;
+  }>;
+  gymPhone?: string;
+  gymEmail?: string;
+  facilities?: string[];
+}
+
+/**
+ * Generate WhatsApp message for query member (thank you + gym info)
+ */
+export function queryMemberWhatsAppTemplate(data: QueryMemberWhatsAppData): string {
+  const {
+    memberName,
+    gymName,
+    gymAddress,
+    plans,
+    gymPhone,
+    gymEmail,
+    facilities
+  } = data;
+
+  let message = `🏋️ *Thank You for Visiting ${gymName}!*\n\n`;
+  message += `Hello ${memberName}! 👋\n\n`;
+  message += `Thank you for your interest in *${gymName}*. We're excited to help you achieve your fitness goals! 💪\n\n`;
+
+  if (gymAddress) {
+    message += `📍 *Location:*\n${gymAddress}\n\n`;
+  }
+
+  if (facilities && facilities.length > 0) {
+    message += `✨ *Our Facilities:*\n`;
+    facilities.slice(0, 5).forEach(facility => {
+      message += `• ${facility}\n`;
+    });
+    if (facilities.length > 5) {
+      message += `• And ${facilities.length - 5} more!\n`;
+    }
+    message += `\n`;
+  }
+
+  if (plans && plans.length > 0) {
+    message += `💳 *Membership Plans:*\n\n`;
+    plans.forEach(plan => {
+      const duration = plan.durationDays >= 365
+        ? `${Math.round(plan.durationDays / 365)} Year${Math.round(plan.durationDays / 365) > 1 ? 's' : ''}`
+        : plan.durationDays >= 30
+          ? `${Math.round(plan.durationDays / 30)} Month${Math.round(plan.durationDays / 30) > 1 ? 's' : ''}`
+          : `${plan.durationDays} Days`;
+
+      message += `*${plan.name}*\n`;
+      message += `₹${plan.price.toLocaleString()} - ${duration}\n\n`;
+    });
+  }
+
+  message += `📞 *Get in Touch:*\n`;
+  if (gymPhone) {
+    message += `Phone: ${gymPhone}\n`;
+  }
+  if (gymEmail) {
+    message += `Email: ${gymEmail}\n`;
+  }
+
+  message += `\n🎯 *Ready to Start Your Fitness Journey?*\n`;
+  message += `Visit us or call to join today!\n\n`;
+  message += `We look forward to welcoming you to our fitness family! 🤝`;
 
   return message;
 }

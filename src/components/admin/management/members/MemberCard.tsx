@@ -49,7 +49,7 @@ interface MemberCardProps {
         hasDiscount: boolean;
 
         // New invite fields
-        inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct';
+        inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct' | 'queried';
         inviteDate?: string | Date;
         inviteAcceptedDate?: string | Date;
 
@@ -126,6 +126,7 @@ export default function MemberCard({
             case 'pending': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
             case 'expired': return 'bg-red-500/20 text-red-400 border-red-500/30';
             case 'direct': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+            case 'queried': return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
             default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
         }
     };
@@ -136,6 +137,7 @@ export default function MemberCard({
             case 'pending': return 'ri-time-line';
             case 'expired': return 'ri-close-line';
             case 'direct': return 'ri-user-add-line';
+            case 'queried': return 'ri-question-line';
             default: return 'ri-question-line';
         }
     };

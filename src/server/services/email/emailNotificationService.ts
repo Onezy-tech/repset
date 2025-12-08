@@ -857,6 +857,85 @@ export class EmailNotificationService {
 
     return results;
   }
+
+  // Send query member thank you email
+  async sendQueryMemberEmail(data: {
+    queryMemberId: string;
+  }): Promise<boolean> {
+    try {
+      // Fetch query member details from database
+      const queryMember = await prisma.memberInvite.findUnique({
+        where: { id: data.queryMemberId },
+        include: {
+          gym: {
+            include: {
+              GymPlan: {
+                orderBy: {
+                  price: 'asc',
+                },
+                take: 10, // Show up to 10 plans
+              },
+            },
+          },
+          invitedByAdminProfile: {
+            include: {
+              user: true,
+            },
+          },
+        },
+      });
+
+      if (!queryMember) {
+        process.env.NODE_ENV === "development" && console.error('Query member not found:', data.queryMemberId);
+        return false;
+      }
+
+      // Parse amenities if they exist
+      let facilities: string[] = [];
+      if (queryMember.gym.amenitiesJson) {
+        try {
+          const amenities = typeof queryMember.gym.amenitiesJson === 'string'
+            ? JSON.parse(queryMember.gym.amenitiesJson)
+            : queryMember.gym.amenitiesJson;
+
+          if (Array.isArray(amenities)) {
+            facilities = amenities.map((a: any) =>
+              typeof a === 'string' ? a : a.name || a.label || ''
+            ).filter(Boolean);
+          }
+        } catch (error) {
+          console.error('Error parsing amenities:', error);
+        }
+      }
+
+      const { queryMemberTemplate } = require('@/lib/email-templates');
+
+      const template = queryMemberTemplate({
+        memberName: queryMember.name,
+        gymName: queryMember.gym.name,
+        gymAddress: queryMember.gym.address,
+        plans: queryMember.gym.GymPlan?.map((plan: any) => ({
+          name: plan.name,
+          price: plan.price,
+          durationDays: plan.durationDays,
+          description: plan.description,
+        })),
+        gymPhone: queryMember.gym.phone,
+        gymEmail: queryMember.gym.email,
+        facilities,
+      });
+
+      return await this.emailService.sendEmail({
+        to: queryMember.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      process.env.NODE_ENV === "development" && console.error('Failed to send query member email:', error);
+      return false;
+    }
+  }
 }
 
 // Singleton instance

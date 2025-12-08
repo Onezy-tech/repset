@@ -333,9 +333,9 @@ export default function StaffTable({
             <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-400px)] min-h-[400px]">
               <table className="w-full min-w-[1600px]">
                 {/* Sticky header */}
-                <thead className="bg-gray-800/80 backdrop-blur-sm border-b border-gray-800/50 sticky top-0 z-10">
+                <thead className="bg-gray-800/90 backdrop-blur-sm border-b border-gray-700/50 sticky top-0 z-10">
                   <tr>
-                    <th className="p-4 text-left w-12">
+                    <th className="px-3 py-3 text-left w-10">
                       <input
                         type="checkbox"
                         checked={selectedStaff.length === memoizedStaff.length && memoizedStaff.length > 0}
@@ -344,75 +344,75 @@ export default function StaffTable({
                       />
                     </th>
                     <th
-                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[250px]"
+                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[220px]"
                       onClick={() => onSort('name')}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         Staff Member
                         {sortBy === 'name' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
                         )}
                       </div>
                     </th>
                     <th
-                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[180px]"
+                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[150px]"
                       onClick={() => onSort('role')}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         Role
                         {sortBy === 'role' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
                         )}
                       </div>
                     </th>
                     <th
-                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[120px]"
+                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[100px]"
                       onClick={() => onSort('status')}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         Status
                         {sortBy === 'status' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
                         )}
                       </div>
                     </th>
                     <th
-                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[140px]"
+                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[120px]"
                       onClick={() => onSort('department')}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         Department
                         {sortBy === 'department' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
                         )}
                       </div>
                     </th>
-                    <th className="p-4 text-left text-white font-semibold min-w-[120px]">Contract Type</th>
-                    <th className="p-4 text-left text-white font-semibold min-w-[140px]">Working Hours</th>
-                    <th className="p-4 text-left text-white font-semibold min-w-[130px]">Attendance Today</th>
+                    <th className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider min-w-[100px]">Contract</th>
+                    <th className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider min-w-[100px]">Hours</th>
+                    <th className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider min-w-[110px]">Attendance</th>
                     <th
-                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[120px]"
+                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[100px]"
                       onClick={() => onSort('lastSeen')}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         Last Seen
                         {sortBy === 'lastSeen' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
                         )}
                       </div>
                     </th>
                     <th
-                      className="p-4 text-left text-white font-semibold cursor-pointer hover:text-red-400 transition-colors min-w-[140px]"
+                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[120px]"
                       onClick={() => onSort('salary')}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         Salary
                         {sortBy === 'salary' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
                         )}
                       </div>
                     </th>
-                    <th className="p-4 text-right text-white font-semibold min-w-[180px]">Actions</th>
+                    <th className="px-3 py-3 text-right text-gray-300 text-xs font-semibold uppercase tracking-wider min-w-[160px]">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -427,7 +427,7 @@ export default function StaffTable({
                         onStaffClick(member);
                       }}
                     >
-                      <td className="p-4" onClick={e => e.stopPropagation()}>
+                      <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
                         <input
                           type="checkbox"
                           checked={selectedStaff.includes(member.id)}
@@ -435,7 +435,7 @@ export default function StaffTable({
                           className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2"
                         />
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-3">
                         <div className="flex items-center gap-3">
                           <img
                             src={member.user.imageUrl || member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.user.name || member.user.email)}&background=374151&color=ffffff`}
@@ -455,7 +455,7 @@ export default function StaffTable({
                           </div>
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-3">
                         <div className="space-y-1">
                           <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member, member.role)} max-w-full`}>
                             <span className="truncate">{getRoleDisplay(member, member.role, member.roleDefinition)}</span>
@@ -465,42 +465,42 @@ export default function StaffTable({
                           )}
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-3">
                         <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(member.status)}`}>
                           {getStatusDisplay(member.status)}
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-3">
                         <div className="text-gray-400 text-sm truncate">
                           {member.department || 'Not assigned'}
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-3">
                         <div className="text-gray-400 text-sm truncate">
                           {getContractTypeDisplay(member)}
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-3">
                         <div className="text-gray-400 text-sm truncate">
                           {getEmploymentDetails(member).workingHours}
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-3">
                         <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getAttendanceStatus(member).color}`}>
                           {getAttendanceStatus(member).status}
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-3">
                         <div className="text-gray-300 text-sm">{formatLastSeen(member.lastActive || null)}</div>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3 py-3">
                         {((member as any)?.employmentDetails?.baseSalary || member.salary) ? (
-                          <div className="text-white font-medium">{formatSalaryDisplay(member)}</div>
+                          <div className="text-white font-medium text-sm">{formatSalaryDisplay(member)}</div>
                         ) : (
                           <div className="text-gray-500 text-sm">Not set</div>
                         )}
                       </td>
-                      <td className="p-4" onClick={e => e.stopPropagation()}>
+                      <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center gap-1 justify-end flex-wrap">
                           {member.status === 'pending' ? (
                             <>

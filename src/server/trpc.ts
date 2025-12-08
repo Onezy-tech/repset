@@ -9,7 +9,7 @@ import {
   logError,
   normalizeError
 } from "@/lib/errors/error-handler";
-import { ErrorContext } from "@/lib/errors/error-types";
+import { BaseAppError, ErrorContext } from "@/lib/errors/error-types";
 import { checkUserGymPermission, requireApprovedGym } from "@/lib/gym-security";
 import { logger } from "@/lib/logger";
 import { GymRole, PlatformRole, toPlatformRole } from "@/types/types";
@@ -21,6 +21,7 @@ import { ZodError } from "zod";
 import "./init";
 import { AuthenticationLogger, authenticationLogger } from "./middleware/authenticationLogger";
 import { createSecurityAwareErrorFormatter, createSecurityMiddlewareFactory } from "./middleware/securityErrorMiddleware";
+import { tracerMiddleware } from "./middleware/tracer";
 import { PermissionService } from "./services/permission/permissionService";
 import { securityAuditor } from "./services/security";
 
@@ -223,7 +224,9 @@ const t = initTRPC.context<Context>().create({
     }
 
     // Otherwise, use the existing error handling
-    const normalizedError = normalizeError(error, context);
+    // Check if the error has a BaseAppError as cause (from withServiceErrorHandling)
+    const errorToNormalize = error.cause instanceof BaseAppError ? error.cause : error;
+    const normalizedError = normalizeError(errorToNormalize, context);
     logError(normalizedError);
 
     return {
@@ -245,7 +248,9 @@ const t = initTRPC.context<Context>().create({
 });
 
 export const router = t.router;
-export const publicProcedure = t.procedure;
+
+// Apply tracer middleware to all procedures for automatic performance monitoring
+export const publicProcedure = t.procedure.use(tracerMiddleware);
 
 // Create security middleware factory
 const securityMiddlewareFactory = createSecurityMiddlewareFactory(securityAuditor);
@@ -279,6 +284,7 @@ const requireUser = t.middleware(({ next, ctx }) => {
 
 // Procedure with error boundary and security error handling
 const withErrorHandling = t.procedure
+  .use(tracerMiddleware) // Add tracer to all protected procedures
   .use(securityMiddlewareFactory.securityErrorHandler)
   .use(async ({ next, ctx }) => {
     try {

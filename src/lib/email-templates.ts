@@ -886,3 +886,83 @@ export const staffInvitationTemplate = (data: {
     text: `Hi ${data.inviteeName}, you've been invited to join ${data.gymName} as a ${data.roleType || data.role.toLowerCase()} by ${data.inviterName}. ${data.department ? `Department: ${data.department}. ` : ""}${data.startDate ? `Start Date: ${new Date(data.startDate).toLocaleDateString()}. ` : ""}${data.employmentDetails?.baseSalary || data.salary ? `Salary: ${data.currency || 'INR'} ${(data.employmentDetails?.baseSalary || data.salary)?.toLocaleString()}${data.employmentDetails?.salaryType ? `/${data.employmentDetails.salaryType.toLowerCase()}` : '/month'}. ` : ""}${data.employmentDetails?.workingHours?.regularHoursPerWeek ? `Working Hours: ${data.employmentDetails.workingHours.regularHoursPerWeek} hours/week. ` : ""}${data.expiryDate ? `Expires: ${new Date(data.expiryDate).toLocaleDateString()}. ` : ""}Accept your staff invitation at: ${data.acceptUrl}`,
   };
 };
+
+// Query member thank you template
+export const queryMemberTemplate = (data: {
+  memberName: string;
+  gymName: string;
+  gymAddress?: string;
+  plans?: Array<{
+    name: string;
+    price: number;
+    durationDays: number;
+    description?: string;
+  }>;
+  gymPhone?: string;
+  gymEmail?: string;
+  facilities?: string[];
+}): EmailTemplate => {
+  const formatDuration = (days: number) => {
+    if (days >= 365) {
+      const years = Math.round(days / 365);
+      return `${years} Year${years > 1 ? 's' : ''}`;
+    } else if (days >= 30) {
+      const months = Math.round(days / 30);
+      return `${months} Month${months > 1 ? 's' : ''}`;
+    }
+    return `${days} Days`;
+  };
+
+  const content = `
+    <h2>Thank You for Visiting ${data.gymName}! 🏋️</h2>
+    <p>Hi ${data.memberName},</p>
+    <p>Thank you for your interest in <strong>${data.gymName}</strong>. We're excited to help you achieve your fitness goals!</p>
+    
+    ${data.gymAddress ? `
+    <div class="info-box">
+        <h4>📍 Our Location</h4>
+        <p>${data.gymAddress}</p>
+    </div>
+    ` : ''}
+    
+    ${data.facilities && data.facilities.length > 0 ? `
+    <div class="info-box">
+        <h4>✨ Our Facilities</h4>
+        <ul>
+            ${data.facilities.slice(0, 8).map(facility => `<li>${facility}</li>`).join('')}
+            ${data.facilities.length > 8 ? `<li><em>And ${data.facilities.length - 8} more!</em></li>` : ''}
+        </ul>
+    </div>
+    ` : ''}
+    
+    ${data.plans && data.plans.length > 0 ? `
+    <div class="success-box">
+        <h4>💳 Membership Plans</h4>
+        ${data.plans.map(plan => `
+            <div style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                <h5 style="margin: 0 0 10px 0; color: #007bff;">${plan.name}</h5>
+                <p style="margin: 5px 0;"><strong>₹${plan.price.toLocaleString()}</strong> - ${formatDuration(plan.durationDays)}</p>
+                ${plan.description ? `<p style="margin: 5px 0; color: #666;">${plan.description}</p>` : ''}
+            </div>
+        `).join('')}
+    </div>
+    ` : ''}
+    
+    <div class="info-box">
+        <h4>📞 Get in Touch</h4>
+        ${data.gymPhone ? `<p><strong>Phone:</strong> ${data.gymPhone}</p>` : ''}
+        ${data.gymEmail ? `<p><strong>Email:</strong> ${data.gymEmail}</p>` : ''}
+    </div>
+    
+    <h3 style="text-align: center; color: #007bff;">🎯 Ready to Start Your Fitness Journey?</h3>
+    <p style="text-align: center;">Visit us or call to join today!</p>
+    
+    <p>We look forward to welcoming you to our fitness family!</p>
+  `;
+
+  return {
+    subject: `Thank You for Visiting ${data.gymName}! 🏋️`,
+    html: getBaseTemplate(content, `Thank You for Visiting ${data.gymName}`),
+    text: `Thank you for visiting ${data.gymName}, ${data.memberName}! ${data.gymAddress ? `Location: ${data.gymAddress}. ` : ''}${data.gymPhone ? `Phone: ${data.gymPhone}. ` : ''}${data.gymEmail ? `Email: ${data.gymEmail}. ` : ''}We look forward to helping you achieve your fitness goals!`,
+  };
+};

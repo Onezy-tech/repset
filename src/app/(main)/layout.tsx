@@ -1,5 +1,6 @@
 "use client";
 
+import { QRCheckInRedirectHandler } from "@/components/auth/QRCheckInRedirectHandler";
 import Header from "@/components/main/home/Header";
 import React from "react";
 
@@ -10,6 +11,9 @@ export default function AdminLayout({
 }) {
   return (
     <div className="flex flex-col h-full w-full">
+      {/* QR Check-in redirect handler - handles post-login redirects */}
+      <QRCheckInRedirectHandler />
+
       {/* Fixed header */}
       <Header />
 

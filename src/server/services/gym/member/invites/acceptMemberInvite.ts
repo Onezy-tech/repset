@@ -4,6 +4,7 @@ import {
   validateClerkIdFormat,
   validateClerkIdUpdate,
 } from "@/lib/clerk-id-utils";
+import { ValidationError } from "@/lib/errors/error-types";
 import { GymRole, InviteStatus } from "@/types/types";
 
 interface AcceptMemberInviteData {
@@ -48,13 +49,16 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
   let targetUser = invite.createdUser;
 
   if (targetUser) {
-    }
+  }
 
   if (isPrePopulatedInvite) {
     // For pre-populated invites, validate the pre-created user exists
     if (!targetUser) {
-      throw new Error(
-        "Invalid pre-populated invite: user record not found"
+      throw new ValidationError(
+        "Invalid pre-populated invite: user record not found",
+        {
+          userMessage: "This invitation link is invalid or has expired. Please contact the gym administrator.",
+        }
       );
     }
 
@@ -64,16 +68,22 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
     if (hasRealClerkId) {
       // User already has real Clerk ID - verify it matches the authenticated user
       if (targetUser.clerkId !== clerkUserId) {
-        throw new Error(
-          "This invitation is linked to a different user account"
+        throw new ValidationError(
+          "This invitation is linked to a different user account",
+          {
+            userMessage: "This invitation is linked to a different account. Please sign out and sign in with the correct account, or contact the gym administrator.",
+          }
         );
       }
     }
 
     // Verify invitation email matches pre-created user email
     if (targetUser.email !== invite.email) {
-      throw new Error(
-        "Data integrity error: invite email doesn't match pre-created user"
+      throw new ValidationError(
+        "Data integrity error: invite email doesn't match pre-created user",
+        {
+          userMessage: "This invitation link is invalid. Please contact the gym administrator.",
+        }
       );
     }
   } else {
@@ -83,12 +93,19 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
     });
 
     if (!targetUser) {
-      throw new Error("User profile not found");
+      throw new ValidationError("User profile not found", {
+        userMessage: "Your user profile was not found. Please try signing in again.",
+      });
     }
 
     // Verify invitation email matches authenticated user email
     if (targetUser.email !== invite.email) {
-      throw new Error("This invitation was sent to a different email address");
+      throw new ValidationError(
+        "Email mismatch: invitation sent to different email",
+        {
+          userMessage: `This invitation was sent to ${invite.email}. You are currently signed in as ${targetUser.email}. Please sign out and sign in with the correct account to accept this invitation.`,
+        }
+      );
     }
   }
 
@@ -115,7 +132,21 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
       );
 
       if (!validation.isValid) {
-        throw new Error(`Clerk ID update validation failed: ${validation.error}`);
+        // Check if it's the "already in use" error - this means user signed in with wrong account
+        if (validation.error?.includes("already in use")) {
+          throw new ValidationError(
+            `Clerk ID update validation failed: ${validation.error}`,
+            {
+              userMessage: `You are signed in with the wrong account. This invitation was sent to ${invite.email}. Please sign out and sign in with the correct account to accept this invitation.`,
+            }
+          );
+        }
+        throw new ValidationError(
+          `Clerk ID update validation failed: ${validation.error}`,
+          {
+            userMessage: "Unable to process this invitation. Please contact the gym administrator.",
+          }
+        );
       }
     }
     // If user already has real Clerk ID, no validation needed (already done above)
@@ -129,8 +160,11 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
       existingUserWithClerkId &&
       existingUserWithClerkId.id !== targetUser.id
     ) {
-      throw new Error(
-        "This Clerk ID is already associated with another user account"
+      throw new ValidationError(
+        "This Clerk ID is already associated with another user account",
+        {
+          userMessage: `You are signed in with the wrong account. This invitation was sent to ${invite.email}. Please sign out and sign in with the correct account to accept this invitation.`,
+        }
       );
     }
   }

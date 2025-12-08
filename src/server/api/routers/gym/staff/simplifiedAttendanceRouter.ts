@@ -1,10 +1,12 @@
 /**
  * Simplified Attendance Management tRPC Router
  * Basic check-in/checkout and attendance viewing functionality
+ * Now uses unified AttendanceService for consistency with QR check-in
  */
 
 import { AuthenticationError } from "@/lib/errors";
-import { withServiceErrorHandling, createApiResponse } from "@/server/utils/errorHandling";
+import { AttendanceService } from "@/server/services/qr/attendanceService";
+import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../../trpc";
 
@@ -50,7 +52,7 @@ export const simplifiedAttendanceRouter = router({
             );
         }),
 
-    // Check in staff member
+    // Check in staff member - uses unified AttendanceService
     checkIn: protectedProcedure
         .input(z.object({
             gymId: z.string(),
@@ -64,50 +66,51 @@ export const simplifiedAttendanceRouter = router({
                         throw new AuthenticationError("User not authenticated");
                     }
 
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    const now = new Date();
+                    // Use unified attendance service
+                    const attendanceService = new AttendanceService(ctx.prisma);
 
-                    // Check if already checked in today
-                    const existingRecord = await ctx.prisma.staffAttendance.findFirst({
-                        where: {
-                            staffId: input.staffId,
-                            gymId: input.gymId,
-                            date: today,
-                            checkInTime: { not: null }
-                        }
-                    });
+                    // Check for duplicate check-in
+                    const duplicateCheck = await attendanceService.checkDuplicateCheckIn(
+                        input.staffId,
+                        input.gymId,
+                        "staff"
+                    );
 
-                    if (existingRecord) {
-                        throw new Error("Already checked in for today");
+                    if (duplicateCheck.isDuplicate) {
+                        const lastCheckInTime = duplicateCheck.lastCheckIn && 'checkInTime' in duplicateCheck.lastCheckIn
+                            ? duplicateCheck.lastCheckIn.checkInTime
+                            : null;
+
+                        const formattedTime = lastCheckInTime
+                            ? new Date(lastCheckInTime).toLocaleString('en-IN', {
+                                timeZone: 'Asia/Kolkata',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: true
+                            })
+                            : 'unknown time';
+
+                        throw new Error(`Already checked in today at ${formattedTime}`);
                     }
 
-                    // Create or update attendance record
-                    const record = await ctx.prisma.staffAttendance.upsert({
-                        where: {
-                            staffId_gymId_date: {
-                                staffId: input.staffId,
-                                gymId: input.gymId,
-                                date: today
-                            }
-                        },
-                        update: {
-                            checkInTime: now,
-                            attendanceStatus: 'PRESENT',
-                            notes: input.notes
-                        },
-                        create: {
-                            staffId: input.staffId,
-                            gymId: input.gymId,
-                            date: today,
-                            checkInTime: now,
-                            attendanceStatus: 'PRESENT',
-                            notes: input.notes,
-                            recordedBy: ctx.user.id
-                        }
+                    // Process check-in using unified service
+                    const attendance = await attendanceService.processCheckIn({
+                        userId: input.staffId,
+                        gymId: input.gymId,
+                        qrCodeId: '', // Empty for manual check-in
+                        verificationToken: 'MANUAL_CHECKIN',
+                        userType: 'staff',
                     });
 
-                    return createApiResponse(record, "Checked in successfully");
+                    // Update notes if provided
+                    if (input.notes && 'id' in attendance) {
+                        await ctx.prisma.staffAttendance.update({
+                            where: { id: attendance.id },
+                            data: { notes: input.notes, recordedBy: ctx.user.id }
+                        });
+                    }
+
+                    return createApiResponse(attendance, "Checked in successfully");
                 },
                 {
                     operationName: "staffCheckIn",
@@ -116,7 +119,7 @@ export const simplifiedAttendanceRouter = router({
             );
         }),
 
-    // Check out staff member
+    // Check out staff member - uses unified AttendanceService
     checkOut: protectedProcedure
         .input(z.object({
             gymId: z.string(),
@@ -132,7 +135,6 @@ export const simplifiedAttendanceRouter = router({
 
                     const today = new Date();
                     today.setHours(0, 0, 0, 0);
-                    const now = new Date();
 
                     // Find existing check-in record
                     const existingRecord = await ctx.prisma.staffAttendance.findFirst({
@@ -149,23 +151,24 @@ export const simplifiedAttendanceRouter = router({
                         throw new Error("Must check in before checking out");
                     }
 
-                    // Calculate hours worked
-                    const checkInTime = existingRecord.checkInTime!;
-                    const hoursWorked = (now.getTime() - checkInTime.getTime()) / (1000 * 60 * 60);
-                    
-                    // Update record with checkout
-                    const updatedRecord = await ctx.prisma.staffAttendance.update({
-                        where: { id: existingRecord.id },
-                        data: {
-                            checkOutTime: now,
-                            totalHours: Math.round(hoursWorked * 100) / 100,
-                            regularHours: Math.min(hoursWorked, 8),
-                            overtimeHours: Math.max(0, hoursWorked - 8),
-                            notes: input.notes ? 
-                                `${existingRecord.notes || ''}${existingRecord.notes ? '\n' : ''}${input.notes}` : 
-                                existingRecord.notes
-                        }
-                    });
+                    // Use unified attendance service for check-out
+                    const attendanceService = new AttendanceService(ctx.prisma);
+                    const updatedRecord = await attendanceService.processCheckOut(
+                        existingRecord.id,
+                        'staff'
+                    );
+
+                    // Update notes if provided
+                    if (input.notes) {
+                        await ctx.prisma.staffAttendance.update({
+                            where: { id: existingRecord.id },
+                            data: {
+                                notes: existingRecord.notes
+                                    ? `${existingRecord.notes}\n${input.notes}`
+                                    : input.notes
+                            }
+                        });
+                    }
 
                     return createApiResponse(updatedRecord, "Checked out successfully");
                 },

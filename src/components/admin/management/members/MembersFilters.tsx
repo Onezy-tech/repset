@@ -126,6 +126,7 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
               <option value="pending">Pending</option>
               <option value="suspended">Suspended</option>
               <option value="cancelled">Cancelled</option>
+              <option value="queried">Queried</option>
             </select>
 
             <select
@@ -218,7 +219,7 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
                 Advanced Filters
               </h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {/* Join Date Range */}
                 <div>
                   <label className="block text-gray-400 text-sm mb-2">Join Date Range</label>
@@ -285,6 +286,7 @@ export default function MembersFilters({ filters, onFiltersChange }: MembersFilt
                     <option value="accepted">Accepted</option>
                     <option value="expired">Expired</option>
                     <option value="direct">Direct</option>
+                    <option value="queried">Queried</option>
                   </select>
                 </div>
               </div>

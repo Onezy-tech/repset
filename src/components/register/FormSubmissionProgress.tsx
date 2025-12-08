@@ -61,6 +61,7 @@ export default function FormSubmissionProgress({
   const [stageProgress, setStageProgress] = useState(0);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [startTime, setStartTime] = useState<number | null>(null);
+  const [smoothProgress, setSmoothProgress] = useState(0);
 
   // Reset when submission starts
   useEffect(() => {
@@ -69,36 +70,59 @@ export default function FormSubmissionProgress({
       setCurrentStageIndex(0);
       setStageProgress(0);
       setElapsedTime(0);
+      setSmoothProgress(0);
     } else if (!isSubmitting) {
       setStartTime(null);
       setCurrentStageIndex(0);
       setStageProgress(0);
       setElapsedTime(0);
+      setSmoothProgress(0);
     }
   }, [isSubmitting, startTime]);
 
-  // Update elapsed time
+  // Update elapsed time and smooth progress
   useEffect(() => {
     if (!isSubmitting || !startTime) return;
 
     const interval = setInterval(() => {
       setElapsedTime(Date.now() - startTime);
+
+      // Smooth progress interpolation when external progress is provided
+      if (progress !== undefined) {
+        setSmoothProgress(prev => {
+          const diff = progress - prev;
+          // Gradually move towards target progress
+          if (Math.abs(diff) < 0.5) return progress;
+          return prev + diff * 0.3; // Smooth interpolation factor
+        });
+      }
     }, 100);
 
     return () => clearInterval(interval);
-  }, [isSubmitting, startTime]);
+  }, [isSubmitting, startTime, progress]);
 
   // Auto-progress through stages if no external progress provided
   useEffect(() => {
-    if (!isSubmitting || progress !== undefined) return;
+    if (!isSubmitting) return;
 
+    // If external progress is provided, sync stage index with progress
+    if (progress !== undefined) {
+      const calculatedStageIndex = Math.min(
+        Math.floor((progress / 100) * SUBMISSION_STAGES.length),
+        SUBMISSION_STAGES.length - 1
+      );
+      setCurrentStageIndex(calculatedStageIndex);
+      return;
+    }
+
+    // Auto-progress when no external progress
     const currentStage = SUBMISSION_STAGES[currentStageIndex];
     if (!currentStage) return;
 
     const stageInterval = setInterval(() => {
       setStageProgress(prev => {
         const newProgress = prev + (100 / (currentStage.duration / 100));
-        
+
         if (newProgress >= 100) {
           // Move to next stage
           if (currentStageIndex < SUBMISSION_STAGES.length - 1) {
@@ -107,7 +131,7 @@ export default function FormSubmissionProgress({
           }
           return 100;
         }
-        
+
         return newProgress;
       });
     }, 100);
@@ -118,15 +142,15 @@ export default function FormSubmissionProgress({
   if (!isSubmitting) return null;
 
   const currentStage = SUBMISSION_STAGES[currentStageIndex] || SUBMISSION_STAGES[0];
-  
+
   // Safety check - should never happen but TypeScript requires it
   if (!currentStage) return null;
-  
-  const totalProgress = progress !== undefined 
-    ? progress 
+
+  const totalProgress = progress !== undefined
+    ? smoothProgress
     : ((currentStageIndex * 100) + stageProgress) / SUBMISSION_STAGES.length;
 
-  const remainingTime = estimatedTime 
+  const remainingTime = estimatedTime
     ? Math.max(0, estimatedTime - elapsedTime)
     : Math.max(0, 3500 - elapsedTime); // Default 3.5 seconds
 
@@ -180,18 +204,16 @@ export default function FormSubmissionProgress({
             {SUBMISSION_STAGES.map((stageItem, index) => (
               <div
                 key={stageItem.id}
-                className={`flex flex-col items-center ${
-                  index <= currentStageIndex ? 'text-red-400' : 'text-gray-600'
-                }`}
+                className={`flex flex-col items-center ${index <= currentStageIndex ? 'text-red-400' : 'text-gray-600'
+                  }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs mb-1 transition-colors ${
-                    index < currentStageIndex
-                      ? 'bg-red-500 text-white'
-                      : index === currentStageIndex
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs mb-1 transition-colors ${index < currentStageIndex
+                    ? 'bg-red-500 text-white'
+                    : index === currentStageIndex
                       ? 'bg-red-500/20 border-2 border-red-500'
                       : 'bg-gray-800 border border-gray-700'
-                  }`}
+                    }`}
                 >
                   {index < currentStageIndex ? (
                     <i className="ri-check-line" />

@@ -2,6 +2,8 @@
  * Format numbers consistently on both server and client to prevent hydration errors
  */
 
+import { formatDateIST, formatDateTimeIST, formatTimeIST } from './timezone-utils';
+
 export function formatNumber(num: number): string {
   // Use basic number formatting that works consistently across server/client
   if (num >= 1000000) {
@@ -30,13 +32,29 @@ export function formatPercentage(value: number): string {
   return `${value}%`;
 }
 
+/**
+ * Format date in IST timezone
+ */
 export function formatDate(date: Date | string): string {
-  const d = typeof date === 'string' ? new Date(date) : date;
-  return d.toLocaleDateString('en-US', {
+  return formatDateIST(date, {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
   });
+}
+
+/**
+ * Format date and time in IST timezone
+ */
+export function formatDateTime(date: Date | string): string {
+  return formatDateTimeIST(date);
+}
+
+/**
+ * Format time only in IST timezone
+ */
+export function formatTime(date: Date | string): string {
+  return formatTimeIST(date);
 }
 
 function getCurrencySymbol(currency: string): string {

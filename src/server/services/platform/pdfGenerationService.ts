@@ -97,10 +97,10 @@ export class PDFGenerationService {
         </div>
         
         <div class="invoice-details">
-          <p><strong>Issue Date:</strong> ${invoice.issueDate.toLocaleDateString()}</p>
-          ${invoice.dueDate ? `<p><strong>Due Date:</strong> ${invoice.dueDate.toLocaleDateString()}</p>` : ''}
+          <p><strong>Issue Date:</strong> ${invoice.issueDate.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>
+          ${invoice.dueDate ? `<p><strong>Due Date:</strong> ${invoice.dueDate.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>` : ''}
           ${invoice.billingPeriodStart && invoice.billingPeriodEnd ?
-                `<p><strong>Billing Period:</strong> ${invoice.billingPeriodStart.toLocaleDateString()} - ${invoice.billingPeriodEnd.toLocaleDateString()}</p>` : ''}
+                `<p><strong>Billing Period:</strong> ${invoice.billingPeriodStart.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })} - ${invoice.billingPeriodEnd.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>` : ''}
         </div>
 
         <div class="billing-info">

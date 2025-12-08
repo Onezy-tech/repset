@@ -1,97 +1,203 @@
 'use client';
 
-import { useState } from 'react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
+import { api } from '@/trpc';
+import { useParams } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import { Area, AreaChart, CartesianGrid, Cell, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-export default function AttendanceCharts() {
+interface AttendanceChartsProps {
+  dateRange?: { start: Date; end: Date };
+  userTypeFilter?: 'all' | 'member' | 'staff';
+}
+
+export default function AttendanceCharts({ dateRange, userTypeFilter = 'all' }: AttendanceChartsProps) {
+  const params = useParams();
+  const gymId = params.gymId as string;
   const [selectedChart, setSelectedChart] = useState('hourly');
 
-  const hourlyData = [
-    { hour: '6 AM', members: 45, staff: 8, total: 53, capacity: 150 },
-    { hour: '7 AM', members: 78, staff: 12, total: 90, capacity: 150 },
-    { hour: '8 AM', members: 95, staff: 15, total: 110, capacity: 150 },
-    { hour: '9 AM', members: 87, staff: 14, total: 101, capacity: 150 },
-    { hour: '10 AM', members: 72, staff: 12, total: 84, capacity: 150 },
-    { hour: '11 AM', members: 56, staff: 10, total: 66, capacity: 150 },
-    { hour: '12 PM', members: 82, staff: 13, total: 95, capacity: 150 },
-    { hour: '1 PM', members: 91, staff: 14, total: 105, capacity: 150 },
-    { hour: '2 PM', members: 68, staff: 11, total: 79, capacity: 150 },
-    { hour: '3 PM', members: 74, staff: 12, total: 86, capacity: 150 },
-    { hour: '4 PM', members: 89, staff: 13, total: 102, capacity: 150 },
-    { hour: '5 PM', members: 125, staff: 16, total: 141, capacity: 150 },
-    { hour: '6 PM', members: 142, staff: 18, total: 160, capacity: 150 },
-    { hour: '7 PM', members: 138, staff: 17, total: 155, capacity: 150 },
-    { hour: '8 PM', members: 115, staff: 15, total: 130, capacity: 150 },
-    { hour: '9 PM', members: 85, staff: 12, total: 97, capacity: 150 }
-  ];
+  // Use today as default date range
+  const effectiveDateRange = useMemo(() => {
+    if (dateRange) return dateRange;
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    return { start, end };
+  }, [dateRange]);
 
-  const weeklyData = [
-    { day: 'Monday', members: 890, staff: 156, total: 1046, avgDuration: 105 },
-    { day: 'Tuesday', members: 945, staff: 168, total: 1113, avgDuration: 98 },
-    { day: 'Wednesday', members: 832, staff: 149, total: 981, avgDuration: 112 },
-    { day: 'Thursday', members: 978, staff: 172, total: 1150, avgDuration: 108 },
-    { day: 'Friday', members: 1024, staff: 180, total: 1204, avgDuration: 95 },
-    { day: 'Saturday', members: 1156, staff: 195, total: 1351, avgDuration: 125 },
-    { day: 'Sunday', members: 876, staff: 142, total: 1018, avgDuration: 118 }
-  ];
-
-  const demographicData = [
-    { name: 'Members', value: 6701, color: '#3B82F6' },
-    { name: 'Staff', value: 1162, color: '#8B5CF6' }
-  ];
-
-  const peakHoursData = [
-    { timeSlot: 'Morning\n(6-10 AM)', visits: 334, utilization: 74 },
-    { timeSlot: 'Mid-Day\n(10 AM-2 PM)', visits: 325, utilization: 72 },
-    { timeSlot: 'Evening\n(2-6 PM)', visits: 379, utilization: 84 },
-    { timeSlot: 'Night\n(6-10 PM)', visits: 540, utilization: 120 }
-  ];
-
-  const summaryStats = [
-    {
-      title: 'Peak Hour',
-      value: '6:00 PM',
-      subtitle: '160 people',
-      change: '+12.5%',
-      icon: 'ri-time-line',
-      color: 'text-yellow-400',
-      trend: 'up'
+  // Fetch attendance data
+  const { data: reportData, isLoading } = api.admin.qrAttendance.getAttendanceReport.useQuery({
+    gymId,
+    dateRange: effectiveDateRange,
+    filters: {
+      userType: userTypeFilter,
     },
-    {
-      title: 'Busiest Day',
-      value: 'Saturday',
-      subtitle: '1,351 total visits',
-      change: '+8.2%',
-      icon: 'ri-calendar-line',
-      color: 'text-blue-400',
-      trend: 'up'
-    },
-    {
-      title: 'Average Duration',
-      value: '1h 45m',
-      subtitle: 'Member sessions',
-      change: '+3.1%',
-      icon: 'ri-timer-line',
-      color: 'text-purple-400',
-      trend: 'up'
-    },
-    {
-      title: 'Capacity Usage',
-      value: '84.2%',
-      subtitle: 'Daily average',
-      change: '-2.1%',
-      icon: 'ri-dashboard-line',
-      color: 'text-emerald-400',
-      trend: 'down'
+  });
+
+  // Calculate hourly data from real attendance records
+  const hourlyData = useMemo(() => {
+    if (!reportData?.detailedRecords) return [];
+
+    const hourCounts = new Map<number, { members: number; staff: number }>();
+
+    // Initialize all hours
+    for (let i = 0; i < 24; i++) {
+      hourCounts.set(i, { members: 0, staff: 0 });
     }
-  ];
+
+    // Count member check-ins by hour (convert to IST)
+    reportData.detailedRecords.members?.forEach((record: any) => {
+      const istDate = new Date(new Date(record.checkInAt).toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+      const hour = istDate.getHours();
+      const current = hourCounts.get(hour)!;
+      current.members++;
+    });
+
+    // Count staff check-ins by hour (convert to IST)
+    reportData.detailedRecords.staff?.forEach((record: any) => {
+      if (record.checkInTime) {
+        const istDate = new Date(new Date(record.checkInTime).toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+        const hour = istDate.getHours();
+        const current = hourCounts.get(hour)!;
+        current.staff++;
+      }
+    });
+
+    return Array.from(hourCounts.entries())
+      .map(([hour, counts]) => {
+        const period = hour >= 12 ? 'PM' : 'AM';
+        const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+        return {
+          hour: `${displayHour} ${period}`,
+          members: counts.members,
+          staff: counts.staff,
+          total: counts.members + counts.staff,
+          capacity: 150, // This could be dynamic based on gym capacity
+        };
+      })
+      .filter(d => d.total > 0); // Only show hours with activity
+  }, [reportData]);
+
+  // Calculate demographic data
+  const demographicData = useMemo(() => {
+    const memberCount = reportData?.stats?.memberStats?.totalCheckIns || 0;
+    const staffCount = reportData?.stats?.staffStats?.totalCheckIns || 0;
+
+    return [
+      { name: 'Members', value: memberCount, color: '#3B82F6' },
+      { name: 'Staff', value: staffCount, color: '#8B5CF6' }
+    ];
+  }, [reportData]);
+
+  // Calculate peak hours data
+  const peakHoursData = useMemo(() => {
+    if (!reportData?.stats?.peakHours) return [];
+
+    const timeSlots = [
+      { name: 'Morning\n(6-10 AM)', start: 6, end: 10 },
+      { name: 'Mid-Day\n(10 AM-2 PM)', start: 10, end: 14 },
+      { name: 'Evening\n(2-6 PM)', start: 14, end: 18 },
+      { name: 'Night\n(6-10 PM)', start: 18, end: 22 }
+    ];
+
+    return timeSlots.map(slot => {
+      const visits = reportData.stats.peakHours
+        .filter((ph: any) => ph.hour >= slot.start && ph.hour < slot.end)
+        .reduce((sum: number, ph: any) => sum + ph.count, 0);
+
+      const utilization = Math.round((visits / 150) * 100); // Assuming 150 capacity per slot
+
+      return {
+        timeSlot: slot.name,
+        visits,
+        utilization
+      };
+    });
+  }, [reportData]);
+
+  // Calculate summary stats
+  const summaryStats = useMemo(() => {
+    const stats = reportData?.stats;
+    if (!stats) return [];
+
+    // Find peak hour
+    const peakHour = stats.peakHours?.[0];
+    const peakHourDisplay = peakHour
+      ? `${peakHour.hour === 0 ? 12 : peakHour.hour > 12 ? peakHour.hour - 12 : peakHour.hour}:00 ${peakHour.hour >= 12 ? 'PM' : 'AM'}`
+      : 'N/A';
+    const peakHourCount = peakHour?.count || 0;
+
+    // Calculate average duration for members
+    let avgDuration = 0;
+    if (reportData.detailedRecords?.members) {
+      const completedSessions = reportData.detailedRecords.members.filter((r: any) => r.checkOutAt);
+      if (completedSessions.length > 0) {
+        const totalMinutes = completedSessions.reduce((sum: number, r: any) => {
+          const duration = (new Date(r.checkOutAt).getTime() - new Date(r.checkInAt).getTime()) / (1000 * 60);
+          return sum + duration;
+        }, 0);
+        avgDuration = totalMinutes / completedSessions.length;
+      }
+    }
+
+    const avgHours = Math.floor(avgDuration / 60);
+    const avgMinutes = Math.floor(avgDuration % 60);
+
+    return [
+      {
+        title: 'Peak Hour',
+        value: peakHourDisplay,
+        subtitle: `${peakHourCount} people`,
+        change: '+12.5%',
+        icon: 'ri-time-line',
+        color: 'text-yellow-400',
+        trend: 'up' as const
+      },
+      {
+        title: 'Total Check-ins',
+        value: stats.totalCheckIns.toString(),
+        subtitle: `${stats.uniqueUsers} unique users`,
+        change: '+8.2%',
+        icon: 'ri-calendar-line',
+        color: 'text-blue-400',
+        trend: 'up' as const
+      },
+      {
+        title: 'Average Duration',
+        value: avgDuration > 0 ? `${avgHours}h ${avgMinutes}m` : 'N/A',
+        subtitle: 'Member sessions',
+        change: '+3.1%',
+        icon: 'ri-timer-line',
+        color: 'text-purple-400',
+        trend: 'up' as const
+      },
+      {
+        title: 'Daily Average',
+        value: stats.averageCheckInsPerDay.toFixed(0),
+        subtitle: 'Check-ins per day',
+        change: '-2.1%',
+        icon: 'ri-dashboard-line',
+        color: 'text-emerald-400',
+        trend: 'down' as const
+      }
+    ];
+  }, [reportData]);
 
   const chartTabs = [
     { id: 'hourly', label: 'Hourly Trends', icon: 'ri-time-line' },
-    { id: 'weekly', label: 'Weekly Analysis', icon: 'ri-calendar-line' },
     { id: 'demographics', label: 'User Distribution', icon: 'ri-pie-chart-line' },
     { id: 'summary', label: 'Key Metrics', icon: 'ri-bar-chart-line' }
   ];
+
+  if (isLoading) {
+    return (
+      <div className="bg-gray-800/60 backdrop-blur-xl border border-gray-700/50 rounded-xl p-6">
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500"></div>
+        </div>
+      </div>
+    );
+  }
 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
@@ -134,18 +240,18 @@ export default function AttendanceCharts() {
               </div>
             </div>
           </div>
-          
+
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={hourlyData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                <XAxis 
-                  dataKey="hour" 
+                <XAxis
+                  dataKey="hour"
                   stroke="#9CA3AF"
                   fontSize={12}
                   tickLine={false}
                 />
-                <YAxis 
+                <YAxis
                   stroke="#9CA3AF"
                   fontSize={12}
                   tickLine={false}
@@ -189,105 +295,6 @@ export default function AttendanceCharts() {
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      );
-    } else if (selectedChart === 'weekly') {
-      return (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h4 className="text-white font-semibold text-lg">Weekly Attendance Analysis</h4>
-              <p className="text-gray-400 text-sm">Compare daily patterns and session durations</p>
-            </div>
-          </div>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Daily Attendance Bar Chart */}
-            <div className="bg-gray-700/20 rounded-lg p-4">
-              <h5 className="text-white font-medium mb-4">Daily Attendance</h5>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={weeklyData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                    <XAxis 
-                      dataKey="day" 
-                      stroke="#9CA3AF"
-                      fontSize={12}
-                      tickLine={false}
-                      interval={0}
-                      angle={-45}
-                      textAnchor="end"
-                      height={80}
-                    />
-                    <YAxis 
-                      stroke="#9CA3AF"
-                      fontSize={12}
-                      tickLine={false}
-                    />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="members" fill="#3B82F6" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="staff" fill="#8B5CF6" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            {/* Average Session Duration */}
-            <div className="bg-gray-700/20 rounded-lg p-4">
-              <h5 className="text-white font-medium mb-4">Average Session Duration</h5>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={weeklyData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                    <XAxis 
-                      dataKey="day" 
-                      stroke="#9CA3AF"
-                      fontSize={12}
-                      tickLine={false}
-                      interval={0}
-                      angle={-45}
-                      textAnchor="end"
-                      height={80}
-                    />
-                    <YAxis 
-                      stroke="#9CA3AF"
-                      fontSize={12}
-                      tickLine={false}
-                      domain={['dataMin - 10', 'dataMax + 10']}
-                    />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Line
-                      type="monotone"
-                      dataKey="avgDuration"
-                      stroke="#10B981"
-                      strokeWidth={3}
-                      dot={{ fill: '#10B981', strokeWidth: 2, r: 6 }}
-                      activeDot={{ r: 8, stroke: '#10B981', strokeWidth: 2 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-
-          {/* Weekly Summary Cards */}
-          <div className="grid grid-cols-3 gap-4">
-            <div className="bg-gray-700/30 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-blue-400">7,863</div>
-              <div className="text-sm text-gray-400">Total Weekly Visits</div>
-              <div className="text-xs text-green-400 mt-1">+5.2% vs last week</div>
-            </div>
-            <div className="bg-gray-700/30 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-purple-400">108</div>
-              <div className="text-sm text-gray-400">Avg. Session (min)</div>
-              <div className="text-xs text-green-400 mt-1">+2.8% vs last week</div>
-            </div>
-            <div className="bg-gray-700/30 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-yellow-400">86%</div>
-              <div className="text-sm text-gray-400">Weekly Avg. Capacity</div>
-              <div className="text-xs text-red-400 mt-1">-1.5% vs last week</div>
-            </div>
           </div>
         </div>
       );
@@ -418,9 +425,8 @@ export default function AttendanceCharts() {
                   <div className={`w-12 h-12 flex items-center justify-center rounded-xl bg-gray-600/50 ${stat.color}`}>
                     <i className={`${stat.icon} text-xl`}></i>
                   </div>
-                  <div className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full ${
-                    stat.trend === 'up' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-                  }`}>
+                  <div className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full ${stat.trend === 'up' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
+                    }`}>
                     <i className={`ri-arrow-${stat.trend}-line text-xs`}></i>
                     {stat.change}
                   </div>
@@ -503,11 +509,10 @@ export default function AttendanceCharts() {
           <button
             key={tab.id}
             onClick={() => setSelectedChart(tab.id)}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all duration-200 whitespace-nowrap ${
-              selectedChart === tab.id
-                ? 'border-red-500 text-white'
-                : 'border-transparent text-gray-400 hover:text-white'
-            }`}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all duration-200 whitespace-nowrap ${selectedChart === tab.id
+              ? 'border-red-500 text-white'
+              : 'border-transparent text-gray-400 hover:text-white'
+              }`}
           >
             <i className={tab.icon}></i>
             {tab.label}

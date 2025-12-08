@@ -1,42 +1,61 @@
+"use client";
 
-'use client';
-
-import { AttendanceErrorBoundary } from '@/components/staff/attendance/AttendanceErrorBoundary';
-import AttendanceHeader from '@/components/staff/attendance/AttendanceHeader';
-import AttendanceHistory from '@/components/staff/attendance/AttendanceHistory';
-import AttendanceOverview from '@/components/staff/attendance/AttendanceOverview';
-import CheckInOut from '@/components/staff/attendance/CheckInOut';
-import { useParams } from 'next/navigation';
+import AttendanceHistory from "@/components/attendance/AttendanceHistory";
+import AttendanceStats from "@/components/attendance/AttendanceStats";
+import { motion } from "framer-motion";
+import { useParams } from "next/navigation";
 
 export default function StaffAttendancePage() {
   const params = useParams();
   const gymId = params?.gymId as string;
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  };
 
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.5 },
+    },
+  };
 
   return (
-    <div>
-      <div className="space-y-6">
-        <AttendanceHeader />
-
-
-
-        <AttendanceErrorBoundary componentName="AttendanceOverview">
-          <AttendanceOverview />
-        </AttendanceErrorBoundary>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <AttendanceErrorBoundary componentName="CheckInOut">
-              <CheckInOut />
-            </AttendanceErrorBoundary>
-
-            <AttendanceErrorBoundary componentName="AttendanceHistory">
-              <AttendanceHistory />
-            </AttendanceErrorBoundary>
-          </div>
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="space-y-6 sm:space-y-8"
+    >
+      {/* Page Header */}
+      <motion.div variants={itemVariants}>
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-white mb-2">
+            My Attendance
+          </h1>
+          <p className="text-gray-400">
+            Track your work hours, view your attendance records, and monitor your performance
+          </p>
         </div>
-      </div>
-    </div>
+      </motion.div>
+
+      {/* Attendance Statistics */}
+      <motion.div variants={itemVariants}>
+        <AttendanceStats gymId={gymId} />
+      </motion.div>
+
+      {/* Attendance History */}
+      <motion.div variants={itemVariants}>
+        <AttendanceHistory gymId={gymId} />
+      </motion.div>
+    </motion.div>
   );
 }

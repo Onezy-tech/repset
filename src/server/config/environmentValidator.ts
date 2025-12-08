@@ -28,6 +28,7 @@ export interface CompleteValidationResult {
     database: EnvironmentValidationResult;
     auth: EnvironmentValidationResult;
     general: EnvironmentValidationResult;
+    qrAttendance: EnvironmentValidationResult;
     summary: {
         totalErrors: number;
         totalWarnings: number;
@@ -73,14 +74,15 @@ export class EnvironmentValidator {
         const database = this.validateDatabaseEnvironment();
         const auth = this.validateAuthEnvironment();
         const general = this.validateGeneralEnvironment();
+        const qrAttendance = this.validateQRAttendanceEnvironment();
 
-        const isValid = redis.isValid && payment.isValid && database.isValid && auth.isValid && general.isValid;
+        const isValid = redis.isValid && payment.isValid && database.isValid && auth.isValid && general.isValid && qrAttendance.isValid;
 
-        const totalErrors = redis.errors.length + payment.errors.length + database.errors.length + auth.errors.length + general.errors.length;
-        const totalWarnings = redis.warnings.length + payment.warnings.length + database.warnings.length + auth.warnings.length + general.warnings.length;
+        const totalErrors = redis.errors.length + payment.errors.length + database.errors.length + auth.errors.length + general.errors.length + qrAttendance.errors.length;
+        const totalWarnings = redis.warnings.length + payment.warnings.length + database.warnings.length + auth.warnings.length + general.warnings.length + qrAttendance.warnings.length;
 
-        const criticalIssues = this.getCriticalIssues([redis, payment, database, auth, general]);
-        const setupInstructions = this.getSetupInstructions([redis, payment, database, auth, general]);
+        const criticalIssues = this.getCriticalIssues([redis, payment, database, auth, general, qrAttendance]);
+        const setupInstructions = this.getSetupInstructions([redis, payment, database, auth, general, qrAttendance]);
 
         return {
             isValid,
@@ -89,6 +91,7 @@ export class EnvironmentValidator {
             database,
             auth,
             general,
+            qrAttendance,
             summary: {
                 totalErrors,
                 totalWarnings,
@@ -555,6 +558,100 @@ export class EnvironmentValidator {
     }
 
     /**
+     * Validate QR attendance environment configuration
+     */
+    private validateQRAttendanceEnvironment(): EnvironmentValidationResult {
+        const result: EnvironmentValidationResult = {
+            isValid: true,
+            missingVariables: [],
+            invalidVariables: [],
+            errors: [],
+            warnings: [],
+            category: 'general'
+        };
+
+        // Check if QR attendance is enabled
+        const qrAttendanceEnabled = process.env.ENABLE_QR_ATTENDANCE === 'true';
+
+        if (!qrAttendanceEnabled) {
+            result.warnings.push('QR attendance is disabled (ENABLE_QR_ATTENDANCE=false)');
+            return result; // Skip validation if QR attendance is disabled
+        }
+
+        // Validate QR_CODE_SECRET
+        const qrCodeSecret = process.env.QR_CODE_SECRET;
+        if (!qrCodeSecret) {
+            result.missingVariables.push('QR_CODE_SECRET');
+            result.errors.push('QR_CODE_SECRET is required for QR attendance security');
+            result.isValid = false;
+        } else {
+            // Validate secret length (should be at least 32 characters for security)
+            if (qrCodeSecret.length < 32) {
+                result.invalidVariables.push('QR_CODE_SECRET');
+                result.errors.push('QR_CODE_SECRET should be at least 32 characters for security (256-bit recommended)');
+                result.isValid = false;
+            } else if (qrCodeSecret.length < 64) {
+                result.warnings.push('QR_CODE_SECRET is less than 64 characters - consider using a 256-bit (64 hex chars) secret');
+            }
+
+            // Check if it's a hex string (recommended format)
+            if (!/^[0-9a-fA-F]+$/.test(qrCodeSecret)) {
+                result.warnings.push('QR_CODE_SECRET is not a hex string - consider using a hex-encoded secret for consistency');
+            }
+        }
+
+        // Validate QR_CODE_DUPLICATE_WINDOW_HOURS
+        const duplicateWindowHours = process.env.QR_CODE_DUPLICATE_WINDOW_HOURS;
+        if (duplicateWindowHours) {
+            const hours = parseInt(duplicateWindowHours);
+            if (isNaN(hours) || hours < 1) {
+                result.invalidVariables.push('QR_CODE_DUPLICATE_WINDOW_HOURS');
+                result.errors.push('QR_CODE_DUPLICATE_WINDOW_HOURS must be a positive number');
+                result.isValid = false;
+            } else if (hours > 24) {
+                result.warnings.push('QR_CODE_DUPLICATE_WINDOW_HOURS is greater than 24 hours - consider a shorter window');
+            }
+        } else {
+            result.warnings.push('QR_CODE_DUPLICATE_WINDOW_HOURS not set, using default value of 4 hours');
+        }
+
+        // Validate QR_CODE_MAX_SCANS_PER_MINUTE
+        const maxScansPerMinute = process.env.QR_CODE_MAX_SCANS_PER_MINUTE;
+        if (maxScansPerMinute) {
+            const scans = parseInt(maxScansPerMinute);
+            if (isNaN(scans) || scans < 1) {
+                result.invalidVariables.push('QR_CODE_MAX_SCANS_PER_MINUTE');
+                result.errors.push('QR_CODE_MAX_SCANS_PER_MINUTE must be a positive number');
+                result.isValid = false;
+            } else if (scans < 10) {
+                result.warnings.push('QR_CODE_MAX_SCANS_PER_MINUTE is very low - may cause legitimate check-ins to be rejected');
+            } else if (scans > 1000) {
+                result.warnings.push('QR_CODE_MAX_SCANS_PER_MINUTE is very high - may not provide adequate rate limiting');
+            }
+        } else {
+            result.warnings.push('QR_CODE_MAX_SCANS_PER_MINUTE not set, using default value of 100');
+        }
+
+        // Validate ENABLE_QR_CHECKOUT
+        const qrCheckoutEnabled = process.env.ENABLE_QR_CHECKOUT;
+        if (qrCheckoutEnabled && qrCheckoutEnabled !== 'true' && qrCheckoutEnabled !== 'false') {
+            result.warnings.push('ENABLE_QR_CHECKOUT should be "true" or "false"');
+        }
+
+        // Security checks for production
+        if (process.env.NODE_ENV === 'production') {
+            if (!qrCodeSecret) {
+                result.errors.push('QR_CODE_SECRET is required in production for security');
+                result.isValid = false;
+            } else if (qrCodeSecret.length < 64) {
+                result.warnings.push('Production environment should use a 256-bit (64 hex chars) QR_CODE_SECRET');
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * Get missing environment variables across all categories
      */
     getMissingVariables(): string[] {
@@ -564,7 +661,8 @@ export class EnvironmentValidator {
             ...validation.payment.missingVariables,
             ...validation.database.missingVariables,
             ...validation.auth.missingVariables,
-            ...validation.general.missingVariables
+            ...validation.general.missingVariables,
+            ...validation.qrAttendance.missingVariables
         ];
     }
 
@@ -614,7 +712,12 @@ export class EnvironmentValidator {
                         instructions.push('Configure Authentication: Set Clerk keys (NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY)');
                         break;
                     case 'general':
-                        instructions.push('Configure General Settings: Set NEXT_PUBLIC_APP_URL and NODE_ENV');
+                        // Check if this is QR attendance related
+                        if (result.missingVariables.includes('QR_CODE_SECRET') || result.invalidVariables.includes('QR_CODE_SECRET')) {
+                            instructions.push('Configure QR Attendance: Set QR_CODE_SECRET (minimum 32 characters, 64 recommended)');
+                        } else {
+                            instructions.push('Configure General Settings: Set NEXT_PUBLIC_APP_URL and NODE_ENV');
+                        }
                         break;
                 }
             }
@@ -630,7 +733,7 @@ export class EnvironmentValidator {
         if (validation.isValid) {
             this.logger.info('✅ Environment validation passed', {
                 warnings: validation.summary.totalWarnings,
-                categories: ['redis', 'payment', 'database', 'auth', 'general']
+                categories: ['redis', 'payment', 'database', 'auth', 'general', 'qrAttendance']
             });
         } else {
             this.logger.error('❌ Environment validation failed', {
