@@ -1,4 +1,3 @@
-
 'use client';
 
 import InviteStaffModal from '@/components/admin/dashboard/modals/InviteStaffModal';
@@ -39,10 +38,7 @@ export default function AdminStaffPage() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
   // Fetch gym data to get creator ID
-  const {
-    data: gymResponse,
-    isLoading: gymLoading,
-  } = api.gym.byId.getGymById.useQuery(
+  const { data: gymResponse } = api.gym.byId.getGymById.useQuery(
     { id: gymId },
     { enabled: !!gymId }
   );
@@ -90,7 +86,7 @@ export default function AdminStaffPage() {
   // Handle API errors
   useEffect(() => {
     if (staffError) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to fetch staff data:', staffError);
+      process.env.NODE_ENV === "development" && console.error('Failed to fetch staff data:', staffError);
       toast.error('Failed to load staff data', {
         description: 'Please try refreshing the page or contact support if the issue persists.',
         duration: 5000,
@@ -100,7 +96,7 @@ export default function AdminStaffPage() {
 
   useEffect(() => {
     if (statsError) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to fetch staff statistics:', statsError);
+      process.env.NODE_ENV === "development" && console.error('Failed to fetch staff statistics:', statsError);
       toast.error('Failed to load staff statistics', {
         description: 'Statistics may not be up to date.',
         duration: 3000,
@@ -126,28 +122,20 @@ export default function AdminStaffPage() {
       const matchesStatus = filters.status === 'all' || member.status === filters.status;
       const matchesDepartment = filters.department === 'all' || member.department === filters.department;
 
-      // Mock contract type filtering - in real implementation, this would come from member.employmentDetails
-      const matchesContractType = filters.contractType === 'all'; // Always true for now since we don't have real data
-
-      // Mock attendance status filtering - in real implementation, this would come from today's attendance record
-      const matchesAttendanceStatus = filters.attendanceStatus === 'all'; // Always true for now since we don't have real data
-
-      // For now, skip location and shift filtering since the API data structure is different
-      // These can be implemented when location and shift data is available in the API
-      const matchesLocation = filters.location === 'all'; // Always true for now
-      const matchesShift = filters.shift === 'all'; // Always true for now
-      const matchesCertification = filters.certification === 'all'; // Always true for now
+      const matchesContractType = filters.contractType === 'all';
+      const matchesAttendanceStatus = filters.attendanceStatus === 'all';
+      const matchesLocation = filters.location === 'all';
+      const matchesShift = filters.shift === 'all';
+      const matchesCertification = filters.certification === 'all';
 
       return matchesSearch && matchesRole && matchesStatus && matchesDepartment && matchesContractType && matchesAttendanceStatus && matchesLocation && matchesShift && matchesCertification;
     });
 
-  const handleBulkAction = (action: string) => {
-    // Handle bulk actions here
+  const handleBulkAction = () => {
     setSelectedStaff([]);
   };
 
-  const handleStaffUpdate = (updatedStaff: StaffMember) => {
-    // Since we're using API data, we should refetch instead of local state updates
+  const handleStaffUpdate = () => {
     refetchStaff();
     toast.success('Staff updated', {
       description: 'Staff information has been updated successfully.',
@@ -156,7 +144,6 @@ export default function AdminStaffPage() {
   };
 
   const handleViewAttendance = (staff: StaffMember) => {
-    // TODO: Navigate to attendance tracking for this staff member
     toast.info('Attendance tracking', {
       description: `Opening attendance records for ${staff.user.name || staff.user.email}`,
       duration: 3000,
@@ -164,7 +151,6 @@ export default function AdminStaffPage() {
   };
 
   const handleViewPayroll = (staff: StaffMember) => {
-    // TODO: Navigate to payroll management for this staff member
     toast.info('Payroll management', {
       description: `Opening payroll records for ${staff.user.name || staff.user.email}`,
       duration: 3000,
@@ -172,7 +158,6 @@ export default function AdminStaffPage() {
   };
 
   const handleEditEmployment = (staff: StaffMember) => {
-    // TODO: Open employment details edit modal
     toast.info('Employment details', {
       description: `Opening employment details for ${staff.user.name || staff.user.email}`,
       duration: 3000,
@@ -180,186 +165,179 @@ export default function AdminStaffPage() {
   };
 
   return (
+    <div className="space-y-6">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4"
+      >
+        <div>
+          <h1 className="text-3xl font-black text-white mb-2">Team Management</h1>
+          <p className="text-gray-400">Manage staff across all your gym locations</p>
+        </div>
 
-    <div>
-      <div className="space-y-6">
-        {/* Header */}
+        <div className="flex flex-wrap gap-3">
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setShowImportModal(true)}
+            className="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg border border-gray-700 transition-all duration-200 whitespace-nowrap font-medium"
+          >
+            <i className="ri-upload-line mr-2"></i>
+            Import CSV
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setShowInviteModal(true)}
+            className="px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 whitespace-nowrap font-medium shadow-lg shadow-red-500/20"
+          >
+            <i className="ri-user-add-line mr-2"></i>
+            Invite Staff
+          </motion.button>
+        </div>
+      </motion.div>
+
+      {/* Info Banner */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="bg-gradient-to-r from-blue-500/10 to-blue-600/10 border border-blue-500/20 rounded-xl p-4"
+      >
+        <div className="flex items-start gap-3">
+          <i className="ri-information-line text-blue-400 text-xl mt-0.5 flex-shrink-0"></i>
+          <p className="text-gray-300 text-sm leading-relaxed">
+            Manage staff info, attendance, and payments. Advanced payroll features coming soon.
+          </p>
+        </div>
+      </motion.div>
+
+      {/* Stats */}
+      <StaffStats
+        staff={staff}
+        stats={staffStats}
+        loading={statsLoading}
+        error={!!statsError}
+        onRetry={() => window.location.reload()}
+        gymCreatorId={gymCreatorId}
+      />
+
+      {/* Error State */}
+      {staffError && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4"
+          className="bg-red-900/20 border border-red-500/30 rounded-xl p-4"
         >
-          <div>
-            <h1 className="text-3xl font-black text-white mb-2">Team</h1>
-            <p className="text-gray-400">Manage staff across all your gym locations</p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <i className="ri-error-warning-line text-red-400 text-xl flex-shrink-0 mt-0.5"></i>
+              <div>
+                <h3 className="text-red-400 font-semibold mb-1">Failed to load staff data</h3>
+                <p className="text-red-300/80 text-sm">
+                  {staffError.message || 'An error occurred while fetching staff information.'}
+                </p>
+              </div>
+            </div>
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setShowImportModal(true)}
-              className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg border border-gray-700 transition-all duration-200 whitespace-nowrap"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => refetchStaff()}
+              className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors font-medium whitespace-nowrap"
             >
-              <i className="ri-upload-line mr-2"></i>
-              Import CSV
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setShowInviteModal(true)}
-              className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 whitespace-nowrap"
-            >
-              <i className="ri-user-add-line mr-2"></i>
-              Invite Staff
+              <i className="flerefresh-line mr-2"></i>
+              Retry
             </motion.button>
           </div>
         </motion.div>
+      )}
 
-        {/* Header with info */}
-        <div className="bg-gray-800/30 rounded-xl p-4 mb-6">
-          <div className="flex items-start gap-3">
-            <i className="ri-information-line text-blue-400 text-lg mt-0.5"></i>
-            <div>
-              <p className="text-gray-300 text-sm">
-                Manage staff info, attendance, and payments. Advanced payroll features coming soon.
-              </p>
-            </div>
-          </div>
-        </div>
+      {/* Filters */}
+      <StaffFilters
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        filters={filters}
+        onFiltersChange={setFilters}
+        staff={staff}
+        gymCreatorId={gymCreatorId}
+      />
 
-        {/* Stats */}
-        <StaffStats
-          staff={staff}
-          stats={staffStats}
-          loading={statsLoading}
-          error={!!statsError}
-          onRetry={() => window.location.reload()}
-          gymCreatorId={gymCreatorId}
-        />
-
-        {/* Error State */}
-        {staffError && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <i className="ri-error-warning-line text-red-400 text-xl"></i>
-                <div>
-                  <h3 className="text-red-400 font-semibold">Failed to load staff data</h3>
-                  <p className="text-red-300/80 text-sm">
-                    {staffError.message || 'An error occurred while fetching staff information.'}
-                  </p>
-                </div>
-              </div>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => refetchStaff()}
-                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
-              >
-                <i className="ri-refresh-line mr-2"></i>
-                Retry
-              </motion.button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Filters - Fixed positioning to prevent overlap */}
-        <div className="relative z-20">
-          <StaffFilters
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            filters={filters}
-            onFiltersChange={setFilters}
-            staff={staff}
-            gymCreatorId={gymCreatorId}
+      {/* Bulk Actions Bar */}
+      <AnimatePresence>
+        {selectedStaff.length > 0 && (
+          <BulkActionsBar
+            selectedCount={selectedStaff.length}
+            onBulkAction={handleBulkAction}
+            onClear={() => setSelectedStaff([])}
           />
-        </div>
+        )}
+      </AnimatePresence>
 
-        {/* Bulk Actions Bar */}
-        <AnimatePresence>
-          {selectedStaff.length > 0 && (
-            <BulkActionsBar
-              selectedCount={selectedStaff.length}
-              onBulkAction={handleBulkAction}
-              onClear={() => setSelectedStaff([])}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* Staff Table */}
-        <StaffTable
-          staff={filteredAndSortedStaff}
-          loading={staffLoading}
-          selectedStaff={selectedStaff}
-          onSelectionChange={setSelectedStaff}
-          sortBy={sortBy}
-          sortOrder={sortOrder}
-          onSort={(field) => {
-            if (sortBy === field) {
-              setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-            } else {
-              setSortBy(field as 'name' | 'role' | 'startDate' | 'salary');
-              setSortOrder('asc');
-            }
-          }}
-          onStaffClick={(staff) => {
-            // Try to open profile using staffProfileId first, then fallback to userId
-            if (staff.staffProfileId) {
-              setSelectedStaffProfileId(staff.staffProfileId);
-            } else if (staff.user?.id) {
-              // Use userId as fallback - the service will handle creating missing profiles
-              setSelectedStaffProfileId(staff.user.id);
-            } else {
-              // No valid ID available
-              toast.error('Unable to Open Profile', {
-                description: `Could not open profile for ${staff.user?.name || staff.user?.email}. Missing user information.`,
-                duration: 5000
-              });
-            }
-          }}
-          onStaffUpdate={handleStaffUpdate}
-          onViewAttendance={handleViewAttendance}
-          onViewPayroll={handleViewPayroll}
-          onEditEmployment={handleEditEmployment}
-          gymCreatorId={gymCreatorId}
-        />
-
-        {/* Modals & Drawers */}
-        <InviteStaffModal
-          isOpen={showInviteModal}
-          onClose={() => setShowInviteModal(false)}
-          onSuccess={() => {
-            // Refresh staff data after successful invitation
-            refetchStaff();
-            toast.success('Staff data refreshed', {
-              description: 'The staff list has been updated with the new invitation.',
-              duration: 3000,
+      {/* Staff Table */}
+      <StaffTable
+        staff={filteredAndSortedStaff}
+        loading={staffLoading}
+        selectedStaff={selectedStaff}
+        onSelectionChange={setSelectedStaff}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSort={(field) => {
+          if (sortBy === field) {
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+          } else {
+            setSortBy(field as 'name' | 'role' | 'startDate' | 'salary');
+            setSortOrder('asc');
+          }
+        }}
+        onStaffClick={(staff) => {
+          if (staff.staffProfileId) {
+            setSelectedStaffProfileId(staff.staffProfileId);
+          } else if (staff.user?.id) {
+            setSelectedStaffProfileId(staff.user.id);
+          } else {
+            toast.error('Unable to Open Profile', {
+              description: `Could not open profile for ${staff.user?.name || staff.user?.email}. Missing user information.`,
+              duration: 5000
             });
-          }}
-        />
+          }
+        }}
+        onStaffUpdate={handleStaffUpdate}
+        onViewAttendance={handleViewAttendance}
+        onViewPayroll={handleViewPayroll}
+        onEditEmployment={handleEditEmployment}
+        gymCreatorId={gymCreatorId}
+      />
 
-        <ImportStaffModal
-          isOpen={showImportModal}
-          onClose={() => setShowImportModal(false)}
-        />
+      {/* Modals & Drawers */}
+      <InviteStaffModal
+        isOpen={showInviteModal}
+        onClose={() => setShowInviteModal(false)}
+        onSuccess={() => {
+          refetchStaff();
+          toast.success('Staff data refreshed', {
+            description: 'The staff list has been updated with the new invitation.',
+            duration: 3000,
+          });
+        }}
+      />
 
-        <EnhancedStaffProfileDrawer
-          staffId={selectedStaffProfileId}
-          isOpen={!!selectedStaffProfileId}
-          onClose={() => setSelectedStaffProfileId(null)}
-          onUpdate={() => {
-            refetchStaff();
-            toast.success('Staff profile updated successfully');
-          }}
-          gymCreatorId={gymCreatorId}
-        />
-      </div>
+      <ImportStaffModal
+        isOpen={showImportModal}
+        onClose={() => setShowImportModal(false)}
+      />
+
+      <EnhancedStaffProfileDrawer
+        staffId={selectedStaffProfileId}
+        isOpen={!!selectedStaffProfileId}
+        onClose={() => setSelectedStaffProfileId(null)}
+        onUpdate={() => {
+          refetchStaff();
+          toast.success('Staff profile updated successfully');
+        }}
+        gymCreatorId={gymCreatorId}
+      />
     </div>
-
   );
 }

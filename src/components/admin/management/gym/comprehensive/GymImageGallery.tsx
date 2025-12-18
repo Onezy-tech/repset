@@ -1,9 +1,27 @@
 /**
  * Gym image gallery component
- * Build image gallery with grid and carousel view modes
- * Implement image upload, edit, and delete functionality
- * Add cover photo selection and image management features
  */
+
+import { motion } from "framer-motion";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
+  Edit3,
+  Eye,
+  Grid3X3,
+  Images,
+  LayoutGrid,
+  MoreVertical,
+  Star,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import React, { useState } from "react";
+
+import { api } from "@/trpc";
+import { GymImage, GymImageType } from "@/types/types";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,35 +40,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FileUpload } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+
+import { FileUpload } from "@/components/ui/file-upload";
 import { calculateSectionCompletion } from "@/lib/gym-completion-utils";
 import {
   cardVariants,
   staggerContainer,
   staggerItem,
 } from "@/lib/motion-config";
-import { api } from "@/trpc";
-import { GymImage, GymImageType } from "@/types/types";
-import { motion } from "framer-motion";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  Download,
-  Edit3,
-  Eye,
-  Grid3X3,
-  Images,
-  LayoutGrid,
-  MoreVertical,
-  Star,
-  Trash2,
-  Upload
-} from "lucide-react";
-import React, { useState } from "react";
 import { toast } from "sonner";
 import SectionCompletionIndicator from "./SectionCompletionIndicator";
 
@@ -61,7 +61,10 @@ interface GymImageGalleryProps {
 
 type ViewMode = "grid" | "carousel";
 
-const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletionIndicator = false }) => {
+const GymImageGallery: React.FC<GymImageGalleryProps> = ({
+  gymId,
+  showCompletionIndicator = false,
+}) => {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [selectedImage, setSelectedImage] = useState<GymImage | null>(null);
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
@@ -70,28 +73,33 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
   const [editCaption, setEditCaption] = useState("");
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [isLogoUploadDialogOpen, setIsLogoUploadDialogOpen] = useState(false);
-  const [isCoverUploadDialogOpen, setIsCoverUploadDialogOpen] = useState(false);
+  const [isCoverUploadDialogOpen, setIsCoverUploadDialogOpen] =
+    useState(false);
 
   // Loading states for uploads
   const [isGalleryUploading, setIsGalleryUploading] = useState(false);
   const [isLogoUploading, setIsLogoUploading] = useState(false);
   const [isCoverUploading, setIsCoverUploading] = useState(false);
 
-  // Fetch gym images
+  // Fetch gym data
   const {
     data: gymResponse,
     isLoading,
     refetch,
-  } = api.gym.byId.getGymById.useQuery({ id: gymId }, { enabled: !!gymId });
+  } = api.gym.byId.getGymById.useQuery(
+    { id: gymId },
+    { enabled: !!gymId }
+  );
 
   const gym = gymResponse?.data;
-
-
-  // Calculate completion status for this section
-  const completionData = gym ? calculateSectionCompletion(gym, 'Branding') : null;
   const images = gym?.images || [];
 
-  // Update gym mutation
+  // Completion data
+  const completionData = gym
+    ? calculateSectionCompletion(gym, "Branding")
+    : null;
+
+  // Mutations
   const updateGymMutation = api.gym.update.updateGym.useMutation({
     onSuccess: () => {
       refetch();
@@ -101,8 +109,6 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
     },
   });
 
-
-  // Add images mutation
   const addImagesMutation = api.gym.images.addImages.useMutation({
     onSuccess: () => {
       refetch();
@@ -113,35 +119,6 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
     },
   });
 
-  const handleUploadComplete = (
-    files: { url: string; uploadedBy: string }[]
-  ) => {
-    if (files.length > 0) {
-      setIsGalleryUploading(true);
-      // Save the uploaded images to the gym
-      addImagesMutation.mutate({
-        gymId,
-        images: files.map((file) => ({
-          url: file.url,
-          caption: undefined, // Users can add captions later via edit
-          imageType: GymImageType.GALLERY,
-        })),
-      }, {
-        onSuccess: () => {
-          setIsGalleryUploading(false);
-          setIsUploadDialogOpen(false);
-        },
-        onError: () => {
-          setIsGalleryUploading(false);
-        }
-      });
-    } else {
-      toast.error("No files uploaded");
-      setIsGalleryUploading(false);
-    }
-  };
-
-  // Update image mutation
   const updateImageMutation = api.gym.images.updateImage.useMutation({
     onSuccess: () => {
       refetch();
@@ -152,16 +129,46 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
     },
   });
 
-  // Delete image mutation
   const deleteImageMutation = api.gym.images.deleteImage.useMutation({
     onSuccess: () => {
       refetch();
-      // Toast is handled by the promise in handleDeleteImage
     },
-    onError: (error: any) => {
-      // Toast is handled by the promise in handleDeleteImage
+    onError: () => {
+      // handled in toast.promise
     },
   });
+
+  // Handlers
+
+  const handleUploadComplete = (files: { url: string; uploadedBy: string }[]) => {
+    if (files.length === 0) {
+      toast.error("No files uploaded");
+      setIsGalleryUploading(false);
+      return;
+    }
+
+    setIsGalleryUploading(true);
+
+    addImagesMutation.mutate(
+      {
+        gymId,
+        images: files.map((file) => ({
+          url: file.url,
+          caption: undefined,
+          imageType: GymImageType.GALLERY,
+        })),
+      },
+      {
+        onSuccess: () => {
+          setIsGalleryUploading(false);
+          setIsUploadDialogOpen(false);
+        },
+        onError: () => {
+          setIsGalleryUploading(false);
+        },
+      }
+    );
+  };
 
   const handleEditImage = (image: GymImage) => {
     setEditingImage(image);
@@ -182,34 +189,42 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
   };
 
   const handleDeleteImage = (image: GymImage, event?: React.MouseEvent) => {
-    // Prevent event bubbling to avoid opening modal
     if (event) {
       event.preventDefault();
       event.stopPropagation();
     }
 
-    if (confirm("Are you sure you want to delete this image? This action cannot be undone.")) {
-      toast.promise(
-        new Promise((resolve, reject) => {
-          deleteImageMutation.mutate({
+    if (
+      !confirm(
+        "Are you sure you want to delete this image? This action cannot be undone."
+      )
+    )
+      return;
+
+    toast.promise(
+      new Promise((resolve, reject) => {
+        deleteImageMutation.mutate(
+          {
             gymId,
             imageId: image.id,
-          }, {
+          },
+          {
             onSuccess: () => resolve(true),
-            onError: (error) => reject(error)
-          });
-        }),
-        {
-          loading: "Deleting image...",
-          success: "Image deleted successfully and removed from storage",
-          error: (error: any) => `Failed to delete image: ${error.message || "Unknown error"}`
-        }
-      );
-    }
+            onError: (error) => reject(error),
+          }
+        );
+      }),
+      {
+        loading: "Deleting image...",
+        success: "Image deleted successfully and removed from storage",
+        error: (error: any) =>
+          `Failed to delete image: ${error.message || "Unknown error"}`,
+      }
+    );
   };
 
   const handleSetCover = (image: GymImage) => {
-    // In a real implementation, we'd call an API to set as cover
+    // TODO: implement API call to set image as cover if needed
     toast.success("Cover photo updated");
     refetch();
   };
@@ -231,143 +246,138 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
   const handleLogoUploadComplete = (
     files: { url: string; uploadedBy: string }[]
   ) => {
-    if (files.length > 0) {
-      const newLogoUrl = files[0]?.url;
-      if (newLogoUrl) {
-        setIsLogoUploading(true);
-        // Store the old logo URL for potential cleanup
-        const oldLogoUrl = gym?.logoUrl;
-
-        updateGymMutation.mutate(
-          {
-            id: gymId,
-            logoUrl: newLogoUrl,
-          },
-          {
-            onSuccess: () => {
-              setIsLogoUploading(false);
-              setIsLogoUploadDialogOpen(false);
-              toast.success("Logo updated successfully");
-              // Note: In a production app, you might want to implement
-              // a cleanup service to delete the old image from UploadThing
-              if (oldLogoUrl) {
-                console.log('Previous logo URL:', oldLogoUrl);
-              }
-            },
-            onError: (error) => {
-              setIsLogoUploading(false);
-              toast.error(error.message || "Failed to update logo");
-            },
-          }
-        );
-      }
-    } else {
+    if (!files.length) {
       toast.error("No files uploaded");
       setIsLogoUploading(false);
+      return;
     }
+
+    const newLogoUrl = files[0]?.url;
+    if (!newLogoUrl) return;
+
+    setIsLogoUploading(true);
+    const oldLogoUrl = gym?.logoUrl;
+
+    updateGymMutation.mutate(
+      {
+        id: gymId,
+        logoUrl: newLogoUrl,
+      },
+      {
+        onSuccess: () => {
+          setIsLogoUploading(false);
+          setIsLogoUploadDialogOpen(false);
+          toast.success("Logo updated successfully");
+          if (oldLogoUrl) {
+            console.log("Previous logo URL:", oldLogoUrl);
+          }
+        },
+        onError: (error) => {
+          setIsLogoUploading(false);
+          toast.error(error.message || "Failed to update logo");
+        },
+      }
+    );
   };
 
   const handleCoverUploadComplete = (
     files: { url: string; uploadedBy: string }[]
   ) => {
-    if (files.length > 0) {
-      const newCoverUrl = files[0]?.url;
-      if (newCoverUrl) {
-        setIsCoverUploading(true);
-        // Store the old cover URL for potential cleanup
-        const oldCoverUrl = gym?.coverImageUrl;
-
-        updateGymMutation.mutate(
-          {
-            id: gymId,
-            coverImageUrl: newCoverUrl,
-          },
-          {
-            onSuccess: () => {
-              setIsCoverUploading(false);
-              setIsCoverUploadDialogOpen(false);
-              toast.success("Cover image updated successfully");
-              // Note: In a production app, you might want to implement
-              // a cleanup service to delete the old image from UploadThing
-              if (oldCoverUrl) {
-                console.log('Previous cover URL:', oldCoverUrl);
-              }
-            },
-            onError: (error) => {
-              setIsCoverUploading(false);
-              toast.error(error.message || "Failed to update cover image");
-            },
-          }
-        );
-      }
-    } else {
+    if (!files.length) {
       toast.error("No files uploaded");
       setIsCoverUploading(false);
+      return;
     }
+
+    const newCoverUrl = files[0]?.url;
+    if (!newCoverUrl) return;
+
+    setIsCoverUploading(true);
+    const oldCoverUrl = gym?.coverImageUrl;
+
+    updateGymMutation.mutate(
+      {
+        id: gymId,
+        coverImageUrl: newCoverUrl,
+      },
+      {
+        onSuccess: () => {
+          setIsCoverUploading(false);
+          setIsCoverUploadDialogOpen(false);
+          toast.success("Cover image updated successfully");
+          if (oldCoverUrl) {
+            console.log("Previous cover URL:", oldCoverUrl);
+          }
+        },
+        onError: (error) => {
+          setIsCoverUploading(false);
+          toast.error(error.message || "Failed to update cover image");
+        },
+      }
+    );
   };
 
   const handleRemoveLogo = () => {
-    if (confirm("Are you sure you want to remove the gym logo?")) {
-      const oldLogoUrl = gym?.logoUrl;
+    if (!confirm("Are you sure you want to remove the gym logo?")) return;
 
-      toast.promise(
-        new Promise((resolve, reject) => {
-          updateGymMutation.mutate(
-            {
-              id: gymId,
-              logoUrl: null,
-            },
-            {
-              onSuccess: () => resolve(true),
-              onError: (error) => reject(error)
-            }
-          );
-        }),
-        {
-          loading: "Removing logo...",
-          success: "Logo removed successfully and deleted from storage",
-          error: (error: any) => `Failed to remove logo: ${error.message || "Unknown error"}`
-        }
-      );
-    }
+    toast.promise(
+      new Promise((resolve, reject) => {
+        updateGymMutation.mutate(
+          {
+            id: gymId,
+            logoUrl: null,
+          },
+          {
+            onSuccess: () => resolve(true),
+            onError: (error) => reject(error),
+          }
+        );
+      }),
+      {
+        loading: "Removing logo...",
+        success: "Logo removed successfully and deleted from storage",
+        error: (error: any) =>
+          `Failed to remove logo: ${error.message || "Unknown error"}`,
+      }
+    );
   };
 
   const handleRemoveCoverImage = () => {
-    if (confirm("Are you sure you want to remove the cover image?")) {
-      const oldCoverUrl = gym?.coverImageUrl;
+    if (!confirm("Are you sure you want to remove the cover image?")) return;
 
-      toast.promise(
-        new Promise((resolve, reject) => {
-          updateGymMutation.mutate(
-            {
-              id: gymId,
-              coverImageUrl: null,
-            },
-            {
-              onSuccess: () => resolve(true),
-              onError: (error) => reject(error)
-            }
-          );
-        }),
-        {
-          loading: "Removing cover image...",
-          success: "Cover image removed successfully and deleted from storage",
-          error: (error: any) => `Failed to remove cover image: ${error.message || "Unknown error"}`
-        }
-      );
-    }
+    toast.promise(
+      new Promise((resolve, reject) => {
+        updateGymMutation.mutate(
+          {
+            id: gymId,
+            coverImageUrl: null,
+          },
+          {
+            onSuccess: () => resolve(true),
+            onError: (error) => reject(error),
+          }
+        );
+      }),
+      {
+        loading: "Removing cover image...",
+        success: "Cover image removed successfully and deleted from storage",
+        error: (error: any) =>
+          `Failed to remove cover image: ${error.message || "Unknown error"}`,
+      }
+    );
   };
 
   const nextImage = () => {
+    if (!images.length) return;
     setCarouselIndex((prev) => (prev + 1) % images.length);
   };
 
   const prevImage = () => {
-    setCarouselIndex(
-      (prev) => (prev - 1 + images.length) % images.length
-    );
+    if (!images.length) return;
+    setCarouselIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
+  // Loading skeleton
   if (isLoading) {
     return (
       <Card>
@@ -393,242 +403,297 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
       className="space-y-6"
     >
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Images className="h-5 w-5" />
-              Image Gallery
-            </CardTitle>
-            <p className="text-sm text-muted-foreground mt-1">
-              Manage gym photos and visual content
-            </p>
-            {showCompletionIndicator && completionData && (
-              <div className="mt-2">
-                <SectionCompletionIndicator
-                  sectionName="Branding"
-                  isCompleted={completionData.isCompleted}
-                  completionPercentage={completionData.completionPercentage}
-                  priority="medium"
-                  size="sm"
-                />
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center border rounded-lg">
-              <Button
-                variant={viewMode === "grid" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setViewMode("grid")}
-                className="rounded-r-none"
-              >
-                <Grid3X3 className="h-4 w-4" />
-              </Button>
-              <Button
-                variant={viewMode === "carousel" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setViewMode("carousel")}
-                className="rounded-l-none"
-              >
-                <LayoutGrid className="h-4 w-4" />
-              </Button>
+        <CardHeader className="pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="space-y-2">
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <Images className="h-5 w-5 text-primary" />
+                Image Gallery
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Manage gym photos and visual content
+              </p>
+              {showCompletionIndicator && completionData && (
+                <div className="mt-3">
+                  <SectionCompletionIndicator
+                    sectionName="Branding"
+                    isCompleted={completionData.isCompleted}
+                    completionPercentage={completionData.completionPercentage}
+                    priority="medium"
+                    size="sm"
+                  />
+                </div>
+              )}
             </div>
-            <Dialog
-              open={isUploadDialogOpen}
-              onOpenChange={(open) => {
-                // Prevent closing during upload
-                if (!open && (isGalleryUploading || addImagesMutation.isLoading)) {
-                  return;
-                }
-                setIsUploadDialogOpen(open);
-              }}
-            >
-              <DialogTrigger asChild>
-                <Button disabled={isGalleryUploading || addImagesMutation.isLoading}>
-                  <Upload className="h-4 w-4" />
-                  {isGalleryUploading || addImagesMutation.isLoading ? "Uploading..." : "Upload Images"}
+
+            <div className="flex items-center gap-3 flex-shrink-0">
+              <div className="flex items-center border rounded-lg overflow-hidden">
+                <Button
+                  variant={viewMode === "grid" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setViewMode("grid")}
+                  className="rounded-none border-0 px-3"
+                >
+                  <Grid3X3 className="h-4 w-4" />
+                  <span className="ml-1 hidden sm:inline">Grid</span>
                 </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl">
-                <DialogHeader>
-                  <DialogTitle>Upload Gym Images</DialogTitle>
-                  <DialogDescription>
-                    Upload images to showcase your gym. You can upload up to 10 images at once.
-                  </DialogDescription>
-                </DialogHeader>
-                {(isGalleryUploading || addImagesMutation.isLoading) && (
-                  <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <div className="relative">
-                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-200 border-t-blue-600"></div>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-blue-900">
-                          {addImagesMutation.isLoading ? "Saving images to gallery..." : "Processing upload..."}
-                        </p>
-                        <p className="text-xs text-blue-700">
-                          Please wait, do not close this dialog.
-                        </p>
+                <Button
+                  variant={viewMode === "carousel" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setViewMode("carousel")}
+                  className="rounded-none border-0 px-3"
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                  <span className="ml-1 hidden sm:inline">Carousel</span>
+                </Button>
+              </div>
+
+              <Dialog
+                open={isUploadDialogOpen}
+                onOpenChange={(open) => {
+                  if (!open && (isGalleryUploading || addImagesMutation.isLoading)) {
+                    return;
+                  }
+                  setIsUploadDialogOpen(open);
+                }}
+              >
+                <DialogTrigger asChild>
+                  <Button
+                    disabled={isGalleryUploading || addImagesMutation.isLoading}
+                    className="px-4"
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    <span className="hidden sm:inline">
+                      {isGalleryUploading || addImagesMutation.isLoading
+                        ? "Uploading..."
+                        : "Upload Images"}
+                    </span>
+                    <span className="sm:hidden">Upload</span>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Upload Gym Images</DialogTitle>
+                    <DialogDescription>
+                      Upload images to showcase your gym. You can upload up to 10
+                      images at once.
+                    </DialogDescription>
+                  </DialogHeader>
+
+                  {(isGalleryUploading || addImagesMutation.isLoading) && (
+                    <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className="relative">
+                          <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-200 border-t-blue-600"></div>
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-blue-900">
+                            {addImagesMutation.isLoading
+                              ? "Saving images to gallery..."
+                              : "Processing upload..."}
+                          </p>
+                          <p className="text-xs text-blue-700">
+                            Please wait, do not close this dialog.
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-                <FileUpload
-                  endpoint="gymGallery"
-                  onUploadComplete={handleUploadComplete}
-                  maxFiles={10}
-                  multiple
-                  variant="custom"
-                  disabled={isGalleryUploading || addImagesMutation.isLoading}
-                  gymName={gym?.name}
-                  gymId={gymId}
-                />
-                {process.env.NODE_ENV === 'development' && (
-                  <div className="text-xs text-muted-foreground mt-2">
-                    Debug: gymName="{gym?.name}", gymId="{gymId}"
-                  </div>
-                )}
-              </DialogContent>
-            </Dialog>
+                  )}
+
+                  <FileUpload
+                    endpoint="gymGallery"
+                    onUploadComplete={handleUploadComplete}
+                    maxFiles={10}
+                    multiple
+                    variant="custom"
+                    disabled={
+                      isGalleryUploading || addImagesMutation.isLoading
+                    }
+                    gymName={gym?.name}
+                    gymId={gymId}
+                  />
+
+                  {process.env.NODE_ENV === "development" && (
+                    <div className="text-xs text-muted-foreground mt-2">
+                      Debug: gymName="{gym?.name}", gymId="{gymId}"
+                    </div>
+                  )}
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
         </CardHeader>
+
         <CardContent>
-          {/* Logo and Cover Image Management */}
-          <div className="mb-8 p-6 bg-muted/30 rounded-lg border">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+          {/* Primary Images Section */}
+          <div className="mb-8 p-6 bg-gradient-to-br from-muted/30 to-muted/50 rounded-xl border border-muted">
+            <div className="flex items-center gap-2 mb-6">
               <Star className="h-5 w-5 text-yellow-500" />
-              Primary Images
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <h3 className="text-lg font-semibold">Primary Images</h3>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Logo Section */}
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-medium">Gym Logo</h4>
+                  <h4 className="font-medium text-base">Gym Logo</h4>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => setIsLogoUploadDialogOpen(true)}
                     disabled={isLogoUploading || updateGymMutation.isLoading}
+                    className="h-8 px-3"
                   >
-                    <Upload className="h-4 w-4 mr-1" />
-                    {isLogoUploading || updateGymMutation.isLoading
-                      ? "Updating..."
-                      : gym?.logoUrl
-                        ? "Replace"
-                        : "Upload"}
+                    <Upload className="h-3.5 w-3.5 mr-1.5" />
+                    <span className="text-xs">
+                      {isLogoUploading || updateGymMutation.isLoading
+                        ? "Updating..."
+                        : gym?.logoUrl
+                          ? "Replace"
+                          : "Upload"}
+                    </span>
                   </Button>
                 </div>
-                <div className="aspect-square max-w-[200px] rounded-lg overflow-hidden bg-muted border">
-                  {gym?.logoUrl ? (
-                    <img
-                      src={gym.logoUrl}
-                      alt="Gym Logo"
-                      className="w-full h-full object-contain"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                        (e.currentTarget
-                          .nextElementSibling as HTMLElement)!.style.display =
-                          "flex";
+
+                <div className="w-full max-w-[240px] mx-auto lg:mx-0">
+                  <div className="aspect-square rounded-xl overflow-hidden bg-background border-2 border-dashed border-muted-foreground/20 hover:border-muted-foreground/40 transition-colors">
+                    {gym?.logoUrl && (
+                      <img
+                        src={gym.logoUrl}
+                        alt="Gym Logo"
+                        className="w-full h-full object-contain p-4"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                          const fallback = e.currentTarget
+                            .nextElementSibling as HTMLElement | null;
+                          if (fallback) fallback.style.display = "flex";
+                        }}
+                      />
+                    )}
+                    <div
+                      className="w-full h-full flex items-center justify-center"
+                      style={{
+                        display: gym?.logoUrl ? "none" : "flex",
                       }}
-                    />
-                  ) : null}
-                  <div
-                    className="w-full h-full flex items-center justify-center"
-                    style={{ display: gym?.logoUrl ? "none" : "flex" }}
-                  >
-                    <div className="text-center">
-                      <Images className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                      <p className="text-sm text-muted-foreground">
-                        No logo set
-                      </p>
+                    >
+                      <div className="text-center p-4">
+                        <Images className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+                        <p className="text-sm font-medium text-muted-foreground mb-1">
+                          No logo uploaded
+                        </p>
+                        <p className="text-xs text-muted-foreground/70">
+                          Upload your gym's logo
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
+
                 {gym?.logoUrl && (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => handleCopyUrl(gym.logoUrl!)}
+                      className="h-8 px-3"
                     >
-                      <Copy className="h-4 w-4 mr-1" />
-                      Copy URL
+                      <Copy className="h-3.5 w-3.5 mr-1.5" />
+                      <span className="text-xs">Copy URL</span>
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={handleRemoveLogo}
                       disabled={isLogoUploading || updateGymMutation.isLoading}
+                      className="h-8 px-3 text-destructive hover:text-destructive"
                     >
-                      <Trash2 className="h-4 w-4 mr-1" />
-                      {updateGymMutation.isLoading ? "Removing..." : "Remove"}
+                      <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                      <span className="text-xs">
+                        {updateGymMutation.isLoading ? "Removing..." : "Remove"}
+                      </span>
                     </Button>
                   </div>
                 )}
               </div>
 
               {/* Cover Image Section */}
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-medium">Cover Image</h4>
+                  <h4 className="font-medium text-base">Cover Image</h4>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => setIsCoverUploadDialogOpen(true)}
                     disabled={isCoverUploading || updateGymMutation.isLoading}
+                    className="h-8 px-3"
                   >
-                    <Upload className="h-4 w-4 mr-1" />
-                    {isCoverUploading || updateGymMutation.isLoading
-                      ? "Updating..."
-                      : gym?.coverImageUrl
-                        ? "Replace"
-                        : "Upload"}
+                    <Upload className="h-3.5 w-3.5 mr-1.5" />
+                    <span className="text-xs">
+                      {isCoverUploading || updateGymMutation.isLoading
+                        ? "Updating..."
+                        : gym?.coverImageUrl
+                          ? "Replace"
+                          : "Upload"}
+                    </span>
                   </Button>
                 </div>
-                <div className="aspect-video max-w-[300px] rounded-lg overflow-hidden bg-muted border">
-                  {gym?.coverImageUrl ? (
-                    <img
-                      src={gym.coverImageUrl}
-                      alt="Cover Image"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                        (e.currentTarget
-                          .nextElementSibling as HTMLElement)!.style.display =
-                          "flex";
+
+                <div className="w-full max-w-[320px] mx-auto lg:mx-0">
+                  <div className="aspect-video rounded-xl overflow-hidden bg-background border-2 border-dashed border-muted-foreground/20 hover:border-muted-foreground/40 transition-colors">
+                    {gym?.coverImageUrl && (
+                      <img
+                        src={gym.coverImageUrl}
+                        alt="Cover Image"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                          const fallback = e.currentTarget
+                            .nextElementSibling as HTMLElement | null;
+                          if (fallback) fallback.style.display = "flex";
+                        }}
+                      />
+                    )}
+                    <div
+                      className="w-full h-full flex items-center justify-center"
+                      style={{
+                        display: gym?.coverImageUrl ? "none" : "flex",
                       }}
-                    />
-                  ) : null}
-                  <div
-                    className="w-full h-full flex items-center justify-center"
-                    style={{ display: gym?.coverImageUrl ? "none" : "flex" }}
-                  >
-                    <div className="text-center">
-                      <Images className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                      <p className="text-sm text-muted-foreground">
-                        No cover image set
-                      </p>
+                    >
+                      <div className="text-center p-4">
+                        <Images className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+                        <p className="text-sm font-medium text-muted-foreground mb-1">
+                          No cover image
+                        </p>
+                        <p className="text-xs text-muted-foreground/70">
+                          Upload a banner image
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
+
                 {gym?.coverImageUrl && (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => handleCopyUrl(gym.coverImageUrl!)}
+                      className="h-8 px-3"
                     >
-                      <Copy className="h-4 w-4 mr-1" />
-                      Copy URL
+                      <Copy className="h-3.5 w-3.5 mr-1.5" />
+                      <span className="text-xs">Copy URL</span>
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={handleRemoveCoverImage}
                       disabled={isCoverUploading || updateGymMutation.isLoading}
+                      className="h-8 px-3 text-destructive hover:text-destructive"
                     >
-                      <Trash2 className="h-4 w-4 mr-1" />
-                      {updateGymMutation.isLoading ? "Removing..." : "Remove"}
+                      <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                      <span className="text-xs">
+                        {updateGymMutation.isLoading ? "Removing..." : "Remove"}
+                      </span>
                     </Button>
                   </div>
                 )}
@@ -637,73 +702,100 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
           </div>
 
           {/* Image Statistics */}
-          <div className="grid grid-cols-4 gap-4 mb-6">
-            <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <p className="text-2xl font-bold text-primary">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div className="text-center p-4 bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl border border-primary/20">
+              <p className="text-2xl font-bold text-primary mb-1">
                 {images.length}
               </p>
-              <p className="text-sm text-muted-foreground">Gallery Images</p>
+              <p className="text-sm text-muted-foreground font-medium">
+                Gallery Images
+              </p>
             </div>
-            <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <p className="text-2xl font-bold text-blue-500">
+            <div className="text-center p-4 bg-gradient-to-br from-blue-500/5 to-blue-500/10 rounded-xl border border-blue-500/20">
+              <p className="text-2xl font-bold text-blue-600 mb-1">
                 {gym?.coverImageUrl ? 1 : 0}
               </p>
-              <p className="text-sm text-muted-foreground">Cover Image</p>
+              <p className="text-sm text-muted-foreground font-medium">
+                Cover Image
+              </p>
             </div>
-            <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <p className="text-2xl font-bold text-green-500">
+            <div className="text-center p-4 bg-gradient-to-br from-green-500/5 to-green-500/10 rounded-xl border border-green-500/20">
+              <p className="text-2xl font-bold text-green-600 mb-1">
                 {gym?.logoUrl ? 1 : 0}
               </p>
-              <p className="text-sm text-muted-foreground">Gym Logo</p>
-            </div>
-            <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <p className="text-2xl font-bold text-purple-500">
-                {images.length + (gym?.logoUrl ? 1 : 0) + (gym?.coverImageUrl ? 1 : 0)}
+              <p className="text-sm text-muted-foreground font-medium">
+                Gym Logo
               </p>
-              <p className="text-sm text-muted-foreground">Total Images</p>
+            </div>
+            <div className="text-center p-4 bg-gradient-to-br from-purple-500/5 to-purple-500/10 rounded-xl border border-purple-500/20">
+              <p className="text-2xl font-bold text-purple-600 mb-1">
+                {images.length +
+                  (gym?.logoUrl ? 1 : 0) +
+                  (gym?.coverImageUrl ? 1 : 0)}
+              </p>
+              <p className="text-sm text-muted-foreground font-medium">
+                Total Images
+              </p>
             </div>
           </div>
 
           {/* Gallery Images */}
           {images.length > 0 ? (
-            <div>
-              <h3 className="text-lg font-semibold mb-3">Gallery Images</h3>
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Images className="h-5 w-5 text-muted-foreground" />
+                  Gallery Images
+                  <Badge variant="secondary" className="ml-2">
+                    {images.length}
+                  </Badge>
+                </h3>
+              </div>
 
               {viewMode === "grid" ? (
                 <motion.div
                   variants={staggerContainer}
                   initial="initial"
                   animate="animate"
-                  className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+                  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
                 >
                   {images.map((image: GymImage) => (
                     <motion.div
                       key={image.id}
                       variants={staggerItem}
-                      className="relative group aspect-square rounded-lg overflow-hidden bg-muted cursor-pointer"
+                      className="relative group aspect-square rounded-xl overflow-hidden bg-muted cursor-pointer border border-border hover:border-primary/50 transition-all duration-200 hover:shadow-lg hover:shadow-primary/10"
                       onClick={() => setSelectedImage(image)}
                     >
                       <img
                         src={image.url}
                         alt={image.caption || "Gallery image"}
-                        className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                       />
-                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <div className="flex items-center gap-2">
-                          <Button size="sm" variant="secondary">
-                            <Eye className="h-4 w-4" />
-                          </Button>
+
+                      {/* Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300">
+                        <div className="absolute top-3 right-3">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button
                                 size="sm"
                                 variant="secondary"
+                                className="h-8 w-8 p-0 bg-white/90 hover:bg-white shadow-lg"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <MoreVertical className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedImage(image);
+                                }}
+                              >
+                                <Eye className="h-4 w-4 mr-2" />
+                                View Full Size
+                              </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -720,7 +812,7 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                                 }}
                               >
                                 <Edit3 className="h-4 w-4 mr-2" />
-                                Edit
+                                Edit Caption
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={(e) => {
@@ -742,33 +834,53 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={(e) => handleDeleteImage(image, e)}
-                                className="text-destructive"
+                                className="text-destructive focus:text-destructive"
                                 disabled={deleteImageMutation.isLoading}
                               >
                                 <Trash2 className="h-4 w-4 mr-2" />
-                                {deleteImageMutation.isLoading ? "Deleting..." : "Delete"}
+                                {deleteImageMutation.isLoading
+                                  ? "Deleting..."
+                                  : "Delete"}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
+
+                        <div className="absolute bottom-3 left-3 right-3">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="w-full bg-white/90 hover:bg-white text-black shadow-lg"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedImage(image);
+                            }}
+                          >
+                            <Eye className="h-4 w-4 mr-2" />
+                            View
+                          </Button>
+                        </div>
                       </div>
+
+                      {/* Caption */}
                       {image.caption && (
-                        <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white p-2">
-                          <p className="text-xs truncate">{image.caption}</p>
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-3">
+                          <p className="text-white text-xs font-medium truncate">
+                            {image.caption}
+                          </p>
                         </div>
                       )}
                     </motion.div>
                   ))}
                 </motion.div>
               ) : (
-                <div className="relative">
+                <div className="relative max-w-5xl mx-auto">
                   {images.length > 0 && (
-                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted">
+                    <div className="relative aspect-video rounded-xl overflow-hidden bg-muted border border-border shadow-xl">
                       <img
                         src={images[carouselIndex]?.url}
                         alt={
-                          images[carouselIndex]?.caption ||
-                          "Gallery image"
+                          images[carouselIndex]?.caption || "Gallery image"
                         }
                         className="w-full h-full object-cover"
                       />
@@ -778,34 +890,46 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                           <Button
                             variant="secondary"
                             size="sm"
-                            className="absolute left-2 top-1/2 -translate-y-1/2"
+                            className="absolute left-4 top-1/2 -translate-y-1/2 h-10 w-10 p-0 bg-white/90 hover:bg-white shadow-lg"
                             onClick={prevImage}
                           >
-                            <ChevronLeft className="h-4 w-4" />
+                            <ChevronLeft className="h-5 w-5" />
                           </Button>
                           <Button
                             variant="secondary"
                             size="sm"
-                            className="absolute right-2 top-1/2 -translate-y-1/2"
+                            className="absolute right-4 top-1/2 -translate-y-1/2 h-10 w-10 p-0 bg-white/90 hover:bg-white shadow-lg"
                             onClick={nextImage}
                           >
-                            <ChevronRight className="h-4 w-4" />
+                            <ChevronRight className="h-5 w-5" />
                           </Button>
                         </>
                       )}
 
-                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+                      <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm font-medium">
+                        {carouselIndex + 1} / {images.length}
+                      </div>
+
+                      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
                         {images.map((_: GymImage, index: number) => (
                           <button
                             key={index}
-                            className={`w-2 h-2 rounded-full transition-colors ${index === carouselIndex
-                              ? "bg-white"
-                              : "bg-white/50"
+                            className={`w-3 h-3 rounded-full transition-all duration-200 ${index === carouselIndex
+                              ? "bg-white scale-110"
+                              : "bg-white/50 hover:bg-white/70"
                               }`}
                             onClick={() => setCarouselIndex(index)}
                           />
                         ))}
                       </div>
+
+                      {images[carouselIndex]?.caption && (
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-6">
+                          <p className="text-white font-medium">
+                            {images[carouselIndex].caption}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -814,37 +938,53 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
           ) : (
             <motion.div
               variants={staggerItem}
-              className="text-center py-12 px-6 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-600"
+              className="text-center py-16 px-8 rounded-2xl bg-gradient-to-br from-muted/30 via-muted/20 to-muted/40 border-2 border-dashed border-muted-foreground/20 hover:border-muted-foreground/30 transition-colors"
             >
-              <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-full w-fit mx-auto mb-4">
-                <Images className="h-12 w-12 text-slate-400 dark:text-slate-500" />
+              <div className="relative mb-6">
+                <div className="p-6 bg-gradient-to-br from-primary/10 to-primary/5 rounded-full w-fit mx-auto border border-primary/20">
+                  <Images className="h-16 w-16 text-primary" />
+                </div>
+                <div className="absolute -top-1 -right-1 w-6 h-6 bg-primary/20 rounded-full animate-pulse"></div>
               </div>
-              <h3 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100">
-                No gallery images yet
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 mb-6 max-w-md mx-auto">
-                Showcase your gym's facilities, equipment, and atmosphere with high-quality photos.
-                Great images help attract new members!
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+
+              <div className="space-y-4 max-w-lg mx-auto">
+                <h3 className="text-2xl font-bold text-foreground">
+                  Build Your Gallery
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  Showcase your gym&apos;s facilities, equipment, and atmosphere
+                  with high-quality photos.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8 max-w-md mx-auto">
                 <Button
                   onClick={() => setIsUploadDialogOpen(true)}
-                  className="bg-primary hover:bg-primary/90"
+                  size="lg"
+                  className="flex-1 sm:flex-none bg-primary hover:bg-primary/90 shadow-lg hover:shadow-xl transition-all duration-200"
                 >
-                  <Upload className="h-4 w-4 mr-2" />
-                  Upload Gallery Images
+                  <Upload className="h-5 w-5 mr-2" />
+                  Upload Images
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => setViewMode(viewMode === "grid" ? "carousel" : "grid")}
-                  className="border-slate-300 dark:border-slate-600"
+                  size="lg"
+                  onClick={() =>
+                    setViewMode(viewMode === "grid" ? "carousel" : "grid")
+                  }
+                  className="flex-1 sm:flex-none border-2 hover:bg-muted/50"
                 >
-                  <LayoutGrid className="h-4 w-4 mr-2" />
-                  Switch View Mode
+                  <LayoutGrid className="h-5 w-5 mr-2" />
+                  Preview Mode
                 </Button>
               </div>
-              <div className="mt-6 text-xs text-slate-500 dark:text-slate-400">
-                💡 Tip: Upload up to 10 high-quality images to complete your gallery
+
+              <div className="mt-8 p-4 bg-muted/50 rounded-xl border border-muted max-w-sm mx-auto">
+                <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="font-medium">Pro Tip:</span>
+                  Upload up to 10 high-quality images
+                </div>
               </div>
             </motion.div>
           )}
@@ -854,54 +994,83 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
       {/* Image Preview Dialog */}
       <Dialog
         open={!!selectedImage}
-        onOpenChange={() => setSelectedImage(null)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedImage(null);
+        }}
       >
-        <DialogContent className="max-w-4xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center justify-between">
-              <span>Image Preview</span>
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden">
+          <DialogHeader className="pb-4">
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <Eye className="h-5 w-5 text-primary" />
+              Image Preview
             </DialogTitle>
             <DialogDescription>
               View and manage this gym image
             </DialogDescription>
           </DialogHeader>
           {selectedImage && (
-            <div className="space-y-4">
-              <div className="relative aspect-video rounded-lg overflow-hidden bg-muted">
+            <div className="space-y-6">
+              <div className="relative rounded-xl overflow-hidden bg-muted border border-border shadow-lg">
                 <img
                   src={selectedImage.url}
                   alt={selectedImage.caption || "Image preview"}
-                  className="w-full h-full object-contain"
+                  className="w-full max-h-[60vh] object-contain"
                 />
               </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  {selectedImage.caption && (
-                    <p className="font-medium">{selectedImage.caption}</p>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-muted/30 rounded-xl">
+                <div className="space-y-2">
+                  {selectedImage.caption ? (
+                    <p className="font-semibold text-lg">
+                      {selectedImage.caption}
+                    </p>
+                  ) : (
+                    <p className="text-muted-foreground italic">
+                      No caption
+                    </p>
                   )}
-                  <div className="flex items-center gap-2 mt-1">
-                    <Badge variant="outline">{selectedImage.imageType}</Badge>
+                  <div className="flex items-center gap-3">
+                    <Badge variant="secondary" className="font-medium">
+                      {selectedImage.imageType}
+                    </Badge>
                     <span className="text-sm text-muted-foreground">
-                      Order: {selectedImage.order}
+                      Position: {selectedImage.order}
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+
+                <div className="flex items-center gap-2 flex-shrink-0">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handleEditImage(selectedImage)}
+                    className="h-9 px-4"
                   >
-                    <Edit3 className="h-4 w-4" />
+                    <Edit3 className="h-4 w-4 mr-2" />
                     Edit
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handleCopyUrl(selectedImage.url)}
+                    className="h-9 px-4"
                   >
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-4 w-4 mr-2" />
                     Copy URL
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      handleDownload(
+                        selectedImage.url,
+                        selectedImage.caption
+                      )
+                    }
+                    className="h-9 px-4"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download
                   </Button>
                 </div>
               </div>
@@ -955,7 +1124,6 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
       <Dialog
         open={isLogoUploadDialogOpen}
         onOpenChange={(open) => {
-          // Prevent closing during upload
           if (!open && (isLogoUploading || updateGymMutation.isLoading)) {
             return;
           }
@@ -968,7 +1136,8 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
               {gym?.logoUrl ? "Replace Gym Logo" : "Upload Gym Logo"}
             </DialogTitle>
             <DialogDescription>
-              Upload a logo image for your gym. This will be displayed on your gym profile and marketing materials.
+              Upload a logo image for your gym. This will be displayed on your
+              gym profile and marketing materials.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -980,7 +1149,9 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                   </div>
                   <div>
                     <p className="text-sm font-medium text-blue-900">
-                      {updateGymMutation.isLoading ? "Updating gym logo..." : "Processing upload..."}
+                      {updateGymMutation.isLoading
+                        ? "Updating gym logo..."
+                        : "Processing upload..."}
                     </p>
                     <p className="text-xs text-blue-700">
                       Please wait, do not close this dialog.
@@ -1025,7 +1196,6 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
       <Dialog
         open={isCoverUploadDialogOpen}
         onOpenChange={(open) => {
-          // Prevent closing during upload
           if (!open && (isCoverUploading || updateGymMutation.isLoading)) {
             return;
           }
@@ -1035,12 +1205,11 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {gym?.coverImageUrl
-                ? "Replace Cover Image"
-                : "Upload Cover Image"}
+              {gym?.coverImageUrl ? "Replace Cover Image" : "Upload Cover Image"}
             </DialogTitle>
             <DialogDescription>
-              Upload a cover image for your gym. This will be displayed as the main banner on your gym profile.
+              Upload a cover image for your gym. This will be displayed as the
+              main banner on your gym profile.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -1052,7 +1221,9 @@ const GymImageGallery: React.FC<GymImageGalleryProps> = ({ gymId, showCompletion
                   </div>
                   <div>
                     <p className="text-sm font-medium text-blue-900">
-                      {updateGymMutation.isLoading ? "Updating cover image..." : "Processing upload..."}
+                      {updateGymMutation.isLoading
+                        ? "Updating cover image..."
+                        : "Processing upload..."}
                     </p>
                     <p className="text-xs text-blue-700">
                       Please wait, do not close this dialog.

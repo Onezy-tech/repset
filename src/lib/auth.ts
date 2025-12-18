@@ -2,6 +2,7 @@
 
 import { prisma } from "@/db";
 import { auth, clerkClient } from "@clerk/nextjs/server";
+import { InviteStatus } from "@prisma/client";
 
 /**
  * Reads Clerk’s cookies on the server and returns a minimal “session” object,
@@ -160,7 +161,7 @@ export async function checkForPendingInvitations(
     const memberInvite = await prisma.memberInvite.findFirst({
       where: {
         email: primaryEmail,
-        inviteStatus: "PENDING",
+        inviteStatus: InviteStatus.PENDING,
       },
       orderBy: {
         createdAt: "desc",
@@ -175,7 +176,7 @@ export async function checkForPendingInvitations(
     const staffInvite = await prisma.staffInvite.findFirst({
       where: {
         email: primaryEmail,
-        inviteStatus: "PENDING",
+        inviteStatus: InviteStatus.PENDING,
       },
       select: {
         id: true,

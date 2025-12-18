@@ -22,14 +22,11 @@ import { cardVariants } from "@/lib/motion-config";
 import { api } from "@/trpc";
 import { motion } from "framer-motion";
 import {
-  AlertCircle,
   CheckCircle2,
   ChevronRight,
-  Circle,
   Clock,
   FileText,
   Image,
-  RefreshCw,
   Settings,
   Star,
   TrendingUp
@@ -198,208 +195,76 @@ const ProfileCompletionDashboard: React.FC<ProfileCompletionDashboardProps> = ({
   return (
     <motion.div variants={cardVariants} initial="initial" animate="animate">
       <Card>
-        {/* Header with overall progress */}
-        <CardHeader className="pb-4">
-          <div className="flex items-start justify-between">
-            <div className="space-y-2">
-              <CardTitle className="flex items-center gap-2 text-xl font-semibold">
-                <Star className="h-5 w-5 text-yellow-500" />
-                Profile Completion
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Complete your gym profile to attract more members
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => refetch()}
-                disabled={isLoading}
-                className="h-8 w-8 p-0"
-                title="Refresh completion status"
-              >
-                <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-              </Button>
-              <Badge
-                variant={overallCompletion === 100 ? "default" : "secondary"}
-                className="px-3 py-1"
-              >
-                {completedSections}/{totalSections} Complete
-              </Badge>
-            </div>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+              <Star className="h-5 w-5 text-yellow-500" />
+              Profile Completion
+            </CardTitle>
+            <Badge
+              variant={overallCompletion === 100 ? "default" : "secondary"}
+              className="px-2.5 py-0.5"
+            >
+              {overallCompletion}%
+            </Badge>
           </div>
-
-          {/* Progress bar */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Overall Progress</span>
-              <span className="font-medium">{overallCompletion}%</span>
-            </div>
-            <Progress value={overallCompletion} className="h-2" />
-          </div>
-
-          {/* Completion status message */}
-          {overallCompletion === 100 ? (
-            <div className="flex items-center gap-2 rounded-lg bg-green-500/10 p-3 text-green-400">
-              <CheckCircle2 className="h-4 w-4" />
-              <span className="text-sm font-medium">
-                Congratulations! Your gym profile is complete.
-              </span>
-            </div>
-          ) : overallCompletion >= 75 ? (
-            <div className="flex items-center gap-2 rounded-lg bg-yellow-500/10 p-3 text-yellow-400">
-              <AlertCircle className="h-4 w-4" />
-              <span className="text-sm">
-                Almost there! Complete {totalSections - completedSections} more section{totalSections - completedSections !== 1 ? 's' : ''} to finish your profile.
-              </span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 rounded-lg bg-blue-500/10 p-3 text-blue-400">
-              <AlertCircle className="h-4 w-4" />
-              <span className="text-sm">
-                Complete {totalSections - completedSections} more section{totalSections - completedSections !== 1 ? 's' : ''} to maximize your gym's visibility and attract more members.
-              </span>
-            </div>
-          )}
+          <Progress value={overallCompletion} className="h-2 mt-3" />
         </CardHeader>
 
-        {/* Completion sections */}
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {completionSections.map((section) => (
               <motion.div
                 key={section.id}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className={`cursor-pointer rounded-xl border p-4 transition-all ${section.isCompleted
-                  ? "border-green-500/30 bg-green-500/5"
-                  : "border-gray-700/50 bg-gray-800/30 hover:border-gray-600/50"
+                className={`cursor-pointer rounded-lg border p-3 transition-all ${section.isCompleted
+                    ? "border-green-500/30 bg-green-500/5"
+                    : "border-gray-700/50 bg-gray-800/30 hover:border-gray-600/50"
                   }`}
                 onClick={() => handleSectionClick(section.id)}
               >
-                {/* Section header */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className={`rounded-lg p-2 ${section.isCompleted
-                      ? "bg-green-500/20 text-green-400"
-                      : "bg-gray-700/50 text-gray-400"
-                      }`}>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={`rounded-lg p-1.5 ${section.isCompleted
+                          ? "bg-green-500/20 text-green-400"
+                          : "bg-gray-700/50 text-gray-400"
+                        }`}
+                    >
                       {section.icon}
                     </div>
                     <div>
                       <h3 className="font-medium text-sm">{section.title}</h3>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {section.description}
+                      <p className="text-xs text-muted-foreground">
+                        {Math.round(section.completionPercentage)}% • {section.estimatedTime}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {section.isCompleted ? (
-                      <CheckCircle2 className="h-4 w-4 text-green-400" />
-                    ) : (
-                      <Circle className="h-4 w-4 text-gray-400" />
-                    )}
-                    <ChevronRight className="h-4 w-4 text-gray-400" />
-                  </div>
+                  {section.isCompleted ? (
+                    <CheckCircle2 className="h-4 w-4 text-green-400 flex-shrink-0" />
+                  ) : (
+                    <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                  )}
                 </div>
-
-                {/* Progress bar for section */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">Progress</span>
-                    <span className="font-medium">{Math.round(section.completionPercentage)}%</span>
-                  </div>
-                  <Progress
-                    value={section.completionPercentage}
-                    className="h-1.5"
-                  />
-                </div>
-
-                {/* Section metadata */}
-                <div className="flex items-center justify-between mt-3 text-xs text-muted-foreground">
-                  <span>~{section.estimatedTime}</span>
-                  <Badge
-                    variant="outline"
-                    className={`text-xs ${section.priority === "high"
-                      ? "border-red-500/30 text-red-400"
-                      : section.priority === "medium"
-                        ? "border-yellow-500/30 text-yellow-400"
-                        : "border-gray-500/30 text-gray-400"
-                      }`}
-                  >
-                    {section.priority} priority
-                  </Badge>
-                </div>
-
-                {/* Benefits (shown on hover/expand) */}
-                {expandedSection === section.id && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="mt-3 pt-3 border-t border-gray-700/30"
-                  >
-                    <p className="text-xs text-muted-foreground mb-2">Benefits:</p>
-                    <ul className="space-y-1">
-                      {section.benefits.map((benefit, index) => (
-                        <li key={index} className="text-xs text-muted-foreground flex items-start gap-2">
-                          <span className="text-green-400 mt-0.5">•</span>
-                          {benefit}
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.div>
-                )}
               </motion.div>
             ))}
           </div>
 
-          {/* Next recommended action */}
           {nextAction && overallCompletion < 100 && (
-            <div className="mt-6 p-4 rounded-xl bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20">
-              <div className="flex items-start gap-3">
-                <div className="rounded-lg bg-blue-500/20 p-2">
-                  <TrendingUp className="h-4 w-4 text-blue-400" />
+            <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+              <div className="flex items-center gap-2.5">
+                <TrendingUp className="h-4 w-4 text-blue-400 flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-gray-300 truncate">{nextAction.action}</p>
                 </div>
-                <div className="flex-1">
-                  <h4 className="font-medium text-sm text-blue-400 mb-1">
-                    Recommended Next Step
-                  </h4>
-                  <p className="text-sm text-gray-300 mb-3">
-                    {nextAction.action}
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => handleSectionClick(nextAction.sectionId)}
-                    className="bg-blue-600 hover:bg-blue-700"
-                  >
-                    Complete {nextAction.sectionName}
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Quick actions for other incomplete sections */}
-          {overallCompletion < 100 && (
-            <div className="mt-4 p-4 rounded-xl bg-gray-800/30 border border-gray-700/30">
-              <h4 className="font-medium text-sm mb-2">Other Actions</h4>
-              <div className="flex flex-wrap gap-2">
-                {completionSections
-                  .filter(section => !section.isCompleted && section.id !== nextAction?.sectionId)
-                  .slice(0, 2)
-                  .map((section) => (
-                    <Button
-                      key={section.id}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleSectionClick(section.id)}
-                      className="text-xs"
-                    >
-                      Complete {section.title}
-                    </Button>
-                  ))}
+                <Button
+                  size="sm"
+                  onClick={() => handleSectionClick(nextAction.sectionId)}
+                  className="bg-blue-600 hover:bg-blue-700 h-7 text-xs flex-shrink-0"
+                >
+                  Start
+                </Button>
               </div>
             </div>
           )}

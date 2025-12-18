@@ -1,6 +1,6 @@
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { ServiceContext } from "@/types/service";
-import { GymRole } from "@prisma/client";
+import { GymRole, InviteStatus } from "@prisma/client";
 
 export interface GetStaffOptions {
   search?: string;
@@ -78,7 +78,7 @@ export async function getStaff(
       const staffInvites = await ctx.prisma.staffInvite.findMany({
         where: {
           gymId: gymId,
-          inviteStatus: { in: ["PENDING"] },
+          inviteStatus: { in: [InviteStatus.PENDING] },
           status: { in: ["PENDING", "SENT"] }
         },
         include: {

@@ -99,6 +99,7 @@ export enum InviteStatus {
   ACCEPTED = "ACCEPTED", // Invite accepted, user created
   DECLINED = "DECLINED", // Invite declined by user
   EXPIRED = "EXPIRED", // Invite expired without action
+  QUERIED = "QUERIED", // Member came for query/inquiry only
 }
 
 /**

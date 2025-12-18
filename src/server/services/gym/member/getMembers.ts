@@ -1,6 +1,6 @@
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { ServiceContext } from "@/types/service";
-import { SubscriptionStatus } from "@prisma/client";
+import { InviteStatus, SubscriptionStatus } from "@prisma/client";
 
 export interface GetMembersOptions {
   search?: string;
@@ -487,7 +487,7 @@ export async function getMembers(
       const queryMembers = await ctx.prisma.memberInvite.findMany({
         where: {
           gymId: gymId,
-          inviteStatus: "QUERIED",
+          inviteStatus: InviteStatus.QUERIED,
           ...(search ? {
             OR: [
               { name: { contains: search, mode: "insensitive" } },
