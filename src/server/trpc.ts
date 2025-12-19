@@ -40,8 +40,25 @@ export interface Context {
   requestId: string;
 }
 
+// Auto-seed platform plans on first context creation
+let plansSeeded = false;
+async function ensurePlatformPlansExist() {
+  if (plansSeeded) return;
+
+  try {
+    const { autoSeedPlatformPlans } = await import('@/lib/seed/platformPlans');
+    await autoSeedPlatformPlans();
+    plansSeeded = true;
+  } catch (error) {
+    console.error('Failed to auto-seed platform plans:', error);
+  }
+}
+
 export const createContext = async (opts: FetchCreateContextFnOptions) => {
   const requestId = generateRequestId();
+
+  // Ensure platform plans exist (runs once on first API call)
+  await ensurePlatformPlansExist();
 
   try {
     const authData = await auth();
@@ -51,7 +68,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
       // Try to find existing user or create one if it doesn't exist
       let dbUser = await prisma.user.findUnique({
         where: { clerkId: authData.userId },
-        select: { id: true, clerkId: true, platformRoles: true },
+        select: { id: true, clerkId: true, platformRoles: true, name: true, email: true },
       });
 
       if (!dbUser) {
@@ -86,9 +103,15 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
                   phone: clerkUser.phoneNumbers[0]?.phoneNumber || null,
                   imageUrl: clerkUser.imageUrl || null,
                 },
-                select: { id: true, clerkId: true, platformRoles: true },
+                select: { id: true, clerkId: true, platformRoles: true, name: true, email: true },
               });
               logger.info(`Successfully updated user with temporary clerkId: ${dbUser.id}`);
+              console.log('✅ Updated User with Temp ClerkId:', {
+                userId: dbUser.id,
+                clerkId: dbUser.clerkId,
+                name: dbUser.name,
+                email: dbUser.email
+              });
             } else if (existingUserByEmail && existingUserByEmail.clerkId && !existingUserByEmail.clerkId.startsWith('temp_')) {
               // User exists with different real clerkId - this is a conflict
               logger.warn(`Email conflict in tRPC context: User with email ${email} already exists with different clerkId: ${existingUserByEmail.clerkId}`);
@@ -106,9 +129,15 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
                   phone: clerkUser.phoneNumbers[0]?.phoneNumber || null,
                   imageUrl: clerkUser.imageUrl || null,
                 },
-                select: { id: true, clerkId: true, platformRoles: true },
+                select: { id: true, clerkId: true, platformRoles: true, name: true, email: true },
               });
               logger.info(`Successfully created new user with id: ${dbUser.id}`);
+              console.log('✅ Created New User:', {
+                userId: dbUser.id,
+                clerkId: dbUser.clerkId,
+                name: dbUser.name,
+                email: dbUser.email
+              });
             }
           } else {
             // No email available, create user with placeholder email
@@ -125,9 +154,15 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
                 phone: clerkUser.phoneNumbers[0]?.phoneNumber || null,
                 imageUrl: clerkUser.imageUrl || null,
               },
-              select: { id: true, clerkId: true, platformRoles: true },
+              select: { id: true, clerkId: true, platformRoles: true, name: true, email: true },
             });
             logger.info(`Successfully created new user with placeholder email: ${dbUser.id}`);
+            console.log('✅ Created New User (Placeholder Email):', {
+              userId: dbUser.id,
+              clerkId: dbUser.clerkId,
+              name: dbUser.name,
+              email: dbUser.email
+            });
           }
         } catch (error) {
           // Log the error with context but don't fail the request

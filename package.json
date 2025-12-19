@@ -41,6 +41,8 @@
     "db:studio": "prisma studio",
     "db:seed": "npx ts-node prisma/seed.ts",
     "db:seed-plans": "npx ts-node scripts/seed-pricing-plans.ts",
+    "seed:plans": "npx tsx scripts/seed-platform-plans.ts",
+    "check:plans": "npx tsx scripts/check-platform-plans.ts",
     "clean": "rm -rf .next node_modules/.cache",
     "vercel-build": "npm install --legacy-peer-deps && prisma generate && next build"
   },
