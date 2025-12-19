@@ -1,57 +1,97 @@
-import { generateRequestId, logError, normalizeError } from "@/lib/errors/middleware-utils";
+import {
+  generateRequestId,
+  logError,
+  normalizeError,
+} from "@/lib/errors/middleware-utils";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-// Define routes that should be protected
+// Routes that should be protected at the middleware layer.
+// (tRPC still handles auth inside procedures.)
 const isProtectedRoute = createRouteMatcher([
   "/api/auth(.*)",
   "/api/webhooks/protected(.*)",
-  // Note: tRPC routes handle their own authentication via procedures
 ]);
 
+// Routes we explicitly do NOT want middleware auth to interfere with.
+function isBypassRoute(pathname: string) {
+  return (
+    pathname.startsWith("/api/trpc/") ||
+    pathname.startsWith("/api/webhooks/clerk")
+  );
+}
+
+/**
+ * Adds request-id + (optional) CORS headers in a consistent way.
+ * This is important because preview environments sometimes behave differently
+ * around OPTIONS / edge middleware handling.
+ */
+function nextWithRequestId(req: NextRequest, requestId: string) {
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-request-id", requestId);
+
+  const res = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
+
+  // Always expose request-id for debugging
+  res.headers.set("x-request-id", requestId);
+
+  return res;
+}
+
 export default clerkMiddleware(async (auth, req: NextRequest) => {
-  // Generate request ID for tracking
   const requestId = generateRequestId();
 
-  // Add request ID to headers for downstream use
-  const requestHeaders = new Headers(req.headers);
-  requestHeaders.set('x-request-id', requestId);
-
   try {
-    // Skip authentication for webhook routes and tRPC routes
-    if (req.nextUrl.pathname.startsWith('/api/webhooks/clerk') ||
-      req.nextUrl.pathname.startsWith('/api/trpc/')) {
-      return;
+    // ✅ 1) Let preflight requests pass through unconditionally
+    // Preflight must never be blocked by auth logic.
+    if (req.method === "OPTIONS") {
+      return nextWithRequestId(req, requestId);
     }
 
-    // Protect other API routes
-    if (isProtectedRoute(req)) {
-      await auth.protect();
+    const pathname = req.nextUrl.pathname;
+
+    // ✅ 2) Bypass middleware auth for routes that handle their own auth
+    // IMPORTANT: return NextResponse.next(), not `return;`
+    if (isBypassRoute(pathname)) {
+      return nextWithRequestId(req, requestId);
     }
+
+    // ✅ 3) Protect specific API routes
+    if (isProtectedRoute(req)) {
+      const authResult = await auth();
+      if (!authResult.userId) {
+        return NextResponse.redirect(new URL('/sign-in', req.url));
+      }
+    }
+
+    // ✅ 4) Continue request
+    return nextWithRequestId(req, requestId);
   } catch (error) {
-    // Log authentication/authorization errors
     const normalizedError = normalizeError(error, {
       requestId,
       path: req.nextUrl.pathname,
       method: req.method,
-      userAgent: req.headers.get('user-agent') || undefined,
-      ip: req.headers.get('x-forwarded-for') ||
-        req.headers.get('x-real-ip') ||
-        'unknown',
+      userAgent: req.headers.get("user-agent") || undefined,
+      ip:
+        req.headers.get("x-forwarded-for") ||
+        req.headers.get("x-real-ip") ||
+        "unknown",
     });
 
     logError(normalizedError);
 
-    // Re-throw to let Clerk handle the response
+    // Let Clerk generate the proper response
     throw error;
   }
 });
 
 export const config = {
   matcher: [
-    // Skip Next.js internals, static files, etc.
+    // Skip Next.js internals + static assets
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    // Run middleware on API routes (but let tRPC handle its own auth)
-    "/(api)(.*)",
+    // Run middleware on API routes too
+    "/api/(.*)",
   ],
 };

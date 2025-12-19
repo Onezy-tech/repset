@@ -40,8 +40,25 @@ export interface Context {
   requestId: string;
 }
 
+// Auto-seed platform plans on first context creation
+let plansSeeded = false;
+async function ensurePlatformPlansExist() {
+  if (plansSeeded) return;
+
+  try {
+    const { autoSeedPlatformPlans } = await import('@/lib/seed/platformPlans');
+    await autoSeedPlatformPlans();
+    plansSeeded = true;
+  } catch (error) {
+    console.error('Failed to auto-seed platform plans:', error);
+  }
+}
+
 export const createContext = async (opts: FetchCreateContextFnOptions) => {
   const requestId = generateRequestId();
+
+  // Ensure platform plans exist (runs once on first API call)
+  await ensurePlatformPlansExist();
 
   try {
     const authData = await auth();
@@ -53,19 +70,6 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
         where: { clerkId: authData.userId },
         select: { id: true, clerkId: true, platformRoles: true, name: true, email: true },
       });
-
-      // Console log user lookup result
-      console.log('='.repeat(80));
-      console.log('🔍 USER LOOKUP RESULT:');
-      console.log('  Clerk ID:', authData.userId);
-      console.log('  User Found:', !!dbUser);
-      if (dbUser) {
-        console.log('  Database User ID:', dbUser.id);
-        console.log('  Name:', dbUser.name);
-        console.log('  Email:', dbUser.email);
-        console.log('  Platform Roles:', dbUser.platformRoles);
-      }
-      console.log('='.repeat(80));
 
       if (!dbUser) {
 
