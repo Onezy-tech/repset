@@ -60,6 +60,32 @@ docker-compose up --build
 4. Check that OPTIONS requests return `200 OK`
 5. Verify authentication flow works
 
+### E. Code fix (middleware)
+
+We added CORS handling directly in `src/middleware.ts` so that:
+- OPTIONS (preflight) requests are returned with the appropriate
+   `Access-Control-Allow-*` headers and a 200 status (so browsers don't
+   fail the preflight and throw a CORS error).
+- Regular responses mirror the request `Origin` (when present) and include
+   `Access-Control-Allow-Origin` and `Access-Control-Allow-Credentials` so that
+   authenticated cross-origin requests succeed.
+
+This change prevents `400 Bad Request` responses caused by missing CORS
+headers on preflight requests.
+
+#### How to verify locally
+
+Run this curl command to simulate a preflight from the browser:
+
+```
+curl -i -X OPTIONS 'https://repset.onezy.in/' \
+   -H 'Origin: https://repset.onezy.in' \
+   -H 'Access-Control-Request-Method: GET'
+```
+
+You should receive a `200 OK` response with `Access-Control-Allow-Origin` and
+`Access-Control-Allow-Methods` headers present.
+
 ## For Local Development
 
 If you want to use ngrok for local development, create a `.env.local` file:
