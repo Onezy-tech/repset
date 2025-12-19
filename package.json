@@ -19,6 +19,10 @@
     "trpc",
     "clerk-auth"
   ],
+  "engines": {
+    "node": ">=20.19.0",
+    "npm": ">=10.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "dev:custom": "node server.js",
