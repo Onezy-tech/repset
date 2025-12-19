@@ -5,6 +5,7 @@
  */
 
 import { logger } from '@/lib/logger';
+import { autoSeedPlatformPlans } from '@/lib/seed/platformPlans';
 import { initializeCronJobs } from './cron/cronScheduler';
 
 let initialized = false;
@@ -63,6 +64,16 @@ export async function initializeServer() {
                 if (shouldLog) {
                     logger.info('⏸️  Cron jobs disabled (not in production mode, set ENABLE_CRON_JOBS=true to enable)');
                 }
+            }
+
+            // Auto-seed platform plans if needed (always log this)
+            logger.info('🌱 Checking platform plans...');
+            try {
+                await autoSeedPlatformPlans();
+            } catch (error) {
+                logger.warn('⚠️  Platform plans seeding encountered an issue, but continuing startup', {
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                });
             }
 
             // Initialize other services here as needed
