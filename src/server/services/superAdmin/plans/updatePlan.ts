@@ -1,4 +1,4 @@
-import { PlatformPlanStatus, PrismaClient } from '@prisma/client';
+import {  PlatformPlanStatus, PrismaClient  } from "@/lib/prisma/generated/client";
 import { TRPCError } from '@trpc/server';
 import { razorpayService } from '../../razorpay/razorpayService';
 

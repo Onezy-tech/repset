@@ -1,5 +1,5 @@
 import { ServiceContext } from "@/server/types/serviceContext";
-import { AuditAction, PrismaClient, SubscriptionStatus } from "@prisma/client";
+import {  AuditAction, PrismaClient, SubscriptionStatus  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 
 export interface CreateSubscriptionInput {

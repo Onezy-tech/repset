@@ -3,7 +3,7 @@
  * Comprehensive type definitions for enhanced staff management functionality
  */
 
-import { Decimal } from '@prisma/client/runtime/library';
+import { Prisma } from "@/lib/prisma/generated/client";
 import { ContractType, DeductionType, SalaryType, ShiftType, StaffRoleType, StaffStatus } from './staff-roles';
 
 /**
@@ -361,18 +361,18 @@ export interface PayrollRecord {
     payDate: Date;
 
     // Calculated Amounts
-    basePay: Decimal;
-    overtimePay: Decimal;
-    leavePayments: Decimal;
-    bonuses: Decimal;
-    grossPay: Decimal;
+    basePay: Prisma.Decimal;
+    overtimePay: Prisma.Decimal;
+    leavePayments: Prisma.Decimal;
+    bonuses: Prisma.Decimal;
+    grossPay: Prisma.Decimal;
 
     // Deductions
     deductions: PayrollDeduction[];
-    totalDeductions: Decimal;
+    totalDeductions: Prisma.Decimal;
 
     // Final Amount
-    netPay: Decimal;
+    netPay: Prisma.Decimal;
 
     // Status
     status: PayrollStatus;

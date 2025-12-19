@@ -1,4 +1,5 @@
 // src/server/schemas/gymSchemas.ts
+import { GymRole, GymStatus, PaymentType } from "@/lib/prisma/generated/client";
 import {
   ContractType,
   DeductionType,
@@ -6,7 +7,6 @@ import {
   ShiftType,
   StaffRoleType
 } from "@/types/staff-roles";
-import { GymRole, GymStatus, PaymentType } from "@prisma/client";
 import { z } from "zod";
 
 // Schema that matches the WorkingHourInput type from types.ts

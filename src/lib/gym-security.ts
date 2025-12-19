@@ -4,7 +4,7 @@
  */
 
 import { prisma } from "@/db";
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 
 export interface GymAccessResult {

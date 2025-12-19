@@ -1,4 +1,4 @@
-import { InvoiceStatus, PaymentStatus, PlanScope } from "@prisma/client";
+import {  InvoiceStatus, PaymentStatus, PlanScope  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { createInvoiceNotificationService } from "../../../services/platform/invoiceNotificationService";

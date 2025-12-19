@@ -8,7 +8,7 @@ import StaffFilters from '@/components/admin/management/staff/StaffFilters';
 import StaffStats from '@/components/admin/management/staff/StaffStats';
 import StaffTable from '@/components/admin/management/staff/StaffTable';
 import { api } from '@/trpc';
-import { GymRole } from '@prisma/client';
+import {  GymRole  } from "@/lib/prisma/generated/client.js";
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';

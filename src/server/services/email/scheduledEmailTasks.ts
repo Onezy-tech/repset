@@ -1,6 +1,6 @@
 // src/server/services/email/scheduledEmailTasks.ts
 import { prisma } from '@/db';
-import { InviteStatus } from '@prisma/client';
+import {  InviteStatus  } from "@/lib/prisma/generated/client";
 import { EmailNotificationService, getEmailNotificationService } from './emailNotificationService';
 
 export class ScheduledEmailTasks {

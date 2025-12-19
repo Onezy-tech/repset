@@ -6,7 +6,7 @@
  * to provide comprehensive security coverage.
  */
 
-import type { PrismaClient } from "@prisma/client";
+import type {  PrismaClient  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { prisma as db } from "../../../db";
 import type { PermissionContext } from "../../../types/security";

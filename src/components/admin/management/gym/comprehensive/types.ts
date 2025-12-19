@@ -4,6 +4,7 @@
  * properties needed for the enhanced gym management interface
  */
 
+import { GymStatus } from "@/types/prisma-enums";
 import {
   Class,
   Gym,
@@ -17,7 +18,6 @@ import {
   User,
   WorkingHour
 } from "@/types/types";
-import { GymStatus } from "@prisma/client";
 
 // =====================================
 // Enhanced Gym Management Types

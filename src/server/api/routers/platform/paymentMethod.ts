@@ -3,7 +3,7 @@
  * Handles payment method management operations
  */
 
-import { PaymentMethodType } from "@prisma/client";
+import {  PaymentMethodType  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { logger } from "../../../../lib/logger";

@@ -1,5 +1,5 @@
 "use client";
-import { ErrorBoundary, errorLogger, shouldRetryAuthError } from "@/lib/errors";
+import { ErrorBoundary } from "@/lib/errors/error-boundary";
 import { DEFAULT_TIMEOUT_CONFIG, getOperationTimeout } from "@/lib/trpc/timeout-config";
 import type { AppRouter } from "@/server/api/root";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -7,6 +7,41 @@ import { httpBatchLink, loggerLink } from "@trpc/client";
 import { createTRPCReact } from "@trpc/react-query";
 import { useState } from "react";
 import superjson from "superjson";
+
+/**
+ * Client-safe version of shouldRetryAuthError to avoid importing server dependencies
+ */
+function shouldRetryAuthError(failureCount: number, error: any, maxRetries: number = 2): boolean {
+  // Never retry authentication or authorization errors
+  if (error?.data?.code === 'UNAUTHORIZED' || error?.data?.code === 'FORBIDDEN') {
+    return false;
+  }
+
+  // Don't retry client errors (4xx)
+  const httpStatus = error?.data?.httpStatus;
+  if (httpStatus && httpStatus >= 400 && httpStatus < 500) {
+    return false;
+  }
+
+  // Retry other errors up to maxRetries
+  return failureCount < maxRetries;
+}
+
+/**
+ * Client-safe error logging that doesn't import server dependencies
+ */
+const clientErrorLogger = {
+  logTimeoutError: (operation: string, duration: number, url: string, attempt: number, context?: any) => {
+    if (process.env.NODE_ENV === 'development') {
+      console.warn(`[TIMEOUT] ${operation} took ${duration}ms (attempt ${attempt + 1})`, { url, context });
+    }
+  },
+  logError: (error: any, context?: any) => {
+    if (process.env.NODE_ENV === 'development') {
+      console.error('[tRPC Error]', error, context);
+    }
+  }
+};
 
 /**
  * Extract operation name from tRPC URL for timeout configuration
@@ -35,7 +70,7 @@ function extractOperationName(url: string): string {
           return operationName;
         }
       } catch (batchError) {
-        }
+      }
     }
 
     return 'unknown';
@@ -177,7 +212,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
                 // Report timeout events with enhanced logging
                 if (error.name === 'TimeoutError') {
                   try {
-                    errorLogger.logTimeoutError(
+                    clientErrorLogger.logTimeoutError(
                       operationName,
                       duration,
                       url.toString(),
@@ -188,7 +223,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
                       }
                     );
                   } catch (loggingError) {
-                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error logging timeout:', loggingError);
+                    process.env.NODE_ENV === "development" && console.error('Error logging timeout:', loggingError);
                   }
 
                   // Also report to timeout monitor in development
@@ -231,7 +266,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
   return (
     <ErrorBoundary
       onError={(error, errorInfo) => {
-        errorLogger.logError(error, {
+        clientErrorLogger.logError(error, {
           source: 'trpc-provider',
           component: 'TRPCProvider',
           errorInfo: errorInfo.componentStack

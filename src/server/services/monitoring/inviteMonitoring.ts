@@ -1,6 +1,6 @@
 import { ServiceContext } from "@/server/types/serviceContext";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
-import { InviteStatus, PaymentStatus, SubscriptionStatus } from "@prisma/client";
+import {  InviteStatus, PaymentStatus, SubscriptionStatus  } from "@/lib/prisma/generated/client";
 
 export interface InviteMetrics {
   totalInvitesSent: number;

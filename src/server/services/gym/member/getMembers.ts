@@ -1,6 +1,6 @@
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { ServiceContext } from "@/types/service";
-import { InviteStatus, SubscriptionStatus } from "@prisma/client";
+import {  InviteStatus, SubscriptionStatus  } from "@/lib/prisma/generated/client";
 
 export interface GetMembersOptions {
   search?: string;

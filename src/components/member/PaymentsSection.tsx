@@ -1,6 +1,6 @@
 'use client';
 
-import { PaymentStatus } from '@prisma/client';
+import { PaymentStatus } from "@/types/types";
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -59,7 +59,7 @@ export default function PaymentsSection() {
     }
   };
 
-  const statusOptions: Array<PaymentStatus | 'ALL'> = ['ALL', 'CAPTURED', 'PENDING', 'FAILED', 'REFUNDED'];
+  const statusOptions: Array<PaymentStatus | 'ALL'> = ['ALL', PaymentStatus.CAPTURED, PaymentStatus.PENDING, PaymentStatus.FAILED, PaymentStatus.REFUNDED];
 
   const handleDownloadReceipt = async (paymentId: string) => {
     try {

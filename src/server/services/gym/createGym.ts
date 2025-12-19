@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { formatWorkingHoursForStorage } from "@/lib/working-hours-utils";
 import { createGymInput, createMinimalGymInput } from "@/server/api/routers/gym/gymSchema";
-import { GymStatus } from "@prisma/client";
+import {  GymStatus  } from "@/lib/prisma/generated/client";
 import { randomBytes } from "crypto";
 import { getEmailNotificationService } from "../email/emailNotificationService";
 

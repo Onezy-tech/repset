@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/trpc/provider";
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/prisma-enums";
 import { useMemo } from "react";
 
 export function useGyms({

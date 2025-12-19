@@ -1,5 +1,5 @@
 import { ServiceContext } from "@/server/types/serviceContext";
-import { PaymentStatus, PrismaClient } from "@prisma/client";
+import {  PaymentStatus, PrismaClient  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 
 // Define PaymentType locally until Prisma client is regenerated

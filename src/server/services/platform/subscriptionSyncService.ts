@@ -1,4 +1,4 @@
-import { GymStatus, PrismaClient, SubscriptionStatus, TrialStatus } from "@prisma/client";
+import {  GymStatus, PrismaClient, SubscriptionStatus, TrialStatus  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { logger } from "../../../lib/logger";
 import { getEnhancedCacheService } from "../cache/enhancedCacheService";

@@ -3,7 +3,7 @@
  * Shows how to integrate the customer data consistency service with existing payment flows
  */
 
-import { PrismaClient } from '@prisma/client';
+import {  PrismaClient  } from "@/lib/prisma/generated/client.js";
 import { logger } from '../logger';
 import { CustomerDataSyncManager, validateCustomerForPayment } from '../utils/customer-data-sync';
 import { CustomerDataConsistencyService } from './customer-data-consistency';

@@ -7,8 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Gym } from "@/types/types";
-import { GymStatus } from "@prisma/client";
+import { Gym, GymStatus } from "@/types/types";
 import { statusConfig } from "./statusConfig";
 
 export function StatusChangeDialog({

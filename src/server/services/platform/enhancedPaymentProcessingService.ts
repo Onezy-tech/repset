@@ -5,7 +5,7 @@
  * Requirements: 3.1, 3.2, 3.3, 7.1, 7.2, 10.2, 10.3
  */
 
-import { PaymentStatus, PrismaClient } from "@prisma/client";
+import {  PaymentStatus, PrismaClient  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { PaymentAttemptContext, createDuplicatePaymentDetectionService } from "./duplicatePaymentDetectionService";
 import { PaymentAuditAction, createPaymentAuditService } from "./paymentAuditService";

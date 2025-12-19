@@ -2,7 +2,7 @@
  * Comprehensive logging utilities for subscription operations
  */
 
-import { GymStatus, SubscriptionStatus, TrialStatus } from '@prisma/client';
+import {  GymStatus, SubscriptionStatus, TrialStatus  } from "@/lib/prisma/generated/client.js";
 import { logger } from '../logger';
 
 export interface TrialOperationContext {

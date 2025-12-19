@@ -1,6 +1,5 @@
+import { PlatformPlan, PlatformPlanStatus, Prisma, PrismaClient } from "@/lib/prisma/generated/client";
 import { razorpayService } from "@/lib/services/razorpay";
-import { PlatformPlan, PlatformPlanStatus, PrismaClient } from "@prisma/client";
-import { Decimal } from "@prisma/client/runtime/library";
 import { TRPCError } from "@trpc/server";
 import {
     PlatformPlanError,
@@ -210,9 +209,9 @@ export async function createPlatformPlan(
 
     try {
         // Validate Decimal conversion
-        let priceDecimal: Decimal;
+        let priceDecimal: Prisma.Decimal;
         try {
-            priceDecimal = new Decimal(input.price);
+            priceDecimal = new Prisma.Decimal(input.price);
         } catch (decimalError) {
             throw new TRPCError({
                 code: "BAD_REQUEST",

@@ -1,6 +1,6 @@
 import { prisma } from "@/db";
 import { Gym } from "@/types/types";
-import { Prisma } from "@prisma/client";
+import {  Prisma  } from "@/lib/prisma/generated/client";
 import { parseAmenitiesJson } from "../../../utils/amenities-parser";
 
 export interface GetAllGymsOptions {

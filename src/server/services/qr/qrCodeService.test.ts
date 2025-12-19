@@ -7,7 +7,7 @@
  * - Unique code generation
  */
 
-import { PrismaClient } from "@prisma/client";
+import {  PrismaClient  } from "@/lib/prisma/generated/client";
 import { QRCodeService } from "./qrCodeService";
 
 // Mock Prisma client for testing signature verification

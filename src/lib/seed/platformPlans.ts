@@ -7,7 +7,7 @@
 import { prisma } from "@/db";
 import { logger } from "@/lib/logger";
 import { PRICING_PLANS } from "@/lib/pricing/data";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/lib/prisma/generated/client";
 
 interface SeedResult {
     success: boolean;
@@ -22,12 +22,21 @@ interface SeedResult {
  */
 export async function checkPlatformPlansExist(): Promise<boolean> {
     try {
+        // Skip during build time
+        if (process.env.NEXT_PHASE === 'phase-production-build') {
+            return true; // Assume plans exist during build
+        }
+
         const count = await prisma.platformPlan.count({
             where: { status: "ACTIVE" }
         });
         return count >= PRICING_PLANS.length;
     } catch (error) {
-        logger.error("Error checking platform plans:", error);
+        // Log only if not a connection error during build
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        if (!errorMessage.includes("Can't reach database")) {
+            logger.error("Error checking platform plans:", error);
+        }
         return false;
     }
 }
@@ -134,6 +143,12 @@ export async function seedPlatformPlans(): Promise<SeedResult> {
  */
 export async function autoSeedPlatformPlans(): Promise<void> {
     try {
+        // Skip during build time
+        if (process.env.NEXT_PHASE === 'phase-production-build') {
+            logger.info("⏭️  Skipping platform plans check during build time");
+            return;
+        }
+
         logger.info("🔍 Checking if platform plans need seeding...");
 
         const plansExist = await checkPlatformPlansExist();
@@ -151,7 +166,11 @@ export async function autoSeedPlatformPlans(): Promise<void> {
             logger.info("✅ Platform plans already exist. Skipping auto-seed.");
         }
     } catch (error) {
-        logger.error("❌ Error during platform plans auto-seed:", error);
+        // Silently skip connection errors during build
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        if (!errorMessage.includes("Can't reach database")) {
+            logger.error("❌ Error during platform plans auto-seed:", error);
+        }
         // Don't throw - we don't want to crash the app if seeding fails
     }
 }

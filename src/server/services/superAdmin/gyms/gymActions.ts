@@ -1,7 +1,7 @@
 // src/server/services/superAdmin/gyms/gymActions.ts
 
 import { prisma } from "@/db";
-import { GymStatus } from "@prisma/client";
+import {  GymStatus  } from "@/lib/prisma/generated/client";
 import { parseAmenitiesJson } from "../../../utils/amenities-parser";
 
 export interface UpdateGymStatusData {

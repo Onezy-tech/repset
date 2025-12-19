@@ -28,7 +28,7 @@ import {
     StaffRoleType,
     StaffStatus
 } from "@/types/staff-roles";
-import { InviteStatus } from "@prisma/client";
+import {  InviteStatus  } from "@/lib/prisma/generated/client";
 
 /**
  * Create enhanced staff profile with comprehensive employment details

@@ -1,6 +1,6 @@
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { ServiceContext } from "@/types/service";
-import { GymRole, InviteStatus } from "@prisma/client";
+import {  GymRole, InviteStatus  } from "@/lib/prisma/generated/client";
 
 export interface GetStaffOptions {
   search?: string;

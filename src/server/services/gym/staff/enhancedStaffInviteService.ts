@@ -4,7 +4,7 @@
  */
 
 import { StaffRoleType } from "@/types/staff-roles";
-import { InviteStatus, PrismaClient } from "@prisma/client";
+import {  InviteStatus, PrismaClient  } from "@/lib/prisma/generated/client";
 import { randomUUID } from "node:crypto";
 
 interface ServiceContext {

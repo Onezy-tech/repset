@@ -5,7 +5,7 @@
  * that enforce gym-specific data access at the database level.
  */
 
-import type { PrismaClient } from "@prisma/client";
+import type {  PrismaClient  } from "@/lib/prisma/generated/client";
 import { db } from "../../db";
 
 /**

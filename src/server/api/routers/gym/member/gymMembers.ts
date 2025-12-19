@@ -3,7 +3,7 @@ import { getMembers } from "@/server/services/gym/member/getMembers";
 
 import { protectedProcedure, router } from "@/server/trpc";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
-import { InviteStatus } from "@prisma/client";
+import {  InviteStatus  } from "@/lib/prisma/generated/client";
 import { z } from "zod";
 
 const getMembersInput = z.object({

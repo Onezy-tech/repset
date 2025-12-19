@@ -1,8 +1,15 @@
 "use client";
-import React, { useState } from "react";
-import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -13,30 +20,22 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { api } from "@/trpc";
-import { PaymentStatus } from "@prisma/client";
-import { 
-  Search, 
-  Download, 
-  RefreshCw, 
-  TrendingUp, 
-  TrendingDown,
-  DollarSign,
-  CreditCard,
+import { PaymentStatus } from "@/types/types";
+import {
   CheckCircle,
   Clock,
-  XCircle,
-  RotateCcw
+  CreditCard,
+  DollarSign,
+  Download,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  TrendingDown,
+  TrendingUp,
+  XCircle
 } from "lucide-react";
+import React, { useState } from "react";
 
 interface GymPaymentsProps {
   gymId: string;
@@ -54,33 +53,33 @@ interface PaymentFilters {
 }
 
 const statusConfig = {
-  PENDING: { 
-    label: "Pending", 
-    variant: "secondary" as const, 
+  PENDING: {
+    label: "Pending",
+    variant: "secondary" as const,
     icon: Clock,
     color: "text-yellow-600"
   },
-  AUTHORIZED: { 
-    label: "Authorized", 
-    variant: "default" as const, 
+  AUTHORIZED: {
+    label: "Authorized",
+    variant: "default" as const,
     icon: CheckCircle,
     color: "text-blue-600"
   },
-  CAPTURED: { 
-    label: "Completed", 
-    variant: "default" as const, 
+  CAPTURED: {
+    label: "Completed",
+    variant: "default" as const,
     icon: CheckCircle,
     color: "text-green-600"
   },
-  FAILED: { 
-    label: "Failed", 
-    variant: "destructive" as const, 
+  FAILED: {
+    label: "Failed",
+    variant: "destructive" as const,
     icon: XCircle,
     color: "text-red-600"
   },
-  REFUNDED: { 
-    label: "Refunded", 
-    variant: "outline" as const, 
+  REFUNDED: {
+    label: "Refunded",
+    variant: "outline" as const,
     icon: RotateCcw,
     color: "text-gray-600"
   },
@@ -165,7 +164,7 @@ export const GymPayments: React.FC<GymPaymentsProps> = ({ gymId }) => {
   // Handle refund
   const handleRefund = async () => {
     if (!refundDialog.paymentId) return;
-    
+
     try {
       await processRefundMutation.mutateAsync({
         paymentId: refundDialog.paymentId,
@@ -331,7 +330,7 @@ export const GymPayments: React.FC<GymPaymentsProps> = ({ gymId }) => {
             </div>
             <Select
               value={filters.status?.[0] || "all"}
-              onValueChange={(value) => 
+              onValueChange={(value) =>
                 handleFilterChange("status", value === "all" ? undefined : [value as PaymentStatus])
               }
             >
@@ -383,7 +382,7 @@ export const GymPayments: React.FC<GymPaymentsProps> = ({ gymId }) => {
                   payments.map((payment: any) => {
                     const statusInfo = statusConfig[payment.status as PaymentStatus];
                     const StatusIcon = statusInfo.icon;
-                    
+
                     return (
                       <TableRow key={payment.id}>
                         <TableCell className="font-mono text-sm">
@@ -509,9 +508,9 @@ export const GymPayments: React.FC<GymPaymentsProps> = ({ gymId }) => {
                 id="refund-amount"
                 type="number"
                 value={refundDialog.amount}
-                onChange={(e) => setRefundDialog(prev => ({ 
-                  ...prev, 
-                  amount: Math.min(Number(e.target.value), prev.maxAmount) 
+                onChange={(e) => setRefundDialog(prev => ({
+                  ...prev,
+                  amount: Math.min(Number(e.target.value), prev.maxAmount)
                 }))}
                 max={refundDialog.maxAmount}
                 min={0}
@@ -536,7 +535,7 @@ export const GymPayments: React.FC<GymPaymentsProps> = ({ gymId }) => {
             <Button variant="outline" onClick={closeRefundDialog}>
               Cancel
             </Button>
-            <Button 
+            <Button
               onClick={handleRefund}
               disabled={processRefundMutation.isPending || refundDialog.amount <= 0}
             >

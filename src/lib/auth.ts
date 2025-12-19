@@ -1,8 +1,8 @@
 // src/lib/auth.ts
 
 import { prisma } from "@/db";
+import { InviteStatus } from "@/lib/prisma/generated/client";
 import { auth, clerkClient } from "@clerk/nextjs/server";
-import { InviteStatus } from "@prisma/client";
 
 /**
  * Reads Clerk’s cookies on the server and returns a minimal “session” object,

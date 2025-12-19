@@ -8,7 +8,7 @@ import {
 
 import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { GymRole } from "@/types/types";
-import { InviteStatus } from "@prisma/client";
+import {  InviteStatus  } from "@/lib/prisma/generated/client";
 import { protectedProcedure, router } from "../../../trpc";
 import {
   createMemberInviteInput,

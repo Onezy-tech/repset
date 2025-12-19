@@ -14,7 +14,7 @@ import {
 } from "@/hooks/useGymPayments";
 import { usePaymentRealTimeUpdates } from "@/hooks/usePaymentRealTimeUpdates";
 import { useToast } from "@/hooks/useToast";
-import { PaymentStatus } from "@prisma/client";
+import { PaymentStatus } from "@/types/types";
 import { motion } from "framer-motion";
 import { useState } from "react";
 

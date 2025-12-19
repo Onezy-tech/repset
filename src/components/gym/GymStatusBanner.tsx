@@ -1,6 +1,6 @@
 "use client";
 
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/types";
 import { AlertCircle, CheckCircle, Shield, XCircle } from "lucide-react";
 import { Alert, AlertDescription } from "../ui/alert";
 

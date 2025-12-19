@@ -1,4 +1,4 @@
-import { PrismaClient, SubscriptionStatus } from "@prisma/client";
+import {  PrismaClient, SubscriptionStatus  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { GymSubscriptionWithDetails } from "../../../types/subscription";
 

@@ -3,7 +3,7 @@ import { generateUniqueTemporaryClerkId } from "@/lib/clerk-id-utils";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
 import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 import { GymRole } from "@/types/types";
-import { DiscountType, Gender, PaymentType } from "@prisma/client";
+import {  DiscountType, Gender, PaymentType  } from "@/lib/prisma/generated/client";
 import { createPaymentProcessingService, DiscountInput } from "../../subscription";
 
 /**

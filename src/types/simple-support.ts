@@ -2,10 +2,10 @@
 // SIMPLE SUPPORT SYSTEM TYPES
 // =============================================================================
 
-import { SimpleSupportStatus, SimpleSupportPriority, SimpleSupportMessageType } from "@prisma/client";
+import { SimpleSupportMessageType, SimpleSupportPriority, SimpleSupportStatus } from "@/types/prisma-enums";
 
 // Re-export Prisma enums for easy access
-export { SimpleSupportStatus, SimpleSupportPriority, SimpleSupportMessageType };
+export { SimpleSupportMessageType, SimpleSupportPriority, SimpleSupportStatus };
 
 // Basic ticket interface
 export interface SupportTicket {
@@ -19,7 +19,7 @@ export interface SupportTicket {
   gymId: string | null;
   createdAt: string;
   updatedAt: string;
-  
+
   // Relations
   createdByUser?: {
     id: string;
@@ -44,7 +44,7 @@ export interface SupportMessage {
   senderId: string;
   messageType: SimpleSupportMessageType;
   createdAt: string;
-  
+
   // Relations
   sender?: {
     id: string;

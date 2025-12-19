@@ -1,8 +1,9 @@
 #!/usr/bin/env tsx
 
-import { PrismaClient, PermissionLevel } from "@prisma/client";
+import { PermissionLevel } from "@/lib/prisma/generated/client.js";
+import { db } from "@/server/db";
 
-const prisma = new PrismaClient();
+const prisma = db;
 
 async function initializePlanFeatures() {
   console.log("🚀 Initializing platform plan features...");
@@ -27,24 +28,24 @@ async function initializePlanFeatures() {
 
     for (const plan of plans) {
       console.log(`\n🔄 Processing plan: ${plan.name} (Tier ${plan.tier})`);
-      
+
       // Get features that should be available for this plan tier
-      const availableFeatures = features.filter(feature => 
+      const availableFeatures = features.filter(feature =>
         feature.isCore || feature.requiredPlanTier <= plan.tier
       );
-      
+
       console.log(`   • Available features: ${availableFeatures.length}`);
       console.log(`   • Current assigned features: ${plan.platformPlanFeatures.length}`);
 
       // Check which features are missing
       const existingFeatureIds = new Set(plan.platformPlanFeatures.map(pf => pf.featureId));
-      const missingFeatures = availableFeatures.filter(feature => 
+      const missingFeatures = availableFeatures.filter(feature =>
         !existingFeatureIds.has(feature.id)
       );
 
       if (missingFeatures.length > 0) {
         console.log(`   • Missing features: ${missingFeatures.length}`);
-        
+
         // Create missing feature assignments
         for (const feature of missingFeatures) {
           const permissionLevel = feature.isCore ? PermissionLevel.FULL :
@@ -59,7 +60,7 @@ async function initializePlanFeatures() {
               limitations: {}
             }
           });
-          
+
           console.log(`     ✓ Added: ${feature.name} (${permissionLevel})`);
         }
       } else {
@@ -79,7 +80,7 @@ async function initializePlanFeatures() {
           }
         }
       });
-      
+
       console.log(`   • ${updatedPlan?.name}: ${updatedPlan?.platformPlanFeatures.length} enabled features`);
     }
 
@@ -104,3 +105,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 }
 
 export { initializePlanFeatures };
+
