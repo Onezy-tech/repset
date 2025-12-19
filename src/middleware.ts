@@ -58,26 +58,22 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
     // Preflight must never be blocked by auth logic.
     if (req.method === "OPTIONS") {
       // Preflight requests must return the CORS headers and must not be
-      // blocked by auth middleware. Mirror request headers where sensible.
-      const res = nextWithRequestId(req, requestId);
-
+      // blocked by auth middleware. Create a new response with 200 status.
       const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_APP_URL || "*";
-      res.headers.set("Access-Control-Allow-Origin", origin);
-      res.headers.set("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS,HEAD");
-
-      // If the client asked for specific headers, echo them back. Otherwise
-      // provide a sensible default list.
       const requestedHeaders = req.headers.get("access-control-request-headers");
-      res.headers.set(
-        "Access-Control-Allow-Headers",
-        requestedHeaders || "Content-Type, Authorization, X-Requested-With, X-API-Key, X-Request-Id"
-      );
 
-      res.headers.set("Access-Control-Allow-Credentials", "true");
-      res.headers.set("Access-Control-Max-Age", "86400");
+      const res = new NextResponse(null, {
+        status: 200,
+        headers: {
+          "x-request-id": requestId,
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS,HEAD",
+          "Access-Control-Allow-Headers": requestedHeaders || "Content-Type, Authorization, X-Requested-With, X-API-Key, X-Request-Id",
+          "Access-Control-Allow-Credentials": "true",
+          "Access-Control-Max-Age": "86400",
+        },
+      });
 
-      // Return early with 200 so preflight is satisfied in browsers.
-      res.status = 200;
       return res;
     }
 
