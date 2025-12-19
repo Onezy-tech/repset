@@ -276,16 +276,16 @@ export default function StaffTable({
 
   if (loading) {
     return (
-      <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-6">
-        <div className="space-y-4">
+      <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6">
+        <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="flex items-center gap-4 p-4 bg-gray-800/30 rounded-lg animate-pulse">
-              <div className="w-12 h-12 bg-gray-700 rounded-lg"></div>
+            <div key={i} className="flex items-center gap-4 p-4 bg-gray-800/30 rounded-xl animate-pulse">
+              <div className="w-12 h-12 bg-gray-700 rounded-xl"></div>
               <div className="flex-1 space-y-2">
-                <div className="h-4 bg-gray-700 rounded w-1/4"></div>
+                <div className="h-4 bg-gray-700 rounded w-1/3"></div>
                 <div className="h-3 bg-gray-700 rounded w-1/2"></div>
               </div>
-              <div className="w-20 h-6 bg-gray-700 rounded"></div>
+              <div className="w-24 h-6 bg-gray-700 rounded"></div>
             </div>
           ))}
         </div>
@@ -298,17 +298,17 @@ export default function StaffTable({
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-12 text-center"
+        className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-xl p-12 text-center"
       >
-        <div className="w-20 h-20 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-6">
-          <i className="ri-team-line text-3xl text-gray-600"></i>
+        <div className="w-24 h-24 bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-gray-700">
+          <i className="ri-team-line text-4xl text-gray-500"></i>
         </div>
-        <h3 className="text-xl font-bold text-white mb-2">No Staff Found</h3>
-        <p className="text-gray-400 mb-6">No staff members match your current filters.</p>
+        <h3 className="text-2xl font-bold text-white mb-2">No Staff Found</h3>
+        <p className="text-gray-400 mb-8 max-w-md mx-auto">No staff members match your current filters. Try adjusting your search criteria or invite new team members.</p>
         <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 font-medium shadow-lg shadow-red-500/20"
         >
           <i className="ri-user-add-line mr-2"></i>
           Invite Your First Staff Member
@@ -323,96 +323,94 @@ export default function StaffTable({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
-        className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl overflow-hidden"
+        className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-xl overflow-hidden shadow-xl"
       >
         {/* Desktop Table */}
         <div className="hidden lg:block">
-          {/* Fixed container to prevent overlap with filters */}
-          <div className="relative">
-            {/* Scrollable table container with proper height constraints */}
-            <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-400px)] min-h-[400px]">
-              <table className="w-full min-w-[1600px]">
+          <div className="overflow-x-auto">
+            <div className="max-h-[calc(100vh-450px)] min-h-[500px] overflow-y-auto">
+              <table className="w-full">
                 {/* Sticky header */}
-                <thead className="bg-gray-800/90 backdrop-blur-sm border-b border-gray-700/50 sticky top-0 z-10">
+                <thead className="bg-gray-800/95 backdrop-blur-sm border-b border-gray-700/50 sticky top-0 z-10">
                   <tr>
-                    <th className="px-3 py-3 text-left w-10">
+                    <th className="px-4 py-4 text-left w-12">
                       <input
                         type="checkbox"
                         checked={selectedStaff.length === memoizedStaff.length && memoizedStaff.length > 0}
                         onChange={handleSelectAll}
-                        className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2"
+                        className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2 cursor-pointer"
                       />
                     </th>
                     <th
-                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[220px]"
+                      className="px-4 py-4 text-left text-gray-300 text-xs font-bold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors"
                       onClick={() => onSort('name')}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         Staff Member
                         {sortBy === 'name' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                         )}
                       </div>
                     </th>
                     <th
-                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[150px]"
+                      className="px-4 py-4 text-left text-gray-300 text-xs font-bold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors"
                       onClick={() => onSort('role')}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         Role
                         {sortBy === 'role' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                         )}
                       </div>
                     </th>
                     <th
-                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[100px]"
+                      className="px-4 py-4 text-left text-gray-300 text-xs font-bold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors"
                       onClick={() => onSort('status')}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         Status
                         {sortBy === 'status' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                         )}
                       </div>
                     </th>
                     <th
-                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[120px]"
+                      className="px-4 py-4 text-left text-gray-300 text-xs font-bold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors"
                       onClick={() => onSort('department')}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         Department
                         {sortBy === 'department' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                         )}
                       </div>
                     </th>
-                    <th className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider min-w-[100px]">Contract</th>
-                    <th className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider min-w-[100px]">Hours</th>
-                    <th className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider min-w-[110px]">Attendance</th>
+                    <th className="px-4 py-4 text-left text-gray-300 text-xs font-bold uppercase tracking-wider">Contract</th>
+                    <th className="px-4 py-4 text-left text-gray-300 text-xs font-bold uppercase tracking-wider">Hours</th>
+                    <th className="px-4 py-4 text-left text-gray-300 text-xs font-bold uppercase tracking-wider">Attendance</th>
                     <th
-                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[100px]"
+                      className="px-4 py-4 text-left text-gray-300 text-xs font-bold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors"
                       onClick={() => onSort('lastSeen')}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         Last Seen
                         {sortBy === 'lastSeen' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                         )}
                       </div>
                     </th>
                     <th
-                      className="px-3 py-3 text-left text-gray-300 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors min-w-[120px]"
+                      className="px-4 py-4 text-left text-gray-300 text-xs font-bold uppercase tracking-wider cursor-pointer hover:text-red-400 transition-colors"
                       onClick={() => onSort('salary')}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         Salary
                         {sortBy === 'salary' && (
-                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400 text-sm`}></i>
+                          <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                         )}
                       </div>
                     </th>
-                    <th className="px-3 py-3 text-right text-gray-300 text-xs font-semibold uppercase tracking-wider min-w-[160px]">Actions</th>
+                    <th className="px-4 py-4 text-right text-gray-300 text-xs font-bold uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -422,29 +420,29 @@ export default function StaffTable({
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: Math.min(index * 0.02, 0.5) }} // Limit animation delay for performance
-                      className="border-b border-gray-800/30 hover:bg-gray-800/20 transition-colors cursor-pointer"
+                      className="border-b border-gray-800/30 hover:bg-gray-800/30 transition-colors cursor-pointer group"
                       onClick={() => {
                         onStaffClick(member);
                       }}
                     >
-                      <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
+                      <td className="px-4 py-4" onClick={e => e.stopPropagation()}>
                         <input
                           type="checkbox"
                           checked={selectedStaff.includes(member.id)}
                           onChange={() => handleSelectStaff(member.id)}
-                          className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2"
+                          className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 focus:ring-2 cursor-pointer"
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
                           <img
                             src={member.user.imageUrl || member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.user.name || member.user.email)}&background=374151&color=ffffff`}
                             alt={member.user.name || member.user.email}
-                            className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
-                            loading="lazy" // Optimize image loading for performance
+                            className="w-11 h-11 rounded-xl object-cover flex-shrink-0 border border-gray-700 group-hover:border-gray-600 transition-colors"
+                            loading="lazy"
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="text-white font-medium truncate">{member.user.name || 'Pending User'}</div>
+                            <div className="text-white font-semibold truncate">{member.user.name || 'Pending User'}</div>
                             <div className="text-gray-400 text-sm truncate">{member.user.email}</div>
                             {member.status === 'pending' && (
                               <div className="text-yellow-400 text-xs mt-1 flex items-center gap-1">
@@ -455,68 +453,70 @@ export default function StaffTable({
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3">
-                        <div className="space-y-1">
-                          <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(member, member.role)} max-w-full`}>
+                      <td className="px-4 py-4">
+                        <div className="space-y-1.5">
+                          <div className={`inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold border ${getRoleColor(member, member.role)}`}>
                             <span className="truncate">{getRoleDisplay(member, member.role, member.roleDefinition)}</span>
                           </div>
                           {member.roleDefinition && member.roleDefinition !== member.role && (
-                            <div className="text-gray-400 text-xs truncate">{member.roleDefinition}</div>
+                            <div className="text-gray-400 text-xs font-medium truncate">{member.roleDefinition}</div>
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-3">
-                        <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(member.status)}`}>
+                      <td className="px-4 py-4">
+                        <div className={`inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold border ${getStatusColor(member.status)}`}>
                           {getStatusDisplay(member.status)}
                         </div>
                       </td>
-                      <td className="px-3 py-3">
-                        <div className="text-gray-400 text-sm truncate">
+                      <td className="px-4 py-4">
+                        <div className="text-gray-300 text-sm font-medium">
                           {member.department || 'Not assigned'}
                         </div>
                       </td>
-                      <td className="px-3 py-3">
-                        <div className="text-gray-400 text-sm truncate">
+                      <td className="px-4 py-4">
+                        <div className="text-gray-300 text-sm font-medium">
                           {getContractTypeDisplay(member)}
                         </div>
                       </td>
-                      <td className="px-3 py-3">
-                        <div className="text-gray-400 text-sm truncate">
+                      <td className="px-4 py-4">
+                        <div className="text-gray-300 text-sm font-medium">
                           {getEmploymentDetails(member).workingHours}
                         </div>
                       </td>
-                      <td className="px-3 py-3">
-                        <div className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getAttendanceStatus(member).color}`}>
+                      <td className="px-4 py-4">
+                        <div className={`inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold border ${getAttendanceStatus(member).color}`}>
                           {getAttendanceStatus(member).status}
                         </div>
                       </td>
-                      <td className="px-3 py-3">
-                        <div className="text-gray-300 text-sm">{formatLastSeen(member.lastActive || null)}</div>
+                      <td className="px-4 py-4">
+                        <div className="text-gray-300 text-sm font-medium">{formatLastSeen(member.lastActive || null)}</div>
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-4 py-4">
                         {((member as any)?.employmentDetails?.baseSalary || member.salary) ? (
-                          <div className="text-white font-medium text-sm">{formatSalaryDisplay(member)}</div>
+                          <div className="text-white font-semibold text-sm">{formatSalaryDisplay(member)}</div>
                         ) : (
                           <div className="text-gray-500 text-sm">Not set</div>
                         )}
                       </td>
-                      <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
-                        <div className="flex items-center gap-1 justify-end flex-wrap">
+                      <td className="px-4 py-4" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center gap-2 justify-end flex-wrap">
                           {member.status === 'pending' ? (
                             <>
                               <button
                                 onClick={() => resendInvite(member)}
-                                className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors whitespace-nowrap"
+                                className="px-3 py-1.5 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-blue-500/30"
                                 title="Resend invitation"
                               >
+                                <i className="ri-mail-send-line mr-1"></i>
                                 Resend
                               </button>
                               <button
                                 onClick={() => copyInviteLink(member)}
-                                className="px-2 py-1 text-xs bg-gray-700 text-gray-300 hover:bg-gray-600 rounded transition-colors whitespace-nowrap"
+                                className="px-3 py-1.5 text-xs bg-gray-700 text-gray-300 hover:bg-gray-600 rounded-lg transition-colors whitespace-nowrap font-medium border border-gray-600"
                                 title="Copy invitation link"
                               >
-                                Copy Link
+                                <i className="ri-file-copy-line mr-1"></i>
+                                Copy
                               </button>
                             </>
                           ) : (
@@ -524,37 +524,34 @@ export default function StaffTable({
                               {onViewAttendance && (
                                 <button
                                   onClick={() => onViewAttendance(member)}
-                                  className="px-2 py-1 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded transition-colors whitespace-nowrap"
+                                  className="px-3 py-1.5 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-green-500/30"
                                   title="View attendance"
                                 >
-                                  <i className="ri-calendar-check-line mr-1"></i>
-                                  Attendance
+                                  <i className="ri-calendar-check-line"></i>
                                 </button>
                               )}
                               {onViewPayroll && (
                                 <button
                                   onClick={() => onViewPayroll(member)}
-                                  className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors whitespace-nowrap"
+                                  className="px-3 py-1.5 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-blue-500/30"
                                   title="View payroll"
                                 >
-                                  <i className="ri-money-dollar-circle-line mr-1"></i>
-                                  Payroll
+                                  <i className="ri-money-dollar-circle-line"></i>
                                 </button>
                               )}
                               {onEditEmployment && (
                                 <button
                                   onClick={() => onEditEmployment(member)}
-                                  className="px-2 py-1 text-xs bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 rounded transition-colors whitespace-nowrap"
+                                  className="px-3 py-1.5 text-xs bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-purple-500/30"
                                   title="Edit employment details"
                                 >
-                                  <i className="ri-edit-line mr-1"></i>
-                                  Edit
+                                  <i className="ri-edit-line"></i>
                                 </button>
                               )}
                               {member.status === 'active' ? (
                                 <button
                                   onClick={() => handleStatusAction(member, 'suspend')}
-                                  className="px-2 py-1 text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded transition-colors whitespace-nowrap"
+                                  className="px-3 py-1.5 text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-red-500/30"
                                   title="Suspend staff member"
                                 >
                                   Suspend
@@ -562,7 +559,7 @@ export default function StaffTable({
                               ) : member.status === 'suspended' ? (
                                 <button
                                   onClick={() => handleStatusAction(member, 'activate')}
-                                  className="px-2 py-1 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded transition-colors whitespace-nowrap"
+                                  className="px-3 py-1.5 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-green-500/30"
                                   title="Activate staff member"
                                 >
                                   Activate

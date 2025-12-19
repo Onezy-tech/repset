@@ -1,6 +1,6 @@
-import { useEffect, useRef, useCallback, useState } from "react";
-import { io, Socket } from "socket.io-client";
-import { SupportMessage } from "@/types/simple-support";
+import { SimpleSupportMessageType, SupportMessage } from "@/types/simple-support";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Socket, io } from "socket.io-client";
 
 interface UseSimpleChatWebSocketProps {
   ticketId: string;
@@ -72,10 +72,10 @@ export function useSimpleChatWebSocket({
   const connect = useCallback(() => {
     if (socketRef.current?.connected) return;
 
-    setConnectionState(prev => ({ 
-      ...prev, 
-      isConnecting: true, 
-      error: null 
+    setConnectionState(prev => ({
+      ...prev,
+      isConnecting: true,
+      error: null
     }));
 
     try {
@@ -111,43 +111,43 @@ export function useSimpleChatWebSocket({
             isSupport: isSupport,
           });
         } else {
-          setConnectionState(prev => ({ 
-            ...prev, 
+          setConnectionState(prev => ({
+            ...prev,
             isConnecting: false,
-            error: data.error || "Authentication failed" 
+            error: data.error || "Authentication failed"
           }));
         }
       });
 
-      socket.on("joined-ticket", (data: { 
+      socket.on("joined-ticket", (data: {
         ticketId: string;
         activeUsers?: Array<{ userId: string; userName: string; role: string }>;
       }) => {
-        setConnectionState(prev => ({ 
-          ...prev, 
-          isConnected: true, 
-          isConnecting: false, 
+        setConnectionState(prev => ({
+          ...prev,
+          isConnected: true,
+          isConnecting: false,
           error: null,
           activeUsers: data.activeUsers || []
         }));
       });
 
       socket.on("disconnect", () => {
-        setConnectionState(prev => ({ 
-          ...prev, 
-          isConnected: false, 
-          isConnecting: false, 
+        setConnectionState(prev => ({
+          ...prev,
+          isConnected: false,
+          isConnecting: false,
           activeUsers: []
         }));
       });
 
       socket.on("connect_error", (error) => {
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("WebSocket connection error:", error);
-        setConnectionState(prev => ({ 
-          ...prev, 
-          isConnected: false, 
-          isConnecting: false, 
-          error: error.message 
+        setConnectionState(prev => ({
+          ...prev,
+          isConnected: false,
+          isConnecting: false,
+          error: error.message
         }));
       });
 
@@ -170,7 +170,7 @@ export function useSimpleChatWebSocket({
           content: data.content,
           ticketId: data.ticketId,
           senderId: data.senderId,
-          messageType: data.messageType === "SYSTEM" ? "SYSTEM" : "USER",
+          messageType: data.messageType === "SYSTEM" ? SimpleSupportMessageType.SYSTEM : SimpleSupportMessageType.USER,
           createdAt: data.createdAt,
           sender: {
             id: data.senderId,
@@ -193,14 +193,14 @@ export function useSimpleChatWebSocket({
         updatedAt: string;
       }) => {
         onStatusChange(data.status);
-        
+
         // Show a system message about status change
         const systemMessage: SupportMessage = {
           id: `system-status-${Date.now()}`,
           content: `Ticket status changed to ${data.status}`,
           ticketId: data.ticketId,
           senderId: data.updatedBy,
-          messageType: "SYSTEM",
+          messageType: SimpleSupportMessageType.SYSTEM,
           createdAt: data.updatedAt,
           sender: {
             id: data.updatedBy,
@@ -210,13 +210,13 @@ export function useSimpleChatWebSocket({
             role: data.updatedByRole,
           },
         };
-        
+
         onNewMessage(systemMessage);
       });
 
       // User presence events
-      socket.on("user-joined", (data: { 
-        userId: string; 
+      socket.on("user-joined", (data: {
+        userId: string;
         userName: string;
         userRole: string;
         gymId?: string;
@@ -224,7 +224,7 @@ export function useSimpleChatWebSocket({
       }) => {
         if (data.userId !== currentUserId) {
           console.log(`${data.userName} joined the chat`);
-          
+
           setConnectionState(prev => ({
             ...prev,
             activeUsers: [
@@ -232,34 +232,34 @@ export function useSimpleChatWebSocket({
               { userId: data.userId, userName: data.userName, role: data.userRole }
             ]
           }));
-          
+
           onUserJoined?.(data.userId, data.userName, data.userRole);
         }
       });
 
-      socket.on("user-left", (data: { 
-        userId: string; 
+      socket.on("user-left", (data: {
+        userId: string;
         userName: string;
         userRole: string;
         ticketId: string;
       }) => {
         if (data.userId !== currentUserId) {
           console.log(`${data.userName} left the chat`);
-          
+
           setConnectionState(prev => ({
             ...prev,
             activeUsers: prev.activeUsers.filter(u => u.userId !== data.userId)
           }));
-          
+
           onUserLeft?.(data.userId, data.userName);
         }
       });
 
       // Typing indicators
-      socket.on("user-typing", (data: { 
-        userId: string; 
+      socket.on("user-typing", (data: {
+        userId: string;
         userName: string;
-        ticketId: string; 
+        ticketId: string;
         isTyping: boolean;
       }) => {
         // Don't show typing indicator for ourselves
@@ -276,11 +276,11 @@ export function useSimpleChatWebSocket({
 
     } catch (error) {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to initialize WebSocket:", error);
-      setConnectionState(prev => ({ 
-        ...prev, 
-        isConnected: false, 
-        isConnecting: false, 
-        error: "Connection failed" 
+      setConnectionState(prev => ({
+        ...prev,
+        isConnected: false,
+        isConnecting: false,
+        error: "Connection failed"
       }));
     }
   }, [ticketId, currentUserId, currentUserName, currentUserRole, gymId, dashboardContext, isSupport, onNewMessage, onStatusChange, onUserJoined, onUserLeft, onTyping]);
@@ -288,7 +288,7 @@ export function useSimpleChatWebSocket({
   // Disconnect from WebSocket
   const disconnect = useCallback(() => {
     if (socketRef.current) {
-      socketRef.current.emit("leave-ticket", { 
+      socketRef.current.emit("leave-ticket", {
         ticketId,
         userId: currentUserId,
         userName: currentUserName,
@@ -297,10 +297,10 @@ export function useSimpleChatWebSocket({
       socketRef.current.disconnect();
       socketRef.current = null;
     }
-    setConnectionState(prev => ({ 
-      ...prev, 
-      isConnected: false, 
-      isConnecting: false, 
+    setConnectionState(prev => ({
+      ...prev,
+      isConnected: false,
+      isConnecting: false,
       error: null,
       activeUsers: []
     }));
@@ -350,7 +350,7 @@ export function useSimpleChatWebSocket({
   const sendTypingStart = useCallback(() => {
     if (!socketRef.current?.connected) return;
 
-    socketRef.current.emit("typing-start", { 
+    socketRef.current.emit("typing-start", {
       ticketId,
       userId: currentUserId,
       userName: currentUserName
@@ -368,7 +368,7 @@ export function useSimpleChatWebSocket({
   const sendTypingStop = useCallback(() => {
     if (!socketRef.current?.connected) return;
 
-    socketRef.current.emit("typing-stop", { 
+    socketRef.current.emit("typing-stop", {
       ticketId,
       userId: currentUserId,
       userName: currentUserName

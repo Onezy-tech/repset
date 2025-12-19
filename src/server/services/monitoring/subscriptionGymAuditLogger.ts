@@ -6,7 +6,7 @@
  * payment processing, and provides metrics for dashboard monitoring.
  */
 
-import { GymStatus, PrismaClient, SubscriptionStatus, TrialStatus } from "@prisma/client";
+import {  GymStatus, PrismaClient, SubscriptionStatus, TrialStatus  } from "@/lib/prisma/generated/client";
 import { logger } from "../../../lib/logger";
 import { SecurityAuditor } from "../security/securityAuditor";
 import { InfrastructureAlert, getInfrastructureMonitor } from "./infrastructureMonitor";

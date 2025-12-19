@@ -3,7 +3,7 @@
  * Handles saved payment method management with Razorpay integration
  */
 
-import { PaymentMethodType, PrismaClient } from "@prisma/client";
+import {  PaymentMethodType, PrismaClient  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { logger } from "../../../lib/logger";
 import { RazorpayService } from "../../../lib/services/razorpay";

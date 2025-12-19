@@ -6,7 +6,6 @@ import PaymentsEmptyState from "@/components/ui/error-states/PaymentsEmptyState"
 import PaymentRowSkeleton from "@/components/ui/skeletons/PaymentRowSkeleton";
 import StatCardSkeleton from "@/components/ui/skeletons/StatCardSkeleton";
 import { ToastContainer } from "@/components/ui/toast";
-import { useGymCacheInvalidation } from "@/hooks/useGymCacheInvalidation";
 import {
   PaymentFilters,
   useGymPayments,
@@ -15,11 +14,10 @@ import {
 } from "@/hooks/useGymPayments";
 import { usePaymentRealTimeUpdates } from "@/hooks/usePaymentRealTimeUpdates";
 import { useToast } from "@/hooks/useToast";
-import { PaymentStatus } from "@prisma/client";
+import { PaymentStatus } from "@/types/types";
 import { motion } from "framer-motion";
 import { useState } from "react";
 
-/* Small UI helpers */
 const Chip = ({
   className = "",
   children,
@@ -112,13 +110,11 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
   } = useGymPaymentStats(gymId, 30);
 
   const processRefundMutation = useProcessRefund(gymId);
-  const { invalidatePaymentData } = useGymCacheInvalidation();
 
-  // Set up real-time updates for payment data
-  const { refetchNow, forceRefetch } = usePaymentRealTimeUpdates({
+  const { forceRefetch } = usePaymentRealTimeUpdates({
     gymId,
     enabled: true,
-    refetchInterval: 2 * 60 * 1000, // 2 minutes
+    refetchInterval: 2 * 60 * 1000,
   });
 
   // Toast notifications
@@ -226,21 +222,19 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
         reason: "Admin refund",
       });
       closeRefundDialog();
-      // Force an immediate refetch to ensure we have the latest data
       forceRefetch();
-      // Show success toast
       success(
         "Refund Processed",
         `Successfully refunded ${formatAmount(refundDialog.amount)} to ${refundDialog.memberName}`
       );
     } catch (err) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Refund failed:', err);
-      // Show error toast
+      if (process.env.NODE_ENV === "development") {
+        console.error("Refund failed:", err);
+      }
       error(
         "Refund Failed",
         "There was an error processing the refund. Please try again."
       );
-      // Error handling is done in the mutation, dialog will stay open to show error state
     }
   };
 
@@ -264,7 +258,7 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
     >
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center space-x-6">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
             <i className="ri-wallet-3-line" />
           </div>
@@ -287,10 +281,6 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
               )}
             </div>
           </div>
-        </div>
-
-        {/* Toolbar — turns into a clean grid on narrow screens */}
-        <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:w-auto lg:auto-cols-max lg:grid-flow-col">
           <div className="relative">
             <input
               aria-label="Search payments"
@@ -301,6 +291,10 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
             />
             <i className="ri-search-line pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
           </div>
+        </div>
+
+        {/* Toolbar — turns into a clean grid on narrow screens */}
+        <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:w-auto lg:auto-cols-max lg:grid-flow-col">
           <div className="flex gap-2">
             <select
               value={filterStatus}
@@ -495,12 +489,12 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
                     <div className="text-xs text-gray-400">Amount</div>
                     <div
                       className={`text-lg font-extrabold ${p.status === "CAPTURED"
-                          ? "text-green-400"
-                          : p.status === "REFUNDED"
-                            ? "text-purple-300"
-                            : p.status === "FAILED"
-                              ? "text-red-400"
-                              : "text-yellow-300"
+                        ? "text-green-400"
+                        : p.status === "REFUNDED"
+                          ? "text-purple-300"
+                          : p.status === "FAILED"
+                            ? "text-red-400"
+                            : "text-yellow-300"
                         }`}
                     >
                       {formatAmount(p.amount)}
@@ -574,7 +568,7 @@ export default function GymPayments({ gymId }: GymPaymentsProps) {
         confirmText="Process Refund"
         cancelText="Cancel"
         confirmVariant="danger"
-        isLoading={processRefundMutation.isLoading}
+        isLoading={processRefundMutation.isPending}
       />
 
       {/* Toast Notifications */}

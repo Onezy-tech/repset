@@ -1,6 +1,6 @@
 import { api } from '@/trpc/provider';
 import { useDebouncedSearch } from './useDebouncedSearch';
-import { GymRole } from '@prisma/client';
+import {  GymRole  } from "@/lib/prisma/generated/client";
 import { useEffect, useRef } from 'react';
 
 export interface StaffFilters {

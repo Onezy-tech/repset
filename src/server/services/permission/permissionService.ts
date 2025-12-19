@@ -1,4 +1,4 @@
-﻿import { prisma } from "../../../db";
+import { prisma } from "../../../db";
 import { ErrorCode, SecurityError } from "../../../lib/errors";
 import {
     GymRole,

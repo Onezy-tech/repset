@@ -1,8 +1,8 @@
 
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface BulkActionsBarProps {
   selectedCount: number;
@@ -91,31 +91,31 @@ export default function BulkActionsBar({ selectedCount, onBulkAction, onClear }:
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -20 }}
-        className="bg-gradient-to-r from-red-500/10 to-red-600/10 backdrop-blur-xl border border-red-500/20 rounded-2xl p-4 sticky top-0 z-20"
+        className="bg-gradient-to-r from-red-500/10 to-red-600/10 backdrop-blur-xl border border-red-500/30 rounded-xl p-5 shadow-xl"
       >
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           {/* Selection Info */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-red-500/20 rounded-lg flex items-center justify-center">
-                <i className="ri-checkbox-multiple-line text-red-400"></i>
+              <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center border border-red-500/30">
+                <i className="ri-checkbox-multiple-line text-red-400 text-xl"></i>
               </div>
               <div>
-                <div className="text-white font-semibold">
-                  {selectedCount} staff member{selectedCount !== 1 ? 's' : ''} selected
+                <div className="text-white font-bold text-lg">
+                  {selectedCount} Selected
                 </div>
-                <div className="text-gray-400 text-sm">Choose an action to apply to all selected</div>
+                <div className="text-gray-400 text-sm">Choose an action to apply</div>
               </div>
             </div>
-            
+
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={onClear}
-              className="p-2 hover:bg-gray-800/50 text-gray-400 hover:text-white rounded-lg transition-all duration-200"
+              className="p-2.5 hover:bg-gray-800/50 text-gray-400 hover:text-white rounded-lg transition-all duration-200 border border-transparent hover:border-gray-700"
               title="Clear selection"
             >
-              <i className="ri-close-line text-lg"></i>
+              <i className="ri-close-line text-xl"></i>
             </motion.button>
           </div>
 
@@ -126,14 +126,14 @@ export default function BulkActionsBar({ selectedCount, onBulkAction, onClear }:
                 key={action.id}
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.1 * index }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                transition={{ delay: 0.05 * index }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => handleAction(action.id)}
-                className={`px-3 py-2 rounded-lg border transition-all duration-200 text-sm whitespace-nowrap ${getActionColors(action.color)}`}
+                className={`px-4 py-2.5 rounded-lg border transition-all duration-200 text-sm whitespace-nowrap font-medium ${getActionColors(action.color)}`}
                 title={action.description}
               >
-                <i className={`${action.icon} mr-1.5`}></i>
+                <i className={`${action.icon} mr-2`}></i>
                 {action.label}
               </motion.button>
             ))}
@@ -141,25 +141,26 @@ export default function BulkActionsBar({ selectedCount, onBulkAction, onClear }:
         </div>
 
         {/* Quick Stats */}
-        <div className="mt-4 pt-4 border-t border-red-500/20">
+        <div className="mt-5 pt-5 border-t border-red-500/20">
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <div className="flex items-center gap-2 text-gray-400">
-              <i className="ri-information-line"></i>
-              <span>Bulk actions will be applied to all {selectedCount} selected staff members</span>
+              <i className="ri-information-line text-base"></i>
+              <span>Actions will be applied to all {selectedCount} selected staff member{selectedCount !== 1 ? 's' : ''}</span>
             </div>
-            <div className="flex items-center gap-4">
-              <span className="text-gray-500">•</span>
+            <div className="flex items-center gap-3 ml-auto">
               <button
                 onClick={() => onBulkAction('select_all_active')}
-                className="text-blue-400 hover:text-blue-300 transition-colors"
+                className="text-blue-400 hover:text-blue-300 transition-colors font-medium"
               >
+                <i className="ri-user-check-line mr-1"></i>
                 Select all active
               </button>
-              <span className="text-gray-500">•</span>
+              <span className="text-gray-600">|</span>
               <button
                 onClick={() => onBulkAction('select_all_pending')}
-                className="text-yellow-400 hover:text-yellow-300 transition-colors"
+                className="text-yellow-400 hover:text-yellow-300 transition-colors font-medium"
               >
+                <i className="ri-user-add-line mr-1"></i>
                 Select all pending
               </button>
             </div>
@@ -192,7 +193,7 @@ export default function BulkActionsBar({ selectedCount, onBulkAction, onClear }:
                   Bulk {showConfirm === 'suspend' ? 'Suspend' : 'Activate'} Staff
                 </h3>
                 <p className="text-gray-400 mb-6">
-                  Are you sure you want to {showConfirm} {selectedCount} staff member{selectedCount !== 1 ? 's' : ''}? 
+                  Are you sure you want to {showConfirm} {selectedCount} staff member{selectedCount !== 1 ? 's' : ''}?
                   This will {showConfirm === 'suspend' ? 'revoke their access' : 'restore their access'} to the system.
                 </p>
                 <div className="flex gap-3">
@@ -204,11 +205,10 @@ export default function BulkActionsBar({ selectedCount, onBulkAction, onClear }:
                   </button>
                   <button
                     onClick={confirmAction}
-                    className={`flex-1 px-4 py-2 rounded-lg transition-colors ${
-                      showConfirm === 'suspend'
+                    className={`flex-1 px-4 py-2 rounded-lg transition-colors ${showConfirm === 'suspend'
                         ? 'bg-orange-500 hover:bg-orange-600 text-white'
                         : 'bg-green-500 hover:bg-green-600 text-white'
-                    }`}
+                      }`}
                   >
                     {showConfirm === 'suspend' ? 'Suspend All' : 'Activate All'}
                   </button>

@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { PaymentStatus } from "@prisma/client";
+import {  PaymentStatus  } from "@/lib/prisma/generated/client";
 
 export interface PaymentFilters {
   status?: PaymentStatus[];

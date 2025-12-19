@@ -1,4 +1,6 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
+import { PrismaClient } from "../lib/prisma/generated/client";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -8,15 +10,19 @@ const globalForPrisma = globalThis as unknown as {
  * Initialize Prisma Client with enhanced query logging for performance monitoring
  */
 const createPrismaClient = () => {
+  // Create PostgreSQL connection pool
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+  });
+
+  // Create Prisma adapter
+  const adapter = new PrismaPg(pool);
+
   const client = new PrismaClient({
+    adapter,
     log: process.env.NODE_ENV === "development"
       ? ["query", "error", "warn"]
       : ["error"],
-    datasources: {
-      db: {
-        url: process.env.DATABASE_URL,
-      },
-    },
   });
 
   // Enhanced SQL query performance monitoring using Prisma extensions (only in development)

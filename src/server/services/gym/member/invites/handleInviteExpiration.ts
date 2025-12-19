@@ -1,6 +1,6 @@
 import { ServiceContext } from "@/server/types/serviceContext";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
-import { InviteStatus } from "@prisma/client";
+import {  InviteStatus  } from "@/lib/prisma/generated/client";
 
 export interface InviteExpirationResult {
   expiredInvites: number;

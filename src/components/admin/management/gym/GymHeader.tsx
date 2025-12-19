@@ -1,6 +1,6 @@
 "use client";
 
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/types";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";

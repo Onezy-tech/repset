@@ -1,6 +1,6 @@
 'use client';
 
-import { InvoiceStatus, PaymentStatus, PlanScope } from '@prisma/client';
+import { InvoiceStatus, PaymentStatus, PlanScope } from "@/types/types";
 import { format } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
@@ -91,19 +91,20 @@ export default function PaymentHistory() {
 
     const getStatusColor = (status: PaymentStatus | InvoiceStatus) => {
         switch (status) {
-            case 'CAPTURED':
-            case 'PAID':
+            case PaymentStatus.CAPTURED:
+            case InvoiceStatus.PAID:
                 return 'text-green-400 bg-green-400/10 border-green-400/20';
-            case 'PENDING':
-            case 'GENERATED':
+            case PaymentStatus.PENDING:
+            case InvoiceStatus.GENERATED:
                 return 'text-yellow-400 bg-yellow-400/10 border-yellow-400/20';
-            case 'AUTHORIZED':
+            case PaymentStatus.AUTHORIZED:
                 return 'text-blue-400 bg-blue-400/10 border-blue-400/20';
-            case 'FAILED':
+            case PaymentStatus.FAILED:
                 return 'text-red-400 bg-red-400/10 border-red-400/20';
-            case 'REFUNDED':
+            case PaymentStatus.REFUNDED:
+            case InvoiceStatus.REFUNDED:
                 return 'text-purple-400 bg-purple-400/10 border-purple-400/20';
-            case 'SENT':
+            case InvoiceStatus.SENT:
                 return 'text-cyan-400 bg-cyan-400/10 border-cyan-400/20';
             default:
                 return 'text-gray-400 bg-gray-400/10 border-gray-400/20';
@@ -112,19 +113,20 @@ export default function PaymentHistory() {
 
     const getStatusIcon = (status: PaymentStatus | InvoiceStatus) => {
         switch (status) {
-            case 'CAPTURED':
-            case 'PAID':
+            case PaymentStatus.CAPTURED:
+            case InvoiceStatus.PAID:
                 return 'ri-check-line';
-            case 'PENDING':
-            case 'GENERATED':
+            case PaymentStatus.PENDING:
+            case InvoiceStatus.GENERATED:
                 return 'ri-time-line';
-            case 'AUTHORIZED':
+            case PaymentStatus.AUTHORIZED:
                 return 'ri-shield-check-line';
-            case 'FAILED':
+            case PaymentStatus.FAILED:
                 return 'ri-close-line';
-            case 'REFUNDED':
+            case PaymentStatus.REFUNDED:
+            case InvoiceStatus.REFUNDED:
                 return 'ri-refund-line';
-            case 'SENT':
+            case InvoiceStatus.SENT:
                 return 'ri-mail-send-line';
             default:
                 return 'ri-question-line';
@@ -615,7 +617,7 @@ export default function PaymentHistory() {
                                                         >
                                                             <i className="ri-download-line"></i>
                                                         </button>
-                                                        {invoice.status === 'GENERATED' && (
+                                                        {invoice.status === InvoiceStatus.GENERATED && (
                                                             <button
                                                                 onClick={() => handleResendInvoiceEmail(invoice.id)}
                                                                 disabled={resendEmailMutation.isLoading}
@@ -738,8 +740,8 @@ export default function PaymentHistory() {
                                             <label className="block text-sm font-medium text-gray-400 mb-1">
                                                 Status
                                             </label>
-                                            <div className={`inline-flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(paymentDetailsData.data.status)}`}>
-                                                <i className={`${getStatusIcon(paymentDetailsData.data.status)} text-xs`}></i>
+                                            <div className={`inline-flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(paymentDetailsData.data.status as PaymentStatus | InvoiceStatus)}`}>
+                                                <i className={`${getStatusIcon(paymentDetailsData.data.status as PaymentStatus | InvoiceStatus)} text-xs`}></i>
                                                 <span>{paymentDetailsData.data.status}</span>
                                             </div>
                                         </div>

@@ -1,6 +1,7 @@
-import { PermissionLevel, PrismaClient } from '@prisma/client'
+import { PermissionLevel } from "@/lib/prisma/generated/client";
+import { db } from "@/server/db";
 
-const prisma = new PrismaClient()
+const prisma = db
 
 async function validateAndFixPlanFeatures() {
     try {
@@ -143,5 +144,5 @@ if (require.main === module) {
         })
 }
 
-export { validateAndFixPlanFeatures }
+export { validateAndFixPlanFeatures };
 

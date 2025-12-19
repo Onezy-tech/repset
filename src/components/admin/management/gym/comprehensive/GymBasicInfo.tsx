@@ -64,23 +64,30 @@ const TIMEZONES = [
   "Australia/Sydney",
 ];
 
-const labelCls = "text-[13px] font-medium text-muted-foreground tracking-wide";
-const valueCls =
-  "text-[15px] leading-relaxed text-slate-100 break-words selection:bg-red-500/20";
-const fieldShell =
-  "rounded-xl border border-white/5 bg-white/5 backdrop-blur-sm p-3.5";
+const labelCls = "text-sm font-medium text-muted-foreground mb-2 block";
+const valueCls = "text-sm text-foreground break-words";
+const fieldShell = "space-y-2";
 
-const InfoRow: React.FC<{
-  icon: React.ReactNode;
+const InfoField: React.FC<{
+  icon?: React.ReactNode;
   label: string;
   value: React.ReactNode;
-}> = ({ icon, label, value }) => (
-  <div className="space-y-1.5">
-    <div className="flex items-center gap-2">
-      {icon}
-      <span className={labelCls}>{label}</span>
-      <div className={valueCls}>{value}</div>
-    </div>
+  isEditing?: boolean;
+  editComponent?: React.ReactNode;
+}> = ({ icon, label, value, isEditing, editComponent }) => (
+  <div className={fieldShell}>
+    <Label className={labelCls}>
+      {icon && <span className="inline-flex items-center gap-2">
+        {icon}
+        {label}
+      </span>}
+      {!icon && label}
+    </Label>
+    {isEditing ? editComponent : (
+      <div className={valueCls}>
+        {value}
+      </div>
+    )}
   </div>
 );
 
@@ -240,225 +247,192 @@ const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded, showComple
         </CardHeader>
 
         {/* Content */}
-        <CardContent className="space-y-8 pb-7">
+        <CardContent className="space-y-6">
           {/* Row 1: Name & Phone */}
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className={fieldShell}>
-              <Label htmlFor="name" className={labelCls}>
-                Gym Name
-              </Label>
-              {isEditing ? (
+          <div className="grid gap-6 md:grid-cols-2">
+            <InfoField
+              label="Gym Name"
+              value={gym.name || <span className="text-muted-foreground">Not provided</span>}
+              isEditing={isEditing}
+              editComponent={
                 <Input
-                  id="name"
                   placeholder="Enter gym name"
                   value={formData.name}
                   onChange={(e) => handleInput("name", e.target.value)}
-                  className="mt-2"
                 />
-              ) : (
-                <div className={valueCls}>{gym.name}</div>
-              )}
-            </div>
+              }
+            />
 
-            <div className={fieldShell}>
-              <span className={labelCls}>Phone</span>
-              {isEditing ? (
+            <InfoField
+              icon={<Phone className="h-4 w-4" />}
+              label="Phone"
+              value={
+                gym.phone ? (
+                  <a
+                    href={`tel:${gym.phone}`}
+                    className="text-blue-400 hover:underline"
+                  >
+                    {gym.phone}
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">Not provided</span>
+                )
+              }
+              isEditing={isEditing}
+              editComponent={
                 <Input
                   placeholder="Enter phone number"
                   value={formData.phone}
                   onChange={(e) => handleInput("phone", e.target.value)}
-                  className="mt-2"
                 />
-              ) : (
-                <div className="mt-1.5">
-                  <InfoRow
-                    icon={<Phone className="h-4 w-4 text-muted-foreground" />}
-                    label=""
-                    value={
-                      gym.phone ? (
-                        <a
-                          href={`tel:${gym.phone}`}
-                          className="hover:underline"
-                        >
-                          {gym.phone}
-                        </a>
-                      ) : (
-                        <span className="text-muted-foreground">
-                          Not provided
-                        </span>
-                      )
-                    }
-                  />
-                </div>
-              )}
-            </div>
+              }
+            />
           </div>
 
-          {/* Row 2: Description (full width) */}
-          <div className={fieldShell}>
-            <Label htmlFor="description" className={labelCls}>
-              Description
-            </Label>
-            {isEditing ? (
-              <Textarea
-                id="description"
-                rows={4}
-                placeholder="Tell members what makes your gym special"
-                value={formData.description}
-                onChange={(e) => handleInput("description", e.target.value)}
-                className="mt-2"
-              />
-            ) : (
-              <p
-                className={`${valueCls} mt-1.5 ${expanded ? "" : "line-clamp-4"
-                  }`}
-              >
-                {gym.description || (
-                  <span className="text-muted-foreground">
-                    No description provided
-                  </span>
-                )}
-              </p>
-            )}
-          </div>
-
-          {/* Row 3: Address (full width) */}
-          <div className={fieldShell}>
-            <Label htmlFor="address" className={labelCls}>
-              Address
-            </Label>
-            {isEditing ? (
-              <Textarea
-                id="address"
-                rows={3}
-                placeholder="Enter street, city, state, etc."
-                value={formData.address}
-                onChange={(e) => handleInput("address", e.target.value)}
-                className="mt-2"
-              />
-            ) : (
-              <div className="mt-1.5 flex items-start gap-2">
-                <MapPin className="mt-1 h-4 w-4 text-muted-foreground" />
-                <address className={`${valueCls} not-italic`}>
-                  {gym.address || (
-                    <span className="text-muted-foreground">
-                      Not provided
-                    </span>
-                  )}
-                </address>
-              </div>
-            )}
-          </div>
-
-          {/* Row 4: Email & Website */}
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className={fieldShell}>
-              <span className={labelCls}>Email</span>
-              {isEditing ? (
+          {/* Row 2: Email & Website */}
+          <div className="grid gap-6 md:grid-cols-2">
+            <InfoField
+              icon={<Mail className="h-4 w-4" />}
+              label="Email"
+              value={
+                gym.email ? (
+                  <a
+                    href={`mailto:${gym.email}`}
+                    className="text-blue-400 hover:underline truncate block"
+                    title={gym.email}
+                  >
+                    {gym.email}
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">Not provided</span>
+                )
+              }
+              isEditing={isEditing}
+              editComponent={
                 <Input
                   type="email"
                   placeholder="Enter email address"
                   value={formData.email}
                   onChange={(e) => handleInput("email", e.target.value)}
-                  className="mt-2"
                 />
-              ) : (
-                <div className="mt-1.5 flex items-center gap-2 min-w-0">
-                  <Mail className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                  {gym.email ? (
-                    <a
-                      href={`mailto:${gym.email}`}
-                      className={`${valueCls} hover:underline break-all min-w-0 flex-1`}
-                      title={gym.email}
-                    >
-                      {gym.email}
-                    </a>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">
-                      Not provided
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
+              }
+            />
 
-            <div className={fieldShell}>
-              <span className={labelCls}>Website</span>
-              {isEditing ? (
+            <InfoField
+              icon={<Globe className="h-4 w-4" />}
+              label="Website"
+              value={
+                gym.website ? (
+                  <a
+                    href={
+                      /^https?:\/\//i.test(gym.website)
+                        ? gym.website
+                        : `https://${gym.website}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-400 hover:underline truncate block"
+                    title={gym.website}
+                  >
+                    {gym.website}
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">Not provided</span>
+                )
+              }
+              isEditing={isEditing}
+              editComponent={
                 <Input
                   placeholder="https://example.com"
                   value={formData.website}
                   onChange={(e) => handleInput("website", e.target.value)}
-                  className="mt-2"
                 />
-              ) : (
-                <div className="mt-1.5 flex items-center gap-2 min-w-0">
-                  <Globe className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                  {gym.website ? (
-                    <a
-                      href={
-                        /^https?:\/\//i.test(gym.website)
-                          ? gym.website
-                          : `https://${gym.website}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`${valueCls} hover:underline break-all min-w-0 flex-1`}
-                      title={gym.website}
-                    >
-                      {gym.website}
-                    </a>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">
-                      Not provided
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
+              }
+            />
           </div>
 
-          {/* Row 5: Timezone + Status (when expanded) */}
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className={fieldShell}>
-              <span className={labelCls}>Timezone</span>
-              {isEditing ? (
-                <div className="mt-2">
-                  <Select
-                    value={formData.timezone}
-                    onValueChange={(v) => handleInput("timezone", v)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select timezone" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TIMEZONES.map((tz) => (
-                        <SelectItem key={tz} value={tz}>
-                          {tz}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+          {/* Row 3: Description */}
+          <InfoField
+            label="Description"
+            value={
+              gym.description ? (
+                <p className={expanded ? "" : "line-clamp-3"}>
+                  {gym.description}
+                </p>
               ) : (
-                <div className="mt-1.5 flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  <span className={valueCls}>{gym.timezone}</span>
-                </div>
-              )}
-            </div>
+                <span className="text-muted-foreground">No description provided</span>
+              )
+            }
+            isEditing={isEditing}
+            editComponent={
+              <Textarea
+                rows={4}
+                placeholder="Tell members what makes your gym special"
+                value={formData.description}
+                onChange={(e) => handleInput("description", e.target.value)}
+              />
+            }
+          />
+
+          {/* Row 4: Address */}
+          <InfoField
+            icon={<MapPin className="h-4 w-4" />}
+            label="Address"
+            value={
+              gym.address ? (
+                <address className="not-italic">
+                  {gym.address}
+                </address>
+              ) : (
+                <span className="text-muted-foreground">Not provided</span>
+              )
+            }
+            isEditing={isEditing}
+            editComponent={
+              <Textarea
+                rows={3}
+                placeholder="Enter street, city, state, etc."
+                value={formData.address}
+                onChange={(e) => handleInput("address", e.target.value)}
+              />
+            }
+          />
+
+          {/* Row 5: Timezone & Status */}
+          <div className="grid gap-6 md:grid-cols-2">
+            <InfoField
+              icon={<Clock className="h-4 w-4" />}
+              label="Timezone"
+              value={gym.timezone || <span className="text-muted-foreground">Not set</span>}
+              isEditing={isEditing}
+              editComponent={
+                <Select
+                  value={formData.timezone}
+                  onValueChange={(v) => handleInput("timezone", v)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select timezone" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TIMEZONES.map((tz) => (
+                      <SelectItem key={tz} value={tz}>
+                        {tz}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              }
+            />
 
             {expanded && (
               <div className={fieldShell}>
-                <span className={labelCls}>Status</span>
-                <div className="mt-1.5">
-                  <Badge
-                    variant={gym.status === "ACTIVE" ? "default" : "secondary"}
-                    className="px-2.5 py-1 text-xs"
-                  >
-                    {gym.status}
-                  </Badge>
-                </div>
+                <Label className={labelCls}>Status</Label>
+                <Badge
+                  variant={gym.status === "ACTIVE" ? "default" : "secondary"}
+                  className="w-fit"
+                >
+                  {gym.status}
+                </Badge>
               </div>
             )}
           </div>
@@ -467,20 +441,20 @@ const GymBasicInfo: React.FC<GymBasicInfoProps> = ({ gymId, expanded, showComple
           {expanded && (
             <motion.div
               variants={fadeVariants}
-              className="text-xs text-muted-foreground"
+              className="pt-4 border-t border-border"
             >
-              <div className="mt-2 flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                 <span>
                   Created:{" "}
-                  <strong className="font-medium text-slate-200">
+                  <span className="font-medium text-foreground">
                     {new Date(gym.createdAt).toLocaleDateString()}
-                  </strong>
+                  </span>
                 </span>
                 <span>
                   Updated:{" "}
-                  <strong className="font-medium text-slate-200">
+                  <span className="font-medium text-foreground">
                     {new Date(gym.updatedAt).toLocaleDateString()}
-                  </strong>
+                  </span>
                 </span>
               </div>
             </motion.div>

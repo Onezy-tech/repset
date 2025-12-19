@@ -1,4 +1,4 @@
-import type { PrismaClient, SecurityAuditResult, SecurityAuditSeverity } from "@prisma/client";
+import type {  PrismaClient, SecurityAuditResult, SecurityAuditSeverity  } from "@/lib/prisma/generated/client";
 import type {
     SecurityAuditor as ISecurityAuditor,
     SecurityAuditEvent,

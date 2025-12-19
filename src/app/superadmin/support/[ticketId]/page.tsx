@@ -81,7 +81,7 @@ export default function SuperAdminTicketDetailPage() {
 
   return (
     <TicketDetailPage
-      ticket={ticketData.ticket}
+      ticket={ticketData.ticket as any}
       currentUserId={ticketData.currentUserId}
       currentUserName={user.fullName || user.firstName || 'Support'}
       currentUserRole="SUPERADMIN"

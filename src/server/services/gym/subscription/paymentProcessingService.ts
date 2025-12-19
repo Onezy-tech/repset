@@ -1,5 +1,5 @@
 import { ServiceContext } from "@/server/types/serviceContext";
-import { AuditAction, DiscountType, PaymentStatus, PaymentType, PrismaClient } from "@prisma/client";
+import {  AuditAction, DiscountType, PaymentStatus, PaymentType, PrismaClient  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 
 export interface RecordPaymentInput {

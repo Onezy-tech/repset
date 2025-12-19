@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma } from "@/lib/prisma/generated/client";
 import { TRPCError } from '@trpc/server';
 import { NextResponse } from 'next/server';
 import { enhancedLogError, errorLogger } from '.';

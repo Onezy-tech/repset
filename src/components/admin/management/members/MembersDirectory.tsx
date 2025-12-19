@@ -739,195 +739,197 @@ export default function MembersDirectory({
         </AnimatePresence>
 
         {/* Content Container */}
-        <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl overflow-hidden">
-          <AnimatePresence mode="wait">
-            {/* Table View */}
-            {viewMode === 'table' && (
-              <motion.div
-                key="table"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
-              >
-                {/* Desktop Table */}
-                <div className="hidden lg:block">
-                  {/* Fixed container to prevent overlap with filters */}
-                  <div className="relative">
-                    {/* Scrollable table container with proper height constraints */}
-                    <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-400px)] min-h-[400px]">
-                      <table className="w-full">
-                        {/* Sticky header */}
-                        <thead className="bg-gray-800/80 backdrop-blur-sm border-b border-gray-800/50 sticky top-0 z-10">
-                          <tr>
-                            <th className="px-6 py-4 text-left">
-                              <input
-                                type="checkbox"
-                                checked={selectedMembers.length === filteredMembers.length && filteredMembers.length > 0}
-                                onChange={handleSelectAll}
-                                className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 text-red-500"
-                              />
-                            </th>
-                            <th className="px-6 py-4 text-left">
-                              <button
-                                onClick={() => handleSort('name')}
-                                className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
-                              >
-                                Member
-                                {sortBy === 'name' && (
-                                  <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                                )}
-                              </button>
-                            </th>
-                            <th className="px-6 py-4 text-left">
-                              <button
-                                onClick={() => handleSort('plan')}
-                                className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
-                              >
-                                Plan
-                                {sortBy === 'plan' && (
-                                  <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                                )}
-                              </button>
-                            </th>
-                            <th className="px-6 py-4 text-left">
-                              <button
-                                onClick={() => handleSort('status')}
-                                className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
-                              >
-                                Subscription Status
-                                {sortBy === 'status' && (
-                                  <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                                )}
-                              </button>
-                            </th>
-                            <th className="px-6 py-4 text-left">
-                              <button
-                                onClick={() => handleSort('outstandingAmount')}
-                                className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
-                              >
-                                Outstanding Amount
-                                {sortBy === 'outstandingAmount' && (
-                                  <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                                )}
-                              </button>
-                            </th>
-                            <th className="px-6 py-4 text-left">
-                              <button
-                                onClick={() => handleSort('inviteStatus')}
-                                className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
-                              >
-                                Invite Status
-                                {sortBy === 'inviteStatus' && (
-                                  <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                                )}
-                              </button>
-                            </th>
-                            <th className="px-6 py-4 text-left">
-                              <span className="text-gray-300 font-medium text-sm">Next Billing</span>
-                            </th>
-                            <th className="px-6 py-4 text-left">
-                              <button
-                                onClick={() => handleSort('lastCheckIn')}
-                                className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
-                              >
-                                Last Check-in
-                                {sortBy === 'lastCheckIn' && (
-                                  <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
-                                )}
-                              </button>
-                            </th>
-                            <th className="px-6 py-4 text-left">
-                              <span className="text-gray-300 font-medium text-sm">Classes/Week</span>
-                            </th>
-                            <th className="px-6 py-4 text-left">
-                              <span className="text-gray-300 font-medium text-sm">Actions</span>
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {filteredMembers.map((member, index) => (
-                            <MemberErrorBoundary
-                              key={member.id}
-                              fallback={
-                                <tr className="border-b border-gray-800/30">
-                                  <td colSpan={10} className="px-6 py-4">
-                                    <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-                                      <div className="flex items-center gap-2">
-                                        <i className="ri-error-warning-line text-red-400"></i>
-                                        <span className="text-red-400 text-sm">Error loading member data</span>
+        {filteredMembers.length > 0 && (
+          <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl overflow-hidden">
+            <AnimatePresence mode="wait">
+              {/* Table View */}
+              {viewMode === 'table' && (
+                <motion.div
+                  key="table"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {/* Desktop Table */}
+                  <div className="hidden lg:block">
+                    {/* Fixed container to prevent overlap with filters */}
+                    <div className="relative">
+                      {/* Scrollable table container with proper height constraints */}
+                      <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-400px)] min-h-[400px]">
+                        <table className="w-full">
+                          {/* Sticky header */}
+                          <thead className="bg-gray-800/80 backdrop-blur-sm border-b border-gray-800/50 sticky top-0 z-10">
+                            <tr>
+                              <th className="px-6 py-4 text-left">
+                                <input
+                                  type="checkbox"
+                                  checked={selectedMembers.length === filteredMembers.length && filteredMembers.length > 0}
+                                  onChange={handleSelectAll}
+                                  className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 text-red-500"
+                                />
+                              </th>
+                              <th className="px-6 py-4 text-left">
+                                <button
+                                  onClick={() => handleSort('name')}
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                >
+                                  Member
+                                  {sortBy === 'name' && (
+                                    <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                                  )}
+                                </button>
+                              </th>
+                              <th className="px-6 py-4 text-left">
+                                <button
+                                  onClick={() => handleSort('plan')}
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                >
+                                  Plan
+                                  {sortBy === 'plan' && (
+                                    <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                                  )}
+                                </button>
+                              </th>
+                              <th className="px-6 py-4 text-left">
+                                <button
+                                  onClick={() => handleSort('status')}
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                >
+                                  Subscription Status
+                                  {sortBy === 'status' && (
+                                    <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                                  )}
+                                </button>
+                              </th>
+                              <th className="px-6 py-4 text-left">
+                                <button
+                                  onClick={() => handleSort('outstandingAmount')}
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                >
+                                  Outstanding Amount
+                                  {sortBy === 'outstandingAmount' && (
+                                    <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                                  )}
+                                </button>
+                              </th>
+                              <th className="px-6 py-4 text-left">
+                                <button
+                                  onClick={() => handleSort('inviteStatus')}
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                >
+                                  Invite Status
+                                  {sortBy === 'inviteStatus' && (
+                                    <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                                  )}
+                                </button>
+                              </th>
+                              <th className="px-6 py-4 text-left">
+                                <span className="text-gray-300 font-medium text-sm">Next Billing</span>
+                              </th>
+                              <th className="px-6 py-4 text-left">
+                                <button
+                                  onClick={() => handleSort('lastCheckIn')}
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                >
+                                  Last Check-in
+                                  {sortBy === 'lastCheckIn' && (
+                                    <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
+                                  )}
+                                </button>
+                              </th>
+                              <th className="px-6 py-4 text-left">
+                                <span className="text-gray-300 font-medium text-sm">Classes/Week</span>
+                              </th>
+                              <th className="px-6 py-4 text-left">
+                                <span className="text-gray-300 font-medium text-sm">Actions</span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredMembers.map((member, index) => (
+                              <MemberErrorBoundary
+                                key={member.id}
+                                fallback={
+                                  <tr className="border-b border-gray-800/30">
+                                    <td colSpan={10} className="px-6 py-4">
+                                      <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
+                                        <div className="flex items-center gap-2">
+                                          <i className="ri-error-warning-line text-red-400"></i>
+                                          <span className="text-red-400 text-sm">Error loading member data</span>
+                                        </div>
                                       </div>
-                                    </div>
-                                  </td>
-                                </tr>
-                              }
-                            >
-                              <MemberTableRow
-                                member={member}
-                                isSelected={selectedMembers.includes(member.id)}
-                                selectedMemberId={selectedMemberId}
-                                onSelect={handleSelectMember}
-                                onMemberClick={onMemberSelect}
-                                onSubscriptionManage={handleSubscriptionManage}
-                                onPaymentRecord={handlePaymentRecord}
-                                gymId={gymId}
-                                index={index}
-                              />
-                            </MemberErrorBoundary>
-                          ))}
-                        </tbody>
-                      </table>
+                                    </td>
+                                  </tr>
+                                }
+                              >
+                                <MemberTableRow
+                                  member={member}
+                                  isSelected={selectedMembers.includes(member.id)}
+                                  selectedMemberId={selectedMemberId}
+                                  onSelect={handleSelectMember}
+                                  onMemberClick={onMemberSelect}
+                                  onSubscriptionManage={handleSubscriptionManage}
+                                  onPaymentRecord={handlePaymentRecord}
+                                  gymId={gymId}
+                                  index={index}
+                                />
+                              </MemberErrorBoundary>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            )}
+                </motion.div>
+              )}
 
-            {/* Cards View */}
-            {viewMode === 'cards' && (
-              <motion.div
-                key="cards"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
-                className="p-6"
-              >
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
-                  {filteredMembers.map((member, index) => (
-                    <MemberErrorBoundary
-                      key={member.id}
-                      fallback={
-                        <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 bg-red-500/20 rounded-full flex items-center justify-center">
-                              <i className="ri-error-warning-line text-red-400"></i>
-                            </div>
-                            <div>
-                              <div className="text-red-400 font-medium">Error Loading Member</div>
-                              <div className="text-gray-400 text-sm">Unable to display member information</div>
+              {/* Cards View */}
+              {viewMode === 'cards' && (
+                <motion.div
+                  key="cards"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="p-6"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+                    {filteredMembers.map((member, index) => (
+                      <MemberErrorBoundary
+                        key={member.id}
+                        fallback={
+                          <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 bg-red-500/20 rounded-full flex items-center justify-center">
+                                <i className="ri-error-warning-line text-red-400"></i>
+                              </div>
+                              <div>
+                                <div className="text-red-400 font-medium">Error Loading Member</div>
+                                <div className="text-gray-400 text-sm">Unable to display member information</div>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      }
-                    >
-                      <MemberCard
-                        member={member}
-                        isSelected={selectedMembers.includes(member.id)}
-                        onSelect={handleSelectMember}
-                        onMemberClick={onMemberSelect}
-                        onSubscriptionManage={handleSubscriptionManage}
-                        onPaymentRecord={handlePaymentRecord}
-                        gymId={gymId}
-                        index={index}
-                      />
-                    </MemberErrorBoundary>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+                        }
+                      >
+                        <MemberCard
+                          member={member}
+                          isSelected={selectedMembers.includes(member.id)}
+                          onSelect={handleSelectMember}
+                          onMemberClick={onMemberSelect}
+                          onSubscriptionManage={handleSubscriptionManage}
+                          onPaymentRecord={handlePaymentRecord}
+                          gymId={gymId}
+                          index={index}
+                        />
+                      </MemberErrorBoundary>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
 
         {/* No Results */}
         {filteredMembers.length === 0 && !isLoading && (

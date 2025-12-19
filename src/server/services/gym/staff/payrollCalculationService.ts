@@ -1,3 +1,4 @@
+import { Prisma } from "@/lib/prisma/generated/client";
 import { db } from "@/server/db";
 import type {
     AttendanceRecord,
@@ -16,7 +17,6 @@ import {
     SalaryType
 } from "@/types/enhanced-staff";
 import { PayrollError, PayrollErrorCode } from "@/types/staff-errors";
-import { Decimal } from "@prisma/client/runtime/library";
 
 export class PayrollCalculationService {
     /**
@@ -80,14 +80,14 @@ export class PayrollCalculationService {
                 payPeriodStart,
                 payPeriodEnd,
                 payDate: new Date(payPeriodEnd.getTime() + 24 * 60 * 60 * 1000), // Next day after period end
-                basePay: new Decimal(payComponents.basePay),
-                overtimePay: new Decimal(payComponents.overtimePay),
-                leavePayments: new Decimal(payComponents.leavePayments),
-                bonuses: new Decimal(payComponents.bonuses),
-                grossPay: new Decimal(grossPay),
+                basePay: new Prisma.Decimal(payComponents.basePay),
+                overtimePay: new Prisma.Decimal(payComponents.overtimePay),
+                leavePayments: new Prisma.Decimal(payComponents.leavePayments),
+                bonuses: new Prisma.Decimal(payComponents.bonuses),
+                grossPay: new Prisma.Decimal(grossPay),
                 deductions,
-                totalDeductions: new Decimal(totalDeductions),
-                netPay: new Decimal(netPay),
+                totalDeductions: new Prisma.Decimal(totalDeductions),
+                netPay: new Prisma.Decimal(netPay),
                 status: PayrollStatus.CALCULATED,
                 calculatedBy: 'SYSTEM',
                 manualAdjustments: []
@@ -480,7 +480,7 @@ export class PayrollCalculationService {
                 : sum - adj.amount;
         }, 0);
 
-        const newNetPay = new Decimal(payroll.grossPay.toNumber() - payroll.totalDeductions.toNumber() + adjustmentTotal);
+        const newNetPay = new Prisma.Decimal(payroll.grossPay.toNumber() - payroll.totalDeductions.toNumber() + adjustmentTotal);
 
         const updatedPayroll = await db.staffPayroll.update({
             where: { id: payrollId },

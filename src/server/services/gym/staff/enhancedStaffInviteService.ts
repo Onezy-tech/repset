@@ -4,7 +4,7 @@
  */
 
 import { StaffRoleType } from "@/types/staff-roles";
-import { PrismaClient } from "@prisma/client";
+import {  InviteStatus, PrismaClient  } from "@/lib/prisma/generated/client";
 import { randomUUID } from "node:crypto";
 
 interface ServiceContext {
@@ -85,7 +85,7 @@ export async function createEnhancedStaffInvite(
         where: {
             email: input.email,
             gymId: input.gymId,
-            inviteStatus: "PENDING",
+            inviteStatus: InviteStatus.PENDING,
         },
     });
 
@@ -105,7 +105,7 @@ export async function createEnhancedStaffInvite(
             startDate: input.startDate,
             salary: input.employmentDetails.baseSalary,
             invitedByAdminProfileId: adminProfile.id,
-            inviteStatus: "PENDING",
+            inviteStatus: InviteStatus.PENDING,
 
             // Store enhanced employment details as JSON (temporarily disabled until Prisma regeneration)
             // enhancedEmploymentDetails: JSON.stringify({

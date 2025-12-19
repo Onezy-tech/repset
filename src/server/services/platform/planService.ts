@@ -1,5 +1,5 @@
 
-import { PlatformPlan, PrismaClient } from "@prisma/client";
+import {  PlatformPlan, PrismaClient  } from "@/lib/prisma/generated/client";
 
 // Type for platform plan with converted price field
 type PlatformPlanWithNumberPrice = Omit<PlatformPlan, 'price'> & {

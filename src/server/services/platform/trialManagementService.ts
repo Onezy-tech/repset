@@ -1,9 +1,9 @@
-import {
+import { 
     GymStatus,
     PrismaClient,
     SubscriptionStatus,
     TrialStatus,
-} from "@prisma/client";
+ } from "@/lib/prisma/generated/client";
 import { TRIAL_RECOVERY_ACTIONS, TrialError, TrialErrorCode } from "../../../lib/errors/subscription-errors";
 import { createLoggingContext } from "../../../lib/monitoring";
 import { TrialOperationLogger } from "../../../lib/utils/subscription-logging";

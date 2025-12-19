@@ -5,14 +5,14 @@
  * Provides multi-gym eligibility checking functionality
  */
 
-import {
+import { 
     GymStatus,
     PaymentStatus,
     PlanScope,
     PrismaClient,
     SubscriptionStatus,
     TrialStatus
-} from "@prisma/client";
+ } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { PaymentProcessingError, PaymentProcessingErrorCode } from "../../../lib/errors/subscription-errors";
 import { logger } from "../../../lib/logger";

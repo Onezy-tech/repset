@@ -1,10 +1,10 @@
 // src/server/api/routers/superAdmin/users.ts
+import { Role } from "@/lib/prisma/generated/client";
 import {
   getAllUsers,
   getUserDetails,
   updateUserRole,
 } from "@/server/services/superAdmin/users/userManagement";
-import { Role } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { router, superAdminProcedure } from "../../trpc";

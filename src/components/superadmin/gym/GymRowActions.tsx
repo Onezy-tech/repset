@@ -6,8 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Gym } from "@/types/types";
-import { GymStatus } from "@prisma/client";
+import { Gym, GymStatus } from "@/types/types";
 import { CheckCircle, MoreHorizontal, Pause } from "lucide-react";
 
 export function GymRowActions({

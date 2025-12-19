@@ -1,4 +1,4 @@
-import { PlanScope, PrismaClient } from "@prisma/client";
+import {  PlanScope, PrismaClient  } from "@/lib/prisma/generated/client";
 import { logger } from "../../../lib/logger";
 import { getEmailNotificationService } from "../email/emailNotificationService";
 import { createInvoiceNotificationService } from "./invoiceNotificationService";

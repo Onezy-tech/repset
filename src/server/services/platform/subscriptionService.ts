@@ -1,10 +1,10 @@
-import {
+import { 
   PaymentStatus,
   PlanScope,
   PrismaClient,
   SubscriptionStatus,
   TrialStatus
-} from "@prisma/client";
+ } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { logger } from "../../../lib/logger";
 import { razorpayService } from "../../../lib/services/razorpay";

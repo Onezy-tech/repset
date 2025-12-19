@@ -3,7 +3,7 @@
  * Handles PDF generation for staff payslips using existing patterns
  */
 
-import { PrismaClient } from "@prisma/client";
+import {  PrismaClient  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { formatCurrency, formatDate } from "../../../../lib/format-utils";
 import { logger } from "../../../../lib/logger";

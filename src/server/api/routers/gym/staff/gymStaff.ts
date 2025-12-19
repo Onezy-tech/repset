@@ -4,7 +4,7 @@ import { getStaff } from "@/server/services/gym/staff/getStaff";
 import { getStaffById } from "@/server/services/gym/staff/getStaffById";
 import { protectedProcedure, router } from "@/server/trpc";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
-import { GymRole } from "@prisma/client";
+import {  GymRole  } from "@/lib/prisma/generated/client";
 import { z } from "zod";
 
 const getStaffInput = z.object({

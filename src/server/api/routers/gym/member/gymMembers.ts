@@ -3,6 +3,7 @@ import { getMembers } from "@/server/services/gym/member/getMembers";
 
 import { protectedProcedure, router } from "@/server/trpc";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
+import {  InviteStatus  } from "@/lib/prisma/generated/client";
 import { z } from "zod";
 
 const getMembersInput = z.object({
@@ -327,7 +328,7 @@ export const gymMembersRouter = router({
           const queriesThisMonth = await ctx.prisma.memberInvite.count({
             where: {
               gymId: input.gymId,
-              inviteStatus: "QUERIED",
+              inviteStatus: InviteStatus.QUERIED,
               createdAt: {
                 gte: monthStart,
                 lte: monthEnd,

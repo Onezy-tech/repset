@@ -1,4 +1,4 @@
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/prisma-enums";
 import { AlertCircle, AlertTriangle, CheckCircle, Clock, Pause, XCircle } from "lucide-react";
 
 export const statusConfig = {

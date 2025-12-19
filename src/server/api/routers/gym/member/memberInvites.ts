@@ -8,6 +8,7 @@ import {
 
 import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { GymRole } from "@/types/types";
+import {  InviteStatus  } from "@/lib/prisma/generated/client";
 import { protectedProcedure, router } from "../../../trpc";
 import {
   createMemberInviteInput,
@@ -155,7 +156,7 @@ export const memberInvitesRouter = router({
               phone: input.phone,
               role: "MEMBER",
               planId: "", // No plan for query members
-              inviteStatus: "QUERIED",
+              inviteStatus: InviteStatus.QUERIED,
               invitedByAdminProfileId: input.invitedByAdminProfileId,
             },
             include: {

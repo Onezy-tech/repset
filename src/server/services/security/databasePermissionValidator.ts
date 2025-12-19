@@ -6,7 +6,7 @@
  * are performed at the database level for additional security.
  */
 
-import type { PrismaClient } from "@prisma/client";
+import type {  PrismaClient  } from "@/lib/prisma/generated/client";
 import { db } from "../../db";
 import { setCurrentUserForRLS } from "./rowLevelSecurity";
 

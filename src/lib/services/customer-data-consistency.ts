@@ -4,7 +4,7 @@
  * Implements requirements 4.2, 4.3, 4.4 from the design document
  */
 
-import { PrismaClient } from '@prisma/client';
+import {  PrismaClient  } from "@/lib/prisma/generated/client.js";
 import { logger } from '../logger';
 import { RazorpayService } from './razorpay';
 

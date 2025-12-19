@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/types";
 import { statusConfig } from "./statusConfig";
 
 export function StatusBadge({ status }: { status: GymStatus }) {

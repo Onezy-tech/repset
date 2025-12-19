@@ -1,20 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "sonner";
-import { useGyms } from "@/hooks/useGyms";
-import { api } from "@/trpc/provider";
-import { Gym } from "@/types/types";
-import { GymStatus } from "@prisma/client";
-import { Building2 } from "lucide-react";
 import { Filters, FiltersBar } from "@/components/superadmin/gym/FiltersBar";
-import { StatsGrid } from "@/components/superadmin/gym/StatsGrid";
 import { GymTable } from "@/components/superadmin/gym/GymTable";
 import { PaginationBar } from "@/components/superadmin/gym/PaginationBar";
+import { StatsGrid } from "@/components/superadmin/gym/StatsGrid";
 import { StatusChangeDialog } from "@/components/superadmin/gym/StatusChangeDialog";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useGyms } from "@/hooks/useGyms";
+import { api } from "@/trpc/provider";
+import { GymStatus } from "@/types/prisma-enums";
+import { Gym } from "@/types/types";
+import { Building2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export default function GymsPage() {
   const router = useRouter();

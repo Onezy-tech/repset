@@ -1,7 +1,7 @@
 // src/server/services/superAdmin/users/userManagement.ts
 
 import { prisma } from "@/db";
-import { Prisma, Role } from "@prisma/client";
+import {  Prisma, Role  } from "@/lib/prisma/generated/client";
 
 export interface GetAllUsersOptions {
   page?: number;

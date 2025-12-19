@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/trpc";
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/prisma-enums";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 

@@ -4,12 +4,12 @@
  * Implements requirements 4.1, 4.2, 4.3, 4.4
  */
 
-import {
+import { 
     PaymentStatus,
     PrismaClient,
     SubscriptionStatus,
     TrialStatus
-} from "@prisma/client";
+ } from "@/lib/prisma/generated/client";
 import { logger } from "../../../lib/logger";
 import { GymStatusManagementService } from "./gymStatusManagementService";
 

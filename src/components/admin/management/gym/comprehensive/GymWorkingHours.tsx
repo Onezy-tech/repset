@@ -12,21 +12,17 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { calculateSectionCompletion } from '@/lib/gym-completion-utils';
-import { cardVariants, fadeVariants, staggerContainer, staggerItem } from '@/lib/motion-config';
+import { cardVariants } from '@/lib/motion-config';
 import { api } from '@/trpc';
 import { WorkingHour, WorkingHourInput } from '@/types/types';
 import { motion } from 'framer-motion';
 import {
-    Activity,
-    Calendar,
-    CheckCircle,
-    Clock,
-    Coffee,
-    Edit3,
-    Save,
-    Timer,
-    X,
-    XCircle
+  CheckCircle,
+  Clock,
+  Edit3,
+  Save,
+  X,
+  XCircle
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -97,7 +93,7 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
   useEffect(() => {
     if (gym?.workingHours) {
       const hours: WorkingHoursState = {};
-      
+
       if (typeof gym.workingHours === 'string') {
         try {
           const parsed = JSON.parse(gym.workingHours) as WorkingHour[];
@@ -139,7 +135,7 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
   const getCurrentDayStatus = () => {
     const today = DAYS[currentTime.getDay() === 0 ? 6 : currentTime.getDay() - 1]; // Adjust for Sunday = 0
     const todayHours = today?.key ? workingHours[today.key] : null;
-    
+
     if (!todayHours?.isOpen) {
       return { status: 'closed', message: 'Closed today' };
     }
@@ -149,19 +145,19 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
     const closeTime = todayHours.closeTime;
 
     if (currentTimeStr < openTime) {
-      return { 
-        status: 'closed', 
-        message: `Opens at ${formatTime(openTime)}` 
+      return {
+        status: 'closed',
+        message: `Opens at ${formatTime(openTime)}`
       };
     } else if (currentTimeStr > closeTime) {
-      return { 
-        status: 'closed', 
-        message: `Closed at ${formatTime(closeTime)}` 
+      return {
+        status: 'closed',
+        message: `Closed at ${formatTime(closeTime)}`
       };
     } else {
-      return { 
-        status: 'open', 
-        message: `Open until ${formatTime(closeTime)}` 
+      return {
+        status: 'open',
+        message: `Open until ${formatTime(closeTime)}`
       };
     }
   };
@@ -210,7 +206,7 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
     // Reset to original data
     if (gym?.workingHours) {
       const hours: WorkingHoursState = {};
-      
+
       if (typeof gym.workingHours === 'string') {
         try {
           const parsed = JSON.parse(gym.workingHours) as WorkingHour[];
@@ -291,22 +287,35 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
       variants={cardVariants}
       initial="initial"
       animate="animate"
-      className="space-y-6"
     >
-      <Card className="bg-gray-900">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Clock className="h-5 w-5" />
-              Working Hours
-            </CardTitle>
-            {!expanded && (
-              <p className="text-sm text-muted-foreground mt-1">
-                Weekly schedule and current status
-              </p>
-            )}
-            {showCompletionIndicator && completionData && (
-              <div className="mt-2">
+      <Card>
+        <CardHeader className="p-0">
+          <div className="flex justify-between">
+            <div className="flex flex-col items-center gap-3">
+              <div className="flex w-full space-x-2 items-center">
+                <Clock className="h-5 w-5 text-primary" />
+                <CardTitle className="text-lg">Working Hours</CardTitle>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mt-1">
+                  {currentStatus.status === 'open' ? (
+                    <Badge variant="default" className="bg-green-500/10 text-green-600 border-green-200">
+                      <CheckCircle className="h-3 w-3 mr-1" />
+                      Open Now
+                    </Badge>
+                  ) : (
+                    <Badge variant="secondary" className="bg-red-500/10 text-red-600 border-red-200">
+                      <XCircle className="h-3 w-3 mr-1" />
+                      Closed
+                    </Badge>
+                  )}
+                  <span className="text-xs text-muted-foreground">{currentStatus.message}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {showCompletionIndicator && completionData && (
                 <SectionCompletionIndicator
                   sectionName="Working Hours"
                   isCompleted={completionData.isCompleted}
@@ -314,94 +323,55 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
                   priority="high"
                   size="sm"
                 />
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {isEditing ? (
-              <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleCancel}
-                  disabled={updateGymMutation.isPending}
-                >
-                  <X className="h-4 w-4" />
-                  Cancel
+              )}
+              {isEditing ? (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCancel}
+                    disabled={updateGymMutation.isPending}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={handleSave}
+                    disabled={updateGymMutation.isPending}
+                  >
+                    <Save className="h-4 w-4" />
+                  </Button>
+                </>
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+                  <Edit3 className="h-4 w-4" />
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={handleSave}
-                  disabled={updateGymMutation.isPending}
-                >
-                  <Save className="h-4 w-4" />
-                  Save
-                </Button>
-              </>
-            ) : (
-              <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
-                <Edit3 className="h-4 w-4" />
-                Edit
-              </Button>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent>
-          {/* Current Status */}
-          <div className="mb-6 p-4 bg-muted/50 rounded-lg">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                {currentStatus.status === 'open' ? (
-                  <CheckCircle className="h-5 w-5 text-green-500" />
-                ) : (
-                  <XCircle className="h-5 w-5 text-red-500" />
-                )}
-                <div>
-                  <p className="font-medium">
-                    {currentStatus.status === 'open' ? 'Currently Open' : 'Currently Closed'}
-                  </p>
-                  <p className="text-sm text-muted-foreground">{currentStatus.message}</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-sm font-medium">
-                  {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {currentTime.toLocaleDateString()}
-                </p>
-              </div>
+              )}
             </div>
           </div>
+        </CardHeader>
 
-          {/* Weekly Schedule */}
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="space-y-2"
-          >
+        <CardContent className="p-0">
+          {/* Compact Weekly Schedule */}
+          <div className="space-y-1">
             {DAYS.map((day) => (
-              <motion.div
+              <div
                 key={day.key}
-                variants={staggerItem}
-                className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                className="flex items-center justify-between py-2 px-3 rounded-md hover:bg-muted/50 transition-colors"
               >
-                <div className="flex items-center gap-4 min-w-[120px]">
+                <div className="flex items-center gap-3 min-w-[100px]">
                   {isEditing ? (
                     <Switch
                       checked={workingHours[day.key]?.isOpen || false}
                       onCheckedChange={(checked) => updateDay(day.key, 'isOpen', checked)}
                     />
                   ) : (
-                    <div className={`w-3 h-3 rounded-full ${
-                      workingHours[day.key]?.isOpen ? 'bg-green-500' : 'bg-red-500'
-                    }`} />
+                    <div className={`w-2 h-2 rounded-full ${workingHours[day.key]?.isOpen ? 'bg-green-500' : 'bg-red-400'}`} />
                   )}
-                  <span className="font-medium">{day.label}</span>
+                  <span className="text-sm font-medium w-16">{day.short}</span>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex items-center">
                   {workingHours[day.key]?.isOpen ? (
                     isEditing ? (
                       <div className="flex items-center gap-2">
@@ -409,88 +379,51 @@ const GymWorkingHours: React.FC<GymWorkingHoursProps> = ({ gymId, expanded = fal
                           type="time"
                           value={workingHours[day.key]?.openTime || '09:00'}
                           onChange={(e) => updateDay(day.key, 'openTime', e.target.value)}
-                          className="w-24"
+                          className="w-20 h-8 text-xs"
                         />
-                        <span className="text-muted-foreground">to</span>
+                        <span className="text-xs text-muted-foreground">-</span>
                         <Input
                           type="time"
                           value={workingHours[day.key]?.closeTime || '17:00'}
                           onChange={(e) => updateDay(day.key, 'closeTime', e.target.value)}
-                          className="w-24"
+                          className="w-20 h-8 text-xs"
                         />
                       </div>
                     ) : (
-                      <span className="text-sm">
+                      <span className="text-sm font-mono">
                         {formatTime(workingHours[day.key]?.openTime || '09:00')} - {formatTime(workingHours[day.key]?.closeTime || '17:00')}
                       </span>
                     )
                   ) : (
-                    <Badge variant="secondary" className="text-red-500">
+                    <span className="text-xs text-muted-foreground px-2 py-1 bg-muted rounded">
                       Closed
-                    </Badge>
+                    </span>
                   )}
                 </div>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
 
-          {/* Weekly Statistics */}
+          {/* Compact Statistics - Only show when expanded */}
           {expanded && (
-            <motion.div
-              variants={fadeVariants}
-              initial="initial"
-              animate="animate"
-              className="mt-6 pt-6 border-t"
-            >
-              <h3 className="text-lg font-semibold mb-4">Weekly Statistics</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-                  <div className="p-2 bg-blue-500/10 rounded-lg">
-                    <Calendar className="h-5 w-5 text-blue-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">Open Days</p>
-                    <p className="text-2xl font-bold text-blue-500">{weeklyStats.openDays}</p>
-                    <p className="text-xs text-muted-foreground">out of 7 days</p>
-                  </div>
+            <div className="mt-4 pt-4 border-t">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="text-center p-3 bg-muted/30 rounded-lg">
+                  <div className="text-lg font-bold text-blue-600">{weeklyStats.openDays}</div>
+                  <div className="text-xs text-muted-foreground">Open Days</div>
                 </div>
-
-                <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-                  <div className="p-2 bg-green-500/10 rounded-lg">
-                    <Timer className="h-5 w-5 text-green-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">Total Hours</p>
-                    <p className="text-2xl font-bold text-green-500">{weeklyStats.totalHours}</p>
-                    <p className="text-xs text-muted-foreground">per week</p>
-                  </div>
+                <div className="text-center p-3 bg-muted/30 rounded-lg">
+                  <div className="text-lg font-bold text-green-600">{weeklyStats.totalHours}h</div>
+                  <div className="text-xs text-muted-foreground">Total Hours</div>
                 </div>
-
-                <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-                  <div className="p-2 bg-purple-500/10 rounded-lg">
-                    <Activity className="h-5 w-5 text-purple-500" />
+                <div className="text-center p-3 bg-muted/30 rounded-lg">
+                  <div className="text-lg font-bold text-purple-600">
+                    {weeklyStats.openDays > 0 ? (weeklyStats.totalHours / weeklyStats.openDays).toFixed(1) : '0'}h
                   </div>
-                  <div>
-                    <p className="text-sm font-medium">Avg Daily Hours</p>
-                    <p className="text-2xl font-bold text-purple-500">
-                      {weeklyStats.openDays > 0 ? (weeklyStats.totalHours / weeklyStats.openDays).toFixed(1) : '0'}
-                    </p>
-                    <p className="text-xs text-muted-foreground">when open</p>
-                  </div>
+                  <div className="text-xs text-muted-foreground">Avg Daily</div>
                 </div>
               </div>
-
-              {/* Break Time Management (Future Enhancement) */}
-              <div className="mt-6 p-4 bg-muted/30 rounded-lg border-2 border-dashed border-muted-foreground/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <Coffee className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium text-muted-foreground">Break Time Management</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Advanced break time scheduling and management features will be available in a future update.
-                </p>
-              </div>
-            </motion.div>
+            </div>
           )}
         </CardContent>
       </Card>

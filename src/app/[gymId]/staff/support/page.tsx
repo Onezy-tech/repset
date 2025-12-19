@@ -65,9 +65,7 @@ export default function StaffSupportPage() {
   const filteredTickets = tickets.filter(ticket => {
     const matchesSearch = !filters.search ||
       ticket.subject.toLowerCase().includes(filters.search.toLowerCase()) ||
-      ticket.description.toLowerCase().includes(filters.search.toLowerCase()) ||
-      ticket.createdByUser?.name?.toLowerCase().includes(filters.search.toLowerCase()) ||
-      ticket.createdByUser?.email?.toLowerCase().includes(filters.search.toLowerCase());
+      ticket.description.toLowerCase().includes(filters.search.toLowerCase());
 
     const matchesPriority = filters.priority === "ALL" || ticket.priority === filters.priority;
 

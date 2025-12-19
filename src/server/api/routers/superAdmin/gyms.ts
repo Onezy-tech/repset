@@ -6,7 +6,7 @@ import {
   getGymDetails,
   updateGymStatus,
 } from "@/server/services/superAdmin/gyms/gymActions";
-import { GymStatus } from "@prisma/client";
+import {  GymStatus  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { router, superAdminProcedure } from "../../trpc";

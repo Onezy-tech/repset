@@ -210,31 +210,36 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
         transition={{ duration: 0.35 }}
       >
         {activeSection === "overview" && (
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8">
-            <div className="xl:col-span-2 space-y-6">
-              {/* Only show ProfileCompletionDashboard if completion is less than 100% */}
-              {completionData && completionData.overallPercentage < 100 && (
-                <ProfileCompletionDashboard
-                  gymId={selectedGymId}
-                  onSectionNavigate={(sectionId) => {
-                    // Map completion sections to actual navigation sections
-                    const sectionMap: Record<string, string> = {
-                      description: "info",
-                      hours: "schedule",
-                      amenities: "amenities",
-                      branding: "gallery"
-                    };
-                    const targetSection = sectionMap[sectionId] || sectionId;
-                    setActiveSection(targetSection);
-                  }}
-                />
-              )}
-              <GymBasicInfo gymId={selectedGymId} />
-              <GymWorkingHours gymId={selectedGymId} />
-              <GymAmenities gymId={selectedGymId} />
+          <div>
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8">
+              <div className="xl:col-span-2 space-y-6">
+                {/* Only show ProfileCompletionDashboard if completion is less than 100% */}
+                {completionData && completionData.overallPercentage < 100 && (
+                  <ProfileCompletionDashboard
+                    gymId={selectedGymId}
+                    onSectionNavigate={(sectionId) => {
+                      // Map completion sections to actual navigation sections
+                      const sectionMap: Record<string, string> = {
+                        description: "info",
+                        hours: "schedule",
+                        amenities: "amenities",
+                        branding: "gallery"
+                      };
+                      const targetSection = sectionMap[sectionId] || sectionId;
+                      setActiveSection(targetSection);
+                    }}
+                  />
+                )}
+                <GymBasicInfo gymId={selectedGymId} />
+
+              </div>
+              <div className="xl:col-span-1 space-y-6">
+                <GymLocation gymId={selectedGymId} />
+                <GymWorkingHours gymId={selectedGymId} />
+              </div>
             </div>
-            <div className="xl:col-span-1 space-y-6">
-              <GymLocation gymId={selectedGymId} />
+            <div className="py-6 space-y-6">
+              <GymAmenities gymId={selectedGymId} />
               <GymAttendance gymId={selectedGymId} />
               <GymInvites gymId={selectedGymId} />
             </div>

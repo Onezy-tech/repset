@@ -5,7 +5,7 @@ import {
   staggerContainer,
   staggerItem,
 } from "@/lib/motion-config";
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/types";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
