@@ -1,6 +1,6 @@
 import { adminProcedure, gymProcedure, router } from "@/server/api/trpc";
 import { createSubscriptionManagementService } from "@/server/services/gym/subscription/subscriptionManagementService";
-import { SubscriptionStatus } from "@prisma/client";
+import {  SubscriptionStatus  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 

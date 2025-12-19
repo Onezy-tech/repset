@@ -88,15 +88,17 @@ const nextConfig = {
     }
 
     // Server-side externals to prevent bundling issues
-    if (isServer && !dev) {
-      // Only externalize in production builds, not in development
+    if (isServer) {
       config.externals = config.externals || [];
+      
+      // Externalize Prisma for server builds to prevent bundling issues
       config.externals.push({
+        '@prisma/client': 'commonjs @prisma/client',
         '@upstash/redis': 'commonjs @upstash/redis'
       });
     }
 
-    // Node.js polyfills for client-side
+    // Client-side configuration - prevent server-only modules from being bundled
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
@@ -105,7 +107,31 @@ const nextConfig = {
         dns: false,
         child_process: false,
         tls: false,
+        crypto: false,
+        stream: false,
+        util: false,
+        url: false,
+        zlib: false,
+        http: false,
+        https: false,
+        assert: false,
+        os: false,
+        path: false,
       };
+
+      // Completely prevent Prisma from being included in client bundle
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        '@prisma/client': false,
+        '@prisma/adapter-pg': false,
+      };
+
+      // Add externals for client-side to prevent bundling
+      config.externals = config.externals || [];
+      config.externals.push({
+        '@prisma/client': 'commonjs @prisma/client',
+        '@prisma/adapter-pg': 'commonjs @prisma/adapter-pg',
+      });
     }
 
     // Development optimizations

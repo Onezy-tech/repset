@@ -1,6 +1,6 @@
 import { protectedProcedure, router } from "@/server/trpc";
 import { getGymPayments, getGymPaymentAnalytics, processRefund } from "@/server/services/gym/payment/getPayments";
-import { PaymentStatus } from "@prisma/client";
+import {  PaymentStatus  } from "@/lib/prisma/generated/client";
 import { z } from "zod";
 
 const paymentFiltersSchema = z.object({

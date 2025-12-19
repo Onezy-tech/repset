@@ -2,7 +2,7 @@
 
 import { FullscreenLoader } from "@/components/ui/UnifiedLoader";
 import { useGymAccess } from "@/hooks/useGymAccess";
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/types";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 

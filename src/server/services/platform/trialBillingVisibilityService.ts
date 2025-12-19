@@ -6,7 +6,7 @@
  * make early payments but don't see billing information until trial ends.
  */
 
-import { InvoiceStatus, PaymentStatus, PlanScope, PrismaClient, SubscriptionStatus } from "@prisma/client";
+import {  InvoiceStatus, PaymentStatus, PlanScope, PrismaClient, SubscriptionStatus  } from "@/lib/prisma/generated/client";
 import { logger } from "../../../lib/logger";
 
 export interface TrialBillingInfo {

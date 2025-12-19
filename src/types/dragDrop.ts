@@ -1,4 +1,4 @@
-import { PermissionLevel } from "@prisma/client";
+import {  PermissionLevel  } from "@/lib/prisma/generated/client";
 
 // Core drag and drop types
 export interface DraggedItem {

@@ -69,8 +69,8 @@ export default function GymLocation({ gymId }: GymLocationProps) {
       data.latitude && data.longitude
         ? `https://www.google.com/maps/dir/?api=1&destination=${data.latitude},${data.longitude}`
         : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-            data.address || ""
-          )}`;
+          data.address || ""
+        )}`;
     window.open(url, "_blank");
   }, [data]);
 
@@ -79,8 +79,8 @@ export default function GymLocation({ gymId }: GymLocationProps) {
       data.latitude && data.longitude
         ? `https://www.google.com/maps/search/?api=1&query=${data.latitude},${data.longitude}`
         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-            data.address || ""
-          )}`;
+          data.address || ""
+        )}`;
     window.open(url, "_blank");
   }, [data]);
 
@@ -107,7 +107,7 @@ export default function GymLocation({ gymId }: GymLocationProps) {
     >
       {/* Location (compact) */}
       <Card className="rounded-2xl bg-gray-900 p-0">
-        <CardHeader className="flex items-center justify-between py-4">
+        <CardHeader className="flex justify-between items-center pt-4">
           <CardTitle className="flex items-center gap-2 text-base">
             <MapPin className="h-4 w-4" />
             Location & Directions
@@ -136,11 +136,11 @@ export default function GymLocation({ gymId }: GymLocationProps) {
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-3 pb-6">
           {/* Name + Address */}
           <motion.div
             variants={fadeVariants}
-            className="rounded-lg bg-muted/40 p-3"
+            className="rounded-lg bg-muted/40"
           >
             <p className="font-semibold">{gym?.name}</p>
             <p className="text-xs text-muted-foreground line-clamp-2">

@@ -10,51 +10,51 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { calculateSectionCompletion } from "@/lib/gym-completion-utils";
 import {
-    cardVariants,
-    staggerContainer,
-    staggerItem,
+  cardVariants,
+  staggerContainer,
+  staggerItem,
 } from "@/lib/motion-config";
 import { api } from "@/trpc";
 import { motion } from "framer-motion";
 import {
-    CheckCircle,
-    Dumbbell,
-    Edit3,
-    MoreVertical,
-    Plus,
-    Search,
-    Settings,
-    SlidersHorizontal,
-    Tag,
-    Trash2,
-    Users,
-    XCircle,
-    Zap,
+  CheckCircle,
+  Dumbbell,
+  Edit3,
+  MoreVertical,
+  Plus,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  Tag,
+  Trash2,
+  Users,
+  XCircle,
+  Zap,
 } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -155,7 +155,7 @@ const MetricPill = ({
 }) => {
   const tones: Record<string, string> = {
     default:
-      "bg-muted/40 text-foreground ring-1 ring-inset ring-white/5 dark:ring-white/10",
+      "bg-red/40 text-foreground ring-1 ring-inset ring-white/5 dark:ring-white/10",
     success:
       "bg-emerald-500/10 text-emerald-400 ring-1 ring-inset ring-emerald-500/20",
     danger: "bg-rose-500/10 text-rose-400 ring-1 ring-inset ring-rose-500/20",
@@ -184,11 +184,10 @@ const Chip = ({
 
 const StatusBadge = ({ available }: { available: boolean }) => (
   <span
-    className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${
-      available
-        ? "bg-emerald-500/15 text-emerald-400 ring-emerald-500/25"
-        : "bg-rose-500/15 text-rose-300 ring-rose-500/25"
-    }`}
+    className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${available
+      ? "bg-emerald-500/15 text-emerald-400 ring-emerald-500/25"
+      : "bg-rose-500/15 text-rose-300 ring-rose-500/25"
+      }`}
   >
     {available ? "Available" : "Unavailable"}
   </span>
@@ -215,7 +214,7 @@ const GymAmenities: React.FC<GymAmenitiesProps> = ({ gymId, showCompletionIndica
   } = api.gym.byId.getGymById.useQuery({ id: gymId }, { enabled: !!gymId });
 
   const gym = gymData?.data;
-  
+
   // Calculate completion status for this section
   const completionData = gym ? calculateSectionCompletion(gym, 'Amenities') : null;
 
@@ -736,7 +735,7 @@ const GymAmenities: React.FC<GymAmenitiesProps> = ({ gymId, showCompletionIndica
                   : "Add amenities to showcase your gym’s facilities."}
               </p>
               {!searchTerm && selectedCategory === "All" && (
-                <div className="flex gap-2">
+                <div className="flex justify-center gap-2">
                   <Button onClick={() => setIsAddDialogOpen(true)}>
                     <Plus className="mr-2 h-4 w-4" />
                     Add First Amenity

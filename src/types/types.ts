@@ -3,8 +3,7 @@
  */
 import { AppRouter } from "@/server/api/root";
 // Removed unused imports: TicketNote, TicketParticipant, TicketPriority (replaced by simplified support system)
-import { PlatformPlanStatus } from "@prisma/client";
-import { Decimal } from "@prisma/client/runtime/library";
+import { PlatformPlanStatus, Prisma } from "@/lib/prisma/generated/client";
 import { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 
 /**
@@ -81,6 +80,28 @@ export enum PaymentStatus {
 }
 
 /**
+ * Payment method types
+ */
+export enum PaymentMethodType {
+  CARD = "CARD",
+  UPI = "UPI",
+  NETBANKING = "NETBANKING",
+  WALLET = "WALLET",
+}
+
+/**
+ * Invoice status types
+ */
+export enum InvoiceStatus {
+  GENERATED = "GENERATED",
+  SENT = "SENT",
+  PAID = "PAID",
+  OVERDUE = "OVERDUE",
+  CANCELLED = "CANCELLED",
+  REFUNDED = "REFUNDED",
+}
+
+/**
  * Possible support ticket statuses
  */
 export enum TicketStatus {
@@ -99,6 +120,7 @@ export enum InviteStatus {
   ACCEPTED = "ACCEPTED", // Invite accepted, user created
   DECLINED = "DECLINED", // Invite declined by user
   EXPIRED = "EXPIRED", // Invite expired without action
+  QUERIED = "QUERIED", // Member came for query/inquiry only
 }
 
 /**
@@ -361,7 +383,7 @@ export interface PlatformPlan {
   id: string;
   name: string;
   description?: string;
-  price: Decimal;
+  price: Prisma.Decimal;
   duration: number;
   trialDuration: number;
   gymLimit: number;

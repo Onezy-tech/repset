@@ -28,6 +28,7 @@ import {
     StaffRoleType,
     StaffStatus
 } from "@/types/staff-roles";
+import {  InviteStatus  } from "@/lib/prisma/generated/client";
 
 /**
  * Create enhanced staff profile with comprehensive employment details
@@ -140,7 +141,7 @@ export async function updateEnhancedStaffProfile(
                     where: { id: staffId }
                 }).catch(() => null);
 
-                if (staffInvite && staffInvite.inviteStatus === 'PENDING') {
+                if (staffInvite && staffInvite.inviteStatus === InviteStatus.PENDING) {
                     // Create or get user for the invite
                     let user = await ctx.prisma.user.findUnique({
                         where: { email: staffInvite.email }
@@ -575,7 +576,7 @@ export async function getEnhancedStaffProfile(
                         const staffInvite = await ctx.prisma.staffInvite.findFirst({
                             where: {
                                 email: user.email,
-                                inviteStatus: 'PENDING'
+                                inviteStatus: InviteStatus.PENDING
                             }
                         });
 

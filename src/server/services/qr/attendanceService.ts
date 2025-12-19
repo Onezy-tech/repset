@@ -1,5 +1,4 @@
-import { AttendanceSource, PrismaClient } from "@prisma/client";
-import { Decimal } from "@prisma/client/runtime/library";
+import { AttendanceSource, Prisma, PrismaClient } from "@/lib/prisma/generated/client";
 import { SecurityAuditor } from "../security/securityAuditor";
 
 /**
@@ -701,9 +700,9 @@ export class AttendanceService {
                     where: { id: attendanceId },
                     data: {
                         checkOutTime,
-                        regularHours: new Decimal(hours.regularHours),
-                        overtimeHours: new Decimal(hours.overtimeHours),
-                        totalHours: new Decimal(hours.totalHours),
+                        regularHours: new Prisma.Decimal(hours.regularHours),
+                        overtimeHours: new Prisma.Decimal(hours.overtimeHours),
+                        totalHours: new Prisma.Decimal(hours.totalHours),
                     },
                 });
 
@@ -809,9 +808,9 @@ export class AttendanceService {
                 date: today,
                 checkInTime: new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })),
                 attendanceStatus: "PRESENT",
-                regularHours: new Decimal(0),
-                overtimeHours: new Decimal(0),
-                totalHours: new Decimal(0),
+                regularHours: new Prisma.Decimal(0),
+                overtimeHours: new Prisma.Decimal(0),
+                totalHours: new Prisma.Decimal(0),
             },
         });
 

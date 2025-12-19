@@ -68,7 +68,7 @@ export default function SuperAdminSupportPage() {
 
         {/* KPI Cards */}
         <SupportKPICards
-          tickets={filteredTickets}
+          tickets={filteredTickets as any}
           loading={isLoading}
         />
 
@@ -80,7 +80,7 @@ export default function SuperAdminSupportPage() {
 
         {/* Tickets List */}
         <SupportTicketList
-          tickets={filteredTickets}
+          tickets={filteredTickets as any}
           loading={isLoading}
           userRole="support"
           onNewTicket={handleNewTicket}

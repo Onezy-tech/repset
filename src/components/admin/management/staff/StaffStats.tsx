@@ -150,51 +150,52 @@ export default function StaffStats({ staff, stats, loading, error, onRetry, gymC
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
       {statCards.map((stat, index) => (
         <motion.div
           key={stat.title}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.05 }}
-          className={`${stat.bgColor} ${stat.borderColor} border rounded-xl p-3 hover:scale-105 transition-all duration-200`}
+          className={`${stat.bgColor} ${stat.borderColor} border rounded-xl p-4 hover:shadow-lg transition-all duration-200`}
         >
-          <div className="flex items-start gap-2">
-            <div className={`w-9 h-9 ${stat.bgColor} rounded-lg flex items-center justify-center border ${stat.borderColor} flex-shrink-0`}>
-              <i className={`${stat.icon} ${stat.textColor} text-base`}></i>
+          <div className="flex items-center gap-3 mb-3">
+            <div className={`w-10 h-10 ${stat.bgColor} rounded-lg flex items-center justify-center border ${stat.borderColor} flex-shrink-0`}>
+              <i className={`${stat.icon} ${stat.textColor} text-lg`}></i>
             </div>
             <div className="min-w-0 flex-1">
-              <div className={`text-xl font-bold ${stat.textColor} truncate`}>
-                {stat.value}
-              </div>
-              <div className="text-gray-400 text-xs font-medium truncate">
+              <div className="text-gray-400 text-xs font-medium uppercase tracking-wide mb-1">
                 {stat.title}
+              </div>
+              <div className={`text-2xl font-bold ${stat.textColor}`}>
+                {stat.value}
               </div>
             </div>
           </div>
 
           {/* Progress indicator for specific stats */}
           {stat.title === 'Active' && calculatedStats.total > 0 && (
-            <div className="mt-2">
-              <div className="flex justify-between text-xs text-gray-400 mb-1">
-                <span className="text-[10px]">Rate</span>
-                <span className="text-[10px]">{Math.round((calculatedStats.active / calculatedStats.total) * 100)}%</span>
+            <div className="mt-3 pt-3 border-t border-gray-700/30">
+              <div className="flex justify-between text-xs text-gray-400 mb-1.5">
+                <span>Active Rate</span>
+                <span className="font-semibold">{Math.round((calculatedStats.active / calculatedStats.total) * 100)}%</span>
               </div>
-              <div className="w-full bg-gray-800 rounded-full h-1">
+              <div className="w-full bg-gray-800 rounded-full h-1.5">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${(calculatedStats.active / calculatedStats.total) * 100}%` }}
                   transition={{ delay: 0.5, duration: 1 }}
-                  className="bg-green-500 h-1 rounded-full"
+                  className="bg-green-500 h-1.5 rounded-full"
                 />
               </div>
             </div>
           )}
 
           {stat.title === 'Pending Invites' && typeof stat.value === 'number' && stat.value > 0 && (
-            <div className="mt-1.5">
-              <div className="text-[10px] text-yellow-400 font-medium">
-                Awaiting
+            <div className="mt-2 pt-2 border-t border-gray-700/30">
+              <div className="text-xs text-yellow-400 font-medium flex items-center gap-1">
+                <i className="ri-time-line"></i>
+                Awaiting Response
               </div>
             </div>
           )}

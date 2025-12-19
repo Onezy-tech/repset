@@ -4,7 +4,7 @@
  */
 
 // Import Prisma-generated enums to ensure compatibility
-import type { GymRole as PrismaGymRole, Role as PrismaRole } from '@prisma/client';
+import type {  GymRole as PrismaGymRole, Role as PrismaRole  } from "@/lib/prisma/generated/client";
 
 /**
  * Platform roles that match Prisma schema exactly

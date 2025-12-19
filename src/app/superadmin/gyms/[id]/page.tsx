@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AmenityObject } from "@/server/utils/amenities-parser";
 import { api } from "@/trpc/provider";
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/prisma-enums";
 import {
   AlertCircleIcon,
   AlertTriangle,

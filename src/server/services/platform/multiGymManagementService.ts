@@ -4,13 +4,13 @@
  * Implements requirements 3.1, 3.2, 3.3, 3.4 for multi-gym subscription management
  */
 
-import {
+import { 
     AuditAction,
     GymStatus,
     PrismaClient,
     SubscriptionStatus,
     TrialStatus,
-} from "@prisma/client";
+ } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { MultiGymError, MultiGymErrorCode } from "../../../lib/errors/subscription-errors";
 import { logger } from "../../../lib/logger";

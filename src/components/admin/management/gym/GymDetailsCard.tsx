@@ -3,7 +3,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/types";
 import { Building2, Globe2, Mail, Map, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import React from "react";

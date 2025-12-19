@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { GymStatus } from "@prisma/client";
+import { GymStatus } from "@/types/types";
 import { Filter, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 

@@ -1,4 +1,4 @@
-import { PlatformPlanStatus } from "@prisma/client";
+import {  PlatformPlanStatus  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import z from "zod";
 import { createPlatformPlan } from "../../../../services/superAdmin/plans/createPlan";

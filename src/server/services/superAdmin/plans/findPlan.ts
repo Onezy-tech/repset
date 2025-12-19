@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import {  PrismaClient  } from "@/lib/prisma/generated/client";
 
 export async function findPlatformPlans(ctx: { prisma: PrismaClient }) {
     // Optimize query by only fetching count, not all subscription data

@@ -1,6 +1,7 @@
 // src/lib/auth.ts
 
 import { prisma } from "@/db";
+import { InviteStatus } from "@/lib/prisma/generated/client";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 
 /**
@@ -160,7 +161,7 @@ export async function checkForPendingInvitations(
     const memberInvite = await prisma.memberInvite.findFirst({
       where: {
         email: primaryEmail,
-        inviteStatus: "PENDING",
+        inviteStatus: InviteStatus.PENDING,
       },
       orderBy: {
         createdAt: "desc",
@@ -175,7 +176,7 @@ export async function checkForPendingInvitations(
     const staffInvite = await prisma.staffInvite.findFirst({
       where: {
         email: primaryEmail,
-        inviteStatus: "PENDING",
+        inviteStatus: InviteStatus.PENDING,
       },
       select: {
         id: true,

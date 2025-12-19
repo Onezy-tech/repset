@@ -1,5 +1,6 @@
 // src/server/services/email/scheduledEmailTasks.ts
 import { prisma } from '@/db';
+import {  InviteStatus  } from "@/lib/prisma/generated/client";
 import { EmailNotificationService, getEmailNotificationService } from './emailNotificationService';
 
 export class ScheduledEmailTasks {
@@ -91,7 +92,7 @@ export class ScheduledEmailTasks {
         }
       }
 
-      } catch (error) {
+    } catch (error) {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending subscription expiry reminders:', error);
     }
   }
@@ -105,17 +106,17 @@ export class ScheduledEmailTasks {
       // Mark invitations older than 30 days as expired
       const expiredInvites = await prisma.memberInvite.updateMany({
         where: {
-          inviteStatus: 'PENDING',
+          inviteStatus: InviteStatus.PENDING,
           createdAt: {
             lt: thirtyDaysAgo,
           },
         },
         data: {
-          inviteStatus: 'EXPIRED',
+          inviteStatus: InviteStatus.EXPIRED,
         },
       });
 
-      } catch (error) {
+    } catch (error) {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error cleaning up expired invitations:', error);
     }
   }
@@ -124,7 +125,7 @@ export class ScheduledEmailTasks {
   async sendClassReminders(): Promise<void> {
     try {
       // TODO: Re-enable when classRegistration model is available
-      } catch (error) {
+    } catch (error) {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending class reminders:', error);
     }
   }
@@ -216,7 +217,7 @@ export class ScheduledEmailTasks {
         }
       }
 
-      } catch (error) {
+    } catch (error) {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending weekly summaries:', error);
     }
   }
@@ -233,7 +234,7 @@ export class ScheduledEmailTasks {
       await this.sendWeeklySummaryToAdmins();
     }
 
-    }
+  }
 }
 
 // Singleton instance

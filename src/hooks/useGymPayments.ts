@@ -1,6 +1,6 @@
 import { api } from '@/trpc/provider';
 import { useDebouncedSearch } from './useDebouncedSearch';
-import { PaymentStatus } from '@prisma/client';
+import {  PaymentStatus  } from "@/lib/prisma/generated/client";
 import { useEffect, useRef } from 'react';
 import { useGymCacheInvalidation } from './useGymCacheInvalidation';
 import { useQueryClient } from '@tanstack/react-query';

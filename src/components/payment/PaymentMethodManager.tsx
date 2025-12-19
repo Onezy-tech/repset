@@ -4,11 +4,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { PaymentMethodType } from "@/lib/prisma/generated/client";
 import { ErrorClassifier, ErrorMonitor, PaymentError } from "@/lib/utils/errorHandling";
 import { api } from "@/trpc/provider";
-import { PaymentMethodType } from "@prisma/client";
 import { AlertCircle, CheckCircle, CreditCard, Plus, Shield, Trash2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 interface PaymentMethodWithDetails {
@@ -246,7 +246,7 @@ export function PaymentMethodManager({ className, showAddButton, onPaymentMethod
         try {
             // First ensure we have a Razorpay customer
             let customerId = null;
-            
+
             // Check if user already has payment methods (indicating existing customer)
             if (paymentMethods && paymentMethods.length > 0 && paymentMethods[0]) {
                 customerId = paymentMethods[0].razorpayCustomerId;
@@ -285,7 +285,7 @@ export function PaymentMethodManager({ className, showAddButton, onPaymentMethod
                         };
 
                         await createPaymentMethodMutation.mutateAsync(mockPaymentMethodData);
-                        
+
                     } catch (error) {
                         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to save payment method:", error);
                         setIsAddingMethod(false);
@@ -312,7 +312,7 @@ export function PaymentMethodManager({ className, showAddButton, onPaymentMethod
             };
 
             const razorpay = new window.Razorpay(options);
-            
+
             razorpay.on('payment.failed', (response: any) => {
                 process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Payment method addition failed:", response.error);
                 toast.error("Failed to add payment method. Please try again.");

@@ -3,7 +3,7 @@
  * Helper functions for integrating customer data consistency checks with existing services
  */
 
-import { PrismaClient } from '@prisma/client';
+import {  PrismaClient  } from "@/lib/prisma/generated/client.js";
 import { logger } from '../logger';
 import { CustomerDataConsistencyService } from '../services/customer-data-consistency';
 import { RazorpayService } from '../services/razorpay';

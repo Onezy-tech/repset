@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import {  PrismaClient  } from "@/lib/prisma/generated/client";
 import { createHmac, randomBytes } from "crypto";
 import QRCode from "qrcode";
 import { SecurityAuditor } from "../security/securityAuditor";

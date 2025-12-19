@@ -5,7 +5,7 @@
  * Requirements: 3.1, 3.2, 3.3, 10.2, 10.3
  */
 
-import { PrismaClient } from "@prisma/client";
+import {  PrismaClient  } from "@/lib/prisma/generated/client";
 
 export interface RateLimitConfig {
     maxAttempts: number;

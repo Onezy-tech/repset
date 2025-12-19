@@ -1,4 +1,4 @@
-import { PaymentStatus, SubscriptionStatus } from "@prisma/client";
+import {  PaymentStatus, SubscriptionStatus  } from "@/lib/prisma/generated/client";
 
 export async function findGymPlans(ctx: { prisma: any }, gymId: string) {
   const plans = await ctx.prisma.gymPlan.findMany({

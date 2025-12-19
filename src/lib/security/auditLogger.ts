@@ -4,7 +4,7 @@
  */
 
 import { logger } from "@/lib/logger";
-import { PrismaClient } from "@prisma/client";
+import {  PrismaClient  } from "@/lib/prisma/generated/client.js";
 
 export interface AuditLogEntry {
     userId?: string;

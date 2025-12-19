@@ -1,6 +1,6 @@
 import { adminProcedure, router } from "@/server/api/trpc";
 import { createPaymentProcessingService } from "@/server/services/gym/subscription/paymentProcessingService";
-import { DiscountType, PaymentStatus, PaymentType } from "@prisma/client";
+import {  DiscountType, InviteStatus, PaymentStatus, PaymentType  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
@@ -165,7 +165,7 @@ export const paymentManagementRouter = router({
                                 memberInvites: {
                                     some: {
                                         gymId: input.gymId,
-                                        inviteStatus: 'ACCEPTED'
+                                        inviteStatus: InviteStatus.ACCEPTED
                                     }
                                 }
                             }
