@@ -3,7 +3,7 @@ import { ServiceContext } from "../../../types/serviceContext";
 import { createDashboardServiceContext, withDashboardErrorHandling } from "../../../utils/dashboard";
 
 /**
- * Gets recent member registrations from GymSubscription table
+ * Gets recent member registrations from GymSubscription
  */
 async function getRecentMemberRegistrations(
     ctx: DashboardServiceContext,
