@@ -128,18 +128,20 @@ export class CSPViolationHandler {
         }
 
         if (this.isRazorpayViolation(violation)) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('🏦 Razorpay CSP Violation:', logData)
+            process.env.NODE_ENV === "development" && console.error('🏦 Razorpay CSP Violation:', logData)
         } else if (this.isCriticalViolation(violation)) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('🚨 Critical CSP Violation:', logData)
+            process.env.NODE_ENV === "development" && console.error('🚨 Critical CSP Violation:', logData)
         } else {
-            }
+            // Log all other violations in development to help debug CSP issues
+            process.env.NODE_ENV === "development" && console.warn('⚠️ CSP Violation:', logData)
+        }
     }
 
     /**
      * Handle Razorpay-specific CSP violations
      */
     private handleRazorpayViolation(violation: CSPViolationEvent): void {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Razorpay CSP violation detected - payment processing may be blocked', {
+        process.env.NODE_ENV === "development" && console.error('Razorpay CSP violation detected - payment processing may be blocked', {
             blockedURI: violation.blockedURI,
             violatedDirective: violation.violatedDirective,
             timestamp: violation.timestamp,
@@ -163,7 +165,7 @@ export class CSPViolationHandler {
      * Handle critical CSP violations
      */
     private handleCriticalViolation(violation: CSPViolationEvent): void {
-        process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Critical CSP violation - potential security issue', {
+        process.env.NODE_ENV === "development" && console.error('Critical CSP violation - potential security issue', {
             blockedURI: violation.blockedURI,
             violatedDirective: violation.violatedDirective,
             timestamp: violation.timestamp,
@@ -216,7 +218,7 @@ export class CSPViolationHandler {
      */
     private notifyPaymentError(violation: CSPViolationEvent): void {
         // In a real application, this would integrate with your notification system
-        }
+    }
 
     /**
      * Get violation statistics

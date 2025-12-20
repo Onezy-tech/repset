@@ -288,8 +288,8 @@ export type PlatformPlanWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"PlatformPlan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformPlan"> | Date | string
   status?: Prisma.EnumPlatformPlanStatusFilter<"PlatformPlan"> | $Enums.PlatformPlanStatus
-  subscriptions?: Prisma.PlatformSubscriptionListRelationFilter
   platformPlanFeatures?: Prisma.PlatformPlanFeatureListRelationFilter
+  subscriptions?: Prisma.PlatformSubscriptionListRelationFilter
 }
 
 export type PlatformPlanOrderByWithRelationInput = {
@@ -305,8 +305,8 @@ export type PlatformPlanOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  subscriptions?: Prisma.PlatformSubscriptionOrderByRelationAggregateInput
   platformPlanFeatures?: Prisma.PlatformPlanFeatureOrderByRelationAggregateInput
+  subscriptions?: Prisma.PlatformSubscriptionOrderByRelationAggregateInput
 }
 
 export type PlatformPlanWhereUniqueInput = Prisma.AtLeast<{
@@ -325,8 +325,8 @@ export type PlatformPlanWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"PlatformPlan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformPlan"> | Date | string
   status?: Prisma.EnumPlatformPlanStatusFilter<"PlatformPlan"> | $Enums.PlatformPlanStatus
-  subscriptions?: Prisma.PlatformSubscriptionListRelationFilter
   platformPlanFeatures?: Prisma.PlatformPlanFeatureListRelationFilter
+  subscriptions?: Prisma.PlatformSubscriptionListRelationFilter
 }, "id" | "razorpayPlanId">
 
 export type PlatformPlanOrderByWithAggregationInput = {
@@ -380,8 +380,8 @@ export type PlatformPlanCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   status?: $Enums.PlatformPlanStatus
-  subscriptions?: Prisma.PlatformSubscriptionCreateNestedManyWithoutPlanInput
   platformPlanFeatures?: Prisma.PlatformPlanFeatureCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.PlatformSubscriptionCreateNestedManyWithoutPlanInput
 }
 
 export type PlatformPlanUncheckedCreateInput = {
@@ -397,8 +397,8 @@ export type PlatformPlanUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   status?: $Enums.PlatformPlanStatus
-  subscriptions?: Prisma.PlatformSubscriptionUncheckedCreateNestedManyWithoutPlanInput
   platformPlanFeatures?: Prisma.PlatformPlanFeatureUncheckedCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.PlatformSubscriptionUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlatformPlanUpdateInput = {
@@ -414,8 +414,8 @@ export type PlatformPlanUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPlatformPlanStatusFieldUpdateOperationsInput | $Enums.PlatformPlanStatus
-  subscriptions?: Prisma.PlatformSubscriptionUpdateManyWithoutPlanNestedInput
   platformPlanFeatures?: Prisma.PlatformPlanFeatureUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.PlatformSubscriptionUpdateManyWithoutPlanNestedInput
 }
 
 export type PlatformPlanUncheckedUpdateInput = {
@@ -431,8 +431,8 @@ export type PlatformPlanUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPlatformPlanStatusFieldUpdateOperationsInput | $Enums.PlatformPlanStatus
-  subscriptions?: Prisma.PlatformSubscriptionUncheckedUpdateManyWithoutPlanNestedInput
   platformPlanFeatures?: Prisma.PlatformPlanFeatureUncheckedUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.PlatformSubscriptionUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 export type PlatformPlanCreateManyInput = {
@@ -752,13 +752,13 @@ export type PlatformPlanUncheckedUpdateWithoutPlatformPlanFeaturesInput = {
  */
 
 export type PlatformPlanCountOutputType = {
-  subscriptions: number
   platformPlanFeatures: number
+  subscriptions: number
 }
 
 export type PlatformPlanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  subscriptions?: boolean | PlatformPlanCountOutputTypeCountSubscriptionsArgs
   platformPlanFeatures?: boolean | PlatformPlanCountOutputTypeCountPlatformPlanFeaturesArgs
+  subscriptions?: boolean | PlatformPlanCountOutputTypeCountSubscriptionsArgs
 }
 
 /**
@@ -774,15 +774,15 @@ export type PlatformPlanCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
 /**
  * PlatformPlanCountOutputType without action
  */
-export type PlatformPlanCountOutputTypeCountSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PlatformSubscriptionWhereInput
+export type PlatformPlanCountOutputTypeCountPlatformPlanFeaturesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlatformPlanFeatureWhereInput
 }
 
 /**
  * PlatformPlanCountOutputType without action
  */
-export type PlatformPlanCountOutputTypeCountPlatformPlanFeaturesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PlatformPlanFeatureWhereInput
+export type PlatformPlanCountOutputTypeCountSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlatformSubscriptionWhereInput
 }
 
 
@@ -799,8 +799,8 @@ export type PlatformPlanSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdAt?: boolean
   updatedAt?: boolean
   status?: boolean
-  subscriptions?: boolean | Prisma.PlatformPlan$subscriptionsArgs<ExtArgs>
   platformPlanFeatures?: boolean | Prisma.PlatformPlan$platformPlanFeaturesArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.PlatformPlan$subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformPlanCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformPlan"]>
 
@@ -851,8 +851,8 @@ export type PlatformPlanSelectScalar = {
 
 export type PlatformPlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "duration" | "trialDuration" | "gymLimit" | "tier" | "razorpayPlanId" | "createdAt" | "updatedAt" | "status", ExtArgs["result"]["platformPlan"]>
 export type PlatformPlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  subscriptions?: boolean | Prisma.PlatformPlan$subscriptionsArgs<ExtArgs>
   platformPlanFeatures?: boolean | Prisma.PlatformPlan$platformPlanFeaturesArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.PlatformPlan$subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformPlanCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlatformPlanIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -861,8 +861,8 @@ export type PlatformPlanIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types
 export type $PlatformPlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PlatformPlan"
   objects: {
-    subscriptions: Prisma.$PlatformSubscriptionPayload<ExtArgs>[]
     platformPlanFeatures: Prisma.$PlatformPlanFeaturePayload<ExtArgs>[]
+    subscriptions: Prisma.$PlatformSubscriptionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1271,8 +1271,8 @@ readonly fields: PlatformPlanFieldRefs;
  */
 export interface Prisma__PlatformPlanClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  subscriptions<T extends Prisma.PlatformPlan$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformPlan$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   platformPlanFeatures<T extends Prisma.PlatformPlan$platformPlanFeaturesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformPlan$platformPlanFeaturesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformPlanFeaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subscriptions<T extends Prisma.PlatformPlan$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformPlan$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1702,30 +1702,6 @@ export type PlatformPlanDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
- * PlatformPlan.subscriptions
- */
-export type PlatformPlan$subscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the PlatformSubscription
-   */
-  select?: Prisma.PlatformSubscriptionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the PlatformSubscription
-   */
-  omit?: Prisma.PlatformSubscriptionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PlatformSubscriptionInclude<ExtArgs> | null
-  where?: Prisma.PlatformSubscriptionWhereInput
-  orderBy?: Prisma.PlatformSubscriptionOrderByWithRelationInput | Prisma.PlatformSubscriptionOrderByWithRelationInput[]
-  cursor?: Prisma.PlatformSubscriptionWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.PlatformSubscriptionScalarFieldEnum | Prisma.PlatformSubscriptionScalarFieldEnum[]
-}
-
-/**
  * PlatformPlan.platformPlanFeatures
  */
 export type PlatformPlan$platformPlanFeaturesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1747,6 +1723,30 @@ export type PlatformPlan$platformPlanFeaturesArgs<ExtArgs extends runtime.Types.
   take?: number
   skip?: number
   distinct?: Prisma.PlatformPlanFeatureScalarFieldEnum | Prisma.PlatformPlanFeatureScalarFieldEnum[]
+}
+
+/**
+ * PlatformPlan.subscriptions
+ */
+export type PlatformPlan$subscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformSubscription
+   */
+  select?: Prisma.PlatformSubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformSubscription
+   */
+  omit?: Prisma.PlatformSubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformSubscriptionInclude<ExtArgs> | null
+  where?: Prisma.PlatformSubscriptionWhereInput
+  orderBy?: Prisma.PlatformSubscriptionOrderByWithRelationInput | Prisma.PlatformSubscriptionOrderByWithRelationInput[]
+  cursor?: Prisma.PlatformSubscriptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlatformSubscriptionScalarFieldEnum | Prisma.PlatformSubscriptionScalarFieldEnum[]
 }
 
 /**

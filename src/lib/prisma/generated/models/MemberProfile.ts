@@ -358,10 +358,10 @@ export type MemberProfileWhereInput = {
   workoutReminders?: Prisma.BoolFilter<"MemberProfile"> | boolean
   createdAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   gymSubscriptions?: Prisma.GymSubscriptionListRelationFilter
   measurements?: Prisma.MeasurementListRelationFilter
   memberInvites?: Prisma.MemberInviteListRelationFilter
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type MemberProfileOrderByWithRelationInput = {
@@ -393,10 +393,10 @@ export type MemberProfileOrderByWithRelationInput = {
   workoutReminders?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  user?: Prisma.UserOrderByWithRelationInput
   gymSubscriptions?: Prisma.GymSubscriptionOrderByRelationAggregateInput
   measurements?: Prisma.MeasurementOrderByRelationAggregateInput
   memberInvites?: Prisma.MemberInviteOrderByRelationAggregateInput
+  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type MemberProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -431,10 +431,10 @@ export type MemberProfileWhereUniqueInput = Prisma.AtLeast<{
   workoutReminders?: Prisma.BoolFilter<"MemberProfile"> | boolean
   createdAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   gymSubscriptions?: Prisma.GymSubscriptionListRelationFilter
   measurements?: Prisma.MeasurementListRelationFilter
   memberInvites?: Prisma.MemberInviteListRelationFilter
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "userId">
 
 export type MemberProfileOrderByWithAggregationInput = {
@@ -533,10 +533,10 @@ export type MemberProfileCreateInput = {
   workoutReminders?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
   measurements?: Prisma.MeasurementCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedMemberProfileInput
+  user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
 }
 
 export type MemberProfileUncheckedCreateInput = {
@@ -601,10 +601,10 @@ export type MemberProfileUpdateInput = {
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
   measurements?: Prisma.MeasurementUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedMemberProfileNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
 }
 
 export type MemberProfileUncheckedUpdateInput = {
@@ -1134,9 +1134,9 @@ export type MemberProfileCreateWithoutMeasurementsInput = {
   workoutReminders?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedMemberProfileInput
+  user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
 }
 
 export type MemberProfileUncheckedCreateWithoutMeasurementsInput = {
@@ -1216,9 +1216,9 @@ export type MemberProfileUpdateWithoutMeasurementsInput = {
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedMemberProfileNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
 }
 
 export type MemberProfileUncheckedUpdateWithoutMeasurementsInput = {
@@ -1282,9 +1282,9 @@ export type MemberProfileCreateWithoutGymSubscriptionsInput = {
   workoutReminders?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
   measurements?: Prisma.MeasurementCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedMemberProfileInput
+  user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
 }
 
 export type MemberProfileUncheckedCreateWithoutGymSubscriptionsInput = {
@@ -1364,9 +1364,9 @@ export type MemberProfileUpdateWithoutGymSubscriptionsInput = {
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
   measurements?: Prisma.MeasurementUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedMemberProfileNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
 }
 
 export type MemberProfileUncheckedUpdateWithoutGymSubscriptionsInput = {
@@ -1430,9 +1430,9 @@ export type MemberProfileCreateWithoutMemberInvitesInput = {
   workoutReminders?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
   measurements?: Prisma.MeasurementCreateNestedManyWithoutMemberProfileInput
+  user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
 }
 
 export type MemberProfileUncheckedCreateWithoutMemberInvitesInput = {
@@ -1512,9 +1512,9 @@ export type MemberProfileUpdateWithoutMemberInvitesInput = {
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
   measurements?: Prisma.MeasurementUpdateManyWithoutMemberProfileNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
 }
 
 export type MemberProfileUncheckedUpdateWithoutMemberInvitesInput = {
@@ -1628,10 +1628,10 @@ export type MemberProfileSelect<ExtArgs extends runtime.Types.Extensions.Interna
   workoutReminders?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gymSubscriptions?: boolean | Prisma.MemberProfile$gymSubscriptionsArgs<ExtArgs>
   measurements?: boolean | Prisma.MemberProfile$measurementsArgs<ExtArgs>
   memberInvites?: boolean | Prisma.MemberProfile$memberInvitesArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.MemberProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberProfile"]>
 
@@ -1732,10 +1732,10 @@ export type MemberProfileSelectScalar = {
 
 export type MemberProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "firstName" | "lastName" | "dateOfBirth" | "gender" | "address" | "emergencyContact" | "emergencyPhone" | "fitnessGoals" | "medicalConditions" | "previousInjuries" | "occupation" | "preferredWorkoutTime" | "sleepHours" | "stressLevel" | "availableDays" | "primaryGoal" | "targetTimeline" | "previousChallenges" | "successMeasurement" | "emailNotifications" | "smsNotifications" | "pushNotifications" | "classReminders" | "workoutReminders" | "createdAt" | "updatedAt", ExtArgs["result"]["memberProfile"]>
 export type MemberProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gymSubscriptions?: boolean | Prisma.MemberProfile$gymSubscriptionsArgs<ExtArgs>
   measurements?: boolean | Prisma.MemberProfile$measurementsArgs<ExtArgs>
   memberInvites?: boolean | Prisma.MemberProfile$memberInvitesArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.MemberProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MemberProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1748,10 +1748,10 @@ export type MemberProfileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Type
 export type $MemberProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MemberProfile"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs>
     gymSubscriptions: Prisma.$GymSubscriptionPayload<ExtArgs>[]
     measurements: Prisma.$MeasurementPayload<ExtArgs>[]
     memberInvites: Prisma.$MemberInvitePayload<ExtArgs>[]
+    user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2176,10 +2176,10 @@ readonly fields: MemberProfileFieldRefs;
  */
 export interface Prisma__MemberProfileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   gymSubscriptions<T extends Prisma.MemberProfile$gymSubscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberProfile$gymSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   measurements<T extends Prisma.MemberProfile$measurementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberProfile$measurementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MeasurementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   memberInvites<T extends Prisma.MemberProfile$memberInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberProfile$memberInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

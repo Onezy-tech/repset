@@ -360,12 +360,12 @@ export type GymSubscriptionWhereInput = {
   lastPaymentDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
-  plan?: Prisma.XOR<Prisma.GymPlanScalarRelationFilter, Prisma.GymPlanWhereInput>
   memberProfile?: Prisma.XOR<Prisma.MemberProfileScalarRelationFilter, Prisma.MemberProfileWhereInput>
-  payments?: Prisma.PaymentListRelationFilter
-  memberInvites?: Prisma.MemberInviteListRelationFilter
-  auditLogs?: Prisma.SubscriptionAuditLogListRelationFilter
+  plan?: Prisma.XOR<Prisma.GymPlanScalarRelationFilter, Prisma.GymPlanWhereInput>
   invoices?: Prisma.InvoiceListRelationFilter
+  memberInvites?: Prisma.MemberInviteListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
+  auditLogs?: Prisma.SubscriptionAuditLogListRelationFilter
 }
 
 export type GymSubscriptionOrderByWithRelationInput = {
@@ -391,12 +391,12 @@ export type GymSubscriptionOrderByWithRelationInput = {
   lastPaymentDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  plan?: Prisma.GymPlanOrderByWithRelationInput
   memberProfile?: Prisma.MemberProfileOrderByWithRelationInput
-  payments?: Prisma.PaymentOrderByRelationAggregateInput
-  memberInvites?: Prisma.MemberInviteOrderByRelationAggregateInput
-  auditLogs?: Prisma.SubscriptionAuditLogOrderByRelationAggregateInput
+  plan?: Prisma.GymPlanOrderByWithRelationInput
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
+  memberInvites?: Prisma.MemberInviteOrderByRelationAggregateInput
+  payments?: Prisma.PaymentOrderByRelationAggregateInput
+  auditLogs?: Prisma.SubscriptionAuditLogOrderByRelationAggregateInput
 }
 
 export type GymSubscriptionWhereUniqueInput = Prisma.AtLeast<{
@@ -425,12 +425,12 @@ export type GymSubscriptionWhereUniqueInput = Prisma.AtLeast<{
   lastPaymentDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
-  plan?: Prisma.XOR<Prisma.GymPlanScalarRelationFilter, Prisma.GymPlanWhereInput>
   memberProfile?: Prisma.XOR<Prisma.MemberProfileScalarRelationFilter, Prisma.MemberProfileWhereInput>
-  payments?: Prisma.PaymentListRelationFilter
-  memberInvites?: Prisma.MemberInviteListRelationFilter
-  auditLogs?: Prisma.SubscriptionAuditLogListRelationFilter
+  plan?: Prisma.XOR<Prisma.GymPlanScalarRelationFilter, Prisma.GymPlanWhereInput>
   invoices?: Prisma.InvoiceListRelationFilter
+  memberInvites?: Prisma.MemberInviteListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
+  auditLogs?: Prisma.SubscriptionAuditLogListRelationFilter
 }, "id" | "providerSubscriptionId">
 
 export type GymSubscriptionOrderByWithAggregationInput = {
@@ -512,12 +512,12 @@ export type GymSubscriptionCreateInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
-  auditLogs?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutSubscriptionInput
+  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
+  auditLogs?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateInput = {
@@ -543,10 +543,10 @@ export type GymSubscriptionUncheckedCreateInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
-  auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
+  auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionUpdateInput = {
@@ -570,12 +570,12 @@ export type GymSubscriptionUpdateInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
-  auditLogs?: Prisma.SubscriptionAuditLogUpdateManyWithoutSubscriptionNestedInput
+  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
+  auditLogs?: Prisma.SubscriptionAuditLogUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateInput = {
@@ -601,10 +601,10 @@ export type GymSubscriptionUncheckedUpdateInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
-  auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
+  auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionCreateManyInput = {
@@ -955,10 +955,10 @@ export type GymSubscriptionCreateWithoutMemberProfileInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
-  auditLogs?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutSubscriptionInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
+  auditLogs?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateWithoutMemberProfileInput = {
@@ -983,10 +983,10 @@ export type GymSubscriptionUncheckedCreateWithoutMemberProfileInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
-  auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
+  auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionCreateOrConnectWithoutMemberProfileInput = {
@@ -1065,10 +1065,10 @@ export type GymSubscriptionCreateWithoutPlanInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
-  auditLogs?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutSubscriptionInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
+  auditLogs?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateWithoutPlanInput = {
@@ -1093,10 +1093,10 @@ export type GymSubscriptionUncheckedCreateWithoutPlanInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
-  auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
+  auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionCreateOrConnectWithoutPlanInput = {
@@ -1146,11 +1146,11 @@ export type GymSubscriptionCreateWithoutPaymentsInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
+  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
   auditLogs?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutSubscriptionInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateWithoutPaymentsInput = {
@@ -1176,9 +1176,9 @@ export type GymSubscriptionUncheckedCreateWithoutPaymentsInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
 }
 
 export type GymSubscriptionCreateOrConnectWithoutPaymentsInput = {
@@ -1218,11 +1218,11 @@ export type GymSubscriptionUpdateWithoutPaymentsInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
+  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
   auditLogs?: Prisma.SubscriptionAuditLogUpdateManyWithoutSubscriptionNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateWithoutPaymentsInput = {
@@ -1248,9 +1248,9 @@ export type GymSubscriptionUncheckedUpdateWithoutPaymentsInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
 }
 
 export type GymSubscriptionCreateWithoutInvoicesInput = {
@@ -1274,10 +1274,10 @@ export type GymSubscriptionCreateWithoutInvoicesInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
+  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
   auditLogs?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -1304,8 +1304,8 @@ export type GymSubscriptionUncheckedCreateWithoutInvoicesInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -1346,10 +1346,10 @@ export type GymSubscriptionUpdateWithoutInvoicesInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
+  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
   auditLogs?: Prisma.SubscriptionAuditLogUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -1376,8 +1376,8 @@ export type GymSubscriptionUncheckedUpdateWithoutInvoicesInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -1402,11 +1402,11 @@ export type GymSubscriptionCreateWithoutMemberInvitesInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
+  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
   payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
   auditLogs?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutSubscriptionInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateWithoutMemberInvitesInput = {
@@ -1432,9 +1432,9 @@ export type GymSubscriptionUncheckedCreateWithoutMemberInvitesInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
 }
 
 export type GymSubscriptionCreateOrConnectWithoutMemberInvitesInput = {
@@ -1474,11 +1474,11 @@ export type GymSubscriptionUpdateWithoutMemberInvitesInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
+  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
   auditLogs?: Prisma.SubscriptionAuditLogUpdateManyWithoutSubscriptionNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateWithoutMemberInvitesInput = {
@@ -1504,9 +1504,9 @@ export type GymSubscriptionUncheckedUpdateWithoutMemberInvitesInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
 }
 
 export type GymSubscriptionCreateWithoutAuditLogsInput = {
@@ -1530,11 +1530,11 @@ export type GymSubscriptionCreateWithoutAuditLogsInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
+  plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutGymSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateWithoutAuditLogsInput = {
@@ -1560,9 +1560,9 @@ export type GymSubscriptionUncheckedCreateWithoutAuditLogsInput = {
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
 }
 
 export type GymSubscriptionCreateOrConnectWithoutAuditLogsInput = {
@@ -1602,11 +1602,11 @@ export type GymSubscriptionUpdateWithoutAuditLogsInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
+  plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateWithoutAuditLogsInput = {
@@ -1632,9 +1632,9 @@ export type GymSubscriptionUncheckedUpdateWithoutAuditLogsInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
 }
 
 export type GymSubscriptionCreateManyMemberProfileInput = {
@@ -1683,10 +1683,10 @@ export type GymSubscriptionUpdateWithoutMemberProfileInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
-  auditLogs?: Prisma.SubscriptionAuditLogUpdateManyWithoutSubscriptionNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
+  auditLogs?: Prisma.SubscriptionAuditLogUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateWithoutMemberProfileInput = {
@@ -1711,10 +1711,10 @@ export type GymSubscriptionUncheckedUpdateWithoutMemberProfileInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
-  auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
+  auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateManyWithoutMemberProfileInput = {
@@ -1787,10 +1787,10 @@ export type GymSubscriptionUpdateWithoutPlanInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
-  auditLogs?: Prisma.SubscriptionAuditLogUpdateManyWithoutSubscriptionNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutGymSubscriptionNestedInput
+  auditLogs?: Prisma.SubscriptionAuditLogUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateWithoutPlanInput = {
@@ -1815,10 +1815,10 @@ export type GymSubscriptionUncheckedUpdateWithoutPlanInput = {
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
-  auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
+  auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateManyWithoutPlanInput = {
@@ -1851,17 +1851,17 @@ export type GymSubscriptionUncheckedUpdateManyWithoutPlanInput = {
  */
 
 export type GymSubscriptionCountOutputType = {
-  payments: number
-  memberInvites: number
-  auditLogs: number
   invoices: number
+  memberInvites: number
+  payments: number
+  auditLogs: number
 }
 
 export type GymSubscriptionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  payments?: boolean | GymSubscriptionCountOutputTypeCountPaymentsArgs
-  memberInvites?: boolean | GymSubscriptionCountOutputTypeCountMemberInvitesArgs
-  auditLogs?: boolean | GymSubscriptionCountOutputTypeCountAuditLogsArgs
   invoices?: boolean | GymSubscriptionCountOutputTypeCountInvoicesArgs
+  memberInvites?: boolean | GymSubscriptionCountOutputTypeCountMemberInvitesArgs
+  payments?: boolean | GymSubscriptionCountOutputTypeCountPaymentsArgs
+  auditLogs?: boolean | GymSubscriptionCountOutputTypeCountAuditLogsArgs
 }
 
 /**
@@ -1877,8 +1877,8 @@ export type GymSubscriptionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Ty
 /**
  * GymSubscriptionCountOutputType without action
  */
-export type GymSubscriptionCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PaymentWhereInput
+export type GymSubscriptionCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceWhereInput
 }
 
 /**
@@ -1891,15 +1891,15 @@ export type GymSubscriptionCountOutputTypeCountMemberInvitesArgs<ExtArgs extends
 /**
  * GymSubscriptionCountOutputType without action
  */
-export type GymSubscriptionCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SubscriptionAuditLogWhereInput
+export type GymSubscriptionCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
 }
 
 /**
  * GymSubscriptionCountOutputType without action
  */
-export type GymSubscriptionCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.InvoiceWhereInput
+export type GymSubscriptionCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionAuditLogWhereInput
 }
 
 
@@ -1926,12 +1926,12 @@ export type GymSubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
-  payments?: boolean | Prisma.GymSubscription$paymentsArgs<ExtArgs>
-  memberInvites?: boolean | Prisma.GymSubscription$memberInvitesArgs<ExtArgs>
-  auditLogs?: boolean | Prisma.GymSubscription$auditLogsArgs<ExtArgs>
+  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
   invoices?: boolean | Prisma.GymSubscription$invoicesArgs<ExtArgs>
+  memberInvites?: boolean | Prisma.GymSubscription$memberInvitesArgs<ExtArgs>
+  payments?: boolean | Prisma.GymSubscription$paymentsArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.GymSubscription$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.GymSubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gymSubscription"]>
 
@@ -1958,8 +1958,8 @@ export type GymSubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gymSubscription"]>
 
 export type GymSubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1985,8 +1985,8 @@ export type GymSubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gymSubscription"]>
 
 export type GymSubscriptionSelectScalar = {
@@ -2016,32 +2016,32 @@ export type GymSubscriptionSelectScalar = {
 
 export type GymSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "memberProfileId" | "providerSubscriptionId" | "startDate" | "currentPeriodEnd" | "nextBillingAt" | "status" | "autoRenewal" | "gracePeriodDays" | "suspendedAt" | "suspensionReason" | "cancelledAt" | "cancellationReason" | "lastStatusChange" | "statusChangedBy" | "statusChangeReason" | "totalPaid" | "outstandingAmount" | "lastPaymentDate" | "createdAt" | "updatedAt", ExtArgs["result"]["gymSubscription"]>
 export type GymSubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
-  payments?: boolean | Prisma.GymSubscription$paymentsArgs<ExtArgs>
-  memberInvites?: boolean | Prisma.GymSubscription$memberInvitesArgs<ExtArgs>
-  auditLogs?: boolean | Prisma.GymSubscription$auditLogsArgs<ExtArgs>
+  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
   invoices?: boolean | Prisma.GymSubscription$invoicesArgs<ExtArgs>
+  memberInvites?: boolean | Prisma.GymSubscription$memberInvitesArgs<ExtArgs>
+  payments?: boolean | Prisma.GymSubscription$paymentsArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.GymSubscription$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.GymSubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GymSubscriptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
 }
 export type GymSubscriptionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
 }
 
 export type $GymSubscriptionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "GymSubscription"
   objects: {
-    plan: Prisma.$GymPlanPayload<ExtArgs>
     memberProfile: Prisma.$MemberProfilePayload<ExtArgs>
-    payments: Prisma.$PaymentPayload<ExtArgs>[]
-    memberInvites: Prisma.$MemberInvitePayload<ExtArgs>[]
-    auditLogs: Prisma.$SubscriptionAuditLogPayload<ExtArgs>[]
+    plan: Prisma.$GymPlanPayload<ExtArgs>
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
+    memberInvites: Prisma.$MemberInvitePayload<ExtArgs>[]
+    payments: Prisma.$PaymentPayload<ExtArgs>[]
+    auditLogs: Prisma.$SubscriptionAuditLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2460,12 +2460,12 @@ readonly fields: GymSubscriptionFieldRefs;
  */
 export interface Prisma__GymSubscriptionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  plan<T extends Prisma.GymPlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymPlanDefaultArgs<ExtArgs>>): Prisma.Prisma__GymPlanClient<runtime.Types.Result.GetResult<Prisma.$GymPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   memberProfile<T extends Prisma.MemberProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__MemberProfileClient<runtime.Types.Result.GetResult<Prisma.$MemberProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  payments<T extends Prisma.GymSubscription$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscription$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  memberInvites<T extends Prisma.GymSubscription$memberInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscription$memberInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  auditLogs<T extends Prisma.GymSubscription$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscription$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  plan<T extends Prisma.GymPlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymPlanDefaultArgs<ExtArgs>>): Prisma.Prisma__GymPlanClient<runtime.Types.Result.GetResult<Prisma.$GymPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   invoices<T extends Prisma.GymSubscription$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscription$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  memberInvites<T extends Prisma.GymSubscription$memberInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscription$memberInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  payments<T extends Prisma.GymSubscription$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscription$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  auditLogs<T extends Prisma.GymSubscription$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscription$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2913,27 +2913,27 @@ export type GymSubscriptionDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
- * GymSubscription.payments
+ * GymSubscription.invoices
  */
-export type GymSubscription$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type GymSubscription$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Payment
+   * Select specific fields to fetch from the Invoice
    */
-  select?: Prisma.PaymentSelect<ExtArgs> | null
+  select?: Prisma.InvoiceSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Payment
+   * Omit specific fields from the Invoice
    */
-  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  omit?: Prisma.InvoiceOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.PaymentInclude<ExtArgs> | null
-  where?: Prisma.PaymentWhereInput
-  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
-  cursor?: Prisma.PaymentWhereUniqueInput
+  include?: Prisma.InvoiceInclude<ExtArgs> | null
+  where?: Prisma.InvoiceWhereInput
+  orderBy?: Prisma.InvoiceOrderByWithRelationInput | Prisma.InvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+  distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
 }
 
 /**
@@ -2961,6 +2961,30 @@ export type GymSubscription$memberInvitesArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
+ * GymSubscription.payments
+ */
+export type GymSubscription$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
+  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+}
+
+/**
  * GymSubscription.auditLogs
  */
 export type GymSubscription$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2982,30 +3006,6 @@ export type GymSubscription$auditLogsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.SubscriptionAuditLogScalarFieldEnum | Prisma.SubscriptionAuditLogScalarFieldEnum[]
-}
-
-/**
- * GymSubscription.invoices
- */
-export type GymSubscription$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Invoice
-   */
-  select?: Prisma.InvoiceSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Invoice
-   */
-  omit?: Prisma.InvoiceOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.InvoiceInclude<ExtArgs> | null
-  where?: Prisma.InvoiceWhereInput
-  orderBy?: Prisma.InvoiceOrderByWithRelationInput | Prisma.InvoiceOrderByWithRelationInput[]
-  cursor?: Prisma.InvoiceWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
 }
 
 /**

@@ -206,8 +206,8 @@ export type MigrationRequestWhereInput = {
   status?: Prisma.EnumMigrationStatusFilter<"MigrationRequest"> | $Enums.MigrationStatus
   createdAt?: Prisma.DateTimeFilter<"MigrationRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MigrationRequest"> | Date | string
-  requester?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
+  requester?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
 }
 
 export type MigrationRequestOrderByWithRelationInput = {
@@ -219,8 +219,8 @@ export type MigrationRequestOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  requester?: Prisma.AdminProfileOrderByWithRelationInput
   gym?: Prisma.GymOrderByWithRelationInput
+  requester?: Prisma.AdminProfileOrderByWithRelationInput
 }
 
 export type MigrationRequestWhereUniqueInput = Prisma.AtLeast<{
@@ -235,8 +235,8 @@ export type MigrationRequestWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumMigrationStatusFilter<"MigrationRequest"> | $Enums.MigrationStatus
   createdAt?: Prisma.DateTimeFilter<"MigrationRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MigrationRequest"> | Date | string
-  requester?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
+  requester?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
 }, "id">
 
 export type MigrationRequestOrderByWithAggregationInput = {
@@ -274,8 +274,8 @@ export type MigrationRequestCreateInput = {
   status?: $Enums.MigrationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  requester: Prisma.AdminProfileCreateNestedOneWithoutMigrationRequestsInput
   gym?: Prisma.GymCreateNestedOneWithoutMigrationRequestsInput
+  requester: Prisma.AdminProfileCreateNestedOneWithoutMigrationRequestsInput
 }
 
 export type MigrationRequestUncheckedCreateInput = {
@@ -296,8 +296,8 @@ export type MigrationRequestUpdateInput = {
   status?: Prisma.EnumMigrationStatusFieldUpdateOperationsInput | $Enums.MigrationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  requester?: Prisma.AdminProfileUpdateOneRequiredWithoutMigrationRequestsNestedInput
   gym?: Prisma.GymUpdateOneWithoutMigrationRequestsNestedInput
+  requester?: Prisma.AdminProfileUpdateOneRequiredWithoutMigrationRequestsNestedInput
 }
 
 export type MigrationRequestUncheckedUpdateInput = {
@@ -670,8 +670,8 @@ export type MigrationRequestSelect<ExtArgs extends runtime.Types.Extensions.Inte
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.MigrationRequest$gymArgs<ExtArgs>
+  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["migrationRequest"]>
 
 export type MigrationRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -683,8 +683,8 @@ export type MigrationRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.MigrationRequest$gymArgs<ExtArgs>
+  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["migrationRequest"]>
 
 export type MigrationRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -696,8 +696,8 @@ export type MigrationRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.MigrationRequest$gymArgs<ExtArgs>
+  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["migrationRequest"]>
 
 export type MigrationRequestSelectScalar = {
@@ -713,23 +713,23 @@ export type MigrationRequestSelectScalar = {
 
 export type MigrationRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requesterId" | "gymId" | "title" | "description" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["migrationRequest"]>
 export type MigrationRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.MigrationRequest$gymArgs<ExtArgs>
+  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
 }
 export type MigrationRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.MigrationRequest$gymArgs<ExtArgs>
+  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
 }
 export type MigrationRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.MigrationRequest$gymArgs<ExtArgs>
+  requester?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
 }
 
 export type $MigrationRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MigrationRequest"
   objects: {
-    requester: Prisma.$AdminProfilePayload<ExtArgs>
     gym: Prisma.$GymPayload<ExtArgs> | null
+    requester: Prisma.$AdminProfilePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1134,8 +1134,8 @@ readonly fields: MigrationRequestFieldRefs;
  */
 export interface Prisma__MigrationRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  requester<T extends Prisma.AdminProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   gym<T extends Prisma.MigrationRequest$gymArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MigrationRequest$gymArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  requester<T extends Prisma.AdminProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

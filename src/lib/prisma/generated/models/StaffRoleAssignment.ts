@@ -175,8 +175,8 @@ export type StaffRoleAssignmentWhereInput = {
   assignedByAdminId?: Prisma.StringNullableFilter<"StaffRoleAssignment"> | string | null
   assignedAt?: Prisma.DateTimeFilter<"StaffRoleAssignment"> | Date | string
   assignedByAdmin?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  staffProfile?: Prisma.XOR<Prisma.StaffProfileScalarRelationFilter, Prisma.StaffProfileWhereInput>
   roleDefinition?: Prisma.XOR<Prisma.StaffRoleDefinitionScalarRelationFilter, Prisma.StaffRoleDefinitionWhereInput>
+  staffProfile?: Prisma.XOR<Prisma.StaffProfileScalarRelationFilter, Prisma.StaffProfileWhereInput>
 }
 
 export type StaffRoleAssignmentOrderByWithRelationInput = {
@@ -185,8 +185,8 @@ export type StaffRoleAssignmentOrderByWithRelationInput = {
   assignedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedAt?: Prisma.SortOrder
   assignedByAdmin?: Prisma.AdminProfileOrderByWithRelationInput
-  staffProfile?: Prisma.StaffProfileOrderByWithRelationInput
   roleDefinition?: Prisma.StaffRoleDefinitionOrderByWithRelationInput
+  staffProfile?: Prisma.StaffProfileOrderByWithRelationInput
 }
 
 export type StaffRoleAssignmentWhereUniqueInput = Prisma.AtLeast<{
@@ -199,8 +199,8 @@ export type StaffRoleAssignmentWhereUniqueInput = Prisma.AtLeast<{
   assignedByAdminId?: Prisma.StringNullableFilter<"StaffRoleAssignment"> | string | null
   assignedAt?: Prisma.DateTimeFilter<"StaffRoleAssignment"> | Date | string
   assignedByAdmin?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  staffProfile?: Prisma.XOR<Prisma.StaffProfileScalarRelationFilter, Prisma.StaffProfileWhereInput>
   roleDefinition?: Prisma.XOR<Prisma.StaffRoleDefinitionScalarRelationFilter, Prisma.StaffRoleDefinitionWhereInput>
+  staffProfile?: Prisma.XOR<Prisma.StaffProfileScalarRelationFilter, Prisma.StaffProfileWhereInput>
 }, "staffProfileId_roleDefinitionId">
 
 export type StaffRoleAssignmentOrderByWithAggregationInput = {
@@ -226,8 +226,8 @@ export type StaffRoleAssignmentScalarWhereWithAggregatesInput = {
 export type StaffRoleAssignmentCreateInput = {
   assignedAt?: Date | string
   assignedByAdmin?: Prisma.AdminProfileCreateNestedOneWithoutStaffRoleAssignmentInput
-  staffProfile: Prisma.StaffProfileCreateNestedOneWithoutRoleAssignmentsInput
   roleDefinition: Prisma.StaffRoleDefinitionCreateNestedOneWithoutAssignmentsInput
+  staffProfile: Prisma.StaffProfileCreateNestedOneWithoutRoleAssignmentsInput
 }
 
 export type StaffRoleAssignmentUncheckedCreateInput = {
@@ -240,8 +240,8 @@ export type StaffRoleAssignmentUncheckedCreateInput = {
 export type StaffRoleAssignmentUpdateInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedByAdmin?: Prisma.AdminProfileUpdateOneWithoutStaffRoleAssignmentNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneRequiredWithoutRoleAssignmentsNestedInput
   roleDefinition?: Prisma.StaffRoleDefinitionUpdateOneRequiredWithoutAssignmentsNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneRequiredWithoutRoleAssignmentsNestedInput
 }
 
 export type StaffRoleAssignmentUncheckedUpdateInput = {
@@ -433,8 +433,8 @@ export type StaffRoleAssignmentUncheckedUpdateManyWithoutRoleDefinitionNestedInp
 
 export type StaffRoleAssignmentCreateWithoutAssignedByAdminInput = {
   assignedAt?: Date | string
-  staffProfile: Prisma.StaffProfileCreateNestedOneWithoutRoleAssignmentsInput
   roleDefinition: Prisma.StaffRoleDefinitionCreateNestedOneWithoutAssignmentsInput
+  staffProfile: Prisma.StaffProfileCreateNestedOneWithoutRoleAssignmentsInput
 }
 
 export type StaffRoleAssignmentUncheckedCreateWithoutAssignedByAdminInput = {
@@ -563,8 +563,8 @@ export type StaffRoleAssignmentCreateManyAssignedByAdminInput = {
 
 export type StaffRoleAssignmentUpdateWithoutAssignedByAdminInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  staffProfile?: Prisma.StaffProfileUpdateOneRequiredWithoutRoleAssignmentsNestedInput
   roleDefinition?: Prisma.StaffRoleDefinitionUpdateOneRequiredWithoutAssignmentsNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneRequiredWithoutRoleAssignmentsNestedInput
 }
 
 export type StaffRoleAssignmentUncheckedUpdateWithoutAssignedByAdminInput = {
@@ -635,8 +635,8 @@ export type StaffRoleAssignmentSelect<ExtArgs extends runtime.Types.Extensions.I
   assignedByAdminId?: boolean
   assignedAt?: boolean
   assignedByAdmin?: boolean | Prisma.StaffRoleAssignment$assignedByAdminArgs<ExtArgs>
-  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   roleDefinition?: boolean | Prisma.StaffRoleDefinitionDefaultArgs<ExtArgs>
+  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffRoleAssignment"]>
 
 export type StaffRoleAssignmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -645,8 +645,8 @@ export type StaffRoleAssignmentSelectCreateManyAndReturn<ExtArgs extends runtime
   assignedByAdminId?: boolean
   assignedAt?: boolean
   assignedByAdmin?: boolean | Prisma.StaffRoleAssignment$assignedByAdminArgs<ExtArgs>
-  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   roleDefinition?: boolean | Prisma.StaffRoleDefinitionDefaultArgs<ExtArgs>
+  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffRoleAssignment"]>
 
 export type StaffRoleAssignmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -655,8 +655,8 @@ export type StaffRoleAssignmentSelectUpdateManyAndReturn<ExtArgs extends runtime
   assignedByAdminId?: boolean
   assignedAt?: boolean
   assignedByAdmin?: boolean | Prisma.StaffRoleAssignment$assignedByAdminArgs<ExtArgs>
-  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   roleDefinition?: boolean | Prisma.StaffRoleDefinitionDefaultArgs<ExtArgs>
+  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffRoleAssignment"]>
 
 export type StaffRoleAssignmentSelectScalar = {
@@ -669,26 +669,26 @@ export type StaffRoleAssignmentSelectScalar = {
 export type StaffRoleAssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"staffProfileId" | "roleDefinitionId" | "assignedByAdminId" | "assignedAt", ExtArgs["result"]["staffRoleAssignment"]>
 export type StaffRoleAssignmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignedByAdmin?: boolean | Prisma.StaffRoleAssignment$assignedByAdminArgs<ExtArgs>
-  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   roleDefinition?: boolean | Prisma.StaffRoleDefinitionDefaultArgs<ExtArgs>
+  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }
 export type StaffRoleAssignmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignedByAdmin?: boolean | Prisma.StaffRoleAssignment$assignedByAdminArgs<ExtArgs>
-  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   roleDefinition?: boolean | Prisma.StaffRoleDefinitionDefaultArgs<ExtArgs>
+  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }
 export type StaffRoleAssignmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignedByAdmin?: boolean | Prisma.StaffRoleAssignment$assignedByAdminArgs<ExtArgs>
-  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   roleDefinition?: boolean | Prisma.StaffRoleDefinitionDefaultArgs<ExtArgs>
+  staffProfile?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }
 
 export type $StaffRoleAssignmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "StaffRoleAssignment"
   objects: {
     assignedByAdmin: Prisma.$AdminProfilePayload<ExtArgs> | null
-    staffProfile: Prisma.$StaffProfilePayload<ExtArgs>
     roleDefinition: Prisma.$StaffRoleDefinitionPayload<ExtArgs>
+    staffProfile: Prisma.$StaffProfilePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     staffProfileId: string
@@ -1090,8 +1090,8 @@ readonly fields: StaffRoleAssignmentFieldRefs;
 export interface Prisma__StaffRoleAssignmentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   assignedByAdmin<T extends Prisma.StaffRoleAssignment$assignedByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffRoleAssignment$assignedByAdminArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  staffProfile<T extends Prisma.StaffProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__StaffProfileClient<runtime.Types.Result.GetResult<Prisma.$StaffProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   roleDefinition<T extends Prisma.StaffRoleDefinitionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffRoleDefinitionDefaultArgs<ExtArgs>>): Prisma.Prisma__StaffRoleDefinitionClient<runtime.Types.Result.GetResult<Prisma.$StaffRoleDefinitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  staffProfile<T extends Prisma.StaffProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__StaffProfileClient<runtime.Types.Result.GetResult<Prisma.$StaffProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

@@ -190,8 +190,8 @@ export type StaffRoleDefinitionWhereInput = {
   description?: Prisma.StringNullableFilter<"StaffRoleDefinition"> | string | null
   createdAt?: Prisma.DateTimeFilter<"StaffRoleDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StaffRoleDefinition"> | Date | string
-  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   assignments?: Prisma.StaffRoleAssignmentListRelationFilter
+  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
 }
 
 export type StaffRoleDefinitionOrderByWithRelationInput = {
@@ -201,8 +201,8 @@ export type StaffRoleDefinitionOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  gym?: Prisma.GymOrderByWithRelationInput
   assignments?: Prisma.StaffRoleAssignmentOrderByRelationAggregateInput
+  gym?: Prisma.GymOrderByWithRelationInput
 }
 
 export type StaffRoleDefinitionWhereUniqueInput = Prisma.AtLeast<{
@@ -216,8 +216,8 @@ export type StaffRoleDefinitionWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"StaffRoleDefinition"> | string | null
   createdAt?: Prisma.DateTimeFilter<"StaffRoleDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StaffRoleDefinition"> | Date | string
-  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   assignments?: Prisma.StaffRoleAssignmentListRelationFilter
+  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
 }, "id" | "gymId_name">
 
 export type StaffRoleDefinitionOrderByWithAggregationInput = {
@@ -250,8 +250,8 @@ export type StaffRoleDefinitionCreateInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutStaffRoleDefinitionsInput
   assignments?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutRoleDefinitionInput
+  gym: Prisma.GymCreateNestedOneWithoutStaffRoleDefinitionsInput
 }
 
 export type StaffRoleDefinitionUncheckedCreateInput = {
@@ -270,8 +270,8 @@ export type StaffRoleDefinitionUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutStaffRoleDefinitionsNestedInput
   assignments?: Prisma.StaffRoleAssignmentUpdateManyWithoutRoleDefinitionNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutStaffRoleDefinitionsNestedInput
 }
 
 export type StaffRoleDefinitionUncheckedUpdateInput = {
@@ -593,8 +593,8 @@ export type StaffRoleDefinitionSelect<ExtArgs extends runtime.Types.Extensions.I
   description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   assignments?: boolean | Prisma.StaffRoleDefinition$assignmentsArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.StaffRoleDefinitionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffRoleDefinition"]>
 
@@ -629,8 +629,8 @@ export type StaffRoleDefinitionSelectScalar = {
 
 export type StaffRoleDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gymId" | "name" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["staffRoleDefinition"]>
 export type StaffRoleDefinitionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   assignments?: boolean | Prisma.StaffRoleDefinition$assignmentsArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.StaffRoleDefinitionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StaffRoleDefinitionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -643,8 +643,8 @@ export type StaffRoleDefinitionIncludeUpdateManyAndReturn<ExtArgs extends runtim
 export type $StaffRoleDefinitionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "StaffRoleDefinition"
   objects: {
-    gym: Prisma.$GymPayload<ExtArgs>
     assignments: Prisma.$StaffRoleAssignmentPayload<ExtArgs>[]
+    gym: Prisma.$GymPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1047,8 +1047,8 @@ readonly fields: StaffRoleDefinitionFieldRefs;
  */
 export interface Prisma__StaffRoleDefinitionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   assignments<T extends Prisma.StaffRoleDefinition$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffRoleDefinition$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffRoleAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

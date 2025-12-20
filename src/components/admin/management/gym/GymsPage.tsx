@@ -16,6 +16,7 @@ import { GymsPageSkeleton } from "./GymsPageSkeleton";
 import { useCommonPermissions } from "@/hooks/usePermissions";
 import { api } from "@/trpc";
 import { calculateOverallCompletion } from "../../../../lib/gym-completion-utils";
+import BiometricPanel from "../../attendance/BiometricPanel";
 import {
   GymAmenities,
   GymAttendance,
@@ -242,6 +243,9 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
               <GymAmenities gymId={selectedGymId} />
               <GymAttendance gymId={selectedGymId} />
               <GymInvites gymId={selectedGymId} />
+            </div>
+            <div className="py-6 space-y-6">
+              <BiometricPanel gymId={gymId} gymName={"name"} />
             </div>
           </div>
         )}
