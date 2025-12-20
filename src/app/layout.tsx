@@ -8,29 +8,47 @@ import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import "./globals.css";
 
+const SITE_URL = (() => {
+  const env = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, "");
+  if (env) return env;
+
+  if (process.env.NODE_ENV === "development") return "http://localhost:3000";
+
+  return "https://repset.in";
+})();
+
 export const metadata: Metadata = {
   title: {
     default: "Repset - Gym Management Platform",
-    template: "%s | Repset"
+    template: "%s | Repset",
   },
-  description: "A modern, full-stack gym management platform built with Next.js 14. Manage memberships, classes, payments, and more.",
-  keywords: ["gym management", "fitness", "membership", "workout tracking", "gym software"],
+  description:
+    "A modern, full-stack gym management platform built with Next.js 14. Manage memberships, classes, payments, and more.",
+  keywords: [
+    "gym management",
+    "fitness",
+    "membership",
+    "workout tracking",
+    "gym software",
+  ],
   authors: [{ name: "Onezy-tech" }],
-  creator: "MAnishSingh13275",
-  metadataBase: new URL("https://repset.in"),
+  creator: "Onezy-tech",
+  metadataBase: new URL(SITE_URL),
   manifest: "/manifest.json",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://repset.in",
+    url: SITE_URL,
     title: "Repset - Gym Management Platform",
-    description: "A modern, full-stack gym management platform built with Next.js 14",
+    description:
+      "A modern, full-stack gym management platform built with Next.js 14",
     siteName: "Repset",
   },
   twitter: {
     card: "summary_large_image",
     title: "Repset - Gym Management Platform",
-    description: "A modern, full-stack gym management platform built with Next.js 14",
+    description:
+      "A modern, full-stack gym management platform built with Next.js 14",
     creator: "@Onezy-tech",
   },
   robots: {
@@ -48,9 +66,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <head>
@@ -59,12 +75,18 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="RepSet" />
-        <link rel="apple-touch-icon" href="/Repset_logo.png" />
+
+        <link rel="apple-touch-icon" href="/icons/apple-icon-180.png" />
+
+        {/* Keep this for guaranteed detection while debugging */}
+        <link rel="manifest" href="/manifest.json" />
+
         <link
           href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css"
           rel="stylesheet"
         />
       </head>
+
       <body className="antialiased h-full">
         <ErrorHandlingProvider>
           <ClerkProvider>
@@ -72,9 +94,7 @@ export default function RootLayout({
               <GoogleMapsProvider>
                 <ErrorBoundary>
                   <ServiceWorkerCleanup />
-                  <div className="h-full">
-                    {children}
-                  </div>
+                  <div className="h-full">{children}</div>
                   <Toaster richColors position="top-right" />
                 </ErrorBoundary>
               </GoogleMapsProvider>
