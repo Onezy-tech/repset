@@ -190,8 +190,8 @@ export type SupportMessageWhereInput = {
   senderId?: Prisma.StringFilter<"SupportMessage"> | string
   messageType?: Prisma.EnumSimpleSupportMessageTypeFilter<"SupportMessage"> | $Enums.SimpleSupportMessageType
   createdAt?: Prisma.DateTimeFilter<"SupportMessage"> | Date | string
-  ticket?: Prisma.XOR<Prisma.SupportTicketScalarRelationFilter, Prisma.SupportTicketWhereInput>
   sender?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  ticket?: Prisma.XOR<Prisma.SupportTicketScalarRelationFilter, Prisma.SupportTicketWhereInput>
 }
 
 export type SupportMessageOrderByWithRelationInput = {
@@ -201,8 +201,8 @@ export type SupportMessageOrderByWithRelationInput = {
   senderId?: Prisma.SortOrder
   messageType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  ticket?: Prisma.SupportTicketOrderByWithRelationInput
   sender?: Prisma.UserOrderByWithRelationInput
+  ticket?: Prisma.SupportTicketOrderByWithRelationInput
 }
 
 export type SupportMessageWhereUniqueInput = Prisma.AtLeast<{
@@ -215,8 +215,8 @@ export type SupportMessageWhereUniqueInput = Prisma.AtLeast<{
   senderId?: Prisma.StringFilter<"SupportMessage"> | string
   messageType?: Prisma.EnumSimpleSupportMessageTypeFilter<"SupportMessage"> | $Enums.SimpleSupportMessageType
   createdAt?: Prisma.DateTimeFilter<"SupportMessage"> | Date | string
-  ticket?: Prisma.XOR<Prisma.SupportTicketScalarRelationFilter, Prisma.SupportTicketWhereInput>
   sender?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  ticket?: Prisma.XOR<Prisma.SupportTicketScalarRelationFilter, Prisma.SupportTicketWhereInput>
 }, "id">
 
 export type SupportMessageOrderByWithAggregationInput = {
@@ -248,8 +248,8 @@ export type SupportMessageCreateInput = {
   content: string
   messageType?: $Enums.SimpleSupportMessageType
   createdAt?: Date | string
-  ticket: Prisma.SupportTicketCreateNestedOneWithoutMessagesInput
   sender: Prisma.UserCreateNestedOneWithoutSupportMessagesSentInput
+  ticket: Prisma.SupportTicketCreateNestedOneWithoutMessagesInput
 }
 
 export type SupportMessageUncheckedCreateInput = {
@@ -266,8 +266,8 @@ export type SupportMessageUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   messageType?: Prisma.EnumSimpleSupportMessageTypeFieldUpdateOperationsInput | $Enums.SimpleSupportMessageType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ticket?: Prisma.SupportTicketUpdateOneRequiredWithoutMessagesNestedInput
   sender?: Prisma.UserUpdateOneRequiredWithoutSupportMessagesSentNestedInput
+  ticket?: Prisma.SupportTicketUpdateOneRequiredWithoutMessagesNestedInput
 }
 
 export type SupportMessageUncheckedUpdateInput = {
@@ -598,8 +598,8 @@ export type SupportMessageSelect<ExtArgs extends runtime.Types.Extensions.Intern
   senderId?: boolean
   messageType?: boolean
   createdAt?: boolean
-  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportMessage"]>
 
 export type SupportMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -609,8 +609,8 @@ export type SupportMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   senderId?: boolean
   messageType?: boolean
   createdAt?: boolean
-  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportMessage"]>
 
 export type SupportMessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -620,8 +620,8 @@ export type SupportMessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   senderId?: boolean
   messageType?: boolean
   createdAt?: boolean
-  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportMessage"]>
 
 export type SupportMessageSelectScalar = {
@@ -635,23 +635,23 @@ export type SupportMessageSelectScalar = {
 
 export type SupportMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "ticketId" | "senderId" | "messageType" | "createdAt", ExtArgs["result"]["supportMessage"]>
 export type SupportMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }
 export type SupportMessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }
 export type SupportMessageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }
 
 export type $SupportMessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SupportMessage"
   objects: {
-    ticket: Prisma.$SupportTicketPayload<ExtArgs>
     sender: Prisma.$UserPayload<ExtArgs>
+    ticket: Prisma.$SupportTicketPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1054,8 +1054,8 @@ readonly fields: SupportMessageFieldRefs;
  */
 export interface Prisma__SupportMessageClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  ticket<T extends Prisma.SupportTicketDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicketDefaultArgs<ExtArgs>>): Prisma.Prisma__SupportTicketClient<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sender<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  ticket<T extends Prisma.SupportTicketDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicketDefaultArgs<ExtArgs>>): Prisma.Prisma__SupportTicketClient<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

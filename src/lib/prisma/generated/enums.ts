@@ -293,7 +293,8 @@ export type EnrollmentStatus = (typeof EnrollmentStatus)[keyof typeof Enrollment
 export const AttendanceSource = {
   MANUAL: 'MANUAL',
   CLASS: 'CLASS',
-  QR: 'QR'
+  QR: 'QR',
+  BIOMETRIC: 'BIOMETRIC'
 } as const
 
 export type AttendanceSource = (typeof AttendanceSource)[keyof typeof AttendanceSource]

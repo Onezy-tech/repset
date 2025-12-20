@@ -54,7 +54,7 @@ export interface ChartDataResponse {
  */
 export interface ActivityItem {
     id: string;
-    type: 'member_join' | 'payment' | 'class_booking' | 'staff_action' | 'maintenance' | 'milestone';
+    type: 'member_join' | 'payment' | 'class_booking' | 'staff_action' | 'maintenance' | 'milestone' | 'bridge_unlock' | 'bridge_enrollment' | 'bridge_scan';
     title: string;
     description: string;
     timestamp: Date;

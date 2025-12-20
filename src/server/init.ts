@@ -68,13 +68,18 @@ export async function initializeServer() {
 
             // Auto-seed platform plans if needed (skip during build)
             if (process.env.NEXT_PHASE !== 'phase-production-build') {
-                logger.info('🌱 Checking platform plans...');
+                // Only log and check once per server instance
+                if (shouldLog) {
+                    logger.info('🌱 Checking platform plans...');
+                }
                 try {
                     await autoSeedPlatformPlans();
                 } catch (error) {
-                    logger.warn('⚠️  Platform plans seeding encountered an issue, but continuing startup', {
-                        error: error instanceof Error ? error.message : 'Unknown error'
-                    });
+                    if (shouldLog) {
+                        logger.warn('⚠️  Platform plans seeding encountered an issue, but continuing startup', {
+                            error: error instanceof Error ? error.message : 'Unknown error'
+                        });
+                    }
                 }
             }
 

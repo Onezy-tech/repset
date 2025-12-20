@@ -400,11 +400,11 @@ export type InvoiceWhereInput = {
   emailSentTo?: Prisma.StringNullableFilter<"Invoice"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Invoice"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Invoice"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  payment?: Prisma.XOR<Prisma.PaymentScalarRelationFilter, Prisma.PaymentWhereInput>
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
   gymSubscription?: Prisma.XOR<Prisma.GymSubscriptionNullableScalarRelationFilter, Prisma.GymSubscriptionWhereInput> | null
+  payment?: Prisma.XOR<Prisma.PaymentScalarRelationFilter, Prisma.PaymentWhereInput>
   platformSubscription?: Prisma.XOR<Prisma.PlatformSubscriptionNullableScalarRelationFilter, Prisma.PlatformSubscriptionWhereInput> | null
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type InvoiceOrderByWithRelationInput = {
@@ -435,11 +435,11 @@ export type InvoiceOrderByWithRelationInput = {
   emailSentTo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  user?: Prisma.UserOrderByWithRelationInput
-  payment?: Prisma.PaymentOrderByWithRelationInput
   gym?: Prisma.GymOrderByWithRelationInput
   gymSubscription?: Prisma.GymSubscriptionOrderByWithRelationInput
+  payment?: Prisma.PaymentOrderByWithRelationInput
   platformSubscription?: Prisma.PlatformSubscriptionOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
@@ -473,11 +473,11 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   emailSentTo?: Prisma.StringNullableFilter<"Invoice"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Invoice"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Invoice"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  payment?: Prisma.XOR<Prisma.PaymentScalarRelationFilter, Prisma.PaymentWhereInput>
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
   gymSubscription?: Prisma.XOR<Prisma.GymSubscriptionNullableScalarRelationFilter, Prisma.GymSubscriptionWhereInput> | null
+  payment?: Prisma.XOR<Prisma.PaymentScalarRelationFilter, Prisma.PaymentWhereInput>
   platformSubscription?: Prisma.XOR<Prisma.PlatformSubscriptionNullableScalarRelationFilter, Prisma.PlatformSubscriptionWhereInput> | null
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "invoiceNumber" | "paymentId">
 
 export type InvoiceOrderByWithAggregationInput = {
@@ -571,11 +571,11 @@ export type InvoiceCreateInput = {
   emailSentTo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
-  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
   gym?: Prisma.GymCreateNestedOneWithoutInvoicesInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutInvoicesInput
+  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutInvoicesInput
+  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
 }
 
 export type InvoiceUncheckedCreateInput = {
@@ -631,11 +631,11 @@ export type InvoiceUpdateInput = {
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
-  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
   gym?: Prisma.GymUpdateOneWithoutInvoicesNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutInvoicesNestedInput
+  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutInvoicesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
 }
 
 export type InvoiceUncheckedUpdateInput = {
@@ -1097,9 +1097,9 @@ export type InvoiceCreateWithoutUserInput = {
   emailSentTo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
   gym?: Prisma.GymCreateNestedOneWithoutInvoicesInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutInvoicesInput
+  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutInvoicesInput
 }
 
@@ -1214,10 +1214,10 @@ export type InvoiceCreateWithoutPlatformSubscriptionInput = {
   emailSentTo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
-  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
   gym?: Prisma.GymCreateNestedOneWithoutInvoicesInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutInvoicesInput
+  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
+  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
 }
 
 export type InvoiceUncheckedCreateWithoutPlatformSubscriptionInput = {
@@ -1298,10 +1298,10 @@ export type InvoiceCreateWithoutGymInput = {
   emailSentTo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
-  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutInvoicesInput
+  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutInvoicesInput
+  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
 }
 
 export type InvoiceUncheckedCreateWithoutGymInput = {
@@ -1382,10 +1382,10 @@ export type InvoiceCreateWithoutGymSubscriptionInput = {
   emailSentTo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
-  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
   gym?: Prisma.GymCreateNestedOneWithoutInvoicesInput
+  payment: Prisma.PaymentCreateNestedOneWithoutInvoiceInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutInvoicesInput
+  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
 }
 
 export type InvoiceUncheckedCreateWithoutGymSubscriptionInput = {
@@ -1466,10 +1466,10 @@ export type InvoiceCreateWithoutPaymentInput = {
   emailSentTo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
   gym?: Prisma.GymCreateNestedOneWithoutInvoicesInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutInvoicesInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutInvoicesInput
+  user: Prisma.UserCreateNestedOneWithoutInvoicesInput
 }
 
 export type InvoiceUncheckedCreateWithoutPaymentInput = {
@@ -1540,10 +1540,10 @@ export type InvoiceUpdateWithoutPaymentInput = {
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
   gym?: Prisma.GymUpdateOneWithoutInvoicesNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutInvoicesNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutInvoicesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutPaymentInput = {
@@ -1627,9 +1627,9 @@ export type InvoiceUpdateWithoutUserInput = {
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
   gym?: Prisma.GymUpdateOneWithoutInvoicesNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutInvoicesNestedInput
+  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutInvoicesNestedInput
 }
 
@@ -1743,10 +1743,10 @@ export type InvoiceUpdateWithoutPlatformSubscriptionInput = {
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
-  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
   gym?: Prisma.GymUpdateOneWithoutInvoicesNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutInvoicesNestedInput
+  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutPlatformSubscriptionInput = {
@@ -1859,10 +1859,10 @@ export type InvoiceUpdateWithoutGymInput = {
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
-  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutInvoicesNestedInput
+  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutInvoicesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutGymInput = {
@@ -1975,10 +1975,10 @@ export type InvoiceUpdateWithoutGymSubscriptionInput = {
   emailSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
-  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
   gym?: Prisma.GymUpdateOneWithoutInvoicesNestedInput
+  payment?: Prisma.PaymentUpdateOneRequiredWithoutInvoiceNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutInvoicesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutInvoicesNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutGymSubscriptionInput = {
@@ -2069,11 +2069,11 @@ export type InvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   emailSentTo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.Invoice$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Invoice$gymSubscriptionArgs<ExtArgs>
+  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Invoice$platformSubscriptionArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["invoice"]>
 
 export type InvoiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2104,11 +2104,11 @@ export type InvoiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   emailSentTo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.Invoice$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Invoice$gymSubscriptionArgs<ExtArgs>
+  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Invoice$platformSubscriptionArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["invoice"]>
 
 export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2139,11 +2139,11 @@ export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   emailSentTo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.Invoice$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Invoice$gymSubscriptionArgs<ExtArgs>
+  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Invoice$platformSubscriptionArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["invoice"]>
 
 export type InvoiceSelectScalar = {
@@ -2178,35 +2178,35 @@ export type InvoiceSelectScalar = {
 
 export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceNumber" | "userId" | "paymentId" | "gymId" | "planScope" | "gymSubscriptionId" | "platformSubscriptionId" | "issueDate" | "dueDate" | "billingPeriodStart" | "billingPeriodEnd" | "subtotal" | "discountAmount" | "taxAmount" | "totalAmount" | "currency" | "status" | "description" | "notes" | "metadata" | "pdfUrl" | "pdfGeneratedAt" | "emailSentAt" | "emailSentTo" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
 export type InvoiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.Invoice$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Invoice$gymSubscriptionArgs<ExtArgs>
+  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Invoice$platformSubscriptionArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type InvoiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.Invoice$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Invoice$gymSubscriptionArgs<ExtArgs>
+  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Invoice$platformSubscriptionArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type InvoiceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.Invoice$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Invoice$gymSubscriptionArgs<ExtArgs>
+  payment?: boolean | Prisma.PaymentDefaultArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Invoice$platformSubscriptionArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Invoice"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs>
-    payment: Prisma.$PaymentPayload<ExtArgs>
     gym: Prisma.$GymPayload<ExtArgs> | null
     gymSubscription: Prisma.$GymSubscriptionPayload<ExtArgs> | null
+    payment: Prisma.$PaymentPayload<ExtArgs>
     platformSubscription: Prisma.$PlatformSubscriptionPayload<ExtArgs> | null
+    user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2630,11 +2630,11 @@ readonly fields: InvoiceFieldRefs;
  */
 export interface Prisma__InvoiceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  payment<T extends Prisma.PaymentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentDefaultArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   gym<T extends Prisma.Invoice$gymArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$gymArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   gymSubscription<T extends Prisma.Invoice$gymSubscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$gymSubscriptionArgs<ExtArgs>>): Prisma.Prisma__GymSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$GymSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  payment<T extends Prisma.PaymentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentDefaultArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   platformSubscription<T extends Prisma.Invoice$platformSubscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$platformSubscriptionArgs<ExtArgs>>): Prisma.Prisma__PlatformSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$PlatformSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

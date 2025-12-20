@@ -117,7 +117,8 @@ export const UserScalarFieldEnum = {
   imageUrl: 'imageUrl',
   platformRoles: 'platformRoles',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  biometricId: 'biometricId'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -440,7 +441,8 @@ export const GymScalarFieldEnum = {
   deletedByAdminId: 'deletedByAdminId',
   creatorId: 'creatorId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  biometricSecret: 'biometricSecret'
 } as const
 
 export type GymScalarFieldEnum = (typeof GymScalarFieldEnum)[keyof typeof GymScalarFieldEnum]

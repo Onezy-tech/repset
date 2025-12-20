@@ -348,11 +348,11 @@ export type GymClassWhereInput = {
   notes?: Prisma.StringNullableFilter<"GymClass"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GymClass"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymClass"> | Date | string
-  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
-  category?: Prisma.XOR<Prisma.ClassCategoryNullableScalarRelationFilter, Prisma.ClassCategoryWhereInput> | null
-  instructor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  enrollments?: Prisma.ClassEnrollmentListRelationFilter
   attendances?: Prisma.AttendanceListRelationFilter
+  enrollments?: Prisma.ClassEnrollmentListRelationFilter
+  category?: Prisma.XOR<Prisma.ClassCategoryNullableScalarRelationFilter, Prisma.ClassCategoryWhereInput> | null
+  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
+  instructor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type GymClassOrderByWithRelationInput = {
@@ -378,11 +378,11 @@ export type GymClassOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  gym?: Prisma.GymOrderByWithRelationInput
-  category?: Prisma.ClassCategoryOrderByWithRelationInput
-  instructor?: Prisma.UserOrderByWithRelationInput
-  enrollments?: Prisma.ClassEnrollmentOrderByRelationAggregateInput
   attendances?: Prisma.AttendanceOrderByRelationAggregateInput
+  enrollments?: Prisma.ClassEnrollmentOrderByRelationAggregateInput
+  category?: Prisma.ClassCategoryOrderByWithRelationInput
+  gym?: Prisma.GymOrderByWithRelationInput
+  instructor?: Prisma.UserOrderByWithRelationInput
 }
 
 export type GymClassWhereUniqueInput = Prisma.AtLeast<{
@@ -411,11 +411,11 @@ export type GymClassWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"GymClass"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GymClass"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymClass"> | Date | string
-  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
-  category?: Prisma.XOR<Prisma.ClassCategoryNullableScalarRelationFilter, Prisma.ClassCategoryWhereInput> | null
-  instructor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  enrollments?: Prisma.ClassEnrollmentListRelationFilter
   attendances?: Prisma.AttendanceListRelationFilter
+  enrollments?: Prisma.ClassEnrollmentListRelationFilter
+  category?: Prisma.XOR<Prisma.ClassCategoryNullableScalarRelationFilter, Prisma.ClassCategoryWhereInput> | null
+  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
+  instructor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type GymClassOrderByWithAggregationInput = {
@@ -496,11 +496,11 @@ export type GymClassCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutClassesInput
-  category?: Prisma.ClassCategoryCreateNestedOneWithoutClassesInput
-  instructor?: Prisma.UserCreateNestedOneWithoutClassesAsInstructorInput
-  enrollments?: Prisma.ClassEnrollmentCreateNestedManyWithoutClassInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutClassInput
+  enrollments?: Prisma.ClassEnrollmentCreateNestedManyWithoutClassInput
+  category?: Prisma.ClassCategoryCreateNestedOneWithoutClassesInput
+  gym: Prisma.GymCreateNestedOneWithoutClassesInput
+  instructor?: Prisma.UserCreateNestedOneWithoutClassesAsInstructorInput
 }
 
 export type GymClassUncheckedCreateInput = {
@@ -526,8 +526,8 @@ export type GymClassUncheckedCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  enrollments?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutClassInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutClassInput
+  enrollments?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutClassInput
 }
 
 export type GymClassUpdateInput = {
@@ -550,11 +550,11 @@ export type GymClassUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutClassesNestedInput
-  category?: Prisma.ClassCategoryUpdateOneWithoutClassesNestedInput
-  instructor?: Prisma.UserUpdateOneWithoutClassesAsInstructorNestedInput
-  enrollments?: Prisma.ClassEnrollmentUpdateManyWithoutClassNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
+  enrollments?: Prisma.ClassEnrollmentUpdateManyWithoutClassNestedInput
+  category?: Prisma.ClassCategoryUpdateOneWithoutClassesNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutClassesNestedInput
+  instructor?: Prisma.UserUpdateOneWithoutClassesAsInstructorNestedInput
 }
 
 export type GymClassUncheckedUpdateInput = {
@@ -580,8 +580,8 @@ export type GymClassUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  enrollments?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutClassNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutClassNestedInput
+  enrollments?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutClassNestedInput
 }
 
 export type GymClassCreateManyInput = {
@@ -959,10 +959,10 @@ export type GymClassCreateWithoutInstructorInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutClassesInput
-  category?: Prisma.ClassCategoryCreateNestedOneWithoutClassesInput
-  enrollments?: Prisma.ClassEnrollmentCreateNestedManyWithoutClassInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutClassInput
+  enrollments?: Prisma.ClassEnrollmentCreateNestedManyWithoutClassInput
+  category?: Prisma.ClassCategoryCreateNestedOneWithoutClassesInput
+  gym: Prisma.GymCreateNestedOneWithoutClassesInput
 }
 
 export type GymClassUncheckedCreateWithoutInstructorInput = {
@@ -987,8 +987,8 @@ export type GymClassUncheckedCreateWithoutInstructorInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  enrollments?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutClassInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutClassInput
+  enrollments?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutClassInput
 }
 
 export type GymClassCreateOrConnectWithoutInstructorInput = {
@@ -1065,10 +1065,10 @@ export type GymClassCreateWithoutGymInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutClassInput
+  enrollments?: Prisma.ClassEnrollmentCreateNestedManyWithoutClassInput
   category?: Prisma.ClassCategoryCreateNestedOneWithoutClassesInput
   instructor?: Prisma.UserCreateNestedOneWithoutClassesAsInstructorInput
-  enrollments?: Prisma.ClassEnrollmentCreateNestedManyWithoutClassInput
-  attendances?: Prisma.AttendanceCreateNestedManyWithoutClassInput
 }
 
 export type GymClassUncheckedCreateWithoutGymInput = {
@@ -1093,8 +1093,8 @@ export type GymClassUncheckedCreateWithoutGymInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  enrollments?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutClassInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutClassInput
+  enrollments?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutClassInput
 }
 
 export type GymClassCreateOrConnectWithoutGymInput = {
@@ -1143,10 +1143,10 @@ export type GymClassCreateWithoutCategoryInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutClassInput
+  enrollments?: Prisma.ClassEnrollmentCreateNestedManyWithoutClassInput
   gym: Prisma.GymCreateNestedOneWithoutClassesInput
   instructor?: Prisma.UserCreateNestedOneWithoutClassesAsInstructorInput
-  enrollments?: Prisma.ClassEnrollmentCreateNestedManyWithoutClassInput
-  attendances?: Prisma.AttendanceCreateNestedManyWithoutClassInput
 }
 
 export type GymClassUncheckedCreateWithoutCategoryInput = {
@@ -1171,8 +1171,8 @@ export type GymClassUncheckedCreateWithoutCategoryInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  enrollments?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutClassInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutClassInput
+  enrollments?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutClassInput
 }
 
 export type GymClassCreateOrConnectWithoutCategoryInput = {
@@ -1221,10 +1221,10 @@ export type GymClassCreateWithoutEnrollmentsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutClassesInput
-  category?: Prisma.ClassCategoryCreateNestedOneWithoutClassesInput
-  instructor?: Prisma.UserCreateNestedOneWithoutClassesAsInstructorInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutClassInput
+  category?: Prisma.ClassCategoryCreateNestedOneWithoutClassesInput
+  gym: Prisma.GymCreateNestedOneWithoutClassesInput
+  instructor?: Prisma.UserCreateNestedOneWithoutClassesAsInstructorInput
 }
 
 export type GymClassUncheckedCreateWithoutEnrollmentsInput = {
@@ -1289,10 +1289,10 @@ export type GymClassUpdateWithoutEnrollmentsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutClassesNestedInput
-  category?: Prisma.ClassCategoryUpdateOneWithoutClassesNestedInput
-  instructor?: Prisma.UserUpdateOneWithoutClassesAsInstructorNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
+  category?: Prisma.ClassCategoryUpdateOneWithoutClassesNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutClassesNestedInput
+  instructor?: Prisma.UserUpdateOneWithoutClassesAsInstructorNestedInput
 }
 
 export type GymClassUncheckedUpdateWithoutEnrollmentsInput = {
@@ -1341,10 +1341,10 @@ export type GymClassCreateWithoutAttendancesInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutClassesInput
-  category?: Prisma.ClassCategoryCreateNestedOneWithoutClassesInput
-  instructor?: Prisma.UserCreateNestedOneWithoutClassesAsInstructorInput
   enrollments?: Prisma.ClassEnrollmentCreateNestedManyWithoutClassInput
+  category?: Prisma.ClassCategoryCreateNestedOneWithoutClassesInput
+  gym: Prisma.GymCreateNestedOneWithoutClassesInput
+  instructor?: Prisma.UserCreateNestedOneWithoutClassesAsInstructorInput
 }
 
 export type GymClassUncheckedCreateWithoutAttendancesInput = {
@@ -1409,10 +1409,10 @@ export type GymClassUpdateWithoutAttendancesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutClassesNestedInput
-  category?: Prisma.ClassCategoryUpdateOneWithoutClassesNestedInput
-  instructor?: Prisma.UserUpdateOneWithoutClassesAsInstructorNestedInput
   enrollments?: Prisma.ClassEnrollmentUpdateManyWithoutClassNestedInput
+  category?: Prisma.ClassCategoryUpdateOneWithoutClassesNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutClassesNestedInput
+  instructor?: Prisma.UserUpdateOneWithoutClassesAsInstructorNestedInput
 }
 
 export type GymClassUncheckedUpdateWithoutAttendancesInput = {
@@ -1485,10 +1485,10 @@ export type GymClassUpdateWithoutInstructorInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutClassesNestedInput
-  category?: Prisma.ClassCategoryUpdateOneWithoutClassesNestedInput
-  enrollments?: Prisma.ClassEnrollmentUpdateManyWithoutClassNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
+  enrollments?: Prisma.ClassEnrollmentUpdateManyWithoutClassNestedInput
+  category?: Prisma.ClassCategoryUpdateOneWithoutClassesNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutClassesNestedInput
 }
 
 export type GymClassUncheckedUpdateWithoutInstructorInput = {
@@ -1513,8 +1513,8 @@ export type GymClassUncheckedUpdateWithoutInstructorInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  enrollments?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutClassNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutClassNestedInput
+  enrollments?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutClassNestedInput
 }
 
 export type GymClassUncheckedUpdateManyWithoutInstructorInput = {
@@ -1585,10 +1585,10 @@ export type GymClassUpdateWithoutGymInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendances?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
+  enrollments?: Prisma.ClassEnrollmentUpdateManyWithoutClassNestedInput
   category?: Prisma.ClassCategoryUpdateOneWithoutClassesNestedInput
   instructor?: Prisma.UserUpdateOneWithoutClassesAsInstructorNestedInput
-  enrollments?: Prisma.ClassEnrollmentUpdateManyWithoutClassNestedInput
-  attendances?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
 }
 
 export type GymClassUncheckedUpdateWithoutGymInput = {
@@ -1613,8 +1613,8 @@ export type GymClassUncheckedUpdateWithoutGymInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  enrollments?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutClassNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutClassNestedInput
+  enrollments?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutClassNestedInput
 }
 
 export type GymClassUncheckedUpdateManyWithoutGymInput = {
@@ -1685,10 +1685,10 @@ export type GymClassUpdateWithoutCategoryInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendances?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
+  enrollments?: Prisma.ClassEnrollmentUpdateManyWithoutClassNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutClassesNestedInput
   instructor?: Prisma.UserUpdateOneWithoutClassesAsInstructorNestedInput
-  enrollments?: Prisma.ClassEnrollmentUpdateManyWithoutClassNestedInput
-  attendances?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
 }
 
 export type GymClassUncheckedUpdateWithoutCategoryInput = {
@@ -1713,8 +1713,8 @@ export type GymClassUncheckedUpdateWithoutCategoryInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  enrollments?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutClassNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutClassNestedInput
+  enrollments?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutClassNestedInput
 }
 
 export type GymClassUncheckedUpdateManyWithoutCategoryInput = {
@@ -1747,13 +1747,13 @@ export type GymClassUncheckedUpdateManyWithoutCategoryInput = {
  */
 
 export type GymClassCountOutputType = {
-  enrollments: number
   attendances: number
+  enrollments: number
 }
 
 export type GymClassCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  enrollments?: boolean | GymClassCountOutputTypeCountEnrollmentsArgs
   attendances?: boolean | GymClassCountOutputTypeCountAttendancesArgs
+  enrollments?: boolean | GymClassCountOutputTypeCountEnrollmentsArgs
 }
 
 /**
@@ -1769,15 +1769,15 @@ export type GymClassCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
 /**
  * GymClassCountOutputType without action
  */
-export type GymClassCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ClassEnrollmentWhereInput
+export type GymClassCountOutputTypeCountAttendancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AttendanceWhereInput
 }
 
 /**
  * GymClassCountOutputType without action
  */
-export type GymClassCountOutputTypeCountAttendancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.AttendanceWhereInput
+export type GymClassCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClassEnrollmentWhereInput
 }
 
 
@@ -1804,11 +1804,11 @@ export type GymClassSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
-  category?: boolean | Prisma.GymClass$categoryArgs<ExtArgs>
-  instructor?: boolean | Prisma.GymClass$instructorArgs<ExtArgs>
-  enrollments?: boolean | Prisma.GymClass$enrollmentsArgs<ExtArgs>
   attendances?: boolean | Prisma.GymClass$attendancesArgs<ExtArgs>
+  enrollments?: boolean | Prisma.GymClass$enrollmentsArgs<ExtArgs>
+  category?: boolean | Prisma.GymClass$categoryArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
+  instructor?: boolean | Prisma.GymClass$instructorArgs<ExtArgs>
   _count?: boolean | Prisma.GymClassCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gymClass"]>
 
@@ -1835,8 +1835,8 @@ export type GymClassSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   category?: boolean | Prisma.GymClass$categoryArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   instructor?: boolean | Prisma.GymClass$instructorArgs<ExtArgs>
 }, ExtArgs["result"]["gymClass"]>
 
@@ -1863,8 +1863,8 @@ export type GymClassSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   category?: boolean | Prisma.GymClass$categoryArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   instructor?: boolean | Prisma.GymClass$instructorArgs<ExtArgs>
 }, ExtArgs["result"]["gymClass"]>
 
@@ -1895,32 +1895,32 @@ export type GymClassSelectScalar = {
 
 export type GymClassOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "gymId" | "categoryId" | "instructorId" | "startTime" | "endTime" | "maxCapacity" | "currentEnrollment" | "price" | "status" | "isRecurring" | "recurringPattern" | "location" | "equipment" | "difficulty" | "tags" | "imageUrl" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["gymClass"]>
 export type GymClassInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
-  category?: boolean | Prisma.GymClass$categoryArgs<ExtArgs>
-  instructor?: boolean | Prisma.GymClass$instructorArgs<ExtArgs>
-  enrollments?: boolean | Prisma.GymClass$enrollmentsArgs<ExtArgs>
   attendances?: boolean | Prisma.GymClass$attendancesArgs<ExtArgs>
+  enrollments?: boolean | Prisma.GymClass$enrollmentsArgs<ExtArgs>
+  category?: boolean | Prisma.GymClass$categoryArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
+  instructor?: boolean | Prisma.GymClass$instructorArgs<ExtArgs>
   _count?: boolean | Prisma.GymClassCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GymClassIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   category?: boolean | Prisma.GymClass$categoryArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   instructor?: boolean | Prisma.GymClass$instructorArgs<ExtArgs>
 }
 export type GymClassIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   category?: boolean | Prisma.GymClass$categoryArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   instructor?: boolean | Prisma.GymClass$instructorArgs<ExtArgs>
 }
 
 export type $GymClassPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "GymClass"
   objects: {
-    gym: Prisma.$GymPayload<ExtArgs>
-    category: Prisma.$ClassCategoryPayload<ExtArgs> | null
-    instructor: Prisma.$UserPayload<ExtArgs> | null
-    enrollments: Prisma.$ClassEnrollmentPayload<ExtArgs>[]
     attendances: Prisma.$AttendancePayload<ExtArgs>[]
+    enrollments: Prisma.$ClassEnrollmentPayload<ExtArgs>[]
+    category: Prisma.$ClassCategoryPayload<ExtArgs> | null
+    gym: Prisma.$GymPayload<ExtArgs>
+    instructor: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2339,11 +2339,11 @@ readonly fields: GymClassFieldRefs;
  */
 export interface Prisma__GymClassClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  category<T extends Prisma.GymClass$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymClass$categoryArgs<ExtArgs>>): Prisma.Prisma__ClassCategoryClient<runtime.Types.Result.GetResult<Prisma.$ClassCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  instructor<T extends Prisma.GymClass$instructorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymClass$instructorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  enrollments<T extends Prisma.GymClass$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymClass$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attendances<T extends Prisma.GymClass$attendancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymClass$attendancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  enrollments<T extends Prisma.GymClass$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymClass$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  category<T extends Prisma.GymClass$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymClass$categoryArgs<ExtArgs>>): Prisma.Prisma__ClassCategoryClient<runtime.Types.Result.GetResult<Prisma.$ClassCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  instructor<T extends Prisma.GymClass$instructorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymClass$instructorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2791,6 +2791,54 @@ export type GymClassDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * GymClass.attendances
+ */
+export type GymClass$attendancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Attendance
+   */
+  select?: Prisma.AttendanceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Attendance
+   */
+  omit?: Prisma.AttendanceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AttendanceInclude<ExtArgs> | null
+  where?: Prisma.AttendanceWhereInput
+  orderBy?: Prisma.AttendanceOrderByWithRelationInput | Prisma.AttendanceOrderByWithRelationInput[]
+  cursor?: Prisma.AttendanceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AttendanceScalarFieldEnum | Prisma.AttendanceScalarFieldEnum[]
+}
+
+/**
+ * GymClass.enrollments
+ */
+export type GymClass$enrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClassEnrollment
+   */
+  select?: Prisma.ClassEnrollmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClassEnrollment
+   */
+  omit?: Prisma.ClassEnrollmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClassEnrollmentInclude<ExtArgs> | null
+  where?: Prisma.ClassEnrollmentWhereInput
+  orderBy?: Prisma.ClassEnrollmentOrderByWithRelationInput | Prisma.ClassEnrollmentOrderByWithRelationInput[]
+  cursor?: Prisma.ClassEnrollmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClassEnrollmentScalarFieldEnum | Prisma.ClassEnrollmentScalarFieldEnum[]
+}
+
+/**
  * GymClass.category
  */
 export type GymClass$categoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2826,54 +2874,6 @@ export type GymClass$instructorArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
-}
-
-/**
- * GymClass.enrollments
- */
-export type GymClass$enrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ClassEnrollment
-   */
-  select?: Prisma.ClassEnrollmentSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ClassEnrollment
-   */
-  omit?: Prisma.ClassEnrollmentOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ClassEnrollmentInclude<ExtArgs> | null
-  where?: Prisma.ClassEnrollmentWhereInput
-  orderBy?: Prisma.ClassEnrollmentOrderByWithRelationInput | Prisma.ClassEnrollmentOrderByWithRelationInput[]
-  cursor?: Prisma.ClassEnrollmentWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ClassEnrollmentScalarFieldEnum | Prisma.ClassEnrollmentScalarFieldEnum[]
-}
-
-/**
- * GymClass.attendances
- */
-export type GymClass$attendancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Attendance
-   */
-  select?: Prisma.AttendanceSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Attendance
-   */
-  omit?: Prisma.AttendanceOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.AttendanceInclude<ExtArgs> | null
-  where?: Prisma.AttendanceWhereInput
-  orderBy?: Prisma.AttendanceOrderByWithRelationInput | Prisma.AttendanceOrderByWithRelationInput[]
-  cursor?: Prisma.AttendanceWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.AttendanceScalarFieldEnum | Prisma.AttendanceScalarFieldEnum[]
 }
 
 /**

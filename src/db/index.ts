@@ -21,7 +21,7 @@ const createPrismaClient = () => {
   const client = new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development"
-      ? ["query", "error", "warn"]
+      ? ["error", "warn"]  // Removed "query" to reduce log noise
       : ["error"],
   });
 

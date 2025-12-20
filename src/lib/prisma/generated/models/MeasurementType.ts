@@ -516,9 +516,6 @@ export type MeasurementTypeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Ty
 export type $MeasurementTypePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MeasurementType"
   objects: {
-    /**
-     * Back-relation to all user entries of this type
-     */
     entries: Prisma.$MeasurementPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{

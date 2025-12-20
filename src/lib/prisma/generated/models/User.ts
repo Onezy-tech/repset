@@ -20,8 +20,18 @@ export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayloa
 
 export type AggregateUser = {
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
+}
+
+export type UserAvgAggregateOutputType = {
+  biometricId: number | null
+}
+
+export type UserSumAggregateOutputType = {
+  biometricId: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -34,6 +44,7 @@ export type UserMinAggregateOutputType = {
   platformRoles: $Enums.Role | null
   createdAt: Date | null
   updatedAt: Date | null
+  biometricId: number | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -46,6 +57,7 @@ export type UserMaxAggregateOutputType = {
   platformRoles: $Enums.Role | null
   createdAt: Date | null
   updatedAt: Date | null
+  biometricId: number | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -58,9 +70,18 @@ export type UserCountAggregateOutputType = {
   platformRoles: number
   createdAt: number
   updatedAt: number
+  biometricId: number
   _all: number
 }
 
+
+export type UserAvgAggregateInputType = {
+  biometricId?: true
+}
+
+export type UserSumAggregateInputType = {
+  biometricId?: true
+}
 
 export type UserMinAggregateInputType = {
   id?: true
@@ -72,6 +93,7 @@ export type UserMinAggregateInputType = {
   platformRoles?: true
   createdAt?: true
   updatedAt?: true
+  biometricId?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -84,6 +106,7 @@ export type UserMaxAggregateInputType = {
   platformRoles?: true
   createdAt?: true
   updatedAt?: true
+  biometricId?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -96,6 +119,7 @@ export type UserCountAggregateInputType = {
   platformRoles?: true
   createdAt?: true
   updatedAt?: true
+  biometricId?: true
   _all?: true
 }
 
@@ -137,6 +161,18 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UserAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: UserSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: UserMinAggregateInputType
@@ -167,6 +203,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: UserCountAggregateInputType | true
+  _avg?: UserAvgAggregateInputType
+  _sum?: UserSumAggregateInputType
   _min?: UserMinAggregateInputType
   _max?: UserMaxAggregateInputType
 }
@@ -181,7 +219,10 @@ export type UserGroupByOutputType = {
   platformRoles: $Enums.Role
   createdAt: Date
   updatedAt: Date
+  biometricId: number | null
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
@@ -214,24 +255,25 @@ export type UserWhereInput = {
   platformRoles?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  biometricId?: Prisma.IntNullableFilter<"User"> | number | null
   adminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  memberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
-  staffProfile?: Prisma.XOR<Prisma.StaffProfileNullableScalarRelationFilter, Prisma.StaffProfileWhereInput> | null
-  userRoles?: Prisma.UserRoleListRelationFilter
-  notifications?: Prisma.NotificationListRelationFilter
-  payments?: Prisma.PaymentListRelationFilter
   attendances?: Prisma.AttendanceListRelationFilter
-  memberInvites?: Prisma.MemberInviteListRelationFilter
-  supportTicketsCreated?: Prisma.SupportTicketListRelationFilter
-  supportMessagesSent?: Prisma.SupportMessageListRelationFilter
-  invoices?: Prisma.InvoiceListRelationFilter
-  paymentMethods?: Prisma.PaymentMethodListRelationFilter
-  SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogListRelationFilter
-  StaffInvite?: Prisma.StaffInviteListRelationFilter
-  migrationNotifications?: Prisma.MigrationNotificationListRelationFilter
   instructedClasses?: Prisma.ClassEnrollmentListRelationFilter
   classesAsInstructor?: Prisma.GymClassListRelationFilter
+  invoices?: Prisma.InvoiceListRelationFilter
+  memberInvites?: Prisma.MemberInviteListRelationFilter
+  memberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
+  migrationNotifications?: Prisma.MigrationNotificationListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
+  paymentMethods?: Prisma.PaymentMethodListRelationFilter
+  SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
+  StaffInvite?: Prisma.StaffInviteListRelationFilter
+  staffProfile?: Prisma.XOR<Prisma.StaffProfileNullableScalarRelationFilter, Prisma.StaffProfileWhereInput> | null
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogListRelationFilter
+  supportMessagesSent?: Prisma.SupportMessageListRelationFilter
+  supportTicketsCreated?: Prisma.SupportTicketListRelationFilter
+  userRoles?: Prisma.UserRoleListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -244,30 +286,32 @@ export type UserOrderByWithRelationInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
   adminProfile?: Prisma.AdminProfileOrderByWithRelationInput
-  memberProfile?: Prisma.MemberProfileOrderByWithRelationInput
-  staffProfile?: Prisma.StaffProfileOrderByWithRelationInput
-  userRoles?: Prisma.UserRoleOrderByRelationAggregateInput
-  notifications?: Prisma.NotificationOrderByRelationAggregateInput
-  payments?: Prisma.PaymentOrderByRelationAggregateInput
   attendances?: Prisma.AttendanceOrderByRelationAggregateInput
-  memberInvites?: Prisma.MemberInviteOrderByRelationAggregateInput
-  supportTicketsCreated?: Prisma.SupportTicketOrderByRelationAggregateInput
-  supportMessagesSent?: Prisma.SupportMessageOrderByRelationAggregateInput
-  invoices?: Prisma.InvoiceOrderByRelationAggregateInput
-  paymentMethods?: Prisma.PaymentMethodOrderByRelationAggregateInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogOrderByRelationAggregateInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogOrderByRelationAggregateInput
-  StaffInvite?: Prisma.StaffInviteOrderByRelationAggregateInput
-  migrationNotifications?: Prisma.MigrationNotificationOrderByRelationAggregateInput
   instructedClasses?: Prisma.ClassEnrollmentOrderByRelationAggregateInput
   classesAsInstructor?: Prisma.GymClassOrderByRelationAggregateInput
+  invoices?: Prisma.InvoiceOrderByRelationAggregateInput
+  memberInvites?: Prisma.MemberInviteOrderByRelationAggregateInput
+  memberProfile?: Prisma.MemberProfileOrderByWithRelationInput
+  migrationNotifications?: Prisma.MigrationNotificationOrderByRelationAggregateInput
+  notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  payments?: Prisma.PaymentOrderByRelationAggregateInput
+  paymentMethods?: Prisma.PaymentMethodOrderByRelationAggregateInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogOrderByRelationAggregateInput
+  StaffInvite?: Prisma.StaffInviteOrderByRelationAggregateInput
+  staffProfile?: Prisma.StaffProfileOrderByWithRelationInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogOrderByRelationAggregateInput
+  supportMessagesSent?: Prisma.SupportMessageOrderByRelationAggregateInput
+  supportTicketsCreated?: Prisma.SupportTicketOrderByRelationAggregateInput
+  userRoles?: Prisma.UserRoleOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   clerkId?: string
   email?: string
+  biometricId?: number
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
@@ -278,24 +322,24 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   adminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  memberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
-  staffProfile?: Prisma.XOR<Prisma.StaffProfileNullableScalarRelationFilter, Prisma.StaffProfileWhereInput> | null
-  userRoles?: Prisma.UserRoleListRelationFilter
-  notifications?: Prisma.NotificationListRelationFilter
-  payments?: Prisma.PaymentListRelationFilter
   attendances?: Prisma.AttendanceListRelationFilter
-  memberInvites?: Prisma.MemberInviteListRelationFilter
-  supportTicketsCreated?: Prisma.SupportTicketListRelationFilter
-  supportMessagesSent?: Prisma.SupportMessageListRelationFilter
-  invoices?: Prisma.InvoiceListRelationFilter
-  paymentMethods?: Prisma.PaymentMethodListRelationFilter
-  SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogListRelationFilter
-  StaffInvite?: Prisma.StaffInviteListRelationFilter
-  migrationNotifications?: Prisma.MigrationNotificationListRelationFilter
   instructedClasses?: Prisma.ClassEnrollmentListRelationFilter
   classesAsInstructor?: Prisma.GymClassListRelationFilter
-}, "id" | "clerkId" | "email">
+  invoices?: Prisma.InvoiceListRelationFilter
+  memberInvites?: Prisma.MemberInviteListRelationFilter
+  memberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
+  migrationNotifications?: Prisma.MigrationNotificationListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
+  paymentMethods?: Prisma.PaymentMethodListRelationFilter
+  SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
+  StaffInvite?: Prisma.StaffInviteListRelationFilter
+  staffProfile?: Prisma.XOR<Prisma.StaffProfileNullableScalarRelationFilter, Prisma.StaffProfileWhereInput> | null
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogListRelationFilter
+  supportMessagesSent?: Prisma.SupportMessageListRelationFilter
+  supportTicketsCreated?: Prisma.SupportTicketListRelationFilter
+  userRoles?: Prisma.UserRoleListRelationFilter
+}, "id" | "clerkId" | "email" | "biometricId">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -307,9 +351,12 @@ export type UserOrderByWithAggregationInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
+  _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
+  _sum?: Prisma.UserSumOrderByAggregateInput
 }
 
 export type UserScalarWhereWithAggregatesInput = {
@@ -325,6 +372,7 @@ export type UserScalarWhereWithAggregatesInput = {
   platformRoles?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  biometricId?: Prisma.IntNullableWithAggregatesFilter<"User"> | number | null
 }
 
 export type UserCreateInput = {
@@ -337,24 +385,25 @@ export type UserCreateInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -367,24 +416,25 @@ export type UserUncheckedCreateInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -397,24 +447,25 @@ export type UserUpdateInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -427,24 +478,25 @@ export type UserUncheckedUpdateInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -457,6 +509,7 @@ export type UserCreateManyInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -469,6 +522,7 @@ export type UserUpdateManyMutationInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -481,6 +535,7 @@ export type UserUncheckedUpdateManyInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -493,6 +548,11 @@ export type UserCountOrderByAggregateInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrder
+}
+
+export type UserAvgOrderByAggregateInput = {
+  biometricId?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -505,6 +565,7 @@ export type UserMaxOrderByAggregateInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -517,6 +578,11 @@ export type UserMinOrderByAggregateInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrder
+}
+
+export type UserSumOrderByAggregateInput = {
+  biometricId?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -543,6 +609,14 @@ export type EnumRoleFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type UserCreateNestedOneWithoutUserRolesInput = {
@@ -815,23 +889,24 @@ export type UserCreateWithoutUserRolesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutUserRolesInput = {
@@ -844,23 +919,24 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutUserRolesInput = {
@@ -889,23 +965,24 @@ export type UserUpdateWithoutUserRolesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserRolesInput = {
@@ -918,23 +995,24 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
 }
 
 export type UserCreateWithoutAdminProfileInput = {
@@ -947,23 +1025,24 @@ export type UserCreateWithoutAdminProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  biometricId?: number | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminProfileInput = {
@@ -976,23 +1055,24 @@ export type UserUncheckedCreateWithoutAdminProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  biometricId?: number | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminProfileInput = {
@@ -1021,23 +1101,24 @@ export type UserUpdateWithoutAdminProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminProfileInput = {
@@ -1050,23 +1131,24 @@ export type UserUncheckedUpdateWithoutAdminProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMemberProfileInput = {
@@ -1079,23 +1161,24 @@ export type UserCreateWithoutMemberProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemberProfileInput = {
@@ -1108,23 +1191,24 @@ export type UserUncheckedCreateWithoutMemberProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemberProfileInput = {
@@ -1153,23 +1237,24 @@ export type UserUpdateWithoutMemberProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemberProfileInput = {
@@ -1182,23 +1267,24 @@ export type UserUncheckedUpdateWithoutMemberProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStaffProfileInput = {
@@ -1211,23 +1297,24 @@ export type UserCreateWithoutStaffProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStaffProfileInput = {
@@ -1240,23 +1327,24 @@ export type UserUncheckedCreateWithoutStaffProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStaffProfileInput = {
@@ -1285,23 +1373,24 @@ export type UserUpdateWithoutStaffProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStaffProfileInput = {
@@ -1314,23 +1403,24 @@ export type UserUncheckedUpdateWithoutStaffProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -1343,23 +1433,24 @@ export type UserCreateWithoutNotificationsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -1372,23 +1463,24 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1417,23 +1509,24 @@ export type UserUpdateWithoutNotificationsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -1446,23 +1539,24 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPaymentsInput = {
@@ -1475,23 +1569,24 @@ export type UserCreateWithoutPaymentsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPaymentsInput = {
@@ -1504,23 +1599,24 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPaymentsInput = {
@@ -1549,23 +1645,24 @@ export type UserUpdateWithoutPaymentsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentsInput = {
@@ -1578,23 +1675,24 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutInvoicesInput = {
@@ -1607,23 +1705,24 @@ export type UserCreateWithoutInvoicesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInvoicesInput = {
@@ -1636,23 +1735,24 @@ export type UserUncheckedCreateWithoutInvoicesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInvoicesInput = {
@@ -1681,23 +1781,24 @@ export type UserUpdateWithoutInvoicesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvoicesInput = {
@@ -1710,23 +1811,24 @@ export type UserUncheckedUpdateWithoutInvoicesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPaymentMethodsInput = {
@@ -1739,23 +1841,24 @@ export type UserCreateWithoutPaymentMethodsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPaymentMethodsInput = {
@@ -1768,23 +1871,24 @@ export type UserUncheckedCreateWithoutPaymentMethodsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPaymentMethodsInput = {
@@ -1813,23 +1917,24 @@ export type UserUpdateWithoutPaymentMethodsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentMethodsInput = {
@@ -1842,23 +1947,24 @@ export type UserUncheckedUpdateWithoutPaymentMethodsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMemberInvitesInput = {
@@ -1871,23 +1977,24 @@ export type UserCreateWithoutMemberInvitesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemberInvitesInput = {
@@ -1900,23 +2007,24 @@ export type UserUncheckedCreateWithoutMemberInvitesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemberInvitesInput = {
@@ -1945,23 +2053,24 @@ export type UserUpdateWithoutMemberInvitesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemberInvitesInput = {
@@ -1974,23 +2083,24 @@ export type UserUncheckedUpdateWithoutMemberInvitesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStaffInviteInput = {
@@ -2003,23 +2113,24 @@ export type UserCreateWithoutStaffInviteInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStaffInviteInput = {
@@ -2032,23 +2143,24 @@ export type UserUncheckedCreateWithoutStaffInviteInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStaffInviteInput = {
@@ -2077,23 +2189,24 @@ export type UserUpdateWithoutStaffInviteInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStaffInviteInput = {
@@ -2106,23 +2219,24 @@ export type UserUncheckedUpdateWithoutStaffInviteInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSecurityAuditLogInput = {
@@ -2135,23 +2249,24 @@ export type UserCreateWithoutSecurityAuditLogInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSecurityAuditLogInput = {
@@ -2164,23 +2279,24 @@ export type UserUncheckedCreateWithoutSecurityAuditLogInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSecurityAuditLogInput = {
@@ -2209,23 +2325,24 @@ export type UserUpdateWithoutSecurityAuditLogInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityAuditLogInput = {
@@ -2238,23 +2355,24 @@ export type UserUncheckedUpdateWithoutSecurityAuditLogInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSubscriptionAuditLogInput = {
@@ -2267,23 +2385,24 @@ export type UserCreateWithoutSubscriptionAuditLogInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
+  classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
-  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
-  instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
-  classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubscriptionAuditLogInput = {
@@ -2296,23 +2415,24 @@ export type UserUncheckedCreateWithoutSubscriptionAuditLogInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
-  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
-  instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
-  classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubscriptionAuditLogInput = {
@@ -2341,23 +2461,24 @@ export type UserUpdateWithoutSubscriptionAuditLogInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
+  classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
-  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
-  instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
-  classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubscriptionAuditLogInput = {
@@ -2370,23 +2491,24 @@ export type UserUncheckedUpdateWithoutSubscriptionAuditLogInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
-  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
-  instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
-  classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSupportTicketsCreatedInput = {
@@ -2399,23 +2521,24 @@ export type UserCreateWithoutSupportTicketsCreatedInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupportTicketsCreatedInput = {
@@ -2428,23 +2551,24 @@ export type UserUncheckedCreateWithoutSupportTicketsCreatedInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupportTicketsCreatedInput = {
@@ -2473,23 +2597,24 @@ export type UserUpdateWithoutSupportTicketsCreatedInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupportTicketsCreatedInput = {
@@ -2502,23 +2627,24 @@ export type UserUncheckedUpdateWithoutSupportTicketsCreatedInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSupportMessagesSentInput = {
@@ -2531,23 +2657,24 @@ export type UserCreateWithoutSupportMessagesSentInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupportMessagesSentInput = {
@@ -2560,23 +2687,24 @@ export type UserUncheckedCreateWithoutSupportMessagesSentInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupportMessagesSentInput = {
@@ -2605,23 +2733,24 @@ export type UserUpdateWithoutSupportMessagesSentInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupportMessagesSentInput = {
@@ -2634,23 +2763,24 @@ export type UserUncheckedUpdateWithoutSupportMessagesSentInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutClassesAsInstructorInput = {
@@ -2663,23 +2793,24 @@ export type UserCreateWithoutClassesAsInstructorInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
-  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
-  instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClassesAsInstructorInput = {
@@ -2692,23 +2823,24 @@ export type UserUncheckedCreateWithoutClassesAsInstructorInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
-  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
-  instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClassesAsInstructorInput = {
@@ -2737,23 +2869,24 @@ export type UserUpdateWithoutClassesAsInstructorInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
-  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
-  instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClassesAsInstructorInput = {
@@ -2766,23 +2899,24 @@ export type UserUncheckedUpdateWithoutClassesAsInstructorInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
-  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
-  instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutInstructedClassesInput = {
@@ -2795,23 +2929,24 @@ export type UserCreateWithoutInstructedClassesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
-  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
-  classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInstructedClassesInput = {
@@ -2824,23 +2959,24 @@ export type UserUncheckedCreateWithoutInstructedClassesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
-  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
-  classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInstructedClassesInput = {
@@ -2869,23 +3005,24 @@ export type UserUpdateWithoutInstructedClassesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
-  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
-  classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInstructedClassesInput = {
@@ -2898,23 +3035,24 @@ export type UserUncheckedUpdateWithoutInstructedClassesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
-  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
-  classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAttendancesInput = {
@@ -2927,23 +3065,24 @@ export type UserCreateWithoutAttendancesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAttendancesInput = {
@@ -2956,23 +3095,24 @@ export type UserUncheckedCreateWithoutAttendancesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAttendancesInput = {
@@ -3001,23 +3141,24 @@ export type UserUpdateWithoutAttendancesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttendancesInput = {
@@ -3030,23 +3171,24 @@ export type UserUncheckedUpdateWithoutAttendancesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMigrationNotificationsInput = {
@@ -3059,23 +3201,24 @@ export type UserCreateWithoutMigrationNotificationsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMigrationNotificationsInput = {
@@ -3088,23 +3231,24 @@ export type UserUncheckedCreateWithoutMigrationNotificationsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricId?: number | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
-  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
-  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
-  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMigrationNotificationsInput = {
@@ -3133,23 +3277,24 @@ export type UserUpdateWithoutMigrationNotificationsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMigrationNotificationsInput = {
@@ -3162,23 +3307,24 @@ export type UserUncheckedUpdateWithoutMigrationNotificationsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
-  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
-  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
-  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
-  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
-  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
-  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -3187,39 +3333,39 @@ export type UserUncheckedUpdateWithoutMigrationNotificationsInput = {
  */
 
 export type UserCountOutputType = {
-  userRoles: number
-  notifications: number
-  payments: number
   attendances: number
-  memberInvites: number
-  supportTicketsCreated: number
-  supportMessagesSent: number
-  invoices: number
-  paymentMethods: number
-  SecurityAuditLog: number
-  SubscriptionAuditLog: number
-  StaffInvite: number
-  migrationNotifications: number
   instructedClasses: number
   classesAsInstructor: number
+  invoices: number
+  memberInvites: number
+  migrationNotifications: number
+  notifications: number
+  payments: number
+  paymentMethods: number
+  SecurityAuditLog: number
+  StaffInvite: number
+  SubscriptionAuditLog: number
+  supportMessagesSent: number
+  supportTicketsCreated: number
+  userRoles: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  userRoles?: boolean | UserCountOutputTypeCountUserRolesArgs
-  notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
-  payments?: boolean | UserCountOutputTypeCountPaymentsArgs
   attendances?: boolean | UserCountOutputTypeCountAttendancesArgs
-  memberInvites?: boolean | UserCountOutputTypeCountMemberInvitesArgs
-  supportTicketsCreated?: boolean | UserCountOutputTypeCountSupportTicketsCreatedArgs
-  supportMessagesSent?: boolean | UserCountOutputTypeCountSupportMessagesSentArgs
-  invoices?: boolean | UserCountOutputTypeCountInvoicesArgs
-  paymentMethods?: boolean | UserCountOutputTypeCountPaymentMethodsArgs
-  SecurityAuditLog?: boolean | UserCountOutputTypeCountSecurityAuditLogArgs
-  SubscriptionAuditLog?: boolean | UserCountOutputTypeCountSubscriptionAuditLogArgs
-  StaffInvite?: boolean | UserCountOutputTypeCountStaffInviteArgs
-  migrationNotifications?: boolean | UserCountOutputTypeCountMigrationNotificationsArgs
   instructedClasses?: boolean | UserCountOutputTypeCountInstructedClassesArgs
   classesAsInstructor?: boolean | UserCountOutputTypeCountClassesAsInstructorArgs
+  invoices?: boolean | UserCountOutputTypeCountInvoicesArgs
+  memberInvites?: boolean | UserCountOutputTypeCountMemberInvitesArgs
+  migrationNotifications?: boolean | UserCountOutputTypeCountMigrationNotificationsArgs
+  notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+  payments?: boolean | UserCountOutputTypeCountPaymentsArgs
+  paymentMethods?: boolean | UserCountOutputTypeCountPaymentMethodsArgs
+  SecurityAuditLog?: boolean | UserCountOutputTypeCountSecurityAuditLogArgs
+  StaffInvite?: boolean | UserCountOutputTypeCountStaffInviteArgs
+  SubscriptionAuditLog?: boolean | UserCountOutputTypeCountSubscriptionAuditLogArgs
+  supportMessagesSent?: boolean | UserCountOutputTypeCountSupportMessagesSentArgs
+  supportTicketsCreated?: boolean | UserCountOutputTypeCountSupportTicketsCreatedArgs
+  userRoles?: boolean | UserCountOutputTypeCountUserRolesArgs
 }
 
 /**
@@ -3235,8 +3381,43 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountUserRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UserRoleWhereInput
+export type UserCountOutputTypeCountAttendancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AttendanceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountInstructedClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClassEnrollmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountClassesAsInstructorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GymClassWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMemberInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MemberInviteWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMigrationNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MigrationNotificationWhereInput
 }
 
 /**
@@ -3256,41 +3437,6 @@ export type UserCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.E
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountAttendancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.AttendanceWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountMemberInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.MemberInviteWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountSupportTicketsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SupportTicketWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountSupportMessagesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SupportMessageWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.InvoiceWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
 export type UserCountOutputTypeCountPaymentMethodsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PaymentMethodWhereInput
 }
@@ -3305,13 +3451,6 @@ export type UserCountOutputTypeCountSecurityAuditLogArgs<ExtArgs extends runtime
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountSubscriptionAuditLogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SubscriptionAuditLogWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
 export type UserCountOutputTypeCountStaffInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.StaffInviteWhereInput
 }
@@ -3319,22 +3458,29 @@ export type UserCountOutputTypeCountStaffInviteArgs<ExtArgs extends runtime.Type
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountMigrationNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.MigrationNotificationWhereInput
+export type UserCountOutputTypeCountSubscriptionAuditLogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionAuditLogWhereInput
 }
 
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountInstructedClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ClassEnrollmentWhereInput
+export type UserCountOutputTypeCountSupportMessagesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportMessageWhereInput
 }
 
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountClassesAsInstructorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.GymClassWhereInput
+export type UserCountOutputTypeCountSupportTicketsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportTicketWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountUserRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserRoleWhereInput
 }
 
 
@@ -3348,24 +3494,25 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   platformRoles?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  biometricId?: boolean
   adminProfile?: boolean | Prisma.User$adminProfileArgs<ExtArgs>
-  memberProfile?: boolean | Prisma.User$memberProfileArgs<ExtArgs>
-  staffProfile?: boolean | Prisma.User$staffProfileArgs<ExtArgs>
-  userRoles?: boolean | Prisma.User$userRolesArgs<ExtArgs>
-  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
-  payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   attendances?: boolean | Prisma.User$attendancesArgs<ExtArgs>
-  memberInvites?: boolean | Prisma.User$memberInvitesArgs<ExtArgs>
-  supportTicketsCreated?: boolean | Prisma.User$supportTicketsCreatedArgs<ExtArgs>
-  supportMessagesSent?: boolean | Prisma.User$supportMessagesSentArgs<ExtArgs>
-  invoices?: boolean | Prisma.User$invoicesArgs<ExtArgs>
-  paymentMethods?: boolean | Prisma.User$paymentMethodsArgs<ExtArgs>
-  SecurityAuditLog?: boolean | Prisma.User$SecurityAuditLogArgs<ExtArgs>
-  SubscriptionAuditLog?: boolean | Prisma.User$SubscriptionAuditLogArgs<ExtArgs>
-  StaffInvite?: boolean | Prisma.User$StaffInviteArgs<ExtArgs>
-  migrationNotifications?: boolean | Prisma.User$migrationNotificationsArgs<ExtArgs>
   instructedClasses?: boolean | Prisma.User$instructedClassesArgs<ExtArgs>
   classesAsInstructor?: boolean | Prisma.User$classesAsInstructorArgs<ExtArgs>
+  invoices?: boolean | Prisma.User$invoicesArgs<ExtArgs>
+  memberInvites?: boolean | Prisma.User$memberInvitesArgs<ExtArgs>
+  memberProfile?: boolean | Prisma.User$memberProfileArgs<ExtArgs>
+  migrationNotifications?: boolean | Prisma.User$migrationNotificationsArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
+  paymentMethods?: boolean | Prisma.User$paymentMethodsArgs<ExtArgs>
+  SecurityAuditLog?: boolean | Prisma.User$SecurityAuditLogArgs<ExtArgs>
+  StaffInvite?: boolean | Prisma.User$StaffInviteArgs<ExtArgs>
+  staffProfile?: boolean | Prisma.User$staffProfileArgs<ExtArgs>
+  SubscriptionAuditLog?: boolean | Prisma.User$SubscriptionAuditLogArgs<ExtArgs>
+  supportMessagesSent?: boolean | Prisma.User$supportMessagesSentArgs<ExtArgs>
+  supportTicketsCreated?: boolean | Prisma.User$supportTicketsCreatedArgs<ExtArgs>
+  userRoles?: boolean | Prisma.User$userRolesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3379,6 +3526,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   platformRoles?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  biometricId?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -3391,6 +3539,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   platformRoles?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  biometricId?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -3403,28 +3552,29 @@ export type UserSelectScalar = {
   platformRoles?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  biometricId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkId" | "name" | "email" | "phone" | "imageUrl" | "platformRoles" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkId" | "name" | "email" | "phone" | "imageUrl" | "platformRoles" | "createdAt" | "updatedAt" | "biometricId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   adminProfile?: boolean | Prisma.User$adminProfileArgs<ExtArgs>
-  memberProfile?: boolean | Prisma.User$memberProfileArgs<ExtArgs>
-  staffProfile?: boolean | Prisma.User$staffProfileArgs<ExtArgs>
-  userRoles?: boolean | Prisma.User$userRolesArgs<ExtArgs>
-  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
-  payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   attendances?: boolean | Prisma.User$attendancesArgs<ExtArgs>
-  memberInvites?: boolean | Prisma.User$memberInvitesArgs<ExtArgs>
-  supportTicketsCreated?: boolean | Prisma.User$supportTicketsCreatedArgs<ExtArgs>
-  supportMessagesSent?: boolean | Prisma.User$supportMessagesSentArgs<ExtArgs>
-  invoices?: boolean | Prisma.User$invoicesArgs<ExtArgs>
-  paymentMethods?: boolean | Prisma.User$paymentMethodsArgs<ExtArgs>
-  SecurityAuditLog?: boolean | Prisma.User$SecurityAuditLogArgs<ExtArgs>
-  SubscriptionAuditLog?: boolean | Prisma.User$SubscriptionAuditLogArgs<ExtArgs>
-  StaffInvite?: boolean | Prisma.User$StaffInviteArgs<ExtArgs>
-  migrationNotifications?: boolean | Prisma.User$migrationNotificationsArgs<ExtArgs>
   instructedClasses?: boolean | Prisma.User$instructedClassesArgs<ExtArgs>
   classesAsInstructor?: boolean | Prisma.User$classesAsInstructorArgs<ExtArgs>
+  invoices?: boolean | Prisma.User$invoicesArgs<ExtArgs>
+  memberInvites?: boolean | Prisma.User$memberInvitesArgs<ExtArgs>
+  memberProfile?: boolean | Prisma.User$memberProfileArgs<ExtArgs>
+  migrationNotifications?: boolean | Prisma.User$migrationNotificationsArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
+  paymentMethods?: boolean | Prisma.User$paymentMethodsArgs<ExtArgs>
+  SecurityAuditLog?: boolean | Prisma.User$SecurityAuditLogArgs<ExtArgs>
+  StaffInvite?: boolean | Prisma.User$StaffInviteArgs<ExtArgs>
+  staffProfile?: boolean | Prisma.User$staffProfileArgs<ExtArgs>
+  SubscriptionAuditLog?: boolean | Prisma.User$SubscriptionAuditLogArgs<ExtArgs>
+  supportMessagesSent?: boolean | Prisma.User$supportMessagesSentArgs<ExtArgs>
+  supportTicketsCreated?: boolean | Prisma.User$supportTicketsCreatedArgs<ExtArgs>
+  userRoles?: boolean | Prisma.User$userRolesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3434,23 +3584,23 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "User"
   objects: {
     adminProfile: Prisma.$AdminProfilePayload<ExtArgs> | null
-    memberProfile: Prisma.$MemberProfilePayload<ExtArgs> | null
-    staffProfile: Prisma.$StaffProfilePayload<ExtArgs> | null
-    userRoles: Prisma.$UserRolePayload<ExtArgs>[]
-    notifications: Prisma.$NotificationPayload<ExtArgs>[]
-    payments: Prisma.$PaymentPayload<ExtArgs>[]
     attendances: Prisma.$AttendancePayload<ExtArgs>[]
-    memberInvites: Prisma.$MemberInvitePayload<ExtArgs>[]
-    supportTicketsCreated: Prisma.$SupportTicketPayload<ExtArgs>[]
-    supportMessagesSent: Prisma.$SupportMessagePayload<ExtArgs>[]
-    invoices: Prisma.$InvoicePayload<ExtArgs>[]
-    paymentMethods: Prisma.$PaymentMethodPayload<ExtArgs>[]
-    SecurityAuditLog: Prisma.$SecurityAuditLogPayload<ExtArgs>[]
-    SubscriptionAuditLog: Prisma.$SubscriptionAuditLogPayload<ExtArgs>[]
-    StaffInvite: Prisma.$StaffInvitePayload<ExtArgs>[]
-    migrationNotifications: Prisma.$MigrationNotificationPayload<ExtArgs>[]
     instructedClasses: Prisma.$ClassEnrollmentPayload<ExtArgs>[]
     classesAsInstructor: Prisma.$GymClassPayload<ExtArgs>[]
+    invoices: Prisma.$InvoicePayload<ExtArgs>[]
+    memberInvites: Prisma.$MemberInvitePayload<ExtArgs>[]
+    memberProfile: Prisma.$MemberProfilePayload<ExtArgs> | null
+    migrationNotifications: Prisma.$MigrationNotificationPayload<ExtArgs>[]
+    notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    payments: Prisma.$PaymentPayload<ExtArgs>[]
+    paymentMethods: Prisma.$PaymentMethodPayload<ExtArgs>[]
+    SecurityAuditLog: Prisma.$SecurityAuditLogPayload<ExtArgs>[]
+    StaffInvite: Prisma.$StaffInvitePayload<ExtArgs>[]
+    staffProfile: Prisma.$StaffProfilePayload<ExtArgs> | null
+    SubscriptionAuditLog: Prisma.$SubscriptionAuditLogPayload<ExtArgs>[]
+    supportMessagesSent: Prisma.$SupportMessagePayload<ExtArgs>[]
+    supportTicketsCreated: Prisma.$SupportTicketPayload<ExtArgs>[]
+    userRoles: Prisma.$UserRolePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3462,6 +3612,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     platformRoles: $Enums.Role
     createdAt: Date
     updatedAt: Date
+    biometricId: number | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -3857,23 +4008,23 @@ readonly fields: UserFieldRefs;
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   adminProfile<T extends Prisma.User$adminProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminProfileArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  memberProfile<T extends Prisma.User$memberProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$memberProfileArgs<ExtArgs>>): Prisma.Prisma__MemberProfileClient<runtime.Types.Result.GetResult<Prisma.$MemberProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  staffProfile<T extends Prisma.User$staffProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$staffProfileArgs<ExtArgs>>): Prisma.Prisma__StaffProfileClient<runtime.Types.Result.GetResult<Prisma.$StaffProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  userRoles<T extends Prisma.User$userRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  payments<T extends Prisma.User$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attendances<T extends Prisma.User$attendancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$attendancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  memberInvites<T extends Prisma.User$memberInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$memberInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  supportTicketsCreated<T extends Prisma.User$supportTicketsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  supportMessagesSent<T extends Prisma.User$supportMessagesSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportMessagesSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  invoices<T extends Prisma.User$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  paymentMethods<T extends Prisma.User$paymentMethodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentMethodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentMethodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  SecurityAuditLog<T extends Prisma.User$SecurityAuditLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SecurityAuditLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  SubscriptionAuditLog<T extends Prisma.User$SubscriptionAuditLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SubscriptionAuditLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  StaffInvite<T extends Prisma.User$StaffInviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$StaffInviteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  migrationNotifications<T extends Prisma.User$migrationNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$migrationNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MigrationNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   instructedClasses<T extends Prisma.User$instructedClassesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$instructedClassesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   classesAsInstructor<T extends Prisma.User$classesAsInstructorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$classesAsInstructorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invoices<T extends Prisma.User$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  memberInvites<T extends Prisma.User$memberInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$memberInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  memberProfile<T extends Prisma.User$memberProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$memberProfileArgs<ExtArgs>>): Prisma.Prisma__MemberProfileClient<runtime.Types.Result.GetResult<Prisma.$MemberProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  migrationNotifications<T extends Prisma.User$migrationNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$migrationNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MigrationNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  payments<T extends Prisma.User$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentMethods<T extends Prisma.User$paymentMethodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentMethodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentMethodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  SecurityAuditLog<T extends Prisma.User$SecurityAuditLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SecurityAuditLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  StaffInvite<T extends Prisma.User$StaffInviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$StaffInviteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  staffProfile<T extends Prisma.User$staffProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$staffProfileArgs<ExtArgs>>): Prisma.Prisma__StaffProfileClient<runtime.Types.Result.GetResult<Prisma.$StaffProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  SubscriptionAuditLog<T extends Prisma.User$SubscriptionAuditLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SubscriptionAuditLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportMessagesSent<T extends Prisma.User$supportMessagesSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportMessagesSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportTicketsCreated<T extends Prisma.User$supportTicketsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  userRoles<T extends Prisma.User$userRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3912,6 +4063,7 @@ export interface UserFieldRefs {
   readonly platformRoles: Prisma.FieldRef<"User", 'Role'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly biometricId: Prisma.FieldRef<"User", 'Int'>
 }
     
 
@@ -4319,6 +4471,126 @@ export type User$adminProfileArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * User.attendances
+ */
+export type User$attendancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Attendance
+   */
+  select?: Prisma.AttendanceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Attendance
+   */
+  omit?: Prisma.AttendanceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AttendanceInclude<ExtArgs> | null
+  where?: Prisma.AttendanceWhereInput
+  orderBy?: Prisma.AttendanceOrderByWithRelationInput | Prisma.AttendanceOrderByWithRelationInput[]
+  cursor?: Prisma.AttendanceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AttendanceScalarFieldEnum | Prisma.AttendanceScalarFieldEnum[]
+}
+
+/**
+ * User.instructedClasses
+ */
+export type User$instructedClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClassEnrollment
+   */
+  select?: Prisma.ClassEnrollmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClassEnrollment
+   */
+  omit?: Prisma.ClassEnrollmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClassEnrollmentInclude<ExtArgs> | null
+  where?: Prisma.ClassEnrollmentWhereInput
+  orderBy?: Prisma.ClassEnrollmentOrderByWithRelationInput | Prisma.ClassEnrollmentOrderByWithRelationInput[]
+  cursor?: Prisma.ClassEnrollmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClassEnrollmentScalarFieldEnum | Prisma.ClassEnrollmentScalarFieldEnum[]
+}
+
+/**
+ * User.classesAsInstructor
+ */
+export type User$classesAsInstructorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GymClass
+   */
+  select?: Prisma.GymClassSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GymClass
+   */
+  omit?: Prisma.GymClassOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GymClassInclude<ExtArgs> | null
+  where?: Prisma.GymClassWhereInput
+  orderBy?: Prisma.GymClassOrderByWithRelationInput | Prisma.GymClassOrderByWithRelationInput[]
+  cursor?: Prisma.GymClassWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GymClassScalarFieldEnum | Prisma.GymClassScalarFieldEnum[]
+}
+
+/**
+ * User.invoices
+ */
+export type User$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invoice
+   */
+  select?: Prisma.InvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invoice
+   */
+  omit?: Prisma.InvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceInclude<ExtArgs> | null
+  where?: Prisma.InvoiceWhereInput
+  orderBy?: Prisma.InvoiceOrderByWithRelationInput | Prisma.InvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
+}
+
+/**
+ * User.memberInvites
+ */
+export type User$memberInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MemberInvite
+   */
+  select?: Prisma.MemberInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MemberInvite
+   */
+  omit?: Prisma.MemberInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MemberInviteInclude<ExtArgs> | null
+  where?: Prisma.MemberInviteWhereInput
+  orderBy?: Prisma.MemberInviteOrderByWithRelationInput | Prisma.MemberInviteOrderByWithRelationInput[]
+  cursor?: Prisma.MemberInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MemberInviteScalarFieldEnum | Prisma.MemberInviteScalarFieldEnum[]
+}
+
+/**
  * User.memberProfile
  */
 export type User$memberProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4338,46 +4610,27 @@ export type User$memberProfileArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
- * User.staffProfile
+ * User.migrationNotifications
  */
-export type User$staffProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$migrationNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the StaffProfile
+   * Select specific fields to fetch from the MigrationNotification
    */
-  select?: Prisma.StaffProfileSelect<ExtArgs> | null
+  select?: Prisma.MigrationNotificationSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the StaffProfile
+   * Omit specific fields from the MigrationNotification
    */
-  omit?: Prisma.StaffProfileOmit<ExtArgs> | null
+  omit?: Prisma.MigrationNotificationOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.StaffProfileInclude<ExtArgs> | null
-  where?: Prisma.StaffProfileWhereInput
-}
-
-/**
- * User.userRoles
- */
-export type User$userRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the UserRole
-   */
-  select?: Prisma.UserRoleSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the UserRole
-   */
-  omit?: Prisma.UserRoleOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.UserRoleInclude<ExtArgs> | null
-  where?: Prisma.UserRoleWhereInput
-  orderBy?: Prisma.UserRoleOrderByWithRelationInput | Prisma.UserRoleOrderByWithRelationInput[]
-  cursor?: Prisma.UserRoleWhereUniqueInput
+  include?: Prisma.MigrationNotificationInclude<ExtArgs> | null
+  where?: Prisma.MigrationNotificationWhereInput
+  orderBy?: Prisma.MigrationNotificationOrderByWithRelationInput | Prisma.MigrationNotificationOrderByWithRelationInput[]
+  cursor?: Prisma.MigrationNotificationWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.UserRoleScalarFieldEnum | Prisma.UserRoleScalarFieldEnum[]
+  distinct?: Prisma.MigrationNotificationScalarFieldEnum | Prisma.MigrationNotificationScalarFieldEnum[]
 }
 
 /**
@@ -4429,126 +4682,6 @@ export type User$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 /**
- * User.attendances
- */
-export type User$attendancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Attendance
-   */
-  select?: Prisma.AttendanceSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Attendance
-   */
-  omit?: Prisma.AttendanceOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.AttendanceInclude<ExtArgs> | null
-  where?: Prisma.AttendanceWhereInput
-  orderBy?: Prisma.AttendanceOrderByWithRelationInput | Prisma.AttendanceOrderByWithRelationInput[]
-  cursor?: Prisma.AttendanceWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.AttendanceScalarFieldEnum | Prisma.AttendanceScalarFieldEnum[]
-}
-
-/**
- * User.memberInvites
- */
-export type User$memberInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the MemberInvite
-   */
-  select?: Prisma.MemberInviteSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the MemberInvite
-   */
-  omit?: Prisma.MemberInviteOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.MemberInviteInclude<ExtArgs> | null
-  where?: Prisma.MemberInviteWhereInput
-  orderBy?: Prisma.MemberInviteOrderByWithRelationInput | Prisma.MemberInviteOrderByWithRelationInput[]
-  cursor?: Prisma.MemberInviteWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.MemberInviteScalarFieldEnum | Prisma.MemberInviteScalarFieldEnum[]
-}
-
-/**
- * User.supportTicketsCreated
- */
-export type User$supportTicketsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the SupportTicket
-   */
-  select?: Prisma.SupportTicketSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the SupportTicket
-   */
-  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.SupportTicketInclude<ExtArgs> | null
-  where?: Prisma.SupportTicketWhereInput
-  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
-  cursor?: Prisma.SupportTicketWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
-}
-
-/**
- * User.supportMessagesSent
- */
-export type User$supportMessagesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the SupportMessage
-   */
-  select?: Prisma.SupportMessageSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the SupportMessage
-   */
-  omit?: Prisma.SupportMessageOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.SupportMessageInclude<ExtArgs> | null
-  where?: Prisma.SupportMessageWhereInput
-  orderBy?: Prisma.SupportMessageOrderByWithRelationInput | Prisma.SupportMessageOrderByWithRelationInput[]
-  cursor?: Prisma.SupportMessageWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.SupportMessageScalarFieldEnum | Prisma.SupportMessageScalarFieldEnum[]
-}
-
-/**
- * User.invoices
- */
-export type User$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Invoice
-   */
-  select?: Prisma.InvoiceSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Invoice
-   */
-  omit?: Prisma.InvoiceOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.InvoiceInclude<ExtArgs> | null
-  where?: Prisma.InvoiceWhereInput
-  orderBy?: Prisma.InvoiceOrderByWithRelationInput | Prisma.InvoiceOrderByWithRelationInput[]
-  cursor?: Prisma.InvoiceWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
-}
-
-/**
  * User.paymentMethods
  */
 export type User$paymentMethodsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4597,30 +4730,6 @@ export type User$SecurityAuditLogArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
- * User.SubscriptionAuditLog
- */
-export type User$SubscriptionAuditLogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the SubscriptionAuditLog
-   */
-  select?: Prisma.SubscriptionAuditLogSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the SubscriptionAuditLog
-   */
-  omit?: Prisma.SubscriptionAuditLogOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.SubscriptionAuditLogInclude<ExtArgs> | null
-  where?: Prisma.SubscriptionAuditLogWhereInput
-  orderBy?: Prisma.SubscriptionAuditLogOrderByWithRelationInput | Prisma.SubscriptionAuditLogOrderByWithRelationInput[]
-  cursor?: Prisma.SubscriptionAuditLogWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.SubscriptionAuditLogScalarFieldEnum | Prisma.SubscriptionAuditLogScalarFieldEnum[]
-}
-
-/**
  * User.StaffInvite
  */
 export type User$StaffInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4645,75 +4754,118 @@ export type User$StaffInviteArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
- * User.migrationNotifications
+ * User.staffProfile
  */
-export type User$migrationNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$staffProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the MigrationNotification
+   * Select specific fields to fetch from the StaffProfile
    */
-  select?: Prisma.MigrationNotificationSelect<ExtArgs> | null
+  select?: Prisma.StaffProfileSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the MigrationNotification
+   * Omit specific fields from the StaffProfile
    */
-  omit?: Prisma.MigrationNotificationOmit<ExtArgs> | null
+  omit?: Prisma.StaffProfileOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.MigrationNotificationInclude<ExtArgs> | null
-  where?: Prisma.MigrationNotificationWhereInput
-  orderBy?: Prisma.MigrationNotificationOrderByWithRelationInput | Prisma.MigrationNotificationOrderByWithRelationInput[]
-  cursor?: Prisma.MigrationNotificationWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.MigrationNotificationScalarFieldEnum | Prisma.MigrationNotificationScalarFieldEnum[]
+  include?: Prisma.StaffProfileInclude<ExtArgs> | null
+  where?: Prisma.StaffProfileWhereInput
 }
 
 /**
- * User.instructedClasses
+ * User.SubscriptionAuditLog
  */
-export type User$instructedClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$SubscriptionAuditLogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the ClassEnrollment
+   * Select specific fields to fetch from the SubscriptionAuditLog
    */
-  select?: Prisma.ClassEnrollmentSelect<ExtArgs> | null
+  select?: Prisma.SubscriptionAuditLogSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the ClassEnrollment
+   * Omit specific fields from the SubscriptionAuditLog
    */
-  omit?: Prisma.ClassEnrollmentOmit<ExtArgs> | null
+  omit?: Prisma.SubscriptionAuditLogOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ClassEnrollmentInclude<ExtArgs> | null
-  where?: Prisma.ClassEnrollmentWhereInput
-  orderBy?: Prisma.ClassEnrollmentOrderByWithRelationInput | Prisma.ClassEnrollmentOrderByWithRelationInput[]
-  cursor?: Prisma.ClassEnrollmentWhereUniqueInput
+  include?: Prisma.SubscriptionAuditLogInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionAuditLogWhereInput
+  orderBy?: Prisma.SubscriptionAuditLogOrderByWithRelationInput | Prisma.SubscriptionAuditLogOrderByWithRelationInput[]
+  cursor?: Prisma.SubscriptionAuditLogWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ClassEnrollmentScalarFieldEnum | Prisma.ClassEnrollmentScalarFieldEnum[]
+  distinct?: Prisma.SubscriptionAuditLogScalarFieldEnum | Prisma.SubscriptionAuditLogScalarFieldEnum[]
 }
 
 /**
- * User.classesAsInstructor
+ * User.supportMessagesSent
  */
-export type User$classesAsInstructorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$supportMessagesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the GymClass
+   * Select specific fields to fetch from the SupportMessage
    */
-  select?: Prisma.GymClassSelect<ExtArgs> | null
+  select?: Prisma.SupportMessageSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the GymClass
+   * Omit specific fields from the SupportMessage
    */
-  omit?: Prisma.GymClassOmit<ExtArgs> | null
+  omit?: Prisma.SupportMessageOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.GymClassInclude<ExtArgs> | null
-  where?: Prisma.GymClassWhereInput
-  orderBy?: Prisma.GymClassOrderByWithRelationInput | Prisma.GymClassOrderByWithRelationInput[]
-  cursor?: Prisma.GymClassWhereUniqueInput
+  include?: Prisma.SupportMessageInclude<ExtArgs> | null
+  where?: Prisma.SupportMessageWhereInput
+  orderBy?: Prisma.SupportMessageOrderByWithRelationInput | Prisma.SupportMessageOrderByWithRelationInput[]
+  cursor?: Prisma.SupportMessageWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.GymClassScalarFieldEnum | Prisma.GymClassScalarFieldEnum[]
+  distinct?: Prisma.SupportMessageScalarFieldEnum | Prisma.SupportMessageScalarFieldEnum[]
+}
+
+/**
+ * User.supportTicketsCreated
+ */
+export type User$supportTicketsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicket
+   */
+  select?: Prisma.SupportTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicket
+   */
+  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketWhereInput
+  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
+  cursor?: Prisma.SupportTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
+}
+
+/**
+ * User.userRoles
+ */
+export type User$userRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserRole
+   */
+  select?: Prisma.UserRoleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserRole
+   */
+  omit?: Prisma.UserRoleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserRoleInclude<ExtArgs> | null
+  where?: Prisma.UserRoleWhereInput
+  orderBy?: Prisma.UserRoleOrderByWithRelationInput | Prisma.UserRoleOrderByWithRelationInput[]
+  cursor?: Prisma.UserRoleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserRoleScalarFieldEnum | Prisma.UserRoleScalarFieldEnum[]
 }
 
 /**
