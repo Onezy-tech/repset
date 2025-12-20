@@ -1,8 +1,12 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "in.repset.twa",
-    "sha256_cert_fingerprints": [" 8A:E0:50:EE:35:EB:BC:9C:FA:F6:A6:90:AF:EE:C1:A4:83:C4:D1:1F:85:06:35:0D:87:4B:2E:D8:EF:F4:16:77"]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.repset.twa",
+      "sha256_cert_fingerprints": [
+        "8A:E0:50:EE:35:EB:BC:9C:FA:F6:A6:90:AF:EE:C1:A4:83:C4:D1:1F:85:06:35:0D:87:4B:2E:D8:EF:F4:16:77"
+      ]
+    }
   }
-}]
+]
