@@ -9,8 +9,8 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req: NextRequest) {
     try {
         // Verify user is authenticated
-        const { userId } = await auth();
-        if (!userId) {
+        const { userId: clerkId } = await auth();
+        if (!clerkId) {
             return NextResponse.json(
                 { error: "Unauthorized" },
                 { status: 401 }
@@ -27,16 +27,27 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        // Verify user has access to this gym
-        const userRole = await db.userRole.findFirst({
-            where: {
-                userId,
-                gymId,
-            },
+        // Get user from database using clerkId
+        const user = await db.user.findUnique({
+            where: { clerkId },
             include: {
-                gym: true,
+                userRoles: {
+                    where: { gymId },
+                },
+                adminProfile: true,
+                staffProfile: true,
             },
         });
+
+        if (!user) {
+            return NextResponse.json(
+                { error: "User not found" },
+                { status: 404 }
+            );
+        }
+
+        // Check if user has access to this gym
+        const userRole = user.userRoles[0];
 
         if (!userRole) {
             return NextResponse.json(
