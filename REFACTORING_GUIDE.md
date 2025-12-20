@@ -4,7 +4,7 @@
 
 ### Step 1: Identify Slow Endpoints
 
-Run your app and look for 🔴 red indicators:
+Run your app and look for 🔴 red indicator:
 
 ```bash
 npm run dev 2>&1 | grep "🔴"
