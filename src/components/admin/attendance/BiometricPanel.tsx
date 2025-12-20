@@ -195,7 +195,7 @@ export default function BiometricPanel({ gymId, gymName }: BiometricPanelProps) 
     };
 
     return (
-        <div className="w-full max-w-4xl bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl shadow-lg overflow-hidden">
+        <div className="w-full bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-gray-800/50 rounded-xl shadow-lg overflow-hidden">
             {/* HEADER */}
             <div className="px-5 py-3 border-b border-gray-700/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -235,8 +235,8 @@ export default function BiometricPanel({ gymId, gymName }: BiometricPanelProps) 
                             onClick={handleUnlock}
                             disabled={!isBridgeOnline}
                             className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 ${isBridgeOnline
-                                    ? "bg-red-600 hover:bg-red-700 text-white shadow-sm hover:shadow-md active:scale-[0.98]"
-                                    : "bg-gray-700/50 text-gray-500 cursor-not-allowed"
+                                ? "bg-red-600 hover:bg-red-700 text-white shadow-sm hover:shadow-md active:scale-[0.98]"
+                                : "bg-gray-700/50 text-gray-500 cursor-not-allowed"
                                 }`}
                         >
                             <Lock className="h-4 w-4" />
@@ -380,8 +380,8 @@ export default function BiometricPanel({ gymId, gymName }: BiometricPanelProps) 
                             onClick={handleEnroll}
                             disabled={!isBridgeOnline || !selectedUser}
                             className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 ${isBridgeOnline && selectedUser
-                                    ? "bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow-md active:scale-[0.98]"
-                                    : "bg-gray-700/50 text-gray-500 cursor-not-allowed"
+                                ? "bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow-md active:scale-[0.98]"
+                                : "bg-gray-700/50 text-gray-500 cursor-not-allowed"
                                 }`}
                         >
                             <Fingerprint className="h-4 w-4" />
