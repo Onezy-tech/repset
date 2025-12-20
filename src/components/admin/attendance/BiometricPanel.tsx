@@ -47,48 +47,74 @@ export default function BiometricPanel({ gymId, gymName }: BiometricPanelProps) 
     const searchTimeoutRef = useRef<NodeJS.Timeout>();
 
     useEffect(() => {
-        if (!process.env.NEXT_PUBLIC_SOCKET_SERVER_URL) {
-            console.error("Missing NEXT_PUBLIC_SOCKET_SERVER_URL");
-            return;
-        }
+        let socketInstance: Socket | null = null;
 
-        const socketInstance = io(process.env.NEXT_PUBLIC_SOCKET_SERVER_URL, {
-            auth: {
-                gymId: gymId,
-                type: "ADMIN",
-                secret: process.env.SOCKET_SECRET,
-            },
-            reconnectionAttempts: 5,
-        });
+        const initializeSocket = async () => {
+            try {
+                // Fetch socket auth config from secure API endpoint
+                const response = await fetch("/api/socket/auth", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ gymId }),
+                });
 
-        socketInstance.on("connect", () => {
-            addLog("✅ Connected to Traffic Control Server");
-        });
+                if (!response.ok) {
+                    const error = await response.json();
+                    addLog(`❌ Auth Error: ${error.error || "Failed to authenticate"}`);
+                    return;
+                }
 
-        socketInstance.on("connect_error", (err) => {
-            addLog(`❌ Connection Error: ${err.message}`);
-        });
+                const { socketUrl, auth } = await response.json();
 
-        socketInstance.on("bridge-status", (data) => {
-            const online = data.status === "ONLINE";
-            setIsBridgeOnline(online);
-            addLog(`📡 Bridge Status: ${data.status}`);
-        });
+                if (!socketUrl) {
+                    addLog("❌ Socket server URL not configured");
+                    return;
+                }
 
-        socketInstance.on("hardware-event", (data) => {
-            if (data.type === "ATTENDANCE") {
-                addLog(`👤 User ${data.userId} Scanned Finger`);
+                // Initialize socket with server-provided auth
+                socketInstance = io(socketUrl, {
+                    auth,
+                    reconnectionAttempts: 5,
+                });
+
+                socketInstance.on("connect", () => {
+                    addLog("✅ Connected to Traffic Control Server");
+                });
+
+                socketInstance.on("connect_error", (err) => {
+                    addLog(`❌ Connection Error: ${err.message}`);
+                });
+
+                socketInstance.on("bridge-status", (data) => {
+                    const online = data.status === "ONLINE";
+                    setIsBridgeOnline(online);
+                    addLog(`📡 Bridge Status: ${data.status}`);
+                });
+
+                socketInstance.on("hardware-event", (data) => {
+                    if (data.type === "ATTENDANCE") {
+                        addLog(`👤 User ${data.userId} Scanned Finger`);
+                    }
+                    if (data.type === "ENROLL_SUCCESS") {
+                        addLog(`✅ Enrollment Successful for ID: ${data.userId}`);
+                        alert(`Success! Fingerprint registered for User ID ${data.userId}`);
+                    }
+                });
+
+                setSocket(socketInstance);
+            } catch (error) {
+                addLog(`❌ Initialization Error: ${error instanceof Error ? error.message : "Unknown error"}`);
             }
-            if (data.type === "ENROLL_SUCCESS") {
-                addLog(`✅ Enrollment Successful for ID: ${data.userId}`);
-                alert(`Success! Fingerprint registered for User ID ${data.userId}`);
-            }
-        });
+        };
 
-        setSocket(socketInstance);
+        initializeSocket();
 
         return () => {
-            socketInstance.disconnect();
+            if (socketInstance) {
+                socketInstance.disconnect();
+            }
         };
     }, [gymId]);
 
