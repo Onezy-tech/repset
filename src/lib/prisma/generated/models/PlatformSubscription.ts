@@ -246,10 +246,10 @@ export type PlatformSubscriptionWhereInput = {
   trialStatus?: Prisma.EnumTrialStatusFilter<"PlatformSubscription"> | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFilter<"PlatformSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformSubscription"> | Date | string
-  plan?: Prisma.XOR<Prisma.PlatformPlanScalarRelationFilter, Prisma.PlatformPlanWhereInput>
-  adminProfile?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
-  payments?: Prisma.PaymentListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
+  adminProfile?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
+  plan?: Prisma.XOR<Prisma.PlatformPlanScalarRelationFilter, Prisma.PlatformPlanWhereInput>
 }
 
 export type PlatformSubscriptionOrderByWithRelationInput = {
@@ -266,10 +266,10 @@ export type PlatformSubscriptionOrderByWithRelationInput = {
   trialStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  plan?: Prisma.PlatformPlanOrderByWithRelationInput
-  adminProfile?: Prisma.AdminProfileOrderByWithRelationInput
-  payments?: Prisma.PaymentOrderByRelationAggregateInput
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
+  payments?: Prisma.PaymentOrderByRelationAggregateInput
+  adminProfile?: Prisma.AdminProfileOrderByWithRelationInput
+  plan?: Prisma.PlatformPlanOrderByWithRelationInput
 }
 
 export type PlatformSubscriptionWhereUniqueInput = Prisma.AtLeast<{
@@ -289,10 +289,10 @@ export type PlatformSubscriptionWhereUniqueInput = Prisma.AtLeast<{
   trialStatus?: Prisma.EnumTrialStatusFilter<"PlatformSubscription"> | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFilter<"PlatformSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformSubscription"> | Date | string
-  plan?: Prisma.XOR<Prisma.PlatformPlanScalarRelationFilter, Prisma.PlatformPlanWhereInput>
-  adminProfile?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
-  payments?: Prisma.PaymentListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
+  adminProfile?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
+  plan?: Prisma.XOR<Prisma.PlatformPlanScalarRelationFilter, Prisma.PlatformPlanWhereInput>
 }, "id" | "adminProfileId" | "providerSubscriptionId" | "razorpaySubscriptionId">
 
 export type PlatformSubscriptionOrderByWithAggregationInput = {
@@ -345,10 +345,10 @@ export type PlatformSubscriptionCreateInput = {
   trialStatus?: $Enums.TrialStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.PlatformPlanCreateNestedOneWithoutSubscriptionsInput
-  adminProfile: Prisma.AdminProfileCreateNestedOneWithoutPlatformSubscriptionInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutPlatformSubscriptionInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutPlatformSubscriptionInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutPlatformSubscriptionInput
+  adminProfile: Prisma.AdminProfileCreateNestedOneWithoutPlatformSubscriptionInput
+  plan: Prisma.PlatformPlanCreateNestedOneWithoutSubscriptionsInput
 }
 
 export type PlatformSubscriptionUncheckedCreateInput = {
@@ -365,8 +365,8 @@ export type PlatformSubscriptionUncheckedCreateInput = {
   trialStatus?: $Enums.TrialStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPlatformSubscriptionInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutPlatformSubscriptionInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPlatformSubscriptionInput
 }
 
 export type PlatformSubscriptionUpdateInput = {
@@ -381,10 +381,10 @@ export type PlatformSubscriptionUpdateInput = {
   trialStatus?: Prisma.EnumTrialStatusFieldUpdateOperationsInput | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
-  adminProfile?: Prisma.AdminProfileUpdateOneRequiredWithoutPlatformSubscriptionNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutPlatformSubscriptionNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutPlatformSubscriptionNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutPlatformSubscriptionNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneRequiredWithoutPlatformSubscriptionNestedInput
+  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
 }
 
 export type PlatformSubscriptionUncheckedUpdateInput = {
@@ -401,8 +401,8 @@ export type PlatformSubscriptionUncheckedUpdateInput = {
   trialStatus?: Prisma.EnumTrialStatusFieldUpdateOperationsInput | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutPlatformSubscriptionNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutPlatformSubscriptionNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutPlatformSubscriptionNestedInput
 }
 
 export type PlatformSubscriptionCreateManyInput = {
@@ -640,9 +640,9 @@ export type PlatformSubscriptionCreateWithoutAdminProfileInput = {
   trialStatus?: $Enums.TrialStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.PlatformPlanCreateNestedOneWithoutSubscriptionsInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutPlatformSubscriptionInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutPlatformSubscriptionInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutPlatformSubscriptionInput
+  plan: Prisma.PlatformPlanCreateNestedOneWithoutSubscriptionsInput
 }
 
 export type PlatformSubscriptionUncheckedCreateWithoutAdminProfileInput = {
@@ -658,8 +658,8 @@ export type PlatformSubscriptionUncheckedCreateWithoutAdminProfileInput = {
   trialStatus?: $Enums.TrialStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPlatformSubscriptionInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutPlatformSubscriptionInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPlatformSubscriptionInput
 }
 
 export type PlatformSubscriptionCreateOrConnectWithoutAdminProfileInput = {
@@ -690,9 +690,9 @@ export type PlatformSubscriptionUpdateWithoutAdminProfileInput = {
   trialStatus?: Prisma.EnumTrialStatusFieldUpdateOperationsInput | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutPlatformSubscriptionNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutPlatformSubscriptionNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutPlatformSubscriptionNestedInput
+  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
 }
 
 export type PlatformSubscriptionUncheckedUpdateWithoutAdminProfileInput = {
@@ -708,8 +708,8 @@ export type PlatformSubscriptionUncheckedUpdateWithoutAdminProfileInput = {
   trialStatus?: Prisma.EnumTrialStatusFieldUpdateOperationsInput | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutPlatformSubscriptionNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutPlatformSubscriptionNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutPlatformSubscriptionNestedInput
 }
 
 export type PlatformSubscriptionCreateWithoutPlanInput = {
@@ -724,9 +724,9 @@ export type PlatformSubscriptionCreateWithoutPlanInput = {
   trialStatus?: $Enums.TrialStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  adminProfile: Prisma.AdminProfileCreateNestedOneWithoutPlatformSubscriptionInput
-  payments?: Prisma.PaymentCreateNestedManyWithoutPlatformSubscriptionInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutPlatformSubscriptionInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutPlatformSubscriptionInput
+  adminProfile: Prisma.AdminProfileCreateNestedOneWithoutPlatformSubscriptionInput
 }
 
 export type PlatformSubscriptionUncheckedCreateWithoutPlanInput = {
@@ -742,8 +742,8 @@ export type PlatformSubscriptionUncheckedCreateWithoutPlanInput = {
   trialStatus?: $Enums.TrialStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPlatformSubscriptionInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutPlatformSubscriptionInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPlatformSubscriptionInput
 }
 
 export type PlatformSubscriptionCreateOrConnectWithoutPlanInput = {
@@ -803,9 +803,9 @@ export type PlatformSubscriptionCreateWithoutPaymentsInput = {
   trialStatus?: $Enums.TrialStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.PlatformPlanCreateNestedOneWithoutSubscriptionsInput
-  adminProfile: Prisma.AdminProfileCreateNestedOneWithoutPlatformSubscriptionInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutPlatformSubscriptionInput
+  adminProfile: Prisma.AdminProfileCreateNestedOneWithoutPlatformSubscriptionInput
+  plan: Prisma.PlatformPlanCreateNestedOneWithoutSubscriptionsInput
 }
 
 export type PlatformSubscriptionUncheckedCreateWithoutPaymentsInput = {
@@ -853,9 +853,9 @@ export type PlatformSubscriptionUpdateWithoutPaymentsInput = {
   trialStatus?: Prisma.EnumTrialStatusFieldUpdateOperationsInput | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
-  adminProfile?: Prisma.AdminProfileUpdateOneRequiredWithoutPlatformSubscriptionNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutPlatformSubscriptionNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneRequiredWithoutPlatformSubscriptionNestedInput
+  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
 }
 
 export type PlatformSubscriptionUncheckedUpdateWithoutPaymentsInput = {
@@ -887,9 +887,9 @@ export type PlatformSubscriptionCreateWithoutInvoicesInput = {
   trialStatus?: $Enums.TrialStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.PlatformPlanCreateNestedOneWithoutSubscriptionsInput
-  adminProfile: Prisma.AdminProfileCreateNestedOneWithoutPlatformSubscriptionInput
   payments?: Prisma.PaymentCreateNestedManyWithoutPlatformSubscriptionInput
+  adminProfile: Prisma.AdminProfileCreateNestedOneWithoutPlatformSubscriptionInput
+  plan: Prisma.PlatformPlanCreateNestedOneWithoutSubscriptionsInput
 }
 
 export type PlatformSubscriptionUncheckedCreateWithoutInvoicesInput = {
@@ -937,9 +937,9 @@ export type PlatformSubscriptionUpdateWithoutInvoicesInput = {
   trialStatus?: Prisma.EnumTrialStatusFieldUpdateOperationsInput | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
-  adminProfile?: Prisma.AdminProfileUpdateOneRequiredWithoutPlatformSubscriptionNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutPlatformSubscriptionNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneRequiredWithoutPlatformSubscriptionNestedInput
+  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
 }
 
 export type PlatformSubscriptionUncheckedUpdateWithoutInvoicesInput = {
@@ -986,9 +986,9 @@ export type PlatformSubscriptionUpdateWithoutPlanInput = {
   trialStatus?: Prisma.EnumTrialStatusFieldUpdateOperationsInput | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  adminProfile?: Prisma.AdminProfileUpdateOneRequiredWithoutPlatformSubscriptionNestedInput
-  payments?: Prisma.PaymentUpdateManyWithoutPlatformSubscriptionNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutPlatformSubscriptionNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutPlatformSubscriptionNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneRequiredWithoutPlatformSubscriptionNestedInput
 }
 
 export type PlatformSubscriptionUncheckedUpdateWithoutPlanInput = {
@@ -1004,8 +1004,8 @@ export type PlatformSubscriptionUncheckedUpdateWithoutPlanInput = {
   trialStatus?: Prisma.EnumTrialStatusFieldUpdateOperationsInput | $Enums.TrialStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  payments?: Prisma.PaymentUncheckedUpdateManyWithoutPlatformSubscriptionNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutPlatformSubscriptionNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutPlatformSubscriptionNestedInput
 }
 
 export type PlatformSubscriptionUncheckedUpdateManyWithoutPlanInput = {
@@ -1029,13 +1029,13 @@ export type PlatformSubscriptionUncheckedUpdateManyWithoutPlanInput = {
  */
 
 export type PlatformSubscriptionCountOutputType = {
-  payments: number
   invoices: number
+  payments: number
 }
 
 export type PlatformSubscriptionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  payments?: boolean | PlatformSubscriptionCountOutputTypeCountPaymentsArgs
   invoices?: boolean | PlatformSubscriptionCountOutputTypeCountInvoicesArgs
+  payments?: boolean | PlatformSubscriptionCountOutputTypeCountPaymentsArgs
 }
 
 /**
@@ -1051,15 +1051,15 @@ export type PlatformSubscriptionCountOutputTypeDefaultArgs<ExtArgs extends runti
 /**
  * PlatformSubscriptionCountOutputType without action
  */
-export type PlatformSubscriptionCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PaymentWhereInput
+export type PlatformSubscriptionCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceWhereInput
 }
 
 /**
  * PlatformSubscriptionCountOutputType without action
  */
-export type PlatformSubscriptionCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.InvoiceWhereInput
+export type PlatformSubscriptionCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
 }
 
 
@@ -1077,10 +1077,10 @@ export type PlatformSubscriptionSelect<ExtArgs extends runtime.Types.Extensions.
   trialStatus?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
-  adminProfile?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
-  payments?: boolean | Prisma.PlatformSubscription$paymentsArgs<ExtArgs>
   invoices?: boolean | Prisma.PlatformSubscription$invoicesArgs<ExtArgs>
+  payments?: boolean | Prisma.PlatformSubscription$paymentsArgs<ExtArgs>
+  adminProfile?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformSubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformSubscription"]>
 
@@ -1098,8 +1098,8 @@ export type PlatformSubscriptionSelectCreateManyAndReturn<ExtArgs extends runtim
   trialStatus?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   adminProfile?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformSubscription"]>
 
 export type PlatformSubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1116,8 +1116,8 @@ export type PlatformSubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtim
   trialStatus?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   adminProfile?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformSubscription"]>
 
 export type PlatformSubscriptionSelectScalar = {
@@ -1138,28 +1138,28 @@ export type PlatformSubscriptionSelectScalar = {
 
 export type PlatformSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "adminProfileId" | "providerSubscriptionId" | "razorpaySubscriptionId" | "startDate" | "trialEndDate" | "currentPeriodEnd" | "nextBillingAt" | "status" | "trialStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["platformSubscription"]>
 export type PlatformSubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
-  adminProfile?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
-  payments?: boolean | Prisma.PlatformSubscription$paymentsArgs<ExtArgs>
   invoices?: boolean | Prisma.PlatformSubscription$invoicesArgs<ExtArgs>
+  payments?: boolean | Prisma.PlatformSubscription$paymentsArgs<ExtArgs>
+  adminProfile?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformSubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlatformSubscriptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   adminProfile?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }
 export type PlatformSubscriptionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   adminProfile?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }
 
 export type $PlatformSubscriptionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PlatformSubscription"
   objects: {
-    plan: Prisma.$PlatformPlanPayload<ExtArgs>
-    adminProfile: Prisma.$AdminProfilePayload<ExtArgs>
-    payments: Prisma.$PaymentPayload<ExtArgs>[]
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
+    payments: Prisma.$PaymentPayload<ExtArgs>[]
+    adminProfile: Prisma.$AdminProfilePayload<ExtArgs>
+    plan: Prisma.$PlatformPlanPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1569,10 +1569,10 @@ readonly fields: PlatformSubscriptionFieldRefs;
  */
 export interface Prisma__PlatformSubscriptionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  plan<T extends Prisma.PlatformPlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformPlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlatformPlanClient<runtime.Types.Result.GetResult<Prisma.$PlatformPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  adminProfile<T extends Prisma.AdminProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  payments<T extends Prisma.PlatformSubscription$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformSubscription$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoices<T extends Prisma.PlatformSubscription$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformSubscription$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  payments<T extends Prisma.PlatformSubscription$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformSubscription$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  adminProfile<T extends Prisma.AdminProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  plan<T extends Prisma.PlatformPlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformPlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlatformPlanClient<runtime.Types.Result.GetResult<Prisma.$PlatformPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2011,30 +2011,6 @@ export type PlatformSubscriptionDeleteManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
- * PlatformSubscription.payments
- */
-export type PlatformSubscription$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Payment
-   */
-  select?: Prisma.PaymentSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Payment
-   */
-  omit?: Prisma.PaymentOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PaymentInclude<ExtArgs> | null
-  where?: Prisma.PaymentWhereInput
-  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
-  cursor?: Prisma.PaymentWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
-}
-
-/**
  * PlatformSubscription.invoices
  */
 export type PlatformSubscription$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2056,6 +2032,30 @@ export type PlatformSubscription$invoicesArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
+}
+
+/**
+ * PlatformSubscription.payments
+ */
+export type PlatformSubscription$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
+  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
 }
 
 /**

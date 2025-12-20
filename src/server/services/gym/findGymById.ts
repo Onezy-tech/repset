@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { parseAmenitiesJson } from "../../utils/amenities-parser";
 
 export async function findGymById(ctx: { prisma: any }, id: string) {
-  // Use a timeout wrapper for the database query
+  // Optimized query - removed unnecessary joins and limited data
   const queryPromise = ctx.prisma.gym.findUnique({
     where: { id, deletedAt: null },
     include: {
@@ -18,12 +18,10 @@ export async function findGymById(ctx: { prisma: any }, id: string) {
           user: { select: { id: true, name: true, email: true } }
         },
       },
-      // amenities: true, // Using amenitiesJson instead
       images: {
         select: { id: true, url: true, order: true, imageType: true, caption: true },
         orderBy: { order: "asc" }
       },
-      // workingHours is now a JSON column, no need for include
       GymPlan: {
         select: { id: true, name: true, price: true, benefits: true },
         orderBy: { price: "asc" }
@@ -44,15 +42,8 @@ export async function findGymById(ctx: { prisma: any }, id: string) {
           classes: true,
         },
       },
-      // Limit userRoles to avoid large datasets
-      userRoles: {
-        take: 100, // Limit to first 100 members
-        select: {
-          id: true,
-          role: true,
-          user: { select: { id: true, name: true } }
-        },
-      },
+      // Removed userRoles join - load separately if needed
+      // This was causing the slow query by loading 100 users with joins
     },
   });
 

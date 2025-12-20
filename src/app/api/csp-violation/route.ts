@@ -44,11 +44,21 @@ export async function POST(request: NextRequest) {
         // Process the violation report
         cspViolationHandler.handleViolationReport(enhancedReport)
 
-        // Log successful processing
-        console.log('CSP violation report processed:', {
-            timestamp: new Date().toISOString(),
-            userAgent: request.headers.get('user-agent')
-        })
+        // Log successful processing with violation details
+        if (process.env.NODE_ENV === "development") {
+            console.log('CSP violation report processed:', {
+                timestamp: new Date().toISOString(),
+                blockedURI: cspReport['blocked-uri'],
+                violatedDirective: cspReport['violated-directive'],
+                sourceFile: cspReport['source-file'],
+                userAgent: request.headers.get('user-agent')
+            })
+        } else {
+            console.log('CSP violation report processed:', {
+                timestamp: new Date().toISOString(),
+                userAgent: request.headers.get('user-agent')
+            })
+        }
 
         // Return success response
         return NextResponse.json({

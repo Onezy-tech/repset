@@ -420,14 +420,14 @@ export type PaymentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   adminProfileId?: Prisma.StringNullableFilter<"Payment"> | string | null
-  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
+  MemberInvite?: Prisma.MemberInviteListRelationFilter
+  AdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
   gymSubscription?: Prisma.XOR<Prisma.GymSubscriptionNullableScalarRelationFilter, Prisma.GymSubscriptionWhereInput> | null
   platformSubscription?: Prisma.XOR<Prisma.PlatformSubscriptionNullableScalarRelationFilter, Prisma.PlatformSubscriptionWhereInput> | null
   recordedByAdmin?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
-  AdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  MemberInvite?: Prisma.MemberInviteListRelationFilter
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type PaymentOrderByWithRelationInput = {
@@ -461,14 +461,14 @@ export type PaymentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   adminProfileId?: Prisma.SortOrderInput | Prisma.SortOrder
-  user?: Prisma.UserOrderByWithRelationInput
+  invoice?: Prisma.InvoiceOrderByWithRelationInput
+  MemberInvite?: Prisma.MemberInviteOrderByRelationAggregateInput
+  AdminProfile?: Prisma.AdminProfileOrderByWithRelationInput
   gym?: Prisma.GymOrderByWithRelationInput
   gymSubscription?: Prisma.GymSubscriptionOrderByWithRelationInput
   platformSubscription?: Prisma.PlatformSubscriptionOrderByWithRelationInput
   recordedByAdmin?: Prisma.AdminProfileOrderByWithRelationInput
-  invoice?: Prisma.InvoiceOrderByWithRelationInput
-  AdminProfile?: Prisma.AdminProfileOrderByWithRelationInput
-  MemberInvite?: Prisma.MemberInviteOrderByRelationAggregateInput
+  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type PaymentWhereUniqueInput = Prisma.AtLeast<{
@@ -505,14 +505,14 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   adminProfileId?: Prisma.StringNullableFilter<"Payment"> | string | null
-  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
+  MemberInvite?: Prisma.MemberInviteListRelationFilter
+  AdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
   gymSubscription?: Prisma.XOR<Prisma.GymSubscriptionNullableScalarRelationFilter, Prisma.GymSubscriptionWhereInput> | null
   platformSubscription?: Prisma.XOR<Prisma.PlatformSubscriptionNullableScalarRelationFilter, Prisma.PlatformSubscriptionWhereInput> | null
   recordedByAdmin?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
-  AdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  MemberInvite?: Prisma.MemberInviteListRelationFilter
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "providerOrderId" | "providerPaymentId" | "receiptNumber">
 
 export type PaymentOrderByWithAggregationInput = {
@@ -614,14 +614,14 @@ export type PaymentCreateInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
   gym?: Prisma.GymCreateNestedOneWithoutPaymentInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutPaymentsInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutPaymentsInput
   recordedByAdmin?: Prisma.AdminProfileCreateNestedOneWithoutRecordedPaymentsInput
-  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
 
 export type PaymentUncheckedCreateInput = {
@@ -684,14 +684,14 @@ export type PaymentUpdateInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
   gym?: Prisma.GymUpdateOneWithoutPaymentNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutPaymentsNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutPaymentsNestedInput
   recordedByAdmin?: Prisma.AdminProfileUpdateOneWithoutRecordedPaymentsNestedInput
-  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
 }
 
 export type PaymentUncheckedUpdateInput = {
@@ -993,13 +993,6 @@ export type PaymentUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[]
 }
 
-export type PaymentCreateNestedManyWithoutRecordedByAdminInput = {
-  create?: Prisma.XOR<Prisma.PaymentCreateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput> | Prisma.PaymentCreateWithoutRecordedByAdminInput[] | Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput[]
-  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput | Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput[]
-  createMany?: Prisma.PaymentCreateManyRecordedByAdminInputEnvelope
-  connect?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
-}
-
 export type PaymentCreateNestedManyWithoutAdminProfileInput = {
   create?: Prisma.XOR<Prisma.PaymentCreateWithoutAdminProfileInput, Prisma.PaymentUncheckedCreateWithoutAdminProfileInput> | Prisma.PaymentCreateWithoutAdminProfileInput[] | Prisma.PaymentUncheckedCreateWithoutAdminProfileInput[]
   connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutAdminProfileInput | Prisma.PaymentCreateOrConnectWithoutAdminProfileInput[]
@@ -1007,7 +1000,7 @@ export type PaymentCreateNestedManyWithoutAdminProfileInput = {
   connect?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
 }
 
-export type PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput = {
+export type PaymentCreateNestedManyWithoutRecordedByAdminInput = {
   create?: Prisma.XOR<Prisma.PaymentCreateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput> | Prisma.PaymentCreateWithoutRecordedByAdminInput[] | Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput[]
   connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput | Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput[]
   createMany?: Prisma.PaymentCreateManyRecordedByAdminInputEnvelope
@@ -1021,18 +1014,11 @@ export type PaymentUncheckedCreateNestedManyWithoutAdminProfileInput = {
   connect?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
 }
 
-export type PaymentUpdateManyWithoutRecordedByAdminNestedInput = {
+export type PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput = {
   create?: Prisma.XOR<Prisma.PaymentCreateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput> | Prisma.PaymentCreateWithoutRecordedByAdminInput[] | Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput[]
   connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput | Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput[]
-  upsert?: Prisma.PaymentUpsertWithWhereUniqueWithoutRecordedByAdminInput | Prisma.PaymentUpsertWithWhereUniqueWithoutRecordedByAdminInput[]
   createMany?: Prisma.PaymentCreateManyRecordedByAdminInputEnvelope
-  set?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
-  disconnect?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
-  delete?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
   connect?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
-  update?: Prisma.PaymentUpdateWithWhereUniqueWithoutRecordedByAdminInput | Prisma.PaymentUpdateWithWhereUniqueWithoutRecordedByAdminInput[]
-  updateMany?: Prisma.PaymentUpdateManyWithWhereWithoutRecordedByAdminInput | Prisma.PaymentUpdateManyWithWhereWithoutRecordedByAdminInput[]
-  deleteMany?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[]
 }
 
 export type PaymentUpdateManyWithoutAdminProfileNestedInput = {
@@ -1049,7 +1035,7 @@ export type PaymentUpdateManyWithoutAdminProfileNestedInput = {
   deleteMany?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[]
 }
 
-export type PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput = {
+export type PaymentUpdateManyWithoutRecordedByAdminNestedInput = {
   create?: Prisma.XOR<Prisma.PaymentCreateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput> | Prisma.PaymentCreateWithoutRecordedByAdminInput[] | Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput[]
   connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput | Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput[]
   upsert?: Prisma.PaymentUpsertWithWhereUniqueWithoutRecordedByAdminInput | Prisma.PaymentUpsertWithWhereUniqueWithoutRecordedByAdminInput[]
@@ -1074,6 +1060,20 @@ export type PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput = {
   connect?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
   update?: Prisma.PaymentUpdateWithWhereUniqueWithoutAdminProfileInput | Prisma.PaymentUpdateWithWhereUniqueWithoutAdminProfileInput[]
   updateMany?: Prisma.PaymentUpdateManyWithWhereWithoutAdminProfileInput | Prisma.PaymentUpdateManyWithWhereWithoutAdminProfileInput[]
+  deleteMany?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[]
+}
+
+export type PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentCreateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput> | Prisma.PaymentCreateWithoutRecordedByAdminInput[] | Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput[]
+  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput | Prisma.PaymentCreateOrConnectWithoutRecordedByAdminInput[]
+  upsert?: Prisma.PaymentUpsertWithWhereUniqueWithoutRecordedByAdminInput | Prisma.PaymentUpsertWithWhereUniqueWithoutRecordedByAdminInput[]
+  createMany?: Prisma.PaymentCreateManyRecordedByAdminInputEnvelope
+  set?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
+  disconnect?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
+  delete?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
+  connect?: Prisma.PaymentWhereUniqueInput | Prisma.PaymentWhereUniqueInput[]
+  update?: Prisma.PaymentUpdateWithWhereUniqueWithoutRecordedByAdminInput | Prisma.PaymentUpdateWithWhereUniqueWithoutRecordedByAdminInput[]
+  updateMany?: Prisma.PaymentUpdateManyWithWhereWithoutRecordedByAdminInput | Prisma.PaymentUpdateManyWithWhereWithoutRecordedByAdminInput[]
   deleteMany?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[]
 }
 
@@ -1274,13 +1274,13 @@ export type PaymentCreateWithoutUserInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
   gym?: Prisma.GymCreateNestedOneWithoutPaymentInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutPaymentsInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutPaymentsInput
   recordedByAdmin?: Prisma.AdminProfileCreateNestedOneWithoutRecordedPaymentsInput
-  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
 }
 
 export type PaymentUncheckedCreateWithoutUserInput = {
@@ -1379,84 +1379,6 @@ export type PaymentScalarWhereInput = {
   adminProfileId?: Prisma.StringNullableFilter<"Payment"> | string | null
 }
 
-export type PaymentCreateWithoutRecordedByAdminInput = {
-  id?: string
-  planScope: $Enums.PlanScope
-  amount: number
-  currency?: string
-  providerOrderId: string
-  providerPaymentId?: string | null
-  providerSignature?: string | null
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  status: $Enums.PaymentStatus
-  paymentType?: $Enums.PaymentType
-  discountAmount?: number | null
-  discountType?: $Enums.DiscountType | null
-  discountReason?: string | null
-  originalAmount?: number | null
-  finalAmount?: number | null
-  isManual?: boolean
-  receiptNumber?: string | null
-  notes?: string | null
-  gatewayProvider?: string | null
-  gatewayTransactionId?: string | null
-  gatewayStatus?: string | null
-  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
-  gym?: Prisma.GymCreateNestedOneWithoutPaymentInput
-  gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutPaymentsInput
-  platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutPaymentsInput
-  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
-}
-
-export type PaymentUncheckedCreateWithoutRecordedByAdminInput = {
-  id?: string
-  userId?: string | null
-  gymId?: string | null
-  planScope: $Enums.PlanScope
-  gymSubscriptionId?: string | null
-  platformSubscriptionId?: string | null
-  amount: number
-  currency?: string
-  providerOrderId: string
-  providerPaymentId?: string | null
-  providerSignature?: string | null
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  status: $Enums.PaymentStatus
-  paymentType?: $Enums.PaymentType
-  discountAmount?: number | null
-  discountType?: $Enums.DiscountType | null
-  discountReason?: string | null
-  originalAmount?: number | null
-  finalAmount?: number | null
-  isManual?: boolean
-  receiptNumber?: string | null
-  notes?: string | null
-  gatewayProvider?: string | null
-  gatewayTransactionId?: string | null
-  gatewayStatus?: string | null
-  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  adminProfileId?: string | null
-  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutPaymentInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedPaymentInput
-}
-
-export type PaymentCreateOrConnectWithoutRecordedByAdminInput = {
-  where: Prisma.PaymentWhereUniqueInput
-  create: Prisma.XOR<Prisma.PaymentCreateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput>
-}
-
-export type PaymentCreateManyRecordedByAdminInputEnvelope = {
-  data: Prisma.PaymentCreateManyRecordedByAdminInput | Prisma.PaymentCreateManyRecordedByAdminInput[]
-  skipDuplicates?: boolean
-}
-
 export type PaymentCreateWithoutAdminProfileInput = {
   id?: string
   planScope: $Enums.PlanScope
@@ -1482,13 +1404,13 @@ export type PaymentCreateWithoutAdminProfileInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
   gym?: Prisma.GymCreateNestedOneWithoutPaymentInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutPaymentsInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutPaymentsInput
   recordedByAdmin?: Prisma.AdminProfileCreateNestedOneWithoutRecordedPaymentsInput
-  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
 
 export type PaymentUncheckedCreateWithoutAdminProfileInput = {
@@ -1535,20 +1457,82 @@ export type PaymentCreateManyAdminProfileInputEnvelope = {
   skipDuplicates?: boolean
 }
 
-export type PaymentUpsertWithWhereUniqueWithoutRecordedByAdminInput = {
+export type PaymentCreateWithoutRecordedByAdminInput = {
+  id?: string
+  planScope: $Enums.PlanScope
+  amount: number
+  currency?: string
+  providerOrderId: string
+  providerPaymentId?: string | null
+  providerSignature?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status: $Enums.PaymentStatus
+  paymentType?: $Enums.PaymentType
+  discountAmount?: number | null
+  discountType?: $Enums.DiscountType | null
+  discountReason?: string | null
+  originalAmount?: number | null
+  finalAmount?: number | null
+  isManual?: boolean
+  receiptNumber?: string | null
+  notes?: string | null
+  gatewayProvider?: string | null
+  gatewayTransactionId?: string | null
+  gatewayStatus?: string | null
+  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
+  gym?: Prisma.GymCreateNestedOneWithoutPaymentInput
+  gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutPaymentsInput
+  platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutPaymentsInput
+  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
+}
+
+export type PaymentUncheckedCreateWithoutRecordedByAdminInput = {
+  id?: string
+  userId?: string | null
+  gymId?: string | null
+  planScope: $Enums.PlanScope
+  gymSubscriptionId?: string | null
+  platformSubscriptionId?: string | null
+  amount: number
+  currency?: string
+  providerOrderId: string
+  providerPaymentId?: string | null
+  providerSignature?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status: $Enums.PaymentStatus
+  paymentType?: $Enums.PaymentType
+  discountAmount?: number | null
+  discountType?: $Enums.DiscountType | null
+  discountReason?: string | null
+  originalAmount?: number | null
+  finalAmount?: number | null
+  isManual?: boolean
+  receiptNumber?: string | null
+  notes?: string | null
+  gatewayProvider?: string | null
+  gatewayTransactionId?: string | null
+  gatewayStatus?: string | null
+  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  adminProfileId?: string | null
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutPaymentInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedPaymentInput
+}
+
+export type PaymentCreateOrConnectWithoutRecordedByAdminInput = {
   where: Prisma.PaymentWhereUniqueInput
-  update: Prisma.XOR<Prisma.PaymentUpdateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedUpdateWithoutRecordedByAdminInput>
   create: Prisma.XOR<Prisma.PaymentCreateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput>
 }
 
-export type PaymentUpdateWithWhereUniqueWithoutRecordedByAdminInput = {
-  where: Prisma.PaymentWhereUniqueInput
-  data: Prisma.XOR<Prisma.PaymentUpdateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedUpdateWithoutRecordedByAdminInput>
-}
-
-export type PaymentUpdateManyWithWhereWithoutRecordedByAdminInput = {
-  where: Prisma.PaymentScalarWhereInput
-  data: Prisma.XOR<Prisma.PaymentUpdateManyMutationInput, Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminInput>
+export type PaymentCreateManyRecordedByAdminInputEnvelope = {
+  data: Prisma.PaymentCreateManyRecordedByAdminInput | Prisma.PaymentCreateManyRecordedByAdminInput[]
+  skipDuplicates?: boolean
 }
 
 export type PaymentUpsertWithWhereUniqueWithoutAdminProfileInput = {
@@ -1565,6 +1549,22 @@ export type PaymentUpdateWithWhereUniqueWithoutAdminProfileInput = {
 export type PaymentUpdateManyWithWhereWithoutAdminProfileInput = {
   where: Prisma.PaymentScalarWhereInput
   data: Prisma.XOR<Prisma.PaymentUpdateManyMutationInput, Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileInput>
+}
+
+export type PaymentUpsertWithWhereUniqueWithoutRecordedByAdminInput = {
+  where: Prisma.PaymentWhereUniqueInput
+  update: Prisma.XOR<Prisma.PaymentUpdateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedUpdateWithoutRecordedByAdminInput>
+  create: Prisma.XOR<Prisma.PaymentCreateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedCreateWithoutRecordedByAdminInput>
+}
+
+export type PaymentUpdateWithWhereUniqueWithoutRecordedByAdminInput = {
+  where: Prisma.PaymentWhereUniqueInput
+  data: Prisma.XOR<Prisma.PaymentUpdateWithoutRecordedByAdminInput, Prisma.PaymentUncheckedUpdateWithoutRecordedByAdminInput>
+}
+
+export type PaymentUpdateManyWithWhereWithoutRecordedByAdminInput = {
+  where: Prisma.PaymentScalarWhereInput
+  data: Prisma.XOR<Prisma.PaymentUpdateManyMutationInput, Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminInput>
 }
 
 export type PaymentCreateWithoutPlatformSubscriptionInput = {
@@ -1592,13 +1592,13 @@ export type PaymentCreateWithoutPlatformSubscriptionInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
   gym?: Prisma.GymCreateNestedOneWithoutPaymentInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutPaymentsInput
   recordedByAdmin?: Prisma.AdminProfileCreateNestedOneWithoutRecordedPaymentsInput
-  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
 
 export type PaymentUncheckedCreateWithoutPlatformSubscriptionInput = {
@@ -1686,13 +1686,13 @@ export type PaymentCreateWithoutGymInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutPaymentsInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutPaymentsInput
   recordedByAdmin?: Prisma.AdminProfileCreateNestedOneWithoutRecordedPaymentsInput
-  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
 
 export type PaymentUncheckedCreateWithoutGymInput = {
@@ -1780,13 +1780,13 @@ export type PaymentCreateWithoutGymSubscriptionInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
   gym?: Prisma.GymCreateNestedOneWithoutPaymentInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutPaymentsInput
   recordedByAdmin?: Prisma.AdminProfileCreateNestedOneWithoutRecordedPaymentsInput
-  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
 
 export type PaymentUncheckedCreateWithoutGymSubscriptionInput = {
@@ -1874,13 +1874,13 @@ export type PaymentCreateWithoutInvoiceInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
   gym?: Prisma.GymCreateNestedOneWithoutPaymentInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutPaymentsInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutPaymentsInput
   recordedByAdmin?: Prisma.AdminProfileCreateNestedOneWithoutRecordedPaymentsInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutCreatedPaymentInput
+  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
 
 export type PaymentUncheckedCreateWithoutInvoiceInput = {
@@ -1958,13 +1958,13 @@ export type PaymentUpdateWithoutInvoiceInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
   gym?: Prisma.GymUpdateOneWithoutPaymentNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutPaymentsNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutPaymentsNestedInput
   recordedByAdmin?: Prisma.AdminProfileUpdateOneWithoutRecordedPaymentsNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutInvoiceInput = {
@@ -2026,13 +2026,13 @@ export type PaymentCreateWithoutMemberInviteInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
   gym?: Prisma.GymCreateNestedOneWithoutPaymentInput
   gymSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutPaymentsInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutPaymentsInput
   recordedByAdmin?: Prisma.AdminProfileCreateNestedOneWithoutRecordedPaymentsInput
-  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutPaymentInput
+  user?: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
 
 export type PaymentUncheckedCreateWithoutMemberInviteInput = {
@@ -2110,13 +2110,13 @@ export type PaymentUpdateWithoutMemberInviteInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
   gym?: Prisma.GymUpdateOneWithoutPaymentNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutPaymentsNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutPaymentsNestedInput
   recordedByAdmin?: Prisma.AdminProfileUpdateOneWithoutRecordedPaymentsNestedInput
-  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
+  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutMemberInviteInput = {
@@ -2210,13 +2210,13 @@ export type PaymentUpdateWithoutUserInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
   gym?: Prisma.GymUpdateOneWithoutPaymentNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutPaymentsNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutPaymentsNestedInput
   recordedByAdmin?: Prisma.AdminProfileUpdateOneWithoutRecordedPaymentsNestedInput
-  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutUserInput = {
@@ -2285,38 +2285,6 @@ export type PaymentUncheckedUpdateManyWithoutUserInput = {
   adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-export type PaymentCreateManyRecordedByAdminInput = {
-  id?: string
-  userId?: string | null
-  gymId?: string | null
-  planScope: $Enums.PlanScope
-  gymSubscriptionId?: string | null
-  platformSubscriptionId?: string | null
-  amount: number
-  currency?: string
-  providerOrderId: string
-  providerPaymentId?: string | null
-  providerSignature?: string | null
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  status: $Enums.PaymentStatus
-  paymentType?: $Enums.PaymentType
-  discountAmount?: number | null
-  discountType?: $Enums.DiscountType | null
-  discountReason?: string | null
-  originalAmount?: number | null
-  finalAmount?: number | null
-  isManual?: boolean
-  receiptNumber?: string | null
-  notes?: string | null
-  gatewayProvider?: string | null
-  gatewayTransactionId?: string | null
-  gatewayStatus?: string | null
-  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  adminProfileId?: string | null
-}
-
 export type PaymentCreateManyAdminProfileInput = {
   id?: string
   userId?: string | null
@@ -2349,104 +2317,36 @@ export type PaymentCreateManyAdminProfileInput = {
   updatedAt?: Date | string
 }
 
-export type PaymentUpdateWithoutRecordedByAdminInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  planScope?: Prisma.EnumPlanScopeFieldUpdateOperationsInput | $Enums.PlanScope
-  amount?: Prisma.FloatFieldUpdateOperationsInput | number
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  providerOrderId?: Prisma.StringFieldUpdateOperationsInput | string
-  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+export type PaymentCreateManyRecordedByAdminInput = {
+  id?: string
+  userId?: string | null
+  gymId?: string | null
+  planScope: $Enums.PlanScope
+  gymSubscriptionId?: string | null
+  platformSubscriptionId?: string | null
+  amount: number
+  currency?: string
+  providerOrderId: string
+  providerPaymentId?: string | null
+  providerSignature?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
-  discountAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  discountType?: Prisma.NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
-  discountReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  originalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  finalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  receiptNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status: $Enums.PaymentStatus
+  paymentType?: $Enums.PaymentType
+  discountAmount?: number | null
+  discountType?: $Enums.DiscountType | null
+  discountReason?: string | null
+  originalAmount?: number | null
+  finalAmount?: number | null
+  isManual?: boolean
+  receiptNumber?: string | null
+  notes?: string | null
+  gatewayProvider?: string | null
+  gatewayTransactionId?: string | null
+  gatewayStatus?: string | null
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
-  gym?: Prisma.GymUpdateOneWithoutPaymentNestedInput
-  gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutPaymentsNestedInput
-  platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutPaymentsNestedInput
-  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
-}
-
-export type PaymentUncheckedUpdateWithoutRecordedByAdminInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  planScope?: Prisma.EnumPlanScopeFieldUpdateOperationsInput | $Enums.PlanScope
-  gymSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  platformSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.FloatFieldUpdateOperationsInput | number
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  providerOrderId?: Prisma.StringFieldUpdateOperationsInput | string
-  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
-  discountAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  discountType?: Prisma.NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
-  discountReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  originalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  finalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  receiptNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutPaymentNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedPaymentNestedInput
-}
-
-export type PaymentUncheckedUpdateManyWithoutRecordedByAdminInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  planScope?: Prisma.EnumPlanScopeFieldUpdateOperationsInput | $Enums.PlanScope
-  gymSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  platformSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.FloatFieldUpdateOperationsInput | number
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  providerOrderId?: Prisma.StringFieldUpdateOperationsInput | string
-  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
-  discountAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  discountType?: Prisma.NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
-  discountReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  originalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  finalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  receiptNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  adminProfileId?: string | null
 }
 
 export type PaymentUpdateWithoutAdminProfileInput = {
@@ -2474,13 +2374,13 @@ export type PaymentUpdateWithoutAdminProfileInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
   gym?: Prisma.GymUpdateOneWithoutPaymentNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutPaymentsNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutPaymentsNestedInput
   recordedByAdmin?: Prisma.AdminProfileUpdateOneWithoutRecordedPaymentsNestedInput
-  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutAdminProfileInput = {
@@ -2549,6 +2449,106 @@ export type PaymentUncheckedUpdateManyWithoutAdminProfileInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type PaymentUpdateWithoutRecordedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  planScope?: Prisma.EnumPlanScopeFieldUpdateOperationsInput | $Enums.PlanScope
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  providerOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  discountAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  discountType?: Prisma.NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
+  discountReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  finalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  receiptNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
+  gym?: Prisma.GymUpdateOneWithoutPaymentNestedInput
+  gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutPaymentsNestedInput
+  platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutPaymentsNestedInput
+  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
+}
+
+export type PaymentUncheckedUpdateWithoutRecordedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planScope?: Prisma.EnumPlanScopeFieldUpdateOperationsInput | $Enums.PlanScope
+  gymSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  providerOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  discountAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  discountType?: Prisma.NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
+  discountReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  finalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  receiptNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutPaymentNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedPaymentNestedInput
+}
+
+export type PaymentUncheckedUpdateManyWithoutRecordedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planScope?: Prisma.EnumPlanScopeFieldUpdateOperationsInput | $Enums.PlanScope
+  gymSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  providerOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  discountAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  discountType?: Prisma.NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
+  discountReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  finalAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  isManual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  receiptNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type PaymentCreateManyPlatformSubscriptionInput = {
   id?: string
   userId?: string | null
@@ -2606,13 +2606,13 @@ export type PaymentUpdateWithoutPlatformSubscriptionInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
   gym?: Prisma.GymUpdateOneWithoutPaymentNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutPaymentsNestedInput
   recordedByAdmin?: Prisma.AdminProfileUpdateOneWithoutRecordedPaymentsNestedInput
-  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutPlatformSubscriptionInput = {
@@ -2738,13 +2738,13 @@ export type PaymentUpdateWithoutGymInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
   gymSubscription?: Prisma.GymSubscriptionUpdateOneWithoutPaymentsNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutPaymentsNestedInput
   recordedByAdmin?: Prisma.AdminProfileUpdateOneWithoutRecordedPaymentsNestedInput
-  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutGymInput = {
@@ -2870,13 +2870,13 @@ export type PaymentUpdateWithoutGymSubscriptionInput = {
   gatewayResponse?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
   gym?: Prisma.GymUpdateOneWithoutPaymentNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutPaymentsNestedInput
   recordedByAdmin?: Prisma.AdminProfileUpdateOneWithoutRecordedPaymentsNestedInput
-  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutPaymentNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutCreatedPaymentNestedInput
+  user?: Prisma.UserUpdateOneWithoutPaymentsNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutGymSubscriptionInput = {
@@ -3007,14 +3007,14 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdAt?: boolean
   updatedAt?: boolean
   adminProfileId?: boolean
-  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
+  invoice?: boolean | Prisma.Payment$invoiceArgs<ExtArgs>
+  MemberInvite?: boolean | Prisma.Payment$MemberInviteArgs<ExtArgs>
+  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
   gym?: boolean | Prisma.Payment$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Payment$gymSubscriptionArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Payment$platformSubscriptionArgs<ExtArgs>
   recordedByAdmin?: boolean | Prisma.Payment$recordedByAdminArgs<ExtArgs>
-  invoice?: boolean | Prisma.Payment$invoiceArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
-  MemberInvite?: boolean | Prisma.Payment$MemberInviteArgs<ExtArgs>
+  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["payment"]>
 
@@ -3049,12 +3049,12 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   createdAt?: boolean
   updatedAt?: boolean
   adminProfileId?: boolean
-  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
+  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
   gym?: boolean | Prisma.Payment$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Payment$gymSubscriptionArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Payment$platformSubscriptionArgs<ExtArgs>
   recordedByAdmin?: boolean | Prisma.Payment$recordedByAdminArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
+  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
 }, ExtArgs["result"]["payment"]>
 
 export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -3088,12 +3088,12 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   createdAt?: boolean
   updatedAt?: boolean
   adminProfileId?: boolean
-  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
+  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
   gym?: boolean | Prisma.Payment$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Payment$gymSubscriptionArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Payment$platformSubscriptionArgs<ExtArgs>
   recordedByAdmin?: boolean | Prisma.Payment$recordedByAdminArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
+  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
 }, ExtArgs["result"]["payment"]>
 
 export type PaymentSelectScalar = {
@@ -3131,44 +3131,44 @@ export type PaymentSelectScalar = {
 
 export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "gymId" | "planScope" | "gymSubscriptionId" | "platformSubscriptionId" | "amount" | "currency" | "providerOrderId" | "providerPaymentId" | "providerSignature" | "metadata" | "status" | "paymentType" | "discountAmount" | "discountType" | "discountReason" | "originalAmount" | "finalAmount" | "isManual" | "recordedByAdminId" | "receiptNumber" | "notes" | "gatewayProvider" | "gatewayTransactionId" | "gatewayStatus" | "gatewayResponse" | "createdAt" | "updatedAt" | "adminProfileId", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
+  invoice?: boolean | Prisma.Payment$invoiceArgs<ExtArgs>
+  MemberInvite?: boolean | Prisma.Payment$MemberInviteArgs<ExtArgs>
+  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
   gym?: boolean | Prisma.Payment$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Payment$gymSubscriptionArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Payment$platformSubscriptionArgs<ExtArgs>
   recordedByAdmin?: boolean | Prisma.Payment$recordedByAdminArgs<ExtArgs>
-  invoice?: boolean | Prisma.Payment$invoiceArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
-  MemberInvite?: boolean | Prisma.Payment$MemberInviteArgs<ExtArgs>
+  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PaymentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
+  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
   gym?: boolean | Prisma.Payment$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Payment$gymSubscriptionArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Payment$platformSubscriptionArgs<ExtArgs>
   recordedByAdmin?: boolean | Prisma.Payment$recordedByAdminArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
+  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
 }
 export type PaymentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
+  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
   gym?: boolean | Prisma.Payment$gymArgs<ExtArgs>
   gymSubscription?: boolean | Prisma.Payment$gymSubscriptionArgs<ExtArgs>
   platformSubscription?: boolean | Prisma.Payment$platformSubscriptionArgs<ExtArgs>
   recordedByAdmin?: boolean | Prisma.Payment$recordedByAdminArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.Payment$AdminProfileArgs<ExtArgs>
+  user?: boolean | Prisma.Payment$userArgs<ExtArgs>
 }
 
 export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Payment"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs> | null
+    invoice: Prisma.$InvoicePayload<ExtArgs> | null
+    MemberInvite: Prisma.$MemberInvitePayload<ExtArgs>[]
+    AdminProfile: Prisma.$AdminProfilePayload<ExtArgs> | null
     gym: Prisma.$GymPayload<ExtArgs> | null
     gymSubscription: Prisma.$GymSubscriptionPayload<ExtArgs> | null
     platformSubscription: Prisma.$PlatformSubscriptionPayload<ExtArgs> | null
     recordedByAdmin: Prisma.$AdminProfilePayload<ExtArgs> | null
-    invoice: Prisma.$InvoicePayload<ExtArgs> | null
-    AdminProfile: Prisma.$AdminProfilePayload<ExtArgs> | null
-    MemberInvite: Prisma.$MemberInvitePayload<ExtArgs>[]
+    user: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3595,14 +3595,14 @@ readonly fields: PaymentFieldRefs;
  */
 export interface Prisma__PaymentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.Payment$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  invoice<T extends Prisma.Payment$invoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$invoiceArgs<ExtArgs>>): Prisma.Prisma__InvoiceClient<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  MemberInvite<T extends Prisma.Payment$MemberInviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$MemberInviteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  AdminProfile<T extends Prisma.Payment$AdminProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$AdminProfileArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   gym<T extends Prisma.Payment$gymArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$gymArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   gymSubscription<T extends Prisma.Payment$gymSubscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$gymSubscriptionArgs<ExtArgs>>): Prisma.Prisma__GymSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$GymSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   platformSubscription<T extends Prisma.Payment$platformSubscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$platformSubscriptionArgs<ExtArgs>>): Prisma.Prisma__PlatformSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$PlatformSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   recordedByAdmin<T extends Prisma.Payment$recordedByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$recordedByAdminArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  invoice<T extends Prisma.Payment$invoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$invoiceArgs<ExtArgs>>): Prisma.Prisma__InvoiceClient<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  AdminProfile<T extends Prisma.Payment$AdminProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$AdminProfileArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  MemberInvite<T extends Prisma.Payment$MemberInviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$MemberInviteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  user<T extends Prisma.Payment$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4058,22 +4058,65 @@ export type PaymentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
- * Payment.user
+ * Payment.invoice
  */
-export type Payment$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Payment$invoiceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the User
+   * Select specific fields to fetch from the Invoice
    */
-  select?: Prisma.UserSelect<ExtArgs> | null
+  select?: Prisma.InvoiceSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the User
+   * Omit specific fields from the Invoice
    */
-  omit?: Prisma.UserOmit<ExtArgs> | null
+  omit?: Prisma.InvoiceOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.UserInclude<ExtArgs> | null
-  where?: Prisma.UserWhereInput
+  include?: Prisma.InvoiceInclude<ExtArgs> | null
+  where?: Prisma.InvoiceWhereInput
+}
+
+/**
+ * Payment.MemberInvite
+ */
+export type Payment$MemberInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MemberInvite
+   */
+  select?: Prisma.MemberInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MemberInvite
+   */
+  omit?: Prisma.MemberInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MemberInviteInclude<ExtArgs> | null
+  where?: Prisma.MemberInviteWhereInput
+  orderBy?: Prisma.MemberInviteOrderByWithRelationInput | Prisma.MemberInviteOrderByWithRelationInput[]
+  cursor?: Prisma.MemberInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MemberInviteScalarFieldEnum | Prisma.MemberInviteScalarFieldEnum[]
+}
+
+/**
+ * Payment.AdminProfile
+ */
+export type Payment$AdminProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminProfile
+   */
+  select?: Prisma.AdminProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminProfile
+   */
+  omit?: Prisma.AdminProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminProfileInclude<ExtArgs> | null
+  where?: Prisma.AdminProfileWhereInput
 }
 
 /**
@@ -4153,65 +4196,22 @@ export type Payment$recordedByAdminArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
- * Payment.invoice
+ * Payment.user
  */
-export type Payment$invoiceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Payment$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Invoice
+   * Select specific fields to fetch from the User
    */
-  select?: Prisma.InvoiceSelect<ExtArgs> | null
+  select?: Prisma.UserSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Invoice
+   * Omit specific fields from the User
    */
-  omit?: Prisma.InvoiceOmit<ExtArgs> | null
+  omit?: Prisma.UserOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.InvoiceInclude<ExtArgs> | null
-  where?: Prisma.InvoiceWhereInput
-}
-
-/**
- * Payment.AdminProfile
- */
-export type Payment$AdminProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the AdminProfile
-   */
-  select?: Prisma.AdminProfileSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the AdminProfile
-   */
-  omit?: Prisma.AdminProfileOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.AdminProfileInclude<ExtArgs> | null
-  where?: Prisma.AdminProfileWhereInput
-}
-
-/**
- * Payment.MemberInvite
- */
-export type Payment$MemberInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the MemberInvite
-   */
-  select?: Prisma.MemberInviteSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the MemberInvite
-   */
-  omit?: Prisma.MemberInviteOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.MemberInviteInclude<ExtArgs> | null
-  where?: Prisma.MemberInviteWhereInput
-  orderBy?: Prisma.MemberInviteOrderByWithRelationInput | Prisma.MemberInviteOrderByWithRelationInput[]
-  cursor?: Prisma.MemberInviteWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.MemberInviteScalarFieldEnum | Prisma.MemberInviteScalarFieldEnum[]
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

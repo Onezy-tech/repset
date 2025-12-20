@@ -56,6 +56,7 @@ export type GymMinAggregateOutputType = {
   creatorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  biometricSecret: string | null
 }
 
 export type GymMaxAggregateOutputType = {
@@ -78,6 +79,7 @@ export type GymMaxAggregateOutputType = {
   creatorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  biometricSecret: string | null
 }
 
 export type GymCountAggregateOutputType = {
@@ -102,6 +104,7 @@ export type GymCountAggregateOutputType = {
   creatorId: number
   createdAt: number
   updatedAt: number
+  biometricSecret: number
   _all: number
 }
 
@@ -136,6 +139,7 @@ export type GymMinAggregateInputType = {
   creatorId?: true
   createdAt?: true
   updatedAt?: true
+  biometricSecret?: true
 }
 
 export type GymMaxAggregateInputType = {
@@ -158,6 +162,7 @@ export type GymMaxAggregateInputType = {
   creatorId?: true
   createdAt?: true
   updatedAt?: true
+  biometricSecret?: true
 }
 
 export type GymCountAggregateInputType = {
@@ -182,6 +187,7 @@ export type GymCountAggregateInputType = {
   creatorId?: true
   createdAt?: true
   updatedAt?: true
+  biometricSecret?: true
   _all?: true
 }
 
@@ -293,6 +299,7 @@ export type GymGroupByOutputType = {
   creatorId: string
   createdAt: Date
   updatedAt: Date
+  biometricSecret: string | null
   _count: GymCountAggregateOutputType | null
   _avg: GymAvgAggregateOutputType | null
   _sum: GymSumAggregateOutputType | null
@@ -340,27 +347,28 @@ export type GymWhereInput = {
   creatorId?: Prisma.StringFilter<"Gym"> | string
   createdAt?: Prisma.DateTimeFilter<"Gym"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Gym"> | Date | string
+  biometricSecret?: Prisma.StringNullableFilter<"Gym"> | string | null
+  Attendance?: Prisma.AttendanceListRelationFilter
+  classCategories?: Prisma.ClassCategoryListRelationFilter
   creator?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
-  admins?: Prisma.AdminProfileListRelationFilter
-  userRoles?: Prisma.UserRoleListRelationFilter
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionListRelationFilter
+  classes?: Prisma.GymClassListRelationFilter
   images?: Prisma.GymImageListRelationFilter
   GymPlan?: Prisma.GymPlanListRelationFilter
-  Payment?: Prisma.PaymentListRelationFilter
-  Attendance?: Prisma.AttendanceListRelationFilter
-  MemberInvite?: Prisma.MemberInviteListRelationFilter
-  StaffInvite?: Prisma.StaffInviteListRelationFilter
-  supportTickets?: Prisma.SupportTicketListRelationFilter
-  SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigListRelationFilter
-  invoices?: Prisma.InvoiceListRelationFilter
-  StaffAttendance?: Prisma.StaffAttendanceListRelationFilter
-  StaffPayroll?: Prisma.StaffPayrollListRelationFilter
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordListRelationFilter
-  migrationRequests?: Prisma.MigrationRequestListRelationFilter
-  classes?: Prisma.GymClassListRelationFilter
-  classCategories?: Prisma.ClassCategoryListRelationFilter
   qrCodes?: Prisma.GymQRCodeListRelationFilter
+  invoices?: Prisma.InvoiceListRelationFilter
+  MemberInvite?: Prisma.MemberInviteListRelationFilter
+  migrationRequests?: Prisma.MigrationRequestListRelationFilter
+  Payment?: Prisma.PaymentListRelationFilter
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigListRelationFilter
+  SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
+  StaffAttendance?: Prisma.StaffAttendanceListRelationFilter
+  StaffInvite?: Prisma.StaffInviteListRelationFilter
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordListRelationFilter
+  StaffPayroll?: Prisma.StaffPayrollListRelationFilter
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
+  userRoles?: Prisma.UserRoleListRelationFilter
+  admins?: Prisma.AdminProfileListRelationFilter
 }
 
 export type GymOrderByWithRelationInput = {
@@ -385,27 +393,28 @@ export type GymOrderByWithRelationInput = {
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  Attendance?: Prisma.AttendanceOrderByRelationAggregateInput
+  classCategories?: Prisma.ClassCategoryOrderByRelationAggregateInput
   creator?: Prisma.AdminProfileOrderByWithRelationInput
-  admins?: Prisma.AdminProfileOrderByRelationAggregateInput
-  userRoles?: Prisma.UserRoleOrderByRelationAggregateInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionOrderByRelationAggregateInput
+  classes?: Prisma.GymClassOrderByRelationAggregateInput
   images?: Prisma.GymImageOrderByRelationAggregateInput
   GymPlan?: Prisma.GymPlanOrderByRelationAggregateInput
-  Payment?: Prisma.PaymentOrderByRelationAggregateInput
-  Attendance?: Prisma.AttendanceOrderByRelationAggregateInput
-  MemberInvite?: Prisma.MemberInviteOrderByRelationAggregateInput
-  StaffInvite?: Prisma.StaffInviteOrderByRelationAggregateInput
-  supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogOrderByRelationAggregateInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigOrderByRelationAggregateInput
-  invoices?: Prisma.InvoiceOrderByRelationAggregateInput
-  StaffAttendance?: Prisma.StaffAttendanceOrderByRelationAggregateInput
-  StaffPayroll?: Prisma.StaffPayrollOrderByRelationAggregateInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordOrderByRelationAggregateInput
-  migrationRequests?: Prisma.MigrationRequestOrderByRelationAggregateInput
-  classes?: Prisma.GymClassOrderByRelationAggregateInput
-  classCategories?: Prisma.ClassCategoryOrderByRelationAggregateInput
   qrCodes?: Prisma.GymQRCodeOrderByRelationAggregateInput
+  invoices?: Prisma.InvoiceOrderByRelationAggregateInput
+  MemberInvite?: Prisma.MemberInviteOrderByRelationAggregateInput
+  migrationRequests?: Prisma.MigrationRequestOrderByRelationAggregateInput
+  Payment?: Prisma.PaymentOrderByRelationAggregateInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigOrderByRelationAggregateInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogOrderByRelationAggregateInput
+  StaffAttendance?: Prisma.StaffAttendanceOrderByRelationAggregateInput
+  StaffInvite?: Prisma.StaffInviteOrderByRelationAggregateInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordOrderByRelationAggregateInput
+  StaffPayroll?: Prisma.StaffPayrollOrderByRelationAggregateInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionOrderByRelationAggregateInput
+  supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
+  userRoles?: Prisma.UserRoleOrderByRelationAggregateInput
+  admins?: Prisma.AdminProfileOrderByRelationAggregateInput
 }
 
 export type GymWhereUniqueInput = Prisma.AtLeast<{
@@ -433,27 +442,28 @@ export type GymWhereUniqueInput = Prisma.AtLeast<{
   creatorId?: Prisma.StringFilter<"Gym"> | string
   createdAt?: Prisma.DateTimeFilter<"Gym"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Gym"> | Date | string
+  biometricSecret?: Prisma.StringNullableFilter<"Gym"> | string | null
+  Attendance?: Prisma.AttendanceListRelationFilter
+  classCategories?: Prisma.ClassCategoryListRelationFilter
   creator?: Prisma.XOR<Prisma.AdminProfileScalarRelationFilter, Prisma.AdminProfileWhereInput>
-  admins?: Prisma.AdminProfileListRelationFilter
-  userRoles?: Prisma.UserRoleListRelationFilter
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionListRelationFilter
+  classes?: Prisma.GymClassListRelationFilter
   images?: Prisma.GymImageListRelationFilter
   GymPlan?: Prisma.GymPlanListRelationFilter
-  Payment?: Prisma.PaymentListRelationFilter
-  Attendance?: Prisma.AttendanceListRelationFilter
-  MemberInvite?: Prisma.MemberInviteListRelationFilter
-  StaffInvite?: Prisma.StaffInviteListRelationFilter
-  supportTickets?: Prisma.SupportTicketListRelationFilter
-  SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigListRelationFilter
-  invoices?: Prisma.InvoiceListRelationFilter
-  StaffAttendance?: Prisma.StaffAttendanceListRelationFilter
-  StaffPayroll?: Prisma.StaffPayrollListRelationFilter
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordListRelationFilter
-  migrationRequests?: Prisma.MigrationRequestListRelationFilter
-  classes?: Prisma.GymClassListRelationFilter
-  classCategories?: Prisma.ClassCategoryListRelationFilter
   qrCodes?: Prisma.GymQRCodeListRelationFilter
+  invoices?: Prisma.InvoiceListRelationFilter
+  MemberInvite?: Prisma.MemberInviteListRelationFilter
+  migrationRequests?: Prisma.MigrationRequestListRelationFilter
+  Payment?: Prisma.PaymentListRelationFilter
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigListRelationFilter
+  SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
+  StaffAttendance?: Prisma.StaffAttendanceListRelationFilter
+  StaffInvite?: Prisma.StaffInviteListRelationFilter
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordListRelationFilter
+  StaffPayroll?: Prisma.StaffPayrollListRelationFilter
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
+  userRoles?: Prisma.UserRoleListRelationFilter
+  admins?: Prisma.AdminProfileListRelationFilter
 }, "id" | "slug">
 
 export type GymOrderByWithAggregationInput = {
@@ -478,6 +488,7 @@ export type GymOrderByWithAggregationInput = {
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricSecret?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.GymCountOrderByAggregateInput
   _avg?: Prisma.GymAvgOrderByAggregateInput
   _max?: Prisma.GymMaxOrderByAggregateInput
@@ -510,6 +521,7 @@ export type GymScalarWhereWithAggregatesInput = {
   creatorId?: Prisma.StringWithAggregatesFilter<"Gym"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Gym"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Gym"> | Date | string
+  biometricSecret?: Prisma.StringNullableWithAggregatesFilter<"Gym"> | string | null
 }
 
 export type GymCreateInput = {
@@ -533,27 +545,28 @@ export type GymCreateInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateInput = {
@@ -578,26 +591,27 @@ export type GymUncheckedCreateInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUpdateInput = {
@@ -621,27 +635,28 @@ export type GymUpdateInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateInput = {
@@ -666,26 +681,27 @@ export type GymUncheckedUpdateInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateManyInput = {
@@ -710,6 +726,7 @@ export type GymCreateManyInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
 }
 
 export type GymUpdateManyMutationInput = {
@@ -733,6 +750,7 @@ export type GymUpdateManyMutationInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GymUncheckedUpdateManyInput = {
@@ -757,6 +775,7 @@ export type GymUncheckedUpdateManyInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GymScalarRelationFilter = {
@@ -796,6 +815,7 @@ export type GymCountOrderByAggregateInput = {
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricSecret?: Prisma.SortOrder
 }
 
 export type GymAvgOrderByAggregateInput = {
@@ -823,6 +843,7 @@ export type GymMaxOrderByAggregateInput = {
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricSecret?: Prisma.SortOrder
 }
 
 export type GymMinOrderByAggregateInput = {
@@ -845,6 +866,7 @@ export type GymMinOrderByAggregateInput = {
   creatorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  biometricSecret?: Prisma.SortOrder
 }
 
 export type GymSumOrderByAggregateInput = {
@@ -1238,26 +1260,27 @@ export type GymCreateWithoutUserRolesInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutUserRolesInput = {
@@ -1282,25 +1305,26 @@ export type GymUncheckedCreateWithoutUserRolesInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutUserRolesInput = {
@@ -1340,26 +1364,27 @@ export type GymUpdateWithoutUserRolesInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutUserRolesInput = {
@@ -1384,25 +1409,26 @@ export type GymUncheckedUpdateWithoutUserRolesInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutCreatorInput = {
@@ -1426,26 +1452,27 @@ export type GymCreateWithoutCreatorInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutCreatorInput = {
@@ -1469,26 +1496,27 @@ export type GymUncheckedCreateWithoutCreatorInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutCreatorInput = {
@@ -1522,26 +1550,27 @@ export type GymCreateWithoutAdminsInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutAdminsInput = {
@@ -1566,25 +1595,26 @@ export type GymUncheckedCreateWithoutAdminsInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutAdminsInput = {
@@ -1633,6 +1663,7 @@ export type GymScalarWhereInput = {
   creatorId?: Prisma.StringFilter<"Gym"> | string
   createdAt?: Prisma.DateTimeFilter<"Gym"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Gym"> | Date | string
+  biometricSecret?: Prisma.StringNullableFilter<"Gym"> | string | null
 }
 
 export type GymUpsertWithWhereUniqueWithoutAdminsInput = {
@@ -1672,26 +1703,27 @@ export type GymCreateWithoutStaffAttendanceInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutStaffAttendanceInput = {
@@ -1716,25 +1748,26 @@ export type GymUncheckedCreateWithoutStaffAttendanceInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutStaffAttendanceInput = {
@@ -1774,26 +1807,27 @@ export type GymUpdateWithoutStaffAttendanceInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffAttendanceInput = {
@@ -1818,25 +1852,26 @@ export type GymUncheckedUpdateWithoutStaffAttendanceInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutStaffPayrollInput = {
@@ -1860,26 +1895,27 @@ export type GymCreateWithoutStaffPayrollInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutStaffPayrollInput = {
@@ -1904,25 +1940,26 @@ export type GymUncheckedCreateWithoutStaffPayrollInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutStaffPayrollInput = {
@@ -1962,26 +1999,27 @@ export type GymUpdateWithoutStaffPayrollInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffPayrollInput = {
@@ -2006,25 +2044,26 @@ export type GymUncheckedUpdateWithoutStaffPayrollInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutStaffPaymentRecordInput = {
@@ -2048,26 +2087,27 @@ export type GymCreateWithoutStaffPaymentRecordInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutStaffPaymentRecordInput = {
@@ -2092,25 +2132,26 @@ export type GymUncheckedCreateWithoutStaffPaymentRecordInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutStaffPaymentRecordInput = {
@@ -2150,26 +2191,27 @@ export type GymUpdateWithoutStaffPaymentRecordInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffPaymentRecordInput = {
@@ -2194,25 +2236,26 @@ export type GymUncheckedUpdateWithoutStaffPaymentRecordInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutStaffRoleDefinitionsInput = {
@@ -2236,26 +2279,27 @@ export type GymCreateWithoutStaffRoleDefinitionsInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutStaffRoleDefinitionsInput = {
@@ -2280,25 +2324,26 @@ export type GymUncheckedCreateWithoutStaffRoleDefinitionsInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutStaffRoleDefinitionsInput = {
@@ -2338,26 +2383,27 @@ export type GymUpdateWithoutStaffRoleDefinitionsInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffRoleDefinitionsInput = {
@@ -2382,25 +2428,26 @@ export type GymUncheckedUpdateWithoutStaffRoleDefinitionsInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutImagesInput = {
@@ -2424,26 +2471,27 @@ export type GymCreateWithoutImagesInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
-  GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
   Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
+  creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
+  GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutImagesInput = {
@@ -2468,25 +2516,26 @@ export type GymUncheckedCreateWithoutImagesInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
-  GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
   Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
+  GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutImagesInput = {
@@ -2526,26 +2575,27 @@ export type GymUpdateWithoutImagesInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
-  GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
+  creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
+  GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutImagesInput = {
@@ -2570,25 +2620,26 @@ export type GymUncheckedUpdateWithoutImagesInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
-  GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
+  GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutQrCodesInput = {
@@ -2612,26 +2663,27 @@ export type GymCreateWithoutQrCodesInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutQrCodesInput = {
@@ -2656,25 +2708,26 @@ export type GymUncheckedCreateWithoutQrCodesInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutQrCodesInput = {
@@ -2714,26 +2767,27 @@ export type GymUpdateWithoutQrCodesInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutQrCodesInput = {
@@ -2758,25 +2812,26 @@ export type GymUncheckedUpdateWithoutQrCodesInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutGymPlanInput = {
@@ -2800,26 +2855,27 @@ export type GymCreateWithoutGymPlanInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
-  images?: Prisma.GymImageCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
   Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
+  creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
+  images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutGymPlanInput = {
@@ -2844,25 +2900,26 @@ export type GymUncheckedCreateWithoutGymPlanInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
-  images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
   Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
+  images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutGymPlanInput = {
@@ -2902,26 +2959,27 @@ export type GymUpdateWithoutGymPlanInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
-  images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
+  creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
+  images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutGymPlanInput = {
@@ -2946,25 +3004,26 @@ export type GymUncheckedUpdateWithoutGymPlanInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
-  images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
+  images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutPaymentInput = {
@@ -2988,26 +3047,27 @@ export type GymCreateWithoutPaymentInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutPaymentInput = {
@@ -3032,25 +3092,26 @@ export type GymUncheckedCreateWithoutPaymentInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutPaymentInput = {
@@ -3090,26 +3151,27 @@ export type GymUpdateWithoutPaymentInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutPaymentInput = {
@@ -3134,25 +3196,26 @@ export type GymUncheckedUpdateWithoutPaymentInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutInvoicesInput = {
@@ -3176,26 +3239,27 @@ export type GymCreateWithoutInvoicesInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutInvoicesInput = {
@@ -3220,25 +3284,26 @@ export type GymUncheckedCreateWithoutInvoicesInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutInvoicesInput = {
@@ -3278,26 +3343,27 @@ export type GymUpdateWithoutInvoicesInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutInvoicesInput = {
@@ -3322,25 +3388,26 @@ export type GymUncheckedUpdateWithoutInvoicesInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutMemberInviteInput = {
@@ -3364,26 +3431,27 @@ export type GymCreateWithoutMemberInviteInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutMemberInviteInput = {
@@ -3408,25 +3476,26 @@ export type GymUncheckedCreateWithoutMemberInviteInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutMemberInviteInput = {
@@ -3466,26 +3535,27 @@ export type GymUpdateWithoutMemberInviteInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutMemberInviteInput = {
@@ -3510,25 +3580,26 @@ export type GymUncheckedUpdateWithoutMemberInviteInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutStaffInviteInput = {
@@ -3552,26 +3623,27 @@ export type GymCreateWithoutStaffInviteInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutStaffInviteInput = {
@@ -3596,25 +3668,26 @@ export type GymUncheckedCreateWithoutStaffInviteInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutStaffInviteInput = {
@@ -3654,26 +3727,27 @@ export type GymUpdateWithoutStaffInviteInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffInviteInput = {
@@ -3698,25 +3772,26 @@ export type GymUncheckedUpdateWithoutStaffInviteInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutSecurityAuditLogInput = {
@@ -3740,26 +3815,27 @@ export type GymCreateWithoutSecurityAuditLogInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutSecurityAuditLogInput = {
@@ -3784,25 +3860,26 @@ export type GymUncheckedCreateWithoutSecurityAuditLogInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutSecurityAuditLogInput = {
@@ -3842,26 +3919,27 @@ export type GymUpdateWithoutSecurityAuditLogInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutSecurityAuditLogInput = {
@@ -3886,25 +3964,26 @@ export type GymUncheckedUpdateWithoutSecurityAuditLogInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutPaymentMethodConfigInput = {
@@ -3928,26 +4007,27 @@ export type GymCreateWithoutPaymentMethodConfigInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutPaymentMethodConfigInput = {
@@ -3972,25 +4052,26 @@ export type GymUncheckedCreateWithoutPaymentMethodConfigInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutPaymentMethodConfigInput = {
@@ -4030,26 +4111,27 @@ export type GymUpdateWithoutPaymentMethodConfigInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutPaymentMethodConfigInput = {
@@ -4074,25 +4156,26 @@ export type GymUncheckedUpdateWithoutPaymentMethodConfigInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutSupportTicketsInput = {
@@ -4116,26 +4199,27 @@ export type GymCreateWithoutSupportTicketsInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutSupportTicketsInput = {
@@ -4160,25 +4244,26 @@ export type GymUncheckedCreateWithoutSupportTicketsInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutSupportTicketsInput = {
@@ -4218,26 +4303,27 @@ export type GymUpdateWithoutSupportTicketsInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutSupportTicketsInput = {
@@ -4262,25 +4348,26 @@ export type GymUncheckedUpdateWithoutSupportTicketsInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutClassCategoriesInput = {
@@ -4304,26 +4391,27 @@ export type GymCreateWithoutClassCategoriesInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutClassCategoriesInput = {
@@ -4348,25 +4436,26 @@ export type GymUncheckedCreateWithoutClassCategoriesInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutClassCategoriesInput = {
@@ -4406,26 +4495,27 @@ export type GymUpdateWithoutClassCategoriesInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutClassCategoriesInput = {
@@ -4450,25 +4540,26 @@ export type GymUncheckedUpdateWithoutClassCategoriesInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutClassesInput = {
@@ -4492,26 +4583,27 @@ export type GymCreateWithoutClassesInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutClassesInput = {
@@ -4536,25 +4628,26 @@ export type GymUncheckedCreateWithoutClassesInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutClassesInput = {
@@ -4594,26 +4687,27 @@ export type GymUpdateWithoutClassesInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutClassesInput = {
@@ -4638,25 +4732,26 @@ export type GymUncheckedUpdateWithoutClassesInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutAttendanceInput = {
@@ -4680,26 +4775,27 @@ export type GymCreateWithoutAttendanceInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutAttendanceInput = {
@@ -4724,25 +4820,26 @@ export type GymUncheckedCreateWithoutAttendanceInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutAttendanceInput = {
@@ -4782,26 +4879,27 @@ export type GymUpdateWithoutAttendanceInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutAttendanceInput = {
@@ -4826,25 +4924,26 @@ export type GymUncheckedUpdateWithoutAttendanceInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateWithoutMigrationRequestsInput = {
@@ -4868,26 +4967,27 @@ export type GymCreateWithoutMigrationRequestsInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
-  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymUncheckedCreateWithoutMigrationRequestsInput = {
@@ -4912,25 +5012,26 @@ export type GymUncheckedCreateWithoutMigrationRequestsInput = {
   creatorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
-  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
   images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
-  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
-  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
-  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
-  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
-  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
 }
 
 export type GymCreateOrConnectWithoutMigrationRequestsInput = {
@@ -4970,26 +5071,27 @@ export type GymUpdateWithoutMigrationRequestsInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutMigrationRequestsInput = {
@@ -5014,25 +5116,26 @@ export type GymUncheckedUpdateWithoutMigrationRequestsInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymCreateManyCreatorInput = {
@@ -5056,6 +5159,7 @@ export type GymCreateManyCreatorInput = {
   deletedByAdminId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  biometricSecret?: string | null
 }
 
 export type GymUpdateWithoutCreatorInput = {
@@ -5079,26 +5183,27 @@ export type GymUpdateWithoutCreatorInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateWithoutCreatorInput = {
@@ -5122,26 +5227,27 @@ export type GymUncheckedUpdateWithoutCreatorInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
 }
 
 export type GymUncheckedUpdateManyWithoutCreatorInput = {
@@ -5165,6 +5271,7 @@ export type GymUncheckedUpdateManyWithoutCreatorInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GymUpdateWithoutAdminsInput = {
@@ -5188,26 +5295,27 @@ export type GymUpdateWithoutAdminsInput = {
   deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
-  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutAdminsInput = {
@@ -5232,25 +5340,26 @@ export type GymUncheckedUpdateWithoutAdminsInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
-  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
   images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
-  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
-  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
-  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
-  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
-  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
-  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
-  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
-  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
-  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
-  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
-  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateManyWithoutAdminsInput = {
@@ -5275,6 +5384,7 @@ export type GymUncheckedUpdateManyWithoutAdminsInput = {
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -5283,49 +5393,49 @@ export type GymUncheckedUpdateManyWithoutAdminsInput = {
  */
 
 export type GymCountOutputType = {
-  admins: number
-  userRoles: number
-  staffRoleDefinitions: number
+  Attendance: number
+  classCategories: number
+  classes: number
   images: number
   GymPlan: number
-  Payment: number
-  Attendance: number
-  MemberInvite: number
-  StaffInvite: number
-  supportTickets: number
-  SecurityAuditLog: number
-  PaymentMethodConfig: number
-  invoices: number
-  StaffAttendance: number
-  StaffPayroll: number
-  StaffPaymentRecord: number
-  migrationRequests: number
-  classes: number
-  classCategories: number
   qrCodes: number
+  invoices: number
+  MemberInvite: number
+  migrationRequests: number
+  Payment: number
+  PaymentMethodConfig: number
+  SecurityAuditLog: number
+  StaffAttendance: number
+  StaffInvite: number
+  StaffPaymentRecord: number
+  StaffPayroll: number
+  staffRoleDefinitions: number
+  supportTickets: number
+  userRoles: number
+  admins: number
 }
 
 export type GymCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  admins?: boolean | GymCountOutputTypeCountAdminsArgs
-  userRoles?: boolean | GymCountOutputTypeCountUserRolesArgs
-  staffRoleDefinitions?: boolean | GymCountOutputTypeCountStaffRoleDefinitionsArgs
+  Attendance?: boolean | GymCountOutputTypeCountAttendanceArgs
+  classCategories?: boolean | GymCountOutputTypeCountClassCategoriesArgs
+  classes?: boolean | GymCountOutputTypeCountClassesArgs
   images?: boolean | GymCountOutputTypeCountImagesArgs
   GymPlan?: boolean | GymCountOutputTypeCountGymPlanArgs
-  Payment?: boolean | GymCountOutputTypeCountPaymentArgs
-  Attendance?: boolean | GymCountOutputTypeCountAttendanceArgs
-  MemberInvite?: boolean | GymCountOutputTypeCountMemberInviteArgs
-  StaffInvite?: boolean | GymCountOutputTypeCountStaffInviteArgs
-  supportTickets?: boolean | GymCountOutputTypeCountSupportTicketsArgs
-  SecurityAuditLog?: boolean | GymCountOutputTypeCountSecurityAuditLogArgs
-  PaymentMethodConfig?: boolean | GymCountOutputTypeCountPaymentMethodConfigArgs
-  invoices?: boolean | GymCountOutputTypeCountInvoicesArgs
-  StaffAttendance?: boolean | GymCountOutputTypeCountStaffAttendanceArgs
-  StaffPayroll?: boolean | GymCountOutputTypeCountStaffPayrollArgs
-  StaffPaymentRecord?: boolean | GymCountOutputTypeCountStaffPaymentRecordArgs
-  migrationRequests?: boolean | GymCountOutputTypeCountMigrationRequestsArgs
-  classes?: boolean | GymCountOutputTypeCountClassesArgs
-  classCategories?: boolean | GymCountOutputTypeCountClassCategoriesArgs
   qrCodes?: boolean | GymCountOutputTypeCountQrCodesArgs
+  invoices?: boolean | GymCountOutputTypeCountInvoicesArgs
+  MemberInvite?: boolean | GymCountOutputTypeCountMemberInviteArgs
+  migrationRequests?: boolean | GymCountOutputTypeCountMigrationRequestsArgs
+  Payment?: boolean | GymCountOutputTypeCountPaymentArgs
+  PaymentMethodConfig?: boolean | GymCountOutputTypeCountPaymentMethodConfigArgs
+  SecurityAuditLog?: boolean | GymCountOutputTypeCountSecurityAuditLogArgs
+  StaffAttendance?: boolean | GymCountOutputTypeCountStaffAttendanceArgs
+  StaffInvite?: boolean | GymCountOutputTypeCountStaffInviteArgs
+  StaffPaymentRecord?: boolean | GymCountOutputTypeCountStaffPaymentRecordArgs
+  StaffPayroll?: boolean | GymCountOutputTypeCountStaffPayrollArgs
+  staffRoleDefinitions?: boolean | GymCountOutputTypeCountStaffRoleDefinitionsArgs
+  supportTickets?: boolean | GymCountOutputTypeCountSupportTicketsArgs
+  userRoles?: boolean | GymCountOutputTypeCountUserRolesArgs
+  admins?: boolean | GymCountOutputTypeCountAdminsArgs
 }
 
 /**
@@ -5341,22 +5451,22 @@ export type GymCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensio
 /**
  * GymCountOutputType without action
  */
-export type GymCountOutputTypeCountAdminsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.AdminProfileWhereInput
+export type GymCountOutputTypeCountAttendanceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AttendanceWhereInput
 }
 
 /**
  * GymCountOutputType without action
  */
-export type GymCountOutputTypeCountUserRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UserRoleWhereInput
+export type GymCountOutputTypeCountClassCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClassCategoryWhereInput
 }
 
 /**
  * GymCountOutputType without action
  */
-export type GymCountOutputTypeCountStaffRoleDefinitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.StaffRoleDefinitionWhereInput
+export type GymCountOutputTypeCountClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GymClassWhereInput
 }
 
 /**
@@ -5376,50 +5486,8 @@ export type GymCountOutputTypeCountGymPlanArgs<ExtArgs extends runtime.Types.Ext
 /**
  * GymCountOutputType without action
  */
-export type GymCountOutputTypeCountPaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PaymentWhereInput
-}
-
-/**
- * GymCountOutputType without action
- */
-export type GymCountOutputTypeCountAttendanceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.AttendanceWhereInput
-}
-
-/**
- * GymCountOutputType without action
- */
-export type GymCountOutputTypeCountMemberInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.MemberInviteWhereInput
-}
-
-/**
- * GymCountOutputType without action
- */
-export type GymCountOutputTypeCountStaffInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.StaffInviteWhereInput
-}
-
-/**
- * GymCountOutputType without action
- */
-export type GymCountOutputTypeCountSupportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SupportTicketWhereInput
-}
-
-/**
- * GymCountOutputType without action
- */
-export type GymCountOutputTypeCountSecurityAuditLogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SecurityAuditLogWhereInput
-}
-
-/**
- * GymCountOutputType without action
- */
-export type GymCountOutputTypeCountPaymentMethodConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PaymentMethodConfigWhereInput
+export type GymCountOutputTypeCountQrCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GymQRCodeWhereInput
 }
 
 /**
@@ -5432,22 +5500,8 @@ export type GymCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Ex
 /**
  * GymCountOutputType without action
  */
-export type GymCountOutputTypeCountStaffAttendanceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.StaffAttendanceWhereInput
-}
-
-/**
- * GymCountOutputType without action
- */
-export type GymCountOutputTypeCountStaffPayrollArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.StaffPayrollWhereInput
-}
-
-/**
- * GymCountOutputType without action
- */
-export type GymCountOutputTypeCountStaffPaymentRecordArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.StaffPaymentRecordWhereInput
+export type GymCountOutputTypeCountMemberInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MemberInviteWhereInput
 }
 
 /**
@@ -5460,22 +5514,78 @@ export type GymCountOutputTypeCountMigrationRequestsArgs<ExtArgs extends runtime
 /**
  * GymCountOutputType without action
  */
-export type GymCountOutputTypeCountClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.GymClassWhereInput
+export type GymCountOutputTypeCountPaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
 }
 
 /**
  * GymCountOutputType without action
  */
-export type GymCountOutputTypeCountClassCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ClassCategoryWhereInput
+export type GymCountOutputTypeCountPaymentMethodConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentMethodConfigWhereInput
 }
 
 /**
  * GymCountOutputType without action
  */
-export type GymCountOutputTypeCountQrCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.GymQRCodeWhereInput
+export type GymCountOutputTypeCountSecurityAuditLogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SecurityAuditLogWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountStaffAttendanceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StaffAttendanceWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountStaffInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StaffInviteWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountStaffPaymentRecordArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StaffPaymentRecordWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountStaffPayrollArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StaffPayrollWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountStaffRoleDefinitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StaffRoleDefinitionWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountSupportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportTicketWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountUserRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserRoleWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountAdminsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminProfileWhereInput
 }
 
 
@@ -5501,27 +5611,28 @@ export type GymSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   creatorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  biometricSecret?: boolean
+  Attendance?: boolean | Prisma.Gym$AttendanceArgs<ExtArgs>
+  classCategories?: boolean | Prisma.Gym$classCategoriesArgs<ExtArgs>
   creator?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
-  admins?: boolean | Prisma.Gym$adminsArgs<ExtArgs>
-  userRoles?: boolean | Prisma.Gym$userRolesArgs<ExtArgs>
-  staffRoleDefinitions?: boolean | Prisma.Gym$staffRoleDefinitionsArgs<ExtArgs>
+  classes?: boolean | Prisma.Gym$classesArgs<ExtArgs>
   images?: boolean | Prisma.Gym$imagesArgs<ExtArgs>
   GymPlan?: boolean | Prisma.Gym$GymPlanArgs<ExtArgs>
-  Payment?: boolean | Prisma.Gym$PaymentArgs<ExtArgs>
-  Attendance?: boolean | Prisma.Gym$AttendanceArgs<ExtArgs>
-  MemberInvite?: boolean | Prisma.Gym$MemberInviteArgs<ExtArgs>
-  StaffInvite?: boolean | Prisma.Gym$StaffInviteArgs<ExtArgs>
-  supportTickets?: boolean | Prisma.Gym$supportTicketsArgs<ExtArgs>
-  SecurityAuditLog?: boolean | Prisma.Gym$SecurityAuditLogArgs<ExtArgs>
-  PaymentMethodConfig?: boolean | Prisma.Gym$PaymentMethodConfigArgs<ExtArgs>
-  invoices?: boolean | Prisma.Gym$invoicesArgs<ExtArgs>
-  StaffAttendance?: boolean | Prisma.Gym$StaffAttendanceArgs<ExtArgs>
-  StaffPayroll?: boolean | Prisma.Gym$StaffPayrollArgs<ExtArgs>
-  StaffPaymentRecord?: boolean | Prisma.Gym$StaffPaymentRecordArgs<ExtArgs>
-  migrationRequests?: boolean | Prisma.Gym$migrationRequestsArgs<ExtArgs>
-  classes?: boolean | Prisma.Gym$classesArgs<ExtArgs>
-  classCategories?: boolean | Prisma.Gym$classCategoriesArgs<ExtArgs>
   qrCodes?: boolean | Prisma.Gym$qrCodesArgs<ExtArgs>
+  invoices?: boolean | Prisma.Gym$invoicesArgs<ExtArgs>
+  MemberInvite?: boolean | Prisma.Gym$MemberInviteArgs<ExtArgs>
+  migrationRequests?: boolean | Prisma.Gym$migrationRequestsArgs<ExtArgs>
+  Payment?: boolean | Prisma.Gym$PaymentArgs<ExtArgs>
+  PaymentMethodConfig?: boolean | Prisma.Gym$PaymentMethodConfigArgs<ExtArgs>
+  SecurityAuditLog?: boolean | Prisma.Gym$SecurityAuditLogArgs<ExtArgs>
+  StaffAttendance?: boolean | Prisma.Gym$StaffAttendanceArgs<ExtArgs>
+  StaffInvite?: boolean | Prisma.Gym$StaffInviteArgs<ExtArgs>
+  StaffPaymentRecord?: boolean | Prisma.Gym$StaffPaymentRecordArgs<ExtArgs>
+  StaffPayroll?: boolean | Prisma.Gym$StaffPayrollArgs<ExtArgs>
+  staffRoleDefinitions?: boolean | Prisma.Gym$staffRoleDefinitionsArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.Gym$supportTicketsArgs<ExtArgs>
+  userRoles?: boolean | Prisma.Gym$userRolesArgs<ExtArgs>
+  admins?: boolean | Prisma.Gym$adminsArgs<ExtArgs>
   _count?: boolean | Prisma.GymCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gym"]>
 
@@ -5547,6 +5658,7 @@ export type GymSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   creatorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  biometricSecret?: boolean
   creator?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gym"]>
 
@@ -5572,6 +5684,7 @@ export type GymSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   creatorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  biometricSecret?: boolean
   creator?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gym"]>
 
@@ -5597,31 +5710,32 @@ export type GymSelectScalar = {
   creatorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  biometricSecret?: boolean
 }
 
-export type GymOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "address" | "phone" | "email" | "website" | "latitude" | "longitude" | "timezone" | "description" | "logoUrl" | "coverImageUrl" | "workingHours" | "amenitiesJson" | "status" | "deletedAt" | "deletedByAdminId" | "creatorId" | "createdAt" | "updatedAt", ExtArgs["result"]["gym"]>
+export type GymOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "address" | "phone" | "email" | "website" | "latitude" | "longitude" | "timezone" | "description" | "logoUrl" | "coverImageUrl" | "workingHours" | "amenitiesJson" | "status" | "deletedAt" | "deletedByAdminId" | "creatorId" | "createdAt" | "updatedAt" | "biometricSecret", ExtArgs["result"]["gym"]>
 export type GymInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  Attendance?: boolean | Prisma.Gym$AttendanceArgs<ExtArgs>
+  classCategories?: boolean | Prisma.Gym$classCategoriesArgs<ExtArgs>
   creator?: boolean | Prisma.AdminProfileDefaultArgs<ExtArgs>
-  admins?: boolean | Prisma.Gym$adminsArgs<ExtArgs>
-  userRoles?: boolean | Prisma.Gym$userRolesArgs<ExtArgs>
-  staffRoleDefinitions?: boolean | Prisma.Gym$staffRoleDefinitionsArgs<ExtArgs>
+  classes?: boolean | Prisma.Gym$classesArgs<ExtArgs>
   images?: boolean | Prisma.Gym$imagesArgs<ExtArgs>
   GymPlan?: boolean | Prisma.Gym$GymPlanArgs<ExtArgs>
-  Payment?: boolean | Prisma.Gym$PaymentArgs<ExtArgs>
-  Attendance?: boolean | Prisma.Gym$AttendanceArgs<ExtArgs>
-  MemberInvite?: boolean | Prisma.Gym$MemberInviteArgs<ExtArgs>
-  StaffInvite?: boolean | Prisma.Gym$StaffInviteArgs<ExtArgs>
-  supportTickets?: boolean | Prisma.Gym$supportTicketsArgs<ExtArgs>
-  SecurityAuditLog?: boolean | Prisma.Gym$SecurityAuditLogArgs<ExtArgs>
-  PaymentMethodConfig?: boolean | Prisma.Gym$PaymentMethodConfigArgs<ExtArgs>
-  invoices?: boolean | Prisma.Gym$invoicesArgs<ExtArgs>
-  StaffAttendance?: boolean | Prisma.Gym$StaffAttendanceArgs<ExtArgs>
-  StaffPayroll?: boolean | Prisma.Gym$StaffPayrollArgs<ExtArgs>
-  StaffPaymentRecord?: boolean | Prisma.Gym$StaffPaymentRecordArgs<ExtArgs>
-  migrationRequests?: boolean | Prisma.Gym$migrationRequestsArgs<ExtArgs>
-  classes?: boolean | Prisma.Gym$classesArgs<ExtArgs>
-  classCategories?: boolean | Prisma.Gym$classCategoriesArgs<ExtArgs>
   qrCodes?: boolean | Prisma.Gym$qrCodesArgs<ExtArgs>
+  invoices?: boolean | Prisma.Gym$invoicesArgs<ExtArgs>
+  MemberInvite?: boolean | Prisma.Gym$MemberInviteArgs<ExtArgs>
+  migrationRequests?: boolean | Prisma.Gym$migrationRequestsArgs<ExtArgs>
+  Payment?: boolean | Prisma.Gym$PaymentArgs<ExtArgs>
+  PaymentMethodConfig?: boolean | Prisma.Gym$PaymentMethodConfigArgs<ExtArgs>
+  SecurityAuditLog?: boolean | Prisma.Gym$SecurityAuditLogArgs<ExtArgs>
+  StaffAttendance?: boolean | Prisma.Gym$StaffAttendanceArgs<ExtArgs>
+  StaffInvite?: boolean | Prisma.Gym$StaffInviteArgs<ExtArgs>
+  StaffPaymentRecord?: boolean | Prisma.Gym$StaffPaymentRecordArgs<ExtArgs>
+  StaffPayroll?: boolean | Prisma.Gym$StaffPayrollArgs<ExtArgs>
+  staffRoleDefinitions?: boolean | Prisma.Gym$staffRoleDefinitionsArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.Gym$supportTicketsArgs<ExtArgs>
+  userRoles?: boolean | Prisma.Gym$userRolesArgs<ExtArgs>
+  admins?: boolean | Prisma.Gym$adminsArgs<ExtArgs>
   _count?: boolean | Prisma.GymCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GymIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5634,27 +5748,27 @@ export type GymIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type $GymPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Gym"
   objects: {
+    Attendance: Prisma.$AttendancePayload<ExtArgs>[]
+    classCategories: Prisma.$ClassCategoryPayload<ExtArgs>[]
     creator: Prisma.$AdminProfilePayload<ExtArgs>
-    admins: Prisma.$AdminProfilePayload<ExtArgs>[]
-    userRoles: Prisma.$UserRolePayload<ExtArgs>[]
-    staffRoleDefinitions: Prisma.$StaffRoleDefinitionPayload<ExtArgs>[]
+    classes: Prisma.$GymClassPayload<ExtArgs>[]
     images: Prisma.$GymImagePayload<ExtArgs>[]
     GymPlan: Prisma.$GymPlanPayload<ExtArgs>[]
-    Payment: Prisma.$PaymentPayload<ExtArgs>[]
-    Attendance: Prisma.$AttendancePayload<ExtArgs>[]
-    MemberInvite: Prisma.$MemberInvitePayload<ExtArgs>[]
-    StaffInvite: Prisma.$StaffInvitePayload<ExtArgs>[]
-    supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
-    SecurityAuditLog: Prisma.$SecurityAuditLogPayload<ExtArgs>[]
-    PaymentMethodConfig: Prisma.$PaymentMethodConfigPayload<ExtArgs>[]
-    invoices: Prisma.$InvoicePayload<ExtArgs>[]
-    StaffAttendance: Prisma.$StaffAttendancePayload<ExtArgs>[]
-    StaffPayroll: Prisma.$StaffPayrollPayload<ExtArgs>[]
-    StaffPaymentRecord: Prisma.$StaffPaymentRecordPayload<ExtArgs>[]
-    migrationRequests: Prisma.$MigrationRequestPayload<ExtArgs>[]
-    classes: Prisma.$GymClassPayload<ExtArgs>[]
-    classCategories: Prisma.$ClassCategoryPayload<ExtArgs>[]
     qrCodes: Prisma.$GymQRCodePayload<ExtArgs>[]
+    invoices: Prisma.$InvoicePayload<ExtArgs>[]
+    MemberInvite: Prisma.$MemberInvitePayload<ExtArgs>[]
+    migrationRequests: Prisma.$MigrationRequestPayload<ExtArgs>[]
+    Payment: Prisma.$PaymentPayload<ExtArgs>[]
+    PaymentMethodConfig: Prisma.$PaymentMethodConfigPayload<ExtArgs>[]
+    SecurityAuditLog: Prisma.$SecurityAuditLogPayload<ExtArgs>[]
+    StaffAttendance: Prisma.$StaffAttendancePayload<ExtArgs>[]
+    StaffInvite: Prisma.$StaffInvitePayload<ExtArgs>[]
+    StaffPaymentRecord: Prisma.$StaffPaymentRecordPayload<ExtArgs>[]
+    StaffPayroll: Prisma.$StaffPayrollPayload<ExtArgs>[]
+    staffRoleDefinitions: Prisma.$StaffRoleDefinitionPayload<ExtArgs>[]
+    supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
+    userRoles: Prisma.$UserRolePayload<ExtArgs>[]
+    admins: Prisma.$AdminProfilePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5678,6 +5792,7 @@ export type $GymPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     creatorId: string
     createdAt: Date
     updatedAt: Date
+    biometricSecret: string | null
   }, ExtArgs["result"]["gym"]>
   composites: {}
 }
@@ -6072,27 +6187,27 @@ readonly fields: GymFieldRefs;
  */
 export interface Prisma__GymClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  Attendance<T extends Prisma.Gym$AttendanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$AttendanceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  classCategories<T extends Prisma.Gym$classCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$classCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   creator<T extends Prisma.AdminProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  admins<T extends Prisma.Gym$adminsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$adminsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  userRoles<T extends Prisma.Gym$userRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$userRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  staffRoleDefinitions<T extends Prisma.Gym$staffRoleDefinitionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$staffRoleDefinitionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffRoleDefinitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  classes<T extends Prisma.Gym$classesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$classesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   images<T extends Prisma.Gym$imagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   GymPlan<T extends Prisma.Gym$GymPlanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$GymPlanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  Payment<T extends Prisma.Gym$PaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$PaymentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  Attendance<T extends Prisma.Gym$AttendanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$AttendanceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  MemberInvite<T extends Prisma.Gym$MemberInviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$MemberInviteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  StaffInvite<T extends Prisma.Gym$StaffInviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$StaffInviteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  supportTickets<T extends Prisma.Gym$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  SecurityAuditLog<T extends Prisma.Gym$SecurityAuditLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$SecurityAuditLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  PaymentMethodConfig<T extends Prisma.Gym$PaymentMethodConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$PaymentMethodConfigArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentMethodConfigPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  invoices<T extends Prisma.Gym$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  StaffAttendance<T extends Prisma.Gym$StaffAttendanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$StaffAttendanceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffAttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  StaffPayroll<T extends Prisma.Gym$StaffPayrollArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$StaffPayrollArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffPayrollPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  StaffPaymentRecord<T extends Prisma.Gym$StaffPaymentRecordArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$StaffPaymentRecordArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffPaymentRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  migrationRequests<T extends Prisma.Gym$migrationRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$migrationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MigrationRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  classes<T extends Prisma.Gym$classesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$classesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  classCategories<T extends Prisma.Gym$classCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$classCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   qrCodes<T extends Prisma.Gym$qrCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$qrCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymQRCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invoices<T extends Prisma.Gym$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  MemberInvite<T extends Prisma.Gym$MemberInviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$MemberInviteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  migrationRequests<T extends Prisma.Gym$migrationRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$migrationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MigrationRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  Payment<T extends Prisma.Gym$PaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$PaymentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  PaymentMethodConfig<T extends Prisma.Gym$PaymentMethodConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$PaymentMethodConfigArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentMethodConfigPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  SecurityAuditLog<T extends Prisma.Gym$SecurityAuditLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$SecurityAuditLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  StaffAttendance<T extends Prisma.Gym$StaffAttendanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$StaffAttendanceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffAttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  StaffInvite<T extends Prisma.Gym$StaffInviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$StaffInviteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  StaffPaymentRecord<T extends Prisma.Gym$StaffPaymentRecordArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$StaffPaymentRecordArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffPaymentRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  StaffPayroll<T extends Prisma.Gym$StaffPayrollArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$StaffPayrollArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffPayrollPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  staffRoleDefinitions<T extends Prisma.Gym$staffRoleDefinitionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$staffRoleDefinitionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffRoleDefinitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportTickets<T extends Prisma.Gym$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  userRoles<T extends Prisma.Gym$userRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$userRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  admins<T extends Prisma.Gym$adminsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$adminsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6143,6 +6258,7 @@ export interface GymFieldRefs {
   readonly creatorId: Prisma.FieldRef<"Gym", 'String'>
   readonly createdAt: Prisma.FieldRef<"Gym", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Gym", 'DateTime'>
+  readonly biometricSecret: Prisma.FieldRef<"Gym", 'String'>
 }
     
 
@@ -6539,75 +6655,75 @@ export type GymDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 /**
- * Gym.admins
+ * Gym.Attendance
  */
-export type Gym$adminsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Gym$AttendanceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the AdminProfile
+   * Select specific fields to fetch from the Attendance
    */
-  select?: Prisma.AdminProfileSelect<ExtArgs> | null
+  select?: Prisma.AttendanceSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the AdminProfile
+   * Omit specific fields from the Attendance
    */
-  omit?: Prisma.AdminProfileOmit<ExtArgs> | null
+  omit?: Prisma.AttendanceOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.AdminProfileInclude<ExtArgs> | null
-  where?: Prisma.AdminProfileWhereInput
-  orderBy?: Prisma.AdminProfileOrderByWithRelationInput | Prisma.AdminProfileOrderByWithRelationInput[]
-  cursor?: Prisma.AdminProfileWhereUniqueInput
+  include?: Prisma.AttendanceInclude<ExtArgs> | null
+  where?: Prisma.AttendanceWhereInput
+  orderBy?: Prisma.AttendanceOrderByWithRelationInput | Prisma.AttendanceOrderByWithRelationInput[]
+  cursor?: Prisma.AttendanceWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.AdminProfileScalarFieldEnum | Prisma.AdminProfileScalarFieldEnum[]
+  distinct?: Prisma.AttendanceScalarFieldEnum | Prisma.AttendanceScalarFieldEnum[]
 }
 
 /**
- * Gym.userRoles
+ * Gym.classCategories
  */
-export type Gym$userRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Gym$classCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the UserRole
+   * Select specific fields to fetch from the ClassCategory
    */
-  select?: Prisma.UserRoleSelect<ExtArgs> | null
+  select?: Prisma.ClassCategorySelect<ExtArgs> | null
   /**
-   * Omit specific fields from the UserRole
+   * Omit specific fields from the ClassCategory
    */
-  omit?: Prisma.UserRoleOmit<ExtArgs> | null
+  omit?: Prisma.ClassCategoryOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.UserRoleInclude<ExtArgs> | null
-  where?: Prisma.UserRoleWhereInput
-  orderBy?: Prisma.UserRoleOrderByWithRelationInput | Prisma.UserRoleOrderByWithRelationInput[]
-  cursor?: Prisma.UserRoleWhereUniqueInput
+  include?: Prisma.ClassCategoryInclude<ExtArgs> | null
+  where?: Prisma.ClassCategoryWhereInput
+  orderBy?: Prisma.ClassCategoryOrderByWithRelationInput | Prisma.ClassCategoryOrderByWithRelationInput[]
+  cursor?: Prisma.ClassCategoryWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.UserRoleScalarFieldEnum | Prisma.UserRoleScalarFieldEnum[]
+  distinct?: Prisma.ClassCategoryScalarFieldEnum | Prisma.ClassCategoryScalarFieldEnum[]
 }
 
 /**
- * Gym.staffRoleDefinitions
+ * Gym.classes
  */
-export type Gym$staffRoleDefinitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Gym$classesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the StaffRoleDefinition
+   * Select specific fields to fetch from the GymClass
    */
-  select?: Prisma.StaffRoleDefinitionSelect<ExtArgs> | null
+  select?: Prisma.GymClassSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the StaffRoleDefinition
+   * Omit specific fields from the GymClass
    */
-  omit?: Prisma.StaffRoleDefinitionOmit<ExtArgs> | null
+  omit?: Prisma.GymClassOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.StaffRoleDefinitionInclude<ExtArgs> | null
-  where?: Prisma.StaffRoleDefinitionWhereInput
-  orderBy?: Prisma.StaffRoleDefinitionOrderByWithRelationInput | Prisma.StaffRoleDefinitionOrderByWithRelationInput[]
-  cursor?: Prisma.StaffRoleDefinitionWhereUniqueInput
+  include?: Prisma.GymClassInclude<ExtArgs> | null
+  where?: Prisma.GymClassWhereInput
+  orderBy?: Prisma.GymClassOrderByWithRelationInput | Prisma.GymClassOrderByWithRelationInput[]
+  cursor?: Prisma.GymClassWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.StaffRoleDefinitionScalarFieldEnum | Prisma.StaffRoleDefinitionScalarFieldEnum[]
+  distinct?: Prisma.GymClassScalarFieldEnum | Prisma.GymClassScalarFieldEnum[]
 }
 
 /**
@@ -6659,171 +6775,27 @@ export type Gym$GymPlanArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 }
 
 /**
- * Gym.Payment
+ * Gym.qrCodes
  */
-export type Gym$PaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Gym$qrCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Payment
+   * Select specific fields to fetch from the GymQRCode
    */
-  select?: Prisma.PaymentSelect<ExtArgs> | null
+  select?: Prisma.GymQRCodeSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Payment
+   * Omit specific fields from the GymQRCode
    */
-  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  omit?: Prisma.GymQRCodeOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.PaymentInclude<ExtArgs> | null
-  where?: Prisma.PaymentWhereInput
-  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
-  cursor?: Prisma.PaymentWhereUniqueInput
+  include?: Prisma.GymQRCodeInclude<ExtArgs> | null
+  where?: Prisma.GymQRCodeWhereInput
+  orderBy?: Prisma.GymQRCodeOrderByWithRelationInput | Prisma.GymQRCodeOrderByWithRelationInput[]
+  cursor?: Prisma.GymQRCodeWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
-}
-
-/**
- * Gym.Attendance
- */
-export type Gym$AttendanceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Attendance
-   */
-  select?: Prisma.AttendanceSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Attendance
-   */
-  omit?: Prisma.AttendanceOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.AttendanceInclude<ExtArgs> | null
-  where?: Prisma.AttendanceWhereInput
-  orderBy?: Prisma.AttendanceOrderByWithRelationInput | Prisma.AttendanceOrderByWithRelationInput[]
-  cursor?: Prisma.AttendanceWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.AttendanceScalarFieldEnum | Prisma.AttendanceScalarFieldEnum[]
-}
-
-/**
- * Gym.MemberInvite
- */
-export type Gym$MemberInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the MemberInvite
-   */
-  select?: Prisma.MemberInviteSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the MemberInvite
-   */
-  omit?: Prisma.MemberInviteOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.MemberInviteInclude<ExtArgs> | null
-  where?: Prisma.MemberInviteWhereInput
-  orderBy?: Prisma.MemberInviteOrderByWithRelationInput | Prisma.MemberInviteOrderByWithRelationInput[]
-  cursor?: Prisma.MemberInviteWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.MemberInviteScalarFieldEnum | Prisma.MemberInviteScalarFieldEnum[]
-}
-
-/**
- * Gym.StaffInvite
- */
-export type Gym$StaffInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the StaffInvite
-   */
-  select?: Prisma.StaffInviteSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the StaffInvite
-   */
-  omit?: Prisma.StaffInviteOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.StaffInviteInclude<ExtArgs> | null
-  where?: Prisma.StaffInviteWhereInput
-  orderBy?: Prisma.StaffInviteOrderByWithRelationInput | Prisma.StaffInviteOrderByWithRelationInput[]
-  cursor?: Prisma.StaffInviteWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.StaffInviteScalarFieldEnum | Prisma.StaffInviteScalarFieldEnum[]
-}
-
-/**
- * Gym.supportTickets
- */
-export type Gym$supportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the SupportTicket
-   */
-  select?: Prisma.SupportTicketSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the SupportTicket
-   */
-  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.SupportTicketInclude<ExtArgs> | null
-  where?: Prisma.SupportTicketWhereInput
-  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
-  cursor?: Prisma.SupportTicketWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
-}
-
-/**
- * Gym.SecurityAuditLog
- */
-export type Gym$SecurityAuditLogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the SecurityAuditLog
-   */
-  select?: Prisma.SecurityAuditLogSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the SecurityAuditLog
-   */
-  omit?: Prisma.SecurityAuditLogOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.SecurityAuditLogInclude<ExtArgs> | null
-  where?: Prisma.SecurityAuditLogWhereInput
-  orderBy?: Prisma.SecurityAuditLogOrderByWithRelationInput | Prisma.SecurityAuditLogOrderByWithRelationInput[]
-  cursor?: Prisma.SecurityAuditLogWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.SecurityAuditLogScalarFieldEnum | Prisma.SecurityAuditLogScalarFieldEnum[]
-}
-
-/**
- * Gym.PaymentMethodConfig
- */
-export type Gym$PaymentMethodConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the PaymentMethodConfig
-   */
-  select?: Prisma.PaymentMethodConfigSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the PaymentMethodConfig
-   */
-  omit?: Prisma.PaymentMethodConfigOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PaymentMethodConfigInclude<ExtArgs> | null
-  where?: Prisma.PaymentMethodConfigWhereInput
-  orderBy?: Prisma.PaymentMethodConfigOrderByWithRelationInput | Prisma.PaymentMethodConfigOrderByWithRelationInput[]
-  cursor?: Prisma.PaymentMethodConfigWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.PaymentMethodConfigScalarFieldEnum | Prisma.PaymentMethodConfigScalarFieldEnum[]
+  distinct?: Prisma.GymQRCodeScalarFieldEnum | Prisma.GymQRCodeScalarFieldEnum[]
 }
 
 /**
@@ -6851,75 +6823,27 @@ export type Gym$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 }
 
 /**
- * Gym.StaffAttendance
+ * Gym.MemberInvite
  */
-export type Gym$StaffAttendanceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Gym$MemberInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the StaffAttendance
+   * Select specific fields to fetch from the MemberInvite
    */
-  select?: Prisma.StaffAttendanceSelect<ExtArgs> | null
+  select?: Prisma.MemberInviteSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the StaffAttendance
+   * Omit specific fields from the MemberInvite
    */
-  omit?: Prisma.StaffAttendanceOmit<ExtArgs> | null
+  omit?: Prisma.MemberInviteOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.StaffAttendanceInclude<ExtArgs> | null
-  where?: Prisma.StaffAttendanceWhereInput
-  orderBy?: Prisma.StaffAttendanceOrderByWithRelationInput | Prisma.StaffAttendanceOrderByWithRelationInput[]
-  cursor?: Prisma.StaffAttendanceWhereUniqueInput
+  include?: Prisma.MemberInviteInclude<ExtArgs> | null
+  where?: Prisma.MemberInviteWhereInput
+  orderBy?: Prisma.MemberInviteOrderByWithRelationInput | Prisma.MemberInviteOrderByWithRelationInput[]
+  cursor?: Prisma.MemberInviteWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.StaffAttendanceScalarFieldEnum | Prisma.StaffAttendanceScalarFieldEnum[]
-}
-
-/**
- * Gym.StaffPayroll
- */
-export type Gym$StaffPayrollArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the StaffPayroll
-   */
-  select?: Prisma.StaffPayrollSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the StaffPayroll
-   */
-  omit?: Prisma.StaffPayrollOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.StaffPayrollInclude<ExtArgs> | null
-  where?: Prisma.StaffPayrollWhereInput
-  orderBy?: Prisma.StaffPayrollOrderByWithRelationInput | Prisma.StaffPayrollOrderByWithRelationInput[]
-  cursor?: Prisma.StaffPayrollWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.StaffPayrollScalarFieldEnum | Prisma.StaffPayrollScalarFieldEnum[]
-}
-
-/**
- * Gym.StaffPaymentRecord
- */
-export type Gym$StaffPaymentRecordArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the StaffPaymentRecord
-   */
-  select?: Prisma.StaffPaymentRecordSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the StaffPaymentRecord
-   */
-  omit?: Prisma.StaffPaymentRecordOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.StaffPaymentRecordInclude<ExtArgs> | null
-  where?: Prisma.StaffPaymentRecordWhereInput
-  orderBy?: Prisma.StaffPaymentRecordOrderByWithRelationInput | Prisma.StaffPaymentRecordOrderByWithRelationInput[]
-  cursor?: Prisma.StaffPaymentRecordWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.StaffPaymentRecordScalarFieldEnum | Prisma.StaffPaymentRecordScalarFieldEnum[]
+  distinct?: Prisma.MemberInviteScalarFieldEnum | Prisma.MemberInviteScalarFieldEnum[]
 }
 
 /**
@@ -6947,75 +6871,267 @@ export type Gym$migrationRequestsArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
- * Gym.classes
+ * Gym.Payment
  */
-export type Gym$classesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Gym$PaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the GymClass
+   * Select specific fields to fetch from the Payment
    */
-  select?: Prisma.GymClassSelect<ExtArgs> | null
+  select?: Prisma.PaymentSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the GymClass
+   * Omit specific fields from the Payment
    */
-  omit?: Prisma.GymClassOmit<ExtArgs> | null
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.GymClassInclude<ExtArgs> | null
-  where?: Prisma.GymClassWhereInput
-  orderBy?: Prisma.GymClassOrderByWithRelationInput | Prisma.GymClassOrderByWithRelationInput[]
-  cursor?: Prisma.GymClassWhereUniqueInput
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
+  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.GymClassScalarFieldEnum | Prisma.GymClassScalarFieldEnum[]
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
 }
 
 /**
- * Gym.classCategories
+ * Gym.PaymentMethodConfig
  */
-export type Gym$classCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Gym$PaymentMethodConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the ClassCategory
+   * Select specific fields to fetch from the PaymentMethodConfig
    */
-  select?: Prisma.ClassCategorySelect<ExtArgs> | null
+  select?: Prisma.PaymentMethodConfigSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the ClassCategory
+   * Omit specific fields from the PaymentMethodConfig
    */
-  omit?: Prisma.ClassCategoryOmit<ExtArgs> | null
+  omit?: Prisma.PaymentMethodConfigOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ClassCategoryInclude<ExtArgs> | null
-  where?: Prisma.ClassCategoryWhereInput
-  orderBy?: Prisma.ClassCategoryOrderByWithRelationInput | Prisma.ClassCategoryOrderByWithRelationInput[]
-  cursor?: Prisma.ClassCategoryWhereUniqueInput
+  include?: Prisma.PaymentMethodConfigInclude<ExtArgs> | null
+  where?: Prisma.PaymentMethodConfigWhereInput
+  orderBy?: Prisma.PaymentMethodConfigOrderByWithRelationInput | Prisma.PaymentMethodConfigOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentMethodConfigWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ClassCategoryScalarFieldEnum | Prisma.ClassCategoryScalarFieldEnum[]
+  distinct?: Prisma.PaymentMethodConfigScalarFieldEnum | Prisma.PaymentMethodConfigScalarFieldEnum[]
 }
 
 /**
- * Gym.qrCodes
+ * Gym.SecurityAuditLog
  */
-export type Gym$qrCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Gym$SecurityAuditLogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the GymQRCode
+   * Select specific fields to fetch from the SecurityAuditLog
    */
-  select?: Prisma.GymQRCodeSelect<ExtArgs> | null
+  select?: Prisma.SecurityAuditLogSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the GymQRCode
+   * Omit specific fields from the SecurityAuditLog
    */
-  omit?: Prisma.GymQRCodeOmit<ExtArgs> | null
+  omit?: Prisma.SecurityAuditLogOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.GymQRCodeInclude<ExtArgs> | null
-  where?: Prisma.GymQRCodeWhereInput
-  orderBy?: Prisma.GymQRCodeOrderByWithRelationInput | Prisma.GymQRCodeOrderByWithRelationInput[]
-  cursor?: Prisma.GymQRCodeWhereUniqueInput
+  include?: Prisma.SecurityAuditLogInclude<ExtArgs> | null
+  where?: Prisma.SecurityAuditLogWhereInput
+  orderBy?: Prisma.SecurityAuditLogOrderByWithRelationInput | Prisma.SecurityAuditLogOrderByWithRelationInput[]
+  cursor?: Prisma.SecurityAuditLogWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.GymQRCodeScalarFieldEnum | Prisma.GymQRCodeScalarFieldEnum[]
+  distinct?: Prisma.SecurityAuditLogScalarFieldEnum | Prisma.SecurityAuditLogScalarFieldEnum[]
+}
+
+/**
+ * Gym.StaffAttendance
+ */
+export type Gym$StaffAttendanceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StaffAttendance
+   */
+  select?: Prisma.StaffAttendanceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StaffAttendance
+   */
+  omit?: Prisma.StaffAttendanceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffAttendanceInclude<ExtArgs> | null
+  where?: Prisma.StaffAttendanceWhereInput
+  orderBy?: Prisma.StaffAttendanceOrderByWithRelationInput | Prisma.StaffAttendanceOrderByWithRelationInput[]
+  cursor?: Prisma.StaffAttendanceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StaffAttendanceScalarFieldEnum | Prisma.StaffAttendanceScalarFieldEnum[]
+}
+
+/**
+ * Gym.StaffInvite
+ */
+export type Gym$StaffInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StaffInvite
+   */
+  select?: Prisma.StaffInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StaffInvite
+   */
+  omit?: Prisma.StaffInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffInviteInclude<ExtArgs> | null
+  where?: Prisma.StaffInviteWhereInput
+  orderBy?: Prisma.StaffInviteOrderByWithRelationInput | Prisma.StaffInviteOrderByWithRelationInput[]
+  cursor?: Prisma.StaffInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StaffInviteScalarFieldEnum | Prisma.StaffInviteScalarFieldEnum[]
+}
+
+/**
+ * Gym.StaffPaymentRecord
+ */
+export type Gym$StaffPaymentRecordArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StaffPaymentRecord
+   */
+  select?: Prisma.StaffPaymentRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StaffPaymentRecord
+   */
+  omit?: Prisma.StaffPaymentRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffPaymentRecordInclude<ExtArgs> | null
+  where?: Prisma.StaffPaymentRecordWhereInput
+  orderBy?: Prisma.StaffPaymentRecordOrderByWithRelationInput | Prisma.StaffPaymentRecordOrderByWithRelationInput[]
+  cursor?: Prisma.StaffPaymentRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StaffPaymentRecordScalarFieldEnum | Prisma.StaffPaymentRecordScalarFieldEnum[]
+}
+
+/**
+ * Gym.StaffPayroll
+ */
+export type Gym$StaffPayrollArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StaffPayroll
+   */
+  select?: Prisma.StaffPayrollSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StaffPayroll
+   */
+  omit?: Prisma.StaffPayrollOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffPayrollInclude<ExtArgs> | null
+  where?: Prisma.StaffPayrollWhereInput
+  orderBy?: Prisma.StaffPayrollOrderByWithRelationInput | Prisma.StaffPayrollOrderByWithRelationInput[]
+  cursor?: Prisma.StaffPayrollWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StaffPayrollScalarFieldEnum | Prisma.StaffPayrollScalarFieldEnum[]
+}
+
+/**
+ * Gym.staffRoleDefinitions
+ */
+export type Gym$staffRoleDefinitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StaffRoleDefinition
+   */
+  select?: Prisma.StaffRoleDefinitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StaffRoleDefinition
+   */
+  omit?: Prisma.StaffRoleDefinitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffRoleDefinitionInclude<ExtArgs> | null
+  where?: Prisma.StaffRoleDefinitionWhereInput
+  orderBy?: Prisma.StaffRoleDefinitionOrderByWithRelationInput | Prisma.StaffRoleDefinitionOrderByWithRelationInput[]
+  cursor?: Prisma.StaffRoleDefinitionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StaffRoleDefinitionScalarFieldEnum | Prisma.StaffRoleDefinitionScalarFieldEnum[]
+}
+
+/**
+ * Gym.supportTickets
+ */
+export type Gym$supportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicket
+   */
+  select?: Prisma.SupportTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicket
+   */
+  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketWhereInput
+  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
+  cursor?: Prisma.SupportTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
+}
+
+/**
+ * Gym.userRoles
+ */
+export type Gym$userRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserRole
+   */
+  select?: Prisma.UserRoleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserRole
+   */
+  omit?: Prisma.UserRoleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserRoleInclude<ExtArgs> | null
+  where?: Prisma.UserRoleWhereInput
+  orderBy?: Prisma.UserRoleOrderByWithRelationInput | Prisma.UserRoleOrderByWithRelationInput[]
+  cursor?: Prisma.UserRoleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserRoleScalarFieldEnum | Prisma.UserRoleScalarFieldEnum[]
+}
+
+/**
+ * Gym.admins
+ */
+export type Gym$adminsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminProfile
+   */
+  select?: Prisma.AdminProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminProfile
+   */
+  omit?: Prisma.AdminProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminProfileInclude<ExtArgs> | null
+  where?: Prisma.AdminProfileWhereInput
+  orderBy?: Prisma.AdminProfileOrderByWithRelationInput | Prisma.AdminProfileOrderByWithRelationInput[]
+  cursor?: Prisma.AdminProfileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminProfileScalarFieldEnum | Prisma.AdminProfileScalarFieldEnum[]
 }
 
 /**

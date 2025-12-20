@@ -360,8 +360,8 @@ export type StaffPayrollWhereInput = {
   manualAdjustments?: Prisma.JsonFilter<"StaffPayroll">
   createdAt?: Prisma.DateTimeFilter<"StaffPayroll"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StaffPayroll"> | Date | string
-  staff?: Prisma.XOR<Prisma.StaffProfileScalarRelationFilter, Prisma.StaffProfileWhereInput>
   gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
+  staff?: Prisma.XOR<Prisma.StaffProfileScalarRelationFilter, Prisma.StaffProfileWhereInput>
 }
 
 export type StaffPayrollOrderByWithRelationInput = {
@@ -386,8 +386,8 @@ export type StaffPayrollOrderByWithRelationInput = {
   manualAdjustments?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  staff?: Prisma.StaffProfileOrderByWithRelationInput
   gym?: Prisma.GymOrderByWithRelationInput
+  staff?: Prisma.StaffProfileOrderByWithRelationInput
 }
 
 export type StaffPayrollWhereUniqueInput = Prisma.AtLeast<{
@@ -415,8 +415,8 @@ export type StaffPayrollWhereUniqueInput = Prisma.AtLeast<{
   manualAdjustments?: Prisma.JsonFilter<"StaffPayroll">
   createdAt?: Prisma.DateTimeFilter<"StaffPayroll"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StaffPayroll"> | Date | string
-  staff?: Prisma.XOR<Prisma.StaffProfileScalarRelationFilter, Prisma.StaffProfileWhereInput>
   gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
+  staff?: Prisma.XOR<Prisma.StaffProfileScalarRelationFilter, Prisma.StaffProfileWhereInput>
 }, "id">
 
 export type StaffPayrollOrderByWithAggregationInput = {
@@ -495,8 +495,8 @@ export type StaffPayrollCreateInput = {
   manualAdjustments?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
-  staff: Prisma.StaffProfileCreateNestedOneWithoutPayrollRecordsInput
   gym: Prisma.GymCreateNestedOneWithoutStaffPayrollInput
+  staff: Prisma.StaffProfileCreateNestedOneWithoutPayrollRecordsInput
 }
 
 export type StaffPayrollUncheckedCreateInput = {
@@ -543,8 +543,8 @@ export type StaffPayrollUpdateInput = {
   manualAdjustments?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  staff?: Prisma.StaffProfileUpdateOneRequiredWithoutPayrollRecordsNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutStaffPayrollNestedInput
+  staff?: Prisma.StaffProfileUpdateOneRequiredWithoutPayrollRecordsNestedInput
 }
 
 export type StaffPayrollUncheckedUpdateInput = {
@@ -1202,8 +1202,8 @@ export type StaffPayrollSelect<ExtArgs extends runtime.Types.Extensions.Internal
   manualAdjustments?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
+  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffPayroll"]>
 
 export type StaffPayrollSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1228,8 +1228,8 @@ export type StaffPayrollSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   manualAdjustments?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
+  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffPayroll"]>
 
 export type StaffPayrollSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1254,8 +1254,8 @@ export type StaffPayrollSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   manualAdjustments?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
+  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffPayroll"]>
 
 export type StaffPayrollSelectScalar = {
@@ -1284,23 +1284,23 @@ export type StaffPayrollSelectScalar = {
 
 export type StaffPayrollOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "staffId" | "gymId" | "payPeriodStart" | "payPeriodEnd" | "payDate" | "basePay" | "overtimePay" | "leavePayments" | "bonuses" | "grossPay" | "deductions" | "totalDeductions" | "netPay" | "status" | "calculatedBy" | "approvedBy" | "notes" | "manualAdjustments" | "createdAt" | "updatedAt", ExtArgs["result"]["staffPayroll"]>
 export type StaffPayrollInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
+  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }
 export type StaffPayrollIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
+  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }
 export type StaffPayrollIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
+  staff?: boolean | Prisma.StaffProfileDefaultArgs<ExtArgs>
 }
 
 export type $StaffPayrollPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "StaffPayroll"
   objects: {
-    staff: Prisma.$StaffProfilePayload<ExtArgs>
     gym: Prisma.$GymPayload<ExtArgs>
+    staff: Prisma.$StaffProfilePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1718,8 +1718,8 @@ readonly fields: StaffPayrollFieldRefs;
  */
 export interface Prisma__StaffPayrollClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  staff<T extends Prisma.StaffProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__StaffProfileClient<runtime.Types.Result.GetResult<Prisma.$StaffProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  staff<T extends Prisma.StaffProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__StaffProfileClient<runtime.Types.Result.GetResult<Prisma.$StaffProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

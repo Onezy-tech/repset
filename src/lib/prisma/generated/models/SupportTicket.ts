@@ -222,9 +222,9 @@ export type SupportTicketWhereInput = {
   gymId?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
+  messages?: Prisma.SupportMessageListRelationFilter
   createdByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
-  messages?: Prisma.SupportMessageListRelationFilter
 }
 
 export type SupportTicketOrderByWithRelationInput = {
@@ -238,9 +238,9 @@ export type SupportTicketOrderByWithRelationInput = {
   gymId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  messages?: Prisma.SupportMessageOrderByRelationAggregateInput
   createdByUser?: Prisma.UserOrderByWithRelationInput
   gym?: Prisma.GymOrderByWithRelationInput
-  messages?: Prisma.SupportMessageOrderByRelationAggregateInput
 }
 
 export type SupportTicketWhereUniqueInput = Prisma.AtLeast<{
@@ -257,9 +257,9 @@ export type SupportTicketWhereUniqueInput = Prisma.AtLeast<{
   gymId?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
+  messages?: Prisma.SupportMessageListRelationFilter
   createdByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
-  messages?: Prisma.SupportMessageListRelationFilter
 }, "id" | "ticketNumber">
 
 export type SupportTicketOrderByWithAggregationInput = {
@@ -303,9 +303,9 @@ export type SupportTicketCreateInput = {
   priority?: $Enums.SimpleSupportPriority
   createdAt?: Date | string
   updatedAt?: Date | string
+  messages?: Prisma.SupportMessageCreateNestedManyWithoutTicketInput
   createdByUser: Prisma.UserCreateNestedOneWithoutSupportTicketsCreatedInput
   gym?: Prisma.GymCreateNestedOneWithoutSupportTicketsInput
-  messages?: Prisma.SupportMessageCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateInput = {
@@ -331,9 +331,9 @@ export type SupportTicketUpdateInput = {
   priority?: Prisma.EnumSimpleSupportPriorityFieldUpdateOperationsInput | $Enums.SimpleSupportPriority
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.SupportMessageUpdateManyWithoutTicketNestedInput
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutSupportTicketsCreatedNestedInput
   gym?: Prisma.GymUpdateOneWithoutSupportTicketsNestedInput
-  messages?: Prisma.SupportMessageUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateInput = {
@@ -556,8 +556,8 @@ export type SupportTicketCreateWithoutCreatedByUserInput = {
   priority?: $Enums.SimpleSupportPriority
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym?: Prisma.GymCreateNestedOneWithoutSupportTicketsInput
   messages?: Prisma.SupportMessageCreateNestedManyWithoutTicketInput
+  gym?: Prisma.GymCreateNestedOneWithoutSupportTicketsInput
 }
 
 export type SupportTicketUncheckedCreateWithoutCreatedByUserInput = {
@@ -624,8 +624,8 @@ export type SupportTicketCreateWithoutGymInput = {
   priority?: $Enums.SimpleSupportPriority
   createdAt?: Date | string
   updatedAt?: Date | string
-  createdByUser: Prisma.UserCreateNestedOneWithoutSupportTicketsCreatedInput
   messages?: Prisma.SupportMessageCreateNestedManyWithoutTicketInput
+  createdByUser: Prisma.UserCreateNestedOneWithoutSupportTicketsCreatedInput
 }
 
 export type SupportTicketUncheckedCreateWithoutGymInput = {
@@ -756,8 +756,8 @@ export type SupportTicketUpdateWithoutCreatedByUserInput = {
   priority?: Prisma.EnumSimpleSupportPriorityFieldUpdateOperationsInput | $Enums.SimpleSupportPriority
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneWithoutSupportTicketsNestedInput
   messages?: Prisma.SupportMessageUpdateManyWithoutTicketNestedInput
+  gym?: Prisma.GymUpdateOneWithoutSupportTicketsNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutCreatedByUserInput = {
@@ -806,8 +806,8 @@ export type SupportTicketUpdateWithoutGymInput = {
   priority?: Prisma.EnumSimpleSupportPriorityFieldUpdateOperationsInput | $Enums.SimpleSupportPriority
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdByUser?: Prisma.UserUpdateOneRequiredWithoutSupportTicketsCreatedNestedInput
   messages?: Prisma.SupportMessageUpdateManyWithoutTicketNestedInput
+  createdByUser?: Prisma.UserUpdateOneRequiredWithoutSupportTicketsCreatedNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutGymInput = {
@@ -877,9 +877,9 @@ export type SupportTicketSelect<ExtArgs extends runtime.Types.Extensions.Interna
   gymId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  messages?: boolean | Prisma.SupportTicket$messagesArgs<ExtArgs>
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.SupportTicket$gymArgs<ExtArgs>
-  messages?: boolean | Prisma.SupportTicket$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.SupportTicketCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicket"]>
 
@@ -928,9 +928,9 @@ export type SupportTicketSelectScalar = {
 
 export type SupportTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketNumber" | "subject" | "description" | "status" | "priority" | "createdByUserId" | "gymId" | "createdAt" | "updatedAt", ExtArgs["result"]["supportTicket"]>
 export type SupportTicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  messages?: boolean | Prisma.SupportTicket$messagesArgs<ExtArgs>
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.SupportTicket$gymArgs<ExtArgs>
-  messages?: boolean | Prisma.SupportTicket$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.SupportTicketCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SupportTicketIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -945,9 +945,9 @@ export type SupportTicketIncludeUpdateManyAndReturn<ExtArgs extends runtime.Type
 export type $SupportTicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SupportTicket"
   objects: {
+    messages: Prisma.$SupportMessagePayload<ExtArgs>[]
     createdByUser: Prisma.$UserPayload<ExtArgs>
     gym: Prisma.$GymPayload<ExtArgs> | null
-    messages: Prisma.$SupportMessagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1354,9 +1354,9 @@ readonly fields: SupportTicketFieldRefs;
  */
 export interface Prisma__SupportTicketClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  messages<T extends Prisma.SupportTicket$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdByUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   gym<T extends Prisma.SupportTicket$gymArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$gymArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  messages<T extends Prisma.SupportTicket$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1792,25 +1792,6 @@ export type SupportTicketDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
- * SupportTicket.gym
- */
-export type SupportTicket$gymArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Gym
-   */
-  select?: Prisma.GymSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Gym
-   */
-  omit?: Prisma.GymOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.GymInclude<ExtArgs> | null
-  where?: Prisma.GymWhereInput
-}
-
-/**
  * SupportTicket.messages
  */
 export type SupportTicket$messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1832,6 +1813,25 @@ export type SupportTicket$messagesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.SupportMessageScalarFieldEnum | Prisma.SupportMessageScalarFieldEnum[]
+}
+
+/**
+ * SupportTicket.gym
+ */
+export type SupportTicket$gymArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Gym
+   */
+  select?: Prisma.GymSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Gym
+   */
+  omit?: Prisma.GymOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GymInclude<ExtArgs> | null
+  where?: Prisma.GymWhereInput
 }
 
 /**

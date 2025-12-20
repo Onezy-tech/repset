@@ -243,17 +243,15 @@ export default function GymInvites({ gymId }: GymInvitesProps) {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className={`rounded-2xl border border-gray-800/50 bg-gray-900/50 ${cardPad} backdrop-blur-xl ${
-          compact ? "overflow-hidden" : ""
-        }`}
+        className={`rounded-2xl border border-gray-800/50 bg-gray-900/50 ${cardPad} backdrop-blur-xl ${compact ? "overflow-hidden" : ""
+          }`}
       >
         {/* Header */}
         <div
-          className={`mb-4 flex ${
-            compact
-              ? "gap-3 justify-between"
-              : "lg:flex-row lg:items-center gap-4"
-          }`}
+          className={`mb-4 flex ${compact
+            ? "gap-3 justify-between"
+            : "lg:flex-row lg:items-center gap-4"
+            }`}
         >
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500/20">
@@ -282,9 +280,8 @@ export default function GymInvites({ gymId }: GymInvitesProps) {
 
         {/* Search & Filters */}
         <div
-          className={`mb-4 ${
-            compact ? "space-y-2" : "flex flex-col sm:flex-row gap-3"
-          }`}
+          className={`mb-4 ${compact ? "space-y-2" : "flex flex-col sm:flex-row gap-3"
+            }`}
         >
           <div className="relative flex-1">
             <i className="ri-search-line pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -316,69 +313,65 @@ export default function GymInvites({ gymId }: GymInvitesProps) {
               <option value="expired">Expired</option>
               <option value="declined">Declined</option>
             </select>
+            {/* Stats */}
+            <div
+              className="flex"
+            >
+              {[
+                {
+                  label: "Pending",
+                  val: stats.pending,
+                  icon: "ri-time-line",
+                  bg: "bg-yellow-500/20",
+                  color: "text-yellow-400",
+                },
+                {
+                  label: "Accepted",
+                  val: stats.accepted,
+                  icon: "ri-check-line",
+                  bg: "bg-green-500/20",
+                  color: "text-green-400",
+                },
+                {
+                  label: "Expired",
+                  val: stats.expired,
+                  icon: "ri-close-line",
+                  bg: "bg-red-500/20",
+                  color: "text-red-400",
+                },
+                {
+                  label: "Members",
+                  val: stats.members,
+                  icon: "ri-user-add-line",
+                  bg: "bg-blue-500/20",
+                  color: "text-blue-400",
+                },
+                {
+                  label: "Staff",
+                  val: stats.staff,
+                  icon: "ri-user-star-line",
+                  bg: "bg-purple-500/20",
+                  color: "text-purple-400",
+                },
+              ].map((s) => (
+                <div key={s.label} className="rounded-xl bg-gray-800/30 p-3">
+                  <div className="flex items-center gap-2">
+                    <div
+                      className={`flex h-7 w-7 items-center justify-center rounded-lg ${s.bg}`}
+                    >
+                      <i className={`${s.icon} ${s.color} text-xs`} />
+                    </div>
+                    <div className="min-w-0 flex items-center gap-3">
+                      <div className="text-white font-bold text-sm">{s.val}</div>
+                      <div className="text-xs text-gray-400">{s.label}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Stats */}
-        <div
-          className={`mb-5 grid ${
-            compact
-              ? "grid-cols-2"
-              : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
-          } gap-3`}
-        >
-          {[
-            {
-              label: "Pending",
-              val: stats.pending,
-              icon: "ri-time-line",
-              bg: "bg-yellow-500/20",
-              color: "text-yellow-400",
-            },
-            {
-              label: "Accepted",
-              val: stats.accepted,
-              icon: "ri-check-line",
-              bg: "bg-green-500/20",
-              color: "text-green-400",
-            },
-            {
-              label: "Expired",
-              val: stats.expired,
-              icon: "ri-close-line",
-              bg: "bg-red-500/20",
-              color: "text-red-400",
-            },
-            {
-              label: "Members",
-              val: stats.members,
-              icon: "ri-user-add-line",
-              bg: "bg-blue-500/20",
-              color: "text-blue-400",
-            },
-            {
-              label: "Staff",
-              val: stats.staff,
-              icon: "ri-user-star-line",
-              bg: "bg-purple-500/20",
-              color: "text-purple-400",
-            },
-          ].map((s) => (
-            <div key={s.label} className="rounded-xl bg-gray-800/30 p-3">
-              <div className="flex items-center gap-2">
-                <div
-                  className={`flex h-7 w-7 items-center justify-center rounded-lg ${s.bg}`}
-                >
-                  <i className={`${s.icon} ${s.color} text-xs`} />
-                </div>
-                <div className="min-w-0 flex items-center gap-3">
-                  <div className="text-white font-bold text-sm">{s.val}</div>
-                  <div className="text-xs text-gray-400">{s.label}</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
 
         {/* Select All */}
         {filteredInvites.length > 0 && (
@@ -400,9 +393,8 @@ export default function GymInvites({ gymId }: GymInvitesProps) {
 
         {/* List */}
         <div
-          className={`${listGap} ${
-            compact ? "max-h-[44vh] overflow-y-auto pr-1" : ""
-          }`}
+          className={`${listGap} ${compact ? "max-h-[44vh] overflow-y-auto pr-1" : ""
+            }`}
         >
           {filteredInvites.length === 0 ? (
             <div className="py-10 text-center">
@@ -489,16 +481,15 @@ export default function GymInvites({ gymId }: GymInvitesProps) {
                         Invited{" "}
                         {formatDate(invite.createdAt || invite.invitedAt)} •{" "}
                         {status === "pending"
-                          ? `Expires ${
-                              invite.expiresAt
-                                ? formatDate(invite.expiresAt)
-                                : "N/A"
-                            }`
+                          ? `Expires ${invite.expiresAt
+                            ? formatDate(invite.expiresAt)
+                            : "N/A"
+                          }`
                           : invite.expiresAt
-                          ? isExpired(invite.expiresAt)
-                            ? "Expired"
-                            : `Expired ${formatDate(invite.expiresAt)}`
-                          : "N/A"}
+                            ? isExpired(invite.expiresAt)
+                              ? "Expired"
+                              : `Expired ${formatDate(invite.expiresAt)}`
+                            : "N/A"}
                       </div>
 
                       <div className="flex flex-wrap gap-2">
