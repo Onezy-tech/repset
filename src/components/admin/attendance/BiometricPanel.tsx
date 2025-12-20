@@ -56,7 +56,7 @@ export default function BiometricPanel({ gymId, gymName }: BiometricPanelProps) 
             auth: {
                 gymId: gymId,
                 type: "ADMIN",
-                secret: process.env.NEXT_PUBLIC_SOCKET_SECRET,
+                secret: process.env.SOCKET_SECRET,
             },
             reconnectionAttempts: 5,
         });
