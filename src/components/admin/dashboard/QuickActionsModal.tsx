@@ -1,6 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import BiometricEnrollmentModal from "./modals/BiometricEnrollmentModal";
 import CreatePlanModal from "./modals/CreatePlanModal";
 import InviteMemberModal from "./modals/InviteMemberModal";
 import InviteStaffModal from "./modals/InviteStaffModal";
@@ -21,6 +22,7 @@ export default function QuickActionsModal({
   const [showInviteStaff, setShowInviteStaff] = useState(false);
   const [showCreatePlan, setShowCreatePlan] = useState(false);
   const [showWhatsAppMessage, setShowWhatsAppMessage] = useState(false);
+  const [showBiometricEnrollment, setShowBiometricEnrollment] = useState(false);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
 
   // Handle keyboard navigation and body scroll
@@ -59,8 +61,9 @@ export default function QuickActionsModal({
         !showKeyboardShortcuts
       ) {
         const actionIndex = parseInt(event.key) - 1;
-        if (actionIndex < quickActions.length && quickActions[actionIndex]) {
-          handleActionClick(quickActions[actionIndex].id);
+        const action = quickActions[actionIndex];
+        if (action && actionIndex < quickActions.length) {
+          handleActionClick(action.id);
         }
       }
     };
@@ -93,6 +96,14 @@ export default function QuickActionsModal({
       description: "Quick form for new gym membership plan",
       color: "purple",
       category: "Business",
+    },
+    {
+      id: "biometric-enrollment",
+      icon: "ri-fingerprint-line",
+      title: "Fingerprint Enrollment",
+      description: "Enroll members and staff for biometric access",
+      color: "indigo",
+      category: "Access Control",
     },
     {
       id: "whatsapp-message",
@@ -145,6 +156,9 @@ export default function QuickActionsModal({
       onClose(); // Close quick actions modal
     } else if (actionId === "create-plan") {
       setShowCreatePlan(true);
+      onClose(); // Close quick actions modal
+    } else if (actionId === "biometric-enrollment") {
+      setShowBiometricEnrollment(true);
       onClose(); // Close quick actions modal
     } else if (actionId === "whatsapp-message") {
       setShowWhatsAppMessage(true);
@@ -333,6 +347,13 @@ export default function QuickActionsModal({
         onClose={() => setShowCreatePlan(false)}
       />
 
+      {/* Biometric Enrollment Modal */}
+      <BiometricEnrollmentModal
+        isOpen={showBiometricEnrollment}
+        onClose={() => setShowBiometricEnrollment(false)}
+        gymId={gymId}
+      />
+
       {/* WhatsApp Message Modal */}
       <WhatsAppMessageModal
         isOpen={showWhatsAppMessage}
@@ -461,8 +482,9 @@ export default function QuickActionsModal({
                         { key: "1", description: "Invite Member" },
                         { key: "2", description: "Invite Staff" },
                         { key: "3", description: "Create Plan" },
-                        { key: "4", description: "WhatsApp Message" },
-                        { key: "5", description: "Send Notification" },
+                        { key: "4", description: "Fingerprint Enrollment" },
+                        { key: "5", description: "WhatsApp Message" },
+                        { key: "6", description: "Send Notification" },
                       ].map((shortcut, index) => (
                         <div
                           key={index}

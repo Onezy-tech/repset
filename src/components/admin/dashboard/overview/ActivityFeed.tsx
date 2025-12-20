@@ -7,7 +7,7 @@ import ActivityFeedSkeleton from './ActivityFeedSkeleton';
 
 interface ActivityItem {
   id: string;
-  type: 'member_join' | 'payment' | 'class_booking' | 'staff_action' | 'maintenance' | 'milestone';
+  type: 'member_join' | 'payment' | 'class_booking' | 'staff_action' | 'maintenance' | 'milestone' | 'bridge_unlock' | 'bridge_enrollment' | 'bridge_scan';
   title: string;
   description: string;
   timestamp: Date;
@@ -104,6 +104,18 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
       milestone: {
         icon: 'ri-trophy-line',
         color: 'gold'
+      },
+      bridge_unlock: {
+        icon: 'ri-lock-unlock-line',
+        color: 'red'
+      },
+      bridge_enrollment: {
+        icon: 'ri-fingerprint-line',
+        color: 'indigo'
+      },
+      bridge_scan: {
+        icon: 'ri-scan-line',
+        color: 'pink'
       }
     };
     return configs[type as keyof typeof configs] || { icon: 'ri-information-line', color: 'blue' };
