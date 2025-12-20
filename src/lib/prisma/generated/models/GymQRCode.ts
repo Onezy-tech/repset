@@ -272,8 +272,8 @@ export type GymQRCodeWhereInput = {
   createdBy?: Prisma.StringFilter<"GymQRCode"> | string
   createdAt?: Prisma.DateTimeFilter<"GymQRCode"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymQRCode"> | Date | string
-  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   memberAttendances?: Prisma.AttendanceListRelationFilter
+  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   staffAttendances?: Prisma.StaffAttendanceListRelationFilter
 }
 
@@ -290,8 +290,8 @@ export type GymQRCodeOrderByWithRelationInput = {
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  gym?: Prisma.GymOrderByWithRelationInput
   memberAttendances?: Prisma.AttendanceOrderByRelationAggregateInput
+  gym?: Prisma.GymOrderByWithRelationInput
   staffAttendances?: Prisma.StaffAttendanceOrderByRelationAggregateInput
 }
 
@@ -311,8 +311,8 @@ export type GymQRCodeWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.StringFilter<"GymQRCode"> | string
   createdAt?: Prisma.DateTimeFilter<"GymQRCode"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymQRCode"> | Date | string
-  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   memberAttendances?: Prisma.AttendanceListRelationFilter
+  gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   staffAttendances?: Prisma.StaffAttendanceListRelationFilter
 }, "id" | "code">
 
@@ -366,8 +366,8 @@ export type GymQRCodeCreateInput = {
   createdBy: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutQrCodesInput
   memberAttendances?: Prisma.AttendanceCreateNestedManyWithoutQrCodeInput
+  gym: Prisma.GymCreateNestedOneWithoutQrCodesInput
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutQrCodeInput
 }
 
@@ -400,8 +400,8 @@ export type GymQRCodeUpdateInput = {
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutQrCodesNestedInput
   memberAttendances?: Prisma.AttendanceUpdateManyWithoutQrCodeNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutQrCodesNestedInput
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutQrCodeNestedInput
 }
 
@@ -620,8 +620,8 @@ export type GymQRCodeCreateWithoutStaffAttendancesInput = {
   createdBy: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutQrCodesInput
   memberAttendances?: Prisma.AttendanceCreateNestedManyWithoutQrCodeInput
+  gym: Prisma.GymCreateNestedOneWithoutQrCodesInput
 }
 
 export type GymQRCodeUncheckedCreateWithoutStaffAttendancesInput = {
@@ -668,8 +668,8 @@ export type GymQRCodeUpdateWithoutStaffAttendancesInput = {
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutQrCodesNestedInput
   memberAttendances?: Prisma.AttendanceUpdateManyWithoutQrCodeNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutQrCodesNestedInput
 }
 
 export type GymQRCodeUncheckedUpdateWithoutStaffAttendancesInput = {
@@ -957,8 +957,8 @@ export type GymQRCodeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   createdBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   memberAttendances?: boolean | Prisma.GymQRCode$memberAttendancesArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   staffAttendances?: boolean | Prisma.GymQRCode$staffAttendancesArgs<ExtArgs>
   _count?: boolean | Prisma.GymQRCodeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gymQRCode"]>
@@ -1012,8 +1012,8 @@ export type GymQRCodeSelectScalar = {
 
 export type GymQRCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gymId" | "code" | "signature" | "name" | "description" | "isActive" | "scanCount" | "lastScannedAt" | "createdBy" | "createdAt" | "updatedAt", ExtArgs["result"]["gymQRCode"]>
 export type GymQRCodeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   memberAttendances?: boolean | Prisma.GymQRCode$memberAttendancesArgs<ExtArgs>
+  gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   staffAttendances?: boolean | Prisma.GymQRCode$staffAttendancesArgs<ExtArgs>
   _count?: boolean | Prisma.GymQRCodeCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1027,8 +1027,8 @@ export type GymQRCodeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 export type $GymQRCodePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "GymQRCode"
   objects: {
-    gym: Prisma.$GymPayload<ExtArgs>
     memberAttendances: Prisma.$AttendancePayload<ExtArgs>[]
+    gym: Prisma.$GymPayload<ExtArgs>
     staffAttendances: Prisma.$StaffAttendancePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1438,8 +1438,8 @@ readonly fields: GymQRCodeFieldRefs;
  */
 export interface Prisma__GymQRCodeClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   memberAttendances<T extends Prisma.GymQRCode$memberAttendancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymQRCode$memberAttendancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   staffAttendances<T extends Prisma.GymQRCode$staffAttendancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymQRCode$staffAttendancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffAttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.

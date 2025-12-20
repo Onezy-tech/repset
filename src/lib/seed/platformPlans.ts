@@ -17,20 +17,33 @@ interface SeedResult {
     errors: string[];
 }
 
+// Cache to prevent repeated checks
+let plansChecked = false;
+let plansExist = false;
+
 /**
  * Check if platform plans exist in the database
  */
 export async function checkPlatformPlansExist(): Promise<boolean> {
+    // Return cached result if already checked
+    if (plansChecked) {
+        return plansExist;
+    }
+
     try {
         // Skip during build time
         if (process.env.NEXT_PHASE === 'phase-production-build') {
+            plansChecked = true;
+            plansExist = true;
             return true; // Assume plans exist during build
         }
 
         const count = await prisma.platformPlan.count({
             where: { status: "ACTIVE" }
         });
-        return count >= PRICING_PLANS.length;
+        plansExist = count >= PRICING_PLANS.length;
+        plansChecked = true;
+        return plansExist;
     } catch (error) {
         // Log only if not a connection error during build
         const errorMessage = error instanceof Error ? error.message : String(error);

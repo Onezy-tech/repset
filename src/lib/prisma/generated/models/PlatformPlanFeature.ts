@@ -202,8 +202,8 @@ export type PlatformPlanFeatureWhereInput = {
   limitations?: Prisma.JsonNullableFilter<"PlatformPlanFeature">
   createdAt?: Prisma.DateTimeFilter<"PlatformPlanFeature"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformPlanFeature"> | Date | string
-  plan?: Prisma.XOR<Prisma.PlatformPlanScalarRelationFilter, Prisma.PlatformPlanWhereInput>
   feature?: Prisma.XOR<Prisma.FeatureDefinitionScalarRelationFilter, Prisma.FeatureDefinitionWhereInput>
+  plan?: Prisma.XOR<Prisma.PlatformPlanScalarRelationFilter, Prisma.PlatformPlanWhereInput>
 }
 
 export type PlatformPlanFeatureOrderByWithRelationInput = {
@@ -215,8 +215,8 @@ export type PlatformPlanFeatureOrderByWithRelationInput = {
   limitations?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  plan?: Prisma.PlatformPlanOrderByWithRelationInput
   feature?: Prisma.FeatureDefinitionOrderByWithRelationInput
+  plan?: Prisma.PlatformPlanOrderByWithRelationInput
 }
 
 export type PlatformPlanFeatureWhereUniqueInput = Prisma.AtLeast<{
@@ -232,8 +232,8 @@ export type PlatformPlanFeatureWhereUniqueInput = Prisma.AtLeast<{
   limitations?: Prisma.JsonNullableFilter<"PlatformPlanFeature">
   createdAt?: Prisma.DateTimeFilter<"PlatformPlanFeature"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformPlanFeature"> | Date | string
-  plan?: Prisma.XOR<Prisma.PlatformPlanScalarRelationFilter, Prisma.PlatformPlanWhereInput>
   feature?: Prisma.XOR<Prisma.FeatureDefinitionScalarRelationFilter, Prisma.FeatureDefinitionWhereInput>
+  plan?: Prisma.XOR<Prisma.PlatformPlanScalarRelationFilter, Prisma.PlatformPlanWhereInput>
 }, "id" | "planId_featureId">
 
 export type PlatformPlanFeatureOrderByWithAggregationInput = {
@@ -271,8 +271,8 @@ export type PlatformPlanFeatureCreateInput = {
   limitations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
-  plan: Prisma.PlatformPlanCreateNestedOneWithoutPlatformPlanFeaturesInput
   feature: Prisma.FeatureDefinitionCreateNestedOneWithoutPlatformPlanFeaturesInput
+  plan: Prisma.PlatformPlanCreateNestedOneWithoutPlatformPlanFeaturesInput
 }
 
 export type PlatformPlanFeatureUncheckedCreateInput = {
@@ -293,8 +293,8 @@ export type PlatformPlanFeatureUpdateInput = {
   limitations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutPlatformPlanFeaturesNestedInput
   feature?: Prisma.FeatureDefinitionUpdateOneRequiredWithoutPlatformPlanFeaturesNestedInput
+  plan?: Prisma.PlatformPlanUpdateOneRequiredWithoutPlatformPlanFeaturesNestedInput
 }
 
 export type PlatformPlanFeatureUncheckedUpdateInput = {
@@ -670,8 +670,8 @@ export type PlatformPlanFeatureSelect<ExtArgs extends runtime.Types.Extensions.I
   limitations?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   feature?: boolean | Prisma.FeatureDefinitionDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformPlanFeature"]>
 
 export type PlatformPlanFeatureSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -683,8 +683,8 @@ export type PlatformPlanFeatureSelectCreateManyAndReturn<ExtArgs extends runtime
   limitations?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   feature?: boolean | Prisma.FeatureDefinitionDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformPlanFeature"]>
 
 export type PlatformPlanFeatureSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -696,8 +696,8 @@ export type PlatformPlanFeatureSelectUpdateManyAndReturn<ExtArgs extends runtime
   limitations?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   feature?: boolean | Prisma.FeatureDefinitionDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformPlanFeature"]>
 
 export type PlatformPlanFeatureSelectScalar = {
@@ -713,23 +713,23 @@ export type PlatformPlanFeatureSelectScalar = {
 
 export type PlatformPlanFeatureOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "featureId" | "isEnabled" | "permissionLevel" | "limitations" | "createdAt" | "updatedAt", ExtArgs["result"]["platformPlanFeature"]>
 export type PlatformPlanFeatureInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   feature?: boolean | Prisma.FeatureDefinitionDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }
 export type PlatformPlanFeatureIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   feature?: boolean | Prisma.FeatureDefinitionDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }
 export type PlatformPlanFeatureIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
   feature?: boolean | Prisma.FeatureDefinitionDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.PlatformPlanDefaultArgs<ExtArgs>
 }
 
 export type $PlatformPlanFeaturePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PlatformPlanFeature"
   objects: {
-    plan: Prisma.$PlatformPlanPayload<ExtArgs>
     feature: Prisma.$FeatureDefinitionPayload<ExtArgs>
+    plan: Prisma.$PlatformPlanPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1134,8 +1134,8 @@ readonly fields: PlatformPlanFeatureFieldRefs;
  */
 export interface Prisma__PlatformPlanFeatureClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  plan<T extends Prisma.PlatformPlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformPlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlatformPlanClient<runtime.Types.Result.GetResult<Prisma.$PlatformPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   feature<T extends Prisma.FeatureDefinitionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FeatureDefinitionDefaultArgs<ExtArgs>>): Prisma.Prisma__FeatureDefinitionClient<runtime.Types.Result.GetResult<Prisma.$FeatureDefinitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  plan<T extends Prisma.PlatformPlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformPlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlatformPlanClient<runtime.Types.Result.GetResult<Prisma.$PlatformPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

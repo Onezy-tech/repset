@@ -388,12 +388,12 @@ export type StaffInviteWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"StaffInvite"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StaffInvite"> | Date | string
   adminProfileId?: Prisma.StringNullableFilter<"StaffInvite"> | string | null
+  AdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
+  createdStaffProfile?: Prisma.XOR<Prisma.StaffProfileNullableScalarRelationFilter, Prisma.StaffProfileWhereInput> | null
+  createdUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   invitedByAdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  createdUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  createdStaffProfile?: Prisma.XOR<Prisma.StaffProfileNullableScalarRelationFilter, Prisma.StaffProfileWhereInput> | null
   staffProfiles?: Prisma.StaffProfileListRelationFilter
-  AdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
 }
 
 export type StaffInviteOrderByWithRelationInput = {
@@ -424,12 +424,12 @@ export type StaffInviteOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   adminProfileId?: Prisma.SortOrderInput | Prisma.SortOrder
+  AdminProfile?: Prisma.AdminProfileOrderByWithRelationInput
+  createdStaffProfile?: Prisma.StaffProfileOrderByWithRelationInput
+  createdUser?: Prisma.UserOrderByWithRelationInput
   gym?: Prisma.GymOrderByWithRelationInput
   invitedByAdminProfile?: Prisma.AdminProfileOrderByWithRelationInput
-  createdUser?: Prisma.UserOrderByWithRelationInput
-  createdStaffProfile?: Prisma.StaffProfileOrderByWithRelationInput
   staffProfiles?: Prisma.StaffProfileOrderByRelationAggregateInput
-  AdminProfile?: Prisma.AdminProfileOrderByWithRelationInput
 }
 
 export type StaffInviteWhereUniqueInput = Prisma.AtLeast<{
@@ -464,12 +464,12 @@ export type StaffInviteWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"StaffInvite"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StaffInvite"> | Date | string
   adminProfileId?: Prisma.StringNullableFilter<"StaffInvite"> | string | null
+  AdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
+  createdStaffProfile?: Prisma.XOR<Prisma.StaffProfileNullableScalarRelationFilter, Prisma.StaffProfileWhereInput> | null
+  createdUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   invitedByAdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  createdUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  createdStaffProfile?: Prisma.XOR<Prisma.StaffProfileNullableScalarRelationFilter, Prisma.StaffProfileWhereInput> | null
   staffProfiles?: Prisma.StaffProfileListRelationFilter
-  AdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
 }, "id" | "gymId_email">
 
 export type StaffInviteOrderByWithAggregationInput = {
@@ -563,12 +563,12 @@ export type StaffInviteCreateInput = {
   lastEmailError?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
+  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
   gym: Prisma.GymCreateNestedOneWithoutStaffInviteInput
   invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentStaffInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
-  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
   staffProfiles?: Prisma.StaffProfileCreateNestedManyWithoutStaffInviteInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
 }
 
 export type StaffInviteUncheckedCreateInput = {
@@ -625,12 +625,12 @@ export type StaffInviteUpdateInput = {
   lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
+  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutStaffInviteNestedInput
   invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentStaffInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
-  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
   staffProfiles?: Prisma.StaffProfileUpdateManyWithoutStaffInviteNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
 }
 
 export type StaffInviteUncheckedUpdateInput = {
@@ -907,13 +907,6 @@ export type StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput = {
   deleteMany?: Prisma.StaffInviteScalarWhereInput | Prisma.StaffInviteScalarWhereInput[]
 }
 
-export type StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput = {
-  create?: Prisma.XOR<Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput> | Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput[] | Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput[]
-  connectOrCreate?: Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput | Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput[]
-  createMany?: Prisma.StaffInviteCreateManyInvitedByAdminProfileInputEnvelope
-  connect?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
-}
-
 export type StaffInviteCreateNestedManyWithoutAdminProfileInput = {
   create?: Prisma.XOR<Prisma.StaffInviteCreateWithoutAdminProfileInput, Prisma.StaffInviteUncheckedCreateWithoutAdminProfileInput> | Prisma.StaffInviteCreateWithoutAdminProfileInput[] | Prisma.StaffInviteUncheckedCreateWithoutAdminProfileInput[]
   connectOrCreate?: Prisma.StaffInviteCreateOrConnectWithoutAdminProfileInput | Prisma.StaffInviteCreateOrConnectWithoutAdminProfileInput[]
@@ -921,7 +914,7 @@ export type StaffInviteCreateNestedManyWithoutAdminProfileInput = {
   connect?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
 }
 
-export type StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput = {
+export type StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput = {
   create?: Prisma.XOR<Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput> | Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput[] | Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput[]
   connectOrCreate?: Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput | Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput[]
   createMany?: Prisma.StaffInviteCreateManyInvitedByAdminProfileInputEnvelope
@@ -935,18 +928,11 @@ export type StaffInviteUncheckedCreateNestedManyWithoutAdminProfileInput = {
   connect?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
 }
 
-export type StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput = {
+export type StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput = {
   create?: Prisma.XOR<Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput> | Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput[] | Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput[]
   connectOrCreate?: Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput | Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput[]
-  upsert?: Prisma.StaffInviteUpsertWithWhereUniqueWithoutInvitedByAdminProfileInput | Prisma.StaffInviteUpsertWithWhereUniqueWithoutInvitedByAdminProfileInput[]
   createMany?: Prisma.StaffInviteCreateManyInvitedByAdminProfileInputEnvelope
-  set?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
-  disconnect?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
-  delete?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
   connect?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
-  update?: Prisma.StaffInviteUpdateWithWhereUniqueWithoutInvitedByAdminProfileInput | Prisma.StaffInviteUpdateWithWhereUniqueWithoutInvitedByAdminProfileInput[]
-  updateMany?: Prisma.StaffInviteUpdateManyWithWhereWithoutInvitedByAdminProfileInput | Prisma.StaffInviteUpdateManyWithWhereWithoutInvitedByAdminProfileInput[]
-  deleteMany?: Prisma.StaffInviteScalarWhereInput | Prisma.StaffInviteScalarWhereInput[]
 }
 
 export type StaffInviteUpdateManyWithoutAdminProfileNestedInput = {
@@ -963,7 +949,7 @@ export type StaffInviteUpdateManyWithoutAdminProfileNestedInput = {
   deleteMany?: Prisma.StaffInviteScalarWhereInput | Prisma.StaffInviteScalarWhereInput[]
 }
 
-export type StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput = {
+export type StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput = {
   create?: Prisma.XOR<Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput> | Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput[] | Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput[]
   connectOrCreate?: Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput | Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput[]
   upsert?: Prisma.StaffInviteUpsertWithWhereUniqueWithoutInvitedByAdminProfileInput | Prisma.StaffInviteUpsertWithWhereUniqueWithoutInvitedByAdminProfileInput[]
@@ -988,6 +974,20 @@ export type StaffInviteUncheckedUpdateManyWithoutAdminProfileNestedInput = {
   connect?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
   update?: Prisma.StaffInviteUpdateWithWhereUniqueWithoutAdminProfileInput | Prisma.StaffInviteUpdateWithWhereUniqueWithoutAdminProfileInput[]
   updateMany?: Prisma.StaffInviteUpdateManyWithWhereWithoutAdminProfileInput | Prisma.StaffInviteUpdateManyWithWhereWithoutAdminProfileInput[]
+  deleteMany?: Prisma.StaffInviteScalarWhereInput | Prisma.StaffInviteScalarWhereInput[]
+}
+
+export type StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput> | Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput[] | Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput[]
+  connectOrCreate?: Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput | Prisma.StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput[]
+  upsert?: Prisma.StaffInviteUpsertWithWhereUniqueWithoutInvitedByAdminProfileInput | Prisma.StaffInviteUpsertWithWhereUniqueWithoutInvitedByAdminProfileInput[]
+  createMany?: Prisma.StaffInviteCreateManyInvitedByAdminProfileInputEnvelope
+  set?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
+  disconnect?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
+  delete?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
+  connect?: Prisma.StaffInviteWhereUniqueInput | Prisma.StaffInviteWhereUniqueInput[]
+  update?: Prisma.StaffInviteUpdateWithWhereUniqueWithoutInvitedByAdminProfileInput | Prisma.StaffInviteUpdateWithWhereUniqueWithoutInvitedByAdminProfileInput[]
+  updateMany?: Prisma.StaffInviteUpdateManyWithWhereWithoutInvitedByAdminProfileInput | Prisma.StaffInviteUpdateManyWithWhereWithoutInvitedByAdminProfileInput[]
   deleteMany?: Prisma.StaffInviteScalarWhereInput | Prisma.StaffInviteScalarWhereInput[]
 }
 
@@ -1114,11 +1114,11 @@ export type StaffInviteCreateWithoutCreatedUserInput = {
   lastEmailError?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
+  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
   gym: Prisma.GymCreateNestedOneWithoutStaffInviteInput
   invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentStaffInvitesInput
-  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
   staffProfiles?: Prisma.StaffProfileCreateNestedManyWithoutStaffInviteInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
 }
 
 export type StaffInviteUncheckedCreateWithoutCreatedUserInput = {
@@ -1210,76 +1210,6 @@ export type StaffInviteScalarWhereInput = {
   adminProfileId?: Prisma.StringNullableFilter<"StaffInvite"> | string | null
 }
 
-export type StaffInviteCreateWithoutInvitedByAdminProfileInput = {
-  id?: string
-  name: string
-  phone: string
-  email: string
-  role: $Enums.GymRole
-  roleType?: string | null
-  department?: string | null
-  startDate: Date | string
-  salary: number
-  inviteStatus?: $Enums.InviteStatus
-  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  message?: string | null
-  expiresAt?: Date | string | null
-  status?: string
-  emailAttempts?: number | null
-  lastEmailAttemptAt?: Date | string | null
-  emailSentAt?: Date | string | null
-  emailDeliveryStatus?: string | null
-  lastEmailError?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutStaffInviteInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
-  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
-  staffProfiles?: Prisma.StaffProfileCreateNestedManyWithoutStaffInviteInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
-}
-
-export type StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput = {
-  id?: string
-  gymId: string
-  name: string
-  phone: string
-  email: string
-  role: $Enums.GymRole
-  roleType?: string | null
-  department?: string | null
-  startDate: Date | string
-  salary: number
-  inviteStatus?: $Enums.InviteStatus
-  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  message?: string | null
-  expiresAt?: Date | string | null
-  status?: string
-  emailAttempts?: number | null
-  lastEmailAttemptAt?: Date | string | null
-  emailSentAt?: Date | string | null
-  emailDeliveryStatus?: string | null
-  lastEmailError?: string | null
-  createdUserId?: string | null
-  createdStaffProfileId?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  adminProfileId?: string | null
-  staffProfiles?: Prisma.StaffProfileUncheckedCreateNestedManyWithoutStaffInviteInput
-}
-
-export type StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput = {
-  where: Prisma.StaffInviteWhereUniqueInput
-  create: Prisma.XOR<Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput>
-}
-
-export type StaffInviteCreateManyInvitedByAdminProfileInputEnvelope = {
-  data: Prisma.StaffInviteCreateManyInvitedByAdminProfileInput | Prisma.StaffInviteCreateManyInvitedByAdminProfileInput[]
-  skipDuplicates?: boolean
-}
-
 export type StaffInviteCreateWithoutAdminProfileInput = {
   id?: string
   name: string
@@ -1303,10 +1233,10 @@ export type StaffInviteCreateWithoutAdminProfileInput = {
   lastEmailError?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
   gym: Prisma.GymCreateNestedOneWithoutStaffInviteInput
   invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentStaffInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
-  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
   staffProfiles?: Prisma.StaffProfileCreateNestedManyWithoutStaffInviteInput
 }
 
@@ -1350,20 +1280,74 @@ export type StaffInviteCreateManyAdminProfileInputEnvelope = {
   skipDuplicates?: boolean
 }
 
-export type StaffInviteUpsertWithWhereUniqueWithoutInvitedByAdminProfileInput = {
+export type StaffInviteCreateWithoutInvitedByAdminProfileInput = {
+  id?: string
+  name: string
+  phone: string
+  email: string
+  role: $Enums.GymRole
+  roleType?: string | null
+  department?: string | null
+  startDate: Date | string
+  salary: number
+  inviteStatus?: $Enums.InviteStatus
+  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  message?: string | null
+  expiresAt?: Date | string | null
+  status?: string
+  emailAttempts?: number | null
+  lastEmailAttemptAt?: Date | string | null
+  emailSentAt?: Date | string | null
+  emailDeliveryStatus?: string | null
+  lastEmailError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
+  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
+  gym: Prisma.GymCreateNestedOneWithoutStaffInviteInput
+  staffProfiles?: Prisma.StaffProfileCreateNestedManyWithoutStaffInviteInput
+}
+
+export type StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput = {
+  id?: string
+  gymId: string
+  name: string
+  phone: string
+  email: string
+  role: $Enums.GymRole
+  roleType?: string | null
+  department?: string | null
+  startDate: Date | string
+  salary: number
+  inviteStatus?: $Enums.InviteStatus
+  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  message?: string | null
+  expiresAt?: Date | string | null
+  status?: string
+  emailAttempts?: number | null
+  lastEmailAttemptAt?: Date | string | null
+  emailSentAt?: Date | string | null
+  emailDeliveryStatus?: string | null
+  lastEmailError?: string | null
+  createdUserId?: string | null
+  createdStaffProfileId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  adminProfileId?: string | null
+  staffProfiles?: Prisma.StaffProfileUncheckedCreateNestedManyWithoutStaffInviteInput
+}
+
+export type StaffInviteCreateOrConnectWithoutInvitedByAdminProfileInput = {
   where: Prisma.StaffInviteWhereUniqueInput
-  update: Prisma.XOR<Prisma.StaffInviteUpdateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedUpdateWithoutInvitedByAdminProfileInput>
   create: Prisma.XOR<Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput>
 }
 
-export type StaffInviteUpdateWithWhereUniqueWithoutInvitedByAdminProfileInput = {
-  where: Prisma.StaffInviteWhereUniqueInput
-  data: Prisma.XOR<Prisma.StaffInviteUpdateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedUpdateWithoutInvitedByAdminProfileInput>
-}
-
-export type StaffInviteUpdateManyWithWhereWithoutInvitedByAdminProfileInput = {
-  where: Prisma.StaffInviteScalarWhereInput
-  data: Prisma.XOR<Prisma.StaffInviteUpdateManyMutationInput, Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileInput>
+export type StaffInviteCreateManyInvitedByAdminProfileInputEnvelope = {
+  data: Prisma.StaffInviteCreateManyInvitedByAdminProfileInput | Prisma.StaffInviteCreateManyInvitedByAdminProfileInput[]
+  skipDuplicates?: boolean
 }
 
 export type StaffInviteUpsertWithWhereUniqueWithoutAdminProfileInput = {
@@ -1380,6 +1364,22 @@ export type StaffInviteUpdateWithWhereUniqueWithoutAdminProfileInput = {
 export type StaffInviteUpdateManyWithWhereWithoutAdminProfileInput = {
   where: Prisma.StaffInviteScalarWhereInput
   data: Prisma.XOR<Prisma.StaffInviteUpdateManyMutationInput, Prisma.StaffInviteUncheckedUpdateManyWithoutAdminProfileInput>
+}
+
+export type StaffInviteUpsertWithWhereUniqueWithoutInvitedByAdminProfileInput = {
+  where: Prisma.StaffInviteWhereUniqueInput
+  update: Prisma.XOR<Prisma.StaffInviteUpdateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedUpdateWithoutInvitedByAdminProfileInput>
+  create: Prisma.XOR<Prisma.StaffInviteCreateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedCreateWithoutInvitedByAdminProfileInput>
+}
+
+export type StaffInviteUpdateWithWhereUniqueWithoutInvitedByAdminProfileInput = {
+  where: Prisma.StaffInviteWhereUniqueInput
+  data: Prisma.XOR<Prisma.StaffInviteUpdateWithoutInvitedByAdminProfileInput, Prisma.StaffInviteUncheckedUpdateWithoutInvitedByAdminProfileInput>
+}
+
+export type StaffInviteUpdateManyWithWhereWithoutInvitedByAdminProfileInput = {
+  where: Prisma.StaffInviteScalarWhereInput
+  data: Prisma.XOR<Prisma.StaffInviteUpdateManyMutationInput, Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileInput>
 }
 
 export type StaffInviteCreateWithoutCreatedStaffProfileInput = {
@@ -1405,11 +1405,11 @@ export type StaffInviteCreateWithoutCreatedStaffProfileInput = {
   lastEmailError?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
   gym: Prisma.GymCreateNestedOneWithoutStaffInviteInput
   invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentStaffInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
   staffProfiles?: Prisma.StaffProfileCreateNestedManyWithoutStaffInviteInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
 }
 
 export type StaffInviteUncheckedCreateWithoutCreatedStaffProfileInput = {
@@ -1475,11 +1475,11 @@ export type StaffInviteCreateWithoutStaffProfilesInput = {
   lastEmailError?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
+  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
   gym: Prisma.GymCreateNestedOneWithoutStaffInviteInput
   invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentStaffInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
-  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
-  AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
 }
 
 export type StaffInviteUncheckedCreateWithoutStaffProfilesInput = {
@@ -1567,11 +1567,11 @@ export type StaffInviteUpdateWithoutStaffProfilesInput = {
   lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
+  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutStaffInviteNestedInput
   invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentStaffInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
-  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
 }
 
 export type StaffInviteUncheckedUpdateWithoutStaffProfilesInput = {
@@ -1627,11 +1627,11 @@ export type StaffInviteCreateWithoutGymInput = {
   lastEmailError?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentStaffInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
-  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
-  staffProfiles?: Prisma.StaffProfileCreateNestedManyWithoutStaffInviteInput
   AdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutStaffInviteInput
+  createdStaffProfile?: Prisma.StaffProfileCreateNestedOneWithoutStaffInviteInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutStaffInviteInput
+  invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentStaffInvitesInput
+  staffProfiles?: Prisma.StaffProfileCreateNestedManyWithoutStaffInviteInput
 }
 
 export type StaffInviteUncheckedCreateWithoutGymInput = {
@@ -1742,11 +1742,11 @@ export type StaffInviteUpdateWithoutCreatedUserInput = {
   lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
+  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutStaffInviteNestedInput
   invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentStaffInvitesNestedInput
-  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
   staffProfiles?: Prisma.StaffProfileUpdateManyWithoutStaffInviteNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
 }
 
 export type StaffInviteUncheckedUpdateWithoutCreatedUserInput = {
@@ -1808,35 +1808,6 @@ export type StaffInviteUncheckedUpdateManyWithoutCreatedUserInput = {
   adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-export type StaffInviteCreateManyInvitedByAdminProfileInput = {
-  id?: string
-  gymId: string
-  name: string
-  phone: string
-  email: string
-  role: $Enums.GymRole
-  roleType?: string | null
-  department?: string | null
-  startDate: Date | string
-  salary: number
-  inviteStatus?: $Enums.InviteStatus
-  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  message?: string | null
-  expiresAt?: Date | string | null
-  status?: string
-  emailAttempts?: number | null
-  lastEmailAttemptAt?: Date | string | null
-  emailSentAt?: Date | string | null
-  emailDeliveryStatus?: string | null
-  lastEmailError?: string | null
-  createdUserId?: string | null
-  createdStaffProfileId?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  adminProfileId?: string | null
-}
-
 export type StaffInviteCreateManyAdminProfileInput = {
   id?: string
   gymId: string
@@ -1866,93 +1837,33 @@ export type StaffInviteCreateManyAdminProfileInput = {
   updatedAt?: Date | string
 }
 
-export type StaffInviteUpdateWithoutInvitedByAdminProfileInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  role?: Prisma.EnumGymRoleFieldUpdateOperationsInput | $Enums.GymRole
-  roleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  salary?: Prisma.FloatFieldUpdateOperationsInput | number
-  inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+export type StaffInviteCreateManyInvitedByAdminProfileInput = {
+  id?: string
+  gymId: string
+  name: string
+  phone: string
+  email: string
+  role: $Enums.GymRole
+  roleType?: string | null
+  department?: string | null
+  startDate: Date | string
+  salary: number
+  inviteStatus?: $Enums.InviteStatus
   enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  emailAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  lastEmailAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  emailDeliveryStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutStaffInviteNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
-  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
-  staffProfiles?: Prisma.StaffProfileUpdateManyWithoutStaffInviteNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
-}
-
-export type StaffInviteUncheckedUpdateWithoutInvitedByAdminProfileInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  gymId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  role?: Prisma.EnumGymRoleFieldUpdateOperationsInput | $Enums.GymRole
-  roleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  salary?: Prisma.FloatFieldUpdateOperationsInput | number
-  inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
-  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  emailAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  lastEmailAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  emailDeliveryStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdStaffProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  staffProfiles?: Prisma.StaffProfileUncheckedUpdateManyWithoutStaffInviteNestedInput
-}
-
-export type StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  gymId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  role?: Prisma.EnumGymRoleFieldUpdateOperationsInput | $Enums.GymRole
-  roleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  salary?: Prisma.FloatFieldUpdateOperationsInput | number
-  inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
-  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  emailAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  lastEmailAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  emailDeliveryStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdStaffProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: string | null
+  expiresAt?: Date | string | null
+  status?: string
+  emailAttempts?: number | null
+  lastEmailAttemptAt?: Date | string | null
+  emailSentAt?: Date | string | null
+  emailDeliveryStatus?: string | null
+  lastEmailError?: string | null
+  createdUserId?: string | null
+  createdStaffProfileId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  adminProfileId?: string | null
 }
 
 export type StaffInviteUpdateWithoutAdminProfileInput = {
@@ -1978,10 +1889,10 @@ export type StaffInviteUpdateWithoutAdminProfileInput = {
   lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutStaffInviteNestedInput
   invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentStaffInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
-  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
   staffProfiles?: Prisma.StaffProfileUpdateManyWithoutStaffInviteNestedInput
 }
 
@@ -2044,6 +1955,95 @@ export type StaffInviteUncheckedUpdateManyWithoutAdminProfileInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type StaffInviteUpdateWithoutInvitedByAdminProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumGymRoleFieldUpdateOperationsInput | $Enums.GymRole
+  roleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  salary?: Prisma.FloatFieldUpdateOperationsInput | number
+  inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  emailAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastEmailAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailDeliveryStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
+  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutStaffInviteNestedInput
+  staffProfiles?: Prisma.StaffProfileUpdateManyWithoutStaffInviteNestedInput
+}
+
+export type StaffInviteUncheckedUpdateWithoutInvitedByAdminProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  gymId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumGymRoleFieldUpdateOperationsInput | $Enums.GymRole
+  roleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  salary?: Prisma.FloatFieldUpdateOperationsInput | number
+  inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  emailAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastEmailAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailDeliveryStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdStaffProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffProfiles?: Prisma.StaffProfileUncheckedUpdateManyWithoutStaffInviteNestedInput
+}
+
+export type StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  gymId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumGymRoleFieldUpdateOperationsInput | $Enums.GymRole
+  roleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  salary?: Prisma.FloatFieldUpdateOperationsInput | number
+  inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  enhancedEmploymentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  employmentDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  emailAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastEmailAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailDeliveryStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdStaffProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  adminProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type StaffInviteCreateManyCreatedStaffProfileInput = {
   id?: string
   gymId: string
@@ -2096,11 +2096,11 @@ export type StaffInviteUpdateWithoutCreatedStaffProfileInput = {
   lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutStaffInviteNestedInput
   invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentStaffInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
   staffProfiles?: Prisma.StaffProfileUpdateManyWithoutStaffInviteNestedInput
-  AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
 }
 
 export type StaffInviteUncheckedUpdateWithoutCreatedStaffProfileInput = {
@@ -2214,11 +2214,11 @@ export type StaffInviteUpdateWithoutGymInput = {
   lastEmailError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentStaffInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
-  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
-  staffProfiles?: Prisma.StaffProfileUpdateManyWithoutStaffInviteNestedInput
   AdminProfile?: Prisma.AdminProfileUpdateOneWithoutStaffInviteNestedInput
+  createdStaffProfile?: Prisma.StaffProfileUpdateOneWithoutStaffInviteNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutStaffInviteNestedInput
+  invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentStaffInvitesNestedInput
+  staffProfiles?: Prisma.StaffProfileUpdateManyWithoutStaffInviteNestedInput
 }
 
 export type StaffInviteUncheckedUpdateWithoutGymInput = {
@@ -2339,12 +2339,12 @@ export type StaffInviteSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   createdAt?: boolean
   updatedAt?: boolean
   adminProfileId?: boolean
+  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
+  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
+  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.StaffInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
-  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
   staffProfiles?: boolean | Prisma.StaffInvite$staffProfilesArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
   _count?: boolean | Prisma.StaffInviteCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffInvite"]>
 
@@ -2376,11 +2376,11 @@ export type StaffInviteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   updatedAt?: boolean
   adminProfileId?: boolean
+  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
+  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
+  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.StaffInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
-  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
 }, ExtArgs["result"]["staffInvite"]>
 
 export type StaffInviteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2411,11 +2411,11 @@ export type StaffInviteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   updatedAt?: boolean
   adminProfileId?: boolean
+  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
+  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
+  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.StaffInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
-  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
 }, ExtArgs["result"]["staffInvite"]>
 
 export type StaffInviteSelectScalar = {
@@ -2450,38 +2450,38 @@ export type StaffInviteSelectScalar = {
 
 export type StaffInviteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gymId" | "name" | "phone" | "email" | "role" | "roleType" | "department" | "startDate" | "salary" | "inviteStatus" | "invitedByAdminProfileId" | "enhancedEmploymentDetails" | "employmentDetails" | "message" | "expiresAt" | "status" | "emailAttempts" | "lastEmailAttemptAt" | "emailSentAt" | "emailDeliveryStatus" | "lastEmailError" | "createdUserId" | "createdStaffProfileId" | "createdAt" | "updatedAt" | "adminProfileId", ExtArgs["result"]["staffInvite"]>
 export type StaffInviteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
+  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
+  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.StaffInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
-  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
   staffProfiles?: boolean | Prisma.StaffInvite$staffProfilesArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
   _count?: boolean | Prisma.StaffInviteCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StaffInviteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
+  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
+  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.StaffInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
-  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
 }
 export type StaffInviteIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
+  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
+  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.StaffInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.StaffInvite$createdUserArgs<ExtArgs>
-  createdStaffProfile?: boolean | Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>
-  AdminProfile?: boolean | Prisma.StaffInvite$AdminProfileArgs<ExtArgs>
 }
 
 export type $StaffInvitePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "StaffInvite"
   objects: {
+    AdminProfile: Prisma.$AdminProfilePayload<ExtArgs> | null
+    createdStaffProfile: Prisma.$StaffProfilePayload<ExtArgs> | null
+    createdUser: Prisma.$UserPayload<ExtArgs> | null
     gym: Prisma.$GymPayload<ExtArgs>
     invitedByAdminProfile: Prisma.$AdminProfilePayload<ExtArgs> | null
-    createdUser: Prisma.$UserPayload<ExtArgs> | null
-    createdStaffProfile: Prisma.$StaffProfilePayload<ExtArgs> | null
     staffProfiles: Prisma.$StaffProfilePayload<ExtArgs>[]
-    AdminProfile: Prisma.$AdminProfilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2905,12 +2905,12 @@ readonly fields: StaffInviteFieldRefs;
  */
 export interface Prisma__StaffInviteClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  AdminProfile<T extends Prisma.StaffInvite$AdminProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffInvite$AdminProfileArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdStaffProfile<T extends Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>>): Prisma.Prisma__StaffProfileClient<runtime.Types.Result.GetResult<Prisma.$StaffProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdUser<T extends Prisma.StaffInvite$createdUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffInvite$createdUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   invitedByAdminProfile<T extends Prisma.StaffInvite$invitedByAdminProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffInvite$invitedByAdminProfileArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  createdUser<T extends Prisma.StaffInvite$createdUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffInvite$createdUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  createdStaffProfile<T extends Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffInvite$createdStaffProfileArgs<ExtArgs>>): Prisma.Prisma__StaffProfileClient<runtime.Types.Result.GetResult<Prisma.$StaffProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   staffProfiles<T extends Prisma.StaffInvite$staffProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffInvite$staffProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  AdminProfile<T extends Prisma.StaffInvite$AdminProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StaffInvite$AdminProfileArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3363,9 +3363,9 @@ export type StaffInviteDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
- * StaffInvite.invitedByAdminProfile
+ * StaffInvite.AdminProfile
  */
-export type StaffInvite$invitedByAdminProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type StaffInvite$AdminProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the AdminProfile
    */
@@ -3379,6 +3379,25 @@ export type StaffInvite$invitedByAdminProfileArgs<ExtArgs extends runtime.Types.
    */
   include?: Prisma.AdminProfileInclude<ExtArgs> | null
   where?: Prisma.AdminProfileWhereInput
+}
+
+/**
+ * StaffInvite.createdStaffProfile
+ */
+export type StaffInvite$createdStaffProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StaffProfile
+   */
+  select?: Prisma.StaffProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StaffProfile
+   */
+  omit?: Prisma.StaffProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffProfileInclude<ExtArgs> | null
+  where?: Prisma.StaffProfileWhereInput
 }
 
 /**
@@ -3401,22 +3420,22 @@ export type StaffInvite$createdUserArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
- * StaffInvite.createdStaffProfile
+ * StaffInvite.invitedByAdminProfile
  */
-export type StaffInvite$createdStaffProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type StaffInvite$invitedByAdminProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the StaffProfile
+   * Select specific fields to fetch from the AdminProfile
    */
-  select?: Prisma.StaffProfileSelect<ExtArgs> | null
+  select?: Prisma.AdminProfileSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the StaffProfile
+   * Omit specific fields from the AdminProfile
    */
-  omit?: Prisma.StaffProfileOmit<ExtArgs> | null
+  omit?: Prisma.AdminProfileOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.StaffProfileInclude<ExtArgs> | null
-  where?: Prisma.StaffProfileWhereInput
+  include?: Prisma.AdminProfileInclude<ExtArgs> | null
+  where?: Prisma.AdminProfileWhereInput
 }
 
 /**
@@ -3441,25 +3460,6 @@ export type StaffInvite$staffProfilesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.StaffProfileScalarFieldEnum | Prisma.StaffProfileScalarFieldEnum[]
-}
-
-/**
- * StaffInvite.AdminProfile
- */
-export type StaffInvite$AdminProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the AdminProfile
-   */
-  select?: Prisma.AdminProfileSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the AdminProfile
-   */
-  omit?: Prisma.AdminProfileOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.AdminProfileInclude<ExtArgs> | null
-  where?: Prisma.AdminProfileWhereInput
 }
 
 /**

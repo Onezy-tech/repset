@@ -266,8 +266,8 @@ export type SecurityAuditLogWhereInput = {
   metadata?: Prisma.JsonNullableFilter<"SecurityAuditLog">
   timestamp?: Prisma.DateTimeFilter<"SecurityAuditLog"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"SecurityAuditLog"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type SecurityAuditLogOrderByWithRelationInput = {
@@ -287,8 +287,8 @@ export type SecurityAuditLogOrderByWithRelationInput = {
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  user?: Prisma.UserOrderByWithRelationInput
   gym?: Prisma.GymOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type SecurityAuditLogWhereUniqueInput = Prisma.AtLeast<{
@@ -311,8 +311,8 @@ export type SecurityAuditLogWhereUniqueInput = Prisma.AtLeast<{
   metadata?: Prisma.JsonNullableFilter<"SecurityAuditLog">
   timestamp?: Prisma.DateTimeFilter<"SecurityAuditLog"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"SecurityAuditLog"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
 
 export type SecurityAuditLogOrderByWithAggregationInput = {
@@ -374,8 +374,8 @@ export type SecurityAuditLogCreateInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   timestamp?: Date | string
   createdAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutSecurityAuditLogInput
   gym?: Prisma.GymCreateNestedOneWithoutSecurityAuditLogInput
+  user: Prisma.UserCreateNestedOneWithoutSecurityAuditLogInput
 }
 
 export type SecurityAuditLogUncheckedCreateInput = {
@@ -412,8 +412,8 @@ export type SecurityAuditLogUpdateInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutSecurityAuditLogNestedInput
   gym?: Prisma.GymUpdateOneWithoutSecurityAuditLogNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutSecurityAuditLogNestedInput
 }
 
 export type SecurityAuditLogUncheckedUpdateInput = {
@@ -956,8 +956,8 @@ export type SecurityAuditLogSelect<ExtArgs extends runtime.Types.Extensions.Inte
   metadata?: boolean
   timestamp?: boolean
   createdAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.SecurityAuditLog$gymArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["securityAuditLog"]>
 
 export type SecurityAuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -977,8 +977,8 @@ export type SecurityAuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   metadata?: boolean
   timestamp?: boolean
   createdAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.SecurityAuditLog$gymArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["securityAuditLog"]>
 
 export type SecurityAuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -998,8 +998,8 @@ export type SecurityAuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   metadata?: boolean
   timestamp?: boolean
   createdAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.SecurityAuditLog$gymArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["securityAuditLog"]>
 
 export type SecurityAuditLogSelectScalar = {
@@ -1023,23 +1023,23 @@ export type SecurityAuditLogSelectScalar = {
 
 export type SecurityAuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "sessionId" | "action" | "resource" | "resourceId" | "gymId" | "result" | "reason" | "ipAddress" | "userAgent" | "requestId" | "severity" | "metadata" | "timestamp" | "createdAt", ExtArgs["result"]["securityAuditLog"]>
 export type SecurityAuditLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.SecurityAuditLog$gymArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type SecurityAuditLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.SecurityAuditLog$gymArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type SecurityAuditLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   gym?: boolean | Prisma.SecurityAuditLog$gymArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $SecurityAuditLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SecurityAuditLog"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs>
     gym: Prisma.$GymPayload<ExtArgs> | null
+    user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1452,8 +1452,8 @@ readonly fields: SecurityAuditLogFieldRefs;
  */
 export interface Prisma__SecurityAuditLogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   gym<T extends Prisma.SecurityAuditLog$gymArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SecurityAuditLog$gymArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

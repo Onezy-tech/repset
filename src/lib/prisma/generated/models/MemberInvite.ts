@@ -262,12 +262,12 @@ export type MemberInviteWhereInput = {
   createdPaymentId?: Prisma.StringNullableFilter<"MemberInvite"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MemberInvite"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MemberInvite"> | Date | string
+  createdMemberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
+  createdPayment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
+  createdSubscription?: Prisma.XOR<Prisma.GymSubscriptionNullableScalarRelationFilter, Prisma.GymSubscriptionWhereInput> | null
+  createdUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   invitedByAdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  createdUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  createdMemberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
-  createdSubscription?: Prisma.XOR<Prisma.GymSubscriptionNullableScalarRelationFilter, Prisma.GymSubscriptionWhereInput> | null
-  createdPayment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
 }
 
 export type MemberInviteOrderByWithRelationInput = {
@@ -286,12 +286,12 @@ export type MemberInviteOrderByWithRelationInput = {
   createdPaymentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  createdMemberProfile?: Prisma.MemberProfileOrderByWithRelationInput
+  createdPayment?: Prisma.PaymentOrderByWithRelationInput
+  createdSubscription?: Prisma.GymSubscriptionOrderByWithRelationInput
+  createdUser?: Prisma.UserOrderByWithRelationInput
   gym?: Prisma.GymOrderByWithRelationInput
   invitedByAdminProfile?: Prisma.AdminProfileOrderByWithRelationInput
-  createdUser?: Prisma.UserOrderByWithRelationInput
-  createdMemberProfile?: Prisma.MemberProfileOrderByWithRelationInput
-  createdSubscription?: Prisma.GymSubscriptionOrderByWithRelationInput
-  createdPayment?: Prisma.PaymentOrderByWithRelationInput
 }
 
 export type MemberInviteWhereUniqueInput = Prisma.AtLeast<{
@@ -314,12 +314,12 @@ export type MemberInviteWhereUniqueInput = Prisma.AtLeast<{
   createdPaymentId?: Prisma.StringNullableFilter<"MemberInvite"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MemberInvite"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MemberInvite"> | Date | string
+  createdMemberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
+  createdPayment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
+  createdSubscription?: Prisma.XOR<Prisma.GymSubscriptionNullableScalarRelationFilter, Prisma.GymSubscriptionWhereInput> | null
+  createdUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   invitedByAdminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
-  createdUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  createdMemberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
-  createdSubscription?: Prisma.XOR<Prisma.GymSubscriptionNullableScalarRelationFilter, Prisma.GymSubscriptionWhereInput> | null
-  createdPayment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
 }, "id" | "gymId_email">
 
 export type MemberInviteOrderByWithAggregationInput = {
@@ -374,12 +374,12 @@ export type MemberInviteCreateInput = {
   inviteStatus?: $Enums.InviteStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdMemberProfile?: Prisma.MemberProfileCreateNestedOneWithoutMemberInvitesInput
+  createdPayment?: Prisma.PaymentCreateNestedOneWithoutMemberInviteInput
+  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
   gym: Prisma.GymCreateNestedOneWithoutMemberInviteInput
   invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
-  createdMemberProfile?: Prisma.MemberProfileCreateNestedOneWithoutMemberInvitesInput
-  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
-  createdPayment?: Prisma.PaymentCreateNestedOneWithoutMemberInviteInput
 }
 
 export type MemberInviteUncheckedCreateInput = {
@@ -410,12 +410,12 @@ export type MemberInviteUpdateInput = {
   inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdMemberProfile?: Prisma.MemberProfileUpdateOneWithoutMemberInvitesNestedInput
+  createdPayment?: Prisma.PaymentUpdateOneWithoutMemberInviteNestedInput
+  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutMemberInviteNestedInput
   invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
-  createdMemberProfile?: Prisma.MemberProfileUpdateOneWithoutMemberInvitesNestedInput
-  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
-  createdPayment?: Prisma.PaymentUpdateOneWithoutMemberInviteNestedInput
 }
 
 export type MemberInviteUncheckedUpdateInput = {
@@ -819,11 +819,11 @@ export type MemberInviteCreateWithoutCreatedUserInput = {
   inviteStatus?: $Enums.InviteStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdMemberProfile?: Prisma.MemberProfileCreateNestedOneWithoutMemberInvitesInput
+  createdPayment?: Prisma.PaymentCreateNestedOneWithoutMemberInviteInput
+  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
   gym: Prisma.GymCreateNestedOneWithoutMemberInviteInput
   invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentInvitesInput
-  createdMemberProfile?: Prisma.MemberProfileCreateNestedOneWithoutMemberInvitesInput
-  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
-  createdPayment?: Prisma.PaymentCreateNestedOneWithoutMemberInviteInput
 }
 
 export type MemberInviteUncheckedCreateWithoutCreatedUserInput = {
@@ -900,11 +900,11 @@ export type MemberInviteCreateWithoutInvitedByAdminProfileInput = {
   inviteStatus?: $Enums.InviteStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutMemberInviteInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
   createdMemberProfile?: Prisma.MemberProfileCreateNestedOneWithoutMemberInvitesInput
-  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
   createdPayment?: Prisma.PaymentCreateNestedOneWithoutMemberInviteInput
+  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
+  gym: Prisma.GymCreateNestedOneWithoutMemberInviteInput
 }
 
 export type MemberInviteUncheckedCreateWithoutInvitedByAdminProfileInput = {
@@ -960,11 +960,11 @@ export type MemberInviteCreateWithoutCreatedMemberProfileInput = {
   inviteStatus?: $Enums.InviteStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdPayment?: Prisma.PaymentCreateNestedOneWithoutMemberInviteInput
+  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
   gym: Prisma.GymCreateNestedOneWithoutMemberInviteInput
   invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
-  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
-  createdPayment?: Prisma.PaymentCreateNestedOneWithoutMemberInviteInput
 }
 
 export type MemberInviteUncheckedCreateWithoutCreatedMemberProfileInput = {
@@ -1020,11 +1020,11 @@ export type MemberInviteCreateWithoutGymInput = {
   inviteStatus?: $Enums.InviteStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
   createdMemberProfile?: Prisma.MemberProfileCreateNestedOneWithoutMemberInvitesInput
-  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
   createdPayment?: Prisma.PaymentCreateNestedOneWithoutMemberInviteInput
+  createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
+  invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentInvitesInput
 }
 
 export type MemberInviteUncheckedCreateWithoutGymInput = {
@@ -1080,11 +1080,11 @@ export type MemberInviteCreateWithoutCreatedSubscriptionInput = {
   inviteStatus?: $Enums.InviteStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutMemberInviteInput
-  invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
   createdMemberProfile?: Prisma.MemberProfileCreateNestedOneWithoutMemberInvitesInput
   createdPayment?: Prisma.PaymentCreateNestedOneWithoutMemberInviteInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
+  gym: Prisma.GymCreateNestedOneWithoutMemberInviteInput
+  invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentInvitesInput
 }
 
 export type MemberInviteUncheckedCreateWithoutCreatedSubscriptionInput = {
@@ -1140,11 +1140,11 @@ export type MemberInviteCreateWithoutCreatedPaymentInput = {
   inviteStatus?: $Enums.InviteStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  gym: Prisma.GymCreateNestedOneWithoutMemberInviteInput
-  invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentInvitesInput
-  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
   createdMemberProfile?: Prisma.MemberProfileCreateNestedOneWithoutMemberInvitesInput
   createdSubscription?: Prisma.GymSubscriptionCreateNestedOneWithoutMemberInvitesInput
+  createdUser?: Prisma.UserCreateNestedOneWithoutMemberInvitesInput
+  gym: Prisma.GymCreateNestedOneWithoutMemberInviteInput
+  invitedByAdminProfile?: Prisma.AdminProfileCreateNestedOneWithoutSentInvitesInput
 }
 
 export type MemberInviteUncheckedCreateWithoutCreatedPaymentInput = {
@@ -1217,11 +1217,11 @@ export type MemberInviteUpdateWithoutCreatedUserInput = {
   inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdMemberProfile?: Prisma.MemberProfileUpdateOneWithoutMemberInvitesNestedInput
+  createdPayment?: Prisma.PaymentUpdateOneWithoutMemberInviteNestedInput
+  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutMemberInviteNestedInput
   invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentInvitesNestedInput
-  createdMemberProfile?: Prisma.MemberProfileUpdateOneWithoutMemberInvitesNestedInput
-  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
-  createdPayment?: Prisma.PaymentUpdateOneWithoutMemberInviteNestedInput
 }
 
 export type MemberInviteUncheckedUpdateWithoutCreatedUserInput = {
@@ -1285,11 +1285,11 @@ export type MemberInviteUpdateWithoutInvitedByAdminProfileInput = {
   inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutMemberInviteNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
   createdMemberProfile?: Prisma.MemberProfileUpdateOneWithoutMemberInvitesNestedInput
-  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
   createdPayment?: Prisma.PaymentUpdateOneWithoutMemberInviteNestedInput
+  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutMemberInviteNestedInput
 }
 
 export type MemberInviteUncheckedUpdateWithoutInvitedByAdminProfileInput = {
@@ -1353,11 +1353,11 @@ export type MemberInviteUpdateWithoutCreatedMemberProfileInput = {
   inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdPayment?: Prisma.PaymentUpdateOneWithoutMemberInviteNestedInput
+  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
   gym?: Prisma.GymUpdateOneRequiredWithoutMemberInviteNestedInput
   invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
-  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
-  createdPayment?: Prisma.PaymentUpdateOneWithoutMemberInviteNestedInput
 }
 
 export type MemberInviteUncheckedUpdateWithoutCreatedMemberProfileInput = {
@@ -1421,11 +1421,11 @@ export type MemberInviteUpdateWithoutGymInput = {
   inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
   createdMemberProfile?: Prisma.MemberProfileUpdateOneWithoutMemberInvitesNestedInput
-  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
   createdPayment?: Prisma.PaymentUpdateOneWithoutMemberInviteNestedInput
+  createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
+  invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentInvitesNestedInput
 }
 
 export type MemberInviteUncheckedUpdateWithoutGymInput = {
@@ -1489,11 +1489,11 @@ export type MemberInviteUpdateWithoutCreatedSubscriptionInput = {
   inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutMemberInviteNestedInput
-  invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
   createdMemberProfile?: Prisma.MemberProfileUpdateOneWithoutMemberInvitesNestedInput
   createdPayment?: Prisma.PaymentUpdateOneWithoutMemberInviteNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutMemberInviteNestedInput
+  invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentInvitesNestedInput
 }
 
 export type MemberInviteUncheckedUpdateWithoutCreatedSubscriptionInput = {
@@ -1557,11 +1557,11 @@ export type MemberInviteUpdateWithoutCreatedPaymentInput = {
   inviteStatus?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  gym?: Prisma.GymUpdateOneRequiredWithoutMemberInviteNestedInput
-  invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentInvitesNestedInput
-  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
   createdMemberProfile?: Prisma.MemberProfileUpdateOneWithoutMemberInvitesNestedInput
   createdSubscription?: Prisma.GymSubscriptionUpdateOneWithoutMemberInvitesNestedInput
+  createdUser?: Prisma.UserUpdateOneWithoutMemberInvitesNestedInput
+  gym?: Prisma.GymUpdateOneRequiredWithoutMemberInviteNestedInput
+  invitedByAdminProfile?: Prisma.AdminProfileUpdateOneWithoutSentInvitesNestedInput
 }
 
 export type MemberInviteUncheckedUpdateWithoutCreatedPaymentInput = {
@@ -1616,12 +1616,12 @@ export type MemberInviteSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdPaymentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
+  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
+  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
+  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.MemberInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
-  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
-  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
-  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
 }, ExtArgs["result"]["memberInvite"]>
 
 export type MemberInviteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1640,12 +1640,12 @@ export type MemberInviteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   createdPaymentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
+  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
+  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
+  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.MemberInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
-  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
-  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
-  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
 }, ExtArgs["result"]["memberInvite"]>
 
 export type MemberInviteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1664,12 +1664,12 @@ export type MemberInviteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   createdPaymentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
+  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
+  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
+  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.MemberInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
-  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
-  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
-  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
 }, ExtArgs["result"]["memberInvite"]>
 
 export type MemberInviteSelectScalar = {
@@ -1692,39 +1692,39 @@ export type MemberInviteSelectScalar = {
 
 export type MemberInviteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gymId" | "name" | "phone" | "email" | "role" | "planId" | "inviteStatus" | "invitedByAdminProfileId" | "createdUserId" | "createdMemberProfileId" | "createdSubscriptionId" | "createdPaymentId" | "createdAt" | "updatedAt", ExtArgs["result"]["memberInvite"]>
 export type MemberInviteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
+  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
+  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
+  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.MemberInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
-  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
-  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
-  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
 }
 export type MemberInviteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
+  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
+  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
+  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.MemberInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
-  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
-  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
-  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
 }
 export type MemberInviteIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
+  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
+  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
+  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   invitedByAdminProfile?: boolean | Prisma.MemberInvite$invitedByAdminProfileArgs<ExtArgs>
-  createdUser?: boolean | Prisma.MemberInvite$createdUserArgs<ExtArgs>
-  createdMemberProfile?: boolean | Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>
-  createdSubscription?: boolean | Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>
-  createdPayment?: boolean | Prisma.MemberInvite$createdPaymentArgs<ExtArgs>
 }
 
 export type $MemberInvitePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MemberInvite"
   objects: {
+    createdMemberProfile: Prisma.$MemberProfilePayload<ExtArgs> | null
+    createdPayment: Prisma.$PaymentPayload<ExtArgs> | null
+    createdSubscription: Prisma.$GymSubscriptionPayload<ExtArgs> | null
+    createdUser: Prisma.$UserPayload<ExtArgs> | null
     gym: Prisma.$GymPayload<ExtArgs>
     invitedByAdminProfile: Prisma.$AdminProfilePayload<ExtArgs> | null
-    createdUser: Prisma.$UserPayload<ExtArgs> | null
-    createdMemberProfile: Prisma.$MemberProfilePayload<ExtArgs> | null
-    createdSubscription: Prisma.$GymSubscriptionPayload<ExtArgs> | null
-    createdPayment: Prisma.$PaymentPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2136,12 +2136,12 @@ readonly fields: MemberInviteFieldRefs;
  */
 export interface Prisma__MemberInviteClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  createdMemberProfile<T extends Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>>): Prisma.Prisma__MemberProfileClient<runtime.Types.Result.GetResult<Prisma.$MemberProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdPayment<T extends Prisma.MemberInvite$createdPaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberInvite$createdPaymentArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdSubscription<T extends Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>>): Prisma.Prisma__GymSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$GymSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdUser<T extends Prisma.MemberInvite$createdUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberInvite$createdUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   invitedByAdminProfile<T extends Prisma.MemberInvite$invitedByAdminProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberInvite$invitedByAdminProfileArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  createdUser<T extends Prisma.MemberInvite$createdUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberInvite$createdUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  createdMemberProfile<T extends Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberInvite$createdMemberProfileArgs<ExtArgs>>): Prisma.Prisma__MemberProfileClient<runtime.Types.Result.GetResult<Prisma.$MemberProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  createdSubscription<T extends Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberInvite$createdSubscriptionArgs<ExtArgs>>): Prisma.Prisma__GymSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$GymSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  createdPayment<T extends Prisma.MemberInvite$createdPaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MemberInvite$createdPaymentArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2582,44 +2582,6 @@ export type MemberInviteDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
- * MemberInvite.invitedByAdminProfile
- */
-export type MemberInvite$invitedByAdminProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the AdminProfile
-   */
-  select?: Prisma.AdminProfileSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the AdminProfile
-   */
-  omit?: Prisma.AdminProfileOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.AdminProfileInclude<ExtArgs> | null
-  where?: Prisma.AdminProfileWhereInput
-}
-
-/**
- * MemberInvite.createdUser
- */
-export type MemberInvite$createdUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the User
-   */
-  select?: Prisma.UserSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the User
-   */
-  omit?: Prisma.UserOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.UserInclude<ExtArgs> | null
-  where?: Prisma.UserWhereInput
-}
-
-/**
  * MemberInvite.createdMemberProfile
  */
 export type MemberInvite$createdMemberProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2636,6 +2598,25 @@ export type MemberInvite$createdMemberProfileArgs<ExtArgs extends runtime.Types.
    */
   include?: Prisma.MemberProfileInclude<ExtArgs> | null
   where?: Prisma.MemberProfileWhereInput
+}
+
+/**
+ * MemberInvite.createdPayment
+ */
+export type MemberInvite$createdPaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
 }
 
 /**
@@ -2658,22 +2639,41 @@ export type MemberInvite$createdSubscriptionArgs<ExtArgs extends runtime.Types.E
 }
 
 /**
- * MemberInvite.createdPayment
+ * MemberInvite.createdUser
  */
-export type MemberInvite$createdPaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type MemberInvite$createdUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Payment
+   * Select specific fields to fetch from the User
    */
-  select?: Prisma.PaymentSelect<ExtArgs> | null
+  select?: Prisma.UserSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Payment
+   * Omit specific fields from the User
    */
-  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  omit?: Prisma.UserOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.PaymentInclude<ExtArgs> | null
-  where?: Prisma.PaymentWhereInput
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * MemberInvite.invitedByAdminProfile
+ */
+export type MemberInvite$invitedByAdminProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminProfile
+   */
+  select?: Prisma.AdminProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminProfile
+   */
+  omit?: Prisma.AdminProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminProfileInclude<ExtArgs> | null
+  where?: Prisma.AdminProfileWhereInput
 }
 
 /**

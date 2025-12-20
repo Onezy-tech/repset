@@ -16,6 +16,7 @@ import { GymsPageSkeleton } from "./GymsPageSkeleton";
 import { useCommonPermissions } from "@/hooks/usePermissions";
 import { api } from "@/trpc";
 import { calculateOverallCompletion } from "../../../../lib/gym-completion-utils";
+import BiometricPanel from "../../attendance/BiometricPanel";
 import {
   GymAmenities,
   GymAttendance,
@@ -173,20 +174,21 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
         transition={{ duration: 0.4, delay: 0.05 }}
         className="rounded-xl border border-gray-800/50 bg-gray-900 p-2 backdrop-blur-xl"
       >
-        <div className="flex justify-between gap-2">
+        <div className="flex gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent pb-1">
           {availableSections.map((s) => (
             <motion.button
               key={s.id}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => setActiveSection(s.id)}
-              className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeSection === s.id
+              className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-all flex-shrink-0 sm:px-4 ${activeSection === s.id
                 ? "border border-red-500/30 bg-red-500/20 text-red-400"
                 : "text-gray-400 hover:bg-gray-800/50 hover:text-white"
                 }`}
             >
               <i className={`${s.icon} text-sm`} />
-              {s.label}
+              <span className="hidden sm:inline">{s.label}</span>
+              <span className="sm:hidden">{s.label.split(' ')[0]}</span>
               {s.hasCompletion && (() => {
                 const completion = getSectionCompletion(s.id);
                 if (completion) {
@@ -242,6 +244,9 @@ function GymsPageInner({ gymId }: GymsPageInnerProps) {
               <GymAmenities gymId={selectedGymId} />
               <GymAttendance gymId={selectedGymId} />
               <GymInvites gymId={selectedGymId} />
+            </div>
+            <div className="py-6 space-y-6">
+              <BiometricPanel gymId={gymId} gymName={"name"} />
             </div>
           </div>
         )}

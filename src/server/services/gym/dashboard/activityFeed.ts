@@ -3,7 +3,7 @@ import { ServiceContext } from "../../../types/serviceContext";
 import { createDashboardServiceContext, withDashboardErrorHandling } from "../../../utils/dashboard";
 
 /**
- * Gets recent member registrations from GymSubscription table
+ * Gets recent member registrations from GymSubscription
  */
 async function getRecentMemberRegistrations(
     ctx: DashboardServiceContext,
@@ -150,6 +150,150 @@ async function getRecentAttendanceCheckIns(
 }
 
 /**
+ * Gets recent biometric scan activities from Attendance table
+ * (Biometric scans that result in successful check-ins)
+ */
+async function getRecentBiometricScans(
+    ctx: DashboardServiceContext,
+    limit: number
+): Promise<ActivityItem[]> {
+    const recentScans = await ctx.prisma.attendance.findMany({
+        where: {
+            gymId: ctx.gymId,
+            user: {
+                biometricId: {
+                    not: null,
+                },
+            },
+        },
+        include: {
+            user: {
+                select: {
+                    name: true,
+                    email: true,
+                    biometricId: true,
+                },
+            },
+        },
+        orderBy: {
+            checkInAt: 'desc',
+        },
+        take: limit,
+    });
+
+    return recentScans.map((scan) => ({
+        id: `bridge_scan_${scan.id}`,
+        type: 'bridge_scan' as const,
+        title: 'Biometric Scan',
+        description: `${scan.user.name || 'Member'} accessed via fingerprint scanner`,
+        timestamp: scan.checkInAt,
+        metadata: {
+            attendanceId: scan.id,
+            memberName: scan.user.name,
+            memberEmail: scan.user.email,
+            biometricId: scan.user.biometricId,
+            scanTime: scan.checkInAt,
+        },
+    }));
+}
+
+/**
+ * Gets recent biometric enrollments from users with biometricId
+ */
+async function getRecentBiometricEnrollments(
+    ctx: DashboardServiceContext,
+    limit: number
+): Promise<ActivityItem[]> {
+    // Get users with biometric IDs who are members or staff at this gym
+    const gymMembers = await ctx.prisma.memberProfile.findMany({
+        where: {
+            gymSubscriptions: {
+                some: {
+                    plan: {
+                        gymId: ctx.gymId,
+                    },
+                },
+            },
+            user: {
+                biometricId: {
+                    not: null,
+                },
+            },
+        },
+        select: {
+            user: {
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    biometricId: true,
+                    updatedAt: true,
+                },
+            },
+        },
+        orderBy: {
+            user: {
+                updatedAt: 'desc',
+            },
+        },
+        take: limit,
+    });
+
+    const gymStaff = await ctx.prisma.staffProfile.findMany({
+        where: {
+            roleAssignments: {
+                some: {
+                    roleDefinition: {
+                        gymId: ctx.gymId,
+                    },
+                },
+            },
+            user: {
+                biometricId: {
+                    not: null,
+                },
+            },
+        },
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    biometricId: true,
+                    updatedAt: true,
+                },
+            },
+        },
+        orderBy: {
+            updatedAt: 'desc',
+        },
+        take: limit,
+    });
+
+    // Combine and deduplicate users
+    const allUsers = [...gymMembers.map(m => m.user), ...gymStaff.map(s => s.user)];
+    const uniqueUsers = Array.from(
+        new Map(allUsers.map(user => [user.id, user])).values()
+    ).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()).slice(0, limit);
+
+    return uniqueUsers.map((enrollment) => ({
+        id: `bridge_enrollment_${enrollment.id}`,
+        type: 'bridge_enrollment' as const,
+        title: 'Fingerprint Enrolled',
+        description: `${enrollment.name || 'User'} completed biometric enrollment`,
+        timestamp: enrollment.updatedAt,
+        metadata: {
+            userId: enrollment.id,
+            memberName: enrollment.name,
+            memberEmail: enrollment.email,
+            biometricId: enrollment.biometricId,
+            enrollmentTime: enrollment.updatedAt,
+        },
+    }));
+}
+
+/**
  * Classifies and sorts activities by type and timestamp
  */
 function classifyAndSortActivities(activities: ActivityItem[]): ActivityItem[] {
@@ -211,6 +355,41 @@ function extractActivityMetadata(
                 },
             };
 
+        case 'bridge_scan':
+            return {
+                ...baseMetadata,
+                biometricDetails: {
+                    biometricId: data.biometricId,
+                    scanTime: data.scanTime,
+                },
+                memberInfo: {
+                    name: data.memberName,
+                    email: data.memberEmail,
+                },
+            };
+
+        case 'bridge_enrollment':
+            return {
+                ...baseMetadata,
+                enrollmentDetails: {
+                    biometricId: data.biometricId,
+                    enrollmentTime: data.enrollmentTime,
+                },
+                memberInfo: {
+                    name: data.memberName,
+                    email: data.memberEmail,
+                },
+            };
+
+        case 'bridge_unlock':
+            return {
+                ...baseMetadata,
+                unlockDetails: {
+                    unlockTime: data.unlockTime,
+                    triggeredBy: data.triggeredBy,
+                },
+            };
+
         default:
             return baseMetadata;
     }
@@ -231,13 +410,21 @@ export async function getActivityFeed(
             const { limit } = input;
 
             // Calculate limit per activity type to ensure we get a good mix
-            const limitPerType = Math.ceil(limit / 3);
+            const limitPerType = Math.ceil(limit / 5); // Changed from 3 to 5 to include bridge activities
 
             // Fetch all activity types in parallel for better performance
-            const [memberRegistrations, paymentTransactions, attendanceCheckIns] = await Promise.all([
+            const [
+                memberRegistrations,
+                paymentTransactions,
+                attendanceCheckIns,
+                biometricScans,
+                biometricEnrollments
+            ] = await Promise.all([
                 getRecentMemberRegistrations(dashboardCtx, limitPerType),
                 getRecentPaymentTransactions(dashboardCtx, limitPerType),
                 getRecentAttendanceCheckIns(dashboardCtx, limitPerType),
+                getRecentBiometricScans(dashboardCtx, limitPerType),
+                getRecentBiometricEnrollments(dashboardCtx, limitPerType),
             ]);
 
             // Combine all activities
@@ -245,6 +432,8 @@ export async function getActivityFeed(
                 ...memberRegistrations,
                 ...paymentTransactions,
                 ...attendanceCheckIns,
+                ...biometricScans,
+                ...biometricEnrollments,
             ];
 
             // Classify, sort, and limit the final result

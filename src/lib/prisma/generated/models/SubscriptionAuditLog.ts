@@ -198,8 +198,8 @@ export type SubscriptionAuditLogWhereInput = {
   reason?: Prisma.StringNullableFilter<"SubscriptionAuditLog"> | string | null
   performedBy?: Prisma.StringFilter<"SubscriptionAuditLog"> | string
   createdAt?: Prisma.DateTimeFilter<"SubscriptionAuditLog"> | Date | string
-  subscription?: Prisma.XOR<Prisma.GymSubscriptionScalarRelationFilter, Prisma.GymSubscriptionWhereInput>
   performedByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  subscription?: Prisma.XOR<Prisma.GymSubscriptionScalarRelationFilter, Prisma.GymSubscriptionWhereInput>
 }
 
 export type SubscriptionAuditLogOrderByWithRelationInput = {
@@ -211,8 +211,8 @@ export type SubscriptionAuditLogOrderByWithRelationInput = {
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   performedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  subscription?: Prisma.GymSubscriptionOrderByWithRelationInput
   performedByUser?: Prisma.UserOrderByWithRelationInput
+  subscription?: Prisma.GymSubscriptionOrderByWithRelationInput
 }
 
 export type SubscriptionAuditLogWhereUniqueInput = Prisma.AtLeast<{
@@ -227,8 +227,8 @@ export type SubscriptionAuditLogWhereUniqueInput = Prisma.AtLeast<{
   reason?: Prisma.StringNullableFilter<"SubscriptionAuditLog"> | string | null
   performedBy?: Prisma.StringFilter<"SubscriptionAuditLog"> | string
   createdAt?: Prisma.DateTimeFilter<"SubscriptionAuditLog"> | Date | string
-  subscription?: Prisma.XOR<Prisma.GymSubscriptionScalarRelationFilter, Prisma.GymSubscriptionWhereInput>
   performedByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  subscription?: Prisma.XOR<Prisma.GymSubscriptionScalarRelationFilter, Prisma.GymSubscriptionWhereInput>
 }, "id">
 
 export type SubscriptionAuditLogOrderByWithAggregationInput = {
@@ -266,8 +266,8 @@ export type SubscriptionAuditLogCreateInput = {
   newValue?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reason?: string | null
   createdAt?: Date | string
-  subscription: Prisma.GymSubscriptionCreateNestedOneWithoutAuditLogsInput
   performedByUser: Prisma.UserCreateNestedOneWithoutSubscriptionAuditLogInput
+  subscription: Prisma.GymSubscriptionCreateNestedOneWithoutAuditLogsInput
 }
 
 export type SubscriptionAuditLogUncheckedCreateInput = {
@@ -288,8 +288,8 @@ export type SubscriptionAuditLogUpdateInput = {
   newValue?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  subscription?: Prisma.GymSubscriptionUpdateOneRequiredWithoutAuditLogsNestedInput
   performedByUser?: Prisma.UserUpdateOneRequiredWithoutSubscriptionAuditLogNestedInput
+  subscription?: Prisma.GymSubscriptionUpdateOneRequiredWithoutAuditLogsNestedInput
 }
 
 export type SubscriptionAuditLogUncheckedUpdateInput = {
@@ -658,8 +658,8 @@ export type SubscriptionAuditLogSelect<ExtArgs extends runtime.Types.Extensions.
   reason?: boolean
   performedBy?: boolean
   createdAt?: boolean
-  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
   performedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionAuditLog"]>
 
 export type SubscriptionAuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -671,8 +671,8 @@ export type SubscriptionAuditLogSelectCreateManyAndReturn<ExtArgs extends runtim
   reason?: boolean
   performedBy?: boolean
   createdAt?: boolean
-  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
   performedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionAuditLog"]>
 
 export type SubscriptionAuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -684,8 +684,8 @@ export type SubscriptionAuditLogSelectUpdateManyAndReturn<ExtArgs extends runtim
   reason?: boolean
   performedBy?: boolean
   createdAt?: boolean
-  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
   performedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionAuditLog"]>
 
 export type SubscriptionAuditLogSelectScalar = {
@@ -701,23 +701,23 @@ export type SubscriptionAuditLogSelectScalar = {
 
 export type SubscriptionAuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subscriptionId" | "action" | "oldValue" | "newValue" | "reason" | "performedBy" | "createdAt", ExtArgs["result"]["subscriptionAuditLog"]>
 export type SubscriptionAuditLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
   performedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
 }
 export type SubscriptionAuditLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
   performedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
 }
 export type SubscriptionAuditLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
   performedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  subscription?: boolean | Prisma.GymSubscriptionDefaultArgs<ExtArgs>
 }
 
 export type $SubscriptionAuditLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SubscriptionAuditLog"
   objects: {
-    subscription: Prisma.$GymSubscriptionPayload<ExtArgs>
     performedByUser: Prisma.$UserPayload<ExtArgs>
+    subscription: Prisma.$GymSubscriptionPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1122,8 +1122,8 @@ readonly fields: SubscriptionAuditLogFieldRefs;
  */
 export interface Prisma__SubscriptionAuditLogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  subscription<T extends Prisma.GymSubscriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__GymSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$GymSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   performedByUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  subscription<T extends Prisma.GymSubscriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__GymSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$GymSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
