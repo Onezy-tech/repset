@@ -2,7 +2,7 @@
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "in.onezy.repset.twa",
-    "sha256_cert_fingerprints": ["FE:A7:E7:8B:02:82:F6:88:77:51:D3:32:00:1D:3C:27:C3:FD:71:E9:BD:6C:BC:19:34:5F:49:16:0A:28:A1:25"]
+    "package_name": "in.repset.twa",
+    "sha256_cert_fingerprints": [" 8A:E0:50:EE:35:EB:BC:9C:FA:F6:A6:90:AF:EE:C1:A4:83:C4:D1:1F:85:06:35:0D:87:4B:2E:D8:EF:F4:16:77"]
   }
 }]
