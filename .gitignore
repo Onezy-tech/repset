@@ -154,3 +154,18 @@ gradle/
 gradlew
 gradlew.bat
 .gradle/
+
+
+# Xcode build output
+ios/App/build/
+ios/build/
+
+# Xcode user data
+*.xcuserstate
+*.xcuserdata/
+
+# Derived data
+DerivedData/
+
+# Logs
+*.log
