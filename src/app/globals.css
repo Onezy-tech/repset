@@ -20,19 +20,9 @@ html, body {
   height: 100%;
   scroll-behavior: smooth;
   overflow-x: hidden;
-  position: fixed;
-  width: 100%;
 }
 
 /* iOS Safe Area Handling */
-/* Define safe area environment variables for all browsers */
-body {
-  padding-top: max(0.5rem, env(safe-area-inset-top));
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-  padding-left: max(0.5rem, env(safe-area-inset-left));
-  padding-right: max(0.5rem, env(safe-area-inset-right));
-}
-
 /* Ensure the main content respects safe areas */
 #__next {
   height: 100%;
