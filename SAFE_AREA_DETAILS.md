@@ -1,5 +1,40 @@
 # iOS vs Android Navbar Handling
 
+## FIXED ✅ - iOS Safe Area Issue Resolved
+
+### Problem
+The navbar was overlapping with the iOS Dynamic Island and status bar area because the main content didn't account for both the header height (4rem) and the safe area inset.
+
+### Solution Applied
+1. **Updated CSS Custom Properties** in `src/app/globals.css`:
+   ```css
+   :root {
+     --safe-top: env(safe-area-inset-top, 0px);
+     --header-height: 4rem;
+     --header-with-safe-area: calc(var(--header-height) + var(--safe-top));
+   }
+
+   .header-offset {
+     margin-top: var(--header-with-safe-area);
+   }
+
+   .min-h-screen-safe {
+     min-height: calc(100vh - var(--header-with-safe-area));
+   }
+   ```
+
+2. **Updated Hero Component** in `src/components/main/home/Hero.tsx`:
+   - Added `header-offset` class for proper top margin
+   - Added `min-h-screen-safe` class for correct height calculation
+
+3. **Updated MainPage Component** in `src/components/main/home/MainPage.tsx`:
+   - Applied same classes to the main container
+
+### Result
+- ✅ iOS: Navbar now properly positioned below Dynamic Island
+- ✅ Android: Still working correctly (no changes needed)
+- ✅ All devices: Content starts at the correct position
+
 ## Before Fix vs After Fix
 
 ### iOS - Before (Problem)
