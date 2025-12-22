@@ -2939,3 +2939,13 @@ ADDITIONAL RESPONSIVE FIXES ===== */
     transform: none !important;
   }
 }
+
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+/* Utility if needed */
+.safe-top {
+  padding-top: var(--safe-top);
+}
