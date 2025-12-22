@@ -146,6 +146,9 @@ export default function Header() {
         backgroundColor: isScrolled ? 'rgba(3, 7, 18, 0.9)' : 'transparent',
         backdropFilter: isScrolled ? 'blur(12px)' : 'none',
         borderBottom: isScrolled ? '1px solid rgba(31, 41, 55, 0.5)' : 'none',
+        paddingTop: 'max(0.5rem, env(safe-area-inset-top))',
+        paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
+        paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
       }}
       suppressHydrationWarning
     >
