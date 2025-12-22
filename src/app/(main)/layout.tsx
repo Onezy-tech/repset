@@ -10,7 +10,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col h-full w-full overflow-hidden" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
+    <div className="flex flex-col h-full w-full">
       {/* QR Check-in redirect handler - handles post-login redirects */}
       <QRCheckInRedirectHandler />
 
@@ -18,10 +18,7 @@ export default function AdminLayout({
       <Header />
 
       {/* Scrollable main content - accounts for header and safe areas */}
-      <main
-        className="flex-1 overflow-auto mt-[10vh] scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600"
-        style={{ paddingLeft: 'max(0.5rem, env(safe-area-inset-left))', paddingRight: 'max(0.5rem, env(safe-area-inset-right))' }}
-      >
+      <main className="flex-1 overflow-auto mt-[10vh] scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600">
         {children}
       </main>
     </div>
