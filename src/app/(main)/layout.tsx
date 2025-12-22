@@ -18,7 +18,7 @@ export default function AdminLayout({
       <Header />
 
       {/* Scrollable main content - accounts for header and safe areas */}
-      <main 
+      <main
         className="flex-1 overflow-auto mt-[10vh] scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600"
         style={{ paddingLeft: 'max(0.5rem, env(safe-area-inset-left))', paddingRight: 'max(0.5rem, env(safe-area-inset-right))' }}
       >
