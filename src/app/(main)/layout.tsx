@@ -18,7 +18,12 @@ export default function AdminLayout({
       <Header />
 
       {/* Scrollable main content - accounts for header and safe areas */}
-      <main className="flex-1 overflow-auto mt-[10vh] scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600">
+      <main
+        className="flex-1 overflow-auto scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600"
+        style={{
+          marginTop: 'calc(4rem + env(safe-area-inset-top))',
+        }}
+      >
         {children}
       </main>
     </div>
