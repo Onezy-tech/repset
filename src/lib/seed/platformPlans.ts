@@ -41,7 +41,8 @@ export async function checkPlatformPlansExist(): Promise<boolean> {
         const count = await prisma.platformPlan.count({
             where: { status: "ACTIVE" }
         });
-        plansExist = count >= PRICING_PLANS.length;
+        // If there's even one plan present, don't seed
+        plansExist = count > 0;
         plansChecked = true;
         return plansExist;
     } catch (error) {
@@ -166,17 +167,18 @@ export async function autoSeedPlatformPlans(): Promise<void> {
 
         const plansExist = await checkPlatformPlansExist();
 
-        if (!plansExist) {
-            logger.info("📦 Platform plans not found or incomplete. Starting auto-seed...");
-            const result = await seedPlatformPlans();
+        if (plansExist) {
+            logger.info("✅ Platform plans already exist. Skipping seeding entirely.");
+            return;
+        }
 
-            if (result.success) {
-                logger.info("✅ Platform plans auto-seeding completed successfully!");
-            } else {
-                logger.error("⚠️  Platform plans auto-seeding completed with errors");
-            }
+        logger.info("📦 Platform plans not found or incomplete. Starting auto-seed...");
+        const result = await seedPlatformPlans();
+
+        if (result.success) {
+            logger.info("✅ Platform plans auto-seeding completed successfully!");
         } else {
-            logger.info("✅ Platform plans already exist. Skipping auto-seed.");
+            logger.error("⚠️  Platform plans auto-seeding completed with errors");
         }
     } catch (error) {
         // Silently skip connection errors during build

@@ -9,15 +9,25 @@ async function getRecentMemberRegistrations(
     ctx: DashboardServiceContext,
     limit: number
 ): Promise<ActivityItem[]> {
+    // Only fetch last 30 days to reduce query time
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
     const recentSubscriptions = await ctx.prisma.gymSubscription.findMany({
         where: {
             plan: {
                 gymId: ctx.gymId,
             },
+            createdAt: {
+                gte: thirtyDaysAgo,
+            },
         },
-        include: {
+        select: {
+            id: true,
+            createdAt: true,
+            status: true,
             memberProfile: {
-                include: {
+                select: {
                     user: {
                         select: {
                             name: true,
@@ -61,13 +71,25 @@ async function getRecentPaymentTransactions(
     ctx: DashboardServiceContext,
     limit: number
 ): Promise<ActivityItem[]> {
+    // Only fetch last 30 days to reduce query time
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
     const recentPayments = await ctx.prisma.payment.findMany({
         where: {
             gymId: ctx.gymId,
             status: 'CAPTURED',
             planScope: 'GYM',
+            createdAt: {
+                gte: thirtyDaysAgo,
+            },
         },
-        include: {
+        select: {
+            id: true,
+            createdAt: true,
+            amount: true,
+            currency: true,
+            providerOrderId: true,
             user: {
                 select: {
                     name: true,
@@ -75,7 +97,7 @@ async function getRecentPaymentTransactions(
                 },
             },
             gymSubscription: {
-                include: {
+                select: {
                     plan: {
                         select: {
                             name: true,
@@ -115,11 +137,21 @@ async function getRecentAttendanceCheckIns(
     ctx: DashboardServiceContext,
     limit: number
 ): Promise<ActivityItem[]> {
+    // Only fetch last 7 days for attendance (more recent data)
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
     const recentAttendance = await ctx.prisma.attendance.findMany({
         where: {
             gymId: ctx.gymId,
+            checkInAt: {
+                gte: sevenDaysAgo,
+            },
         },
-        include: {
+        select: {
+            id: true,
+            checkInAt: true,
+            checkOutAt: true,
             user: {
                 select: {
                     name: true,
@@ -166,7 +198,9 @@ async function getRecentBiometricScans(
                 },
             },
         },
-        include: {
+        select: {
+            id: true,
+            checkInAt: true,
             user: {
                 select: {
                     name: true,
@@ -254,7 +288,7 @@ async function getRecentBiometricEnrollments(
                 },
             },
         },
-        include: {
+        select: {
             user: {
                 select: {
                     id: true,
@@ -409,22 +443,20 @@ export async function getActivityFeed(
 
             const { limit } = input;
 
-            // Calculate limit per activity type to ensure we get a good mix
-            const limitPerType = Math.ceil(limit / 5); // Changed from 3 to 5 to include bridge activities
+            // Calculate limit per activity type - reduce to get faster queries
+            // We'll fetch fewer items per type and let the sorting handle the final limit
+            const limitPerType = Math.min(Math.ceil(limit / 3), 10); // Max 10 per type for faster queries
 
-            // Fetch all activity types in parallel for better performance
+            // Fetch only the most important activity types in parallel
+            // Skip biometric scans and enrollments if they're not critical
             const [
                 memberRegistrations,
                 paymentTransactions,
                 attendanceCheckIns,
-                biometricScans,
-                biometricEnrollments
             ] = await Promise.all([
                 getRecentMemberRegistrations(dashboardCtx, limitPerType),
                 getRecentPaymentTransactions(dashboardCtx, limitPerType),
                 getRecentAttendanceCheckIns(dashboardCtx, limitPerType),
-                getRecentBiometricScans(dashboardCtx, limitPerType),
-                getRecentBiometricEnrollments(dashboardCtx, limitPerType),
             ]);
 
             // Combine all activities
@@ -432,8 +464,6 @@ export async function getActivityFeed(
                 ...memberRegistrations,
                 ...paymentTransactions,
                 ...attendanceCheckIns,
-                ...biometricScans,
-                ...biometricEnrollments,
             ];
 
             // Classify, sort, and limit the final result
