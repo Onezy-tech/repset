@@ -29,7 +29,7 @@ export default function Pricing() {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-center mb-6 sm:mb-12 lg:mb-16"
+          className="text-center mb-6 sm:mb-12 lg:mb-8"
         >
           <div className="inline-flex items-center px-3 sm:px-4 py-2 rounded-full bg-red-500/10 border border-red-500/20 backdrop-blur-sm mb-4 sm:mb-6">
             <i className="ri-star-line mr-2 text-red-400"></i>
@@ -37,13 +37,13 @@ export default function Pricing() {
               Choose Your Perfect Plan
             </span>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white mb-4 sm:mb-6 leading-tight px-4">
+          <h2 className="text-3xl flex gap-5 justify-center sm:text-4xl md:text-5xl lg:text-6xl font-black text-white mb-6 leading-relaxed">
             Simple, Transparent
-            <span className="block bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
+            <span className="inline-block bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent pb-3">
               Pricing
             </span>
           </h2>
-          <p className="text-base sm:text-lg lg:text-xl text-gray-400 max-w-3xl mx-auto px-4">
+          <p className="text-lg lg:text-xl text-gray-400 max-w-3xl mx-auto">
             Scale your gym business with RepSet's powerful management platform.
             Choose the plan that fits your needs and grow with confidence.
           </p>

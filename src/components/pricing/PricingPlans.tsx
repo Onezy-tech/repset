@@ -57,7 +57,7 @@ export default function PricingPlans() {
     };
 
     return (
-        <section className="py-24 relative">
+        <section className="relative">
             <div className="max-w-7xl mx-auto px-6">
                 {/* Billing Toggle */}
                 <div className="flex items-center justify-center mb-16">
