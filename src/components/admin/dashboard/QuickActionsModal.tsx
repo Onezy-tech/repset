@@ -100,7 +100,7 @@ export default function QuickActionsModal({
     {
       id: "biometric-enrollment",
       icon: "ri-fingerprint-line",
-      title: "Fingerprint Enrollment",
+      title: "Biometric Enrollment",
       description: "Enroll members and staff for biometric access",
       color: "indigo",
       category: "Access Control",
@@ -187,7 +187,7 @@ export default function QuickActionsModal({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-xl max-h-[90vh] bg-gradient-to-br from-gray-900/95 to-gray-800/95 backdrop-blur-xl border border-gray-800/50 rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+                className="w-full max-w-5xl max-h-[90vh] bg-gradient-to-br from-gray-900/95 to-gray-800/95 backdrop-blur-xl border border-gray-800/50 rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="quick-actions-title"
@@ -221,73 +221,55 @@ export default function QuickActionsModal({
 
                 {/* Content */}
                 <div className="flex-1 p-4 sm:p-6 overflow-y-auto scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600">
-                  <div className="space-y-6 sm:space-y-8">
-                    {categories.map((category, categoryIndex) => (
-                      <motion.div
-                        key={category}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    {quickActions.map((action, actionIndex) => (
+                      <motion.button
+                        key={action.id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: categoryIndex * 0.1 }}
+                        transition={{
+                          delay: actionIndex * 0.05,
+                        }}
+                        whileHover={{ scale: 1.02, y: -2 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => handleActionClick(action.id)}
+                        className={`group p-4 rounded-xl border transition-all duration-200 text-left relative ${getColorClasses(
+                          action.color
+                        )}`}
                       >
-                        <h3 className="text-base sm:text-lg font-bold text-white mb-3 sm:mb-4 flex items-center gap-2">
-                          <div className="w-1 h-4 sm:h-6 bg-red-500 rounded-full"></div>
-                          {category}
-                        </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-1 gap-3 sm:gap-4">
-                          {quickActions
-                            .filter((action) => action.category === category)
-                            .map((action, actionIndex) => (
-                              <motion.button
-                                key={action.id}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{
-                                  delay:
-                                    categoryIndex * 0.1 + actionIndex * 0.05,
-                                }}
-                                whileHover={{ scale: 1.02, y: -2 }}
-                                whileTap={{ scale: 0.98 }}
-                                onClick={() => handleActionClick(action.id)}
-                                className={`group p-3 sm:p-4 rounded-lg sm:rounded-xl border transition-all duration-200 text-left relative ${getColorClasses(
-                                  action.color
-                                )}`}
-                              >
-                                {/* Keyboard shortcut indicator */}
-                                <div className="absolute top-2 right-2 w-6 h-6 bg-gray-800/80 rounded flex items-center justify-center">
-                                  <span className="text-xs text-gray-400 font-mono">
-                                    {actionIndex + 1}
-                                  </span>
-                                </div>
-
-                                <div className="flex items-start gap-2 sm:gap-3">
-                                  <div
-                                    className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center border ${getColorClasses(
-                                      action.color
-                                    )} group-hover:scale-110 transition-transform duration-200 flex-shrink-0`}
-                                  >
-                                    <i
-                                      className={`${action.icon} text-lg sm:text-xl`}
-                                    ></i>
-                                  </div>
-                                  <div className="flex-1 min-w-0 pr-6">
-                                    <h4 className="font-bold text-white mb-1 group-hover:text-red-400 transition-colors duration-200 text-sm sm:text-base">
-                                      {action.title}
-                                    </h4>
-                                    <p className="text-gray-400 text-xs sm:text-sm line-clamp-2">
-                                      {action.description}
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="mt-2 sm:mt-3 flex items-center justify-between">
-                                  <span className="text-xs px-2 py-1 bg-gray-800/50 text-gray-400 rounded-full">
-                                    {action.category}
-                                  </span>
-                                  <i className="ri-arrow-right-line text-gray-500 group-hover:text-red-400 group-hover:translate-x-1 transition-all duration-200"></i>
-                                </div>
-                              </motion.button>
-                            ))}
+                        {/* Keyboard shortcut indicator */}
+                        <div className="absolute top-3 right-3 w-6 h-6 bg-gray-800/80 rounded flex items-center justify-center">
+                          <span className="text-xs text-gray-400 font-mono">
+                            {actionIndex + 1}
+                          </span>
                         </div>
-                      </motion.div>
+
+                        <div className="flex flex-col gap-3">
+                          <div
+                            className={`w-12 h-12 rounded-lg flex items-center justify-center border ${getColorClasses(
+                              action.color
+                            )} group-hover:scale-110 transition-transform duration-200`}
+                          >
+                            <i
+                              className={`${action.icon} text-xl`}
+                            ></i>
+                          </div>
+                          <div className="flex-1 pr-6">
+                            <h4 className="font-bold text-white mb-1 group-hover:text-red-400 transition-colors duration-200 text-base">
+                              {action.title}
+                            </h4>
+                            <p className="text-gray-400 text-sm line-clamp-2">
+                              {action.description}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="mt-3 flex items-center justify-between">
+                          <span className="text-xs px-2 py-1 bg-gray-800/50 text-gray-400 rounded-full">
+                            {action.category}
+                          </span>
+                          <i className="ri-arrow-right-line text-gray-500 group-hover:text-red-400 group-hover:translate-x-1 transition-all duration-200"></i>
+                        </div>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
