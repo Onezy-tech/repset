@@ -119,7 +119,6 @@ export default function EnhancedMemberFilters({
                 <div>
                     <label className="block text-gray-400 text-sm font-medium mb-2">Search Members</label>
                     <div className="relative">
-                        <i className="ri-search-line absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                         <input
                             type="text"
                             placeholder="Search by name or email..."
@@ -192,8 +191,8 @@ export default function EnhancedMemberFilters({
                                                 filters.segment === segment.value ? null : segment.value
                                             )}
                                             className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${filters.segment === segment.value
-                                                    ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                                                    : 'bg-gray-800/50 text-gray-400 hover:text-white hover:bg-gray-700/50'
+                                                ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                                                : 'bg-gray-800/50 text-gray-400 hover:text-white hover:bg-gray-700/50'
                                                 }`}
                                         >
                                             <i className={`${segment.icon} ${segment.color}`}></i>

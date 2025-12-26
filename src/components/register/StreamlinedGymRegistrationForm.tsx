@@ -159,7 +159,7 @@ export function StreamlinedGymRegistrationForm() {
       setSubmissionProgress(100);
       setSubmissionStage("Registration complete!");
 
-      toast.success("🎉 Gym registered successfully! Redirecting to your dashboard...");
+      toast.success("🎉 Gym registered successfully! Redirecting to plan selection...");
       FormStateManager.clearFormData(); // Clear saved data on success
       RegistrationErrorHandler.clearStoredErrors(); // Clear any stored errors
 
@@ -172,11 +172,12 @@ export function StreamlinedGymRegistrationForm() {
       setTimeout(() => {
         const gymId = gym?.id;
         if (gymId) {
-          router.push(`/${gymId}/admin/dashboard`);
+          // Redirect to pending page to select plan, not dashboard
+          router.push(`/gym/pending?gymId=${gymId}`);
         } else {
-          router.push('/dashboard');
+          router.push('/gym/pending');
         }
-      }, 2000);
+      }, 1500);
     },
     onError: async (error: any) => {
       registrationPerformanceMonitor.end('gym-creation');
@@ -560,197 +561,213 @@ export function StreamlinedGymRegistrationForm() {
                 </section>
 
                 {/* Address & Location Section */}
-                <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-6 w-2/3">
-                  <div className="mb-4">
-                    <div className="text-white font-bold flex items-center mb-2">
-                      <i className="ri-map-pin-line text-red-400"></i>
-                      Address & Location
-                    </div>
+                <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-6 w-full" >
+                  <div className="flex justify-between space-x-5">
+                    <section className="w-[70%]">
+                      <div className="mb-4">
+                        <div className="text-white font-bold flex items-center mb-2">
+                          <i className="ri-map-pin-line text-red-400"></i>
+                          Address & Location
+                        </div>
 
+                      </div>
+
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {/* Address Form - Left Side */}
+                        <div className="lg:col-span-2">
+                          {/* Street Address */}
+                          <div>
+                            <label htmlFor="street" className="block text-white font-semibold text-sm mb-2">
+                              Street Address <span className="text-red-400">*</span>
+                            </label>
+                            <input
+                              id="street"
+                              type="text"
+                              value={formData.address.street}
+                              onChange={(e) => handleAddressChange('street', e.target.value)}
+                              placeholder="123, MG Road, Sector 15"
+                              className={[
+                                "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                                errors.street
+                                  ? "border-red-500 focus:ring-red-500/20"
+                                  : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
+                              ].join(" ")}
+                            />
+                            {errors.street && (
+                              <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                                <i className="ri-error-warning-line" />
+                                {errors.street}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {/* City */}
+                            <div>
+                              <label htmlFor="city" className="block text-white font-semibold text-sm mb-2">
+                                City <span className="text-red-400">*</span>
+                              </label>
+                              <input
+                                id="city"
+                                type="text"
+                                value={formData.address.city}
+                                onChange={(e) => handleAddressChange('city', e.target.value)}
+                                placeholder="Mumbai"
+                                className={[
+                                  "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                                  errors.city
+                                    ? "border-red-500 focus:ring-red-500/20"
+                                    : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
+                                ].join(" ")}
+                              />
+                              {errors.city && (
+                                <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                                  <i className="ri-error-warning-line" />
+                                  {errors.city}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* State */}
+                            <div>
+                              <label htmlFor="state" className="block text-white font-semibold text-sm mb-2">
+                                State/Province <span className="text-red-400">*</span>
+                              </label>
+                              <input
+                                id="state"
+                                type="text"
+                                value={formData.address.state}
+                                onChange={(e) => handleAddressChange('state', e.target.value)}
+                                placeholder="Maharashtra"
+                                className={[
+                                  "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                                  errors.state
+                                    ? "border-red-500 focus:ring-red-500/20"
+                                    : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
+                                ].join(" ")}
+                              />
+                              {errors.state && (
+                                <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                                  <i className="ri-error-warning-line" />
+                                  {errors.state}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {/* Postal Code */}
+                            <div>
+                              <label htmlFor="postalCode" className="block text-white font-semibold text-sm mb-2">
+                                Postal Code <span className="text-red-400">*</span>
+                              </label>
+                              <input
+                                id="postalCode"
+                                type="text"
+                                value={formData.address.postalCode}
+                                onChange={(e) => handleAddressChange('postalCode', e.target.value)}
+                                placeholder="400001"
+                                className={[
+                                  "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                                  errors.postalCode
+                                    ? "border-red-500 focus:ring-red-500/20"
+                                    : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
+                                ].join(" ")}
+                              />
+                              {errors.postalCode && (
+                                <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                                  <i className="ri-error-warning-line" />
+                                  {errors.postalCode}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* Country */}
+                            <div>
+                              <label htmlFor="country" className="block text-white font-semibold text-sm mb-2">
+                                Country <span className="text-red-400">*</span>
+                              </label>
+                              <select
+                                id="country"
+                                value={formData.address.country}
+                                onChange={(e) => handleAddressChange('country', e.target.value)}
+                                className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-xl text-white outline-none focus:ring-2 focus:border-red-500 focus:ring-red-500/15 appearance-none"
+                              >
+                                <option value="India">India</option>
+                                <option value="United States">United States</option>
+                                <option value="United Kingdom">United Kingdom</option>
+                                <option value="Canada">Canada</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Germany">Germany</option>
+                                <option value="France">France</option>
+                                <option value="Singapore">Singapore</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                    <section className="w-[30%]">
+                      <div className="flex flex-col justify-around">
+                        <div className="text-white font-bold flex justify-between items-center mb-2">
+                          <h4 className="text-white font-semibold text-sm">
+                            Location on Map <span className="text-red-400">*</span>
+                          </h4>
+                          {formData.coordinates?.latitude && formData.coordinates?.longitude ? (
+                            <span className="text-xs px-2 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/30">
+                              Set
+                            </span>
+                          ) : (<></>)}
+                        </div>
+                        {formData.coordinates?.latitude && formData.coordinates?.longitude ? (
+                          <div className="lg:col-span-1 py-6">
+                            <LazyMapPicker
+                              latitude={formData.coordinates?.latitude || undefined}
+                              longitude={formData.coordinates?.longitude || undefined}
+                              onLocationSelect={handleLocationSelect}
+                              address={`${formData.address.street} ${formData.address.city} ${formData.address.state}`.trim()}
+                            />
+
+                            {errors.coordinates && (
+                              <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                                <i className="ri-error-warning-line" />
+                                {errors.coordinates}
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+
+                          <div className="w-full my-6 h-[200px] bg-gray-800/50 border border-gray-700 rounded-xl flex items-center justify-center">
+                            <div className="text-center">
+                              <button
+                                type="button"
+                                onClick={getCurrentLocation}
+                                disabled={isLoadingLocation}
+                                className="flex items-center gap-2 px-3 py-1.5 text-xs bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-lg text-red-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {isLoadingLocation ? (
+                                  <>
+                                    <i className="ri-loader-4-line animate-spin" />
+                                    Getting location...
+                                  </>
+                                ) : (
+                                  <>
+                                    <i className="ri-navigation-line" />
+                                    Use current location
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                      </div>
+
+
+                    </section>
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Address Form - Left Side */}
-                    <div className="lg:col-span-2">
-                      {/* Street Address */}
-                      <div>
-                        <label htmlFor="street" className="block text-white font-semibold text-sm mb-2">
-                          Street Address <span className="text-red-400">*</span>
-                        </label>
-                        <input
-                          id="street"
-                          type="text"
-                          value={formData.address.street}
-                          onChange={(e) => handleAddressChange('street', e.target.value)}
-                          placeholder="123, MG Road, Sector 15"
-                          className={[
-                            "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
-                            errors.street
-                              ? "border-red-500 focus:ring-red-500/20"
-                              : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
-                          ].join(" ")}
-                        />
-                        {errors.street && (
-                          <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
-                            <i className="ri-error-warning-line" />
-                            {errors.street}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex gap-5 items-center justify-between mb-3">
-                        <h4 className="text-white font-semibold text-sm">
-                          Location on Map <span className="text-red-400">*</span>
-                        </h4>
-
-                        {formData.coordinates?.latitude && formData.coordinates?.longitude ? (
-                          <span className="text-xs px-2 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/30">
-                            Set
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={getCurrentLocation}
-                            disabled={isLoadingLocation}
-                            className="flex items-center gap-2 px-3 py-1.5 text-xs bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-lg text-red-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {isLoadingLocation ? (
-                              <>
-                                <i className="ri-loader-4-line animate-spin" />
-                                Getting location...
-                              </>
-                            ) : (
-                              <>
-                                <i className="ri-navigation-line" />
-                                Use current location
-                              </>
-                            )}
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* City */}
-                        <div>
-                          <label htmlFor="city" className="block text-white font-semibold text-sm mb-2">
-                            City <span className="text-red-400">*</span>
-                          </label>
-                          <input
-                            id="city"
-                            type="text"
-                            value={formData.address.city}
-                            onChange={(e) => handleAddressChange('city', e.target.value)}
-                            placeholder="Mumbai"
-                            className={[
-                              "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
-                              errors.city
-                                ? "border-red-500 focus:ring-red-500/20"
-                                : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
-                            ].join(" ")}
-                          />
-                          {errors.city && (
-                            <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
-                              <i className="ri-error-warning-line" />
-                              {errors.city}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* State */}
-                        <div>
-                          <label htmlFor="state" className="block text-white font-semibold text-sm mb-2">
-                            State/Province <span className="text-red-400">*</span>
-                          </label>
-                          <input
-                            id="state"
-                            type="text"
-                            value={formData.address.state}
-                            onChange={(e) => handleAddressChange('state', e.target.value)}
-                            placeholder="Maharashtra"
-                            className={[
-                              "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
-                              errors.state
-                                ? "border-red-500 focus:ring-red-500/20"
-                                : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
-                            ].join(" ")}
-                          />
-                          {errors.state && (
-                            <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
-                              <i className="ri-error-warning-line" />
-                              {errors.state}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Postal Code */}
-                        <div>
-                          <label htmlFor="postalCode" className="block text-white font-semibold text-sm mb-2">
-                            Postal Code <span className="text-red-400">*</span>
-                          </label>
-                          <input
-                            id="postalCode"
-                            type="text"
-                            value={formData.address.postalCode}
-                            onChange={(e) => handleAddressChange('postalCode', e.target.value)}
-                            placeholder="400001"
-                            className={[
-                              "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
-                              errors.postalCode
-                                ? "border-red-500 focus:ring-red-500/20"
-                                : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
-                            ].join(" ")}
-                          />
-                          {errors.postalCode && (
-                            <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
-                              <i className="ri-error-warning-line" />
-                              {errors.postalCode}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Country */}
-                        <div>
-                          <label htmlFor="country" className="block text-white font-semibold text-sm mb-2">
-                            Country <span className="text-red-400">*</span>
-                          </label>
-                          <select
-                            id="country"
-                            value={formData.address.country}
-                            onChange={(e) => handleAddressChange('country', e.target.value)}
-                            className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-xl text-white outline-none focus:ring-2 focus:border-red-500 focus:ring-red-500/15 appearance-none"
-                          >
-                            <option value="India">India</option>
-                            <option value="United States">United States</option>
-                            <option value="United Kingdom">United Kingdom</option>
-                            <option value="Canada">Canada</option>
-                            <option value="Australia">Australia</option>
-                            <option value="Germany">Germany</option>
-                            <option value="France">France</option>
-                            <option value="Singapore">Singapore</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Map - Right Side */}
-                    <div className="lg:col-span-1">
-                      <LazyMapPicker
-                        latitude={formData.coordinates?.latitude || undefined}
-                        longitude={formData.coordinates?.longitude || undefined}
-                        onLocationSelect={handleLocationSelect}
-                        address={`${formData.address.street} ${formData.address.city} ${formData.address.state}`.trim()}
-                      />
-
-                      {errors.coordinates && (
-                        <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
-                          <i className="ri-error-warning-line" />
-                          {errors.coordinates}
-                        </p>
-                      )}
-                    </div>
-
+                  <div>
                     {/* Enhanced Submit Section with Error Handling */}
 
                     <RegistrationFormSubmission

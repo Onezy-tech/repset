@@ -40,7 +40,7 @@ export default function AmenitiesMultiSelect({
     const newSelection = selectedAmenities.includes(amenityId)
       ? selectedAmenities.filter(id => id !== amenityId)
       : [...selectedAmenities, amenityId];
-    
+
     onSelectionChange(newSelection);
   };
 
@@ -63,7 +63,6 @@ export default function AmenitiesMultiSelect({
           placeholder="Search amenities..."
           className="w-full px-4 py-2 pl-10 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-red-500"
         />
-        <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
       </div>
 
       {/* Amenities by Category */}
@@ -78,11 +77,10 @@ export default function AmenitiesMultiSelect({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => toggleAmenity(amenity.id)}
-                  className={`p-3 rounded-lg border transition-all duration-200 text-left ${
-                    selectedAmenities.includes(amenity.id)
+                  className={`p-3 rounded-lg border transition-all duration-200 text-left ${selectedAmenities.includes(amenity.id)
                       ? 'bg-red-500/20 border-red-500/50 text-red-400'
                       : 'bg-gray-800/30 border-gray-700/50 text-gray-300 hover:border-red-500/30'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-3">
                     <i className={`${amenity.icon} text-lg`}></i>

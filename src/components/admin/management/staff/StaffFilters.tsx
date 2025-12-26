@@ -93,8 +93,7 @@ export default function StaffFilters({
     >
       {/* Search */}
       <div className="flex flex-col sm:flex-row items-stretch gap-3 mb-5">
-        <div className="relative flex-1">
-          <i className="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></i>
+        <div className="flex-1">
           <input
             type="text"
             placeholder="Search by name, email, role, or department..."

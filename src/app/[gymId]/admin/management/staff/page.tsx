@@ -7,8 +7,8 @@ import ImportStaffModal from '@/components/admin/management/staff/ImportStaffMod
 import StaffFilters from '@/components/admin/management/staff/StaffFilters';
 import StaffStats from '@/components/admin/management/staff/StaffStats';
 import StaffTable from '@/components/admin/management/staff/StaffTable';
+import { GymRole } from "@/lib/prisma/generated/client.js";
 import { api } from '@/trpc';
-import {  GymRole  } from "@/lib/prisma/generated/client.js";
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -82,6 +82,7 @@ export default function AdminStaffPage() {
   const staff = (staffResponse?.data?.staff || []) as StaffMember[];
   const staffStats = statsResponse?.data || null;
   const gymCreatorId = gymResponse?.data?.creatorId;
+  const gymCreatorUserId = gymResponse?.data?.creator?.user?.id;
 
   // Handle API errors
   useEffect(() => {
@@ -107,7 +108,8 @@ export default function AdminStaffPage() {
   const filteredAndSortedStaff = staff
     .filter(member => {
       // Exclude gym creator from staff list
-      if (gymCreatorId && member.user.id === gymCreatorId) {
+      // The gymCreatorUserId is the User.id of the gym creator
+      if (gymCreatorUserId && member.user.id === gymCreatorUserId) {
         return false;
       }
 

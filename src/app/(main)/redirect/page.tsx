@@ -21,10 +21,6 @@ const page = async ({ searchParams }: PageProps) => {
   const resolvedSearchParams = await searchParams;
   const forceSelect = resolvedSearchParams.select === "true";
 
-  // Check for QR check-in redirect (stored in session after sign-in)
-  // Note: This would need to be handled client-side since we can't access sessionStorage server-side
-  // The client-side redirect is already handled in the QR check-in page
-
   // Check for pending invitations before proceeding
   const pendingInviteId = await checkForPendingInvitations(session.user.id);
   if (pendingInviteId) {
@@ -52,13 +48,9 @@ const page = async ({ searchParams }: PageProps) => {
   // Extract all gyms the user has access to
   const allGyms = extractAllUserGyms(userWithRoles);
 
-  // If user has no gyms, check if they have admin profile for gym registration
+  // If user has no gyms, redirect to gym registration
   if (allGyms.length === 0) {
-    if (userWithRoles.adminProfile) {
-      redirect("/gym/register");
-    } else {
-      redirect("/gym/register");
-    }
+    redirect("/gym/register");
   }
 
   // If user has multiple gyms OR force selection is requested, redirect to gym selection page
@@ -66,10 +58,25 @@ const page = async ({ searchParams }: PageProps) => {
     redirect("/gym/select");
   }
 
-  // If user has exactly one gym, redirect to it
+  // If user has exactly one gym, redirect based on status and role
   if (allGyms.length === 1) {
     const gym = allGyms[0];
     if (gym) {
+      // Check if gym is pending - redirect to pending page
+      if (gym.status === "PENDING") {
+        redirect(`/gym/pending?gymId=${gym.id}`);
+      }
+
+      // Check if gym is suspended or closed
+      if (gym.status === "SUSPENDED") {
+        redirect(`/gym/suspended?gymId=${gym.id}`);
+      }
+
+      if (gym.status === "CLOSED") {
+        redirect(`/gym/closed?gymId=${gym.id}`);
+      }
+
+      // For active/trial gyms, redirect to appropriate dashboard
       let redirectUrl = "";
 
       switch (gym.role) {
@@ -91,7 +98,7 @@ const page = async ({ searchParams }: PageProps) => {
   }
 
   // Fallback - should not reach here
-  redirect("/explore");
+  redirect("/gym/register");
 };
 
 export default page;

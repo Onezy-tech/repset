@@ -121,10 +121,10 @@ export function extractAllUserGyms(userWithRoles: UserWithRoles): GymOption[] {
     });
   }
 
-  // Sort gyms: ACTIVE and ONTRIAL first, then by role priority (ADMIN > STAFF > MEMBER)
+  // Sort gyms: ACTIVE and ON_TRIAL first, then by role priority (ADMIN > STAFF > MEMBER)
   return gyms.sort((a, b) => {
-    // First sort by status (ACTIVE and ONTRIAL first)
-    const activeStatuses = ["ACTIVE", "ONTRIAL"];
+    // First sort by status (ACTIVE and ON_TRIAL first)
+    const activeStatuses = ["ACTIVE", "ON_TRIAL"];
     const aIsActive = activeStatuses.includes(a.status);
     const bIsActive = activeStatuses.includes(b.status);
 
