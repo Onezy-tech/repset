@@ -43,12 +43,92 @@ export const userRouter = router({
    * Get the currently authenticated user
    */
   me: protectedProcedure.query(async ({ ctx }) => {
+    // Check cache first (user is already in context)
+    if (ctx.user) {
+      // Fetch additional profile data only
+      const [adminProfile, memberProfile, staffProfile] = await Promise.all([
+        ctx.prisma.adminProfile.findUnique({
+          where: { userId: ctx.user.id },
+          select: {
+            id: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        }),
+        ctx.prisma.memberProfile.findUnique({
+          where: { userId: ctx.user.id },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            dateOfBirth: true,
+            gender: true,
+          },
+        }),
+        ctx.prisma.staffProfile.findUnique({
+          where: { userId: ctx.user.id },
+          select: {
+            id: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        }),
+      ]);
+
+      return {
+        id: ctx.user.id,
+        clerkId: ctx.user.clerkId,
+        name: null, // Will be fetched from full query if needed
+        email: null,
+        phone: null,
+        imageUrl: null,
+        platformRoles: ctx.user.platformRoles,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        biometricId: null,
+        adminProfile,
+        memberProfile,
+        staffProfile,
+      };
+    }
+
+    // Fallback to full query if user not in context
     const user = await ctx.prisma.user.findUnique({
       where: { clerkId: ctx.auth.userId! },
-      include: {
-        adminProfile: true,
-        memberProfile: true,
-        staffProfile: true,
+      select: {
+        id: true,
+        clerkId: true,
+        name: true,
+        email: true,
+        phone: true,
+        imageUrl: true,
+        platformRoles: true,
+        createdAt: true,
+        updatedAt: true,
+        biometricId: true,
+        adminProfile: {
+          select: {
+            id: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+        memberProfile: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            dateOfBirth: true,
+            gender: true,
+          },
+        },
+        staffProfile: {
+          select: {
+            id: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
       },
     });
 

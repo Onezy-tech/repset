@@ -9,6 +9,7 @@ import Hero from "./Hero";
 // Lazy load non-critical components
 const Features = lazy(() => import("./Features"));
 const Benefits = lazy(() => import("./Benefits"));
+const PlatformDemo = lazy(() => import("./PlatformDemo"));
 const Pricing = lazy(() => import("./Pricing"));
 const About = lazy(() => import("./About"));
 const Contact = lazy(() => import("./Contact"));
@@ -58,6 +59,10 @@ export default function Home() {
         <Hero />
 
         <Features />
+
+        <Benefits />
+
+        <PlatformDemo />
 
         <Pricing />
 

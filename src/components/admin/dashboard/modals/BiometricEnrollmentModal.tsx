@@ -65,7 +65,7 @@ export default function BiometricEnrollmentModal({
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: 20 }}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-4xl max-h-[90vh] bg-gradient-to-br from-gray-900/95 to-gray-800/95 backdrop-blur-xl border border-gray-800/50 rounded-xl shadow-2xl overflow-hidden flex flex-col"
+                        className="w-full max-w-6xl max-h-[90vh] bg-gradient-to-br from-gray-900/95 to-gray-800/95 backdrop-blur-xl border border-gray-800/50 rounded-xl shadow-2xl overflow-hidden flex flex-col"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="biometric-enrollment-title"
@@ -95,7 +95,7 @@ export default function BiometricEnrollmentModal({
 
                         {/* Content */}
                         <div className="flex-1 p-6 overflow-y-auto scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600">
-                            <BiometricPanel gymId={gymId} gymName={gymName} />
+                            <BiometricPanel gymId={gymId} gymName={gymName} isModal={true} />
                         </div>
 
                         {/* Footer */}

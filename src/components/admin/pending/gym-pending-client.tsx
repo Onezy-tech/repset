@@ -159,12 +159,16 @@ export default function GymPendingClient() {
 
   // Handle status changes and show notifications
   useEffect(() => {
-    if (gymData?.status === "ACTIVE") {
-      showToastMessage("success", "Your gym is approved.");
+    if (gymData?.status === "ACTIVE" || gymData?.status === "ON_TRIAL") {
+      const statusMessage = gymData.status === "ACTIVE"
+        ? "Your gym is approved! Redirecting to dashboard..."
+        : "Trial started! Redirecting to dashboard...";
+
+      showToastMessage("success", statusMessage);
 
       setTimeout(() => {
         router.push(`/${gymData.id}/admin/dashboard`);
-      }, 2000);
+      }, 1500);
     }
   }, [gymData?.status, gymData?.id, router, showToastMessage]);
 
@@ -200,9 +204,10 @@ export default function GymPendingClient() {
 
       showToastMessage(
         "success",
-        `Trial started for ${selectedPlanData.name}. Your free days stay even after payment.`
+        `Trial started for ${selectedPlanData.name}. Redirecting to dashboard...`
       );
 
+      // Invalidate and refetch to get updated gym status
       await utils.gym.invalidate();
       await utils.platform.subscription.invalidate();
       if (utils.gym.byId) {
@@ -210,9 +215,10 @@ export default function GymPendingClient() {
       }
       await refetch();
 
+      // Redirect to dashboard after status update
       setTimeout(() => {
-        router.refresh();
-      }, 1000);
+        router.push(`/${gymId}/admin/dashboard`);
+      }, 1500);
     } catch (error) {
       process.env.NODE_ENV === "development" &&
         console.error("Trial activation failed:", error);
@@ -291,9 +297,10 @@ export default function GymPendingClient() {
             if (verificationResult.success) {
               showToastMessage(
                 "success",
-                "Payment successful. Your gym is now in review (24–48 hours)."
+                "Payment successful! Redirecting to dashboard..."
               );
 
+              // Invalidate and refetch to get updated gym status
               await utils.gym.invalidate();
               await utils.platform.subscription.invalidate();
               if (utils.gym.byId) {
@@ -301,9 +308,10 @@ export default function GymPendingClient() {
               }
               await refetch();
 
+              // Redirect to dashboard after status update
               setTimeout(() => {
-                router.refresh();
-              }, 1000);
+                router.push(`/${gymId}/admin/dashboard`);
+              }, 1500);
             } else {
               throw new Error("Payment verification failed");
             }
@@ -946,9 +954,6 @@ export default function GymPendingClient() {
                       : "Platform subscription is active."}
                   </p>
 
-                  <div>
-                    <Link href="/dashboard">Dashboard</Link>
-                  </div>
                 </div>
               </motion.div>
             )}

@@ -356,55 +356,80 @@ export const financialAnalyticsRouter = router({
                 // Verify admin has access to this gym
                 await verifyGymAccess(ctx, input.gymId);
 
-                // Calculate monthly trend data
-                const trend = [];
+                // Calculate date range for all months at once
                 const now = new Date();
+                const startDate = new Date(now.getFullYear(), now.getMonth() - (input.months - 1), 1);
+                const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 
+                // Fetch all payments in one query
+                const allPayments = await ctx.prisma.payment.findMany({
+                    where: {
+                        gymId: input.gymId,
+                        planScope: 'GYM',
+                        status: 'CAPTURED',
+                        createdAt: {
+                            gte: startDate,
+                            lte: endDate
+                        }
+                    },
+                    select: {
+                        createdAt: true,
+                        finalAmount: true,
+                        amount: true,
+                        originalAmount: true,
+                        discountAmount: true
+                    }
+                });
+
+                // Fetch all subscriptions in one query
+                const allSubscriptions = await ctx.prisma.gymSubscription.findMany({
+                    where: {
+                        plan: { gymId: input.gymId },
+                        status: 'ACTIVE',
+                        startDate: { lte: endDate }
+                    },
+                    select: {
+                        startDate: true,
+                        currentPeriodEnd: true
+                    }
+                });
+
+                // Group data by month
+                const trend = [];
                 for (let i = input.months - 1; i >= 0; i--) {
                     const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
                     const monthStart = new Date(date.getFullYear(), date.getMonth(), 1);
                     const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0);
 
-                    // Get payments for this month
-                    const payments = await ctx.prisma.payment.aggregate({
-                        where: {
-                            gymId: input.gymId,
-                            planScope: 'GYM',
-                            status: 'CAPTURED',
-                            createdAt: {
-                                gte: monthStart,
-                                lte: monthEnd
-                            }
-                        },
-                        _sum: {
-                            finalAmount: true,
-                            amount: true,
-                            originalAmount: true,
-                            discountAmount: true
-                        },
-                        _count: true
-                    });
+                    // Filter payments for this month
+                    const monthPayments = allPayments.filter(p =>
+                        p.createdAt >= monthStart && p.createdAt <= monthEnd
+                    );
 
-                    // Get active subscriptions for this month
-                    const activeSubscriptions = await ctx.prisma.gymSubscription.count({
-                        where: {
-                            plan: { gymId: input.gymId },
-                            status: 'ACTIVE',
-                            startDate: { lte: monthEnd },
-                            OR: [
-                                { currentPeriodEnd: null },
-                                { currentPeriodEnd: { gte: monthStart } }
-                            ]
-                        }
-                    });
+                    // Calculate aggregates
+                    const actualRevenue = monthPayments.reduce((sum, p) =>
+                        sum + Number(p.finalAmount || p.amount || 0), 0
+                    );
+                    const plannedRevenue = monthPayments.reduce((sum, p) =>
+                        sum + Number(p.originalAmount || p.amount || 0), 0
+                    );
+                    const discountAmount = monthPayments.reduce((sum, p) =>
+                        sum + Number(p.discountAmount || 0), 0
+                    );
+
+                    // Count active subscriptions for this month
+                    const activeSubscriptions = allSubscriptions.filter(s =>
+                        s.startDate <= monthEnd &&
+                        (!s.currentPeriodEnd || s.currentPeriodEnd >= monthStart)
+                    ).length;
 
                     trend.push({
                         month: date.toLocaleDateString('en-US', { month: 'short' }),
                         year: date.getFullYear(),
-                        actualRevenue: payments._sum.finalAmount || payments._sum.amount || 0,
-                        plannedRevenue: payments._sum.originalAmount || payments._sum.amount || 0,
-                        discountAmount: payments._sum.discountAmount || 0,
-                        transactionCount: payments._count,
+                        actualRevenue,
+                        plannedRevenue,
+                        discountAmount,
+                        transactionCount: monthPayments.length,
                         activeSubscriptions
                     });
                 }

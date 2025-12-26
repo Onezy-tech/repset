@@ -9,15 +9,25 @@ async function getRecentMemberRegistrations(
     ctx: DashboardServiceContext,
     limit: number
 ): Promise<ActivityItem[]> {
+    // Only fetch last 30 days to reduce query time
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
     const recentSubscriptions = await ctx.prisma.gymSubscription.findMany({
         where: {
             plan: {
                 gymId: ctx.gymId,
             },
+            createdAt: {
+                gte: thirtyDaysAgo,
+            },
         },
-        include: {
+        select: {
+            id: true,
+            createdAt: true,
+            status: true,
             memberProfile: {
-                include: {
+                select: {
                     user: {
                         select: {
                             name: true,
@@ -61,13 +71,25 @@ async function getRecentPaymentTransactions(
     ctx: DashboardServiceContext,
     limit: number
 ): Promise<ActivityItem[]> {
+    // Only fetch last 30 days to reduce query time
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
     const recentPayments = await ctx.prisma.payment.findMany({
         where: {
             gymId: ctx.gymId,
             status: 'CAPTURED',
             planScope: 'GYM',
+            createdAt: {
+                gte: thirtyDaysAgo,
+            },
         },
-        include: {
+        select: {
+            id: true,
+            createdAt: true,
+            amount: true,
+            currency: true,
+            providerOrderId: true,
             user: {
                 select: {
                     name: true,
@@ -75,7 +97,7 @@ async function getRecentPaymentTransactions(
                 },
             },
             gymSubscription: {
-                include: {
+                select: {
                     plan: {
                         select: {
                             name: true,
@@ -109,17 +131,31 @@ async function getRecentPaymentTransactions(
 }
 
 /**
- * Gets recent attendance check-ins from Attendance table
+ * Gets recent attendance check-ins from Attendance table (excluding biometric scans)
  */
 async function getRecentAttendanceCheckIns(
     ctx: DashboardServiceContext,
     limit: number
 ): Promise<ActivityItem[]> {
+    // Only fetch last 7 days for attendance (more recent data)
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
     const recentAttendance = await ctx.prisma.attendance.findMany({
         where: {
             gymId: ctx.gymId,
+            checkInAt: {
+                gte: sevenDaysAgo,
+            },
+            // Exclude biometric check-ins to avoid duplicates
+            user: {
+                biometricId: null,
+            },
         },
-        include: {
+        select: {
+            id: true,
+            checkInAt: true,
+            checkOutAt: true,
             user: {
                 select: {
                     name: true,
@@ -157,16 +193,25 @@ async function getRecentBiometricScans(
     ctx: DashboardServiceContext,
     limit: number
 ): Promise<ActivityItem[]> {
+    // Only fetch last 7 days for biometric scans (more recent data)
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
     const recentScans = await ctx.prisma.attendance.findMany({
         where: {
             gymId: ctx.gymId,
+            checkInAt: {
+                gte: sevenDaysAgo,
+            },
             user: {
                 biometricId: {
                     not: null,
                 },
             },
         },
-        include: {
+        select: {
+            id: true,
+            checkInAt: true,
             user: {
                 select: {
                     name: true,
@@ -198,97 +243,61 @@ async function getRecentBiometricScans(
 }
 
 /**
- * Gets recent biometric enrollments from users with biometricId
+ * Gets recent biometric enrollments from SecurityAuditLog
  */
 async function getRecentBiometricEnrollments(
     ctx: DashboardServiceContext,
     limit: number
 ): Promise<ActivityItem[]> {
-    // Get users with biometric IDs who are members or staff at this gym
-    const gymMembers = await ctx.prisma.memberProfile.findMany({
+    // Only fetch last 30 days to reduce query time
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    // Get biometric enrollment events from SecurityAuditLog
+    const enrollmentLogs = await ctx.prisma.securityAuditLog.findMany({
         where: {
-            gymSubscriptions: {
-                some: {
-                    plan: {
-                        gymId: ctx.gymId,
-                    },
-                },
-            },
-            user: {
-                biometricId: {
-                    not: null,
-                },
+            gymId: ctx.gymId,
+            action: 'BIOMETRIC_ENROLLMENT',
+            result: 'ALLOWED',
+            timestamp: {
+                gte: thirtyDaysAgo,
             },
         },
         select: {
+            id: true,
+            userId: true,
+            timestamp: true,
+            reason: true,
+            metadata: true,
             user: {
                 select: {
                     id: true,
                     name: true,
                     email: true,
                     biometricId: true,
-                    updatedAt: true,
                 },
             },
         },
         orderBy: {
-            user: {
-                updatedAt: 'desc',
-            },
+            timestamp: 'desc',
         },
         take: limit,
     });
 
-    const gymStaff = await ctx.prisma.staffProfile.findMany({
-        where: {
-            roleAssignments: {
-                some: {
-                    roleDefinition: {
-                        gymId: ctx.gymId,
-                    },
-                },
-            },
-            user: {
-                biometricId: {
-                    not: null,
-                },
-            },
-        },
-        include: {
-            user: {
-                select: {
-                    id: true,
-                    name: true,
-                    email: true,
-                    biometricId: true,
-                    updatedAt: true,
-                },
-            },
-        },
-        orderBy: {
-            updatedAt: 'desc',
-        },
-        take: limit,
-    });
-
-    // Combine and deduplicate users
-    const allUsers = [...gymMembers.map(m => m.user), ...gymStaff.map(s => s.user)];
-    const uniqueUsers = Array.from(
-        new Map(allUsers.map(user => [user.id, user])).values()
-    ).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()).slice(0, limit);
-
-    return uniqueUsers.map((enrollment) => ({
-        id: `bridge_enrollment_${enrollment.id}`,
+    return enrollmentLogs.map((log) => ({
+        id: `bridge_enrollment_${log.id}`,
         type: 'bridge_enrollment' as const,
         title: 'Fingerprint Enrolled',
-        description: `${enrollment.name || 'User'} completed biometric enrollment`,
-        timestamp: enrollment.updatedAt,
+        description: `${log.user.name || 'User'} completed biometric enrollment`,
+        timestamp: log.timestamp,
         metadata: {
-            userId: enrollment.id,
-            memberName: enrollment.name,
-            memberEmail: enrollment.email,
-            biometricId: enrollment.biometricId,
-            enrollmentTime: enrollment.updatedAt,
+            userId: log.user.id,
+            memberName: log.user.name,
+            memberEmail: log.user.email,
+            biometricId: log.user.biometricId,
+            enrollmentTime: log.timestamp,
+            auditLogId: log.id,
+            details: log.metadata,
         },
     }));
 }
@@ -409,16 +418,17 @@ export async function getActivityFeed(
 
             const { limit } = input;
 
-            // Calculate limit per activity type to ensure we get a good mix
-            const limitPerType = Math.ceil(limit / 5); // Changed from 3 to 5 to include bridge activities
+            // Calculate limit per activity type - reduce to get faster queries
+            // We'll fetch fewer items per type and let the sorting handle the final limit
+            const limitPerType = Math.min(Math.ceil(limit / 5), 10); // Max 10 per type for faster queries
 
-            // Fetch all activity types in parallel for better performance
+            // Fetch all activity types in parallel including biometric events
             const [
                 memberRegistrations,
                 paymentTransactions,
                 attendanceCheckIns,
                 biometricScans,
-                biometricEnrollments
+                biometricEnrollments,
             ] = await Promise.all([
                 getRecentMemberRegistrations(dashboardCtx, limitPerType),
                 getRecentPaymentTransactions(dashboardCtx, limitPerType),

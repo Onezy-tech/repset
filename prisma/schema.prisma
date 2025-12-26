@@ -39,7 +39,6 @@ model User {
   userRoles              UserRole[]
 
   @@index([email])
-  @@index([clerkId])
   @@index([createdAt])
   @@index([platformRoles])
 }
@@ -548,6 +547,7 @@ model GymSubscription {
   @@index([autoRenewal])
   @@index([suspendedAt])
   @@index([lastPaymentDate])
+  @@index([planId, createdAt]) // For activity feed queries
 }
 
 model Payment {
@@ -596,6 +596,7 @@ model Payment {
   @@index([paymentType])
   @@index([recordedByAdminId])
   @@index([receiptNumber])
+  @@index([gymId, planScope, status, createdAt]) // For activity feed queries
 }
 
 model Invoice {

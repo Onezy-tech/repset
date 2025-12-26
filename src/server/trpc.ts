@@ -25,6 +25,49 @@ import { tracerMiddleware } from "./middleware/tracer";
 import { PermissionService } from "./services/permission/permissionService";
 import { securityAuditor } from "./services/security";
 
+// Simple in-memory cache for user lookups to reduce DB queries
+interface CachedUser {
+  id: string;
+  clerkId: string;
+  platformRoles: string;
+  name: string | null;
+  email: string;
+}
+
+const userCache = new Map<string, { user: CachedUser; cachedAt: number }>();
+const CACHE_TTL = 300000; // 5 minutes (increased from 60s for better performance)
+const MAX_CACHE_SIZE = 5000; // Increased from 1000 to handle more concurrent users
+
+function getCachedUser(clerkId: string): CachedUser | null {
+  const cached = userCache.get(clerkId);
+  if (!cached) return null;
+
+  // Check if cache is still valid
+  if (Date.now() - cached.cachedAt > CACHE_TTL) {
+    userCache.delete(clerkId);
+    return null;
+  }
+
+  return cached.user;
+}
+
+function setCachedUser(clerkId: string, user: CachedUser): void {
+  userCache.set(clerkId, { user, cachedAt: Date.now() });
+
+  // Simple cache size management - keep only last MAX_CACHE_SIZE users
+  if (userCache.size > MAX_CACHE_SIZE) {
+    const firstKey = userCache.keys().next().value;
+    if (firstKey) userCache.delete(firstKey);
+  }
+}
+
+function invalidateUserCache(clerkId: string): void {
+  userCache.delete(clerkId);
+}
+
+// Export cache invalidation for use in other modules
+export { invalidateUserCache };
+
 
 export interface Context {
   auth: {
@@ -65,11 +108,42 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
 
     let user = null;
     if (authData.userId) {
-      // Try to find existing user or create one if it doesn't exist
-      let dbUser = await prisma.user.findUnique({
-        where: { clerkId: authData.userId },
-        select: { id: true, clerkId: true, platformRoles: true, name: true, email: true },
-      });
+      // Check cache first
+      const cachedUser = getCachedUser(authData.userId);
+      let dbUser: { id: string; clerkId: string; platformRoles: string; name: string | null; email: string } | null = cachedUser;
+
+      if (!cachedUser) {
+        // Cache miss - query database with performance monitoring
+        const queryStart = performance.now();
+        const dbResult = await prisma.user.findUnique({
+          where: { clerkId: authData.userId },
+          select: {
+            id: true,
+            clerkId: true,
+            platformRoles: true,
+            name: true,
+            email: true
+          },
+        });
+        const queryDuration = performance.now() - queryStart;
+
+        // Log slow queries
+        if (queryDuration > 100) {
+          logger.warn('Slow User.findUnique query', {
+            duration: `${queryDuration.toFixed(2)}ms`,
+            clerkId: authData.userId,
+          });
+        }
+
+        // Cache the result if found (convert enum to string for cache)
+        if (dbResult) {
+          dbUser = {
+            ...dbResult,
+            platformRoles: dbResult.platformRoles as string
+          };
+          setCachedUser(authData.userId, dbUser);
+        }
+      }
 
       if (!dbUser) {
 
@@ -105,7 +179,14 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
                 },
                 select: { id: true, clerkId: true, platformRoles: true, name: true, email: true },
               });
-              logger.info(`Successfully updated user with temporary clerkId: ${dbUser.id}`);
+              // Cache the updated user (convert enum to string)
+              if (dbUser) {
+                setCachedUser(authData.userId, {
+                  ...dbUser,
+                  platformRoles: dbUser.platformRoles as string
+                });
+              }
+              logger.info(`Successfully updated user with temporary clerkId: ${dbUser?.id}`);
               console.log('✅ Updated User with Temp ClerkId:', {
                 userId: dbUser.id,
                 clerkId: dbUser.clerkId,
@@ -118,7 +199,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
               // Don't create a new user, just continue without user context
             } else {
               // No existing user by email, create new one
-              dbUser = await prisma.user.create({
+              const newUser = await prisma.user.create({
                 data: {
                   clerkId: authData.userId,
                   email: email || `user-${authData.userId}@placeholder.com`,
@@ -131,7 +212,13 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
                 },
                 select: { id: true, clerkId: true, platformRoles: true, name: true, email: true },
               });
-              logger.info(`Successfully created new user with id: ${dbUser.id}`);
+              // Cache the new user (convert enum to string)
+              dbUser = {
+                ...newUser,
+                platformRoles: newUser.platformRoles as string
+              };
+              setCachedUser(authData.userId, dbUser);
+              logger.info(`Successfully created new user with id: ${newUser.id}`);
               console.log('✅ Created New User:', {
                 userId: dbUser.id,
                 clerkId: dbUser.clerkId,
@@ -141,7 +228,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
             }
           } else {
             // No email available, create user with placeholder email
-            dbUser = await prisma.user.create({
+            const newUser = await prisma.user.create({
               data: {
                 clerkId: authData.userId,
                 email:
@@ -156,7 +243,13 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
               },
               select: { id: true, clerkId: true, platformRoles: true, name: true, email: true },
             });
-            logger.info(`Successfully created new user with placeholder email: ${dbUser.id}`);
+            // Cache the new user (convert enum to string)
+            dbUser = {
+              ...newUser,
+              platformRoles: newUser.platformRoles as string
+            };
+            setCachedUser(authData.userId, dbUser);
+            logger.info(`Successfully created new user with placeholder email: ${newUser.id}`);
             console.log('✅ Created New User (Placeholder Email):', {
               userId: dbUser.id,
               clerkId: dbUser.clerkId,
@@ -178,7 +271,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
 
       user = dbUser ? {
         ...dbUser,
-        platformRoles: toPlatformRole(dbUser.platformRoles)
+        platformRoles: toPlatformRole(dbUser.platformRoles as any)
       } : null;
     }
 
