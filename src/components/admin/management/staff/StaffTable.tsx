@@ -13,7 +13,7 @@ import {
   StaffStatus
 } from '@/types/staff-roles';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { StaffMember } from '../gym/comprehensive';
 
@@ -52,6 +52,20 @@ export default function StaffTable({
     type: 'suspend' | 'activate' | 'remove';
     staff: StaffMember;
   } | null>(null);
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setOpenDropdownId(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Check if a staff member is the gym creator/owner
   const isGymCreator = (member: StaffMember) => {
@@ -499,73 +513,118 @@ export default function StaffTable({
                         )}
                       </td>
                       <td className="px-4 py-4" onClick={e => e.stopPropagation()}>
-                        <div className="flex items-center gap-2 justify-end flex-wrap">
-                          {member.status === 'pending' ? (
-                            <>
-                              <button
-                                onClick={() => resendInvite(member)}
-                                className="px-3 py-1.5 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-blue-500/30"
-                                title="Resend invitation"
-                              >
-                                <i className="ri-mail-send-line mr-1"></i>
-                                Resend
-                              </button>
-                              <button
-                                onClick={() => copyInviteLink(member)}
-                                className="px-3 py-1.5 text-xs bg-gray-700 text-gray-300 hover:bg-gray-600 rounded-lg transition-colors whitespace-nowrap font-medium border border-gray-600"
-                                title="Copy invitation link"
-                              >
-                                <i className="ri-file-copy-line mr-1"></i>
-                                Copy
-                              </button>
-                            </>
-                          ) : (
-                            <>
-                              {onViewAttendance && (
-                                <button
-                                  onClick={() => onViewAttendance(member)}
-                                  className="px-3 py-1.5 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-green-500/30"
-                                  title="View attendance"
-                                >
-                                  <i className="ri-calendar-check-line"></i>
-                                </button>
+                        <div className="flex items-center justify-end relative">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenDropdownId(openDropdownId === member.id ? null : member.id);
+                            }}
+                            className="px-3 py-1.5 text-xs bg-gray-800 text-gray-300 hover:bg-gray-700 rounded-lg transition-colors font-medium border border-gray-700 flex items-center gap-1"
+                          >
+                            Actions
+                            <i className={`ri-arrow-${openDropdownId === member.id ? 'up' : 'down'}-s-line`}></i>
+                          </button>
+
+                          {openDropdownId === member.id && (
+                            <div
+                              ref={dropdownRef}
+                              className="absolute right-0 top-full mt-1 w-48 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-20 py-1"
+                            >
+                              {member.status === 'pending' ? (
+                                <>
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      resendInvite(member);
+                                      setOpenDropdownId(null);
+                                    }}
+                                    className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                                  >
+                                    <i className="ri-mail-send-line text-blue-400"></i>
+                                    Resend Invitation
+                                  </button>
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      copyInviteLink(member);
+                                      setOpenDropdownId(null);
+                                    }}
+                                    className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                                  >
+                                    <i className="ri-file-copy-line text-gray-400"></i>
+                                    Copy Invite Link
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  {onViewAttendance && (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onViewAttendance(member);
+                                        setOpenDropdownId(null);
+                                      }}
+                                      className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                                    >
+                                      <i className="ri-calendar-check-line text-green-400"></i>
+                                      View Attendance
+                                    </button>
+                                  )}
+                                  {onViewPayroll && (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onViewPayroll(member);
+                                        setOpenDropdownId(null);
+                                      }}
+                                      className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                                    >
+                                      <i className="ri-money-dollar-circle-line text-blue-400"></i>
+                                      View Payroll
+                                    </button>
+                                  )}
+                                  {onEditEmployment && (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onEditEmployment(member);
+                                        setOpenDropdownId(null);
+                                      }}
+                                      className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                                    >
+                                      <i className="ri-edit-line text-purple-400"></i>
+                                      Edit Employment
+                                    </button>
+                                  )}
+                                  {member.status === 'active' && (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleStatusAction(member, 'suspend');
+                                        setOpenDropdownId(null);
+                                      }}
+                                      className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2 border-t border-gray-800"
+                                    >
+                                      <i className="ri-pause-circle-line text-red-400"></i>
+                                      Suspend Staff
+                                    </button>
+                                  )}
+                                  {member.status === 'suspended' && (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleStatusAction(member, 'activate');
+                                        setOpenDropdownId(null);
+                                      }}
+                                      className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2 border-t border-gray-800"
+                                    >
+                                      <i className="ri-play-circle-line text-green-400"></i>
+                                      Activate Staff
+                                    </button>
+                                  )}
+                                </>
                               )}
-                              {onViewPayroll && (
-                                <button
-                                  onClick={() => onViewPayroll(member)}
-                                  className="px-3 py-1.5 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-blue-500/30"
-                                  title="View payroll"
-                                >
-                                  <i className="ri-money-dollar-circle-line"></i>
-                                </button>
-                              )}
-                              {onEditEmployment && (
-                                <button
-                                  onClick={() => onEditEmployment(member)}
-                                  className="px-3 py-1.5 text-xs bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-purple-500/30"
-                                  title="Edit employment details"
-                                >
-                                  <i className="ri-edit-line"></i>
-                                </button>
-                              )}
-                              {member.status === 'active' ? (
-                                <button
-                                  onClick={() => handleStatusAction(member, 'suspend')}
-                                  className="px-3 py-1.5 text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-red-500/30"
-                                  title="Suspend staff member"
-                                >
-                                  Suspend
-                                </button>
-                              ) : member.status === 'suspended' ? (
-                                <button
-                                  onClick={() => handleStatusAction(member, 'activate')}
-                                  className="px-3 py-1.5 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded-lg transition-colors whitespace-nowrap font-medium border border-green-500/30"
-                                  title="Activate staff member"
-                                >
-                                  Activate
-                                </button>
-                              ) : null}
-                            </>
+                            </div>
                           )}
                         </div>
                       </td>
@@ -651,46 +710,118 @@ export default function StaffTable({
                     <div className="text-gray-400 text-sm truncate">
                       {member.department || 'No department'}
                     </div>
-                    <div className="flex gap-1 flex-shrink-0 flex-wrap" onClick={e => e.stopPropagation()}>
-                      {member.status === 'pending' ? (
-                        <button
-                          onClick={() => resendInvite(member)}
-                          className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors whitespace-nowrap"
-                          title="Resend invitation"
+                    <div className="relative" onClick={e => e.stopPropagation()}>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenDropdownId(openDropdownId === member.id ? null : member.id);
+                        }}
+                        className="px-2 py-1 text-xs bg-gray-800 text-gray-300 hover:bg-gray-700 rounded transition-colors font-medium border border-gray-700 flex items-center gap-1"
+                      >
+                        Actions
+                        <i className={`ri-arrow-${openDropdownId === member.id ? 'up' : 'down'}-s-line`}></i>
+                      </button>
+
+                      {openDropdownId === member.id && (
+                        <div
+                          ref={dropdownRef}
+                          className="absolute right-0 bottom-full mb-1 w-44 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-20 py-1"
                         >
-                          Resend
-                        </button>
-                      ) : (
-                        <>
-                          {onViewAttendance && (
-                            <button
-                              onClick={() => onViewAttendance(member)}
-                              className="px-2 py-1 text-xs bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded transition-colors whitespace-nowrap"
-                              title="View attendance"
-                            >
-                              <i className="ri-calendar-check-line"></i>
-                            </button>
+                          {member.status === 'pending' ? (
+                            <>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  resendInvite(member);
+                                  setOpenDropdownId(null);
+                                }}
+                                className="w-full px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                              >
+                                <i className="ri-mail-send-line text-blue-400"></i>
+                                Resend Invitation
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  copyInviteLink(member);
+                                  setOpenDropdownId(null);
+                                }}
+                                className="w-full px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                              >
+                                <i className="ri-file-copy-line text-gray-400"></i>
+                                Copy Link
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              {onViewAttendance && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onViewAttendance(member);
+                                    setOpenDropdownId(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                                >
+                                  <i className="ri-calendar-check-line text-green-400"></i>
+                                  Attendance
+                                </button>
+                              )}
+                              {onViewPayroll && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onViewPayroll(member);
+                                    setOpenDropdownId(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                                >
+                                  <i className="ri-money-dollar-circle-line text-blue-400"></i>
+                                  Payroll
+                                </button>
+                              )}
+                              {onEditEmployment && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onEditEmployment(member);
+                                    setOpenDropdownId(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2"
+                                >
+                                  <i className="ri-edit-line text-purple-400"></i>
+                                  Edit
+                                </button>
+                              )}
+                              {member.status === 'active' && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleStatusAction(member, 'suspend');
+                                    setOpenDropdownId(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2 border-t border-gray-800"
+                                >
+                                  <i className="ri-pause-circle-line text-red-400"></i>
+                                  Suspend
+                                </button>
+                              )}
+                              {member.status === 'suspended' && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleStatusAction(member, 'activate');
+                                    setOpenDropdownId(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800 transition-colors flex items-center gap-2 border-t border-gray-800"
+                                >
+                                  <i className="ri-play-circle-line text-green-400"></i>
+                                  Activate
+                                </button>
+                              )}
+                            </>
                           )}
-                          {onViewPayroll && (
-                            <button
-                              onClick={() => onViewPayroll(member)}
-                              className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded transition-colors whitespace-nowrap"
-                              title="View payroll"
-                            >
-                              <i className="ri-money-dollar-circle-line"></i>
-                            </button>
-                          )}
-                          <button
-                            onClick={() => handleStatusAction(member, member.status === 'active' ? 'suspend' : 'activate')}
-                            className={`px-2 py-1 text-xs rounded transition-colors whitespace-nowrap ${member.status === 'active'
-                              ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
-                              : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
-                              }`}
-                            title={member.status === 'active' ? 'Suspend staff member' : 'Activate staff member'}
-                          >
-                            {member.status === 'active' ? 'Suspend' : 'Activate'}
-                          </button>
-                        </>
+                        </div>
                       )}
                     </div>
                   </div>

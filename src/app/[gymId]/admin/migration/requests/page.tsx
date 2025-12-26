@@ -167,7 +167,6 @@ export default function MigrationRequestsPage() {
             <div className="flex-1">
               <label htmlFor="search-input" className="sr-only">Search migration requests</label>
               <div className="relative">
-                <i className="ri-search-line absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" aria-hidden="true"></i>
                 <input
                   id="search-input"
                   type="text"

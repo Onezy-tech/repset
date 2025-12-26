@@ -105,11 +105,6 @@ export default function WorkoutFilters({
               onBlur={() => setIsSearchFocused(false)}
               className="w-full bg-gray-800/50 border border-gray-700/50 rounded-xl px-12 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-red-500/50 transition-all duration-300 text-sm"
             />
-            <motion.i
-              className="ri-search-line absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 flex items-center justify-center"
-              animate={{ scale: isSearchFocused ? 1.1 : 1 }}
-              transition={{ duration: 0.2 }}
-            ></motion.i>
             {search && (
               <motion.button
                 initial={{ opacity: 0, scale: 0.8 }}
