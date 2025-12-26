@@ -1,294 +1,414 @@
 'use client';
 
-import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
-import FileUploadStep from '../../../../components/admin/migration/FileUploadStep';
-import MigrationRequestForm from '../../../../components/admin/migration/MigrationRequestForm';
-import MigrationStateIndicator from '../../../../components/admin/migration/MigrationStateIndicator';
-import RequestSubmissionStep from '../../../../components/admin/migration/RequestSubmissionStep';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
 
-import { usePersistentMigrationState } from '../../../../hooks/usePersistentMigrationState';
-import { api } from '../../../../trpc';
-import { MigrationData, UploadedFile } from '../../../../types/migration';
+interface FileWithInfo {
+  id: number;
+  file: File;
+  name: string;
+  size: number;
+  type: string;
+}
+
+interface FormData {
+  title: string;
+  previousSoftware: string;
+  memberCount: string;
+  planCount: string;
+  files: FileWithInfo[];
+}
+
+interface FormErrors {
+  title?: string;
+  previousSoftware?: string;
+  memberCount?: string;
+  planCount?: string;
+  files?: string;
+}
 
 export default function MigrationPage() {
-  const params = useParams();
-  const gymId = params?.gymId as string;
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [formData, setFormData] = useState<FormData>({
+    title: '',
+    previousSoftware: '',
+    memberCount: '',
+    planCount: '',
+    files: []
+  });
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isDragging, setIsDragging] = useState(false);
 
-  // Use persistent state management
-  const {
-    currentStep,
-    migrationData,
-    uploadedFiles,
-    migrationRequestId,
-    setCurrentStep,
-    setMigrationData,
-    setUploadedFiles,
-    setMigrationRequestId,
-    clearState,
-    hasSavedState,
-    getLastSavedTime,
-  } = usePersistentMigrationState(gymId);
-
-  const [showRestorePrompt, setShowRestorePrompt] = useState(false);
-
-  // tRPC mutations
-  const createMigrationMutation = api.migration.create.useMutation();
-  const addFilesMutation = api.migration.addFiles.useMutation();
-
-  // TODO: Add beforeunload warning for unsaved progress
-
-  // Check for saved state on component mount
-  useEffect(() => {
-    if (hasSavedState() && currentStep === 1 && !migrationData) {
-      setShowRestorePrompt(true);
-    }
-  }, [hasSavedState, currentStep, migrationData]);
-
-  const handleFormSubmit = async (data: MigrationData) => {
-    try {
-      // Save form data immediately
-      setMigrationData(data);
-
-      // Transform form data to match API schema
-      const migrationRequest = await createMigrationMutation.mutateAsync({
-        title: data.title,
-        description: data.dataDescription,
-        previousSoftwareName: data.previousSoftware,
-        expectedMemberCount: parseInt(data.memberCount),
-        expectedPlanCount: parseInt(data.planCount),
-        additionalNotes: data.additionalNotes,
-        priority: data.urgency.toUpperCase() as any, // Convert to enum format
-        gymId: gymId
-      });
-
-      setMigrationRequestId(migrationRequest.id);
-      setCurrentStep(2);
-      toast.success('Migration request created! Now upload your files.');
-    } catch (error) {
-      process.env.NODE_ENV === "development" && console.error('Error creating migration request:', error);
-      toast.error('Failed to create migration request. Please try again.');
-    }
-  };
-
-  const handleFilesUpload = async (files: UploadedFile[]) => {
-    if (files.length === 0) return;
-
-    try {
-      // Save uploaded files immediately
-      setUploadedFiles(files);
-
-      // Transform files to match API schema - now with real uploaded URLs
-      const fileData = files.map(file => ({
-        originalFileName: file.name,
-        uploadedFileName: file.name,
-        fileUrl: file.url, // Real UploadThing URL
-        fileType: getFileTypeFromMime(file.type) as any,
-        fileSizeBytes: file.size, // Changed from BigInt(file.size) to file.size
-        mimeType: file.type,
-        description: file.description || `Uploaded file: ${file.name}`,
-        containsMembers: false, // Could be determined by AI later
-        containsPlans: false,
-        containsPayments: false,
-        containsClasses: false,
-      }));
-
-      await addFilesMutation.mutateAsync({
-        migrationRequestId,
-        files: fileData
-      });
-
-      setCurrentStep(3);
-      toast.success('Files uploaded successfully!');
-    } catch (error) {
-      process.env.NODE_ENV === "development" && console.error('Error adding files:', error);
-      toast.error('Failed to save file information. Please try again.');
-    }
-  };
-
-  const handleMigrationComplete = () => {
-    // Clear all saved state when migration is successfully completed
-    clearState();
-    toast.success('Migration request submitted successfully!');
-  };
-
-  const handleRestoreState = () => {
-    setShowRestorePrompt(false);
-    toast.success('Previous session restored successfully!');
-  };
-
-  const handleStartFresh = () => {
-    clearState();
-    setShowRestorePrompt(false);
-    toast.info('Starting fresh migration request.');
-  };
-
-  // Helper function to convert MIME type to enum
-  const getFileTypeFromMime = (mimeType: string) => {
-    if (mimeType.startsWith('image/')) return 'IMAGE';
-    if (mimeType === 'application/pdf') return 'PDF';
-    if (mimeType.includes('sheet') || mimeType.includes('excel') || mimeType === 'text/csv') return 'SPREADSHEET';
-    if (mimeType === 'application/json') return 'JSON';
-    if (mimeType === 'text/plain') return 'TEXT';
-    if (mimeType === 'application/sql') return 'DATABASE';
-    return 'OTHER';
-  };
-
-  const steps = [
-    { number: 1, title: 'Migration Request', description: 'Fill in migration details' },
-    { number: 2, title: 'Upload Data', description: 'Upload your existing data files' },
-    { number: 3, title: 'Submit Request', description: 'Submit for superadmin review' }
+  const softwareOptions = [
+    'Club OS',
+    'Mindbody',
+    'Zen Planner',
+    'Glofox',
+    'Perfect Gym',
+    'FitSW',
+    'TeamUp',
+    'GymMaster',
+    'RhinoFit',
+    'Wodify',
+    'Custom Excel/Sheets',
+    'Other'
   ];
 
-  return (
-    <div className="min-h-screen bg-gray-950">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        {/* Header */}
-        <header className="mb-8 lg:mb-12">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
-                <i className="ri-database-2-line text-red-400 text-xl" aria-hidden="true"></i>
-              </div>
-              <div>
-                <h1 className="text-2xl lg:text-3xl font-bold text-white">Data Migration</h1>
-                <p className="text-gray-400 text-sm lg:text-base">Move your existing gym data into RepSet seamlessly</p>
-              </div>
-            </div>
-          </div>
+  const handleInputChange = (field: keyof FormData, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+  };
 
-          {/* Progress Steps */}
-          <div className="bg-gray-900/50 backdrop-blur rounded-xl p-4 lg:p-6 border border-gray-800">
-            {/* Mobile Progress */}
-            <div className="block sm:hidden">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm font-medium text-gray-300">Step {currentStep} of {steps.length}</span>
-                <span className="text-xs text-gray-500">{Math.round((currentStep / steps.length) * 100)}% Complete</span>
-              </div>
-              <div className="w-full bg-gray-700 rounded-full h-2 mb-4">
-                <div
-                  className="bg-red-500 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${(currentStep / steps.length) * 100}%` }}
-                ></div>
-              </div>
-              <div className="text-center">
-                <h3 className="text-white font-medium">{steps[currentStep - 1]?.title}</h3>
-                <p className="text-gray-400 text-sm">{steps[currentStep - 1]?.description}</p>
-              </div>
-            </div>
+  const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === 'dragenter' || e.type === 'dragover') {
+      setIsDragging(true);
+    } else if (e.type === 'dragleave') {
+      setIsDragging(false);
+    }
+  };
 
-            {/* Desktop Progress */}
-            <div className="hidden sm:flex items-center justify-between">
-              {steps.map((step, index) => (
-                <div key={step.number} className="flex items-center flex-1">
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-all duration-200 ${currentStep >= step.number
-                        ? 'bg-red-500 border-red-500 text-white shadow-lg shadow-red-500/25'
-                        : 'border-gray-600 text-gray-400 hover:border-gray-500'
-                        }`}
-                      role="img"
-                      aria-label={`Step ${step.number}: ${step.title}`}
-                    >
-                      {currentStep > step.number ? (
-                        <i className="ri-check-line" aria-hidden="true"></i>
-                      ) : (
-                        step.number
-                      )}
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFiles(Array.from(e.dataTransfer.files));
+    }
+  };
+
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      handleFiles(Array.from(e.target.files));
+    }
+  };
+
+  const handleFiles = (newFiles: File[]) => {
+    const filesWithInfo: FileWithInfo[] = newFiles.map(file => ({
+      id: Date.now() + Math.random(),
+      file,
+      name: file.name,
+      size: file.size,
+      type: file.type
+    }));
+    setFormData(prev => ({
+      ...prev,
+      files: [...prev.files, ...filesWithInfo]
+    }));
+  };
+
+  const removeFile = (fileId: number) => {
+    setFormData(prev => ({
+      ...prev,
+      files: prev.files.filter(f => f.id !== fileId)
+    }));
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const getFileIcon = (name: string) => {
+    const ext = name.split('.').pop()?.toLowerCase();
+    if (ext === 'csv') return 'ri-file-text-line';
+    if (ext === 'xlsx' || ext === 'xls') return 'ri-file-excel-2-line';
+    if (ext === 'json') return 'ri-braces-line';
+    if (ext === 'zip') return 'ri-file-zip-line';
+    if (ext === 'txt') return 'ri-file-text-line';
+    if (ext === 'pdf') return 'ri-file-pdf-line';
+    if (ext === 'doc' || ext === 'docx') return 'ri-file-word-2-line';
+    if (ext === 'jpg' || ext === 'jpeg' || ext === 'png') return 'ri-image-line';
+    return 'ri-file-line';
+  };
+
+  const validateForm = () => {
+    const newErrors: FormErrors = {};
+    if (!formData.title.trim()) newErrors.title = 'Title is required';
+    if (!formData.previousSoftware) newErrors.previousSoftware = 'Previous software is required';
+    if (!formData.memberCount.trim()) newErrors.memberCount = 'Member count is required';
+    if (!formData.planCount.trim()) newErrors.planCount = 'Plan count is required';
+    if (formData.files.length === 0) newErrors.files = 'Please upload at least one file';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (validateForm()) {
+      setIsSubmitted(true);
+    }
+  };
+
+  if (isSubmitted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950 p-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-3xl mx-auto"
+        >
+          <div className="min-h-screen bg-gray-950 p-6 flex items-center justify-center">
+            <div className="max-w-2xl w-full">
+              <div className="bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 rounded-2xl p-12 text-center border border-gray-800 shadow-2xl">
+                <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-500/30">
+                  <i className="ri-check-line text-white text-4xl"></i>
+                </div>
+                <h2 className="text-3xl font-bold text-white mb-4">Migration Request Submitted!</h2>
+                <p className="text-gray-300 text-lg mb-8">
+                  Your data has been received and will be migrated after AI analysis and restructuring.
+                </p>
+                <div className="bg-gray-800/50 backdrop-blur rounded-xl p-6 mb-8 border border-gray-700">
+                  <div className="flex items-start gap-4 text-left">
+                    <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <i className="ri-robot-line text-blue-400 text-2xl"></i>
                     </div>
-                    <div className="mt-3 text-center max-w-24">
-                      <div className={`text-sm font-medium transition-colors ${currentStep >= step.number ? 'text-white' : 'text-gray-400'
-                        }`}>
-                        {step.title}
-                      </div>
-                      <div className="text-xs text-gray-500 mt-1">{step.description}</div>
+                    <div>
+                      <h3 className="text-white font-semibold mb-2">What happens next?</h3>
+                      <ul className="space-y-2 text-gray-300 text-sm">
+                        <li className="flex items-start gap-2">
+                          <i className="ri-arrow-right-s-line text-red-400 mt-0.5 flex-shrink-0"></i>
+                          Our AI will analyze your uploaded data files
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <i className="ri-arrow-right-s-line text-red-400 mt-0.5 flex-shrink-0"></i>
+                          Data will be restructured to match RepSet format
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <i className="ri-arrow-right-s-line text-red-400 mt-0.5 flex-shrink-0"></i>
+                          You'll receive a notification when migration is complete
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <i className="ri-arrow-right-s-line text-red-400 mt-0.5 flex-shrink-0"></i>
+                          Estimated processing time: 2-5 business days
+                        </li>
+                      </ul>
                     </div>
                   </div>
-                  {index < steps.length - 1 && (
-                    <div className={`flex-1 h-0.5 mx-4 transition-colors duration-300 ${currentStep > step.number ? 'bg-red-500' : 'bg-gray-700'
-                      }`}></div>
-                  )}
                 </div>
-              ))}
-            </div>
-          </div>
-        </header>
-
-        {/* Restore State Prompt */}
-        {showRestorePrompt && (
-          <div className="mb-6 bg-blue-900/20 border border-blue-500/30 rounded-xl p-4 lg:p-6 animate-in slide-in-from-top-2 duration-300">
-            <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-              <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                <i className="ri-history-line text-blue-400 text-xl" aria-hidden="true"></i>
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-lg font-semibold text-white mb-2">
-                  Previous Session Found
-                </h3>
-                <p className="text-gray-300 mb-4 text-sm lg:text-base">
-                  We found a previous migration request in progress.
-                  {getLastSavedTime() && (
-                    <span className="text-blue-400 block sm:inline"> Last saved: {getLastSavedTime()}</span>
-                  )}
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button
-                    onClick={handleRestoreState}
-                    className="px-4 py-2.5 bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 focus:ring-2 focus:ring-blue-500/50 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center"
-                  >
-                    <i className="ri-refresh-line mr-2" aria-hidden="true"></i>
-                    Continue Previous Session
-                  </button>
-                  <button
-                    onClick={handleStartFresh}
-                    className="px-4 py-2.5 bg-gray-700 hover:bg-gray-600 focus:bg-gray-600 focus:ring-2 focus:ring-gray-500/50 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center"
-                  >
-                    <i className="ri-add-line mr-2" aria-hidden="true"></i>
-                    Start Fresh
-                  </button>
+                <div className="grid grid-cols-3 gap-4 mb-8">
+                  <div className="bg-gray-800/30 rounded-lg p-4">
+                    <div className="text-2xl font-bold text-white mb-1">{formData.memberCount}</div>
+                    <div className="text-xs text-gray-400">Members</div>
+                  </div>
+                  <div className="bg-gray-800/30 rounded-lg p-4">
+                    <div className="text-2xl font-bold text-white mb-1">{formData.planCount}</div>
+                    <div className="text-xs text-gray-400">Plans</div>
+                  </div>
+                  <div className="bg-gray-800/30 rounded-lg p-4">
+                    <div className="text-2xl font-bold text-white mb-1">{formData.files.length}</div>
+                    <div className="text-xs text-gray-400">Files</div>
+                  </div>
                 </div>
+                <button
+                  onClick={() => window.location.href = '/admin'}
+                  className="px-8 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg transition-colors whitespace-nowrap"
+                >
+                  <i className="ri-home-line mr-2"></i>
+                  Back to Dashboard
+                </button>
               </div>
             </div>
           </div>
-        )}
-
-        {/* Auto-save Indicator */}
-        <MigrationStateIndicator
-          hasSavedState={hasSavedState() && !showRestorePrompt}
-          lastSavedTime={getLastSavedTime()}
-          currentStep={currentStep}
-        />
-
-        {/* Step Content */}
-        <main className="bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 shadow-2xl">
-          {currentStep === 1 && (
-            <MigrationRequestForm
-              onSubmit={handleFormSubmit}
-              initialData={migrationData}
-              gymId={gymId}
-            />
-          )}
-          {currentStep === 2 && migrationData && (
-            <FileUploadStep
-              migrationData={migrationData}
-              onFilesUpload={handleFilesUpload}
-              onBack={() => setCurrentStep(1)}
-              existingFiles={uploadedFiles}
-            />
-          )}
-          {currentStep === 3 && migrationData && (
-            <RequestSubmissionStep
-              migrationData={migrationData}
-              uploadedFiles={uploadedFiles}
-              onBack={() => setCurrentStep(2)}
-              migrationRequestId={migrationRequestId}
-              onComplete={handleMigrationComplete}
-            />
-          )}
-        </main>
+        </motion.div>
       </div>
-    </div>
+    );
+  }
 
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950 p-8">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-3xl mx-auto"
+      >
+        <div className="min-h-screen bg-gray-950 p-6">
+          <div className="max-w-4xl mx-auto">
+            {/* Header */}
+            <div className="mb-8">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/30">
+                  <i className="ri-database-2-line text-white text-xl"></i>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-white">Data Migration</h1>
+                  <p className="text-gray-400">Transfer your gym data to RepSet seamlessly</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Title */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Migration Title <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.title}
+                  onChange={(e) => handleInputChange('title', e.target.value)}
+                  placeholder="e.g., FitZone Gym Data Migration"
+                  className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 ${errors.title ? 'border-red-500' : 'border-gray-700'
+                    }`}
+                />
+                {errors.title && <p className="mt-1 text-sm text-red-400">{errors.title}</p>}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Previous Software */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Previous Software Name
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.previousSoftware}
+                    onChange={(e) => setFormData({ ...formData, previousSoftware: e.target.value })}
+                    className="w-full px-4 py-3 bg-zinc-800/50 border border-zinc-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500"
+                    placeholder="Enter your previous software name"
+                    required
+                  />
+                </div>
+
+                {/* Member Count */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Estimated Member Count <span className="text-red-400">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.memberCount}
+                    onChange={(e) => handleInputChange('memberCount', e.target.value)}
+                    placeholder="e.g., 250"
+                    min="1"
+                    className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 ${errors.memberCount ? 'border-red-500' : 'border-gray-700'
+                      }`}
+                  />
+                  {errors.memberCount && <p className="mt-1 text-sm text-red-400">{errors.memberCount}</p>}
+                </div>
+              </div>
+
+              {/* Membership Plans */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Membership Plans <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="number"
+                  value={formData.planCount}
+                  onChange={(e) => handleInputChange('planCount', e.target.value)}
+                  placeholder="e.g., 5"
+                  min="1"
+                  className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 ${errors.planCount ? 'border-red-500' : 'border-gray-700'
+                    }`}
+                />
+                {errors.planCount && <p className="mt-1 text-sm text-red-400">{errors.planCount}</p>}
+              </div>
+
+              {/* File Upload */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Upload Data Files <span className="text-red-400">*</span>
+                </label>
+                <div
+                  className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all ${isDragging
+                      ? 'border-red-500 bg-red-500/5'
+                      : errors.files
+                        ? 'border-red-500 bg-red-500/5'
+                        : 'border-gray-700 hover:border-gray-600'
+                    }`}
+                  onDragEnter={handleDrag}
+                  onDragLeave={handleDrag}
+                  onDragOver={handleDrag}
+                  onDrop={handleDrop}
+                >
+                  <input
+                    type="file"
+                    multiple
+                    onChange={handleFileInput}
+                    accept=".csv,.xlsx,.xls,.json,.txt,.zip,.pdf,.doc,.docx,.jpg,.jpeg,.png"
+                    className="hidden"
+                    id="file-upload"
+                  />
+                  <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i className="ri-upload-cloud-2-line text-red-400 text-2xl"></i>
+                  </div>
+                  <h3 className="text-lg font-semibold text-white mb-2">
+                    Drop files here, or{' '}
+                    <label htmlFor="file-upload" className="text-red-400 hover:text-red-300 underline cursor-pointer">
+                      browse
+                    </label>
+                  </h3>
+                  <p className="text-gray-400 text-sm mb-4">
+                    Supports: Images, Documents, Text files, Excel, CSV, JSON, ZIP
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <span className="px-3 py-1 bg-gray-800 rounded-full text-xs text-gray-300">CSV</span>
+                    <span className="px-3 py-1 bg-gray-800 rounded-full text-xs text-gray-300">Excel</span>
+                    <span className="px-3 py-1 bg-gray-800 rounded-full text-xs text-gray-300">JSON</span>
+                    <span className="px-3 py-1 bg-gray-800 rounded-full text-xs text-gray-300">TXT</span>
+                    <span className="px-3 py-1 bg-gray-800 rounded-full text-xs text-gray-300">PDF</span>
+                    <span className="px-3 py-1 bg-gray-800 rounded-full text-xs text-gray-300">DOC</span>
+                    <span className="px-3 py-1 bg-gray-800 rounded-full text-xs text-gray-300">Images</span>
+                  </div>
+                </div>
+                {errors.files && <p className="mt-2 text-sm text-red-400">{errors.files}</p>}
+              </div>
+
+              {/* Uploaded Files List */}
+              {formData.files.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-medium text-gray-300 mb-3">
+                    Uploaded Files ({formData.files.length})
+                  </h3>
+                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                    {formData.files.map(file => (
+                      <div
+                        key={file.id}
+                        className="bg-gray-800/50 rounded-lg p-3 flex items-center justify-between"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center">
+                            <i className={`${getFileIcon(file.name)} text-gray-400`}></i>
+                          </div>
+                          <div>
+                            <div className="text-white text-sm font-medium">{file.name}</div>
+                            <div className="text-xs text-gray-400">{formatFileSize(file.size)}</div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFile(file.id)}
+                          className="w-8 h-8 bg-red-500/20 hover:bg-red-500/30 rounded-full flex items-center justify-center text-red-400 transition-colors"
+                        >
+                          <i className="ri-close-line"></i>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Submit Button */}
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  className="px-8 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg transition-colors"
+                >
+                  Submit Migration Request
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </motion.div>
+    </div>
   );
 }

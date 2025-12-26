@@ -45,6 +45,7 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
     const [selectedUser, setSelectedUser] = useState<GymUser | null>(null);
     const [isSearching, setIsSearching] = useState(false);
     const [showResults, setShowResults] = useState(false);
+    const [lastEventId, setLastEventId] = useState<string | null>(null);
     const logsEndRef = useRef<HTMLDivElement>(null);
     const searchTimeoutRef = useRef<NodeJS.Timeout>();
 
@@ -96,12 +97,57 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
                 });
 
                 socketInstance.on("hardware-event", (data) => {
-                    if (data.type === "ATTENDANCE") {
-                        addLog(`👤 User ${data.userId} Scanned Finger`);
+                    // Create unique event ID to prevent duplicates
+                    const eventId = `${data.type}-${data.userId}-${data.timestamp || Date.now()}`;
+                    const now = Date.now();
+
+                    // Check if we've seen this exact event in the last 2 seconds
+                    if (lastEventId === eventId) {
+                        console.log('Duplicate event detected, skipping:', eventId);
+                        return;
                     }
-                    if (data.type === "ENROLL_SUCCESS") {
-                        addLog(`✅ Enrollment Successful for ID: ${data.userId}`);
-                        alert(`Success! Fingerprint registered for User ID ${data.userId}`);
+
+                    setLastEventId(eventId);
+                    // Clear after 2 seconds
+                    setTimeout(() => setLastEventId(null), 2000);
+
+                    const userName = data.userName || `User ${data.userId}`;
+
+                    switch (data.type) {
+                        case "ATTENDANCE":
+                            addLog(`👤 Check-in: ${userName} (ID: ${data.userId})`);
+                            break;
+
+                        case "ENROLL_FINGERPRINT_SUCCESS":
+                            addLog(`✅ Fingerprint Enrolled: ${userName} (ID: ${data.userId})`);
+                            // Show success notification
+                            if (selectedUser && selectedUser.biometricId === parseInt(data.userId)) {
+                                alert(`Success! Fingerprint registered for ${selectedUser.name}`);
+                            }
+                            break;
+
+                        case "ENROLL_FACE_SUCCESS":
+                            addLog(`✅ Face ID Enrolled: ${userName} (ID: ${data.userId})`);
+                            // Show success notification
+                            if (selectedUser && selectedUser.biometricId === parseInt(data.userId)) {
+                                alert(`Success! Face ID registered for ${selectedUser.name}`);
+                            }
+                            break;
+
+                        case "ENROLL_FINGERPRINT_FAILED":
+                            addLog(`❌ Fingerprint Enrollment Failed: ${userName} (ID: ${data.userId})`);
+                            break;
+
+                        case "ENROLL_FACE_FAILED":
+                            addLog(`❌ Face ID Enrollment Failed: ${userName} (ID: ${data.userId})`);
+                            break;
+
+                        case "UNAUTHORIZED_ACCESS":
+                            addLog(`🚫 Unauthorized Access: Unknown ID ${data.userId}`);
+                            break;
+
+                        default:
+                            addLog(`📡 ${data.type}: ${userName} (ID: ${data.userId})`);
                     }
                 });
 
@@ -182,8 +228,9 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
             selectedUser.biometricId || parseInt(selectedUser.id.slice(-6), 36);
 
         socket.emit("cloud-command", {
-            action: "REGISTER",
+            action: "ENROLL_FINGERPRINT",
             userId: biometricId,
+            gymId: gymId,
         });
         addLog(`📝 Enrolling Fingerprint for ${selectedUser.name} (ID: ${biometricId})...`);
     };
@@ -196,8 +243,9 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
             selectedUser.biometricId || parseInt(selectedUser.id.slice(-6), 36);
 
         socket.emit("cloud-command", {
-            action: "REGISTER_FACE",
+            action: "ENROLL_FACE",
             userId: biometricId,
+            gymId: gymId,
         });
         addLog(`📝 Enrolling Face ID for ${selectedUser.name} (ID: ${biometricId})...`);
     };
