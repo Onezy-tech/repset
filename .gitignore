@@ -33,7 +33,6 @@ next-env.d.ts
 *.db
 *.sqlite
 *.sqlite3
-prisma/migrations/
 src/generated/prisma/
 
 # Logs
