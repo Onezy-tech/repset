@@ -1,4 +1,6 @@
 import { AdminAccessGuard } from "@/components/admin/AdminAccessGuard";
+import { SocketNotificationsWrapper } from "@/components/admin/SocketNotificationsWrapper";
+import { SocketProvider } from "@/contexts/SocketContext";
 import React from "react";
 
 export default async function AdminLayout({
@@ -12,7 +14,10 @@ export default async function AdminLayout({
 
     return (
         <AdminAccessGuard gymId={gymId}>
-            {children}
+            <SocketProvider gymId={gymId}>
+                <SocketNotificationsWrapper />
+                {children}
+            </SocketProvider>
         </AdminAccessGuard>
     );
 }
