@@ -208,6 +208,35 @@ export const userRouter = router({
           memberProfile: {
             select: {
               id: true,
+              gymSubscriptions: {
+                where: {
+                  status: {
+                    in: ['ACTIVE', 'EXPIRED']
+                  }
+                },
+                orderBy: {
+                  currentPeriodEnd: 'desc'
+                },
+                take: 1,
+                select: {
+                  id: true,
+                  status: true,
+                  startDate: true,
+                  currentPeriodEnd: true,
+                  plan: {
+                    select: {
+                      name: true,
+                      durationDays: true,
+                      gym: {
+                        select: {
+                          id: true,
+                          name: true,
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             },
           },
           staffProfile: {

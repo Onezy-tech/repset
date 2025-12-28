@@ -8,6 +8,7 @@ import {
     Calendar,
     CheckCircle,
     Clock,
+    CreditCard,
     Fingerprint,
     Mail,
     UserX,
@@ -57,6 +58,37 @@ function NotificationCard({
     const userDetails = userByUserId || userByBiometricId;
 
     const getEventDetails = (eventType: Notification["eventType"]) => {
+        // For attendance events with member subscription data, override colors based on subscription status
+        // Only check subscription if we have biometric user data (which includes subscription info)
+        if (eventType === "ATTENDANCE" && userByBiometricId?.memberProfile?.gymSubscriptions?.[0]) {
+            const subscription = userByBiometricId.memberProfile.gymSubscriptions[0];
+            const status = subscription.status;
+
+            if (subscription.currentPeriodEnd) {
+                const endDate = new Date(subscription.currentPeriodEnd);
+                const daysRemaining = Math.ceil((endDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+
+                if (status === 'EXPIRED') {
+                    return {
+                        title: "Check-In - Subscription Expired",
+                        icon: <AlertCircle className="h-6 w-6" />,
+                        bgColor: "bg-red-500/10",
+                        borderColor: "border-red-500/30",
+                        iconColor: "text-red-400",
+                    };
+                } else if (status === 'ACTIVE' && daysRemaining <= 7) {
+                    return {
+                        title: "Check-In - Expiring Soon",
+                        icon: <AlertCircle className="h-6 w-6" />,
+                        bgColor: "bg-yellow-500/10",
+                        borderColor: "border-yellow-500/30",
+                        iconColor: "text-yellow-400",
+                    };
+                }
+            }
+            // ACTIVE status with more than 7 days - green (default)
+        }
+
         switch (eventType) {
             case "ATTENDANCE":
                 return {
@@ -271,6 +303,60 @@ function NotificationCard({
                                 </div>
                             )}
                         </div>
+
+                        {/* Member Subscription Details (only for members with attendance events) */}
+                        {notification.eventType === "ATTENDANCE" && userByBiometricId?.memberProfile?.gymSubscriptions?.[0] && (
+                            <div className="pt-3 border-t border-white/10">
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <CreditCard className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                                        <span className="text-xs font-semibold text-gray-300">Subscription Status</span>
+                                    </div>
+                                    {(() => {
+                                        const subscription = userByBiometricId.memberProfile!.gymSubscriptions[0];
+
+                                        if (!subscription.currentPeriodEnd) {
+                                            return <div className="text-xs text-gray-400">No subscription end date</div>;
+                                        }
+
+                                        const endDate = new Date(subscription.currentPeriodEnd);
+                                        const daysRemaining = Math.ceil((endDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+
+                                        let statusColor = "text-green-400";
+                                        let statusBg = "bg-green-500/20";
+                                        let statusBorder = "border-green-500/30";
+                                        let statusText = "Active";
+
+                                        if (subscription.status === 'EXPIRED') {
+                                            statusColor = "text-red-400";
+                                            statusBg = "bg-red-500/20";
+                                            statusBorder = "border-red-500/30";
+                                            statusText = "Expired";
+                                        } else if (subscription.status === 'ACTIVE' && daysRemaining <= 7) {
+                                            statusColor = "text-yellow-400";
+                                            statusBg = "bg-yellow-500/20";
+                                            statusBorder = "border-yellow-500/30";
+                                            statusText = `Expires in ${daysRemaining} days`;
+                                        }
+
+                                        return (
+                                            <div className="space-y-2">
+                                                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg ${statusBg} border ${statusBorder}`}>
+                                                    <span className={`text-sm font-medium ${statusColor}`}>
+                                                        {statusText}
+                                                    </span>
+                                                </div>
+                                                <div className="text-xs text-gray-400 space-y-1">
+                                                    <div>Plan: <span className="text-gray-300">{subscription.plan.name}</span></div>
+                                                    <div>Gym: <span className="text-gray-300">{subscription.plan.gym.name}</span></div>
+                                                    <div>End Date: <span className="text-gray-300">{endDate.toLocaleDateString()}</span></div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 ) : notification.fingerprintId ? (
                     <div className="flex items-center gap-2 py-2 text-gray-300">
