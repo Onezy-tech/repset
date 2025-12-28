@@ -156,6 +156,7 @@ export const userRouter = router({
           email: true,
           platformRoles: true,
           createdAt: true,
+          biometricId: true,
           adminProfile: {
             select: {
               id: true,
@@ -178,6 +179,78 @@ export const userRouter = router({
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "User not found",
+        });
+      }
+
+      return user;
+    }),
+
+  /**
+   * Get a user by biometric ID
+   */
+  getByBiometricId: protectedProcedure
+    .input(z.object({ biometricId: z.number() }))
+    .query(async ({ ctx, input }) => {
+      const user = await ctx.prisma.user.findUnique({
+        where: { biometricId: input.biometricId },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          platformRoles: true,
+          createdAt: true,
+          biometricId: true,
+          adminProfile: {
+            select: {
+              id: true,
+            },
+          },
+          memberProfile: {
+            select: {
+              id: true,
+              gymSubscriptions: {
+                where: {
+                  status: {
+                    in: ['ACTIVE', 'EXPIRED']
+                  }
+                },
+                orderBy: {
+                  currentPeriodEnd: 'desc'
+                },
+                take: 1,
+                select: {
+                  id: true,
+                  status: true,
+                  startDate: true,
+                  currentPeriodEnd: true,
+                  plan: {
+                    select: {
+                      name: true,
+                      durationDays: true,
+                      gym: {
+                        select: {
+                          id: true,
+                          name: true,
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+          },
+          staffProfile: {
+            select: {
+              id: true,
+            },
+          },
+        },
+      });
+
+      if (!user) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "User not found with this biometric ID",
         });
       }
 

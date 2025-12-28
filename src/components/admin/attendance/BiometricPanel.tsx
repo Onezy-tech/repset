@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { useSocket } from "@/contexts/SocketContext";
 import { AnimatePresence, motion } from 'framer-motion';
 import {
     Activity,
@@ -15,7 +16,6 @@ import {
     X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Socket, io } from "socket.io-client";
 
 interface BiometricPanelProps {
     gymId: string;
@@ -37,8 +37,7 @@ interface GymUser {
 }
 
 export default function BiometricPanel({ gymId, gymName, isModal = false }: BiometricPanelProps) {
-    const [socket, setSocket] = useState<Socket | null>(null);
-    const [isBridgeOnline, setIsBridgeOnline] = useState(false);
+    const { isBridgeOnline, isConnected, sendCommand, addEventListener } = useSocket();
     const [logs, setLogs] = useState<string[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [searchResults, setSearchResults] = useState<GymUser[]>([]);
@@ -50,121 +49,102 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
     const searchTimeoutRef = useRef<NodeJS.Timeout>();
 
     useEffect(() => {
-        let socketInstance: Socket | null = null;
+        // Add log for connection status
+        if (isConnected) {
+            addLog("✅ Connected to Traffic Control Server");
+        }
 
-        const initializeSocket = async () => {
-            try {
-                // Fetch socket auth config from secure API endpoint
-                const response = await fetch("/api/socket/auth", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({ gymId }),
-                });
+        // Subscribe to hardware events
+        const unsubscribeHardware = addEventListener("hardware-event", (data: any) => {
+            // Create unique event ID to prevent duplicates
+            const eventId = `${data.type}-${data.userId}-${data.timestamp || Date.now()}`;
 
-                if (!response.ok) {
-                    const error = await response.json();
-                    addLog(`❌ Auth Error: ${error.error || "Failed to authenticate"}`);
-                    return;
-                }
-
-                const { socketUrl, auth } = await response.json();
-
-                if (!socketUrl) {
-                    addLog("❌ Socket server URL not configured");
-                    return;
-                }
-
-                // Initialize socket with server-provided auth
-                socketInstance = io(socketUrl, {
-                    auth,
-                    reconnectionAttempts: 5,
-                });
-
-                socketInstance.on("connect", () => {
-                    addLog("✅ Connected to Traffic Control Server");
-                });
-
-                socketInstance.on("connect_error", (err) => {
-                    addLog(`❌ Connection Error: ${err.message}`);
-                });
-
-                socketInstance.on("bridge-status", (data) => {
-                    const online = data.status === "ONLINE";
-                    setIsBridgeOnline(online);
-                    addLog(`📡 Bridge Status: ${data.status}`);
-                });
-
-                socketInstance.on("hardware-event", (data) => {
-                    // Create unique event ID to prevent duplicates
-                    const eventId = `${data.type}-${data.userId}-${data.timestamp || Date.now()}`;
-                    const now = Date.now();
-
-                    // Check if we've seen this exact event in the last 2 seconds
-                    if (lastEventId === eventId) {
-                        console.log('Duplicate event detected, skipping:', eventId);
-                        return;
-                    }
-
-                    setLastEventId(eventId);
-                    // Clear after 2 seconds
-                    setTimeout(() => setLastEventId(null), 2000);
-
-                    const userName = data.userName || `User ${data.userId}`;
-
-                    switch (data.type) {
-                        case "ATTENDANCE":
-                            addLog(`👤 Check-in: ${userName} (ID: ${data.userId})`);
-                            break;
-
-                        case "ENROLL_FINGERPRINT_SUCCESS":
-                            addLog(`✅ Fingerprint Enrolled: ${userName} (ID: ${data.userId})`);
-                            // Show success notification
-                            if (selectedUser && selectedUser.biometricId === parseInt(data.userId)) {
-                                alert(`Success! Fingerprint registered for ${selectedUser.name}`);
-                            }
-                            break;
-
-                        case "ENROLL_FACE_SUCCESS":
-                            addLog(`✅ Face ID Enrolled: ${userName} (ID: ${data.userId})`);
-                            // Show success notification
-                            if (selectedUser && selectedUser.biometricId === parseInt(data.userId)) {
-                                alert(`Success! Face ID registered for ${selectedUser.name}`);
-                            }
-                            break;
-
-                        case "ENROLL_FINGERPRINT_FAILED":
-                            addLog(`❌ Fingerprint Enrollment Failed: ${userName} (ID: ${data.userId})`);
-                            break;
-
-                        case "ENROLL_FACE_FAILED":
-                            addLog(`❌ Face ID Enrollment Failed: ${userName} (ID: ${data.userId})`);
-                            break;
-
-                        case "UNAUTHORIZED_ACCESS":
-                            addLog(`🚫 Unauthorized Access: Unknown ID ${data.userId}`);
-                            break;
-
-                        default:
-                            addLog(`📡 ${data.type}: ${userName} (ID: ${data.userId})`);
-                    }
-                });
-
-                setSocket(socketInstance);
-            } catch (error) {
-                addLog(`❌ Initialization Error: ${error instanceof Error ? error.message : "Unknown error"}`);
+            // Check if we've seen this exact event in the last 2 seconds
+            if (lastEventId === eventId) {
+                console.log('Duplicate event detected, skipping:', eventId);
+                return;
             }
-        };
 
-        initializeSocket();
+            setLastEventId(eventId);
+            // Clear after 2 seconds
+            setTimeout(() => setLastEventId(null), 2000);
+
+            const userName = data.userName || `User ${data.userId}`;
+
+            switch (data.type) {
+                case "ATTENDANCE":
+                    addLog(`👤 Check-in: ${userName} (ID: ${data.userId})`);
+                    break;
+
+                case "ENROLLMENT_SUCCESS":
+                case "ENROLL_FINGERPRINT_SUCCESS":
+                    addLog(`✅ Fingerprint Enrolled: ${userName} (ID: ${data.userId})`);
+                    // Show success notification
+                    if (selectedUser && selectedUser.biometricId === parseInt(data.userId)) {
+                        alert(`Success! Fingerprint registered for ${selectedUser.name}`);
+                    }
+                    break;
+
+                case "ENROLL_FACE_SUCCESS":
+                    addLog(`✅ Face ID Enrolled: ${userName} (ID: ${data.userId})`);
+                    // Show success notification
+                    if (selectedUser && selectedUser.biometricId === parseInt(data.userId)) {
+                        alert(`Success! Face ID registered for ${selectedUser.name}`);
+                    }
+                    break;
+
+                case "ENROLLMENT_FAILED":
+                case "ENROLL_FINGERPRINT_FAILED":
+                    addLog(`❌ Fingerprint Enrollment Failed: ${userName} (ID: ${data.userId}) - ${data.error || 'Unknown error'}`);
+                    break;
+
+                case "ENROLL_FACE_FAILED":
+                    addLog(`❌ Face ID Enrollment Failed: ${userName} (ID: ${data.userId}) - ${data.error || 'Unknown error'}`);
+                    break;
+
+                case "UNAUTHORIZED_ACCESS":
+                    addLog(`🚫 Unauthorized Access: Unknown ID ${data.userId}`);
+                    break;
+
+                case "DOOR_UNLOCKED":
+                    addLog(`🔓 Door Unlocked Successfully`);
+                    break;
+
+                case "DOOR_LOCKED":
+                    addLog(`🔒 Door Locked Successfully`);
+                    break;
+
+                case "DEVICE_STATUS":
+                    addLog(`📊 Device Status: ${data.status?.online ? 'Online' : 'Offline'} - Enrolled: ${data.status?.enrolledCount || 0}`);
+                    break;
+
+                default:
+                    addLog(`📡 ${data.type}: ${userName} (ID: ${data.userId})`);
+            }
+        });
+
+        // Subscribe to command acknowledgments
+        const unsubscribeCommandSent = addEventListener("command-sent", (data: any) => {
+            addLog(`✓ Command acknowledged: ${data.action} (ID: ${data.commandId})`);
+        });
+
+        // Subscribe to command errors
+        const unsubscribeCommandError = addEventListener("command-error", (data: any) => {
+            addLog(`❌ Command failed: ${data.error} (ID: ${data.commandId})`);
+        });
+
+        // Subscribe to command timeouts
+        const unsubscribeCommandTimeout = addEventListener("command-timeout", (data: any) => {
+            addLog(`⏱️ Command timeout: ${data.error} (ID: ${data.commandId})`);
+        });
 
         return () => {
-            if (socketInstance) {
-                socketInstance.disconnect();
-            }
+            unsubscribeHardware();
+            unsubscribeCommandSent();
+            unsubscribeCommandError();
+            unsubscribeCommandTimeout();
         };
-    }, [gymId]);
+    }, [addEventListener, isConnected, selectedUser, lastEventId]);
 
     useEffect(() => {
         logsEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -211,43 +191,30 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
     };
 
     const handleUnlock = () => {
-        if (!socket || !isBridgeOnline) return alert("Bridge is Offline");
+        if (!isBridgeOnline) return alert("Bridge is Offline");
 
-        socket.emit("cloud-command", {
-            action: "UNLOCK",
-            userId: "ADMIN_OVERRIDE",
-        });
-        addLog("🔓 Sent Unlock Command");
+        const commandId = sendCommand("UNLOCK_DOOR", { duration: 5000 });
+        addLog(`🔓 Sent Unlock Command (ID: ${commandId})`);
     };
 
     const handleEnroll = () => {
         if (!selectedUser) return alert("Please select a user");
-        if (!socket || !isBridgeOnline) return alert("Bridge is Offline");
+        if (!isBridgeOnline) return alert("Bridge is Offline");
 
-        const biometricId =
-            selectedUser.biometricId || parseInt(selectedUser.id.slice(-6), 36);
-
-        socket.emit("cloud-command", {
-            action: "ENROLL_FINGERPRINT",
-            userId: biometricId,
-            gymId: gymId,
+        const commandId = sendCommand("ENROLL_FINGERPRINT", {
+            userId: selectedUser.id
         });
-        addLog(`📝 Enrolling Fingerprint for ${selectedUser.name} (ID: ${biometricId})...`);
+        addLog(`📝 Enrolling Fingerprint for ${selectedUser.name} (User ID: ${selectedUser.id}, Command: ${commandId})...`);
     };
 
     const handleFaceEnroll = () => {
         if (!selectedUser) return alert("Please select a user");
-        if (!socket || !isBridgeOnline) return alert("Bridge is Offline");
+        if (!isBridgeOnline) return alert("Bridge is Offline");
 
-        const biometricId =
-            selectedUser.biometricId || parseInt(selectedUser.id.slice(-6), 36);
-
-        socket.emit("cloud-command", {
-            action: "ENROLL_FACE",
-            userId: biometricId,
-            gymId: gymId,
+        const commandId = sendCommand("ENROLL_FACE", {
+            userId: selectedUser.id
         });
-        addLog(`📝 Enrolling Face ID for ${selectedUser.name} (ID: ${biometricId})...`);
+        addLog(`📝 Enrolling Face ID for ${selectedUser.name} (User ID: ${selectedUser.id}, Command: ${commandId})...`);
     };
 
     const handleSelectUser = (user: GymUser) => {

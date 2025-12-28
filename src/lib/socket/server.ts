@@ -70,12 +70,49 @@ export function initializeSocketServer() {
             // Handle hardware events from biometric bridge
             socket.on('hardware-event', async (data) => {
                 try {
-                    const { type, userId, gymId, timestamp } = data;
-                    console.log(`Hardware event received: ${type} for user ${userId} at gym ${gymId}`);
+                    // Validate required fields according to API documentation
+                    if (!data.eventId) {
+                        console.error('Invalid hardware event: Missing eventId', data);
+                        socket.emit('event-error', {
+                            eventId: data.eventId || 'unknown',
+                            errors: ['Missing or invalid "eventId" field'],
+                            code: 'MISSING_REQUIRED_FIELD'
+                        });
+                        return;
+                    }
+
+                    if (!data.type) {
+                        console.error('Invalid hardware event: Missing type', data);
+                        socket.emit('event-error', {
+                            eventId: data.eventId,
+                            errors: ['Missing or invalid "type" field'],
+                            code: 'MISSING_REQUIRED_FIELD'
+                        });
+                        return;
+                    }
+
+                    if (!data.timestamp) {
+                        console.error('Invalid hardware event: Missing timestamp', data);
+                        socket.emit('event-error', {
+                            eventId: data.eventId,
+                            errors: ['Missing or invalid "timestamp" field'],
+                            code: 'MISSING_REQUIRED_FIELD'
+                        });
+                        return;
+                    }
+
+                    const { type, userId, gymId, timestamp, eventId } = data;
+                    console.log(`Hardware event received: ${type} (Event ID: ${eventId}) for user ${userId} at gym ${gymId}`);
+
+                    // Send acknowledgment
+                    socket.emit('event-received', {
+                        eventId: eventId,
+                        receivedAt: new Date().toISOString()
+                    });
 
                     // Handle enrollment success events
-                    if (type === 'ENROLL_FINGERPRINT_SUCCESS' || type === 'ENROLL_FACE_SUCCESS') {
-                        await handleEnrollmentSuccess(userId, gymId, type, timestamp);
+                    if (type === 'ENROLLMENT_SUCCESS' || type === 'ENROLL_FINGERPRINT_SUCCESS' || type === 'ENROLL_FACE_SUCCESS') {
+                        await handleEnrollmentSuccess(data, gymId, type, timestamp);
                     }
 
                     // Handle attendance/punch events
@@ -84,7 +121,7 @@ export function initializeSocketServer() {
                     }
 
                     // Handle enrollment failures (log but don't update DB)
-                    else if (type === 'ENROLL_FINGERPRINT_FAILED' || type === 'ENROLL_FACE_FAILED') {
+                    else if (type === 'ENROLLMENT_FAILED' || type === 'ENROLL_FINGERPRINT_FAILED' || type === 'ENROLL_FACE_FAILED') {
                         await handleEnrollmentFailure(userId, gymId, type, timestamp);
                     }
 
@@ -99,6 +136,11 @@ export function initializeSocketServer() {
                     }
                 } catch (error) {
                     console.error('Error handling hardware event:', error);
+                    socket.emit('event-error', {
+                        eventId: data?.eventId || 'unknown',
+                        errors: [error instanceof Error ? error.message : 'Unknown error'],
+                        code: 'INTERNAL_ERROR'
+                    });
                 }
             });
 
@@ -195,58 +237,67 @@ export function broadcastConflictDetection(conflict: any) {
 }
 
 // Hardware event handlers
-async function handleEnrollmentSuccess(userId: string, gymId: string, type: string, timestamp?: Date) {
+async function handleEnrollmentSuccess(data: any, gymId: string, type: string, timestamp?: Date) {
     try {
         const enrollmentType = type === 'ENROLL_FINGERPRINT_SUCCESS' ? 'FINGERPRINT' : 'FACE';
+        const { userId, biometricId } = data;
 
-        // Parse userId as biometricId (it's the ID from the device)
-        const biometricId = parseInt(userId);
-
-        if (isNaN(biometricId)) {
-            console.error('Invalid biometric ID:', userId);
+        // Validate that we have both userId and biometricId
+        if (!userId) {
+            console.error('Missing userId in enrollment success event:', data);
             return;
         }
 
-        // Find user by biometricId or create a pending enrollment record
+        if (!biometricId) {
+            console.error('Missing biometricId in enrollment success event:', data);
+            return;
+        }
+
+        // Parse biometricId as integer (it's the ID from the device)
+        const parsedBiometricId = parseInt(biometricId);
+
+        if (isNaN(parsedBiometricId)) {
+            console.error('Invalid biometric ID:', biometricId);
+            return;
+        }
+
+        // Find user by database userId
         let user = await prisma.user.findUnique({
-            where: { biometricId: biometricId }
+            where: { id: userId }
         });
 
-        // If user doesn't exist with this biometricId, we need to find them another way
-        // This might happen during initial enrollment
         if (!user) {
-            console.log(`No user found with biometricId ${biometricId}, enrollment may need manual linking`);
-            // Log the event anyway for tracking
+            console.error(`User not found with ID ${userId}, cannot complete enrollment`);
+            // Log the event for tracking
             await prisma.securityAuditLog.create({
                 data: {
-                    userId: 'SYSTEM', // Placeholder since we don't have a user yet
-                    action: 'BIOMETRIC_ENROLLMENT_PENDING',
+                    userId: 'SYSTEM',
+                    action: 'BIOMETRIC_ENROLLMENT_FAILED',
                     resource: 'USER',
-                    resourceId: biometricId.toString(),
+                    resourceId: userId,
                     gymId: gymId,
-                    result: 'ALLOWED',
-                    reason: `${enrollmentType} enrollment successful but user not linked. Biometric ID: ${biometricId}`,
+                    result: 'DENIED',
+                    reason: `${enrollmentType} enrollment failed: User ${userId} not found. Biometric ID: ${parsedBiometricId}`,
                     ipAddress: 'biometric-device',
                     userAgent: 'biometric-bridge',
-                    severity: 'LOW',
+                    severity: 'MEDIUM',
                     metadata: {
-                        biometricId: biometricId,
+                        userId: userId,
+                        biometricId: parsedBiometricId,
                         enrollmentType: enrollmentType,
                         timestamp: timestamp || new Date(),
-                        status: 'PENDING_USER_LINK'
+                        status: 'USER_NOT_FOUND'
                     }
                 }
             });
             return;
         }
 
-        // Update user's biometricId if not already set
-        if (!user.biometricId) {
-            user = await prisma.user.update({
-                where: { id: user.id },
-                data: { biometricId: biometricId }
-            });
-        }
+        // Update user's biometricId
+        user = await prisma.user.update({
+            where: { id: userId },
+            data: { biometricId: parsedBiometricId }
+        });
 
         // Log successful enrollment to SecurityAuditLog
         await prisma.securityAuditLog.create({
@@ -257,19 +308,19 @@ async function handleEnrollmentSuccess(userId: string, gymId: string, type: stri
                 resourceId: user.id,
                 gymId: gymId,
                 result: 'ALLOWED',
-                reason: `${enrollmentType} enrollment successful for ${user.name || user.email}. Biometric ID: ${biometricId}`,
+                reason: `${enrollmentType} enrollment successful for ${user.name || user.email}. Biometric ID: ${parsedBiometricId}`,
                 ipAddress: 'biometric-device',
                 userAgent: 'biometric-bridge',
                 severity: 'LOW',
                 metadata: {
-                    biometricId: biometricId,
+                    biometricId: parsedBiometricId,
                     enrollmentType: enrollmentType,
                     timestamp: timestamp || new Date()
                 }
             }
         });
 
-        console.log(`✅ Enrollment logged for user ${user.id} (${user.name})`);
+        console.log(`✅ Enrollment successful for user ${user.id} (${user.name}) with biometric ID ${parsedBiometricId}`);
     } catch (error) {
         console.error('Error handling enrollment success:', error);
     }
