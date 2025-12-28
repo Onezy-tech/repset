@@ -55,7 +55,7 @@ export default function Home() {
     <>
       <ScrollProgress />
       <FloatingElements />
-      <div className="relative min-h-screen">
+      <div className="relative header-offset min-h-screen-safe">
         <Hero />
 
         <Features />

@@ -22,6 +22,23 @@ html, body {
   overflow-x: hidden;
 }
 
+/* iOS Safe Area Handling */
+/* Ensure the main content respects safe areas */
+#__next {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Support safe areas for iOS (notch, dynamic island) and Android (cutouts) */
+@supports (padding: max(0px)) {
+  html {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
 /* Enhanced smooth scrolling for pricing page sections */
 .scroll-mt-8 {
   scroll-margin-top: 2rem;
@@ -87,10 +104,6 @@ img {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-#__next {
-  height: 100%;
 }
 
 /* 5. Your theme tokens (optional grouping) */
@@ -2938,4 +2951,23 @@ ADDITIONAL RESPONSIVE FIXES ===== */
     transition: none !important;
     transform: none !important;
   }
+}
+
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --header-height: 4rem;
+}
+
+/* Utility classes for safe area handling */
+.safe-top {
+  padding-top: var(--safe-top);
+}
+
+.header-offset {
+  margin-top: var(--header-height);
+}
+
+.min-h-screen-safe {
+  min-height: calc(100vh - var(--header-height));
 }
