@@ -9,7 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
-        const { type, userId, gymId, timestamp, secret } = body;
+        const { type, userId, biometricId, fingerprintId, gymId, timestamp, secret } = body;
 
         // Verify webhook secret
         if (secret !== process.env.BIOMETRIC_WEBHOOK_SECRET) {
@@ -23,13 +23,17 @@ export async function POST(req: NextRequest) {
 
         // Handle different event types
         switch (type) {
+            case 'ENROLLMENT_SUCCESS':
             case 'ENROLL_FINGERPRINT_SUCCESS':
             case 'ENROLL_FACE_SUCCESS':
-                await handleEnrollmentSuccess(userId, gymId, type, timestamp);
+                // For enrollment, we need both userId and biometricId/fingerprintId
+                const deviceId = biometricId || fingerprintId;
+                await handleEnrollmentSuccess(userId, deviceId, gymId, type, timestamp);
                 break;
 
             case 'ATTENDANCE':
-                await handleAttendance(userId, gymId, timestamp);
+                // For attendance, biometricId is the device ID used to identify the user
+                await handleAttendance(biometricId || fingerprintId, gymId, timestamp);
                 break;
 
             case 'ENROLL_FINGERPRINT_FAILED':
@@ -38,7 +42,7 @@ export async function POST(req: NextRequest) {
                 break;
 
             case 'UNAUTHORIZED_ACCESS':
-                await handleUnauthorizedAccess(userId, gymId, timestamp);
+                await handleUnauthorizedAccess(biometricId || fingerprintId, gymId, timestamp);
                 break;
 
             default:
@@ -55,53 +59,65 @@ export async function POST(req: NextRequest) {
     }
 }
 
-async function handleEnrollmentSuccess(userId: string, gymId: string, type: string, timestamp?: string) {
+async function handleEnrollmentSuccess(userId: string, deviceBiometricId: string, gymId: string, type: string, timestamp?: string) {
     try {
         const enrollmentType = type === 'ENROLL_FINGERPRINT_SUCCESS' ? 'FINGERPRINT' : 'FACE';
-        const biometricId = parseInt(userId);
 
-        if (isNaN(biometricId)) {
-            console.error('Invalid biometric ID:', userId);
+        // Validate inputs
+        if (!userId) {
+            console.error('Missing userId in enrollment success');
             return;
         }
 
-        // Find user by biometricId
+        if (!deviceBiometricId) {
+            console.error('Missing biometricId/fingerprintId in enrollment success');
+            return;
+        }
+
+        const biometricId = parseInt(deviceBiometricId);
+
+        if (isNaN(biometricId)) {
+            console.error('Invalid biometric ID:', deviceBiometricId);
+            return;
+        }
+
+        // Find user by database userId
         let user = await prisma.user.findUnique({
-            where: { biometricId: biometricId }
+            where: { id: userId }
         });
 
         if (!user) {
-            // Log pending enrollment
+            console.error(`User not found with ID ${userId}, cannot complete enrollment`);
+            // Log failed enrollment
             await prisma.securityAuditLog.create({
                 data: {
                     userId: 'SYSTEM',
-                    action: 'BIOMETRIC_ENROLLMENT_PENDING',
+                    action: 'BIOMETRIC_ENROLLMENT_FAILED',
                     resource: 'USER',
-                    resourceId: biometricId.toString(),
+                    resourceId: userId,
                     gymId: gymId,
-                    result: 'ALLOWED',
-                    reason: `${enrollmentType} enrollment successful but user not linked. Biometric ID: ${biometricId}`,
+                    result: 'DENIED',
+                    reason: `${enrollmentType} enrollment failed: User ${userId} not found. Biometric ID: ${biometricId}`,
                     ipAddress: 'biometric-device',
                     userAgent: 'biometric-webhook',
-                    severity: 'LOW',
+                    severity: 'MEDIUM',
                     metadata: {
+                        userId: userId,
                         biometricId: biometricId,
                         enrollmentType: enrollmentType,
                         timestamp: timestamp || new Date().toISOString(),
-                        status: 'PENDING_USER_LINK'
+                        status: 'USER_NOT_FOUND'
                     }
                 }
             });
             return;
         }
 
-        // Update user's biometricId if not set
-        if (!user.biometricId) {
-            user = await prisma.user.update({
-                where: { id: user.id },
-                data: { biometricId: biometricId }
-            });
-        }
+        // Update user's biometricId
+        user = await prisma.user.update({
+            where: { id: userId },
+            data: { biometricId: biometricId }
+        });
 
         // Log successful enrollment
         await prisma.securityAuditLog.create({
@@ -124,7 +140,7 @@ async function handleEnrollmentSuccess(userId: string, gymId: string, type: stri
             }
         });
 
-        console.log(`✅ Enrollment logged for user ${user.id}`);
+        console.log(`✅ Enrollment successful for user ${user.id} (${user.name}) with biometric ID ${biometricId}`);
     } catch (error) {
         console.error('Error handling enrollment success:', error);
     }
