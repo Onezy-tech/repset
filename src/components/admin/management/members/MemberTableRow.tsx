@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../../../../trpc';
 import { SingleMessageModal } from '../../whatsapp';
 import { useFinancialDataErrorHandler } from './MemberErrorBoundary';
@@ -54,6 +54,7 @@ interface MemberTableRowProps {
     onMemberClick: (memberId: string) => void;
     onSubscriptionManage?: (memberId: string) => void;
     onPaymentRecord?: (memberId: string) => void;
+    onBiometricEnroll?: (memberId: string) => void;
     gymId: string;
     index: number;
 }
@@ -66,11 +67,15 @@ export default function MemberTableRow({
     onMemberClick,
     onSubscriptionManage,
     onPaymentRecord,
+    onBiometricEnroll,
     gymId,
     index
 }: MemberTableRowProps) {
     const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [isBiometricModalOpen, setIsBiometricModalOpen] = useState(false);
     const [financialDataError, setFinancialDataError] = useState<string | null>(null);
+    const dropdownRef = useRef<HTMLDivElement>(null);
 
     // Error handling hooks
     const {
@@ -88,6 +93,30 @@ export default function MemberTableRow({
     );
 
     const isWhatsAppReady = whatsappStatus?.success && whatsappStatus.data.isReady;
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsDropdownOpen(false);
+            }
+        };
+
+        if (isDropdownOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [isDropdownOpen]);
+
+    // Extract name from email
+    const getEmailName = (email: string) => {
+        if (!email) return '';
+        const name = email.split('@')[0] || '';
+        return name.length > 12 ? name.substring(0, 12) + '...' : name;
+    };
 
     const getStatusColor = (status: string) => {
         switch (status?.toLowerCase()) {
@@ -185,7 +214,7 @@ export default function MemberTableRow({
             className={`border-b border-gray-800/30 hover:bg-gray-800/20 transition-all duration-200 ${selectedMemberId === member.id ? 'bg-red-500/5' : ''
                 }`}
         >
-            <td className="px-6 py-4">
+            <td className="px-4 py-3">
                 <input
                     type="checkbox"
                     checked={isSelected}
@@ -196,37 +225,39 @@ export default function MemberTableRow({
                     className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 text-red-500"
                 />
             </td>
-            <td className="px-6 py-4">
-                <div className="flex items-center gap-3">
+            <td className="px-4 py-3">
+                <div className="flex items-center gap-2.5">
                     <img
                         src={member.avatar || '/gym-placeholder.svg'}
                         alt={member.name}
-                        className="w-10 h-10 rounded-xl object-cover"
+                        className="w-9 h-9 rounded-lg object-cover"
                     />
-                    <div>
-                        <div className="text-white font-medium">{member.name}</div>
-                        <div className="text-gray-400 text-sm">{member.email}</div>
+                    <div className="min-w-0">
+                        <div className="text-white font-medium text-sm truncate">{member.name}</div>
+                        <div className="text-gray-400 text-xs truncate" title={member.email}>
+                            {getEmailName(member.email)}
+                        </div>
                     </div>
                 </div>
             </td>
-            <td className="px-6 py-4">
+            <td className="px-4 py-3">
                 <div>
-                    <div className="text-white font-medium">{member.plan?.name || 'No Plan'}</div>
-                    <div className="text-gray-400 text-sm">₹{member.plan?.price?.toLocaleString() || '0'}</div>
+                    <div className="text-white font-medium text-sm">{member.plan?.name || 'No Plan'}</div>
+                    <div className="text-gray-400 text-xs">₹{member.plan?.price?.toLocaleString() || '0'}</div>
                 </div>
             </td>
-            <td className="px-6 py-4">
-                <div className="flex items-center gap-2">
-                    <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
-                        <i className={getStatusIcon(member.subscription?.status || 'expired')}></i>
-                        {member.subscription?.status || 'expired'}
+            <td className="px-4 py-3">
+                <div className="flex items-center gap-1.5">
+                    <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
+                        <i className={`${getStatusIcon(member.subscription?.status || 'expired')} text-xs`}></i>
+                        <span className="capitalize">{member.subscription?.status || 'expired'}</span>
                     </div>
                     {paymentStatus && (
-                        <i className={`${paymentStatus.icon} ${paymentStatus.color} text-sm`} title={`Payment ${paymentStatus.status}`}></i>
+                        <i className={`${paymentStatus.icon} ${paymentStatus.color} text-xs`} title={`Payment ${paymentStatus.status}`}></i>
                     )}
                 </div>
             </td>
-            <td className="px-6 py-4">
+            <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
                     {(() => {
                         try {
@@ -240,9 +271,9 @@ export default function MemberTableRow({
 
                             if (validOutstandingAmount > 0) {
                                 return (
-                                    <div className="flex items-center gap-1.5 group relative">
-                                        <i className="ri-error-warning-line text-red-400 text-sm"></i>
-                                        <span className="text-red-400 font-medium">
+                                    <div className="flex items-center gap-1 group relative">
+                                        <i className="ri-error-warning-line text-red-400 text-xs"></i>
+                                        <span className="text-red-400 font-medium text-sm">
                                             {safeFormatCurrency(validOutstandingAmount)}
                                         </span>
                                         {/* Tooltip */}
@@ -272,34 +303,34 @@ export default function MemberTableRow({
                                 );
                             } else {
                                 return (
-                                    <div className="flex items-center gap-1.5">
-                                        <i className="ri-check-line text-green-400 text-sm"></i>
-                                        <span className="text-green-400 font-medium">Paid</span>
+                                    <div className="flex items-center gap-1">
+                                        <i className="ri-check-line text-green-400 text-xs"></i>
+                                        <span className="text-green-400 font-medium text-sm">Paid</span>
                                     </div>
                                 );
                             }
                         } catch (error) {
                             handleFinancialError(error, 'MemberTableRow outstanding amount');
                             return (
-                                <div className="flex items-center gap-1.5">
-                                    <i className="ri-error-warning-line text-yellow-400 text-sm"></i>
-                                    <span className="text-yellow-400 font-medium text-xs">Data Error</span>
+                                <div className="flex items-center gap-1">
+                                    <i className="ri-error-warning-line text-yellow-400 text-xs"></i>
+                                    <span className="text-yellow-400 font-medium text-xs">Error</span>
                                 </div>
                             );
                         }
                     })()}
                 </div>
             </td>
-            <td className="px-6 py-4">
-                <div className="flex items-center gap-2 group relative">
+            <td className="px-4 py-3">
+                <div className="flex items-center gap-1.5 group relative">
                     {(() => {
                         try {
                             const inviteInfo = safeGetInviteStatus(member);
                             return (
                                 <>
-                                    <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium ${getInviteStatusColor(inviteInfo.status)}`}>
-                                        <i className={getInviteStatusIcon(inviteInfo.status)}></i>
-                                        {inviteInfo.status.charAt(0).toUpperCase() + inviteInfo.status.slice(1)}
+                                    <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${getInviteStatusColor(inviteInfo.status)}`}>
+                                        <i className={`${getInviteStatusIcon(inviteInfo.status)} text-xs`}></i>
+                                        <span className="capitalize">{inviteInfo.status.charAt(0).toUpperCase() + inviteInfo.status.slice(1)}</span>
                                     </div>
                                     {/* Tooltip */}
                                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
@@ -333,91 +364,126 @@ export default function MemberTableRow({
                         } catch (error) {
                             handleFinancialError(error, 'MemberTableRow invite status');
                             return (
-                                <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium bg-gray-500/20 text-gray-400 border-gray-500/30">
-                                    <i className="ri-question-line"></i>
-                                    Unknown
+                                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium bg-gray-500/20 text-gray-400 border-gray-500/30">
+                                    <i className="ri-question-line text-xs"></i>
+                                    <span>Unknown</span>
                                 </div>
                             );
                         }
                     })()}
                 </div>
             </td>
-            <td className="px-6 py-4">
-                <div className="flex flex-col">
-                    <div className="text-white text-sm">{formatDate(member.subscription?.nextBilling)}</div>
-                    {paymentStatus && (
-                        <div className={`text-xs ${paymentStatus.color} capitalize`}>
-                            {paymentStatus.status.replace('-', ' ')}
-                        </div>
-                    )}
-                </div>
+            <td className="px-4 py-3">
+                <div className="text-white text-sm">{formatDate(member.subscription?.nextBilling)}</div>
+                {paymentStatus && (
+                    <div className={`text-xs ${paymentStatus.color} capitalize mt-0.5`}>
+                        {paymentStatus.status.replace('-', ' ')}
+                    </div>
+                )}
             </td>
-            <td className="px-6 py-4">
+            <td className="px-4 py-3">
                 <div className="text-white text-sm">{formatDateTime(member.lastCheckIn)}</div>
             </td>
-            <td className="px-6 py-4">
-                <div className="flex items-center gap-2">
-                    <span className="text-white font-medium">{member.classesThisWeek || 0}</span>
-                    {(member.classesThisWeek || 0) >= 3 && (
-                        <i className="ri-fire-line text-red-400 text-sm"></i>
-                    )}
-                </div>
-            </td>
-            <td className="px-6 py-4">
-                <div className="flex items-center gap-1">
+            <td className="px-4 py-3">
+                <div className="relative" ref={dropdownRef}>
                     <button
                         onClick={(e) => {
                             e.stopPropagation();
-                            onMemberClick(member.id);
+                            setIsDropdownOpen(!isDropdownOpen);
                         }}
                         className="p-1.5 text-gray-400 hover:text-white hover:bg-gray-800 rounded transition-all duration-200"
-                        title="View Profile"
+                        title="Actions"
                     >
-                        <i className="ri-eye-line"></i>
+                        <i className="ri-more-2-fill"></i>
                     </button>
 
-                    {onSubscriptionManage && (
-                        <button
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onSubscriptionManage(member.id);
-                            }}
-                            className="p-1.5 text-gray-400 hover:text-purple-400 hover:bg-purple-500/10 rounded transition-all duration-200"
-                            title="Manage Subscription"
+                    {/* Dropdown Menu */}
+                    {isDropdownOpen && (
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                            transition={{ duration: 0.15 }}
+                            className="absolute right-0 mt-1 w-48 bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-50 overflow-hidden"
                         >
-                            <i className="ri-vip-crown-line"></i>
-                        </button>
-                    )}
+                            <div className="py-1">
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onMemberClick(member.id);
+                                        setIsDropdownOpen(false);
+                                    }}
+                                    className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                >
+                                    <i className="ri-eye-line text-blue-400"></i>
+                                    View Profile
+                                </button>
 
-                    {onPaymentRecord && (
-                        <button
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onPaymentRecord(member.id);
-                            }}
-                            className="p-1.5 text-gray-400 hover:text-green-400 hover:bg-green-500/10 rounded transition-all duration-200"
-                            title="Record Payment"
-                        >
-                            <i className="ri-money-dollar-circle-line"></i>
-                        </button>
-                    )}
+                                {onSubscriptionManage && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onSubscriptionManage(member.id);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-vip-crown-line text-purple-400"></i>
+                                        Manage Subscription
+                                    </button>
+                                )}
 
-                    <button
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            if (isWhatsAppReady) {
-                                setIsMessageModalOpen(true);
-                            }
-                        }}
-                        disabled={!isWhatsAppReady}
-                        className={`p-1.5 rounded transition-all duration-200 ${isWhatsAppReady
-                            ? 'text-gray-400 hover:text-green-400 hover:bg-green-500/10'
-                            : 'text-gray-600 cursor-not-allowed'
-                            }`}
-                        title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
-                    >
-                        <i className="ri-whatsapp-line"></i>
-                    </button>
+                                {onPaymentRecord && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onPaymentRecord(member.id);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-money-dollar-circle-line text-green-400"></i>
+                                        Record Payment
+                                    </button>
+                                )}
+
+                                {onBiometricEnroll && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onBiometricEnroll(member.id);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-fingerprint-line text-indigo-400"></i>
+                                        Enroll Biometric
+                                    </button>
+                                )}
+
+                                <div className="border-t border-gray-700 my-1"></div>
+
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (isWhatsAppReady) {
+                                            setIsMessageModalOpen(true);
+                                            setIsDropdownOpen(false);
+                                        }
+                                    }}
+                                    disabled={!isWhatsAppReady}
+                                    className={`w-full px-4 py-2 text-left text-sm transition-colors duration-150 flex items-center gap-2 ${isWhatsAppReady
+                                        ? 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                                        : 'text-gray-600 cursor-not-allowed'
+                                        }`}
+                                    title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
+                                >
+                                    <i className="ri-whatsapp-line text-green-400"></i>
+                                    {isWhatsAppReady ? 'Send WhatsApp' : 'WhatsApp Unavailable'}
+                                </button>
+                            </div>
+                        </motion.div>
+                    )}
                 </div>
             </td>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import BiometricEnrollmentModal from '@/components/admin/dashboard/modals/BiometricEnrollmentModal';
 import InviteMemberModal from '@/components/admin/dashboard/modals/InviteMemberModal';
 import QueryMemberModal from '@/components/admin/dashboard/modals/QueryMemberModal';
 import MemberProfile from '@/components/admin/management/members/MemberProfile';
@@ -14,6 +15,8 @@ export default function MembersPage() {
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showQueryModal, setShowQueryModal] = useState(false);
+  const [showBiometricModal, setShowBiometricModal] = useState(false);
+  const [selectedMemberForBiometric, setSelectedMemberForBiometric] = useState<string | null>(null);
   const params = useParams();
   const gymId = params?.gymId as string;
 
@@ -59,6 +62,16 @@ export default function MembersPage() {
       outstandingAmount: '',
       inviteStatus: ''
     });
+  };
+
+  const handleBiometricEnroll = (memberId: string) => {
+    setSelectedMemberForBiometric(memberId);
+    setShowBiometricModal(true);
+  };
+
+  const handleCloseBiometricModal = () => {
+    setShowBiometricModal(false);
+    setSelectedMemberForBiometric(null);
   };
 
   return (
@@ -359,6 +372,7 @@ export default function MembersPage() {
                 onMemberSelect={setSelectedMemberId}
                 selectedMemberId={selectedMemberId}
                 onClearFilters={handleClearFilters}
+                onBiometricEnroll={handleBiometricEnroll}
               />
             </div>
           </div>
@@ -385,6 +399,14 @@ export default function MembersPage() {
           isOpen={showQueryModal}
           onClose={() => setShowQueryModal(false)}
           onSuccess={handleInviteSuccess}
+        />
+
+        {/* Biometric Enrollment Modal */}
+        <BiometricEnrollmentModal
+          isOpen={showBiometricModal}
+          onClose={handleCloseBiometricModal}
+          gymId={gymId}
+          preSelectedUserId={selectedMemberForBiometric}
         />
       </div>
     </div>

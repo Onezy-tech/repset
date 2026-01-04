@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { useSocket } from "@/contexts/SocketContext";
+import { api } from "@/trpc/provider";
 import { AnimatePresence, motion } from 'framer-motion';
 import {
     Activity,
@@ -21,6 +22,7 @@ interface BiometricPanelProps {
     gymId: string;
     gymName: string;
     isModal?: boolean;
+    preSelectedUserId?: string | null;
 }
 
 interface GymUser {
@@ -29,14 +31,14 @@ interface GymUser {
     email: string;
     phone: string | null;
     imageUrl: string | null;
-    biometricId: number | null;
+    biometricId: string | null;
     userType: "MEMBER" | "STAFF" | "ADMIN";
     roles: string[];
     employeeId?: string;
     roleType?: string;
 }
 
-export default function BiometricPanel({ gymId, gymName, isModal = false }: BiometricPanelProps) {
+export default function BiometricPanel({ gymId, gymName, isModal = false, preSelectedUserId }: BiometricPanelProps) {
     const { isBridgeOnline, isConnected, sendCommand, addEventListener } = useSocket();
     const [logs, setLogs] = useState<string[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
@@ -47,6 +49,29 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
     const [lastEventId, setLastEventId] = useState<string | null>(null);
     const logsEndRef = useRef<HTMLDivElement>(null);
     const searchTimeoutRef = useRef<NodeJS.Timeout>();
+
+    // Fetch all members for pre-selection
+    const { data: membersData } = api.gym.members.getMembers.useQuery(
+        {
+            gymId,
+            limit: 100,
+        },
+        {
+            enabled: !!gymId && !!preSelectedUserId,
+        }
+    );
+
+    // Search members using tRPC
+    const { data: searchData, isLoading: isSearchLoading } = api.gym.members.getMembers.useQuery(
+        {
+            gymId,
+            search: searchQuery,
+            limit: 20,
+        },
+        {
+            enabled: !!gymId && searchQuery.length >= 2,
+        }
+    );
 
     useEffect(() => {
         // Add log for connection status
@@ -80,7 +105,7 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
                 case "ENROLL_FINGERPRINT_SUCCESS":
                     addLog(`✅ Fingerprint Enrolled: ${userName} (ID: ${data.userId})`);
                     // Show success notification
-                    if (selectedUser && selectedUser.biometricId === parseInt(data.userId)) {
+                    if (selectedUser && selectedUser.biometricId === data.userId) {
                         alert(`Success! Fingerprint registered for ${selectedUser.name}`);
                     }
                     break;
@@ -88,7 +113,7 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
                 case "ENROLL_FACE_SUCCESS":
                     addLog(`✅ Face ID Enrolled: ${userName} (ID: ${data.userId})`);
                     // Show success notification
-                    if (selectedUser && selectedUser.biometricId === parseInt(data.userId)) {
+                    if (selectedUser && selectedUser.biometricId === data.userId) {
                         alert(`Success! Face ID registered for ${selectedUser.name}`);
                     }
                     break;
@@ -150,40 +175,56 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
         logsEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [logs]);
 
+    // Pre-select user if preSelectedUserId is provided
     useEffect(() => {
-        if (searchTimeoutRef.current) {
-            clearTimeout(searchTimeoutRef.current);
+        if (preSelectedUserId && !selectedUser && membersData?.data?.members) {
+            const member = membersData.data.members.find((m: any) => m.id === preSelectedUserId);
+            if (member) {
+                const user: GymUser = {
+                    id: member.id,
+                    name: member.user?.name || 'Unknown',
+                    email: member.user?.email || '',
+                    phone: member.user?.phone || null,
+                    imageUrl: member.user?.imageUrl || null,
+                    biometricId: null, // Will be set during enrollment
+                    userType: "MEMBER",
+                    roles: [],
+                };
+                setSelectedUser(user);
+                setSearchQuery(user.name);
+                addLog(`👤 Pre-selected user: ${user.name}`);
+            }
         }
+    }, [preSelectedUserId, membersData, selectedUser]);
 
-        if (searchQuery.length < 2) {
+    // Update search results from tRPC query
+    useEffect(() => {
+        if (searchData?.data?.members) {
+            const users: GymUser[] = searchData.data.members.map((member: any) => ({
+                id: member.id,
+                name: member.user?.name || 'Unknown',
+                email: member.user?.email || '',
+                phone: member.user?.phone || null,
+                imageUrl: member.user?.imageUrl || null,
+                biometricId: null, // Will be set during enrollment
+                userType: "MEMBER",
+                roles: [],
+            }));
+            setSearchResults(users);
+            setShowResults(true);
+            setIsSearching(false);
+        } else if (searchQuery.length < 2) {
             setSearchResults([]);
             setShowResults(false);
-            return;
         }
+    }, [searchData, searchQuery]);
 
-        setIsSearching(true);
-        searchTimeoutRef.current = setTimeout(async () => {
-            try {
-                const response = await fetch(
-                    `/api/gyms/${gymId}/members/search?q=${encodeURIComponent(searchQuery)}`
-                );
-                const data = await response.json();
-                setSearchResults(data.users || []);
-                setShowResults(true);
-            } catch (error) {
-                console.error("Search error:", error);
-                setSearchResults([]);
-            } finally {
-                setIsSearching(false);
-            }
-        }, 300);
-
-        return () => {
-            if (searchTimeoutRef.current) {
-                clearTimeout(searchTimeoutRef.current);
-            }
-        };
-    }, [searchQuery, gymId]);
+    // Set searching state
+    useEffect(() => {
+        if (searchQuery.length >= 2) {
+            setIsSearching(isSearchLoading);
+        }
+    }, [isSearchLoading, searchQuery]);
 
     const addLog = (msg: string) => {
         const time = new Date().toLocaleTimeString();
@@ -281,9 +322,6 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
                     {/* Search Bar */}
                     <div className="relative mb-6">
                         <div className="relative flex items-center">
-                            <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
-                                <Search className="h-4 w-4 text-gray-400" />
-                            </div>
                             <input
                                 type="text"
                                 value={searchQuery}
@@ -305,13 +343,13 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
                             {searchQuery && !isSearching && (
                                 <button
                                     onClick={handleClearSelection}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors p-0.5 hover:bg-gray-700/50 rounded flex items-center justify-center"
+                                    className="absolute right-4 top[30%] -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors p-0.5 hover:bg-gray-700/50 rounded flex items-center justify-center"
                                 >
                                     <X className="h-4 w-4" />
                                 </button>
                             )}
                             {isSearching && (
-                                <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center">
+                                <div className="absolute right-4 top-[30%] -translate-y-1/2 flex items-center justify-center">
                                     <div className="animate-spin rounded-full h-4 w-4 border-2 border-red-500 border-t-transparent"></div>
                                 </div>
                             )}
@@ -324,7 +362,7 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
                                     initial={{ opacity: 0, y: -10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -10 }}
-                                    className="absolute z-50 w-full mt-2 bg-gray-800/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-2xl overflow-hidden max-h-80"
+                                    className="absolute z-[99] w-full mt-2 bg-gray-800/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-2xl overflow-hidden max-h-80"
                                 >
                                     <div className="overflow-y-auto max-h-80 custom-scrollbar">
                                         {searchResults.map((user) => (
@@ -372,7 +410,7 @@ export default function BiometricPanel({ gymId, gymName, isModal = false }: Biom
                                     initial={{ opacity: 0, y: -10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -10 }}
-                                    className="absolute z-50 w-full mt-2 bg-gray-800/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-2xl p-6 text-center"
+                                    className="absolute z-[99] w-full mt-2 bg-gray-800/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-2xl p-6 text-center"
                                 >
                                     <div className="flex flex-col items-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-gray-700/50 flex items-center justify-center">

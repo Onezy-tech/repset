@@ -429,6 +429,7 @@ export class OpenAIService {
     private circuitBreaker: CircuitBreaker;
     private metrics: PerformanceMetrics;
     private config: Required<OpenAIServiceConfig>;
+    private static hasLoggedInit: boolean = false; // Track if we've logged initialization
 
     constructor(config?: Partial<OpenAIServiceConfig>) {
         this.config = {
@@ -460,11 +461,17 @@ export class OpenAIService {
         this.circuitBreaker = new CircuitBreaker();
         this.metrics = new PerformanceMetrics();
 
-        logger.info('OpenAI service initialized', {
-            baseURL: this.config.baseURL,
-            timeout: this.config.timeout,
-            maxRetries: this.config.maxRetries,
-        });
+        // Only log once to avoid spam in development mode (unless custom config is provided)
+        if (!OpenAIService.hasLoggedInit || config) {
+            logger.info('OpenAI service initialized', {
+                baseURL: this.config.baseURL,
+                timeout: this.config.timeout,
+                maxRetries: this.config.maxRetries,
+            });
+            if (!config) {
+                OpenAIService.hasLoggedInit = true;
+            }
+        }
     }
 
     /**

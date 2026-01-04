@@ -1,5 +1,5 @@
-import React from 'react';
 import { SmallLoader } from '@/components/ui/UnifiedLoader';
+import React from 'react';
 
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg';
@@ -7,10 +7,10 @@ interface LoadingSpinnerProps {
   text?: string;
 }
 
-export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ 
-  size = 'md', 
+export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
+  size = 'md',
   className = '',
-  text 
+  text
 }) => {
   // Map sizes to unified loader sizes
   const sizeMap = {
@@ -20,21 +20,19 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   };
 
   return (
-    <SmallLoader 
+    <SmallLoader
       size={sizeMap[size]}
       customText={text}
       showText={!!text}
       className={className}
-      duration={0} // Don't auto-hide
     />
   );
 };
 
 export const InlineLoadingSpinner: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <SmallLoader 
+  <SmallLoader
     size="xs"
     showText={false}
     className={`inline-block ${className}`}
-    duration={0} // Don't auto-hide
   />
 );

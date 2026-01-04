@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
-import { Send } from "lucide-react";
 import { SmallLoader } from "@/components/ui/UnifiedLoader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { SimpleSupportPriority, type CreateTicketInput } from "@/types/simple-support";
+import { Send } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface TicketCreateFormProps {
   onSubmit: (ticketData: CreateTicketInput) => Promise<void>;
@@ -32,13 +32,13 @@ export default function TicketCreateForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Basic validation
     if (!formData.subject.trim()) {
       toast.error("Please enter a subject");
       return;
     }
-    
+
     if (!formData.description.trim()) {
       toast.error("Please describe your issue");
       return;
@@ -46,7 +46,7 @@ export default function TicketCreateForm({
 
     try {
       await onSubmit(formData);
-      
+
       // Reset form on success
       setFormData({
         subject: "",
@@ -54,7 +54,7 @@ export default function TicketCreateForm({
         priority: SimpleSupportPriority.MEDIUM,
         gymId
       });
-      
+
       toast.success("Support ticket created successfully!");
     } catch (error) {
       toast.error("Failed to create ticket. Please try again.");
@@ -113,9 +113,9 @@ export default function TicketCreateForm({
           {/* Priority */}
           <div className="space-y-2">
             <Label htmlFor="priority">Priority</Label>
-            <Select 
-              value={formData.priority} 
-              onValueChange={(value: SimpleSupportPriority) => 
+            <Select
+              value={formData.priority}
+              onValueChange={(value: SimpleSupportPriority) =>
                 setFormData(prev => ({ ...prev, priority: value }))
               }
             >
@@ -148,14 +148,14 @@ export default function TicketCreateForm({
           </div>
 
           {/* Submit Button */}
-          <Button 
-            type="submit" 
+          <Button
+            type="submit"
             className="w-full"
             disabled={isLoading || !formData.subject.trim() || !formData.description.trim()}
           >
             {isLoading ? (
               <>
-                <SmallLoader size="xs" customText="" showText={false} duration={0} className="mr-2" />
+                <SmallLoader size="xs" customText="" showText={false} className="mr-2" />
                 Creating Ticket...
               </>
             ) : (
