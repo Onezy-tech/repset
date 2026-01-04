@@ -47,7 +47,7 @@ function NotificationCard({
     );
 
     // Fetch user by biometricId if available (for attendance/unauthorized events)
-    const { data: userByBiometricId } = api.user.getByBiometricId.useQuery(
+    const { data: userByBiometricId } = api.memberProfile.getByBiometricId.useQuery(
         { biometricId: notification.fingerprintId! },
         {
             enabled: !!notification.fingerprintId,
@@ -454,7 +454,7 @@ export function GlobalSocketNotifications() {
                 try {
                     // Add a small delay to ensure DB update completes
                     await new Promise(resolve => setTimeout(resolve, 100));
-                    await utils.user.getByBiometricId.fetch({ biometricId: data.fingerprintId });
+                    await utils.memberProfile.getByBiometricId.fetch({ biometricId: data.fingerprintId });
                 } catch (error) {
                     // Silently ignore - user might not exist yet (expected for new enrollments)
                 }

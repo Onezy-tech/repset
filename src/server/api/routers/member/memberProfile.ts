@@ -1,16 +1,17 @@
-import { router, protectedProcedure } from "../../trpc";
-import { TRPCError } from "@trpc/server";
-import { updateMemberProfileInput } from "./memberProfileSchema";
 import {
   getMemberProfile,
-  updateMemberProfile,
   getMemberProfileWithStats,
+  updateMemberProfile,
 } from "@/server/services/member/memberProfileService";
 import { checkProfileCompletion } from "@/server/services/member/profileCompletionService";
-import { memberSubscriptionRouter } from "./subscription";
+import { ApiResponse } from "@/types/types";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { protectedProcedure, router } from "../../trpc";
 import { memberDashboardRouter } from "./dashboard";
 import { memberMeasurementsRouter } from "./measurements";
-import { ApiResponse } from "@/types/types";
+import { updateMemberProfileInput } from "./memberProfileSchema";
+import { memberSubscriptionRouter } from "./subscription";
 
 /**
  * Member profile related API endpoints
@@ -158,4 +159,92 @@ export const memberProfileRouter = router({
       });
     }
   }),
+
+  /**
+   * Get member profile by biometric ID
+   */
+  getByBiometricId: protectedProcedure
+    .input(z.object({ biometricId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      // Find the member profile with this biometric ID
+      const memberProfile = await ctx.prisma.memberProfile.findUnique({
+        where: { biometricId: input.biometricId },
+        select: {
+          id: true,
+          biometricId: true,
+          userId: true,
+          gymSubscriptions: {
+            where: {
+              status: {
+                in: ['ACTIVE', 'EXPIRED']
+              }
+            },
+            orderBy: {
+              currentPeriodEnd: 'desc'
+            },
+            take: 1,
+            select: {
+              id: true,
+              status: true,
+              startDate: true,
+              currentPeriodEnd: true,
+              plan: {
+                select: {
+                  name: true,
+                  durationDays: true,
+                  gym: {
+                    select: {
+                      id: true,
+                      name: true,
+                    }
+                  }
+                }
+              }
+            }
+          },
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              platformRoles: true,
+              createdAt: true,
+              adminProfile: {
+                select: {
+                  id: true,
+                },
+              },
+              staffProfile: {
+                select: {
+                  id: true,
+                },
+              },
+            }
+          }
+        },
+      });
+
+      if (!memberProfile) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Member profile not found with this biometric ID",
+        });
+      }
+
+      // Restructure to match expected format
+      return {
+        id: memberProfile.user.id,
+        name: memberProfile.user.name,
+        email: memberProfile.user.email,
+        platformRoles: memberProfile.user.platformRoles,
+        createdAt: memberProfile.user.createdAt,
+        adminProfile: memberProfile.user.adminProfile,
+        memberProfile: {
+          id: memberProfile.id,
+          biometricId: memberProfile.biometricId,
+          gymSubscriptions: memberProfile.gymSubscriptions,
+        },
+        staffProfile: memberProfile.user.staffProfile,
+      };
+    }),
 });
