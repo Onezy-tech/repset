@@ -288,13 +288,21 @@ async function handleEnrollmentSuccess(data: any, gymId: string, type: string, t
             return;
         }
 
-        // Update user's biometricId
-        user = await prisma.user.update({
-            where: { id: userId },
-            data: { biometricId: parsedBiometricId }
+        // Update member profile's biometricId
+        const memberProfile = await prisma.memberProfile.findUnique({
+            where: { userId: userId }
         });
 
-        console.log(`✅ Updated user ${user.id} with biometric ID ${parsedBiometricId}`);
+        if (memberProfile) {
+            await prisma.memberProfile.update({
+                where: { id: memberProfile.id },
+                data: { biometricId: parsedBiometricId }
+            });
+            console.log(`✅ Updated member profile for user ${user.id} with biometric ID ${parsedBiometricId}`);
+        } else {
+            console.error(`Member profile not found for user ${userId}, cannot update biometric ID`);
+            return;
+        }
 
         // Log successful enrollment to SecurityAuditLog
         await prisma.securityAuditLog.create({

@@ -194,7 +194,6 @@ async function main() {
           email: staffEmail,
           phone: generatePhoneNumber(),
           platformRoles: 'USER',
-          biometricId: generateBiometricId(),
           createdAt: joinDate,
           updatedAt: joinDate
         }
@@ -254,7 +253,6 @@ async function main() {
           email: memberEmail,
           phone: generatePhoneNumber(),
           platformRoles: 'USER',
-          biometricId: generateBiometricId(),
           createdAt: joinDate,
           updatedAt: joinDate
         }
@@ -280,6 +278,7 @@ async function main() {
           availableDays: faker.helpers.arrayElements(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], 5),
           primaryGoal: 'Improve overall fitness and health',
           targetTimeline: faker.helpers.arrayElement(['THREE_MONTHS', 'SIX_MONTHS', 'TWELVE_MONTHS']),
+          biometricId: generateBiometricId(),
           createdAt: joinDate,
           updatedAt: joinDate
         }
