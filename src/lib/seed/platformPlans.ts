@@ -17,16 +17,20 @@ interface SeedResult {
     errors: string[];
 }
 
-// Cache to prevent repeated checks
+// Cache to prevent repeated checks with timestamp
 let plansChecked = false;
 let plansExist = false;
+let lastCheckTime = 0;
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes cache
 
 /**
  * Check if platform plans exist in the database
  */
 export async function checkPlatformPlansExist(): Promise<boolean> {
-    // Return cached result if already checked
-    if (plansChecked) {
+    const now = Date.now();
+
+    // Return cached result if checked recently (within cache duration)
+    if (plansChecked && (now - lastCheckTime) < CACHE_DURATION) {
         return plansExist;
     }
 
@@ -35,6 +39,7 @@ export async function checkPlatformPlansExist(): Promise<boolean> {
         if (process.env.NEXT_PHASE === 'phase-production-build') {
             plansChecked = true;
             plansExist = true;
+            lastCheckTime = now;
             return true; // Assume plans exist during build
         }
 
@@ -44,6 +49,7 @@ export async function checkPlatformPlansExist(): Promise<boolean> {
         // If there's even one plan present, don't seed
         plansExist = count > 0;
         plansChecked = true;
+        lastCheckTime = now;
         return plansExist;
     } catch (error) {
         // Log only if not a connection error during build
@@ -51,6 +57,7 @@ export async function checkPlatformPlansExist(): Promise<boolean> {
         if (!errorMessage.includes("Can't reach database")) {
             logger.error("Error checking platform plans:", error);
         }
+        // Don't update cache on error
         return false;
     }
 }
@@ -159,20 +166,20 @@ export async function autoSeedPlatformPlans(): Promise<void> {
     try {
         // Skip during build time
         if (process.env.NEXT_PHASE === 'phase-production-build') {
-            logger.info("⏭️  Skipping platform plans check during build time");
             return;
         }
-
-        logger.info("🔍 Checking if platform plans need seeding...");
 
         const plansExist = await checkPlatformPlansExist();
 
         if (plansExist) {
-            logger.info("✅ Platform plans already exist. Skipping seeding entirely.");
+            // Only log once when first checked
+            if (!plansChecked || (Date.now() - lastCheckTime) > CACHE_DURATION) {
+                logger.info("✅ Platform plans already exist. Skipping seeding.");
+            }
             return;
         }
 
-        logger.info("📦 Platform plans not found or incomplete. Starting auto-seed...");
+        logger.info("🔍 Platform plans not found. Starting auto-seed...");
         const result = await seedPlatformPlans();
 
         if (result.success) {

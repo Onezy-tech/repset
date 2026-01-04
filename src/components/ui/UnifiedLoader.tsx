@@ -37,22 +37,17 @@ interface UnifiedLoaderProps {
   textType?: keyof typeof loadingTexts;
   customText?: string;
   className?: string;
-  duration?: number;
-  onComplete?: () => void;
 }
 
 export default function UnifiedLoader({
   variant = 'fullscreen',
   size = 'md',
-  showProgress = true,
+  showProgress = false,
   showText = true,
   textType = 'default',
   customText,
-  className = '',
-  duration = 2500,
-  onComplete
+  className = ''
 }: UnifiedLoaderProps) {
-  const [isVisible, setIsVisible] = useState(true);
   const [progress, setProgress] = useState(0);
   const [loadingText, setLoadingText] = useState(
     customText || loadingTexts[textType][0] || "Loading..."
@@ -70,68 +65,30 @@ export default function UnifiedLoader({
   const currentSize = sizeConfig[size];
 
   useEffect(() => {
-    // Always start progress from 0 when component mounts
-    setProgress(0);
-
-    // Text progression (only for dynamic text types)
-    let textInterval: NodeJS.Timeout | undefined;
-    if (showText && !customText && duration > 0) {
-      const textStages = loadingTexts[textType];
-      let textIndex = 0;
-      textInterval = setInterval(() => {
-        if (textIndex < textStages.length - 1) {
-          setLoadingText(textStages[textIndex] || "Loading...");
-          textIndex++;
-        }
-      }, duration / textStages.length);
+    // Update text if customText changes
+    if (customText) {
+      setLoadingText(customText);
     }
+  }, [customText]);
 
-    // Progress animation - always animate if showProgress is true
+  useEffect(() => {
+    // Progress animation - animate to ~90% and stay there to indicate loading
     let progressInterval: NodeJS.Timeout | undefined;
     if (showProgress) {
-      if (duration > 0) {
-        // Animate to 100% over the duration
-        progressInterval = setInterval(() => {
-          setProgress((prev) => {
-            const increment = 100 / (duration / 30); // 30ms intervals
-            if (prev >= 100) {
-              clearInterval(progressInterval);
-              return 100;
-            }
-            return Math.min(prev + increment, 100);
-          });
-        }, 30);
-      } else {
-        // For infinite loading (duration=0), animate to ~90% and stay there
-        progressInterval = setInterval(() => {
-          setProgress((prev) => {
-            if (prev >= 90) {
-              clearInterval(progressInterval);
-              return 90; // Stay at 90% to indicate still loading
-            }
-            return prev + 2;
-          });
-        }, 50);
-      }
-    }
-
-    // Only auto-hide if duration > 0
-    let timer: NodeJS.Timeout | undefined;
-    if (duration > 0) {
-      timer = setTimeout(() => {
-        setIsVisible(false);
-        onComplete?.();
-      }, duration);
+      progressInterval = setInterval(() => {
+        setProgress((prev) => {
+          if (prev >= 90) {
+            return 90; // Stay at 90% to indicate still loading
+          }
+          return prev + 2;
+        });
+      }, 50);
     }
 
     return () => {
-      if (timer) clearTimeout(timer);
       if (progressInterval) clearInterval(progressInterval);
-      if (textInterval) clearInterval(textInterval);
     };
-  }, [showText, showProgress, customText, textType, duration, onComplete]);
-
-  if (!isVisible) return null;
+  }, [showProgress]);
 
   // Small variant - static logo with rotating glow
   if (variant === 'small') {

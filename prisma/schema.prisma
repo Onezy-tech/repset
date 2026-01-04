@@ -18,7 +18,7 @@ model User {
   platformRoles          Role                    @default(USER)
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
-  biometricId            Int?                    @unique
+  biometricId            String?                 @unique
   adminProfile           AdminProfile?
   attendances            Attendance[]
   instructedClasses      ClassEnrollment[]       @relation("ClassEnrollments")

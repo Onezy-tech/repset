@@ -280,6 +280,7 @@ export class RazorpayService {
     private rateLimiter: RateLimiter;
     private errorMonitor: ErrorMonitor;
     private serviceHealthy: boolean = true;
+    private static hasLoggedInit: boolean = false; // Track if we've logged initialization
 
     constructor() {
         this.circuitBreaker = new CircuitBreaker(5, 60000, 'razorpay-service');
@@ -327,8 +328,10 @@ export class RazorpayService {
         };
 
         // Update the global alternative lookup instance
-        // In a real implementation, you might want to inject these dependencies
-        logger.info('Alternative customer lookup strategies configured');
+        // Only log once to avoid spam
+        if (!RazorpayService.hasLoggedInit) {
+            logger.info('Alternative customer lookup strategies configured');
+        }
     }
 
     /**
@@ -346,7 +349,12 @@ export class RazorpayService {
             });
 
             this.isInitialized = true;
-            logger.info('Razorpay service initialized successfully');
+
+            // Only log once to avoid spam in development mode
+            if (!RazorpayService.hasLoggedInit) {
+                logger.info('Razorpay service initialized successfully');
+                RazorpayService.hasLoggedInit = true;
+            }
         } catch (error) {
             logger.error('Failed to initialize Razorpay service', error);
             throw new Error(`Razorpay initialization failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -370,7 +378,10 @@ export class RazorpayService {
             throw new Error('Invalid Razorpay Key ID format');
         }
 
-        logger.info('Razorpay configuration validated successfully');
+        // Only log once to avoid spam
+        if (!RazorpayService.hasLoggedInit) {
+            logger.info('Razorpay configuration validated successfully');
+        }
     }
 
     /**
@@ -792,9 +803,9 @@ export class RazorpayService {
                 const hasPriceChange = updates.price !== undefined && updates.price !== (existingPlan.item.amount / 100);
                 const hasDurationChange = updates.duration !== undefined && updates.duration !== parseInt(existingPlan.notes.duration || '30');
                 const hasNameChange = updates.name !== undefined && updates.name !== existingPlan.item.name;
-                
+
                 const requiresNewPlan = hasPriceChange || hasDurationChange || hasNameChange;
-                
+
                 if (requiresNewPlan) {
                     // Create updated plan data by merging existing with updates
                     const updatedPlanData: RazorpayPlatformPlanInput = {
@@ -827,7 +838,7 @@ export class RazorpayService {
                 } else {
                     // Only minor changes (description), return existing plan
                     logger.info('Razorpay plan update skipped (no significant changes)', { planId });
-                    
+
                     return {
                         ...existingPlan,
                         isNewPlan: false

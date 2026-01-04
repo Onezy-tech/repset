@@ -63,6 +63,7 @@ interface MemberCardProps {
     onMemberClick: (memberId: string) => void;
     onSubscriptionManage?: (memberId: string) => void;
     onPaymentRecord?: (memberId: string) => void;
+    onBiometricEnroll?: (memberId: string) => void;
     gymId: string;
     index: number;
 }
@@ -74,6 +75,7 @@ export default function MemberCard({
     onMemberClick,
     onSubscriptionManage,
     onPaymentRecord,
+    onBiometricEnroll,
     gymId,
     index
 }: MemberCardProps) {
@@ -189,13 +191,13 @@ export default function MemberCard({
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: index * 0.1 }}
             whileHover={{ scale: 1.02, y: -5 }}
-            className={`relative bg-gradient-to-br from-gray-800/40 to-gray-900/40 backdrop-blur-xl border rounded-2xl p-6 transition-all duration-300 group ${isSelected
+            className={`relative bg-gradient-to-br from-gray-800/40 to-gray-900/40 backdrop-blur-xl border rounded-xl p-4 transition-all duration-300 group ${isSelected
                 ? 'border-red-500/50 ring-2 ring-red-500/20 shadow-xl shadow-red-500/10'
                 : 'border-gray-700/50 hover:border-gray-600/50 hover:shadow-xl hover:shadow-gray-900/20'
                 }`}
         >
             {/* Selection Checkbox */}
-            <div className="absolute top-4 left-4 z-10">
+            <div className="absolute top-3 left-3 z-10">
                 <input
                     type="checkbox"
                     checked={isSelected}
@@ -208,10 +210,10 @@ export default function MemberCard({
             </div>
 
             {/* Status Badges */}
-            <div className="absolute top-4 right-4 flex flex-col gap-2 items-end">
-                <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
-                    <i className={getStatusIcon(member.subscription?.status || 'expired')}></i>
-                    {member.subscription?.status || 'expired'}
+            <div className="absolute top-3 right-3 flex flex-col gap-1.5 items-end">
+                <div className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
+                    <i className={`${getStatusIcon(member.subscription?.status || 'expired')} text-xs`}></i>
+                    <span className="capitalize text-xs">{member.subscription?.status || 'expired'}</span>
                 </div>
 
                 {/* Invite Status Badge */}
@@ -219,191 +221,107 @@ export default function MemberCard({
                     try {
                         const inviteInfo = safeGetInviteStatus(member);
                         return (
-                            <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium ${getInviteStatusColor(inviteInfo.status)}`}>
-                                <i className={getInviteStatusIcon(inviteInfo.status)}></i>
-                                {inviteInfo.status}
+                            <div className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-xs font-medium ${getInviteStatusColor(inviteInfo.status)}`}>
+                                <i className={`${getInviteStatusIcon(inviteInfo.status)} text-xs`}></i>
+                                <span className="capitalize text-xs">{inviteInfo.status}</span>
                             </div>
                         );
                     } catch (error) {
                         handleFinancialError(error, 'MemberCard invite status badge');
-                        return (
-                            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-medium bg-gray-500/20 text-gray-400 border-gray-500/30">
-                                <i className="ri-question-line"></i>
-                                Unknown
-                            </div>
-                        );
+                        return null;
                     }
                 })()}
             </div>
             {/* Member Avatar & Info */}
-            <div className="text-center mb-4 mt-8">
+            <div className="text-center mb-3 mt-6">
                 <div className="relative inline-block">
                     <img
                         src={member.avatar || '/gym-placeholder.svg'}
                         alt={member.name}
-                        className="w-20 h-20 rounded-2xl object-cover mx-auto border-2 border-gray-700/50 group-hover:border-red-500/30 transition-all duration-300"
+                        className="w-16 h-16 rounded-xl object-cover mx-auto border-2 border-gray-700/50 group-hover:border-red-500/30 transition-all duration-300"
                     />
-                    {(member.classesThisWeek || 0) >= 3 && (
-                        <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
-                            <i className="ri-fire-line text-white text-xs"></i>
-                        </div>
-                    )}
                 </div>
-                <h3 className="text-white font-bold text-lg mt-3 group-hover:text-red-400 transition-colors duration-300">
+                <h3 className="text-white font-semibold text-base mt-2 group-hover:text-red-400 transition-colors duration-300 truncate">
                     {member.name}
                 </h3>
-                <p className="text-gray-400 text-sm truncate">{member.email}</p>
+                <p className="text-gray-400 text-xs truncate">{member.email.split('@')[0]}</p>
             </div>
 
             {/* Plan Info */}
             <MemberErrorBoundary
                 fallback={
-                    <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-4">
-                        <div className="flex items-center gap-2">
-                            <i className="ri-error-warning-line text-red-400"></i>
-                            <span className="text-red-400 text-sm">Error loading plan information</span>
-                        </div>
+                    <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2 mb-3">
+                        <span className="text-red-400 text-xs">Error loading plan</span>
                     </div>
                 }
             >
-                <div className="bg-gray-800/30 rounded-xl p-4 mb-4">
-                    <div className="flex items-center justify-between mb-3">
-                        <div>
-                            <div className="flex items-center gap-2 mb-1">
-                                <div className="text-white font-medium">{member.plan?.name || 'No Plan'}</div>
-                                {(() => {
-                                    try {
-                                        const discountInfo = safeGetDiscountInfo(member);
-                                        if (discountInfo.hasDiscount && discountInfo.discountAmount > 0) {
-                                            return (
-                                                <span className="px-2 py-0.5 bg-orange-500/20 text-orange-400 rounded-full text-xs border border-orange-500/30 font-medium">
-                                                    {safeFormatCurrency(discountInfo.discountAmount)} off
-                                                </span>
-                                            );
-                                        }
-                                        return null;
-                                    } catch (error) {
-                                        handleFinancialError(error, 'MemberCard discount badge');
-                                        return null;
-                                    }
-                                })()}
-                            </div>
-                            <div className="text-green-400 font-bold">
-                                {safeFormatCurrency(member.plan?.price)}
-                            </div>
-                            {(() => {
-                                try {
-                                    const discountInfo = safeGetDiscountInfo(member);
-                                    if (discountInfo.hasDiscount) {
-                                        return (
-                                            <div className="text-xs text-gray-400 mt-1">
-                                                <span className="line-through">{safeFormatCurrency(discountInfo.originalPrice)}</span>
-                                                <span className="ml-2 text-orange-400">
-                                                    Final: {safeFormatCurrency(discountInfo.originalPrice - discountInfo.discountAmount)}
-                                                </span>
-                                            </div>
-                                        );
-                                    }
-                                    return null;
-                                } catch (error) {
-                                    handleFinancialError(error, 'MemberCard discount display');
-                                    return null;
-                                }
-                            })()}
+                <div className="bg-gray-800/30 rounded-lg p-3 mb-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                        <div className="text-white font-medium text-sm">{member.plan?.name || 'No Plan'}</div>
+                        <div className="text-green-400 font-bold text-sm">
+                            {safeFormatCurrency(member.plan?.price)}
                         </div>
-                        <div className="text-right">
-                            <div className="text-gray-400 text-xs flex items-center gap-1">
-                                Next Billing
-                                {paymentStatus && (
-                                    <i className={`${paymentStatus.icon} ${paymentStatus.color} text-xs`}></i>
-                                )}
-                            </div>
-                            <div className="text-white text-sm">
-                                {formatDate(member.subscription?.nextBilling)}
-                            </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs">
+                        <span className="text-gray-400">Next Billing</span>
+                        <div className="flex items-center gap-1">
+                            <span className="text-white">{formatDate(member.subscription?.nextBilling)}</span>
                             {paymentStatus && (
-                                <div className={`text-xs ${paymentStatus.color} capitalize`}>
-                                    {paymentStatus.status.replace('-', ' ')}
-                                </div>
+                                <i className={`${paymentStatus.icon} ${paymentStatus.color}`}></i>
                             )}
                         </div>
                     </div>
 
-                    {/* Financial Information */}
-                    <div className="border-t border-gray-700/50 pt-3">
-                        <div className="grid grid-cols-2 gap-3 text-sm">
-                            <div>
-                                <div className="text-gray-400 text-xs">Original Price</div>
-                                <div className="text-white font-medium">
-                                    {safeFormatCurrency(member.originalPlanPrice || member.plan?.price)}
-                                </div>
-                            </div>
-                            <div>
-                                <div className="text-gray-400 text-xs">Amount Paid</div>
-                                <div className="text-blue-400 font-medium">
-                                    {safeFormatCurrency(member.totalPaid)}
-                                </div>
-                            </div>
-                        </div>
+                    {/* Outstanding Amount */}
+                    <div className="flex items-center justify-between pt-2 border-t border-gray-700/30">
+                        <span className="text-gray-400 text-xs">Outstanding</span>
+                        {(() => {
+                            try {
+                                const outstandingAmount = typeof member.outstandingAmount === 'number'
+                                    ? Math.max(0, member.outstandingAmount)
+                                    : 0;
+                                const validOutstandingAmount = isNaN(outstandingAmount) ? 0 : outstandingAmount;
 
-                        {/* Outstanding Amount */}
-                        <div className="mt-3 pt-2 border-t border-gray-700/30">
-                            <div className="flex items-center justify-between">
-                                <div className="text-gray-400 text-xs">Outstanding Amount</div>
-                                {(() => {
-                                    try {
-                                        // Use the correctly calculated outstanding amount from the service with enhanced validation
-                                        const outstandingAmount = typeof member.outstandingAmount === 'number'
-                                            ? Math.max(0, member.outstandingAmount)
-                                            : 0;
-
-                                        // Additional validation: check if the value is a valid number
-                                        const validOutstandingAmount = isNaN(outstandingAmount) ? 0 : outstandingAmount;
-
-                                        if (validOutstandingAmount > 0) {
-                                            return (
-                                                <div className="font-bold text-sm flex items-center gap-1 text-red-400">
-                                                    <i className="ri-error-warning-line text-xs"></i>
-                                                    {safeFormatCurrency(validOutstandingAmount)}
-                                                </div>
-                                            );
-                                        } else {
-                                            return (
-                                                <div className="font-bold text-sm flex items-center gap-1 text-green-400">
-                                                    <i className="ri-check-line text-xs"></i>
-                                                    Paid
-                                                </div>
-                                            );
-                                        }
-                                    } catch (error) {
-                                        handleFinancialError(error, 'MemberCard outstanding amount');
-                                        return (
-                                            <div className="font-bold text-sm flex items-center gap-1 text-yellow-400">
-                                                <i className="ri-error-warning-line text-xs"></i>
-                                                <span className="text-xs">Data Error</span>
-                                            </div>
-                                        );
-                                    }
-                                })()}
-                            </div>
-                        </div>
+                                if (validOutstandingAmount > 0) {
+                                    return (
+                                        <div className="font-semibold text-xs flex items-center gap-1 text-red-400">
+                                            <i className="ri-error-warning-line"></i>
+                                            {safeFormatCurrency(validOutstandingAmount)}
+                                        </div>
+                                    );
+                                } else {
+                                    return (
+                                        <div className="font-semibold text-xs flex items-center gap-1 text-green-400">
+                                            <i className="ri-check-line"></i>
+                                            Paid
+                                        </div>
+                                    );
+                                }
+                            } catch (error) {
+                                handleFinancialError(error, 'MemberCard outstanding amount');
+                                return (
+                                    <span className="text-yellow-400 text-xs">Error</span>
+                                );
+                            }
+                        })()}
                     </div>
                 </div>
             </MemberErrorBoundary>
 
             {/* Activity Stats */}
-            <div className="grid grid-cols-3 gap-3 mb-4">
-                <div className="text-center">
-                    <div className="text-white font-bold text-lg">{member.classesThisWeek || 0}</div>
+            <div className="grid grid-cols-3 gap-2 mb-3 text-center">
+                <div>
+                    <div className="text-white font-semibold text-sm">{member.classesThisWeek || 0}</div>
                     <div className="text-gray-400 text-xs">Classes/Week</div>
                 </div>
-                <div className="text-center">
-                    <div className="text-white font-bold text-lg">{member.totalVisits || 0}</div>
+                <div>
+                    <div className="text-white font-semibold text-sm">{member.totalVisits || 0}</div>
                     <div className="text-gray-400 text-xs">Total Visits</div>
                 </div>
-                <div className="text-center">
-                    <div className="text-white font-bold text-lg">
-                        {formatDateTime(member.lastCheckIn).replace(' ago', '')}
+                <div>
+                    <div className="text-white font-semibold text-xs truncate">
+                        {formatDateTime(member.lastCheckIn)}
                     </div>
                     <div className="text-gray-400 text-xs">Last Check-in</div>
                 </div>
@@ -411,16 +329,16 @@ export default function MemberCard({
 
 
             {/* Action Buttons */}
-            <div className="space-y-2">
-                <div className="flex gap-2">
+            <div className="space-y-1.5">
+                <div className="flex gap-1.5">
                     <button
                         onClick={(e) => {
                             e.stopPropagation();
                             onMemberClick(member.id);
                         }}
-                        className="flex-1 px-3 py-2 bg-gray-800/50 hover:bg-gray-800 text-gray-300 hover:text-white rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                        className="flex-1 px-2.5 py-1.5 bg-gray-800/50 hover:bg-gray-800 text-gray-300 hover:text-white rounded-lg text-xs transition-all duration-200 flex items-center justify-center gap-1.5"
                     >
-                        <i className="ri-eye-line mr-2"></i>
+                        <i className="ri-eye-line"></i>
                         View
                     </button>
                     <button
@@ -431,28 +349,28 @@ export default function MemberCard({
                             }
                         }}
                         disabled={!isWhatsAppReady}
-                        className={`flex-1 px-3 py-2 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${isWhatsAppReady
+                        className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs transition-all duration-200 flex items-center justify-center gap-1.5 ${isWhatsAppReady
                             ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
                             : 'bg-gray-500/20 text-gray-500 cursor-not-allowed'
                             }`}
                         title={isWhatsAppReady ? 'Send WhatsApp Message' : 'WhatsApp not connected'}
                     >
-                        <i className={`${isWhatsAppReady ? 'ri-whatsapp-line' : 'ri-whatsapp-line'} mr-2`}></i>
+                        <i className="ri-whatsapp-line"></i>
                         WhatsApp
                     </button>
                 </div>
 
-                {(onSubscriptionManage || onPaymentRecord) && (
-                    <div className="flex gap-2">
+                {(onSubscriptionManage || onPaymentRecord || onBiometricEnroll) && (
+                    <div className="flex gap-1.5">
                         {onSubscriptionManage && (
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     onSubscriptionManage(member.id);
                                 }}
-                                className="flex-1 px-3 py-2 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                                className="flex-1 px-2.5 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-xs transition-all duration-200 flex items-center justify-center gap-1.5"
                             >
-                                <i className="ri-vip-crown-line mr-2"></i>
+                                <i className="ri-vip-crown-line"></i>
                                 Subscription
                             </button>
                         )}
@@ -463,10 +381,23 @@ export default function MemberCard({
                                     e.stopPropagation();
                                     onPaymentRecord(member.id);
                                 }}
-                                className="flex-1 px-3 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm transition-all duration-200 whitespace-nowrap"
+                                className="flex-1 px-2.5 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-xs transition-all duration-200 flex items-center justify-center gap-1.5"
                             >
-                                <i className="ri-money-dollar-circle-line mr-2"></i>
+                                <i className="ri-money-dollar-circle-line"></i>
                                 Payment
+                            </button>
+                        )}
+
+                        {onBiometricEnroll && (
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onBiometricEnroll(member.id);
+                                }}
+                                className="flex-1 px-2.5 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-400 rounded-lg text-xs transition-all duration-200 flex items-center justify-center gap-1.5"
+                            >
+                                <i className="ri-fingerprint-line"></i>
+                                Biometric
                             </button>
                         )}
                     </div>

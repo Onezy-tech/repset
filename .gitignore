@@ -33,7 +33,7 @@ next-env.d.ts
 *.db
 *.sqlite
 *.sqlite3
-src/generated/prisma/
+src/lib/prisma/generated
 
 # Logs
 logs
@@ -154,3 +154,6 @@ gradle/
 gradlew
 gradlew.bat
 .gradle/
+
+# clerk configuration (can include secrets)
+/.clerk/

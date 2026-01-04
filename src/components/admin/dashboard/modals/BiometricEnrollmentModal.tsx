@@ -8,12 +8,14 @@ interface BiometricEnrollmentModalProps {
     isOpen: boolean;
     onClose: () => void;
     gymId: string;
+    preSelectedUserId?: string | null;
 }
 
 export default function BiometricEnrollmentModal({
     isOpen,
     onClose,
     gymId,
+    preSelectedUserId,
 }: BiometricEnrollmentModalProps) {
     // Fetch gym data to get the gym name
     const { data: gymResponse } = api.gym.byId.getGymById.useQuery(
@@ -95,7 +97,7 @@ export default function BiometricEnrollmentModal({
 
                         {/* Content */}
                         <div className="flex-1 p-6 overflow-y-auto scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600">
-                            <BiometricPanel gymId={gymId} gymName={gymName} isModal={true} />
+                            <BiometricPanel gymId={gymId} gymName={gymName} isModal={true} preSelectedUserId={preSelectedUserId} />
                         </div>
 
                         {/* Footer */}

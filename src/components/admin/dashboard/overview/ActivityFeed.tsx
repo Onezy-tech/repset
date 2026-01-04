@@ -1,7 +1,6 @@
 'use client';
 import { api } from '@/trpc/provider';
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
 import ActivityFeedError from './ActivityFeedError';
 import ActivityFeedSkeleton from './ActivityFeedSkeleton';
 
@@ -19,8 +18,6 @@ interface ActivityFeedProps {
 }
 
 export default function ActivityFeed({ gymId }: ActivityFeedProps) {
-  const [refreshInterval, setRefreshInterval] = useState<number | null>(null);
-
   const {
     data: activities,
     isLoading,
@@ -32,7 +29,8 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
       staleTime: 1 * 60 * 1000, // 1 minute - Activity feed is fresh for 1 minute
       cacheTime: 5 * 60 * 1000, // 5 minutes - keep in cache for 5 minutes
       refetchOnWindowFocus: true,
-      refetchInterval: refreshInterval || false, // Use configurable interval
+      refetchInterval: 30 * 1000, // Poll every 30 seconds for real-time updates
+      refetchIntervalInBackground: false, // Don't poll when tab is not active
       retry: (failureCount: number, error: any) => {
         // Don't retry on 4xx errors (client errors)
         const httpStatus = error?.data?.httpStatus;
@@ -45,12 +43,6 @@ export default function ActivityFeed({ gymId }: ActivityFeedProps) {
       retryDelay: (attemptIndex: number) => Math.min(1000 * 2 ** attemptIndex, 30000),
     }
   );
-
-  // Set up real-time refresh (every 30 seconds)
-  useEffect(() => {
-    setRefreshInterval(30 * 1000); // 30 seconds
-    return () => setRefreshInterval(null);
-  }, []);
 
   // Create a safe refetch function
   const handleRefetch = () => {

@@ -227,6 +227,7 @@ export default function Header() {
                       </Link>
                       <Link
                         href="/redirect"
+                        prefetch={true}
                         className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap"
                       >
                         Dashboard
@@ -308,6 +309,7 @@ export default function Header() {
                     <div className="flex justify-between items-center" >
                       <Link
                         href="/redirect"
+                        prefetch={true}
                         className="w-1/2 text-center bg-gradient-to-r from-red-500 to-red-600 text-white py-3 px-2 rounded-lg font-bold transition-all duration-300 cursor-pointer"
                       >
                         Dashboard

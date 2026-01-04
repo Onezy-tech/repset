@@ -41,10 +41,16 @@ const handler = async (req: NextRequest) => {
         method: req.method,
       });
 
-      logError(normalizedError);
+      // Don't log NOT_FOUND errors for user queries (expected for non-existent users)
+      const isUserQuery = path?.startsWith('user.getById') || path?.startsWith('user.getByBiometricId');
+      const isNotFound = error.code === 'NOT_FOUND';
 
-      // In development, also log the original error for debugging
-      if (process.env.NODE_ENV === "development") {
+      if (!(isUserQuery && isNotFound)) {
+        logError(normalizedError);
+      }
+
+      // In development, also log the original error for debugging (except expected NOT_FOUND)
+      if (process.env.NODE_ENV === "development" && !(isUserQuery && isNotFound)) {
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`❌ tRPC error on '${path}':`, {
           originalError: error.message,
           stack: error.stack,
