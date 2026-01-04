@@ -42,7 +42,7 @@ const handler = async (req: NextRequest) => {
       });
 
       // Don't log NOT_FOUND errors for user queries (expected for non-existent users)
-      const isUserQuery = path?.startsWith('user.getById') || path?.startsWith('user.getByBiometricId');
+      const isUserQuery = path?.startsWith('user.getById') || path?.startsWith('memberProfile.getByBiometricId');
       const isNotFound = error.code === 'NOT_FOUND';
 
       if (!(isUserQuery && isNotFound)) {
