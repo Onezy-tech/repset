@@ -1,4 +1,5 @@
 import { prisma } from '@/db';
+import { BiometricAttendanceService } from '@/server/services/biometric/biometricAttendanceService';
 import { createServer } from 'http';
 import next from 'next';
 import { Server as SocketIOServer } from 'socket.io';
@@ -110,27 +111,26 @@ export function initializeSocketServer() {
                         receivedAt: new Date().toISOString()
                     });
 
-                    // Handle enrollment success events
+                    // Handle different event types and wait for DB operations to complete
+                    // before broadcasting to clients
                     if (type === 'ENROLLMENT_SUCCESS' || type === 'ENROLL_FINGERPRINT_SUCCESS' || type === 'ENROLL_FACE_SUCCESS') {
                         await handleEnrollmentSuccess(data, gymId, type, timestamp);
                     }
-
                     // Handle attendance/punch events
                     else if (type === 'ATTENDANCE') {
                         await handleAttendance(userId, gymId, timestamp);
                     }
-
                     // Handle enrollment failures (log but don't update DB)
                     else if (type === 'ENROLLMENT_FAILED' || type === 'ENROLL_FINGERPRINT_FAILED' || type === 'ENROLL_FACE_FAILED') {
                         await handleEnrollmentFailure(userId, gymId, type, timestamp);
                     }
-
                     // Handle unauthorized access
                     else if (type === 'UNAUTHORIZED_ACCESS') {
                         await handleUnauthorizedAccess(userId, gymId, timestamp);
                     }
 
-                    // Broadcast event to admin clients only (not back to bridge)
+                    // Broadcast event to admin clients AFTER DB operations complete
+                    // This ensures the frontend can successfully fetch updated user data
                     if (io) {
                         io.to(`gym-${gymId}-admin`).emit('hardware-event', data);
                     }
@@ -253,13 +253,8 @@ async function handleEnrollmentSuccess(data: any, gymId: string, type: string, t
             return;
         }
 
-        // Parse biometricId as integer (it's the ID from the device)
-        const parsedBiometricId = parseInt(biometricId);
-
-        if (isNaN(parsedBiometricId)) {
-            console.error('Invalid biometric ID:', biometricId);
-            return;
-        }
+        // Parse biometricId as string (it's the ID from the device)
+        const parsedBiometricId = String(biometricId);
 
         // Find user by database userId
         let user = await prisma.user.findUnique({
@@ -299,6 +294,8 @@ async function handleEnrollmentSuccess(data: any, gymId: string, type: string, t
             data: { biometricId: parsedBiometricId }
         });
 
+        console.log(`✅ Updated user ${user.id} with biometric ID ${parsedBiometricId}`);
+
         // Log successful enrollment to SecurityAuditLog
         await prisma.securityAuditLog.create({
             data: {
@@ -326,103 +323,49 @@ async function handleEnrollmentSuccess(data: any, gymId: string, type: string, t
     }
 }
 
-async function handleAttendance(userId: string, gymId: string, timestamp?: Date) {
+async function handleAttendance(userId: string, gymId: string, timestamp?: Date, matchScore?: number) {
     try {
-        // userId here is the biometricId from the device
-        const biometricId = parseInt(userId);
+        // userId here is the biometricId from the device (as string)
+        const biometricId = userId;
 
-        if (isNaN(biometricId)) {
-            console.error('Invalid biometric ID:', userId);
-            return;
-        }
+        // Initialize BiometricAttendanceService
+        const biometricService = new BiometricAttendanceService(prisma);
 
-        // Find user by biometricId
-        const user = await prisma.user.findUnique({
-            where: { biometricId: biometricId },
-            select: { id: true, name: true, email: true }
+        // Process check-in using unified service
+        const result = await biometricService.processCheckIn({
+            biometricId,
+            gymId,
+            timestamp,
+            matchScore,
         });
 
-        if (!user) {
-            console.error(`User not found for biometric ID: ${biometricId}`);
-            // Log unauthorized access
-            await prisma.securityAuditLog.create({
-                data: {
-                    userId: 'UNKNOWN',
-                    action: 'BIOMETRIC_PUNCH_FAILED',
-                    resource: 'ATTENDANCE',
-                    resourceId: biometricId.toString(),
+        if (result.success) {
+            console.log(`✅ Biometric check-in successful for ${result.user.name} (${result.userType})`);
+
+            // Broadcast to admin dashboard if socket server is available
+            if (io) {
+                io.to(`gym-${gymId}-admin`).emit('attendance-update', {
+                    type: 'BIOMETRIC_CHECKIN',
+                    userId: result.user.id,
+                    userName: result.user.name,
+                    userType: result.userType,
+                    checkInTime: result.checkInTime,
                     gymId: gymId,
-                    result: 'DENIED',
-                    reason: `Unknown biometric ID attempted access: ${biometricId}`,
-                    ipAddress: 'biometric-device',
-                    userAgent: 'biometric-bridge',
-                    severity: 'MEDIUM',
-                    metadata: {
-                        biometricId: biometricId,
-                        timestamp: timestamp || new Date()
-                    }
-                }
-            });
-            return;
-        }
-
-        // Check for duplicate check-in (within last 5 minutes)
-        const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-        const recentCheckIn = await prisma.attendance.findFirst({
-            where: {
-                userId: user.id,
-                gymId: gymId,
-                checkInAt: { gte: fiveMinutesAgo }
-            },
-            orderBy: { checkInAt: 'desc' }
-        });
-
-        if (recentCheckIn) {
-            console.log(`Duplicate check-in detected for user ${user.id}, skipping`);
-            return;
-        }
-
-        // Create attendance record
-        const attendance = await prisma.attendance.create({
-            data: {
-                userId: user.id,
-                gymId: gymId,
-                checkInAt: timestamp || new Date(),
-                source: 'BIOMETRIC'
+                    timestamp: new Date(),
+                });
             }
-        });
-
-        console.log(`✅ Attendance created for user ${user.id} (${user.name})`);
-
-        // Optionally log to SecurityAuditLog for audit trail
-        await prisma.securityAuditLog.create({
-            data: {
-                userId: user.id,
-                action: 'BIOMETRIC_PUNCH',
-                resource: 'ATTENDANCE',
-                resourceId: attendance.id,
-                gymId: gymId,
-                result: 'ALLOWED',
-                reason: `Biometric check-in successful for ${user.name || user.email}`,
-                ipAddress: 'biometric-device',
-                userAgent: 'biometric-bridge',
-                severity: 'LOW',
-                metadata: {
-                    biometricId: biometricId,
-                    attendanceId: attendance.id,
-                    checkInTime: attendance.checkInAt
-                }
-            }
-        });
+        } else if (result.isDuplicate) {
+            console.log(`⚠️ Duplicate check-in detected for ${result.user.name}, skipping`);
+        }
     } catch (error) {
-        console.error('Error handling attendance:', error);
+        console.error('Error handling biometric attendance:', error);
     }
 }
 
 async function handleEnrollmentFailure(userId: string, gymId: string, type: string, timestamp?: Date) {
     try {
         const enrollmentType = type === 'ENROLL_FINGERPRINT_FAILED' ? 'FINGERPRINT' : 'FACE';
-        const biometricId = parseInt(userId);
+        const biometricId = userId; // Keep as string
 
         // Log failed enrollment attempt
         await prisma.securityAuditLog.create({
@@ -454,7 +397,7 @@ async function handleEnrollmentFailure(userId: string, gymId: string, type: stri
 
 async function handleUnauthorizedAccess(userId: string, gymId: string, timestamp?: Date) {
     try {
-        const biometricId = parseInt(userId);
+        const biometricId = userId; // Keep as string
 
         // Log unauthorized access attempt
         await prisma.securityAuditLog.create({
@@ -462,7 +405,7 @@ async function handleUnauthorizedAccess(userId: string, gymId: string, timestamp
                 userId: 'UNKNOWN',
                 action: 'UNAUTHORIZED_ACCESS',
                 resource: 'ATTENDANCE',
-                resourceId: biometricId.toString(),
+                resourceId: biometricId,
                 gymId: gymId,
                 result: 'DENIED',
                 reason: `Unauthorized biometric access attempt: ${biometricId}`,

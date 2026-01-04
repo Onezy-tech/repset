@@ -1,8 +1,8 @@
 "use client";
 
+import { FullscreenLoader } from "@/components/ui/UnifiedLoader";
 import { api } from "@/trpc";
 import { useUser } from "@clerk/nextjs";
-import { FullscreenLoader } from "@/components/ui/UnifiedLoader";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -60,10 +60,9 @@ export function AdminAccessGuard({
     if (isLoading) {
         return (
             fallback || (
-                <FullscreenLoader 
+                <FullscreenLoader
                     customText="Checking admin access..."
                     textType="loading"
-                    duration={0}
                 />
             )
         );
@@ -83,10 +82,9 @@ export function AdminAccessGuard({
 
     if (!hasAdminAccess) {
         return (
-            <FullscreenLoader 
+            <FullscreenLoader
                 customText="Redirecting..."
                 textType="loading"
-                duration={0}
             />
         );
     }

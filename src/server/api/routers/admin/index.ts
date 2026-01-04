@@ -1,6 +1,7 @@
 // src/server/api/routers/admin/index.ts
 
 import { router, secureAdminProcedure } from "../../trpc";
+import { adminBiometricAttendanceRouter } from "./biometricAttendance";
 import { cleanupMaintenanceRouter } from "./cleanupMaintenance";
 import { inviteExpirationRouter } from "./inviteExpiration";
 import { monitoringRouter } from "./monitoring";
@@ -17,4 +18,5 @@ export const adminRouter = router({
   monitoring: monitoringRouter,
   whatsapp: whatsappRouter,
   qrAttendance: adminQRAttendanceRouter,
+  biometricAttendance: adminBiometricAttendanceRouter,
 });

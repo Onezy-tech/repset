@@ -78,6 +78,7 @@ interface MembersDirectoryProps {
   onClearFilters?: () => void;
   onSubscriptionManage?: (memberId: string) => void;
   onPaymentRecord?: (memberId: string) => void;
+  onBiometricEnroll?: (memberId: string) => void;
 }
 
 // Helper function to generate member tags based on data
@@ -127,7 +128,8 @@ export default function MembersDirectory({
   selectedMemberId,
   onClearFilters,
   onSubscriptionManage,
-  onPaymentRecord
+  onPaymentRecord,
+  onBiometricEnroll
 }: MembersDirectoryProps) {
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [sortBy, setSortBy] = useState('name');
@@ -761,7 +763,7 @@ export default function MembersDirectory({
                           {/* Sticky header */}
                           <thead className="bg-gray-800/80 backdrop-blur-sm border-b border-gray-800/50 sticky top-0 z-10">
                             <tr>
-                              <th className="px-6 py-4 text-left">
+                              <th className="px-4 py-3 text-left">
                                 <input
                                   type="checkbox"
                                   checked={selectedMembers.length === filteredMembers.length && filteredMembers.length > 0}
@@ -769,10 +771,10 @@ export default function MembersDirectory({
                                   className="w-4 h-4 bg-gray-800 border-gray-600 rounded focus:ring-red-500 text-red-500"
                                 />
                               </th>
-                              <th className="px-6 py-4 text-left">
+                              <th className="px-4 py-3 text-left">
                                 <button
                                   onClick={() => handleSort('name')}
-                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-xs uppercase tracking-wide"
                                 >
                                   Member
                                   {sortBy === 'name' && (
@@ -780,10 +782,10 @@ export default function MembersDirectory({
                                   )}
                                 </button>
                               </th>
-                              <th className="px-6 py-4 text-left">
+                              <th className="px-4 py-3 text-left">
                                 <button
                                   onClick={() => handleSort('plan')}
-                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-xs uppercase tracking-wide"
                                 >
                                   Plan
                                   {sortBy === 'plan' && (
@@ -791,46 +793,46 @@ export default function MembersDirectory({
                                   )}
                                 </button>
                               </th>
-                              <th className="px-6 py-4 text-left">
+                              <th className="px-4 py-3 text-left">
                                 <button
                                   onClick={() => handleSort('status')}
-                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-xs uppercase tracking-wide"
                                 >
-                                  Subscription Status
+                                  Status
                                   {sortBy === 'status' && (
                                     <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                                   )}
                                 </button>
                               </th>
-                              <th className="px-6 py-4 text-left">
+                              <th className="px-4 py-3 text-left">
                                 <button
                                   onClick={() => handleSort('outstandingAmount')}
-                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-xs uppercase tracking-wide"
                                 >
-                                  Outstanding Amount
+                                  Outstanding
                                   {sortBy === 'outstandingAmount' && (
                                     <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                                   )}
                                 </button>
                               </th>
-                              <th className="px-6 py-4 text-left">
+                              <th className="px-4 py-3 text-left">
                                 <button
                                   onClick={() => handleSort('inviteStatus')}
-                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-xs uppercase tracking-wide"
                                 >
-                                  Invite Status
+                                  Invite
                                   {sortBy === 'inviteStatus' && (
                                     <i className={`ri-arrow-${sortOrder === 'asc' ? 'up' : 'down'}-line text-red-400`}></i>
                                   )}
                                 </button>
                               </th>
-                              <th className="px-6 py-4 text-left">
-                                <span className="text-gray-300 font-medium text-sm">Next Billing</span>
+                              <th className="px-4 py-3 text-left">
+                                <span className="text-gray-300 font-medium text-xs uppercase tracking-wide">Next Billing</span>
                               </th>
-                              <th className="px-6 py-4 text-left">
+                              <th className="px-4 py-3 text-left">
                                 <button
                                   onClick={() => handleSort('lastCheckIn')}
-                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-sm"
+                                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors duration-200 font-medium text-xs uppercase tracking-wide"
                                 >
                                   Last Check-in
                                   {sortBy === 'lastCheckIn' && (
@@ -838,11 +840,8 @@ export default function MembersDirectory({
                                   )}
                                 </button>
                               </th>
-                              <th className="px-6 py-4 text-left">
-                                <span className="text-gray-300 font-medium text-sm">Classes/Week</span>
-                              </th>
-                              <th className="px-6 py-4 text-left">
-                                <span className="text-gray-300 font-medium text-sm">Actions</span>
+                              <th className="px-4 py-3 text-left">
+                                <span className="text-gray-300 font-medium text-xs uppercase tracking-wide">Actions</span>
                               </th>
                             </tr>
                           </thead>
@@ -852,7 +851,7 @@ export default function MembersDirectory({
                                 key={member.id}
                                 fallback={
                                   <tr className="border-b border-gray-800/30">
-                                    <td colSpan={10} className="px-6 py-4">
+                                    <td colSpan={9} className="px-6 py-4">
                                       <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
                                         <div className="flex items-center gap-2">
                                           <i className="ri-error-warning-line text-red-400"></i>
@@ -871,6 +870,7 @@ export default function MembersDirectory({
                                   onMemberClick={onMemberSelect}
                                   onSubscriptionManage={handleSubscriptionManage}
                                   onPaymentRecord={handlePaymentRecord}
+                                  onBiometricEnroll={onBiometricEnroll}
                                   gymId={gymId}
                                   index={index}
                                 />
@@ -919,6 +919,7 @@ export default function MembersDirectory({
                           onMemberClick={onMemberSelect}
                           onSubscriptionManage={handleSubscriptionManage}
                           onPaymentRecord={handlePaymentRecord}
+                          onBiometricEnroll={onBiometricEnroll}
                           gymId={gymId}
                           index={index}
                         />

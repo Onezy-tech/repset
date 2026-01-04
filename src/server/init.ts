@@ -66,8 +66,11 @@ export async function initializeServer() {
                 }
             }
 
-            // Auto-seed platform plans if needed (skip during build)
-            if (process.env.NEXT_PHASE !== 'phase-production-build') {
+            // Auto-seed platform plans if needed (skip during build and dev hot reloads)
+            const shouldAutoSeed = process.env.NEXT_PHASE !== 'phase-production-build' &&
+                (process.env.NODE_ENV === 'production' || process.env.ENABLE_AUTO_SEED === 'true');
+
+            if (shouldAutoSeed) {
                 // Only log and check once per server instance
                 if (shouldLog) {
                     logger.info('🌱 Checking platform plans...');
@@ -81,6 +84,8 @@ export async function initializeServer() {
                         });
                     }
                 }
+            } else if (shouldLog) {
+                logger.info('⏸️  Auto-seed disabled in development (set ENABLE_AUTO_SEED=true to enable)');
             }
 
             // Initialize other services here as needed

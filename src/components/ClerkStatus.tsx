@@ -1,9 +1,9 @@
 "use client";
 
+import { SmallLoader } from "@/components/ui/UnifiedLoader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { CheckCircle, XCircle } from "lucide-react";
-import { SmallLoader } from "@/components/ui/UnifiedLoader";
 
 export default function ClerkStatus() {
   const { isLoaded: userLoaded, isSignedIn, user } = useUser();
@@ -14,7 +14,7 @@ export default function ClerkStatus() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <SmallLoader size="xs" showText={false} duration={0} />
+            <SmallLoader size="xs" showText={false} />
             Loading Clerk Status...
           </CardTitle>
         </CardHeader>

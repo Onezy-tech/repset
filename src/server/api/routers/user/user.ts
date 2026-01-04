@@ -189,7 +189,7 @@ export const userRouter = router({
    * Get a user by biometric ID
    */
   getByBiometricId: protectedProcedure
-    .input(z.object({ biometricId: z.number() }))
+    .input(z.object({ biometricId: z.string() }))
     .query(async ({ ctx, input }) => {
       const user = await ctx.prisma.user.findUnique({
         where: { biometricId: input.biometricId },

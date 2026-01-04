@@ -12,6 +12,9 @@ interface PageProps {
   searchParams: { [key: string]: string | string[] | undefined };
 }
 
+// This forces the page to be dynamic and prevents any UI flash
+export const dynamic = 'force-dynamic';
+
 const page = async ({ searchParams }: PageProps) => {
   const session = await getServerAuthSession();
 

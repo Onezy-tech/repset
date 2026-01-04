@@ -68,7 +68,6 @@ function invalidateUserCache(clerkId: string): void {
 // Export cache invalidation for use in other modules
 export { invalidateUserCache };
 
-
 export interface Context {
   auth: {
     userId: string | null;
@@ -83,25 +82,8 @@ export interface Context {
   requestId: string;
 }
 
-// Auto-seed platform plans on first context creation
-let plansSeeded = false;
-async function ensurePlatformPlansExist() {
-  if (plansSeeded) return;
-
-  try {
-    const { autoSeedPlatformPlans } = await import('@/lib/seed/platformPlans');
-    await autoSeedPlatformPlans();
-    plansSeeded = true;
-  } catch (error) {
-    console.error('Failed to auto-seed platform plans:', error);
-  }
-}
-
 export const createContext = async (opts: FetchCreateContextFnOptions) => {
   const requestId = generateRequestId();
-
-  // Ensure platform plans exist (runs once on first API call)
-  await ensurePlatformPlansExist();
 
   try {
     const authData = await auth();

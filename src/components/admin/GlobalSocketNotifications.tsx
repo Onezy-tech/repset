@@ -39,18 +39,22 @@ function NotificationCard({
         { userId: notification.userId! },
         {
             enabled: !!notification.userId,
-            retry: 2,
-            staleTime: 30000
+            retry: false, // Don't retry if user not found
+            staleTime: 30000,
+            // Suppress errors - user might not exist
+            meta: { suppressErrors: true }
         }
     );
 
     // Fetch user by biometricId if available (for attendance/unauthorized events)
     const { data: userByBiometricId } = api.user.getByBiometricId.useQuery(
-        { biometricId: parseInt(notification.fingerprintId!) },
+        { biometricId: notification.fingerprintId! },
         {
-            enabled: !!notification.fingerprintId && !isNaN(parseInt(notification.fingerprintId!)),
-            retry: 2,
-            staleTime: 30000
+            enabled: !!notification.fingerprintId,
+            retry: false, // Don't retry if user not found
+            staleTime: 30000,
+            // Suppress errors - user might not exist yet (especially for new enrollments)
+            meta: { suppressErrors: true }
         }
     );
 
@@ -441,16 +445,18 @@ export function GlobalSocketNotifications() {
                 try {
                     await utils.user.getById.fetch({ userId: data.userId });
                 } catch (error) {
-                    console.error('Failed to prefetch user details:', error);
+                    // Silently ignore - user might not exist yet
                 }
             }
 
             // Prefetch user by biometric ID if fingerprintId exists (for attendance events)
-            if (data.fingerprintId && !isNaN(parseInt(data.fingerprintId))) {
+            if (data.fingerprintId) {
                 try {
-                    await utils.user.getByBiometricId.fetch({ biometricId: parseInt(data.fingerprintId) });
+                    // Add a small delay to ensure DB update completes
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    await utils.user.getByBiometricId.fetch({ biometricId: data.fingerprintId });
                 } catch (error) {
-                    console.error('Failed to prefetch user by biometric ID:', error);
+                    // Silently ignore - user might not exist yet (expected for new enrollments)
                 }
             }
 

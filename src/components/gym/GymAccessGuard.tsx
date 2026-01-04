@@ -43,7 +43,6 @@ export function GymAccessGuard({
         <FullscreenLoader
           customText="Checking gym access..."
           textType="loading"
-          duration={0}
         />
       )
     );
@@ -55,7 +54,6 @@ export function GymAccessGuard({
       <FullscreenLoader
         customText="Redirecting to pending page..."
         textType="loading"
-        duration={0}
       />
     );
   }

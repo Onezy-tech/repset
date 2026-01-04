@@ -82,6 +82,12 @@ export default function GymPendingClient() {
   const { data: platformPlans } = api.platform.plan.getAll.useQuery();
   const { data: mySubscription } = api.platform.subscription.getMy.useQuery();
 
+  // Ensure platform plans exist when component mounts
+  const { data: plansEnsured } = api.platform.plan.ensurePlansExist.useQuery(undefined, {
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    retry: 1,
+  });
+
   const createSubscriptionMutation =
     api.platform.subscription.create.useMutation();
   const createPaymentOrderMutation =

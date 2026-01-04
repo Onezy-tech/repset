@@ -677,6 +677,14 @@ export type EnumPaymentMethodTypeFieldUpdateOperationsInput = {
   set?: $Enums.PaymentMethodType
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type PaymentMethodCreateWithoutUserInput = {
   id?: string
   razorpayCustomerId?: string | null

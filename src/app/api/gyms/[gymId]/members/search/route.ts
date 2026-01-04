@@ -47,7 +47,10 @@ export async function GET(
                     },
                     // Search by biometric ID
                     {
-                        biometricId: isNaN(parseInt(query)) ? undefined : parseInt(query),
+                        biometricId: {
+                            contains: query,
+                            mode: "insensitive",
+                        },
                     },
                 ],
                 AND: [

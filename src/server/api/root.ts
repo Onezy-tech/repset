@@ -1,7 +1,7 @@
 import { router } from "../trpc";
 import { adminRouter } from "./routers/admin";
+import { biometricAttendanceRouter } from "./routers/biometricAttendance";
 import { authDebugRouter } from "./routers/debug/authDebug";
-
 import { edgeCaseRecoveryRouter } from "./routers/edgeCaseRecovery";
 import { emailRouter } from "./routers/email";
 import { googleRouter } from "./routers/google";
@@ -40,6 +40,7 @@ export const appRouter = router({
   edgeCaseRecovery: edgeCaseRecoveryRouter,
   authDebug: authDebugRouter,
   qrAttendance: qrAttendanceRouter,
+  biometricAttendance: biometricAttendanceRouter,
 
 
 
