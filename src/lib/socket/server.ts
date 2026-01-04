@@ -256,64 +256,51 @@ async function handleEnrollmentSuccess(data: any, gymId: string, type: string, t
         // Parse biometricId as string (it's the ID from the device)
         const parsedBiometricId = String(biometricId);
 
-        // Find user by database userId
-        let user = await prisma.user.findUnique({
-            where: { id: userId }
-        });
+        // Update member profile's biometricId (userId from webhook is actually memberId)
+        const memberProfile = await prisma.memberProfile.update({
+            where: { id: userId },
+            data: { biometricId: parsedBiometricId }
+        }).catch(() => null);
 
-        if (!user) {
-            console.error(`User not found with ID ${userId}, cannot complete enrollment`);
+        if (!memberProfile) {
+            console.error(`Member not found with ID ${userId}, cannot complete enrollment`);
             // Log the event for tracking
             await prisma.securityAuditLog.create({
                 data: {
                     userId: 'SYSTEM',
                     action: 'BIOMETRIC_ENROLLMENT_FAILED',
-                    resource: 'USER',
+                    resource: 'MEMBER',
                     resourceId: userId,
                     gymId: gymId,
                     result: 'DENIED',
-                    reason: `${enrollmentType} enrollment failed: User ${userId} not found. Biometric ID: ${parsedBiometricId}`,
+                    reason: `${enrollmentType} enrollment failed: Member ${userId} not found. Biometric ID: ${parsedBiometricId}`,
                     ipAddress: 'biometric-device',
                     userAgent: 'biometric-bridge',
                     severity: 'MEDIUM',
                     metadata: {
-                        userId: userId,
+                        memberId: userId,
                         biometricId: parsedBiometricId,
                         enrollmentType: enrollmentType,
                         timestamp: timestamp || new Date(),
-                        status: 'USER_NOT_FOUND'
+                        status: 'MEMBER_NOT_FOUND'
                     }
                 }
             });
             return;
         }
 
-        // Update member profile's biometricId
-        const memberProfile = await prisma.memberProfile.findUnique({
-            where: { userId: userId }
-        });
-
-        if (memberProfile) {
-            await prisma.memberProfile.update({
-                where: { id: memberProfile.id },
-                data: { biometricId: parsedBiometricId }
-            });
-            console.log(`✅ Updated member profile for user ${user.id} with biometric ID ${parsedBiometricId}`);
-        } else {
-            console.error(`Member profile not found for user ${userId}, cannot update biometric ID`);
-            return;
-        }
+        console.log(`✅ Updated member profile ${memberProfile.id} with biometric ID ${parsedBiometricId}`);
 
         // Log successful enrollment to SecurityAuditLog
         await prisma.securityAuditLog.create({
             data: {
-                userId: user.id,
+                userId: memberProfile.userId,
                 action: 'BIOMETRIC_ENROLLMENT',
-                resource: 'USER',
-                resourceId: user.id,
+                resource: 'MEMBER',
+                resourceId: memberProfile.id,
                 gymId: gymId,
                 result: 'ALLOWED',
-                reason: `${enrollmentType} enrollment successful for ${user.name || user.email}. Biometric ID: ${parsedBiometricId}`,
+                reason: `${enrollmentType} enrollment successful. Biometric ID: ${parsedBiometricId}`,
                 ipAddress: 'biometric-device',
                 userAgent: 'biometric-bridge',
                 severity: 'LOW',
@@ -325,7 +312,7 @@ async function handleEnrollmentSuccess(data: any, gymId: string, type: string, t
             }
         });
 
-        console.log(`✅ Enrollment successful for user ${user.id} (${user.name}) with biometric ID ${parsedBiometricId}`);
+        console.log(`✅ Enrollment successful for member ${memberProfile.id} with biometric ID ${parsedBiometricId}`);
     } catch (error) {
         console.error('Error handling enrollment success:', error);
     }
