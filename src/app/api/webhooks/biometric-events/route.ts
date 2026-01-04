@@ -125,59 +125,41 @@ async function handleEnrollmentSuccess(userId: string, deviceBiometricId: string
             return;
         }
 
-        console.log(`🔍 Looking up user with ID: ${userId}`);
+        console.log(`🔍 Looking up member with ID: ${userId}`);
 
-        // Find user by database userId
-        const user = await prisma.user.findUnique({
+        // Update member profile's biometricId (userId from webhook is actually memberId)
+        const memberProfile = await prisma.memberProfile.update({
             where: { id: userId },
-            include: { memberProfile: true }
-        });
+            data: { biometricId: biometricId }
+        }).catch(() => null);
 
-        if (!user) {
-            console.error(`❌ User not found with ID ${userId}, cannot complete enrollment`);
+        if (!memberProfile) {
+            console.error(`❌ Member not found with ID ${userId}, cannot complete enrollment`);
             console.error(`⚠️ This usually means:`);
-            console.error(`   1. User was deleted from database`);
+            console.error(`   1. Member was deleted from database`);
             console.error(`   2. Wrong database environment (prod vs preview)`);
-            console.error(`   3. User ID mismatch between systems`);
+            console.error(`   3. Member ID mismatch between systems`);
 
             // Return error response so the socket server knows enrollment failed
             return {
                 success: false,
-                error: 'USER_NOT_FOUND',
-                message: `User ${userId} does not exist in database`
+                error: 'MEMBER_NOT_FOUND',
+                message: `Member ${userId} does not exist in database`
             };
         }
-
-        if (!user.memberProfile) {
-            console.error(`❌ User ${userId} has no member profile, cannot complete enrollment`);
-            return {
-                success: false,
-                error: 'NO_MEMBER_PROFILE',
-                message: `User ${userId} does not have a member profile`
-            };
-        }
-
-        console.log(`✅ Found user: ${user.name} (${user.email})`);
-        console.log(`📝 Updating member profile with biometric ID: ${biometricId}`);
-
-        // Update member profile's biometricId
-        await prisma.memberProfile.update({
-            where: { id: user.memberProfile.id },
-            data: { biometricId: biometricId }
-        });
 
         console.log(`✅ Member profile updated successfully with biometric ID: ${biometricId}`);
 
         // Log successful enrollment
         await prisma.securityAuditLog.create({
             data: {
-                userId: user.id,
+                userId: memberProfile.userId,
                 action: 'BIOMETRIC_ENROLLMENT',
-                resource: 'USER',
-                resourceId: user.id,
+                resource: 'MEMBER',
+                resourceId: memberProfile.id,
                 gymId: gymId,
                 result: 'ALLOWED',
-                reason: `${enrollmentType} enrollment successful for ${user.name || user.email}. Biometric ID: ${biometricId}`,
+                reason: `${enrollmentType} enrollment successful. Biometric ID: ${biometricId}`,
                 ipAddress: 'biometric-device',
                 userAgent: 'biometric-webhook',
                 severity: 'LOW',
@@ -189,7 +171,7 @@ async function handleEnrollmentSuccess(userId: string, deviceBiometricId: string
             }
         });
 
-        console.log(`✅ Enrollment successful for user ${user.id} (${user.name}) with biometric ID ${biometricId}`);
+        console.log(`✅ Enrollment successful for member ${memberProfile.id} with biometric ID ${biometricId}`);
 
         return { success: true };
     } catch (error) {
