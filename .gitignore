@@ -155,5 +155,17 @@ gradlew
 gradlew.bat
 .gradle/
 
-# clerk configuration (can include secrets)
-/.clerk/
+
+# Xcode build output
+ios/App/build/
+ios/build/
+
+# Xcode user data
+*.xcuserstate
+*.xcuserdata/
+
+# Derived data
+DerivedData/
+
+# Logs
+*.log

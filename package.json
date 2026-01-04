@@ -53,6 +53,10 @@
     "vercel-build": "npm install --legacy-peer-deps && prisma generate && next build"
   },
   "dependencies": {
+    "@capacitor/browser": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
     "@clerk/nextjs": "^6.25.5",
     "@clerk/themes": "^2.4.17",
     "@clerk/types": "^4.84.1",
