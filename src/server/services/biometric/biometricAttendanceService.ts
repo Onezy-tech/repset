@@ -247,11 +247,15 @@ export class BiometricAttendanceService {
                 },
             });
 
-            if (!memberProfile?.user || !memberProfile.user.staffProfile) {
-                throw new Error("Staff profile not found for biometric ID");
+            if (!memberProfile?.user) {
+                throw new Error("User not found for biometric ID");
             }
 
             const user = memberProfile.user;
+
+            if (!user.staffProfile) {
+                throw new Error("Staff profile not found for biometric ID");
+            }
 
             // Find active check-in for today
             const today = new Date();

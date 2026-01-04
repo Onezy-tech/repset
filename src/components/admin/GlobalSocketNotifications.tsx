@@ -300,10 +300,10 @@ function NotificationCard({
                                 <Calendar className="h-4 w-4 text-gray-400 flex-shrink-0" />
                                 <span className="text-gray-300">ID: {userDetails.id.slice(0, 12)}...</span>
                             </div>
-                            {userDetails.biometricId && (
+                            {userDetails.memberProfile?.biometricId && (
                                 <div className="flex items-center gap-2 text-sm">
                                     <Fingerprint className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                                    <span className="text-gray-300">Biometric ID: {userDetails.biometricId}</span>
+                                    <span className="text-gray-300">Biometric ID: {userDetails.memberProfile.biometricId}</span>
                                 </div>
                             )}
                         </div>
