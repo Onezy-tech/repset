@@ -54,57 +54,60 @@ export class BiometricAttendanceService {
         const { biometricId, gymId, timestamp, deviceId, matchScore } = params;
 
         try {
-            // Find user by biometricId
-            const user = await this.prisma.user.findUnique({
+            // Find member profile by biometricId
+            const memberProfile = await this.prisma.memberProfile.findUnique({
                 where: { biometricId: biometricId },
                 select: {
                     id: true,
-                    name: true,
-                    email: true,
-                    staffProfile: {
+                    userId: true,
+                    user: {
                         select: {
                             id: true,
-                            status: true,
-                        },
-                    },
-                    memberProfile: {
-                        select: {
-                            id: true,
-                            gymSubscriptions: {
-                                where: {
-                                    plan: {
-                                        gymId: gymId,
-                                    },
-                                    status: "ACTIVE",
-                                },
+                            name: true,
+                            email: true,
+                            staffProfile: {
                                 select: {
                                     id: true,
                                     status: true,
                                 },
                             },
+                            userRoles: {
+                                where: {
+                                    gymId: gymId,
+                                    role: "STAFF",
+                                },
+                                select: {
+                                    id: true,
+                                    role: true,
+                                },
+                            },
                         },
                     },
-                    userRoles: {
+                    gymSubscriptions: {
                         where: {
-                            gymId: gymId,
-                            role: "STAFF",
+                            plan: {
+                                gymId: gymId,
+                            },
+                            status: "ACTIVE",
                         },
                         select: {
                             id: true,
-                            role: true,
+                            status: true,
                         },
                     },
                 },
             });
 
-            if (!user) {
+            if (!memberProfile) {
                 // Log unauthorized access
                 await this.logUnauthorizedAccess(biometricId, gymId, timestamp);
-                throw new Error(`User not found for biometric ID: ${biometricId}`);
+                throw new Error(`Member not found for biometric ID: ${biometricId}`);
             }
 
+            const user = memberProfile.user;
+
             // Determine user type (staff or member)
-            const { userType, userIdentifier } = this.determineUserType(user, gymId);
+            const { userType, userIdentifier } = this.determineUserType(user, memberProfile, gymId);
 
             if (!userType) {
                 // User has no valid membership or staff profile
@@ -222,25 +225,33 @@ export class BiometricAttendanceService {
         const { biometricId, gymId, timestamp } = params;
 
         try {
-            // Find user by biometricId
-            const user = await this.prisma.user.findUnique({
+            // Find member profile by biometricId
+            const memberProfile = await this.prisma.memberProfile.findUnique({
                 where: { biometricId: biometricId },
                 select: {
                     id: true,
-                    name: true,
-                    email: true,
-                    staffProfile: {
+                    userId: true,
+                    user: {
                         select: {
                             id: true,
-                            status: true,
+                            name: true,
+                            email: true,
+                            staffProfile: {
+                                select: {
+                                    id: true,
+                                    status: true,
+                                },
+                            },
                         },
                     },
                 },
             });
 
-            if (!user || !user.staffProfile) {
+            if (!memberProfile?.user || !memberProfile.user.staffProfile) {
                 throw new Error("Staff profile not found for biometric ID");
             }
+
+            const user = memberProfile.user;
 
             // Find active check-in for today
             const today = new Date();
@@ -309,6 +320,7 @@ export class BiometricAttendanceService {
      */
     private determineUserType(
         user: any,
+        memberProfile: any,
         gymId: string
     ): { userType: UserType | null; userIdentifier: string } {
         // Check if user is staff with active profile and gym access
@@ -326,7 +338,7 @@ export class BiometricAttendanceService {
 
         // Check if user is member with active subscription
         const hasActiveMembership =
-            user.memberProfile && user.memberProfile.gymSubscriptions.length > 0;
+            memberProfile && memberProfile.gymSubscriptions.length > 0;
 
         if (hasActiveMembership) {
             return {

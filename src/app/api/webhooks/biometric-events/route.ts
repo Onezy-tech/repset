@@ -61,7 +61,18 @@ export async function POST(req: NextRequest) {
             case 'ENROLL_FACE_SUCCESS':
                 // For enrollment, we need both userId and biometricId/fingerprintId
                 const deviceId = biometricId || fingerprintId;
-                await handleEnrollmentSuccess(userId, deviceId, gymId, type, timestamp);
+                const result = await handleEnrollmentSuccess(userId, deviceId, gymId, type, timestamp);
+
+                if (result && !result.success) {
+                    return NextResponse.json(
+                        {
+                            success: false,
+                            error: result.error,
+                            message: result.message
+                        },
+                        { status: 400 }
+                    );
+                }
                 break;
 
             case 'ATTENDANCE':
@@ -117,47 +128,45 @@ async function handleEnrollmentSuccess(userId: string, deviceBiometricId: string
         console.log(`🔍 Looking up user with ID: ${userId}`);
 
         // Find user by database userId
-        let user = await prisma.user.findUnique({
-            where: { id: userId }
+        const user = await prisma.user.findUnique({
+            where: { id: userId },
+            include: { memberProfile: true }
         });
 
         if (!user) {
             console.error(`❌ User not found with ID ${userId}, cannot complete enrollment`);
-            // Log failed enrollment
-            await prisma.securityAuditLog.create({
-                data: {
-                    userId: 'SYSTEM',
-                    action: 'BIOMETRIC_ENROLLMENT_FAILED',
-                    resource: 'USER',
-                    resourceId: userId,
-                    gymId: gymId,
-                    result: 'DENIED',
-                    reason: `${enrollmentType} enrollment failed: User ${userId} not found. Biometric ID: ${biometricId}`,
-                    ipAddress: 'biometric-device',
-                    userAgent: 'biometric-webhook',
-                    severity: 'MEDIUM',
-                    metadata: {
-                        userId: userId,
-                        biometricId: biometricId,
-                        enrollmentType: enrollmentType,
-                        timestamp: timestamp || new Date().toISOString(),
-                        status: 'USER_NOT_FOUND'
-                    }
-                }
-            });
-            return;
+            console.error(`⚠️ This usually means:`);
+            console.error(`   1. User was deleted from database`);
+            console.error(`   2. Wrong database environment (prod vs preview)`);
+            console.error(`   3. User ID mismatch between systems`);
+
+            // Return error response so the socket server knows enrollment failed
+            return {
+                success: false,
+                error: 'USER_NOT_FOUND',
+                message: `User ${userId} does not exist in database`
+            };
+        }
+
+        if (!user.memberProfile) {
+            console.error(`❌ User ${userId} has no member profile, cannot complete enrollment`);
+            return {
+                success: false,
+                error: 'NO_MEMBER_PROFILE',
+                message: `User ${userId} does not have a member profile`
+            };
         }
 
         console.log(`✅ Found user: ${user.name} (${user.email})`);
-        console.log(`📝 Updating user with biometric ID: ${biometricId}`);
+        console.log(`📝 Updating member profile with biometric ID: ${biometricId}`);
 
-        // Update user's biometricId
-        user = await prisma.user.update({
-            where: { id: userId },
+        // Update member profile's biometricId
+        await prisma.memberProfile.update({
+            where: { id: user.memberProfile.id },
             data: { biometricId: biometricId }
         });
 
-        console.log(`✅ User updated successfully with biometric ID: ${biometricId}`);
+        console.log(`✅ Member profile updated successfully with biometric ID: ${biometricId}`);
 
         // Log successful enrollment
         await prisma.securityAuditLog.create({
@@ -181,8 +190,15 @@ async function handleEnrollmentSuccess(userId: string, deviceBiometricId: string
         });
 
         console.log(`✅ Enrollment successful for user ${user.id} (${user.name}) with biometric ID ${biometricId}`);
+
+        return { success: true };
     } catch (error) {
         console.error('❌ Error handling enrollment success:', error);
+        return {
+            success: false,
+            error: 'INTERNAL_ERROR',
+            message: error instanceof Error ? error.message : 'Unknown error occurred'
+        };
     }
 }
 
@@ -220,27 +236,9 @@ async function handleEnrollmentFailure(userId: string, gymId: string, type: stri
         const enrollmentType = type === 'ENROLL_FINGERPRINT_FAILED' ? 'FINGERPRINT' : 'FACE';
         const biometricId = userId;
 
-        await prisma.securityAuditLog.create({
-            data: {
-                userId: 'SYSTEM',
-                action: 'BIOMETRIC_ENROLLMENT_FAILED',
-                resource: 'USER',
-                resourceId: biometricId.toString(),
-                gymId: gymId,
-                result: 'DENIED',
-                reason: `${enrollmentType} enrollment failed for biometric ID: ${biometricId}`,
-                ipAddress: 'biometric-device',
-                userAgent: 'biometric-webhook',
-                severity: 'LOW',
-                metadata: {
-                    biometricId: biometricId,
-                    enrollmentType: enrollmentType,
-                    timestamp: timestamp || new Date().toISOString()
-                }
-            }
-        });
-
-        console.log(`❌ Enrollment failure logged for biometric ID ${biometricId}`);
+        console.log(`❌ Enrollment failure for biometric ID ${biometricId}`);
+        // Cannot log to SecurityAuditLog without a valid userId due to foreign key constraint
+        // Consider creating a separate FailedEnrollmentLog table if you need to track these
     } catch (error) {
         console.error('Error handling enrollment failure:', error);
     }
@@ -250,26 +248,9 @@ async function handleUnauthorizedAccess(userId: string, gymId: string, timestamp
     try {
         const biometricId = userId;
 
-        await prisma.securityAuditLog.create({
-            data: {
-                userId: 'UNKNOWN',
-                action: 'UNAUTHORIZED_ACCESS',
-                resource: 'ATTENDANCE',
-                resourceId: biometricId.toString(),
-                gymId: gymId,
-                result: 'DENIED',
-                reason: `Unauthorized biometric access attempt: ${biometricId}`,
-                ipAddress: 'biometric-device',
-                userAgent: 'biometric-webhook',
-                severity: 'HIGH',
-                metadata: {
-                    biometricId: biometricId,
-                    timestamp: timestamp || new Date().toISOString()
-                }
-            }
-        });
-
-        console.log(`🚫 Unauthorized access logged for biometric ID ${biometricId}`);
+        console.log(`🚫 Unauthorized access attempt for biometric ID ${biometricId}`);
+        // Cannot log to SecurityAuditLog without a valid userId due to foreign key constraint
+        // Consider creating a separate UnauthorizedAccessLog table if you need to track these
     } catch (error) {
         console.error('Error handling unauthorized access:', error);
     }

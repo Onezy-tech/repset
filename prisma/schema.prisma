@@ -18,7 +18,6 @@ model User {
   platformRoles          Role                    @default(USER)
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
-  biometricId            String?                 @unique
   adminProfile           AdminProfile?
   attendances            Attendance[]
   instructedClasses      ClassEnrollment[]       @relation("ClassEnrollments")
@@ -102,6 +101,7 @@ model MemberProfile {
   pushNotifications    Boolean           @default(true)
   classReminders       Boolean           @default(true)
   workoutReminders     Boolean           @default(true)
+  biometricId          String?           @unique
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
   gymSubscriptions     GymSubscription[]
@@ -547,7 +547,7 @@ model GymSubscription {
   @@index([autoRenewal])
   @@index([suspendedAt])
   @@index([lastPaymentDate])
-  @@index([planId, createdAt]) // For activity feed queries
+  @@index([planId, createdAt])
 }
 
 model Payment {
@@ -596,7 +596,7 @@ model Payment {
   @@index([paymentType])
   @@index([recordedByAdminId])
   @@index([receiptNumber])
-  @@index([gymId, planScope, status, createdAt]) // For activity feed queries
+  @@index([gymId, planScope, status, createdAt])
 }
 
 model Invoice {

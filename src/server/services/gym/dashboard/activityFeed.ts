@@ -149,7 +149,9 @@ async function getRecentAttendanceCheckIns(
             },
             // Exclude biometric check-ins to avoid duplicates
             user: {
-                biometricId: null,
+                memberProfile: {
+                    biometricId: null,
+                },
             },
         },
         select: {
@@ -204,8 +206,10 @@ async function getRecentBiometricScans(
                 gte: sevenDaysAgo,
             },
             user: {
-                biometricId: {
-                    not: null,
+                memberProfile: {
+                    biometricId: {
+                        not: null,
+                    },
                 },
             },
         },
@@ -216,7 +220,11 @@ async function getRecentBiometricScans(
                 select: {
                     name: true,
                     email: true,
-                    biometricId: true,
+                    memberProfile: {
+                        select: {
+                            biometricId: true,
+                        },
+                    },
                 },
             },
         },
@@ -236,7 +244,7 @@ async function getRecentBiometricScans(
             attendanceId: scan.id,
             memberName: scan.user.name,
             memberEmail: scan.user.email,
-            biometricId: scan.user.biometricId,
+            biometricId: scan.user.memberProfile?.biometricId,
             scanTime: scan.checkInAt,
         },
     }));
@@ -274,7 +282,11 @@ async function getRecentBiometricEnrollments(
                     id: true,
                     name: true,
                     email: true,
-                    biometricId: true,
+                    memberProfile: {
+                        select: {
+                            biometricId: true,
+                        },
+                    },
                 },
             },
         },
@@ -294,7 +306,7 @@ async function getRecentBiometricEnrollments(
             userId: log.user.id,
             memberName: log.user.name,
             memberEmail: log.user.email,
-            biometricId: log.user.biometricId,
+            biometricId: log.user.memberProfile?.biometricId,
             enrollmentTime: log.timestamp,
             auditLogId: log.id,
             details: log.metadata,

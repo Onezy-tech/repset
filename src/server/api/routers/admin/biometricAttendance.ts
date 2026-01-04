@@ -60,7 +60,11 @@ export const adminBiometricAttendanceRouter = router({
                                 select: {
                                     name: true,
                                     email: true,
-                                    biometricId: true,
+                                    memberProfile: {
+                                        select: {
+                                            biometricId: true,
+                                        },
+                                    },
                                 },
                             },
                         },
@@ -92,7 +96,11 @@ export const adminBiometricAttendanceRouter = router({
                                         select: {
                                             name: true,
                                             email: true,
-                                            biometricId: true,
+                                            memberProfile: {
+                                                select: {
+                                                    biometricId: true,
+                                                },
+                                            },
                                         },
                                     },
                                 },
@@ -209,7 +217,11 @@ export const adminBiometricAttendanceRouter = router({
                                 select: {
                                     name: true,
                                     email: true,
-                                    biometricId: true,
+                                    memberProfile: {
+                                        select: {
+                                            biometricId: true,
+                                        },
+                                    },
                                 },
                             },
                             gym: {
@@ -229,7 +241,7 @@ export const adminBiometricAttendanceRouter = router({
                             userId: att.userId,
                             userName: att.user.name || "Unknown",
                             userEmail: att.user.email,
-                            biometricId: att.user.biometricId,
+                            biometricId: att.user.memberProfile?.biometricId,
                             gymName: att.gym.name,
                             checkInAt: att.checkInAt.toISOString(),
                             checkOutAt: att.checkOutAt?.toISOString() || "N/A",
@@ -258,7 +270,11 @@ export const adminBiometricAttendanceRouter = router({
                                         select: {
                                             name: true,
                                             email: true,
-                                            biometricId: true,
+                                            memberProfile: {
+                                                select: {
+                                                    biometricId: true,
+                                                },
+                                            },
                                         },
                                     },
                                 },
@@ -280,7 +296,7 @@ export const adminBiometricAttendanceRouter = router({
                             userId: att.staffId,
                             userName: att.staff.user.name || "Unknown",
                             userEmail: att.staff.user.email,
-                            biometricId: att.staff.user.biometricId,
+                            biometricId: att.staff.user.memberProfile?.biometricId,
                             gymName: att.gym.name,
                             date: att.date.toLocaleDateString("en-IN", {
                                 timeZone: "Asia/Kolkata",
@@ -346,8 +362,10 @@ export const adminBiometricAttendanceRouter = router({
                 // Get all users with biometric IDs who have access to this gym
                 const enrolledUsers = await ctx.prisma.user.findMany({
                     where: {
-                        biometricId: {
-                            not: null,
+                        memberProfile: {
+                            biometricId: {
+                                not: null,
+                            },
                         },
                         OR: [
                             {
@@ -381,7 +399,6 @@ export const adminBiometricAttendanceRouter = router({
                         id: true,
                         name: true,
                         email: true,
-                        biometricId: true,
                         staffProfile: {
                             select: {
                                 id: true,
@@ -391,6 +408,7 @@ export const adminBiometricAttendanceRouter = router({
                         memberProfile: {
                             select: {
                                 id: true,
+                                biometricId: true,
                             },
                         },
                     },
@@ -400,7 +418,12 @@ export const adminBiometricAttendanceRouter = router({
                 });
 
                 return enrolledUsers.map((user) => ({
-                    ...user,
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                    biometricId: user.memberProfile?.biometricId,
+                    staffProfile: user.staffProfile,
+                    memberProfile: user.memberProfile,
                     userType: user.staffProfile ? "staff" : "member",
                 }));
             } catch (error) {

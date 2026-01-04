@@ -34,7 +34,6 @@ export type UserMinAggregateOutputType = {
   platformRoles: $Enums.Role | null
   createdAt: Date | null
   updatedAt: Date | null
-  biometricId: string | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -47,7 +46,6 @@ export type UserMaxAggregateOutputType = {
   platformRoles: $Enums.Role | null
   createdAt: Date | null
   updatedAt: Date | null
-  biometricId: string | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -60,7 +58,6 @@ export type UserCountAggregateOutputType = {
   platformRoles: number
   createdAt: number
   updatedAt: number
-  biometricId: number
   _all: number
 }
 
@@ -75,7 +72,6 @@ export type UserMinAggregateInputType = {
   platformRoles?: true
   createdAt?: true
   updatedAt?: true
-  biometricId?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -88,7 +84,6 @@ export type UserMaxAggregateInputType = {
   platformRoles?: true
   createdAt?: true
   updatedAt?: true
-  biometricId?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -101,7 +96,6 @@ export type UserCountAggregateInputType = {
   platformRoles?: true
   createdAt?: true
   updatedAt?: true
-  biometricId?: true
   _all?: true
 }
 
@@ -187,7 +181,6 @@ export type UserGroupByOutputType = {
   platformRoles: $Enums.Role
   createdAt: Date
   updatedAt: Date
-  biometricId: string | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
@@ -221,7 +214,6 @@ export type UserWhereInput = {
   platformRoles?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
-  biometricId?: Prisma.StringNullableFilter<"User"> | string | null
   adminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
   attendances?: Prisma.AttendanceListRelationFilter
   instructedClasses?: Prisma.ClassEnrollmentListRelationFilter
@@ -252,7 +244,6 @@ export type UserOrderByWithRelationInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
   adminProfile?: Prisma.AdminProfileOrderByWithRelationInput
   attendances?: Prisma.AttendanceOrderByRelationAggregateInput
   instructedClasses?: Prisma.ClassEnrollmentOrderByRelationAggregateInput
@@ -277,7 +268,6 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   clerkId?: string
   email?: string
-  biometricId?: string
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
@@ -305,7 +295,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   supportMessagesSent?: Prisma.SupportMessageListRelationFilter
   supportTicketsCreated?: Prisma.SupportTicketListRelationFilter
   userRoles?: Prisma.UserRoleListRelationFilter
-}, "id" | "clerkId" | "email" | "biometricId">
+}, "id" | "clerkId" | "email">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -317,7 +307,6 @@ export type UserOrderByWithAggregationInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -336,7 +325,6 @@ export type UserScalarWhereWithAggregatesInput = {
   platformRoles?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
-  biometricId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
 }
 
 export type UserCreateInput = {
@@ -349,7 +337,6 @@ export type UserCreateInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -380,7 +367,6 @@ export type UserUncheckedCreateInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -411,7 +397,6 @@ export type UserUpdateInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -442,7 +427,6 @@ export type UserUncheckedUpdateInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -473,7 +457,6 @@ export type UserCreateManyInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -486,7 +469,6 @@ export type UserUpdateManyMutationInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -499,7 +481,6 @@ export type UserUncheckedUpdateManyInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -512,7 +493,6 @@ export type UserCountOrderByAggregateInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  biometricId?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -525,7 +505,6 @@ export type UserMaxOrderByAggregateInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  biometricId?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -538,7 +517,6 @@ export type UserMinOrderByAggregateInput = {
   platformRoles?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  biometricId?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -837,7 +815,6 @@ export type UserCreateWithoutUserRolesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -867,7 +844,6 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -913,7 +889,6 @@ export type UserUpdateWithoutUserRolesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -943,7 +918,6 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -973,7 +947,6 @@ export type UserCreateWithoutAdminProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
@@ -1003,7 +976,6 @@ export type UserUncheckedCreateWithoutAdminProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
@@ -1049,7 +1021,6 @@ export type UserUpdateWithoutAdminProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
@@ -1079,7 +1050,6 @@ export type UserUncheckedUpdateWithoutAdminProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
@@ -1109,7 +1079,6 @@ export type UserCreateWithoutMemberProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -1139,7 +1108,6 @@ export type UserUncheckedCreateWithoutMemberProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -1185,7 +1153,6 @@ export type UserUpdateWithoutMemberProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -1215,7 +1182,6 @@ export type UserUncheckedUpdateWithoutMemberProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -1245,7 +1211,6 @@ export type UserCreateWithoutStaffProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -1275,7 +1240,6 @@ export type UserUncheckedCreateWithoutStaffProfileInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -1321,7 +1285,6 @@ export type UserUpdateWithoutStaffProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -1351,7 +1314,6 @@ export type UserUncheckedUpdateWithoutStaffProfileInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -1381,7 +1343,6 @@ export type UserCreateWithoutNotificationsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -1411,7 +1372,6 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -1457,7 +1417,6 @@ export type UserUpdateWithoutNotificationsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -1487,7 +1446,6 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -1517,7 +1475,6 @@ export type UserCreateWithoutPaymentsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -1547,7 +1504,6 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -1593,7 +1549,6 @@ export type UserUpdateWithoutPaymentsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -1623,7 +1578,6 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -1653,7 +1607,6 @@ export type UserCreateWithoutInvoicesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -1683,7 +1636,6 @@ export type UserUncheckedCreateWithoutInvoicesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -1729,7 +1681,6 @@ export type UserUpdateWithoutInvoicesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -1759,7 +1710,6 @@ export type UserUncheckedUpdateWithoutInvoicesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -1789,7 +1739,6 @@ export type UserCreateWithoutPaymentMethodsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -1819,7 +1768,6 @@ export type UserUncheckedCreateWithoutPaymentMethodsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -1865,7 +1813,6 @@ export type UserUpdateWithoutPaymentMethodsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -1895,7 +1842,6 @@ export type UserUncheckedUpdateWithoutPaymentMethodsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -1925,7 +1871,6 @@ export type UserCreateWithoutMemberInvitesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -1955,7 +1900,6 @@ export type UserUncheckedCreateWithoutMemberInvitesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -2001,7 +1945,6 @@ export type UserUpdateWithoutMemberInvitesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -2031,7 +1974,6 @@ export type UserUncheckedUpdateWithoutMemberInvitesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2061,7 +2003,6 @@ export type UserCreateWithoutStaffInviteInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -2091,7 +2032,6 @@ export type UserUncheckedCreateWithoutStaffInviteInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -2137,7 +2077,6 @@ export type UserUpdateWithoutStaffInviteInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -2167,7 +2106,6 @@ export type UserUncheckedUpdateWithoutStaffInviteInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2197,7 +2135,6 @@ export type UserCreateWithoutSecurityAuditLogInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -2227,7 +2164,6 @@ export type UserUncheckedCreateWithoutSecurityAuditLogInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -2273,7 +2209,6 @@ export type UserUpdateWithoutSecurityAuditLogInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -2303,7 +2238,6 @@ export type UserUncheckedUpdateWithoutSecurityAuditLogInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2333,7 +2267,6 @@ export type UserCreateWithoutSubscriptionAuditLogInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -2363,7 +2296,6 @@ export type UserUncheckedCreateWithoutSubscriptionAuditLogInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -2409,7 +2341,6 @@ export type UserUpdateWithoutSubscriptionAuditLogInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -2439,7 +2370,6 @@ export type UserUncheckedUpdateWithoutSubscriptionAuditLogInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2469,7 +2399,6 @@ export type UserCreateWithoutSupportTicketsCreatedInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -2499,7 +2428,6 @@ export type UserUncheckedCreateWithoutSupportTicketsCreatedInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -2545,7 +2473,6 @@ export type UserUpdateWithoutSupportTicketsCreatedInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -2575,7 +2502,6 @@ export type UserUncheckedUpdateWithoutSupportTicketsCreatedInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2605,7 +2531,6 @@ export type UserCreateWithoutSupportMessagesSentInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -2635,7 +2560,6 @@ export type UserUncheckedCreateWithoutSupportMessagesSentInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -2681,7 +2605,6 @@ export type UserUpdateWithoutSupportMessagesSentInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -2711,7 +2634,6 @@ export type UserUncheckedUpdateWithoutSupportMessagesSentInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2741,7 +2663,6 @@ export type UserCreateWithoutClassesAsInstructorInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -2771,7 +2692,6 @@ export type UserUncheckedCreateWithoutClassesAsInstructorInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -2817,7 +2737,6 @@ export type UserUpdateWithoutClassesAsInstructorInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -2847,7 +2766,6 @@ export type UserUncheckedUpdateWithoutClassesAsInstructorInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -2877,7 +2795,6 @@ export type UserCreateWithoutInstructedClassesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
@@ -2907,7 +2824,6 @@ export type UserUncheckedCreateWithoutInstructedClassesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
@@ -2953,7 +2869,6 @@ export type UserUpdateWithoutInstructedClassesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
@@ -2983,7 +2898,6 @@ export type UserUncheckedUpdateWithoutInstructedClassesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
@@ -3013,7 +2927,6 @@ export type UserCreateWithoutAttendancesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
@@ -3043,7 +2956,6 @@ export type UserUncheckedCreateWithoutAttendancesInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
   classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
@@ -3089,7 +3001,6 @@ export type UserUpdateWithoutAttendancesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
@@ -3119,7 +3030,6 @@ export type UserUncheckedUpdateWithoutAttendancesInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
@@ -3149,7 +3059,6 @@ export type UserCreateWithoutMigrationNotificationsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
@@ -3179,7 +3088,6 @@ export type UserUncheckedCreateWithoutMigrationNotificationsInput = {
   platformRoles?: $Enums.Role
   createdAt?: Date | string
   updatedAt?: Date | string
-  biometricId?: string | null
   adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
@@ -3225,7 +3133,6 @@ export type UserUpdateWithoutMigrationNotificationsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
@@ -3255,7 +3162,6 @@ export type UserUncheckedUpdateWithoutMigrationNotificationsInput = {
   platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
   instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
@@ -3442,7 +3348,6 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   platformRoles?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  biometricId?: boolean
   adminProfile?: boolean | Prisma.User$adminProfileArgs<ExtArgs>
   attendances?: boolean | Prisma.User$attendancesArgs<ExtArgs>
   instructedClasses?: boolean | Prisma.User$instructedClassesArgs<ExtArgs>
@@ -3474,7 +3379,6 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   platformRoles?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  biometricId?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -3487,7 +3391,6 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   platformRoles?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  biometricId?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -3500,10 +3403,9 @@ export type UserSelectScalar = {
   platformRoles?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  biometricId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkId" | "name" | "email" | "phone" | "imageUrl" | "platformRoles" | "createdAt" | "updatedAt" | "biometricId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkId" | "name" | "email" | "phone" | "imageUrl" | "platformRoles" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   adminProfile?: boolean | Prisma.User$adminProfileArgs<ExtArgs>
   attendances?: boolean | Prisma.User$attendancesArgs<ExtArgs>
@@ -3560,7 +3462,6 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     platformRoles: $Enums.Role
     createdAt: Date
     updatedAt: Date
-    biometricId: string | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -4011,7 +3912,6 @@ export interface UserFieldRefs {
   readonly platformRoles: Prisma.FieldRef<"User", 'Role'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
-  readonly biometricId: Prisma.FieldRef<"User", 'String'>
 }
     
 
