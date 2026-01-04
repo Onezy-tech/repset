@@ -85,7 +85,6 @@ export const userRouter = router({
         platformRoles: ctx.user.platformRoles,
         createdAt: new Date(),
         updatedAt: new Date(),
-        biometricId: null,
         adminProfile,
         memberProfile,
         staffProfile,
@@ -105,7 +104,6 @@ export const userRouter = router({
         platformRoles: true,
         createdAt: true,
         updatedAt: true,
-        biometricId: true,
         adminProfile: {
           select: {
             id: true,
@@ -120,6 +118,7 @@ export const userRouter = router({
             lastName: true,
             dateOfBirth: true,
             gender: true,
+            biometricId: true,
           },
         },
         staffProfile: {
@@ -156,7 +155,6 @@ export const userRouter = router({
           email: true,
           platformRoles: true,
           createdAt: true,
-          biometricId: true,
           adminProfile: {
             select: {
               id: true,
@@ -165,6 +163,7 @@ export const userRouter = router({
           memberProfile: {
             select: {
               id: true,
+              biometricId: true,
             },
           },
           staffProfile: {
@@ -191,70 +190,86 @@ export const userRouter = router({
   getByBiometricId: protectedProcedure
     .input(z.object({ biometricId: z.string() }))
     .query(async ({ ctx, input }) => {
-      const user = await ctx.prisma.user.findUnique({
+      // Find the member profile with this biometric ID
+      const memberProfile = await ctx.prisma.memberProfile.findUnique({
         where: { biometricId: input.biometricId },
         select: {
           id: true,
-          name: true,
-          email: true,
-          platformRoles: true,
-          createdAt: true,
           biometricId: true,
-          adminProfile: {
-            select: {
-              id: true,
+          userId: true,
+          gymSubscriptions: {
+            where: {
+              status: {
+                in: ['ACTIVE', 'EXPIRED']
+              }
             },
-          },
-          memberProfile: {
+            orderBy: {
+              currentPeriodEnd: 'desc'
+            },
+            take: 1,
             select: {
               id: true,
-              gymSubscriptions: {
-                where: {
-                  status: {
-                    in: ['ACTIVE', 'EXPIRED']
-                  }
-                },
-                orderBy: {
-                  currentPeriodEnd: 'desc'
-                },
-                take: 1,
+              status: true,
+              startDate: true,
+              currentPeriodEnd: true,
+              plan: {
                 select: {
-                  id: true,
-                  status: true,
-                  startDate: true,
-                  currentPeriodEnd: true,
-                  plan: {
+                  name: true,
+                  durationDays: true,
+                  gym: {
                     select: {
+                      id: true,
                       name: true,
-                      durationDays: true,
-                      gym: {
-                        select: {
-                          id: true,
-                          name: true,
-                        }
-                      }
                     }
                   }
                 }
               }
-            },
+            }
           },
-          staffProfile: {
+          user: {
             select: {
               id: true,
-            },
-          },
+              name: true,
+              email: true,
+              platformRoles: true,
+              createdAt: true,
+              adminProfile: {
+                select: {
+                  id: true,
+                },
+              },
+              staffProfile: {
+                select: {
+                  id: true,
+                },
+              },
+            }
+          }
         },
       });
 
-      if (!user) {
+      if (!memberProfile) {
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "User not found with this biometric ID",
         });
       }
 
-      return user;
+      // Restructure to match expected format
+      return {
+        id: memberProfile.user.id,
+        name: memberProfile.user.name,
+        email: memberProfile.user.email,
+        platformRoles: memberProfile.user.platformRoles,
+        createdAt: memberProfile.user.createdAt,
+        adminProfile: memberProfile.user.adminProfile,
+        memberProfile: {
+          id: memberProfile.id,
+          biometricId: memberProfile.biometricId,
+          gymSubscriptions: memberProfile.gymSubscriptions,
+        },
+        staffProfile: memberProfile.user.staffProfile,
+      };
     }),
 
   /**

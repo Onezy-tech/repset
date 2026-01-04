@@ -1,6 +1,6 @@
+import { InviteStatus, SubscriptionStatus } from "@/lib/prisma/generated/client";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { ServiceContext } from "@/types/service";
-import {  InviteStatus, SubscriptionStatus  } from "@/lib/prisma/generated/client";
 
 export interface GetMembersOptions {
   search?: string;
@@ -426,6 +426,7 @@ export async function getMembers(
         return {
           id: profile.id,
           user: profile.user,
+          biometricId: profile.biometricId,
           gymId: gymId,
           joinDate: activeSubscription?.startDate || profile.createdAt,
           status: memberStatus,

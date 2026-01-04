@@ -73,6 +73,8 @@ export default function BiometricPanel({ gymId, gymName, isModal = false, preSel
         }
     );
 
+    console.log("searchResults", searchResults)
+
     useEffect(() => {
         // Add log for connection status
         if (isConnected) {
@@ -180,13 +182,14 @@ export default function BiometricPanel({ gymId, gymName, isModal = false, preSel
         if (preSelectedUserId && !selectedUser && membersData?.data?.members) {
             const member = membersData.data.members.find((m: any) => m.id === preSelectedUserId);
             if (member) {
+                const memberAny = member as any;
                 const user: GymUser = {
-                    id: member.id,
-                    name: member.user?.name || 'Unknown',
-                    email: member.user?.email || '',
-                    phone: member.user?.phone || null,
-                    imageUrl: member.user?.imageUrl || null,
-                    biometricId: null, // Will be set during enrollment
+                    id: memberAny.id,
+                    name: memberAny.user?.name || 'Unknown',
+                    email: memberAny.user?.email || '',
+                    phone: memberAny.user?.phone || null,
+                    imageUrl: memberAny.user?.imageUrl || null,
+                    biometricId: memberAny.biometricId || null,
                     userType: "MEMBER",
                     roles: [],
                 };
@@ -206,7 +209,7 @@ export default function BiometricPanel({ gymId, gymName, isModal = false, preSel
                 email: member.user?.email || '',
                 phone: member.user?.phone || null,
                 imageUrl: member.user?.imageUrl || null,
-                biometricId: null, // Will be set during enrollment
+                biometricId: member.biometricId || null,
                 userType: "MEMBER",
                 roles: [],
             }));

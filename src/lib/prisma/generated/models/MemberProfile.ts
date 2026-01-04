@@ -49,6 +49,7 @@ export type MemberProfileMinAggregateOutputType = {
   pushNotifications: boolean | null
   classReminders: boolean | null
   workoutReminders: boolean | null
+  biometricId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -78,6 +79,7 @@ export type MemberProfileMaxAggregateOutputType = {
   pushNotifications: boolean | null
   classReminders: boolean | null
   workoutReminders: boolean | null
+  biometricId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -109,6 +111,7 @@ export type MemberProfileCountAggregateOutputType = {
   pushNotifications: number
   classReminders: number
   workoutReminders: number
+  biometricId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -140,6 +143,7 @@ export type MemberProfileMinAggregateInputType = {
   pushNotifications?: true
   classReminders?: true
   workoutReminders?: true
+  biometricId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -169,6 +173,7 @@ export type MemberProfileMaxAggregateInputType = {
   pushNotifications?: true
   classReminders?: true
   workoutReminders?: true
+  biometricId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -200,6 +205,7 @@ export type MemberProfileCountAggregateInputType = {
   pushNotifications?: true
   classReminders?: true
   workoutReminders?: true
+  biometricId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -304,6 +310,7 @@ export type MemberProfileGroupByOutputType = {
   pushNotifications: boolean
   classReminders: boolean
   workoutReminders: boolean
+  biometricId: string | null
   createdAt: Date
   updatedAt: Date
   _count: MemberProfileCountAggregateOutputType | null
@@ -356,6 +363,7 @@ export type MemberProfileWhereInput = {
   pushNotifications?: Prisma.BoolFilter<"MemberProfile"> | boolean
   classReminders?: Prisma.BoolFilter<"MemberProfile"> | boolean
   workoutReminders?: Prisma.BoolFilter<"MemberProfile"> | boolean
+  biometricId?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
   gymSubscriptions?: Prisma.GymSubscriptionListRelationFilter
@@ -391,6 +399,7 @@ export type MemberProfileOrderByWithRelationInput = {
   pushNotifications?: Prisma.SortOrder
   classReminders?: Prisma.SortOrder
   workoutReminders?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   gymSubscriptions?: Prisma.GymSubscriptionOrderByRelationAggregateInput
@@ -402,6 +411,7 @@ export type MemberProfileOrderByWithRelationInput = {
 export type MemberProfileWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   userId?: string
+  biometricId?: string
   AND?: Prisma.MemberProfileWhereInput | Prisma.MemberProfileWhereInput[]
   OR?: Prisma.MemberProfileWhereInput[]
   NOT?: Prisma.MemberProfileWhereInput | Prisma.MemberProfileWhereInput[]
@@ -435,7 +445,7 @@ export type MemberProfileWhereUniqueInput = Prisma.AtLeast<{
   measurements?: Prisma.MeasurementListRelationFilter
   memberInvites?: Prisma.MemberInviteListRelationFilter
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id" | "userId">
+}, "id" | "userId" | "biometricId">
 
 export type MemberProfileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -464,6 +474,7 @@ export type MemberProfileOrderByWithAggregationInput = {
   pushNotifications?: Prisma.SortOrder
   classReminders?: Prisma.SortOrder
   workoutReminders?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.MemberProfileCountOrderByAggregateInput
@@ -501,6 +512,7 @@ export type MemberProfileScalarWhereWithAggregatesInput = {
   pushNotifications?: Prisma.BoolWithAggregatesFilter<"MemberProfile"> | boolean
   classReminders?: Prisma.BoolWithAggregatesFilter<"MemberProfile"> | boolean
   workoutReminders?: Prisma.BoolWithAggregatesFilter<"MemberProfile"> | boolean
+  biometricId?: Prisma.StringNullableWithAggregatesFilter<"MemberProfile"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MemberProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"MemberProfile"> | Date | string
 }
@@ -531,6 +543,7 @@ export type MemberProfileCreateInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
@@ -566,6 +579,7 @@ export type MemberProfileUncheckedCreateInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutMemberProfileInput
@@ -599,6 +613,7 @@ export type MemberProfileUpdateInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
@@ -634,6 +649,7 @@ export type MemberProfileUncheckedUpdateInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutMemberProfileNestedInput
@@ -668,6 +684,7 @@ export type MemberProfileCreateManyInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -698,6 +715,7 @@ export type MemberProfileUpdateManyMutationInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -729,6 +747,7 @@ export type MemberProfileUncheckedUpdateManyInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -773,6 +792,7 @@ export type MemberProfileCountOrderByAggregateInput = {
   pushNotifications?: Prisma.SortOrder
   classReminders?: Prisma.SortOrder
   workoutReminders?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -802,6 +822,7 @@ export type MemberProfileMaxOrderByAggregateInput = {
   pushNotifications?: Prisma.SortOrder
   classReminders?: Prisma.SortOrder
   workoutReminders?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -831,6 +852,7 @@ export type MemberProfileMinOrderByAggregateInput = {
   pushNotifications?: Prisma.SortOrder
   classReminders?: Prisma.SortOrder
   workoutReminders?: Prisma.SortOrder
+  biometricId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -984,6 +1006,7 @@ export type MemberProfileCreateWithoutUserInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
@@ -1017,6 +1040,7 @@ export type MemberProfileUncheckedCreateWithoutUserInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutMemberProfileInput
@@ -1066,6 +1090,7 @@ export type MemberProfileUpdateWithoutUserInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
@@ -1099,6 +1124,7 @@ export type MemberProfileUncheckedUpdateWithoutUserInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutMemberProfileNestedInput
@@ -1132,6 +1158,7 @@ export type MemberProfileCreateWithoutMeasurementsInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
@@ -1166,6 +1193,7 @@ export type MemberProfileUncheckedCreateWithoutMeasurementsInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutMemberProfileInput
@@ -1214,6 +1242,7 @@ export type MemberProfileUpdateWithoutMeasurementsInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
@@ -1248,6 +1277,7 @@ export type MemberProfileUncheckedUpdateWithoutMeasurementsInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutMemberProfileNestedInput
@@ -1280,6 +1310,7 @@ export type MemberProfileCreateWithoutGymSubscriptionsInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   measurements?: Prisma.MeasurementCreateNestedManyWithoutMemberProfileInput
@@ -1314,6 +1345,7 @@ export type MemberProfileUncheckedCreateWithoutGymSubscriptionsInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   measurements?: Prisma.MeasurementUncheckedCreateNestedManyWithoutMemberProfileInput
@@ -1362,6 +1394,7 @@ export type MemberProfileUpdateWithoutGymSubscriptionsInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   measurements?: Prisma.MeasurementUpdateManyWithoutMemberProfileNestedInput
@@ -1396,6 +1429,7 @@ export type MemberProfileUncheckedUpdateWithoutGymSubscriptionsInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   measurements?: Prisma.MeasurementUncheckedUpdateManyWithoutMemberProfileNestedInput
@@ -1428,6 +1462,7 @@ export type MemberProfileCreateWithoutMemberInvitesInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
@@ -1462,6 +1497,7 @@ export type MemberProfileUncheckedCreateWithoutMemberInvitesInput = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutMemberProfileInput
@@ -1510,6 +1546,7 @@ export type MemberProfileUpdateWithoutMemberInvitesInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
@@ -1544,6 +1581,7 @@ export type MemberProfileUncheckedUpdateWithoutMemberInvitesInput = {
   pushNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   classReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   workoutReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutMemberProfileNestedInput
@@ -1626,6 +1664,7 @@ export type MemberProfileSelect<ExtArgs extends runtime.Types.Extensions.Interna
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   gymSubscriptions?: boolean | Prisma.MemberProfile$gymSubscriptionsArgs<ExtArgs>
@@ -1662,6 +1701,7 @@ export type MemberProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1694,6 +1734,7 @@ export type MemberProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1726,11 +1767,12 @@ export type MemberProfileSelectScalar = {
   pushNotifications?: boolean
   classReminders?: boolean
   workoutReminders?: boolean
+  biometricId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type MemberProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "firstName" | "lastName" | "dateOfBirth" | "gender" | "address" | "emergencyContact" | "emergencyPhone" | "fitnessGoals" | "medicalConditions" | "previousInjuries" | "occupation" | "preferredWorkoutTime" | "sleepHours" | "stressLevel" | "availableDays" | "primaryGoal" | "targetTimeline" | "previousChallenges" | "successMeasurement" | "emailNotifications" | "smsNotifications" | "pushNotifications" | "classReminders" | "workoutReminders" | "createdAt" | "updatedAt", ExtArgs["result"]["memberProfile"]>
+export type MemberProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "firstName" | "lastName" | "dateOfBirth" | "gender" | "address" | "emergencyContact" | "emergencyPhone" | "fitnessGoals" | "medicalConditions" | "previousInjuries" | "occupation" | "preferredWorkoutTime" | "sleepHours" | "stressLevel" | "availableDays" | "primaryGoal" | "targetTimeline" | "previousChallenges" | "successMeasurement" | "emailNotifications" | "smsNotifications" | "pushNotifications" | "classReminders" | "workoutReminders" | "biometricId" | "createdAt" | "updatedAt", ExtArgs["result"]["memberProfile"]>
 export type MemberProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   gymSubscriptions?: boolean | Prisma.MemberProfile$gymSubscriptionsArgs<ExtArgs>
   measurements?: boolean | Prisma.MemberProfile$measurementsArgs<ExtArgs>
@@ -1780,6 +1822,7 @@ export type $MemberProfilePayload<ExtArgs extends runtime.Types.Extensions.Inter
     pushNotifications: boolean
     classReminders: boolean
     workoutReminders: boolean
+    biometricId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["memberProfile"]>
@@ -2235,6 +2278,7 @@ export interface MemberProfileFieldRefs {
   readonly pushNotifications: Prisma.FieldRef<"MemberProfile", 'Boolean'>
   readonly classReminders: Prisma.FieldRef<"MemberProfile", 'Boolean'>
   readonly workoutReminders: Prisma.FieldRef<"MemberProfile", 'Boolean'>
+  readonly biometricId: Prisma.FieldRef<"MemberProfile", 'String'>
   readonly createdAt: Prisma.FieldRef<"MemberProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"MemberProfile", 'DateTime'>
 }
