@@ -117,8 +117,7 @@ export const UserScalarFieldEnum = {
   imageUrl: 'imageUrl',
   platformRoles: 'platformRoles',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  biometricId: 'biometricId'
+  updatedAt: 'updatedAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -174,6 +173,7 @@ export const MemberProfileScalarFieldEnum = {
   pushNotifications: 'pushNotifications',
   classReminders: 'classReminders',
   workoutReminders: 'workoutReminders',
+  biometricId: 'biometricId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

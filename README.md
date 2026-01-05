@@ -263,6 +263,35 @@ RepSet is a multi-tenant gym management system that allows gym owners to manage 
 - **Bundle Analysis**: Performance optimization tools
 - **Environment Validation**: Runtime environment checking
 
+## 📚 Documentation
+
+For detailed documentation, guides, and setup instructions, see the [docs](./docs) directory:
+
+- [Getting Started](./docs/START_HERE.md) - Quick start guide
+- [Architecture Diagrams](./docs/ARCHITECTURE_DIAGRAMS.md) - System architecture overview
+- [Mobile Setup](./docs/IOS_ANDROID_SETUP.md) - iOS and Android setup guide
+- [Android Build Guide](./docs/ANDROID_BUILD_GUIDE.md) - Android build instructions
+- [Quick Commands](./docs/QUICK_COMMANDS.md) - Common development commands
+- [Documentation Index](./docs/DOCUMENTATION_INDEX.md) - Complete documentation index
+
+## 🚀 Quick Start
+
+```bash
+# Install dependencies
+npm install
+
+# Set up environment variables
+cp .env.example .env
+
+# Run database migrations
+npm run db:push
+
+# Start development server
+npm run dev
+```
+
+Visit `http://localhost:3000` to see the application.
+
 ---
 
 **RepSet** provides a complete gym management solution with modern architecture, comprehensive features, and scalable infrastructure. The platform is designed to handle everything from small local gyms to large multi-location fitness chains.

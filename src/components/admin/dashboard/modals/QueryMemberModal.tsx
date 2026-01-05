@@ -37,7 +37,6 @@ export default function QueryMemberModal({
     onSuccess,
 }: QueryMemberModalProps) {
     const { user } = useUser();
-    const [currentStep, setCurrentStep] = useState(0);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [errors, setErrors] = useState<ValidationErrors>({});
@@ -50,7 +49,7 @@ export default function QueryMemberModal({
     });
 
     // Fetch user's gyms
-    const { data: gymsData, isLoading: gymsLoading } =
+    const { data: gymsData } =
         api.gym.my.getMyGyms.useQuery(undefined, { enabled: isOpen && !!user });
 
     // Get admin profile
@@ -72,14 +71,8 @@ export default function QueryMemberModal({
 
     const gyms: Gym[] = gymsData?.data || [];
 
-    const steps = [
-        { id: "contact", title: "Contact Details", icon: "ri-user-line" },
-        { id: "assignment", title: "Gym Selection", icon: "ri-building-line" },
-    ];
-
     useEffect(() => {
         if (isOpen) {
-            setCurrentStep(0);
             setIsSuccess(false);
             setErrors({});
             setFormData({
@@ -118,48 +111,32 @@ export default function QueryMemberModal({
         }
     }, [isSubmitting, onClose]);
 
-    const validateStep = useCallback((step: number): boolean => {
+    const validateForm = useCallback((): boolean => {
         const newErrors: ValidationErrors = {};
 
-        switch (step) {
-            case 0: // Contact
-                if (!formData.name.trim()) newErrors.name = "Name is required";
-                if (!formData.email.trim()) {
-                    newErrors.email = "Email is required";
-                } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-                    newErrors.email = "Please enter a valid email";
-                }
-                if (!formData.phone.trim()) {
-                    newErrors.phone = "Phone is required";
-                } else if (
-                    !/^[\+]?[1-9][\d]{0,15}$/.test(
-                        formData.phone.replace(/[\s\-\(\)]/g, "")
-                    )
-                ) {
-                    newErrors.phone = "Please enter a valid phone number";
-                }
-                break;
-            case 1: // Assignment
-                if (!formData.gymId) newErrors.gymId = "Please select a gym";
-                break;
+        if (!formData.name.trim()) newErrors.name = "Name is required";
+        if (!formData.email.trim()) {
+            newErrors.email = "Email is required";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+            newErrors.email = "Please enter a valid email";
         }
+        if (!formData.phone.trim()) {
+            newErrors.phone = "Phone is required";
+        } else if (
+            !/^[\+]?[1-9][\d]{0,15}$/.test(
+                formData.phone.replace(/[\s\-\(\)]/g, "")
+            )
+        ) {
+            newErrors.phone = "Please enter a valid phone number";
+        }
+        if (!formData.gymId) newErrors.gymId = "Please select a gym";
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     }, [formData]);
 
-    const handleNext = useCallback(() => {
-        if (validateStep(currentStep)) {
-            setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
-        }
-    }, [validateStep, currentStep, steps.length]);
-
-    const handlePrevious = useCallback(() => {
-        setCurrentStep((prev) => Math.max(prev - 1, 0));
-    }, []);
-
     const handleSubmit = async () => {
-        if (!validateStep(currentStep)) return;
+        if (!validateForm()) return;
 
         setIsSubmitting(true);
 
@@ -219,250 +196,197 @@ export default function QueryMemberModal({
                                 </motion.button>
                             </div>
 
-                            {/* Progress Steps */}
-                            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-800/50 flex-shrink-0">
-                                <div className="flex items-center justify-center overflow-x-auto pb-2">
-                                    {steps.map((step, index) => (
-                                        <div
-                                            key={step.id}
-                                            className="flex items-center flex-shrink-0"
-                                        >
-                                            <div
-                                                className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-all duration-300 ${index <= currentStep
-                                                    ? "bg-red-500 border-red-500 text-white"
-                                                    : "border-gray-600 text-gray-500"
-                                                    }`}
-                                            >
-                                                <i className={`${step.icon} text-sm sm:text-lg`}></i>
-                                            </div>
-                                            {index < steps.length - 1 && (
-                                                <div
-                                                    className={`w-8 sm:w-16 md:w-24 h-0.5 mx-1 sm:mx-2 transition-all duration-300 ${index < currentStep ? "bg-red-500" : "bg-gray-600"
-                                                        }`}
-                                                ></div>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="mt-2 sm:mt-3 text-center">
-                                    <h3 className="text-white font-semibold text-sm sm:text-base">
-                                        {steps[currentStep]?.title}
-                                    </h3>
-                                </div>
-                            </div>
-
                             {/* Form Content */}
                             <div className="flex-1 p-4 sm:p-6 overflow-y-auto min-h-0">
-                                <AnimatePresence mode="wait">
-                                    <motion.div
-                                        key={currentStep}
-                                        initial={{ opacity: 0, x: 20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: -20 }}
-                                        transition={{ duration: 0.3 }}
-                                        className="space-y-6"
-                                    >
-                                        {/* Step 0: Contact Details */}
-                                        {currentStep === 0 && (
-                                            <div className="space-y-6">
-                                                <div>
-                                                    <label className="block text-white font-medium mb-2">
-                                                        Full Name <span className="text-red-400">*</span>
-                                                    </label>
-                                                    <input
-                                                        type="text"
-                                                        value={formData.name}
-                                                        onChange={(e) =>
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                name: e.target.value,
-                                                            }))
-                                                        }
-                                                        placeholder="Enter member's full name"
-                                                        className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.name
-                                                            ? "border-red-500"
-                                                            : "border-gray-700 focus:border-red-500"
-                                                            }`}
-                                                    />
-                                                    {errors.name && (
-                                                        <p className="text-red-400 text-sm mt-1">
-                                                            {errors.name}
-                                                        </p>
-                                                    )}
-                                                </div>
+                                <div className="space-y-6 max-w-3xl mx-auto">
+                                    {/* Contact Details */}
+                                    <div className="space-y-4">
+                                        <div className="flex items-center gap-3 mb-4">
+                                            <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center">
+                                                <i className="ri-user-line text-red-400 text-xl"></i>
+                                            </div>
+                                            <div>
+                                                <h3 className="text-white font-semibold text-lg">Contact Information</h3>
+                                                <p className="text-gray-400 text-sm">Member's personal details</p>
+                                            </div>
+                                        </div>
 
-                                                <div>
-                                                    <label className="block text-white font-medium mb-2">
-                                                        Email Address{" "}
-                                                        <span className="text-red-400">*</span>
-                                                    </label>
-                                                    <input
-                                                        type="email"
-                                                        value={formData.email}
-                                                        onChange={(e) =>
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                email: e.target.value,
-                                                            }))
-                                                        }
-                                                        placeholder="member@example.com"
-                                                        className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.email
-                                                            ? "border-red-500"
-                                                            : "border-gray-700 focus:border-red-500"
-                                                            }`}
-                                                    />
-                                                    {errors.email && (
-                                                        <p className="text-red-400 text-sm mt-1">
-                                                            {errors.email}
-                                                        </p>
-                                                    )}
-                                                </div>
+                                        <div>
+                                            <label className="block text-white font-medium mb-2 text-sm">
+                                                Full Name <span className="text-red-400">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={formData.name}
+                                                onChange={(e) =>
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        name: e.target.value,
+                                                    }))
+                                                }
+                                                placeholder="Enter member's full name"
+                                                className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 ${errors.name
+                                                    ? "border-red-500"
+                                                    : "border-gray-700 focus:border-red-500"
+                                                    }`}
+                                            />
+                                            {errors.name && (
+                                                <p className="text-red-400 text-sm mt-1">
+                                                    {errors.name}
+                                                </p>
+                                            )}
+                                        </div>
 
+                                        <div>
+                                            <label className="block text-white font-medium mb-2 text-sm">
+                                                Email Address <span className="text-red-400">*</span>
+                                            </label>
+                                            <input
+                                                type="email"
+                                                value={formData.email}
+                                                onChange={(e) =>
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        email: e.target.value,
+                                                    }))
+                                                }
+                                                placeholder="member@example.com"
+                                                className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 ${errors.email
+                                                    ? "border-red-500"
+                                                    : "border-gray-700 focus:border-red-500"
+                                                    }`}
+                                            />
+                                            {errors.email && (
+                                                <p className="text-red-400 text-sm mt-1">
+                                                    {errors.email}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-white font-medium mb-2 text-sm">
+                                                Phone Number <span className="text-red-400">*</span>
+                                            </label>
+                                            <input
+                                                type="tel"
+                                                value={formData.phone}
+                                                onChange={(e) =>
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        phone: e.target.value,
+                                                    }))
+                                                }
+                                                placeholder="+91 9876543210"
+                                                className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 ${errors.phone
+                                                    ? "border-red-500"
+                                                    : "border-gray-700 focus:border-red-500"
+                                                    }`}
+                                            />
+                                            {errors.phone && (
+                                                <p className="text-red-400 text-sm mt-1">
+                                                    {errors.phone}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Gym Selection */}
+                                    <div className="space-y-4">
+                                        <div className="flex items-center gap-3 mb-4">
+                                            <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                                                <i className="ri-building-line text-blue-400 text-xl"></i>
+                                            </div>
+                                            <div>
+                                                <h3 className="text-white font-semibold text-lg">Gym Location</h3>
+                                                <p className="text-gray-400 text-sm">Select gym location</p>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-white font-medium mb-2 text-sm">
+                                                Select Gym <span className="text-red-400">*</span>
+                                            </label>
+                                            <select
+                                                value={formData.gymId}
+                                                onChange={(e) =>
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        gymId: e.target.value,
+                                                    }))
+                                                }
+                                                className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 ${errors.gymId
+                                                    ? "border-red-500"
+                                                    : "border-gray-700 focus:border-red-500"
+                                                    }`}
+                                            >
+                                                <option value="">Choose a gym location</option>
+                                                {gyms.map((gym) => (
+                                                    <option key={gym.id} value={gym.id}>
+                                                        {gym.name} - {gym.address}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            {errors.gymId && (
+                                                <p className="text-red-400 text-sm mt-1">
+                                                    {errors.gymId}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                                            <div className="flex items-start gap-3">
+                                                <i className="ri-information-line text-blue-400 mt-0.5"></i>
                                                 <div>
-                                                    <label className="block text-white font-medium mb-2">
-                                                        Phone Number{" "}
-                                                        <span className="text-red-400">*</span>
-                                                    </label>
-                                                    <input
-                                                        type="tel"
-                                                        value={formData.phone}
-                                                        onChange={(e) =>
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                phone: e.target.value,
-                                                            }))
-                                                        }
-                                                        placeholder="+91 9876543210"
-                                                        className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.phone
-                                                            ? "border-red-500"
-                                                            : "border-gray-700 focus:border-red-500"
-                                                            }`}
-                                                    />
-                                                    {errors.phone && (
-                                                        <p className="text-red-400 text-sm mt-1">
-                                                            {errors.phone}
-                                                        </p>
-                                                    )}
+                                                    <p className="text-blue-400 font-medium">
+                                                        What happens next?
+                                                    </p>
+                                                    <p className="text-gray-400 text-sm mt-1">
+                                                        The member will receive a thank you message via WhatsApp and Email with:
+                                                    </p>
+                                                    <ul className="text-gray-400 text-sm mt-2 space-y-1 list-disc list-inside">
+                                                        <li>Gym details and facilities</li>
+                                                        <li>Available membership plans</li>
+                                                        <li>Contact information</li>
+                                                        <li>Invitation to join</li>
+                                                    </ul>
                                                 </div>
                                             </div>
-                                        )}
-
-                                        {/* Step 1: Gym Selection */}
-                                        {currentStep === 1 && (
-                                            <div className="space-y-6">
-                                                <div>
-                                                    <label className="block text-white font-medium mb-2">
-                                                        Select Gym <span className="text-red-400">*</span>
-                                                    </label>
-                                                    <select
-                                                        value={formData.gymId}
-                                                        onChange={(e) =>
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                gymId: e.target.value,
-                                                            }))
-                                                        }
-                                                        className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm ${errors.gymId
-                                                            ? "border-red-500"
-                                                            : "border-gray-700 focus:border-red-500"
-                                                            }`}
-                                                    >
-                                                        <option value="">Choose a gym location</option>
-                                                        {gyms.map((gym) => (
-                                                            <option key={gym.id} value={gym.id}>
-                                                                {gym.name} - {gym.address}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    {errors.gymId && (
-                                                        <p className="text-red-400 text-sm mt-1">
-                                                            {errors.gymId}
-                                                        </p>
-                                                    )}
-                                                </div>
-
-                                                <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                                                    <div className="flex items-start gap-3">
-                                                        <i className="ri-information-line text-blue-400 mt-0.5"></i>
-                                                        <div>
-                                                            <p className="text-blue-400 font-medium">
-                                                                What happens next?
-                                                            </p>
-                                                            <p className="text-gray-400 text-sm mt-1">
-                                                                The member will receive a thank you message via WhatsApp and Email with:
-                                                            </p>
-                                                            <ul className="text-gray-400 text-sm mt-2 space-y-1 list-disc list-inside">
-                                                                <li>Gym details and facilities</li>
-                                                                <li>Available membership plans</li>
-                                                                <li>Contact information</li>
-                                                                <li>Invitation to join</li>
-                                                            </ul>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </motion.div>
-                                </AnimatePresence>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             {/* Footer */}
-                            <div className="flex flex-col sm:flex-row items-center justify-between p-4 sm:p-6 border-t border-gray-800/50 gap-3 sm:gap-0 flex-shrink-0">
+                            <div className="flex items-center justify-between p-4 sm:p-6 border-t border-gray-800/50 flex-shrink-0">
                                 <motion.button
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    onClick={handlePrevious}
-                                    disabled={currentStep === 0 || isSubmitting}
-                                    className="w-full sm:w-auto px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm order-2 sm:order-1"
+                                    onClick={handleClose}
+                                    disabled={isSubmitting}
+                                    className="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50"
                                 >
-                                    <i className="ri-arrow-left-line mr-2"></i>
-                                    Previous
+                                    Cancel
                                 </motion.button>
 
-                                <div className="flex gap-2 sm:gap-3 w-full sm:w-auto order-1 sm:order-2">
-                                    <motion.button
-                                        whileHover={{ scale: 1.05 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        onClick={handleClose}
-                                        disabled={isSubmitting}
-                                        className="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-all duration-200 disabled:opacity-50 text-sm"
-                                    >
-                                        Cancel
-                                    </motion.button>
-
-                                    {currentStep < steps.length - 1 ? (
-                                        <motion.button
-                                            whileHover={{ scale: 1.05 }}
-                                            whileTap={{ scale: 0.95 }}
-                                            onClick={handleNext}
-                                            disabled={isSubmitting}
-                                            className="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 text-sm"
-                                        >
-                                            Next
-                                            <i className="ri-arrow-right-line ml-2"></i>
-                                        </motion.button>
+                                <motion.button
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={handleSubmit}
+                                    disabled={isSubmitting}
+                                    className="px-8 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 font-semibold"
+                                >
+                                    {isSubmitting ? (
+                                        <>
+                                            <i className="ri-loader-4-line animate-spin mr-2"></i>
+                                            Adding...
+                                        </>
                                     ) : (
-                                        <motion.button
-                                            whileHover={{ scale: 1.05 }}
-                                            whileTap={{ scale: 0.95 }}
-                                            onClick={handleSubmit}
-                                            disabled={isSubmitting}
-                                            className="flex-1 sm:flex-none px-4 sm:px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 text-sm"
-                                        >
-                                            {isSubmitting ? (
-                                                <>
-                                                    <i className="ri-loader-4-line animate-spin mr-2"></i>
-                                                    Adding...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <i className="ri-user-add-line mr-2"></i>
-                                                    Add Query Member
-                                                </>
-                                            )}
-                                        </motion.button>
+                                        <>
+                                            <i className="ri-user-add-line mr-2"></i>
+                                            Add Query Member
+                                        </>
                                     )}
-                                </div>
+                                </motion.button>
                             </div>
                         </div>
                     ) : (

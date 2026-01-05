@@ -47,9 +47,11 @@ export async function GET(
                     },
                     // Search by biometric ID
                     {
-                        biometricId: {
-                            contains: query,
-                            mode: "insensitive",
+                        memberProfile: {
+                            biometricId: {
+                                contains: query,
+                                mode: "insensitive",
+                            },
                         },
                     },
                 ],
@@ -94,6 +96,7 @@ export async function GET(
                         id: true,
                         firstName: true,
                         lastName: true,
+                        biometricId: true,
                     },
                 },
                 staffProfile: {
@@ -137,7 +140,7 @@ export async function GET(
                 email: user.email,
                 phone: user.phone,
                 imageUrl: user.imageUrl,
-                biometricId: user.biometricId,
+                biometricId: user.memberProfile?.biometricId,
                 userType,
                 roles,
                 employeeId: user.staffProfile?.employeeId,

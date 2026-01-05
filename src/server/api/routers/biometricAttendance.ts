@@ -24,12 +24,12 @@ export const biometricAttendanceRouter = router({
         .mutation(async ({ ctx, input }) => {
             try {
                 // Verify user owns this biometric ID
-                const user = await ctx.prisma.user.findUnique({
-                    where: { id: ctx.user.id },
+                const memberProfile = await ctx.prisma.memberProfile.findUnique({
+                    where: { userId: ctx.user.id },
                     select: { biometricId: true },
                 });
 
-                if (!user || user.biometricId !== input.biometricId) {
+                if (!memberProfile || memberProfile.biometricId !== input.biometricId) {
                     throw new TRPCError({
                         code: "FORBIDDEN",
                         message: "Biometric ID does not match your account",
@@ -87,12 +87,12 @@ export const biometricAttendanceRouter = router({
         .mutation(async ({ ctx, input }) => {
             try {
                 // Verify user owns this biometric ID
-                const user = await ctx.prisma.user.findUnique({
-                    where: { id: ctx.user.id },
+                const memberProfile = await ctx.prisma.memberProfile.findUnique({
+                    where: { userId: ctx.user.id },
                     select: { biometricId: true },
                 });
 
-                if (!user || user.biometricId !== input.biometricId) {
+                if (!memberProfile || memberProfile.biometricId !== input.biometricId) {
                     throw new TRPCError({
                         code: "FORBIDDEN",
                         message: "Biometric ID does not match your account",
@@ -136,9 +136,13 @@ export const biometricAttendanceRouter = router({
             const user = await ctx.prisma.user.findUnique({
                 where: { id: ctx.user.id },
                 select: {
-                    biometricId: true,
                     name: true,
                     email: true,
+                    memberProfile: {
+                        select: {
+                            biometricId: true,
+                        },
+                    },
                 },
             });
 
@@ -150,8 +154,8 @@ export const biometricAttendanceRouter = router({
             }
 
             return {
-                biometricId: user.biometricId,
-                isEnrolled: user.biometricId !== null,
+                biometricId: user.memberProfile?.biometricId,
+                isEnrolled: user.memberProfile?.biometricId !== null,
                 name: user.name,
                 email: user.email,
             };

@@ -19,9 +19,10 @@ import { useEffect, useRef, useState } from "react";
 interface Notification {
     id: string;
     type: "success" | "error" | "info" | "warning";
-    eventType: "ATTENDANCE" | "ENROLLMENT_SUCCESS" | "ENROLLMENT_FAILED" | "UNAUTHORIZED_ACCESS" | "DELETION_SUCCESS" | "DELETION_FAILED" | "VERIFICATION_SUCCESS" | "VERIFICATION_FAILED" | "DOOR_UNLOCKED" | "DOOR_LOCKED" | "SYNC_COMPLETE" | "DEVICE_STATUS" | "DEVICE_ERROR";
+    eventType: "ATTENDANCE" | "ENROLLMENT_SUCCESS" | "ENROLLMENT_FAILED" | "ENROLL_FINGERPRINT_SUCCESS" | "ENROLL_FACE_SUCCESS" | "ENROLL_FINGERPRINT_FAILED" | "ENROLL_FACE_FAILED" | "UNAUTHORIZED_ACCESS" | "DELETION_SUCCESS" | "DELETION_FAILED" | "VERIFICATION_SUCCESS" | "VERIFICATION_FAILED" | "DOOR_UNLOCKED" | "DOOR_LOCKED" | "SYNC_COMPLETE" | "DEVICE_STATUS" | "DEVICE_ERROR";
     userId?: string; // Optional - not all events have userId
     fingerprintId?: string; // For attendance and unauthorized access
+    gymId?: string; // For fetching member data
     timestamp: number;
     error?: string; // For failed events
     metadata?: Record<string, any>; // Additional event data
@@ -34,32 +35,68 @@ function NotificationCard({
     notification: Notification;
     onRemove: (id: string) => void;
 }) {
-    // Fetch user by userId if available
+    // For enrollment events, userId is the memberProfile.id, so we need to fetch by memberProfile.id
+    const isEnrollmentEvent = notification.eventType === 'ENROLLMENT_SUCCESS' ||
+        notification.eventType === 'ENROLLMENT_FAILED' ||
+        notification.eventType === 'ENROLL_FINGERPRINT_SUCCESS' ||
+        notification.eventType === 'ENROLL_FACE_SUCCESS' ||
+        notification.eventType === 'ENROLL_FINGERPRINT_FAILED' ||
+        notification.eventType === 'ENROLL_FACE_FAILED';
+
+    // Fetch member by memberProfile.id for enrollment events
+    const { data: memberByProfileId } = api.gym.members.getMemberById.useQuery(
+        {
+            gymId: notification.gymId!,
+            memberId: notification.userId!
+        },
+        {
+            enabled: isEnrollmentEvent && !!notification.userId && !!notification.gymId,
+            retry: false,
+            staleTime: 30000,
+            meta: { suppressErrors: true }
+        }
+    );
+
+    // Fetch user by userId for non-enrollment events
     const { data: userByUserId } = api.user.getById.useQuery(
         { userId: notification.userId! },
         {
-            enabled: !!notification.userId,
-            retry: false, // Don't retry if user not found
+            enabled: !isEnrollmentEvent && !!notification.userId,
+            retry: false,
             staleTime: 30000,
-            // Suppress errors - user might not exist
             meta: { suppressErrors: true }
         }
     );
 
     // Fetch user by biometricId if available (for attendance/unauthorized events)
-    const { data: userByBiometricId } = api.user.getByBiometricId.useQuery(
+    const { data: userByBiometricId } = api.memberProfile.getByBiometricId.useQuery(
         { biometricId: notification.fingerprintId! },
         {
             enabled: !!notification.fingerprintId,
-            retry: false, // Don't retry if user not found
+            retry: false,
             staleTime: 30000,
-            // Suppress errors - user might not exist yet (especially for new enrollments)
             meta: { suppressErrors: true }
         }
     );
 
     // Use whichever user data is available
-    const userDetails = userByUserId || userByBiometricId;
+    // Transform memberByProfileId to match expected structure
+    let userDetails = userByUserId || userByBiometricId;
+
+    if (memberByProfileId?.data && !userDetails) {
+        // Transform member profile data to user structure
+        const memberData = memberByProfileId.data as any;
+        userDetails = {
+            id: memberData.user?.id || '',
+            name: memberData.user?.name || 'Unknown',
+            email: memberData.user?.email || '',
+            memberProfile: {
+                id: memberData.id,
+                biometricId: memberData.biometricId || null,
+                gymSubscriptions: memberData.gymSubscriptions || [],
+            },
+        } as any;
+    }
 
     const getEventDetails = (eventType: Notification["eventType"]) => {
         // For attendance events with member subscription data, override colors based on subscription status
@@ -269,17 +306,17 @@ function NotificationCard({
                                     {displayName}
                                 </p>
                                 <div className="flex items-center gap-2 mt-1">
-                                    {userDetails.memberProfile && (
+                                    {userDetails?.memberProfile && (
                                         <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
                                             Member
                                         </span>
                                     )}
-                                    {userDetails.staffProfile && (
+                                    {userDetails?.staffProfile && (
                                         <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/30">
                                             Staff
                                         </span>
                                     )}
-                                    {userDetails.adminProfile && (
+                                    {userDetails?.adminProfile && (
                                         <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
                                             Admin
                                         </span>
@@ -300,10 +337,10 @@ function NotificationCard({
                                 <Calendar className="h-4 w-4 text-gray-400 flex-shrink-0" />
                                 <span className="text-gray-300">ID: {userDetails.id.slice(0, 12)}...</span>
                             </div>
-                            {userDetails.biometricId && (
+                            {userDetails.memberProfile?.biometricId && (
                                 <div className="flex items-center gap-2 text-sm">
                                     <Fingerprint className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                                    <span className="text-gray-300">Biometric ID: {userDetails.biometricId}</span>
+                                    <span className="text-gray-300">Biometric ID: {userDetails.memberProfile.biometricId}</span>
                                 </div>
                             )}
                         </div>
@@ -362,10 +399,10 @@ function NotificationCard({
                             </div>
                         )}
                     </div>
-                ) : notification.fingerprintId ? (
+                ) : notification.fingerprintId || notification.metadata?.biometricId ? (
                     <div className="flex items-center gap-2 py-2 text-gray-300">
                         <Fingerprint className="h-5 w-5 text-gray-400" />
-                        <span className="text-sm">Loading user for Biometric ID: {notification.fingerprintId}...</span>
+                        <span className="text-sm">Loading user for Biometric ID: {notification.fingerprintId || notification.metadata?.biometricId}...</span>
                     </div>
                 ) : notification.error ? (
                     <div className="py-2 text-gray-300">
@@ -440,8 +477,29 @@ export function GlobalSocketNotifications() {
                     break;
             }
 
-            // Prefetch user details if userId exists
-            if (data.userId) {
+            // Check if this is an enrollment event
+            const isEnrollmentEvent = data.type === 'ENROLLMENT_SUCCESS' ||
+                data.type === 'ENROLLMENT_FAILED' ||
+                data.type === 'ENROLL_FINGERPRINT_SUCCESS' ||
+                data.type === 'ENROLL_FACE_SUCCESS' ||
+                data.type === 'ENROLL_FINGERPRINT_FAILED' ||
+                data.type === 'ENROLL_FACE_FAILED';
+
+            // Prefetch user details for enrollment events by memberProfile.id
+            if (isEnrollmentEvent && data.userId && data.gymId) {
+                try {
+                    // Add a small delay to ensure DB update completes
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    await utils.gym.members.getMemberById.fetch({
+                        gymId: data.gymId,
+                        memberId: data.userId
+                    });
+                } catch (error) {
+                    // Silently ignore - member might not exist
+                }
+            }
+            // Prefetch user details for non-enrollment events by userId
+            else if (data.userId && !isEnrollmentEvent) {
                 try {
                     await utils.user.getById.fetch({ userId: data.userId });
                 } catch (error) {
@@ -449,14 +507,14 @@ export function GlobalSocketNotifications() {
                 }
             }
 
-            // Prefetch user by biometric ID if fingerprintId exists (for attendance events)
+            // Prefetch user by biometric ID if fingerprintId exists (for attendance and unauthorized events)
             if (data.fingerprintId) {
                 try {
                     // Add a small delay to ensure DB update completes
                     await new Promise(resolve => setTimeout(resolve, 100));
-                    await utils.user.getByBiometricId.fetch({ biometricId: data.fingerprintId });
+                    await utils.memberProfile.getByBiometricId.fetch({ biometricId: data.fingerprintId });
                 } catch (error) {
-                    // Silently ignore - user might not exist yet (expected for new enrollments)
+                    // Silently ignore - user might not exist yet
                 }
             }
 
@@ -466,9 +524,13 @@ export function GlobalSocketNotifications() {
                 eventType: data.type,
                 userId: data.userId,
                 fingerprintId: data.fingerprintId,
+                gymId: data.gymId,
                 timestamp: typeof data.timestamp === 'string' ? new Date(data.timestamp).getTime() : (data.timestamp || Date.now()),
                 error: data.error,
-                metadata: data.status || (data.syncedCount !== undefined ? { syncedCount: data.syncedCount, failedCount: data.failedCount } : undefined),
+                metadata: {
+                    ...(data.status || (data.syncedCount !== undefined ? { syncedCount: data.syncedCount, failedCount: data.failedCount } : undefined)),
+                    biometricId: data.biometricId // Include biometricId for enrollment events
+                },
             };
 
             setNotifications((prev) => {
