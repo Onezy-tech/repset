@@ -5,6 +5,7 @@ import BiometricEnrollmentModal from "./modals/BiometricEnrollmentModal";
 import CreatePlanModal from "./modals/CreatePlanModal";
 import InviteMemberModal from "./modals/InviteMemberModal";
 import InviteStaffModal from "./modals/InviteStaffModal";
+import QueryMemberModal from "./modals/QueryMemberModal";
 import WhatsAppMessageModal from "./modals/WhatsAppMessageModal";
 
 interface QuickActionsModalProps {
@@ -23,6 +24,7 @@ export default function QuickActionsModal({
   const [showCreatePlan, setShowCreatePlan] = useState(false);
   const [showWhatsAppMessage, setShowWhatsAppMessage] = useState(false);
   const [showBiometricEnrollment, setShowBiometricEnrollment] = useState(false);
+  const [showQueryMember, setShowQueryMember] = useState(false);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
 
   // Handle keyboard navigation and body scroll
@@ -79,6 +81,14 @@ export default function QuickActionsModal({
       title: "Invite Member",
       description: "Send invitation with pre-filled plan details",
       color: "blue",
+      category: "Members",
+    },
+    {
+      id: "query-member",
+      icon: "ri-user-search-line",
+      title: "Add Query Member",
+      description: "Track members who came for inquiry",
+      color: "teal",
       category: "Members",
     },
     {
@@ -150,6 +160,9 @@ export default function QuickActionsModal({
   const handleActionClick = (actionId: string) => {
     if (actionId === "invite-member") {
       setShowInviteMember(true);
+      onClose(); // Close quick actions modal
+    } else if (actionId === "query-member") {
+      setShowQueryMember(true);
       onClose(); // Close quick actions modal
     } else if (actionId === "invite-staff") {
       setShowInviteStaff(true);
@@ -317,6 +330,12 @@ export default function QuickActionsModal({
         onClose={() => setShowInviteMember(false)}
       />
 
+      {/* Query Member Modal */}
+      <QueryMemberModal
+        isOpen={showQueryMember}
+        onClose={() => setShowQueryMember(false)}
+      />
+
       {/* Invite Staff Modal */}
       <InviteStaffModal
         isOpen={showInviteStaff}
@@ -462,11 +481,12 @@ export default function QuickActionsModal({
                     <div className="space-y-2">
                       {[
                         { key: "1", description: "Invite Member" },
-                        { key: "2", description: "Invite Staff" },
-                        { key: "3", description: "Create Plan" },
-                        { key: "4", description: "Fingerprint Enrollment" },
-                        { key: "5", description: "WhatsApp Message" },
-                        { key: "6", description: "Send Notification" },
+                        { key: "2", description: "Add Query Member" },
+                        { key: "3", description: "Invite Staff" },
+                        { key: "4", description: "Create Plan" },
+                        { key: "5", description: "Fingerprint Enrollment" },
+                        { key: "6", description: "WhatsApp Message" },
+                        { key: "7", description: "Send Notification" },
                       ].map((shortcut, index) => (
                         <div
                           key={index}
