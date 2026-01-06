@@ -52,6 +52,10 @@ interface ValidationErrors {
   discountAmount?: string;
 }
 
+interface ValidationWarnings {
+  discount?: string;
+}
+
 export default function InviteMemberModal({
   isOpen,
   onClose,
@@ -62,6 +66,7 @@ export default function InviteMemberModal({
   const [isSuccess, setIsSuccess] = useState(false);
   const [inviteLink, setInviteLink] = useState("");
   const [errors, setErrors] = useState<ValidationErrors>({});
+  const [warnings, setWarnings] = useState<ValidationWarnings>({});
   const [adminProfileId, setAdminProfileId] = useState<string>("");
   const [formData, setFormData] = useState<FormData>({
     name: "",
@@ -190,6 +195,7 @@ export default function InviteMemberModal({
 
   const validateForm = useCallback((): boolean => {
     const newErrors: ValidationErrors = {};
+    const newWarnings: ValidationWarnings = {};
 
     if (!formData.name.trim()) newErrors.name = "Name is required";
     if (!formData.email.trim()) {
@@ -234,7 +240,21 @@ export default function InviteMemberModal({
         "Fixed discount cannot be greater than or equal to the plan price";
     }
 
+    // Check for large discount warning (Requirement 15.2)
+    if (formData.applyDiscount && formData.paymentAmount > 0) {
+      const discountAmount = formData.discountType === "percentage"
+        ? (formData.paymentAmount * formData.discountAmount) / 100
+        : formData.discountAmount;
+
+      const discountPercentage = (discountAmount / formData.paymentAmount) * 100;
+
+      if (discountPercentage > 75) {
+        newWarnings.discount = `⚠️ Large discount detected: ${discountPercentage.toFixed(1)}% of plan price. Please verify this is intentional.`;
+      }
+    }
+
     setErrors(newErrors);
+    setWarnings(newWarnings);
     return Object.keys(newErrors).length === 0;
   }, [formData, existingMembers]);
 
@@ -725,16 +745,27 @@ export default function InviteMemberModal({
                             <i className="ri-discount-percent-line text-green-400"></i>
                             <h4 className="text-green-400 font-medium">Discount Summary</h4>
                           </div>
+
+                          {/* Warning for large discounts (Requirement 15.2) */}
+                          {warnings.discount && (
+                            <div className="mb-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                              <p className="text-yellow-400 text-sm flex items-start gap-2">
+                                <i className="ri-alert-line mt-0.5"></i>
+                                <span>{warnings.discount}</span>
+                              </p>
+                            </div>
+                          )}
+
                           <div className="space-y-2 text-sm">
                             <div className="flex justify-between">
                               <span className="text-gray-400">Original Price:</span>
-                              <span className="text-white">
+                              <span className="text-white font-semibold">
                                 ₹{formData.paymentAmount.toLocaleString()}
                               </span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-gray-400">Discount:</span>
-                              <span className="text-red-400">
+                              <span className="text-red-400 font-medium">
                                 -
                                 {formData.discountType === "percentage"
                                   ? `${formData.discountAmount}% (₹${(
@@ -743,10 +774,10 @@ export default function InviteMemberModal({
                                   : `₹${formData.discountAmount.toLocaleString()}`}
                               </span>
                             </div>
-                            <div className="border-t border-green-500/20 pt-2">
-                              <div className="flex justify-between">
+                            <div className="border-t border-green-500/20 pt-2 mt-2">
+                              <div className="flex justify-between items-center">
                                 <span className="text-green-400 font-medium">Final Amount:</span>
-                                <span className="text-green-400 font-bold text-lg">
+                                <span className="text-green-400 font-bold text-xl">
                                   ₹{calculateFinalAmount().toLocaleString()}
                                 </span>
                               </div>

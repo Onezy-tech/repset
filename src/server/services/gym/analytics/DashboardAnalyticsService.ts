@@ -22,6 +22,21 @@ export interface DashboardFinancials {
 }
 
 /**
+ * Monthly discount tracking metrics
+ * Requirement: 15.6
+ */
+export interface MonthlyDiscountMetrics {
+    month: string; // Format: YYYY-MM
+    totalDiscounts: number;
+    discountCount: number;
+    averageDiscount: number;
+    discountsByType: {
+        percentage: { count: number; amount: number };
+        fixed: { count: number; amount: number };
+    };
+}
+
+/**
  * DashboardAnalyticsService
  * 
  * Calculates comprehensive financial analytics for gym dashboards.
@@ -120,5 +135,95 @@ export class DashboardAnalyticsService {
             paymentCollectionRate,
             averageRevenuePerMember
         };
+    }
+
+    /**
+     * Tracks total discounts given per month for reporting
+     * 
+     * Requirement: 15.6
+     * 
+     * @param gymId - The gym ID to track discounts for
+     * @param startDate - Start date for tracking (optional, defaults to 6 months ago)
+     * @param endDate - End date for tracking (optional, defaults to now)
+     * @returns Monthly discount metrics
+     */
+    async getMonthlyDiscountMetrics(
+        gymId: string,
+        startDate?: Date,
+        endDate?: Date
+    ): Promise<MonthlyDiscountMetrics[]> {
+        // Default to last 6 months if not specified
+        const end = endDate || new Date();
+        const start = startDate || new Date(end.getFullYear(), end.getMonth() - 6, 1);
+
+        // Fetch all payments with discounts in the date range
+        const paymentsWithDiscounts = await this.prisma.payment.findMany({
+            where: {
+                gymId,
+                planScope: 'GYM',
+                status: 'CAPTURED',
+                discountAmount: { gt: 0 },
+                createdAt: {
+                    gte: start,
+                    lte: end
+                }
+            },
+            select: {
+                discountAmount: true,
+                discountType: true,
+                createdAt: true
+            }
+        });
+
+        // Group payments by month
+        const monthlyData = new Map<string, {
+            totalDiscounts: number;
+            discountCount: number;
+            percentageDiscounts: { count: number; amount: number };
+            fixedDiscounts: { count: number; amount: number };
+        }>();
+
+        for (const payment of paymentsWithDiscounts) {
+            const monthKey = `${payment.createdAt.getFullYear()}-${String(payment.createdAt.getMonth() + 1).padStart(2, '0')}`;
+
+            if (!monthlyData.has(monthKey)) {
+                monthlyData.set(monthKey, {
+                    totalDiscounts: 0,
+                    discountCount: 0,
+                    percentageDiscounts: { count: 0, amount: 0 },
+                    fixedDiscounts: { count: 0, amount: 0 }
+                });
+            }
+
+            const data = monthlyData.get(monthKey)!;
+            const discountAmount = payment.discountAmount || 0;
+
+            data.totalDiscounts += discountAmount;
+            data.discountCount += 1;
+
+            if (payment.discountType === 'PERCENTAGE') {
+                data.percentageDiscounts.count += 1;
+                data.percentageDiscounts.amount += discountAmount;
+            } else if (payment.discountType === 'FIXED_AMOUNT') {
+                data.fixedDiscounts.count += 1;
+                data.fixedDiscounts.amount += discountAmount;
+            }
+        }
+
+        // Convert to array and sort by month
+        const metrics: MonthlyDiscountMetrics[] = Array.from(monthlyData.entries())
+            .map(([month, data]) => ({
+                month,
+                totalDiscounts: data.totalDiscounts,
+                discountCount: data.discountCount,
+                averageDiscount: data.discountCount > 0 ? data.totalDiscounts / data.discountCount : 0,
+                discountsByType: {
+                    percentage: data.percentageDiscounts,
+                    fixed: data.fixedDiscounts
+                }
+            }))
+            .sort((a, b) => a.month.localeCompare(b.month));
+
+        return metrics;
     }
 }

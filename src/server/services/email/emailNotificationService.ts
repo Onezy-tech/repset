@@ -989,6 +989,94 @@ export class EmailNotificationService {
       return false;
     }
   }
+
+  /**
+   * Send plan change scheduled notification
+   * Requirement 11.3: Notify member of scheduled plan change
+   */
+  async sendPlanChangeScheduledNotification(data: {
+    userId: string;
+    memberName: string;
+    currentPlanName: string;
+    newPlanName: string;
+    effectiveDate: Date;
+    gymName: string;
+  }): Promise<boolean> {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: data.userId },
+      });
+
+      if (!user) {
+        console.error('User not found:', data.userId);
+        return false;
+      }
+
+      const { planChangeScheduledTemplate } = await import('@/lib/email-templates');
+
+      const template = planChangeScheduledTemplate({
+        memberName: data.memberName,
+        currentPlanName: data.currentPlanName,
+        newPlanName: data.newPlanName,
+        effectiveDate: data.effectiveDate.toISOString(),
+        gymName: data.gymName,
+      });
+
+      return await this.emailService.sendEmail({
+        to: user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send plan change scheduled notification:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Send plan change applied notification
+   * Requirement 11.4: Notify member when plan change is applied
+   */
+  async sendPlanChangeAppliedNotification(data: {
+    userId: string;
+    memberName: string;
+    oldPlanName: string;
+    newPlanName: string;
+    newPlanPrice: number;
+    gymName: string;
+  }): Promise<boolean> {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: data.userId },
+      });
+
+      if (!user) {
+        console.error('User not found:', data.userId);
+        return false;
+      }
+
+      const { planChangeAppliedTemplate } = await import('@/lib/email-templates');
+
+      const template = planChangeAppliedTemplate({
+        memberName: data.memberName,
+        oldPlanName: data.oldPlanName,
+        newPlanName: data.newPlanName,
+        newPlanPrice: data.newPlanPrice,
+        gymName: data.gymName,
+      });
+
+      return await this.emailService.sendEmail({
+        to: user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send plan change applied notification:', error);
+      return false;
+    }
+  }
 }
 
 // Singleton instance

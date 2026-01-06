@@ -3775,6 +3775,7 @@ export const GymSubscriptionScalarFieldEnum = {
   totalPaid: 'totalPaid',
   outstandingAmount: 'outstandingAmount',
   lastPaymentDate: 'lastPaymentDate',
+  scheduledPlanChange: 'scheduledPlanChange',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

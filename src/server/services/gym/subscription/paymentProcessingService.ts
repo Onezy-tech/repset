@@ -1,5 +1,5 @@
+import { AuditAction, DiscountType, PaymentStatus, PaymentType, PrismaClient } from "@/lib/prisma/generated/client";
 import { ServiceContext } from "@/server/types/serviceContext";
-import {  AuditAction, DiscountType, PaymentStatus, PaymentType, PrismaClient  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 
 export interface RecordPaymentInput {
@@ -183,15 +183,19 @@ export class PaymentProcessingService {
                         const totalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
                         const outstandingAmount = Math.max(0, subscription.plan.price - totalPaid);
 
-                        // Determine correct status
+                        // Determine correct status based on Requirements 5.2, 5.3, 5.7
                         let newStatus = subscription.status;
                         let newPeriodEnd = subscription.currentPeriodEnd;
 
                         if (outstandingAmount === 0 && subscription.status !== 'ACTIVE') {
+                            // Fully paid - activate subscription (Requirement 5.2)
                             newStatus = 'ACTIVE';
                             const baseDate = new Date();
                             newPeriodEnd = new Date(baseDate);
                             newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
+                        } else if (totalPaid > 0 && outstandingAmount > 0 && subscription.status === 'PENDING') {
+                            // Has partial payment - move from PENDING to INACTIVE (Requirement 5.3)
+                            newStatus = 'INACTIVE';
                         }
 
                         // Update subscription within the same transaction
@@ -208,7 +212,7 @@ export class PaymentProcessingService {
                             }
                         });
 
-                        }
+                    }
                 }
 
                 return createdPayment;
@@ -359,11 +363,14 @@ export class PaymentProcessingService {
             let newStatus = subscription.status;
 
             if (shouldActivate) {
-                // Fully paid - activate subscription
+                // Fully paid - activate subscription (Requirement 5.2)
                 newStatus = 'ACTIVE';
                 const baseDate = new Date(); // Start from today when activating
                 newPeriodEnd = new Date(baseDate);
                 newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
+            } else if (hasPartialPayment && subscription.status === 'PENDING') {
+                // Partially paid - move from PENDING to INACTIVE (Requirement 5.3)
+                newStatus = 'INACTIVE';
             } else if (hasPartialPayment && subscription.status === 'INACTIVE') {
                 // Partially paid - keep as INACTIVE but update totals
                 newStatus = 'INACTIVE';
@@ -692,12 +699,12 @@ export class PaymentProcessingService {
             const actualTotalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
             const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid);
 
-            // Determine correct status
+            // Determine correct status based on Requirements 5.2, 5.3, 5.7
             let newStatus = subscription.status;
             let newPeriodEnd = subscription.currentPeriodEnd;
 
             if (actualTotalPaid >= subscription.plan.price) {
-                // Fully paid - should be ACTIVE
+                // Fully paid - should be ACTIVE (Requirement 5.2)
                 if (subscription.status !== 'ACTIVE') {
                     newStatus = 'ACTIVE';
                     const baseDate = new Date();
@@ -705,11 +712,11 @@ export class PaymentProcessingService {
                     newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
                 }
             } else if (actualTotalPaid > 0) {
-                // Partially paid - should be INACTIVE
+                // Partially paid - should be INACTIVE (Requirement 5.3)
                 newStatus = 'INACTIVE';
             } else {
-                // No payments - should be INACTIVE
-                newStatus = 'INACTIVE';
+                // No payments - should be PENDING (Requirement 5.7)
+                newStatus = 'PENDING';
             }
 
             // Update subscription
@@ -821,8 +828,8 @@ export async function fixSubscriptionInconsistencies(
                 }
             });
 
-            } else {
-            }
+        } else {
+        }
     } catch (error) {
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`❌ Failed to fix subscription ${subscriptionId}:`, error);
     }

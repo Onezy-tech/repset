@@ -97,6 +97,12 @@ const getMemberRevenueSchema = z.object({
     memberProfileId: z.string().min(1, "Member profile ID is required"),
 });
 
+const getMonthlyDiscountMetricsSchema = z.object({
+    gymId: z.string().min(1, "Gym ID is required"),
+    startDate: z.date().optional(),
+    endDate: z.date().optional(),
+});
+
 const getRevenueTrendSchema = z.object({
     gymId: z.string().min(1, "Gym ID is required"),
     months: z.number().min(1).max(24).default(12),
@@ -621,6 +627,47 @@ export const financialAnalyticsRouter = router({
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "Failed to retrieve payment summary",
+                    cause: error
+                });
+            }
+        }),
+
+    /**
+     * Get monthly discount metrics for reporting
+     * Requirement: 15.6 - Track total discounts per month for reporting
+     */
+    getMonthlyDiscountMetrics: adminProcedure
+        .input(getMonthlyDiscountMetricsSchema)
+        .mutation(async ({ ctx, input }) => {
+            try {
+                // Verify gym access
+                await verifyGymAccess(ctx, input.gymId);
+
+                // Import DashboardAnalyticsService
+                const { DashboardAnalyticsService } = await import('@/server/services/gym/analytics/DashboardAnalyticsService');
+
+                // Create service instance
+                const analyticsService = new DashboardAnalyticsService(ctx.prisma);
+
+                // Get monthly discount metrics
+                const metrics = await analyticsService.getMonthlyDiscountMetrics(
+                    input.gymId,
+                    input.startDate,
+                    input.endDate
+                );
+
+                return {
+                    success: true,
+                    data: metrics,
+                    message: "Monthly discount metrics retrieved successfully"
+                };
+            } catch (error) {
+                if (error instanceof TRPCError) {
+                    throw error;
+                }
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: "Failed to retrieve monthly discount metrics",
                     cause: error
                 });
             }

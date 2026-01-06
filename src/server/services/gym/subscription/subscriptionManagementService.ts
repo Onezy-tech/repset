@@ -1,4 +1,4 @@
-import { AuditAction, PrismaClient, SubscriptionStatus } from "@/lib/prisma/generated/client";
+import { AuditAction, Prisma, PrismaClient, SubscriptionStatus } from "@/lib/prisma/generated/client";
 import { ServiceContext } from "@/server/types/serviceContext";
 import { TRPCError } from "@trpc/server";
 
@@ -21,6 +21,12 @@ export interface UpdateSubscriptionStatusInput {
 export interface ExtendSubscriptionInput {
     subscriptionId: string;
     extensionDays: number;
+    reason?: string;
+}
+
+export interface SchedulePlanChangeInput {
+    subscriptionId: string;
+    newPlanId: string;
     reason?: string;
 }
 
@@ -186,9 +192,14 @@ export class SubscriptionManagementService {
 
         // Handle status-specific updates
         switch (input.status) {
-            case 'INACTIVE':
+            case 'SUSPENDED':
                 updateData.suspendedAt = new Date();
                 updateData.suspensionReason = input.suspensionReason;
+                break;
+            case 'INACTIVE':
+                // INACTIVE means unpaid but not manually suspended
+                updateData.suspendedAt = null;
+                updateData.suspensionReason = null;
                 break;
             case 'CANCELLED':
                 updateData.cancelledAt = new Date();
@@ -286,6 +297,298 @@ export class SubscriptionManagementService {
                 currentPeriodEnd: updatedSubscription.currentPeriodEnd
             },
             reason: input.reason || `Extended by ${input.extensionDays} days`
+        });
+
+        return updatedSubscription;
+    }
+
+    /**
+     * Schedules a plan change to take effect at the next billing cycle
+     * Requirements: 11.1, 11.2, 11.3
+     */
+    async schedulePlanChange(input: SchedulePlanChangeInput) {
+        const subscription = await this.prisma.gymSubscription.findUnique({
+            where: { id: input.subscriptionId },
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        if (!subscription) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Subscription not found"
+            });
+        }
+
+        // Validate new plan exists and belongs to the same gym
+        const newPlan = await this.prisma.gymPlan.findUnique({
+            where: { id: input.newPlanId },
+            include: { gym: true }
+        });
+
+        if (!newPlan) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "New plan not found"
+            });
+        }
+
+        if (newPlan.gymId !== subscription.plan.gymId) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "New plan must belong to the same gym"
+            });
+        }
+
+        if (newPlan.id === subscription.planId) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "New plan cannot be the same as current plan"
+            });
+        }
+
+        const oldValue = {
+            planId: subscription.planId,
+            scheduledPlanChange: subscription.scheduledPlanChange
+        };
+
+        // Create scheduled plan change data
+        const scheduledChange = {
+            newPlanId: input.newPlanId,
+            newPlanName: newPlan.name,
+            newPlanPrice: newPlan.price,
+            currentPlanId: subscription.planId,
+            currentPlanName: subscription.plan.name,
+            currentPlanPrice: subscription.plan.price,
+            scheduledAt: new Date().toISOString(),
+            scheduledBy: this.userId,
+            reason: input.reason || 'Plan change requested',
+            effectiveDate: subscription.currentPeriodEnd?.toISOString() || new Date().toISOString()
+        };
+
+        // Update subscription with scheduled plan change
+        const updatedSubscription = await this.prisma.gymSubscription.update({
+            where: { id: input.subscriptionId },
+            data: {
+                scheduledPlanChange: scheduledChange,
+                lastStatusChange: new Date(),
+                statusChangedBy: this.userId
+            },
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        // Create audit log
+        await this.createAuditLog({
+            subscriptionId: subscription.id,
+            action: 'PLAN_CHANGE_SCHEDULED',
+            oldValue,
+            newValue: {
+                scheduledPlanChange: scheduledChange
+            },
+            reason: input.reason || `Plan change scheduled from ${subscription.plan.name} to ${newPlan.name}`
+        });
+
+        // Send notification to member (Requirement 11.3)
+        // This will be handled by the email notification service
+        try {
+            // Import and use email notification service
+            const { getEmailNotificationService } = await import('@/server/services/email/emailNotificationService');
+            const emailService = getEmailNotificationService();
+
+            await emailService.sendPlanChangeScheduledNotification({
+                userId: subscription.memberProfile.userId,
+                memberName: subscription.memberProfile.user.name || 'Member',
+                currentPlanName: subscription.plan.name,
+                newPlanName: newPlan.name,
+                effectiveDate: subscription.currentPeriodEnd || new Date(),
+                gymName: subscription.plan.gym.name
+            });
+        } catch (error) {
+            console.error('Failed to send plan change notification:', error);
+            // Don't fail the operation if notification fails
+        }
+
+        return updatedSubscription;
+    }
+
+    /**
+     * Applies scheduled plan changes for subscriptions that have reached their cycle end
+     * Requirements: 11.4, 11.5
+     */
+    async applyScheduledPlanChanges(gymId: string) {
+        const now = new Date();
+
+        // Find subscriptions with scheduled plan changes that have reached their cycle end
+        const subscriptionsWithScheduledChanges = await this.prisma.gymSubscription.findMany({
+            where: {
+                plan: { gymId },
+                scheduledPlanChange: { not: Prisma.JsonNull },
+                currentPeriodEnd: {
+                    lte: now
+                }
+            },
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        const results = [];
+
+        for (const subscription of subscriptionsWithScheduledChanges) {
+            try {
+                const scheduledChange = subscription.scheduledPlanChange as any;
+
+                if (!scheduledChange || !scheduledChange.newPlanId) {
+                    continue;
+                }
+
+                // Validate new plan still exists
+                const newPlan = await this.prisma.gymPlan.findUnique({
+                    where: { id: scheduledChange.newPlanId }
+                });
+
+                if (!newPlan) {
+                    console.error(`New plan ${scheduledChange.newPlanId} not found for subscription ${subscription.id}`);
+                    continue;
+                }
+
+                const oldValue = {
+                    planId: subscription.planId,
+                    scheduledPlanChange: subscription.scheduledPlanChange
+                };
+
+                // Calculate new period end based on new plan duration
+                const newPeriodEnd = new Date(subscription.currentPeriodEnd || now);
+                newPeriodEnd.setDate(newPeriodEnd.getDate() + newPlan.durationDays);
+
+                // Apply the plan change
+                const updatedSubscription = await this.prisma.gymSubscription.update({
+                    where: { id: subscription.id },
+                    data: {
+                        planId: scheduledChange.newPlanId,
+                        scheduledPlanChange: Prisma.JsonNull, // Clear the scheduled change
+                        currentPeriodEnd: newPeriodEnd,
+                        startDate: subscription.currentPeriodEnd || now, // New cycle starts
+                        status: 'PENDING', // Pending until payment for new plan
+                        lastStatusChange: new Date(),
+                        statusChangedBy: 'SYSTEM'
+                    },
+                    include: {
+                        plan: { include: { gym: true } },
+                        memberProfile: { include: { user: true } }
+                    }
+                });
+
+                // Create audit log
+                await this.createAuditLog({
+                    subscriptionId: subscription.id,
+                    action: 'PLAN_CHANGED',
+                    oldValue,
+                    newValue: {
+                        planId: scheduledChange.newPlanId,
+                        currentPeriodEnd: newPeriodEnd,
+                        status: 'PENDING'
+                    },
+                    reason: `Scheduled plan change applied: ${scheduledChange.reason || 'Plan change'}`
+                });
+
+                // Send notification about plan change applied
+                try {
+                    const { getEmailNotificationService } = await import('@/server/services/email/emailNotificationService');
+                    const emailService = getEmailNotificationService();
+
+                    await emailService.sendPlanChangeAppliedNotification({
+                        userId: updatedSubscription.memberProfile.userId,
+                        memberName: updatedSubscription.memberProfile.user.name || 'Member',
+                        oldPlanName: subscription.plan.name,
+                        newPlanName: newPlan.name,
+                        newPlanPrice: newPlan.price,
+                        gymName: updatedSubscription.plan.gym.name
+                    });
+                } catch (error) {
+                    console.error('Failed to send plan change applied notification:', error);
+                }
+
+                results.push({
+                    success: true,
+                    subscriptionId: subscription.id,
+                    oldPlanId: subscription.planId,
+                    newPlanId: scheduledChange.newPlanId
+                });
+            } catch (error) {
+                results.push({
+                    success: false,
+                    subscriptionId: subscription.id,
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                });
+            }
+        }
+
+        return {
+            processed: subscriptionsWithScheduledChanges.length,
+            results
+        };
+    }
+
+    /**
+     * Cancels a scheduled plan change
+     */
+    async cancelScheduledPlanChange(subscriptionId: string, reason?: string) {
+        const subscription = await this.prisma.gymSubscription.findUnique({
+            where: { id: subscriptionId },
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        if (!subscription) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Subscription not found"
+            });
+        }
+
+        if (!subscription.scheduledPlanChange) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "No scheduled plan change to cancel"
+            });
+        }
+
+        const oldValue = {
+            scheduledPlanChange: subscription.scheduledPlanChange
+        };
+
+        // Clear scheduled plan change
+        const updatedSubscription = await this.prisma.gymSubscription.update({
+            where: { id: subscriptionId },
+            data: {
+                scheduledPlanChange: Prisma.JsonNull,
+                lastStatusChange: new Date(),
+                statusChangedBy: this.userId
+            },
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        // Create audit log
+        await this.createAuditLog({
+            subscriptionId: subscription.id,
+            action: 'PLAN_CHANGE_CANCELLED',
+            oldValue,
+            newValue: {
+                scheduledPlanChange: null
+            },
+            reason: reason || 'Scheduled plan change cancelled'
         });
 
         return updatedSubscription;
@@ -442,7 +745,7 @@ export class SubscriptionManagementService {
     }
 
     /**
-     * Validates status transitions
+     * Validates status transitions according to Requirements 5.8-5.11
      */
     private validateStatusTransition(
         currentStatus: SubscriptionStatus,
@@ -450,13 +753,14 @@ export class SubscriptionManagementService {
     ): SubscriptionValidationResult {
         const errors: string[] = [];
 
-        // Define valid transitions
+        // Define valid transitions according to Requirements 5.8-5.11
         const validTransitions: Record<SubscriptionStatus, SubscriptionStatus[]> = {
             PENDING: ['ACTIVE', 'CANCELLED', 'EXPIRED'],
-            ACTIVE: ['INACTIVE', 'CANCELLED', 'EXPIRED'],
+            ACTIVE: ['INACTIVE', 'SUSPENDED', 'CANCELLED', 'EXPIRED'],
             INACTIVE: ['ACTIVE', 'CANCELLED', 'EXPIRED'],
-            CANCELLED: [], // Cannot transition from cancelled
-            EXPIRED: ['ACTIVE'] // Can reactivate expired subscriptions
+            SUSPENDED: ['ACTIVE', 'CANCELLED', 'EXPIRED'],
+            CANCELLED: [], // Cannot transition from cancelled (Requirement 5.11)
+            EXPIRED: ['ACTIVE'] // Can reactivate expired subscriptions (Requirement 5.10)
         };
 
         if (!validTransitions[currentStatus]?.includes(newStatus)) {

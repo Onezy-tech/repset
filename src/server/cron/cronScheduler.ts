@@ -30,6 +30,7 @@ import { runGymStatusSyncCron } from './gymStatusSyncCron';
 import { runInviteExpirationCron } from './inviteExpirationCron';
 import { runDailyMonitoringSummary, runMonitoringCron, runWeeklyMonitoringHealthCheck } from './monitoringCron';
 import { runPaymentReminderCron } from './paymentReminderCron';
+import { runPlanChangeCron } from './planChangeCron';
 import { runSubscriptionExpiryCron } from './subscriptionExpiryCron';
 import { runSubscriptionGymSyncCron } from './subscriptionGymSyncCron';
 import { runTrialExpiryCron } from './trialExpiryCron';
@@ -148,6 +149,13 @@ class CronScheduler {
                 handler: runPaymentReminderCron,
                 enabled: true,
                 description: 'Send payment reminders for upcoming billing cycles'
+            },
+            {
+                name: 'planChange',
+                schedule: '0 11 * * *', // Daily at 11:00 AM
+                handler: runPlanChangeCron,
+                enabled: true,
+                description: 'Apply scheduled plan changes at cycle end'
             },
             {
                 name: 'inviteExpiration',
@@ -380,6 +388,7 @@ class CronScheduler {
             trialExpiry: runTrialExpiryCron,
             subscriptionExpiry: runSubscriptionExpiryCron,
             paymentReminder: runPaymentReminderCron,
+            planChange: runPlanChangeCron,
             inviteExpiration: runInviteExpirationCron,
             gymStatusSync: runGymStatusSyncCron,
             subscriptionGymSync: runSubscriptionGymSyncCron,
@@ -418,6 +427,7 @@ class CronScheduler {
             { name: 'trialExpiry', schedule: '0 9 * * *', description: 'Daily at 9:00 AM - Trial expiry check' },
             { name: 'subscriptionExpiry', schedule: '0 10 * * *', description: 'Daily at 10:00 AM - Subscription expiry check' },
             { name: 'paymentReminder', schedule: '0 8 * * *', description: 'Daily at 8:00 AM - Payment reminders' },
+            { name: 'planChange', schedule: '0 11 * * *', description: 'Daily at 11:00 AM - Apply plan changes' },
             { name: 'inviteExpiration', schedule: '0 2 * * *', description: 'Daily at 2:00 AM - Invite expiration' },
             { name: 'gymStatusSync', schedule: '0 */2 * * *', description: 'Every 2 hours - Gym status sync' },
             { name: 'subscriptionGymSync', schedule: '15 */4 * * *', description: 'Every 4 hours - Subscription sync' },

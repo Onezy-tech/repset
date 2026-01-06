@@ -1011,3 +1011,139 @@ export const queryMemberTemplate = (data: {
     text: `Thank you for visiting ${data.gymName}, ${data.memberName}! ${data.gymAddress ? `Location: ${data.gymAddress}. ` : ''}${data.gymPhone ? `Phone: ${data.gymPhone}. ` : ''}${data.gymEmail ? `Email: ${data.gymEmail}. ` : ''}We look forward to helping you achieve your fitness goals!`,
   };
 };
+
+/**
+ * Plan change scheduled template
+ * Requirement 11.3: Notify member of scheduled plan change
+ */
+export const planChangeScheduledTemplate = (data: {
+  memberName: string;
+  currentPlanName: string;
+  newPlanName: string;
+  effectiveDate: string;
+  gymName: string;
+}): EmailTemplate => {
+  const effectiveDate = new Date(data.effectiveDate).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+
+  const html = getBaseTemplate(
+    `
+    <h2>Plan Change Scheduled</h2>
+    <p>Hi ${data.memberName},</p>
+    <p>Your plan change request has been scheduled successfully.</p>
+    
+    <div class="info-box">
+      <h3>Change Details</h3>
+      <p><strong>Current Plan:</strong> ${data.currentPlanName}</p>
+      <p><strong>New Plan:</strong> ${data.newPlanName}</p>
+      <p><strong>Effective Date:</strong> ${effectiveDate}</p>
+      <p><strong>Gym:</strong> ${data.gymName}</p>
+    </div>
+    
+    <p>Your plan will automatically change to <strong>${data.newPlanName}</strong> on ${effectiveDate} when your current billing cycle ends.</p>
+    
+    <p>You will be charged the new plan price at the start of the next billing cycle.</p>
+    
+    <p>If you have any questions or need to modify this change, please contact your gym administrator.</p>
+    
+    <p>Thank you for being a valued member!</p>
+  `,
+    'Plan Change Scheduled'
+  );
+
+  const text = `
+Plan Change Scheduled
+
+Hi ${data.memberName},
+
+Your plan change request has been scheduled successfully.
+
+Change Details:
+- Current Plan: ${data.currentPlanName}
+- New Plan: ${data.newPlanName}
+- Effective Date: ${effectiveDate}
+- Gym: ${data.gymName}
+
+Your plan will automatically change to ${data.newPlanName} on ${effectiveDate} when your current billing cycle ends.
+
+You will be charged the new plan price at the start of the next billing cycle.
+
+If you have any questions or need to modify this change, please contact your gym administrator.
+
+Thank you for being a valued member!
+  `.trim();
+
+  return {
+    subject: `Plan Change Scheduled - ${data.gymName}`,
+    html,
+    text,
+  };
+};
+
+/**
+ * Plan change applied template
+ * Requirement 11.4: Notify member when plan change is applied
+ */
+export const planChangeAppliedTemplate = (data: {
+  memberName: string;
+  oldPlanName: string;
+  newPlanName: string;
+  newPlanPrice: number;
+  gymName: string;
+}): EmailTemplate => {
+  const html = getBaseTemplate(
+    `
+    <h2>Plan Change Applied</h2>
+    <p>Hi ${data.memberName},</p>
+    <p>Your scheduled plan change has been successfully applied!</p>
+    
+    <div class="info-box">
+      <h3>Change Summary</h3>
+      <p><strong>Previous Plan:</strong> ${data.oldPlanName}</p>
+      <p><strong>New Plan:</strong> ${data.newPlanName}</p>
+      <p><strong>New Plan Price:</strong> ₹${data.newPlanPrice.toFixed(2)}</p>
+      <p><strong>Gym:</strong> ${data.gymName}</p>
+    </div>
+    
+    <p>Your subscription is now on the <strong>${data.newPlanName}</strong> plan.</p>
+    
+    <p>A payment of <strong>₹${data.newPlanPrice.toFixed(2)}</strong> is required to activate your new plan. Please complete the payment to continue enjoying your membership.</p>
+    
+    <p>If you have any questions, please contact your gym administrator.</p>
+    
+    <p>Thank you for your continued membership!</p>
+  `,
+    'Plan Change Applied'
+  );
+
+  const text = `
+Plan Change Applied
+
+Hi ${data.memberName},
+
+Your scheduled plan change has been successfully applied!
+
+Change Summary:
+- Previous Plan: ${data.oldPlanName}
+- New Plan: ${data.newPlanName}
+- New Plan Price: ₹${data.newPlanPrice.toFixed(2)}
+- Gym: ${data.gymName}
+
+Your subscription is now on the ${data.newPlanName} plan.
+
+A payment of ₹${data.newPlanPrice.toFixed(2)} is required to activate your new plan. Please complete the payment to continue enjoying your membership.
+
+If you have any questions, please contact your gym administrator.
+
+Thank you for your continued membership!
+  `.trim();
+
+  return {
+    subject: `Plan Change Applied - ${data.gymName}`,
+    html,
+    text,
+  };
+};

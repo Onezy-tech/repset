@@ -293,7 +293,7 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
                 memberProfileId: memberProfile.id,
                 startDate,
                 currentPeriodEnd,
-                status: "INACTIVE", // Will activate after payment
+                status: "PENDING", // Will activate after payment (Requirement 5.7)
                 autoRenewal: false,
                 gracePeriodDays: 0,
                 outstandingAmount: plan.price,

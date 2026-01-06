@@ -532,6 +532,7 @@ model GymSubscription {
   totalPaid              Float                  @default(0)
   outstandingAmount      Float                  @default(0)
   lastPaymentDate        DateTime?
+  scheduledPlanChange    Json?
   createdAt              DateTime               @default(now())
   updatedAt              DateTime               @updatedAt
   memberProfile          MemberProfile          @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
@@ -1001,6 +1002,7 @@ enum SubscriptionStatus {
   PENDING
   ACTIVE
   INACTIVE
+  SUSPENDED
   CANCELLED
   EXPIRED
 }
@@ -1114,6 +1116,9 @@ enum AuditAction {
   GYM_STATUS_SYNC
   UPGRADED
   DOWNGRADED
+  PLAN_CHANGE_SCHEDULED
+  PLAN_CHANGED
+  PLAN_CHANGE_CANCELLED
 }
 
 enum SimpleSupportStatus {

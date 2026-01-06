@@ -141,7 +141,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test no reminders sent for fully paid subscriptions
   - _Requirements: 7.4, 7.5_
 
-- [ ] 10. Implement simple plan change scheduling
+- [x] 10. Implement simple plan change scheduling
   - Create scheduledPlanChange field in GymSubscription
   - Implement schedulePlanChange() method
   - Apply plan changes at cycle end
@@ -154,7 +154,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test member notified of change
   - _Requirements: 11.1, 11.2, 11.3_
 
-- [ ] 11. Update subscription status management
+- [x] 11. Update subscription status management
   - Implement proper status enum with PENDING state
   - Update status transitions to include PENDING
   - Update status determination logic
@@ -165,7 +165,7 @@ This implementation plan transforms the gym financial system from having three c
   - **Property 11: Subscription Status Based on Outstanding**
   - **Validates: Requirements 5.2, 5.3, 5.7**
 
-- [ ] 12. Implement simple discount management
+- [x] 12. Implement simple discount management
   - Update discount validation to show warning at 75%
   - Remove approval workflow requirements
   - Track total discounts per month for reporting

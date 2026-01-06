@@ -280,9 +280,30 @@ export default function MemberTableRow({
                                         <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
                                             <div className="text-center">
                                                 <div className="font-medium">Outstanding Amount</div>
-                                                <div className="text-gray-300 mt-1">
-                                                    Plan: {safeFormatCurrency(member.originalPlanPrice || member.plan?.price)}
-                                                </div>
+                                                {(() => {
+                                                    const discountInfo = safeGetDiscountInfo(member);
+                                                    if (discountInfo.hasDiscount && discountInfo.originalPrice > 0) {
+                                                        return (
+                                                            <>
+                                                                <div className="text-gray-400 mt-1 line-through">
+                                                                    Original: {safeFormatCurrency(discountInfo.originalPrice)}
+                                                                </div>
+                                                                <div className="text-green-400">
+                                                                    Discounted: {safeFormatCurrency(member.plan?.price)}
+                                                                </div>
+                                                                <div className="text-yellow-400 text-xs">
+                                                                    Saved: {safeFormatCurrency(discountInfo.discountAmount)}
+                                                                </div>
+                                                            </>
+                                                        );
+                                                    } else {
+                                                        return (
+                                                            <div className="text-gray-300 mt-1">
+                                                                Plan: {safeFormatCurrency(member.originalPlanPrice || member.plan?.price)}
+                                                            </div>
+                                                        );
+                                                    }
+                                                })()}
                                                 <div className="text-gray-300">
                                                     Paid: {safeFormatCurrency(member.totalPaid)}
                                                 </div>

@@ -163,46 +163,8 @@ export default function SubscriptionManagementModal({
       onSuccess();
       setMode('view');
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(error.message || 'Failed to cancel subscription');
-    }
-  });
-
-  const recalculateSubscriptionMutation = api.gym.subscriptionManagement.recalculateSubscriptionTotals.useMutation({
-    onSuccess: () => {
-      toast.success('Subscription totals recalculated successfully');
-      refetchSubscriptions();
-      refetchHistory();
-      onSuccess();
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to recalculate subscription totals');
-    }
-  });
-
-  const updateOutstandingMutation = api.gym.subscriptionManagement.updateOutstandingAmount.useMutation({
-    onSuccess: () => {
-      toast.success('Outstanding amount updated successfully');
-      refetchSubscriptions();
-      refetchHistory();
-      onSuccess();
-      setMode('view');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to update outstanding amount');
-    }
-  });
-
-  const upgradeSubscriptionMutation = api.gym.subscriptionManagement.upgradeSubscription.useMutation({
-    onSuccess: () => {
-      toast.success('Subscription plan updated successfully');
-      refetchSubscriptions();
-      refetchHistory();
-      onSuccess();
-      setMode('view');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to upgrade subscription');
     }
   });
 
