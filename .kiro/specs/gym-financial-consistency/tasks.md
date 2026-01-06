@@ -118,7 +118,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test no totalPaid or outstandingAmount fields set
   - _Requirements: 5.7, 10.3_
 
-- [ ] 8. Implement automatic subscription status updates
+- [x] 8. Implement automatic subscription status updates
   - Create scheduled job to check for expired subscriptions
   - Update status to EXPIRED when currentPeriodEnd is past
   - Send notifications to members

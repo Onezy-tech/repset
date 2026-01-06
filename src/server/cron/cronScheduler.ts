@@ -29,6 +29,7 @@ import { runCleanupMaintenanceCron } from './cleanupMaintenanceCron';
 import { runGymStatusSyncCron } from './gymStatusSyncCron';
 import { runInviteExpirationCron } from './inviteExpirationCron';
 import { runDailyMonitoringSummary, runMonitoringCron, runWeeklyMonitoringHealthCheck } from './monitoringCron';
+import { runSubscriptionExpiryCron } from './subscriptionExpiryCron';
 import { runSubscriptionGymSyncCron } from './subscriptionGymSyncCron';
 import { runTrialExpiryCron } from './trialExpiryCron';
 
@@ -132,6 +133,13 @@ class CronScheduler {
                 handler: runTrialExpiryCron,
                 enabled: true,
                 description: 'Check and process trial expirations'
+            },
+            {
+                name: 'subscriptionExpiry',
+                schedule: '0 10 * * *', // Daily at 10:00 AM
+                handler: runSubscriptionExpiryCron,
+                enabled: true,
+                description: 'Check and process subscription expirations'
             },
             {
                 name: 'inviteExpiration',
@@ -362,6 +370,7 @@ class CronScheduler {
         // Map job names to their handlers
         const jobHandlers: Record<string, () => Promise<void>> = {
             trialExpiry: runTrialExpiryCron,
+            subscriptionExpiry: runSubscriptionExpiryCron,
             inviteExpiration: runInviteExpirationCron,
             gymStatusSync: runGymStatusSyncCron,
             subscriptionGymSync: runSubscriptionGymSyncCron,
@@ -398,6 +407,7 @@ class CronScheduler {
 
         const jobConfigs = [
             { name: 'trialExpiry', schedule: '0 9 * * *', description: 'Daily at 9:00 AM - Trial expiry check' },
+            { name: 'subscriptionExpiry', schedule: '0 10 * * *', description: 'Daily at 10:00 AM - Subscription expiry check' },
             { name: 'inviteExpiration', schedule: '0 2 * * *', description: 'Daily at 2:00 AM - Invite expiration' },
             { name: 'gymStatusSync', schedule: '0 */2 * * *', description: 'Every 2 hours - Gym status sync' },
             { name: 'subscriptionGymSync', schedule: '15 */4 * * *', description: 'Every 4 hours - Subscription sync' },
