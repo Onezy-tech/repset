@@ -65,6 +65,7 @@ export type Timeline = (typeof Timeline)[keyof typeof Timeline]
 
 
 export const SubscriptionStatus = {
+  PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
   CANCELLED: 'CANCELLED',

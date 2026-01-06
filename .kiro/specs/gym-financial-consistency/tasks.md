@@ -98,14 +98,14 @@ This implementation plan transforms the gym financial system from having three c
   - Test discount calculation and validation
   - _Requirements: 9.1, 9.2, 9.6_
 
-- [ ] 6. Checkpoint - Ensure all tests pass
+- [x] 6. Checkpoint - Ensure all tests pass
   - Run all unit tests
   - Run all property tests
   - Run all integration tests
   - Verify no regressions in existing functionality
   - Ask the user if questions arise
 
-- [ ] 7. Update subscriptionManagementService
+- [x] 7. Update subscriptionManagementService
   - Remove updateOutstandingAmount() method
   - Remove recalculateSubscriptionTotals() method
   - Remove upgradeSubscription() method (plan changes at cycle end)

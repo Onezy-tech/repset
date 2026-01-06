@@ -1,6 +1,6 @@
+import { SubscriptionStatus } from "@/lib/prisma/generated/client";
 import { adminProcedure, gymProcedure, router } from "@/server/api/trpc";
 import { createSubscriptionManagementService } from "@/server/services/gym/subscription/subscriptionManagementService";
-import {  SubscriptionStatus  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
@@ -556,123 +556,6 @@ export const subscriptionManagementRouter = router({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to process expired subscriptions",
-          cause: error
-        });
-      }
-    }),
-
-  /**
-   * Manually update outstanding amount for a subscription
-   * Admin only - allows manual override of outstanding amount with audit logging
-   */
-  updateOutstandingAmount: adminProcedure
-    .input(z.object({
-      gymId: z.string().min(1, "Gym ID is required"),
-      subscriptionId: z.string().min(1, "Subscription ID is required"),
-      outstandingAmount: z.number().min(0, "Outstanding amount cannot be negative"),
-      reason: z.string().optional(),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      try {
-        const service = createSubscriptionManagementService(createServiceContext(ctx));
-
-        // Verify admin has access to this subscription
-        await verifyAdminSubscriptionAccess(ctx, input.subscriptionId);
-
-        const updatedSubscription = await service.updateOutstandingAmount(
-          input.subscriptionId,
-          input.outstandingAmount,
-          input.reason
-        );
-
-        return {
-          success: true,
-          data: updatedSubscription,
-          message: "Outstanding amount updated successfully"
-        };
-      } catch (error) {
-        if (error instanceof TRPCError) {
-          throw error;
-        }
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to update outstanding amount",
-          cause: error
-        });
-      }
-    }),
-
-  /**
-   * Recalculate subscription totals based on actual payments
-   * Admin only - fixes inconsistencies between payments and subscription totals
-   */
-  recalculateSubscriptionTotals: adminProcedure
-    .input(z.object({
-      gymId: z.string().min(1, "Gym ID is required"),
-      subscriptionId: z.string().min(1, "Subscription ID is required"),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      try {
-        const service = createSubscriptionManagementService(createServiceContext(ctx));
-
-        // Verify admin has access to this subscription
-        await verifyAdminSubscriptionAccess(ctx, input.subscriptionId);
-
-        const updatedSubscription = await service.recalculateSubscriptionTotals(input.subscriptionId);
-
-        return {
-          success: true,
-          data: updatedSubscription,
-          message: "Subscription totals recalculated successfully"
-        };
-      } catch (error) {
-        if (error instanceof TRPCError) {
-          throw error;
-        }
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to recalculate subscription totals",
-          cause: error
-        });
-      }
-    }),
-
-  /**
-   * Upgrade/downgrade subscription to a different plan
-   * Admin only - automatically calculates price differences and adjusts amounts
-   */
-  upgradeSubscription: adminProcedure
-    .input(z.object({
-      gymId: z.string().min(1, "Gym ID is required"),
-      subscriptionId: z.string().min(1, "Subscription ID is required"),
-      newPlanId: z.string().min(1, "New plan ID is required"),
-      reason: z.string().optional(),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      try {
-        const service = createSubscriptionManagementService(createServiceContext(ctx));
-
-        // Verify admin has access to this subscription
-        await verifyAdminSubscriptionAccess(ctx, input.subscriptionId);
-
-        const upgradedSubscription = await service.upgradeSubscription(
-          input.subscriptionId,
-          input.newPlanId,
-          input.reason
-        );
-
-        return {
-          success: true,
-          data: upgradedSubscription,
-          message: "Subscription plan updated successfully"
-        };
-      } catch (error) {
-        if (error instanceof TRPCError) {
-          throw error;
-        }
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to upgrade subscription",
           cause: error
         });
       }

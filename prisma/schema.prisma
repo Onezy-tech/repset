@@ -998,6 +998,7 @@ enum Timeline {
 }
 
 enum SubscriptionStatus {
+  PENDING
   ACTIVE
   INACTIVE
   CANCELLED
