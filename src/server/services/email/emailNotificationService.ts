@@ -936,6 +936,59 @@ export class EmailNotificationService {
       return false;
     }
   }
+
+  // Send payment reminder for upcoming billing cycle end
+  async sendPaymentReminder(subscriptionId: string): Promise<boolean> {
+    try {
+      const subscription = await prisma.gymSubscription.findUnique({
+        where: { id: subscriptionId },
+        include: {
+          memberProfile: {
+            include: {
+              user: true,
+            },
+          },
+          plan: {
+            include: {
+              gym: true,
+            },
+          },
+        },
+      });
+
+      if (!subscription || !subscription.memberProfile?.user || !subscription.currentPeriodEnd) {
+        process.env.NODE_ENV === "development" && console.error('Subscription or user not found:', subscriptionId);
+        return false;
+      }
+
+      const daysRemaining = Math.ceil(
+        (subscription.currentPeriodEnd.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
+      );
+
+      const { paymentReminderTemplate } = require('@/lib/email-templates');
+
+      const template = paymentReminderTemplate({
+        userName: subscription.memberProfile.user.name || 'Member',
+        planName: subscription.plan.name,
+        gymName: subscription.plan.gym.name,
+        cycleEndDate: subscription.currentPeriodEnd.toISOString(),
+        amount: subscription.plan.price,
+        currency: 'INR', // Default currency, could be made configurable
+        paymentUrl: `${process.env.NEXTAUTH_URL}/${subscription.plan.gymId}/member/billing`,
+        daysRemaining,
+      });
+
+      return await this.emailService.sendEmail({
+        to: subscription.memberProfile.user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      process.env.NODE_ENV === "development" && console.error('Failed to send payment reminder:', error);
+      return false;
+    }
+  }
 }
 
 // Singleton instance

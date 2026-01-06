@@ -569,6 +569,51 @@ export const memberInviteReminderTemplate = (data: {
   };
 };
 
+// Payment reminder template
+export const paymentReminderTemplate = (data: {
+  userName: string;
+  planName: string;
+  gymName?: string;
+  cycleEndDate: string;
+  amount: number;
+  currency: string;
+  paymentUrl: string;
+  daysRemaining: number;
+}): EmailTemplate => {
+  const content = `
+    <h2>Payment Reminder 💳</h2>
+    <p>Hi ${data.userName},</p>
+    <p>Your subscription billing cycle is ending soon and payment is required to continue your membership.</p>
+    
+    <div class="warning-box">
+        <h4>Payment Details</h4>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        ${data.gymName ? `<p><strong>Gym:</strong> ${data.gymName}</p>` : ""}
+        <p><strong>Amount Due:</strong> ${data.currency} ${data.amount.toFixed(2)}</p>
+        <p><strong>Cycle Ends:</strong> ${new Date(
+    data.cycleEndDate
+  ).toLocaleDateString()}</p>
+        <p><strong>Days Remaining:</strong> ${data.daysRemaining}</p>
+    </div>
+    
+    <p>To avoid service interruption, please make your payment before the cycle end date. If payment is not received by the cycle end, your subscription will be marked as expired.</p>
+    
+    <p style="text-align: center;">
+        <a href="${data.paymentUrl}" class="button">Make Payment</a>
+    </p>
+    
+    <p>Thank you for being part of the RepSet community!</p>
+  `;
+
+  return {
+    subject: `Payment Due in ${data.daysRemaining} days - ${data.planName}`,
+    html: getBaseTemplate(content, "Payment Reminder"),
+    text: `Payment reminder: Your ${data.planName} subscription${data.gymName ? ` for ${data.gymName}` : ""
+      } requires payment of ${data.currency} ${data.amount.toFixed(2)} by ${new Date(data.cycleEndDate).toLocaleDateString()} (${data.daysRemaining
+      } days). Pay at: ${data.paymentUrl}`,
+  };
+};
+
 // Subscription expiry reminder template
 export const subscriptionExpiryReminderTemplate = (data: {
   userName: string;

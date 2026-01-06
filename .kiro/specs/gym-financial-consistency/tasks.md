@@ -130,7 +130,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test ACTIVE subscriptions within period are not changed
   - _Requirements: 6.2, 6.3_
 
-- [ ] 9. Implement simple billing cycle management
+- [x] 9. Implement simple billing cycle management
   - Add payment reminder notifications 7 days before cycle end
   - Add payment reminder notifications 3 days before cycle end
   - Update subscription to EXPIRED when payment not received by cycle end
