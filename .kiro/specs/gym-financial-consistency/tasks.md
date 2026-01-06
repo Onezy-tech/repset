@@ -38,7 +38,7 @@ This implementation plan transforms the gym financial system from having three c
   - **Property 9: Final Amount Calculation**
   - **Validates: Requirements 2.5, 3.1, 3.2, 3.3, 3.4**
 
-- [ ] 2. Update getMembers service to use FinancialCalculationService
+- [x] 2. Update getMembers service to use FinancialCalculationService
   - Remove complex financial calculation logic (lines 150-250)
   - Replace with call to FinancialCalculationService
   - Remove fallback to stored totalPaid and outstandingAmount
