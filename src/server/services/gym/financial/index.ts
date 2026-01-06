@@ -17,3 +17,7 @@ export {
     type ReconciliationReport
 } from './ReconciliationService';
 
+export {
+    AuditTrailService
+} from './AuditTrailService';
+

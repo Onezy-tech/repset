@@ -1,6 +1,7 @@
-import { AuditAction, Prisma, PrismaClient, SubscriptionStatus } from "@/lib/prisma/generated/client";
+import { Prisma, PrismaClient, SubscriptionStatus } from "@/lib/prisma/generated/client";
 import { ServiceContext } from "@/server/types/serviceContext";
 import { TRPCError } from "@trpc/server";
+import { AuditTrailService } from "../financial/AuditTrailService";
 
 export interface CreateSubscriptionInput {
     memberProfileId: string;
@@ -47,10 +48,14 @@ export interface SubscriptionValidationResult {
 }
 
 export class SubscriptionManagementService {
+    private auditTrailService: AuditTrailService;
+
     constructor(
         private prisma: PrismaClient,
         private userId: string
-    ) { }
+    ) {
+        this.auditTrailService = new AuditTrailService(prisma, userId);
+    }
 
     /**
      * Creates a new subscription for a member
@@ -128,17 +133,21 @@ export class SubscriptionManagementService {
             }
         });
 
-        // Create audit log
-        await this.createAuditLog({
-            subscriptionId: subscription.id,
-            action: 'CREATED',
-            newValue: {
-                planId: subscription.planId,
-                status: subscription.status,
-                startDate: subscription.startDate,
-                currentPeriodEnd: subscription.currentPeriodEnd
-            },
-            reason: 'Subscription created'
+        // Create audit log for subscription creation
+        await this.prisma.subscriptionAuditLog.create({
+            data: {
+                subscriptionId: subscription.id,
+                action: 'CREATED',
+                oldValue: undefined,
+                newValue: {
+                    planId: subscription.planId,
+                    status: subscription.status,
+                    startDate: subscription.startDate.toISOString(),
+                    currentPeriodEnd: subscription.currentPeriodEnd?.toISOString()
+                },
+                reason: 'Subscription created',
+                performedBy: this.userId
+            }
         });
 
         return subscription;
@@ -224,18 +233,29 @@ export class SubscriptionManagementService {
             }
         });
 
-        // Create audit log
-        await this.createAuditLog({
+        // Create audit log for subscription status change (Requirement 8.3)
+        await this.auditTrailService.logSubscriptionStatusChange({
             subscriptionId: subscription.id,
-            action: 'STATUS_CHANGED',
-            oldValue,
-            newValue: {
-                status: updatedSubscription.status,
-                suspendedAt: updatedSubscription.suspendedAt,
-                cancelledAt: updatedSubscription.cancelledAt
-            },
+            oldStatus: subscription.status,
+            newStatus: updatedSubscription.status,
             reason: input.reason || `Status changed to ${input.status}`
         });
+
+        // Log suspension if applicable
+        if (input.status === 'SUSPENDED') {
+            await this.auditTrailService.logSubscriptionSuspension({
+                subscriptionId: subscription.id,
+                reason: input.suspensionReason || input.reason
+            });
+        }
+
+        // Log cancellation if applicable
+        if (input.status === 'CANCELLED') {
+            await this.auditTrailService.logSubscriptionCancellation({
+                subscriptionId: subscription.id,
+                reason: input.cancellationReason || input.reason
+            });
+        }
 
         return updatedSubscription;
     }
@@ -288,14 +308,12 @@ export class SubscriptionManagementService {
             }
         });
 
-        // Create audit log
-        await this.createAuditLog({
+        // Create audit log for subscription extension (Requirement 13.5)
+        await this.auditTrailService.logSubscriptionExtension({
             subscriptionId: subscription.id,
-            action: 'EXTENDED',
-            oldValue,
-            newValue: {
-                currentPeriodEnd: updatedSubscription.currentPeriodEnd
-            },
+            extensionDays: input.extensionDays,
+            oldEndDate: subscription.currentPeriodEnd || new Date(),
+            newEndDate,
             reason: input.reason || `Extended by ${input.extensionDays} days`
         });
 
@@ -382,15 +400,18 @@ export class SubscriptionManagementService {
             }
         });
 
-        // Create audit log
-        await this.createAuditLog({
-            subscriptionId: subscription.id,
-            action: 'PLAN_CHANGE_SCHEDULED',
-            oldValue,
-            newValue: {
-                scheduledPlanChange: scheduledChange
-            },
-            reason: input.reason || `Plan change scheduled from ${subscription.plan.name} to ${newPlan.name}`
+        // Create audit log for plan change scheduling
+        await this.prisma.subscriptionAuditLog.create({
+            data: {
+                subscriptionId: subscription.id,
+                action: 'PLAN_CHANGE_SCHEDULED',
+                oldValue,
+                newValue: {
+                    scheduledPlanChange: scheduledChange
+                },
+                reason: input.reason || `Plan change scheduled from ${subscription.plan.name} to ${newPlan.name}`,
+                performedBy: this.userId
+            }
         });
 
         // Send notification to member (Requirement 11.3)
@@ -485,17 +506,20 @@ export class SubscriptionManagementService {
                     }
                 });
 
-                // Create audit log
-                await this.createAuditLog({
-                    subscriptionId: subscription.id,
-                    action: 'PLAN_CHANGED',
-                    oldValue,
-                    newValue: {
-                        planId: scheduledChange.newPlanId,
-                        currentPeriodEnd: newPeriodEnd,
-                        status: 'PENDING'
-                    },
-                    reason: `Scheduled plan change applied: ${scheduledChange.reason || 'Plan change'}`
+                // Create audit log for plan change
+                await this.prisma.subscriptionAuditLog.create({
+                    data: {
+                        subscriptionId: subscription.id,
+                        action: 'PLAN_CHANGED',
+                        oldValue,
+                        newValue: {
+                            planId: scheduledChange.newPlanId,
+                            currentPeriodEnd: newPeriodEnd.toISOString(),
+                            status: 'PENDING'
+                        },
+                        reason: `Scheduled plan change applied: ${scheduledChange.reason || 'Plan change'}`,
+                        performedBy: this.userId
+                    }
                 });
 
                 // Send notification about plan change applied
@@ -580,15 +604,18 @@ export class SubscriptionManagementService {
             }
         });
 
-        // Create audit log
-        await this.createAuditLog({
-            subscriptionId: subscription.id,
-            action: 'PLAN_CHANGE_CANCELLED',
-            oldValue,
-            newValue: {
-                scheduledPlanChange: null
-            },
-            reason: reason || 'Scheduled plan change cancelled'
+        // Create audit log for plan change cancellation
+        await this.prisma.subscriptionAuditLog.create({
+            data: {
+                subscriptionId: subscription.id,
+                action: 'CANCELLED',
+                oldValue,
+                newValue: {
+                    scheduledPlanChange: null
+                },
+                reason: reason || 'Scheduled plan change cancelled',
+                performedBy: this.userId
+            }
         });
 
         return updatedSubscription;
@@ -774,33 +801,6 @@ export class SubscriptionManagementService {
     }
 
     /**
-     * Creates an audit log entry
-     */
-    private async createAuditLog({
-        subscriptionId,
-        action,
-        oldValue,
-        newValue,
-        reason
-    }: {
-        subscriptionId: string;
-        action: AuditAction;
-        oldValue?: any;
-        newValue?: any;
-        reason?: string;
-    }) {
-        await this.prisma.subscriptionAuditLog.create({
-            data: {
-                subscriptionId,
-                action,
-                oldValue: oldValue ? JSON.stringify(oldValue) : undefined,
-                newValue: newValue ? JSON.stringify(newValue) : undefined,
-                reason,
-                performedBy: this.userId
-            }
-        });
-    }
-
     /**
      * Processes expired subscriptions (for scheduled tasks)
      */

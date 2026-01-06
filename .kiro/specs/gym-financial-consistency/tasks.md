@@ -177,7 +177,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test discount still allowed with warning
   - _Requirements: 15.2_
 
-- [ ] 13. Implement audit trail for financial operations
+- [x] 13. Implement audit trail for financial operations
   - Create audit log entry for every payment creation
   - Create audit log entry for every payment status change
   - Create audit log entry for every subscription status change

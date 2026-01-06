@@ -4,7 +4,7 @@ import { DiscountType, Gender, PaymentType } from "@/lib/prisma/generated/client
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
 import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 import { GymRole } from "@/types/types";
-import { FinancialCalculationService } from "../../financial";
+import { AuditTrailService, FinancialCalculationService } from "../../financial";
 import { createPaymentProcessingService, DiscountInput } from "../../subscription";
 
 /**
@@ -525,6 +525,22 @@ export async function createMemberInvite(
 
   if (shouldPrePopulate) {
     // Pre-population flow: Create all records in a transaction
+    // Calculate discount and final amount before transaction for audit logging
+    let discountAmount = 0;
+    let finalAmount = paymentDetails?.amount || 0;
+
+    if (paymentDetails?.discount) {
+      const financialService = new FinancialCalculationService();
+      discountAmount = financialService.calculateDiscountAmount(
+        paymentDetails.amount,
+        paymentDetails.discount
+      );
+      finalAmount = financialService.calculateFinalAmount(
+        paymentDetails.amount,
+        discountAmount
+      );
+    }
+
     try {
       memberInvite = await ctx.prisma.$transaction(async (tx) => {
         try {
@@ -629,15 +645,7 @@ export async function createMemberInvite(
             console.warn(`Payment warnings: ${validation.warnings.join(', ')}`);
           }
 
-          // 5. Calculate discount and final amount using FinancialCalculationService
-          const discountAmount = paymentDetails!.discount
-            ? financialService.calculateDiscountAmount(paymentDetails!.amount, paymentDetails!.discount)
-            : 0;
-
-          const finalAmount = financialService.calculateFinalAmount(
-            paymentDetails!.amount,
-            discountAmount
-          );
+          // 5. Use pre-calculated discount and final amount (calculated before transaction)
 
           // 6. Record payment directly within transaction
           const payment = await tx.payment.create({
@@ -735,6 +743,36 @@ export async function createMemberInvite(
           throw error; // Re-throw to trigger transaction rollback
         }
       });
+
+      // Create audit logs after transaction completes (Requirement 8.1)
+      if (memberInvite && paymentDetails) {
+        const auditTrailService = new AuditTrailService(ctx.prisma, ctx.user.id);
+
+        // Log payment creation
+        await auditTrailService.logPaymentCreation({
+          subscriptionId: memberInvite.createdSubscriptionId || undefined,
+          paymentId: memberInvite.createdPaymentId!,
+          amount: paymentDetails.amount,
+          paymentType: paymentDetails.paymentType,
+          discountAmount,
+          finalAmount,
+          reason: `Initial payment for member invite: ${name}`
+        });
+
+        // Log discount application if applicable
+        if (paymentDetails.discount && discountAmount > 0) {
+          await auditTrailService.logDiscountApplication({
+            subscriptionId: memberInvite.createdSubscriptionId || undefined,
+            paymentId: memberInvite.createdPaymentId!,
+            discountType: paymentDetails.discount.type,
+            discountValue: paymentDetails.discount.value,
+            discountAmount,
+            originalAmount: paymentDetails.amount,
+            finalAmount,
+            reason: paymentDetails.discount.reason || 'Initial member invite discount'
+          });
+        }
+      }
     } catch (error) {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Pre-population transaction failed:", error);
       // If it's already a user-friendly error, re-throw it
