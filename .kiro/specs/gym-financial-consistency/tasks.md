@@ -84,7 +84,7 @@ This implementation plan transforms the gym financial system from having three c
   - **Property 14: Analytics Use Same Calculation Service**
   - **Validates: Requirements 16.1, 16.2, 16.6**
 
-- [ ] 5. Update createMemberInvite service to use FinancialCalculationService
+- [x] 5. Update createMemberInvite service to use FinancialCalculationService
   - Add payment validation before creating payment
   - Use FinancialCalculationService for discount calculation
   - Remove manual totalPaid and outstandingAmount updates
