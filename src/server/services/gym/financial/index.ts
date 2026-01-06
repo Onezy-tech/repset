@@ -12,3 +12,8 @@ export {
     type PaymentValidationResult
 } from './FinancialCalculationService';
 
+export {
+    ReconciliationService,
+    type ReconciliationReport
+} from './ReconciliationService';
+
