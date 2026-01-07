@@ -20,11 +20,12 @@ export enum GymRole {
 }
 
 export enum SubscriptionStatus {
+    PENDING = 'PENDING',
     ACTIVE = 'ACTIVE',
     INACTIVE = 'INACTIVE',
+    SUSPENDED = 'SUSPENDED',
     CANCELLED = 'CANCELLED',
-    EXPIRED = 'EXPIRED',
-    PENDING = 'PENDING'
+    EXPIRED = 'EXPIRED'
 }
 
 export enum TrialStatus {

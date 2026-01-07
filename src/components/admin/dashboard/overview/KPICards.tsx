@@ -1,4 +1,5 @@
 'use client';
+import { formatCurrency, formatNumber, formatPercentageChange } from '@/lib/financial-formatting';
 import { api } from '@/trpc/provider';
 import { motion } from 'framer-motion';
 import KPICardSkeleton from './KPICardSkeleton';
@@ -40,27 +41,6 @@ export default function KPICards({ gymId }: KPICardsProps) {
     }
   };
 
-  // Format currency values
-  const formatCurrency = (value: number): string => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value); // Values are already in rupees
-  };
-
-  // Format number values
-  const formatNumber = (value: number): string => {
-    return new Intl.NumberFormat('en-US').format(value);
-  };
-
-  // Format percentage change
-  const formatChange = (change: number): string => {
-    const sign = change >= 0 ? '+' : '';
-    return `${sign}${change.toFixed(1)}%`;
-  };
-
   // Show loading state
   if (isLoading) {
     return <KPICardSkeleton />;
@@ -81,7 +61,7 @@ export default function KPICards({ gymId }: KPICardsProps) {
     {
       title: 'Total Members',
       value: formatNumber(kpiData.totalMembers.value),
-      change: formatChange(kpiData.totalMembers.change),
+      change: formatPercentageChange(kpiData.totalMembers.change),
       changeType: kpiData.totalMembers.changeType,
       icon: 'ri-group-line',
       color: 'red',
@@ -90,7 +70,7 @@ export default function KPICards({ gymId }: KPICardsProps) {
     {
       title: 'Monthly Revenue',
       value: formatCurrency(kpiData.monthlyRevenue.value),
-      change: formatChange(kpiData.monthlyRevenue.change),
+      change: formatPercentageChange(kpiData.monthlyRevenue.change),
       changeType: kpiData.monthlyRevenue.changeType,
       icon: 'ri-money-dollar-circle-line',
       color: 'green',
@@ -99,7 +79,7 @@ export default function KPICards({ gymId }: KPICardsProps) {
     {
       title: 'Active Subscriptions',
       value: formatNumber(kpiData.activeSubscriptions.value),
-      change: formatChange(kpiData.activeSubscriptions.change),
+      change: formatPercentageChange(kpiData.activeSubscriptions.change),
       changeType: kpiData.activeSubscriptions.changeType,
       icon: 'ri-vip-crown-line',
       color: 'blue',
@@ -108,7 +88,7 @@ export default function KPICards({ gymId }: KPICardsProps) {
     {
       title: 'Today\'s Attendance',
       value: formatNumber(kpiData.todayAttendance.value),
-      change: formatChange(kpiData.todayAttendance.change),
+      change: formatPercentageChange(kpiData.todayAttendance.change),
       changeType: kpiData.todayAttendance.changeType,
       icon: 'ri-user-check-line',
       color: 'purple',

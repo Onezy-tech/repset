@@ -157,7 +157,7 @@ export default function MembersDirectory({
   const isWhatsAppReady = whatsappStatus?.success && whatsappStatus.data.isReady;
 
   // Fetch members data from API
-  const { data: membersData, isLoading, error } = api.gym.members.getMembers.useQuery(
+  const { data: membersData, isLoading, error, refetch: refetchMembers } = api.gym.members.getMembers.useQuery(
     {
       gymId,
       search: filters.search,
@@ -475,7 +475,7 @@ export default function MembersDirectory({
 
   const handleSubscriptionSuccess = () => {
     // Refresh members data after subscription changes
-    // The query will automatically refetch
+    refetchMembers();
   };
 
   const handleCloseSubscriptionModal = () => {
@@ -490,7 +490,7 @@ export default function MembersDirectory({
 
   const handlePaymentSuccess = () => {
     // Refresh members data after payment recording
-    // The query will automatically refetch
+    refetchMembers();
   };
 
   const handleClosePaymentModal = () => {

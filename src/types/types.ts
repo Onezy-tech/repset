@@ -32,8 +32,10 @@ export { GymRole, PlatformRole, toPlatformRole };
  * Possible subscription statuses
  */
 export enum SubscriptionStatus {
+  PENDING = "PENDING",
   ACTIVE = "ACTIVE",
   INACTIVE = "INACTIVE",
+  SUSPENDED = "SUSPENDED",
   CANCELLED = "CANCELLED",
   EXPIRED = "EXPIRED",
 }
