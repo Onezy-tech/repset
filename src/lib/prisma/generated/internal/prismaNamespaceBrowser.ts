@@ -89,7 +89,8 @@ export const ModelName = {
   ClassEnrollment: 'ClassEnrollment',
   Attendance: 'Attendance',
   MigrationRequest: 'MigrationRequest',
-  MigrationNotification: 'MigrationNotification'
+  MigrationNotification: 'MigrationNotification',
+  NotificationPreference: 'NotificationPreference'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -173,9 +174,9 @@ export const MemberProfileScalarFieldEnum = {
   pushNotifications: 'pushNotifications',
   classReminders: 'classReminders',
   workoutReminders: 'workoutReminders',
-  biometricId: 'biometricId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  biometricId: 'biometricId'
 } as const
 
 export type MemberProfileScalarFieldEnum = (typeof MemberProfileScalarFieldEnum)[keyof typeof MemberProfileScalarFieldEnum]
@@ -347,7 +348,14 @@ export const NotificationScalarFieldEnum = {
   link: 'link',
   isRead: 'isRead',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  gymId: 'gymId',
+  type: 'type',
+  priority: 'priority',
+  actionData: 'actionData',
+  metadata: 'metadata',
+  readAt: 'readAt',
+  expiresAt: 'expiresAt'
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
@@ -513,8 +521,6 @@ export const GymSubscriptionScalarFieldEnum = {
   lastStatusChange: 'lastStatusChange',
   statusChangedBy: 'statusChangedBy',
   statusChangeReason: 'statusChangeReason',
-  totalPaid: 'totalPaid',
-  outstandingAmount: 'outstandingAmount',
   lastPaymentDate: 'lastPaymentDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -850,6 +856,21 @@ export const MigrationNotificationScalarFieldEnum = {
 } as const
 
 export type MigrationNotificationScalarFieldEnum = (typeof MigrationNotificationScalarFieldEnum)[keyof typeof MigrationNotificationScalarFieldEnum]
+
+
+export const NotificationPreferenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  enabledTypes: 'enabledTypes',
+  enableToast: 'enableToast',
+  enablePush: 'enablePush',
+  quietHoursStart: 'quietHoursStart',
+  quietHoursEnd: 'quietHoursEnd',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
 
 
 export const SortOrder = {

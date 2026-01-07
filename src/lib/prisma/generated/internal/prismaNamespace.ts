@@ -422,7 +422,8 @@ export const ModelName = {
   ClassEnrollment: 'ClassEnrollment',
   Attendance: 'Attendance',
   MigrationRequest: 'MigrationRequest',
-  MigrationNotification: 'MigrationNotification'
+  MigrationNotification: 'MigrationNotification',
+  NotificationPreference: 'NotificationPreference'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -438,7 +439,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userRole" | "adminProfile" | "memberProfile" | "measurementType" | "measurement" | "staffProfile" | "staffAttendance" | "staffLeaveRequest" | "staffPayroll" | "staffPaymentRecord" | "staffRoleDefinition" | "staffRoleAssignment" | "notification" | "platformPlan" | "platformSubscription" | "featureDefinition" | "platformPlanFeature" | "gym" | "gymImage" | "gymQRCode" | "gymPlan" | "gymSubscription" | "payment" | "invoice" | "paymentMethod" | "memberInvite" | "staffInvite" | "securityAuditLog" | "subscriptionAuditLog" | "paymentMethodConfig" | "supportTicket" | "supportMessage" | "classCategory" | "gymClass" | "classEnrollment" | "attendance" | "migrationRequest" | "migrationNotification"
+    modelProps: "user" | "userRole" | "adminProfile" | "memberProfile" | "measurementType" | "measurement" | "staffProfile" | "staffAttendance" | "staffLeaveRequest" | "staffPayroll" | "staffPaymentRecord" | "staffRoleDefinition" | "staffRoleAssignment" | "notification" | "platformPlan" | "platformSubscription" | "featureDefinition" | "platformPlanFeature" | "gym" | "gymImage" | "gymQRCode" | "gymPlan" | "gymSubscription" | "payment" | "invoice" | "paymentMethod" | "memberInvite" | "staffInvite" | "securityAuditLog" | "subscriptionAuditLog" | "paymentMethodConfig" | "supportTicket" | "supportMessage" | "classCategory" | "gymClass" | "classEnrollment" | "attendance" | "migrationRequest" | "migrationNotification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3328,6 +3329,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NotificationPreference: {
+      payload: Prisma.$NotificationPreferencePayload<ExtArgs>
+      fields: Prisma.NotificationPreferenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationPreferenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationPreferenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationPreferenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationPreferenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        findMany: {
+          args: Prisma.NotificationPreferenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>[]
+        }
+        create: {
+          args: Prisma.NotificationPreferenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        createMany: {
+          args: Prisma.NotificationPreferenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationPreferenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationPreferenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        update: {
+          args: Prisma.NotificationPreferenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationPreferenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationPreferenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationPreferenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationPreferenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationPreferenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationPreference>
+        }
+        groupBy: {
+          args: Prisma.NotificationPreferenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationPreferenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationPreferenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationPreferenceCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3432,9 +3507,9 @@ export const MemberProfileScalarFieldEnum = {
   pushNotifications: 'pushNotifications',
   classReminders: 'classReminders',
   workoutReminders: 'workoutReminders',
-  biometricId: 'biometricId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  biometricId: 'biometricId'
 } as const
 
 export type MemberProfileScalarFieldEnum = (typeof MemberProfileScalarFieldEnum)[keyof typeof MemberProfileScalarFieldEnum]
@@ -3606,7 +3681,14 @@ export const NotificationScalarFieldEnum = {
   link: 'link',
   isRead: 'isRead',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  gymId: 'gymId',
+  type: 'type',
+  priority: 'priority',
+  actionData: 'actionData',
+  metadata: 'metadata',
+  readAt: 'readAt',
+  expiresAt: 'expiresAt'
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
@@ -3772,8 +3854,6 @@ export const GymSubscriptionScalarFieldEnum = {
   lastStatusChange: 'lastStatusChange',
   statusChangedBy: 'statusChangedBy',
   statusChangeReason: 'statusChangeReason',
-  totalPaid: 'totalPaid',
-  outstandingAmount: 'outstandingAmount',
   lastPaymentDate: 'lastPaymentDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -4111,6 +4191,21 @@ export const MigrationNotificationScalarFieldEnum = {
 export type MigrationNotificationScalarFieldEnum = (typeof MigrationNotificationScalarFieldEnum)[keyof typeof MigrationNotificationScalarFieldEnum]
 
 
+export const NotificationPreferenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  enabledTypes: 'enabledTypes',
+  enableToast: 'enableToast',
+  enablePush: 'enablePush',
+  quietHoursStart: 'quietHoursStart',
+  quietHoursEnd: 'quietHoursEnd',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4323,6 +4418,34 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'NotificationType'
+ */
+export type EnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType'>
+    
+
+
+/**
+ * Reference to a field of type 'NotificationType[]'
+ */
+export type ListEnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NotificationPriority'
+ */
+export type EnumNotificationPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationPriority'>
+    
+
+
+/**
+ * Reference to a field of type 'NotificationPriority[]'
+ */
+export type ListEnumNotificationPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationPriority[]'>
     
 
 
@@ -4809,6 +4932,7 @@ export type GlobalOmitConfig = {
   attendance?: Prisma.AttendanceOmit
   migrationRequest?: Prisma.MigrationRequestOmit
   migrationNotification?: Prisma.MigrationNotificationOmit
+  notificationPreference?: Prisma.NotificationPreferenceOmit
 }
 
 /* Types for Logging */

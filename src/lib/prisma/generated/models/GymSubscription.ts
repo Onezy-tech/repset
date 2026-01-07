@@ -28,14 +28,10 @@ export type AggregateGymSubscription = {
 
 export type GymSubscriptionAvgAggregateOutputType = {
   gracePeriodDays: number | null
-  totalPaid: number | null
-  outstandingAmount: number | null
 }
 
 export type GymSubscriptionSumAggregateOutputType = {
   gracePeriodDays: number | null
-  totalPaid: number | null
-  outstandingAmount: number | null
 }
 
 export type GymSubscriptionMinAggregateOutputType = {
@@ -56,8 +52,6 @@ export type GymSubscriptionMinAggregateOutputType = {
   lastStatusChange: Date | null
   statusChangedBy: string | null
   statusChangeReason: string | null
-  totalPaid: number | null
-  outstandingAmount: number | null
   lastPaymentDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -81,8 +75,6 @@ export type GymSubscriptionMaxAggregateOutputType = {
   lastStatusChange: Date | null
   statusChangedBy: string | null
   statusChangeReason: string | null
-  totalPaid: number | null
-  outstandingAmount: number | null
   lastPaymentDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -106,8 +98,6 @@ export type GymSubscriptionCountAggregateOutputType = {
   lastStatusChange: number
   statusChangedBy: number
   statusChangeReason: number
-  totalPaid: number
-  outstandingAmount: number
   lastPaymentDate: number
   createdAt: number
   updatedAt: number
@@ -117,14 +107,10 @@ export type GymSubscriptionCountAggregateOutputType = {
 
 export type GymSubscriptionAvgAggregateInputType = {
   gracePeriodDays?: true
-  totalPaid?: true
-  outstandingAmount?: true
 }
 
 export type GymSubscriptionSumAggregateInputType = {
   gracePeriodDays?: true
-  totalPaid?: true
-  outstandingAmount?: true
 }
 
 export type GymSubscriptionMinAggregateInputType = {
@@ -145,8 +131,6 @@ export type GymSubscriptionMinAggregateInputType = {
   lastStatusChange?: true
   statusChangedBy?: true
   statusChangeReason?: true
-  totalPaid?: true
-  outstandingAmount?: true
   lastPaymentDate?: true
   createdAt?: true
   updatedAt?: true
@@ -170,8 +154,6 @@ export type GymSubscriptionMaxAggregateInputType = {
   lastStatusChange?: true
   statusChangedBy?: true
   statusChangeReason?: true
-  totalPaid?: true
-  outstandingAmount?: true
   lastPaymentDate?: true
   createdAt?: true
   updatedAt?: true
@@ -195,8 +177,6 @@ export type GymSubscriptionCountAggregateInputType = {
   lastStatusChange?: true
   statusChangedBy?: true
   statusChangeReason?: true
-  totalPaid?: true
-  outstandingAmount?: true
   lastPaymentDate?: true
   createdAt?: true
   updatedAt?: true
@@ -307,8 +287,6 @@ export type GymSubscriptionGroupByOutputType = {
   lastStatusChange: Date
   statusChangedBy: string | null
   statusChangeReason: string | null
-  totalPaid: number
-  outstandingAmount: number
   lastPaymentDate: Date | null
   createdAt: Date
   updatedAt: Date
@@ -355,8 +333,6 @@ export type GymSubscriptionWhereInput = {
   lastStatusChange?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   statusChangedBy?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   statusChangeReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
-  totalPaid?: Prisma.FloatFilter<"GymSubscription"> | number
-  outstandingAmount?: Prisma.FloatFilter<"GymSubscription"> | number
   lastPaymentDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
@@ -386,8 +362,6 @@ export type GymSubscriptionOrderByWithRelationInput = {
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  totalPaid?: Prisma.SortOrder
-  outstandingAmount?: Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -420,8 +394,6 @@ export type GymSubscriptionWhereUniqueInput = Prisma.AtLeast<{
   lastStatusChange?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   statusChangedBy?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   statusChangeReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
-  totalPaid?: Prisma.FloatFilter<"GymSubscription"> | number
-  outstandingAmount?: Prisma.FloatFilter<"GymSubscription"> | number
   lastPaymentDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
@@ -451,8 +423,6 @@ export type GymSubscriptionOrderByWithAggregationInput = {
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  totalPaid?: Prisma.SortOrder
-  outstandingAmount?: Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -484,8 +454,6 @@ export type GymSubscriptionScalarWhereWithAggregatesInput = {
   lastStatusChange?: Prisma.DateTimeWithAggregatesFilter<"GymSubscription"> | Date | string
   statusChangedBy?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
   statusChangeReason?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
-  totalPaid?: Prisma.FloatWithAggregatesFilter<"GymSubscription"> | number
-  outstandingAmount?: Prisma.FloatWithAggregatesFilter<"GymSubscription"> | number
   lastPaymentDate?: Prisma.DateTimeNullableWithAggregatesFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GymSubscription"> | Date | string
@@ -507,8 +475,6 @@ export type GymSubscriptionCreateInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -538,8 +504,6 @@ export type GymSubscriptionUncheckedCreateInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -565,8 +529,6 @@ export type GymSubscriptionUpdateInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -596,8 +558,6 @@ export type GymSubscriptionUncheckedUpdateInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -625,8 +585,6 @@ export type GymSubscriptionCreateManyInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -648,8 +606,6 @@ export type GymSubscriptionUpdateManyMutationInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -673,8 +629,6 @@ export type GymSubscriptionUncheckedUpdateManyInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -708,8 +662,6 @@ export type GymSubscriptionCountOrderByAggregateInput = {
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrder
-  totalPaid?: Prisma.SortOrder
-  outstandingAmount?: Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -717,8 +669,6 @@ export type GymSubscriptionCountOrderByAggregateInput = {
 
 export type GymSubscriptionAvgOrderByAggregateInput = {
   gracePeriodDays?: Prisma.SortOrder
-  totalPaid?: Prisma.SortOrder
-  outstandingAmount?: Prisma.SortOrder
 }
 
 export type GymSubscriptionMaxOrderByAggregateInput = {
@@ -739,8 +689,6 @@ export type GymSubscriptionMaxOrderByAggregateInput = {
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrder
-  totalPaid?: Prisma.SortOrder
-  outstandingAmount?: Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -764,8 +712,6 @@ export type GymSubscriptionMinOrderByAggregateInput = {
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrder
-  totalPaid?: Prisma.SortOrder
-  outstandingAmount?: Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -773,8 +719,6 @@ export type GymSubscriptionMinOrderByAggregateInput = {
 
 export type GymSubscriptionSumOrderByAggregateInput = {
   gracePeriodDays?: Prisma.SortOrder
-  totalPaid?: Prisma.SortOrder
-  outstandingAmount?: Prisma.SortOrder
 }
 
 export type GymSubscriptionNullableScalarRelationFilter = {
@@ -949,8 +893,6 @@ export type GymSubscriptionCreateWithoutMemberProfileInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -978,8 +920,6 @@ export type GymSubscriptionUncheckedCreateWithoutMemberProfileInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1036,8 +976,6 @@ export type GymSubscriptionScalarWhereInput = {
   lastStatusChange?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   statusChangedBy?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   statusChangeReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
-  totalPaid?: Prisma.FloatFilter<"GymSubscription"> | number
-  outstandingAmount?: Prisma.FloatFilter<"GymSubscription"> | number
   lastPaymentDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
@@ -1059,8 +997,6 @@ export type GymSubscriptionCreateWithoutPlanInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1088,8 +1024,6 @@ export type GymSubscriptionUncheckedCreateWithoutPlanInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1141,8 +1075,6 @@ export type GymSubscriptionCreateWithoutPaymentsInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1171,8 +1103,6 @@ export type GymSubscriptionUncheckedCreateWithoutPaymentsInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1213,8 +1143,6 @@ export type GymSubscriptionUpdateWithoutPaymentsInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1243,8 +1171,6 @@ export type GymSubscriptionUncheckedUpdateWithoutPaymentsInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1269,8 +1195,6 @@ export type GymSubscriptionCreateWithoutInvoicesInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1299,8 +1223,6 @@ export type GymSubscriptionUncheckedCreateWithoutInvoicesInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1341,8 +1263,6 @@ export type GymSubscriptionUpdateWithoutInvoicesInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1371,8 +1291,6 @@ export type GymSubscriptionUncheckedUpdateWithoutInvoicesInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1397,8 +1315,6 @@ export type GymSubscriptionCreateWithoutMemberInvitesInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1427,8 +1343,6 @@ export type GymSubscriptionUncheckedCreateWithoutMemberInvitesInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1469,8 +1383,6 @@ export type GymSubscriptionUpdateWithoutMemberInvitesInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1499,8 +1411,6 @@ export type GymSubscriptionUncheckedUpdateWithoutMemberInvitesInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1525,8 +1435,6 @@ export type GymSubscriptionCreateWithoutAuditLogsInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1555,8 +1463,6 @@ export type GymSubscriptionUncheckedCreateWithoutAuditLogsInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1597,8 +1503,6 @@ export type GymSubscriptionUpdateWithoutAuditLogsInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1627,8 +1531,6 @@ export type GymSubscriptionUncheckedUpdateWithoutAuditLogsInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1654,8 +1556,6 @@ export type GymSubscriptionCreateManyMemberProfileInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1677,8 +1577,6 @@ export type GymSubscriptionUpdateWithoutMemberProfileInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1706,8 +1604,6 @@ export type GymSubscriptionUncheckedUpdateWithoutMemberProfileInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1734,8 +1630,6 @@ export type GymSubscriptionUncheckedUpdateManyWithoutMemberProfileInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1758,8 +1652,6 @@ export type GymSubscriptionCreateManyPlanInput = {
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
-  totalPaid?: number
-  outstandingAmount?: number
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1781,8 +1673,6 @@ export type GymSubscriptionUpdateWithoutPlanInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1810,8 +1700,6 @@ export type GymSubscriptionUncheckedUpdateWithoutPlanInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1838,8 +1726,6 @@ export type GymSubscriptionUncheckedUpdateManyWithoutPlanInput = {
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalPaid?: Prisma.FloatFieldUpdateOperationsInput | number
-  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1921,8 +1807,6 @@ export type GymSubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   lastStatusChange?: boolean
   statusChangedBy?: boolean
   statusChangeReason?: boolean
-  totalPaid?: boolean
-  outstandingAmount?: boolean
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1953,8 +1837,6 @@ export type GymSubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   lastStatusChange?: boolean
   statusChangedBy?: boolean
   statusChangeReason?: boolean
-  totalPaid?: boolean
-  outstandingAmount?: boolean
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1980,8 +1862,6 @@ export type GymSubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   lastStatusChange?: boolean
   statusChangedBy?: boolean
   statusChangeReason?: boolean
-  totalPaid?: boolean
-  outstandingAmount?: boolean
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2007,14 +1887,12 @@ export type GymSubscriptionSelectScalar = {
   lastStatusChange?: boolean
   statusChangedBy?: boolean
   statusChangeReason?: boolean
-  totalPaid?: boolean
-  outstandingAmount?: boolean
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GymSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "memberProfileId" | "providerSubscriptionId" | "startDate" | "currentPeriodEnd" | "nextBillingAt" | "status" | "autoRenewal" | "gracePeriodDays" | "suspendedAt" | "suspensionReason" | "cancelledAt" | "cancellationReason" | "lastStatusChange" | "statusChangedBy" | "statusChangeReason" | "totalPaid" | "outstandingAmount" | "lastPaymentDate" | "createdAt" | "updatedAt", ExtArgs["result"]["gymSubscription"]>
+export type GymSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "memberProfileId" | "providerSubscriptionId" | "startDate" | "currentPeriodEnd" | "nextBillingAt" | "status" | "autoRenewal" | "gracePeriodDays" | "suspendedAt" | "suspensionReason" | "cancelledAt" | "cancellationReason" | "lastStatusChange" | "statusChangedBy" | "statusChangeReason" | "lastPaymentDate" | "createdAt" | "updatedAt", ExtArgs["result"]["gymSubscription"]>
 export type GymSubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
@@ -2061,8 +1939,6 @@ export type $GymSubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Int
     lastStatusChange: Date
     statusChangedBy: string | null
     statusChangeReason: string | null
-    totalPaid: number
-    outstandingAmount: number
     lastPaymentDate: Date | null
     createdAt: Date
     updatedAt: Date
@@ -2512,8 +2388,6 @@ export interface GymSubscriptionFieldRefs {
   readonly lastStatusChange: Prisma.FieldRef<"GymSubscription", 'DateTime'>
   readonly statusChangedBy: Prisma.FieldRef<"GymSubscription", 'String'>
   readonly statusChangeReason: Prisma.FieldRef<"GymSubscription", 'String'>
-  readonly totalPaid: Prisma.FieldRef<"GymSubscription", 'Float'>
-  readonly outstandingAmount: Prisma.FieldRef<"GymSubscription", 'Float'>
   readonly lastPaymentDate: Prisma.FieldRef<"GymSubscription", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>

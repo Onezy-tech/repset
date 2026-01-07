@@ -1,9 +1,10 @@
 import { prisma } from "@/db";
 import { generateUniqueTemporaryClerkId } from "@/lib/clerk-id-utils";
+import { DiscountType, Gender, PaymentType } from "@/lib/prisma/generated/client";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
 import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 import { GymRole } from "@/types/types";
-import {  DiscountType, Gender, PaymentType  } from "@/lib/prisma/generated/client";
+import { AuditTrailService, FinancialCalculationService } from "../../financial";
 import { createPaymentProcessingService, DiscountInput } from "../../subscription";
 
 /**
@@ -524,6 +525,22 @@ export async function createMemberInvite(
 
   if (shouldPrePopulate) {
     // Pre-population flow: Create all records in a transaction
+    // Calculate discount and final amount before transaction for audit logging
+    let discountAmount = 0;
+    let finalAmount = paymentDetails?.amount || 0;
+
+    if (paymentDetails?.discount) {
+      const financialService = new FinancialCalculationService();
+      discountAmount = financialService.calculateDiscountAmount(
+        paymentDetails.amount,
+        paymentDetails.discount
+      );
+      finalAmount = financialService.calculateFinalAmount(
+        paymentDetails.amount,
+        discountAmount
+      );
+    }
+
     try {
       memberInvite = await ctx.prisma.$transaction(async (tx) => {
         try {
@@ -601,8 +618,7 @@ export async function createMemberInvite(
               status: "ACTIVE",
               autoRenewal: false,
               gracePeriodDays: 0,
-              outstandingAmount: 0, // Will be set to 0 since payment is being recorded
-              totalPaid: 0, // Will be updated when payment is recorded
+              // Remove: outstandingAmount, totalPaid (calculated dynamically)
               lastStatusChange: new Date(),
               statusChangedBy: adminProfile.id
             }
@@ -611,23 +627,27 @@ export async function createMemberInvite(
             throw new Error("Failed to create gym subscription. Please try again.");
           });
 
-          // 4. Calculate discount and final amount
-          let discountAmount = 0;
-          let finalAmount = paymentDetails!.amount;
+          // 4. Validate payment using FinancialCalculationService
+          const financialService = new FinancialCalculationService();
 
-          if (paymentDetails!.discount) {
-            switch (paymentDetails!.discount.type) {
-              case DiscountType.PERCENTAGE:
-                discountAmount = (paymentDetails!.amount * paymentDetails!.discount.value) / 100;
-                break;
-              case DiscountType.FIXED_AMOUNT:
-                discountAmount = paymentDetails!.discount.value;
-                break;
-            }
-            finalAmount = paymentDetails!.amount - discountAmount;
+          const validation = financialService.validatePayment({
+            amount: paymentDetails!.amount,
+            planPrice: gymPlanExists.price,
+            discount: paymentDetails!.discount
+          });
+
+          if (!validation.isValid) {
+            throw new Error(`Payment validation failed: ${validation.errors.join(', ')}`);
           }
 
-          // 5. Record payment directly within transaction
+          // Log warnings if any
+          if (validation.warnings.length > 0) {
+            console.warn(`Payment warnings: ${validation.warnings.join(', ')}`);
+          }
+
+          // 5. Use pre-calculated discount and final amount (calculated before transaction)
+
+          // 6. Record payment directly within transaction
           const payment = await tx.payment.create({
             data: {
               userId: user.id,
@@ -656,17 +676,15 @@ export async function createMemberInvite(
             throw new Error("Failed to record payment. Please verify payment details and try again.");
           });
 
-          // 6. Update subscription with payment totals
+          // 7. Update subscription with lastPaymentDate only (no totalPaid or outstandingAmount)
           await tx.gymSubscription.update({
             where: { id: gymSubscription.id },
             data: {
-              totalPaid: finalAmount,
-              outstandingAmount: 0,
               lastPaymentDate: paymentDetails!.paymentDate
             }
           });
 
-          // 7. Create UserRole for gym access
+          // 8. Create UserRole for gym access
           await tx.userRole.create({
             data: {
               userId: user.id,
@@ -678,7 +696,7 @@ export async function createMemberInvite(
             throw new Error("Failed to assign gym role. Please try again.");
           });
 
-          // 8. Create MemberInvite record with references to pre-created records
+          // 9. Create MemberInvite record with references to pre-created records
           const invite = await tx.memberInvite.create({
             data: {
               gymId,
@@ -725,6 +743,36 @@ export async function createMemberInvite(
           throw error; // Re-throw to trigger transaction rollback
         }
       });
+
+      // Create audit logs after transaction completes (Requirement 8.1)
+      if (memberInvite && paymentDetails) {
+        const auditTrailService = new AuditTrailService(ctx.prisma, ctx.user.id);
+
+        // Log payment creation
+        await auditTrailService.logPaymentCreation({
+          subscriptionId: memberInvite.createdSubscriptionId || undefined,
+          paymentId: memberInvite.createdPaymentId!,
+          amount: paymentDetails.amount,
+          paymentType: paymentDetails.paymentType,
+          discountAmount,
+          finalAmount,
+          reason: `Initial payment for member invite: ${name}`
+        });
+
+        // Log discount application if applicable
+        if (paymentDetails.discount && discountAmount > 0) {
+          await auditTrailService.logDiscountApplication({
+            subscriptionId: memberInvite.createdSubscriptionId || undefined,
+            paymentId: memberInvite.createdPaymentId!,
+            discountType: paymentDetails.discount.type,
+            discountValue: paymentDetails.discount.value,
+            discountAmount,
+            originalAmount: paymentDetails.amount,
+            finalAmount,
+            reason: paymentDetails.discount.reason || 'Initial member invite discount'
+          });
+        }
+      }
     } catch (error) {
       process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Pre-population transaction failed:", error);
       // If it's already a user-friendly error, re-throw it
@@ -807,11 +855,10 @@ export async function createMemberInvite(
               memberProfileId: memberProfile.id,
               startDate: subscriptionStartDate,
               currentPeriodEnd,
-              status: "INACTIVE", // Set to INACTIVE since no payment collected yet
+              status: "INACTIVE", // Set to INACTIVE since no payment collected yet (Requirement 5.7)
               autoRenewal: false,
               gracePeriodDays: 0,
-              outstandingAmount: gymPlanExists.price, // Set outstanding amount to plan price
-              totalPaid: 0, // No payment collected yet
+              // Remove: outstandingAmount, totalPaid (calculated dynamically)
               lastStatusChange: new Date(),
               statusChangedBy: adminProfile.id
             }

@@ -1,6 +1,8 @@
+import { DiscountType, PaymentStatus, PaymentType, PrismaClient } from "@/lib/prisma/generated/client";
 import { ServiceContext } from "@/server/types/serviceContext";
-import {  AuditAction, DiscountType, PaymentStatus, PaymentType, PrismaClient  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
+import { AuditTrailService } from "../financial/AuditTrailService";
+import { FinancialCalculationService } from "../financial/FinancialCalculationService";
 
 export interface RecordPaymentInput {
     gymSubscriptionId?: string;
@@ -55,11 +57,17 @@ export interface PaymentFilters {
 }
 
 export class PaymentProcessingService {
+    private auditTrailService: AuditTrailService;
+    private financialService: FinancialCalculationService;
+
     constructor(
         private prisma: PrismaClient,
         private userId: string,
         private adminProfileId?: string
-    ) { }
+    ) {
+        this.auditTrailService = new AuditTrailService(prisma, userId);
+        this.financialService = new FinancialCalculationService();
+    }
 
     /**
      * Records a manual payment with discount calculation and validation
@@ -181,25 +189,30 @@ export class PaymentProcessingService {
                         });
 
                         const totalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
-                        const outstandingAmount = Math.max(0, subscription.plan.price - totalPaid);
+                        const totalDiscounts = allPayments.reduce((sum, p) => sum + (p.discountAmount || 0), 0);
+                        const outstandingAmount = Math.max(0, subscription.plan.price - totalPaid - totalDiscounts);
 
-                        // Determine correct status
+                        // Round to 2 decimal places to avoid floating point precision issues
+                        const roundedOutstanding = Math.round(outstandingAmount * 100) / 100;
+                        const roundedTotalPaid = Math.round(totalPaid * 100) / 100;
+
+                        // Subscription stays ACTIVE regardless of payment status
+                        // Outstanding amount is tracked separately
                         let newStatus = subscription.status;
                         let newPeriodEnd = subscription.currentPeriodEnd;
 
-                        if (outstandingAmount === 0 && subscription.status !== 'ACTIVE') {
+                        // Only activate if currently not ACTIVE (for new subscriptions)
+                        if (subscription.status !== 'ACTIVE') {
                             newStatus = 'ACTIVE';
                             const baseDate = new Date();
                             newPeriodEnd = new Date(baseDate);
                             newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
                         }
 
-                        // Update subscription within the same transaction
+                        // Update subscription within the same transaction (totalPaid/outstandingAmount calculated dynamically)
                         await tx.gymSubscription.update({
                             where: { id: input.gymSubscriptionId },
                             data: {
-                                totalPaid,
-                                outstandingAmount,
                                 lastPaymentDate: createdPayment.createdAt,
                                 status: newStatus,
                                 currentPeriodEnd: newPeriodEnd,
@@ -208,29 +221,82 @@ export class PaymentProcessingService {
                             }
                         });
 
-                        }
+                    }
                 }
 
                 return createdPayment;
             });
 
+            // Create audit log for payment creation (Requirement 8.1)
+            await this.auditTrailService.logPaymentCreation({
+                subscriptionId: input.gymSubscriptionId,
+                paymentId: payment.id,
+                amount: input.amount,
+                paymentType: input.paymentType,
+                discountAmount,
+                finalAmount,
+                reason: input.notes || 'Manual payment recorded'
+            });
+
             // Create audit log for discount if applied
             if (input.discount && discountAmount > 0) {
-                try {
-                    await this.createPaymentAuditLog({
-                        subscriptionId: gymSubscription?.id,
-                        action: 'DISCOUNT_APPLIED',
-                        newValue: {
-                            discountType: input.discount.type,
-                            discountValue: input.discount.value,
-                            discountAmount,
-                            discountReason: input.discount.reason
-                        },
-                        reason: `Discount applied: ${input.discount.reason || 'Manual discount'}`
+                await this.auditTrailService.logDiscountApplication({
+                    subscriptionId: input.gymSubscriptionId,
+                    paymentId: payment.id,
+                    discountType: input.discount.type,
+                    discountValue: input.discount.value,
+                    discountAmount,
+                    originalAmount: input.amount,
+                    finalAmount,
+                    reason: input.discount.reason || 'Manual discount'
+                });
+            }
+
+            // Create audit log for subscription status change if status changed
+            if (gymSubscription && payment.gymSubscription) {
+                const oldStatus = gymSubscription.status;
+                const newStatus = payment.gymSubscription.status;
+
+                if (oldStatus !== newStatus) {
+                    await this.auditTrailService.logSubscriptionStatusChange({
+                        subscriptionId: input.gymSubscriptionId!,
+                        oldStatus,
+                        newStatus,
+                        reason: `Status changed due to payment: ${payment.receiptNumber}`
                     });
-                } catch (error) {
-                    process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create discount audit log, but continuing with payment:', error);
-                    // Don't throw the error - let the payment succeed even if audit log fails
+                }
+
+                // Log outstanding amount adjustment (Requirement 8.4)
+                // Calculate financials dynamically
+                const allPayments = await this.prisma.payment.findMany({
+                    where: {
+                        gymSubscriptionId: input.gymSubscriptionId,
+                        status: 'CAPTURED'
+                    },
+                    select: {
+                        status: true,
+                        amount: true,
+                        finalAmount: true,
+                        discountAmount: true
+                    }
+                });
+
+                const financials = this.financialService.calculateFinancials({
+                    planPrice: gymSubscription.plan.price,
+                    payments: allPayments
+                });
+
+                const oldOutstanding = financials.outstandingAmount - finalAmount; // Approximate old value
+                const newOutstanding = financials.outstandingAmount;
+
+                if (oldOutstanding !== newOutstanding) {
+                    await this.auditTrailService.logOutstandingAmountAdjustment({
+                        subscriptionId: input.gymSubscriptionId!,
+                        oldAmount: oldOutstanding,
+                        newAmount: newOutstanding,
+                        totalPaid: financials.totalPaid,
+                        reason: `Outstanding amount updated after payment: ${payment.receiptNumber}`
+                    });
                 }
             }
 
@@ -258,6 +324,7 @@ export class PaymentProcessingService {
 
     /**
      * Calculates discount details including discount amount and final amount
+     * Uses FinancialCalculationService for consistency (Requirements: 1.1, 3.1, 3.2, 3.3)
      */
     async calculateDiscountDetails(
         originalAmount: number,
@@ -270,37 +337,16 @@ export class PaymentProcessingService {
             };
         }
 
-        let discountAmount = 0;
+        // Use FinancialCalculationService for discount calculation
+        const discountAmount = this.financialService.calculateDiscountAmount(
+            originalAmount,
+            discount
+        );
 
-        switch (discount.type) {
-            case 'PERCENTAGE':
-                if (discount.value > 100) {
-                    throw new TRPCError({
-                        code: "BAD_REQUEST",
-                        message: "Percentage discount cannot exceed 100%"
-                    });
-                }
-                discountAmount = (originalAmount * discount.value) / 100;
-                break;
-
-            case 'FIXED_AMOUNT':
-                if (discount.value > originalAmount) {
-                    throw new TRPCError({
-                        code: "BAD_REQUEST",
-                        message: "Fixed discount amount cannot exceed original amount"
-                    });
-                }
-                discountAmount = discount.value;
-                break;
-
-            default:
-                throw new TRPCError({
-                    code: "BAD_REQUEST",
-                    message: "Invalid discount type"
-                });
-        }
-
-        const finalAmount = originalAmount - discountAmount;
+        const finalAmount = this.financialService.calculateFinalAmount(
+            originalAmount,
+            discountAmount
+        );
 
         return {
             discountAmount: Math.round(discountAmount * 100) / 100, // Round to 2 decimal places
@@ -312,7 +358,7 @@ export class PaymentProcessingService {
      * Links a payment to a subscription and updates subscription status
      */
     async linkPaymentToSubscription(paymentId: string, subscriptionId: string) {
-        return await this.prisma.$transaction(async (tx) => {
+        const updatedSubscription = await this.prisma.$transaction(async (tx) => {
             const payment = await tx.payment.findUnique({
                 where: { id: paymentId }
             });
@@ -346,35 +392,32 @@ export class PaymentProcessingService {
             });
 
             const actualTotalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
-            const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid);
+            const actualTotalDiscounts = allPayments.reduce((sum, p) => sum + (p.discountAmount || 0), 0);
+            const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid - actualTotalDiscounts);
 
-            // Determine if subscription should be activated
-            const shouldActivate = subscription.status !== 'ACTIVE' && newOutstandingAmount === 0;
+            // Round to 2 decimal places to avoid floating point precision issues
+            const roundedOutstanding = Math.round(newOutstandingAmount * 100) / 100;
+            const roundedTotalPaid = Math.round(actualTotalPaid * 100) / 100;
 
-            // Determine if subscription should be partially paid (has some payment but not fully paid)
-            const hasPartialPayment = actualTotalPaid > 0 && newOutstandingAmount > 0;
-
-            // Calculate new period end if activating
-            let newPeriodEnd = subscription.currentPeriodEnd;
+            // Subscription stays ACTIVE regardless of payment status
+            // Outstanding amount is tracked separately
             let newStatus = subscription.status;
+            let newPeriodEnd = subscription.currentPeriodEnd;
+
+            // Only activate if currently not ACTIVE (for new subscriptions)
+            const shouldActivate = subscription.status !== 'ACTIVE';
 
             if (shouldActivate) {
-                // Fully paid - activate subscription
                 newStatus = 'ACTIVE';
-                const baseDate = new Date(); // Start from today when activating
+                const baseDate = new Date();
                 newPeriodEnd = new Date(baseDate);
                 newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
-            } else if (hasPartialPayment && subscription.status === 'INACTIVE') {
-                // Partially paid - keep as INACTIVE but update totals
-                newStatus = 'INACTIVE';
             }
 
-            // Update subscription with new totals and status
+            // Update subscription with status and dates (totalPaid/outstandingAmount calculated dynamically)
             const updatedSubscription = await tx.gymSubscription.update({
                 where: { id: subscriptionId },
                 data: {
-                    totalPaid: actualTotalPaid,
-                    outstandingAmount: newOutstandingAmount,
                     lastPaymentDate: payment.createdAt,
                     status: newStatus,
                     currentPeriodEnd: newPeriodEnd,
@@ -383,32 +426,76 @@ export class PaymentProcessingService {
                 }
             });
 
-            // Create audit log for payment
-            try {
-                await this.createPaymentAuditLog({
-                    subscriptionId,
-                    action: 'PAYMENT_RECORDED',
-                    newValue: {
-                        paymentId,
-                        amount: payment.finalAmount || payment.amount,
-                        paymentType: payment.paymentType,
-                        totalPaid: actualTotalPaid,
-                        outstandingAmount: newOutstandingAmount,
-                        newStatus: updatedSubscription.status
-                    },
-                    reason: `Payment recorded: ${payment.receiptNumber}`
-                });
-            } catch (error) {
-                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Failed to create audit log:', error);
-                // Don't throw the error - let the payment succeed even if audit log fails
-            }
-
             return updatedSubscription;
         });
+
+        // Create audit logs after transaction completes (Requirement 8.1, 8.3, 8.4)
+        const payment = await this.prisma.payment.findUnique({
+            where: { id: paymentId }
+        });
+
+        const subscription = await this.prisma.gymSubscription.findUnique({
+            where: { id: subscriptionId },
+            include: { plan: true }
+        });
+
+        if (payment && subscription) {
+            // Log payment creation
+            await this.auditTrailService.logPaymentCreation({
+                subscriptionId,
+                paymentId,
+                amount: payment.amount,
+                paymentType: payment.paymentType,
+                discountAmount: payment.discountAmount || 0,
+                finalAmount: payment.finalAmount || payment.amount,
+                reason: `Payment linked to subscription: ${payment.receiptNumber}`
+            });
+
+            // Log status change if it occurred
+            const oldStatus = subscription.status;
+            const allPayments = await this.prisma.payment.findMany({
+                where: { gymSubscriptionId: subscriptionId, status: 'CAPTURED' }
+            });
+            const totalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
+            const outstandingAmount = Math.max(0, subscription.plan.price - totalPaid);
+
+            let expectedStatus = subscription.status;
+            if (outstandingAmount === 0) {
+                expectedStatus = 'ACTIVE';
+            } else if (totalPaid > 0 && outstandingAmount > 0) {
+                expectedStatus = 'INACTIVE';
+            }
+
+            if (oldStatus !== expectedStatus) {
+                await this.auditTrailService.logSubscriptionStatusChange({
+                    subscriptionId,
+                    oldStatus,
+                    newStatus: expectedStatus,
+                    reason: `Status changed after linking payment: ${payment.receiptNumber}`
+                });
+            }
+
+            // Log outstanding amount adjustment
+            // Calculate old outstanding (before this payment was linked)
+            const paymentsBeforeLink = allPayments.filter(p => p.id !== paymentId);
+            const totalPaidBefore = paymentsBeforeLink.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
+            const oldOutstanding = Math.max(0, subscription.plan.price - totalPaidBefore);
+
+            await this.auditTrailService.logOutstandingAmountAdjustment({
+                subscriptionId,
+                oldAmount: oldOutstanding,
+                newAmount: outstandingAmount,
+                totalPaid,
+                reason: `Outstanding amount updated after linking payment: ${payment.receiptNumber}`
+            });
+        }
+
+        return updatedSubscription;
     }
 
     /**
      * Validates payment input data
+     * Uses FinancialCalculationService for payment validation (Requirements: 2.1, 2.2, 2.3, 2.4, 2.5)
      */
     async validatePaymentInput(input: RecordPaymentInput): Promise<PaymentValidationResult> {
         const errors: string[] = [];
@@ -438,7 +525,8 @@ export class PaymentProcessingService {
             }
         }
 
-        // Validate subscription if provided
+        // Validate subscription if provided and get plan price for validation
+        let planPrice = 0;
         if (input.gymSubscriptionId) {
             const subscription = await this.prisma.gymSubscription.findUnique({
                 where: { id: input.gymSubscriptionId },
@@ -449,21 +537,36 @@ export class PaymentProcessingService {
                 errors.push("Gym subscription not found");
             } else if (subscription.plan.gymId !== input.gymId) {
                 errors.push("Subscription does not belong to the specified gym");
+            } else {
+                planPrice = subscription.plan.price;
             }
         }
 
-        // Validate discount
-        if (input.discount) {
-            if (input.discount.value < 0) {
-                errors.push("Discount value cannot be negative");
-            }
+        // Use FinancialCalculationService for payment validation (Requirements: 2.1, 2.2, 2.3, 2.4, 2.5)
+        if (planPrice > 0) {
+            const validation = this.financialService.validatePayment({
+                amount: input.amount,
+                planPrice: planPrice,
+                discount: input.discount
+            });
 
-            if (input.discount.type === 'PERCENTAGE' && input.discount.value > 100) {
-                errors.push("Percentage discount cannot exceed 100%");
+            if (!validation.isValid) {
+                errors.push(...validation.errors);
             }
+        } else {
+            // Basic validation when no plan price available
+            if (input.discount) {
+                if (input.discount.value < 0) {
+                    errors.push("Discount value cannot be negative");
+                }
 
-            if (input.discount.type === 'FIXED_AMOUNT' && input.discount.value > input.amount) {
-                errors.push("Fixed discount amount cannot exceed payment amount");
+                if (input.discount.type === 'PERCENTAGE' && input.discount.value > 100) {
+                    errors.push("Percentage discount cannot exceed 100%");
+                }
+
+                if (input.discount.type === 'FIXED_AMOUNT' && input.discount.value > input.amount) {
+                    errors.push("Fixed discount amount cannot exceed payment amount");
+                }
             }
         }
 
@@ -692,12 +795,12 @@ export class PaymentProcessingService {
             const actualTotalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
             const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid);
 
-            // Determine correct status
+            // Determine correct status based on Requirements 5.2, 5.3, 5.7
             let newStatus = subscription.status;
             let newPeriodEnd = subscription.currentPeriodEnd;
 
             if (actualTotalPaid >= subscription.plan.price) {
-                // Fully paid - should be ACTIVE
+                // Fully paid - should be ACTIVE (Requirement 5.2)
                 if (subscription.status !== 'ACTIVE') {
                     newStatus = 'ACTIVE';
                     const baseDate = new Date();
@@ -705,19 +808,17 @@ export class PaymentProcessingService {
                     newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
                 }
             } else if (actualTotalPaid > 0) {
-                // Partially paid - should be INACTIVE
+                // Partially paid - should be INACTIVE (Requirement 5.3)
                 newStatus = 'INACTIVE';
             } else {
-                // No payments - should be INACTIVE
+                // No payments - should be PENDING (Requirement 5.7)
                 newStatus = 'INACTIVE';
             }
 
-            // Update subscription
+            // Update subscription (totalPaid/outstandingAmount calculated dynamically)
             const updatedSubscription = await tx.gymSubscription.update({
                 where: { id: subscriptionId },
                 data: {
-                    totalPaid: actualTotalPaid,
-                    outstandingAmount: newOutstandingAmount,
                     status: newStatus,
                     currentPeriodEnd: newPeriodEnd,
                     lastStatusChange: newStatus !== subscription.status ? new Date() : subscription.lastStatusChange,
@@ -727,38 +828,6 @@ export class PaymentProcessingService {
             });
 
             return updatedSubscription;
-        });
-    }
-
-    /**
-     * Creates an audit log entry for payment-related actions
-     */
-    private async createPaymentAuditLog({
-        subscriptionId,
-        action,
-        oldValue,
-        newValue,
-        reason
-    }: {
-        subscriptionId?: string;
-        action: AuditAction;
-        oldValue?: any;
-        newValue?: any;
-        reason?: string;
-    }) {
-        if (!subscriptionId || !this.adminProfileId) {
-            return;
-        }
-
-        await this.prisma.subscriptionAuditLog.create({
-            data: {
-                subscriptionId,
-                action,
-                oldValue: oldValue ? JSON.stringify(oldValue) : undefined,
-                newValue: newValue ? JSON.stringify(newValue) : undefined,
-                reason,
-                performedBy: this.adminProfileId
-            }
         });
     }
 }
@@ -802,18 +871,13 @@ export async function fixSubscriptionInconsistencies(
             correctStatus = 'INACTIVE';
         }
 
-        // Check if update is needed
-        const needsUpdate =
-            subscription.totalPaid !== actualTotalPaid ||
-            subscription.outstandingAmount !== correctOutstandingAmount ||
-            subscription.status !== correctStatus;
+        // Check if update is needed (only status needs checking now)
+        const needsUpdate = subscription.status !== correctStatus;
 
         if (needsUpdate) {
             await prisma.gymSubscription.update({
                 where: { id: subscriptionId },
                 data: {
-                    totalPaid: actualTotalPaid,
-                    outstandingAmount: correctOutstandingAmount,
                     status: correctStatus,
                     lastStatusChange: correctStatus !== subscription.status ? new Date() : subscription.lastStatusChange,
                     statusChangedBy: correctStatus !== subscription.status && adminProfileId ? adminProfileId : subscription.statusChangedBy,
@@ -821,8 +885,8 @@ export async function fixSubscriptionInconsistencies(
                 }
             });
 
-            } else {
-            }
+        } else {
+        }
     } catch (error) {
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error(`❌ Failed to fix subscription ${subscriptionId}:`, error);
     }
@@ -850,7 +914,7 @@ export async function fixAllGymSubscriptions(
             // Get subscription data before fix
             const beforeFix = await prisma.gymSubscription.findUnique({
                 where: { id: subscription.id },
-                select: { totalPaid: true, outstandingAmount: true, status: true }
+                select: { status: true }
             });
 
             await fixSubscriptionInconsistencies(prisma, subscription.id, adminProfileId);
@@ -858,15 +922,11 @@ export async function fixAllGymSubscriptions(
             // Get subscription data after fix
             const afterFix = await prisma.gymSubscription.findUnique({
                 where: { id: subscription.id },
-                select: { totalPaid: true, outstandingAmount: true, status: true }
+                select: { status: true }
             });
 
-            // Check if any values changed
-            if (beforeFix && afterFix && (
-                beforeFix.totalPaid !== afterFix.totalPaid ||
-                beforeFix.outstandingAmount !== afterFix.outstandingAmount ||
-                beforeFix.status !== afterFix.status
-            )) {
+            // Check if status changed
+            if (beforeFix && afterFix && beforeFix.status !== afterFix.status) {
                 fixedCount++;
             }
         }

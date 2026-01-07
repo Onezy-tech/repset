@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 // Subscription Status Enum
-export type SubscriptionStatus = 'ACTIVE' | 'INACTIVE' | 'EXPIRED' | 'CANCELLED';
+export type SubscriptionStatus = 'PENDING' | 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'CANCELLED' | 'EXPIRED';
 
 // Zod schema for subscription status validation
-export const subscriptionStatusSchema = z.enum(['ACTIVE', 'INACTIVE', 'EXPIRED', 'CANCELLED']);
+export const subscriptionStatusSchema = z.enum(['PENDING', 'ACTIVE', 'INACTIVE', 'SUSPENDED', 'CANCELLED', 'EXPIRED']);
 
 // Core subscription data interfaces
 export interface GymPlanDetails {
@@ -139,6 +139,11 @@ export interface SubscriptionCalculations {
 
 // Status-specific utility types for requirements 6.1-6.5
 export interface StatusSpecificDisplay {
+  PENDING: {
+    showPaymentOptions: true;
+    showPendingExplanation: true;
+    primaryAction: 'pay';
+  };
   ACTIVE: {
     showFullDetails: true;
     showManagementOptions: true;
@@ -148,6 +153,11 @@ export interface StatusSpecificDisplay {
     showReactivationOptions: true;
     showInactiveExplanation: true;
     primaryAction: 'reactivate';
+  };
+  SUSPENDED: {
+    showSuspensionReason: true;
+    showContactSupport: true;
+    primaryAction: 'contact';
   };
   EXPIRED: {
     emphasizeRenewal: true;

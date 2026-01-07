@@ -33,6 +33,11 @@ export type NotificationMinAggregateOutputType = {
   isRead: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  gymId: string | null
+  type: $Enums.NotificationType | null
+  priority: $Enums.NotificationPriority | null
+  readAt: Date | null
+  expiresAt: Date | null
 }
 
 export type NotificationMaxAggregateOutputType = {
@@ -44,6 +49,11 @@ export type NotificationMaxAggregateOutputType = {
   isRead: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  gymId: string | null
+  type: $Enums.NotificationType | null
+  priority: $Enums.NotificationPriority | null
+  readAt: Date | null
+  expiresAt: Date | null
 }
 
 export type NotificationCountAggregateOutputType = {
@@ -55,6 +65,13 @@ export type NotificationCountAggregateOutputType = {
   isRead: number
   createdAt: number
   updatedAt: number
+  gymId: number
+  type: number
+  priority: number
+  actionData: number
+  metadata: number
+  readAt: number
+  expiresAt: number
   _all: number
 }
 
@@ -68,6 +85,11 @@ export type NotificationMinAggregateInputType = {
   isRead?: true
   createdAt?: true
   updatedAt?: true
+  gymId?: true
+  type?: true
+  priority?: true
+  readAt?: true
+  expiresAt?: true
 }
 
 export type NotificationMaxAggregateInputType = {
@@ -79,6 +101,11 @@ export type NotificationMaxAggregateInputType = {
   isRead?: true
   createdAt?: true
   updatedAt?: true
+  gymId?: true
+  type?: true
+  priority?: true
+  readAt?: true
+  expiresAt?: true
 }
 
 export type NotificationCountAggregateInputType = {
@@ -90,6 +117,13 @@ export type NotificationCountAggregateInputType = {
   isRead?: true
   createdAt?: true
   updatedAt?: true
+  gymId?: true
+  type?: true
+  priority?: true
+  actionData?: true
+  metadata?: true
+  readAt?: true
+  expiresAt?: true
   _all?: true
 }
 
@@ -168,12 +202,19 @@ export type NotificationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 export type NotificationGroupByOutputType = {
   id: string
   userId: string
-  title: string | null
+  title: string
   message: string
   link: string | null
   isRead: boolean
   createdAt: Date
   updatedAt: Date
+  gymId: string | null
+  type: $Enums.NotificationType
+  priority: $Enums.NotificationPriority | null
+  actionData: runtime.JsonValue | null
+  metadata: runtime.JsonValue | null
+  readAt: Date | null
+  expiresAt: Date | null
   _count: NotificationCountAggregateOutputType | null
   _min: NotificationMinAggregateOutputType | null
   _max: NotificationMaxAggregateOutputType | null
@@ -200,24 +241,40 @@ export type NotificationWhereInput = {
   NOT?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
   id?: Prisma.StringFilter<"Notification"> | string
   userId?: Prisma.StringFilter<"Notification"> | string
-  title?: Prisma.StringNullableFilter<"Notification"> | string | null
+  title?: Prisma.StringFilter<"Notification"> | string
   message?: Prisma.StringFilter<"Notification"> | string
   link?: Prisma.StringNullableFilter<"Notification"> | string | null
   isRead?: Prisma.BoolFilter<"Notification"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
+  gymId?: Prisma.StringNullableFilter<"Notification"> | string | null
+  type?: Prisma.EnumNotificationTypeFilter<"Notification"> | $Enums.NotificationType
+  priority?: Prisma.EnumNotificationPriorityNullableFilter<"Notification"> | $Enums.NotificationPriority | null
+  actionData?: Prisma.JsonNullableFilter<"Notification">
+  metadata?: Prisma.JsonNullableFilter<"Notification">
+  readAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  expiresAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  Gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type NotificationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  title?: Prisma.SortOrderInput | Prisma.SortOrder
+  title?: Prisma.SortOrder
   message?: Prisma.SortOrder
   link?: Prisma.SortOrderInput | Prisma.SortOrder
   isRead?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  gymId?: Prisma.SortOrderInput | Prisma.SortOrder
+  type?: Prisma.SortOrder
+  priority?: Prisma.SortOrderInput | Prisma.SortOrder
+  actionData?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  readAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  Gym?: Prisma.GymOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -227,24 +284,39 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.NotificationWhereInput[]
   NOT?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
   userId?: Prisma.StringFilter<"Notification"> | string
-  title?: Prisma.StringNullableFilter<"Notification"> | string | null
+  title?: Prisma.StringFilter<"Notification"> | string
   message?: Prisma.StringFilter<"Notification"> | string
   link?: Prisma.StringNullableFilter<"Notification"> | string | null
   isRead?: Prisma.BoolFilter<"Notification"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
+  gymId?: Prisma.StringNullableFilter<"Notification"> | string | null
+  type?: Prisma.EnumNotificationTypeFilter<"Notification"> | $Enums.NotificationType
+  priority?: Prisma.EnumNotificationPriorityNullableFilter<"Notification"> | $Enums.NotificationPriority | null
+  actionData?: Prisma.JsonNullableFilter<"Notification">
+  metadata?: Prisma.JsonNullableFilter<"Notification">
+  readAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  expiresAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  Gym?: Prisma.XOR<Prisma.GymNullableScalarRelationFilter, Prisma.GymWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
 
 export type NotificationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  title?: Prisma.SortOrderInput | Prisma.SortOrder
+  title?: Prisma.SortOrder
   message?: Prisma.SortOrder
   link?: Prisma.SortOrderInput | Prisma.SortOrder
   isRead?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  gymId?: Prisma.SortOrderInput | Prisma.SortOrder
+  type?: Prisma.SortOrder
+  priority?: Prisma.SortOrderInput | Prisma.SortOrder
+  actionData?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  readAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.NotificationCountOrderByAggregateInput
   _max?: Prisma.NotificationMaxOrderByAggregateInput
   _min?: Prisma.NotificationMinOrderByAggregateInput
@@ -256,88 +328,143 @@ export type NotificationScalarWhereWithAggregatesInput = {
   NOT?: Prisma.NotificationScalarWhereWithAggregatesInput | Prisma.NotificationScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Notification"> | string
-  title?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
+  title?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   message?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   link?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
   isRead?: Prisma.BoolWithAggregatesFilter<"Notification"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Notification"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Notification"> | Date | string
+  gymId?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
+  type?: Prisma.EnumNotificationTypeWithAggregatesFilter<"Notification"> | $Enums.NotificationType
+  priority?: Prisma.EnumNotificationPriorityNullableWithAggregatesFilter<"Notification"> | $Enums.NotificationPriority | null
+  actionData?: Prisma.JsonNullableWithAggregatesFilter<"Notification">
+  metadata?: Prisma.JsonNullableWithAggregatesFilter<"Notification">
+  readAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
+  expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
 }
 
 export type NotificationCreateInput = {
   id?: string
-  title?: string | null
+  title: string
   message: string
   link?: string | null
   isRead?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  type: $Enums.NotificationType
+  priority?: $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Date | string | null
+  expiresAt?: Date | string | null
+  Gym?: Prisma.GymCreateNestedOneWithoutNotificationInput
   user: Prisma.UserCreateNestedOneWithoutNotificationsInput
 }
 
 export type NotificationUncheckedCreateInput = {
   id?: string
   userId: string
-  title?: string | null
+  title: string
   message: string
   link?: string | null
   isRead?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  gymId?: string | null
+  type: $Enums.NotificationType
+  priority?: $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Date | string | null
+  expiresAt?: Date | string | null
 }
 
 export type NotificationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  Gym?: Prisma.GymUpdateOneWithoutNotificationNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
 }
 
 export type NotificationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationCreateManyInput = {
   id?: string
   userId: string
-  title?: string | null
+  title: string
   message: string
   link?: string | null
   isRead?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  gymId?: string | null
+  type: $Enums.NotificationType
+  priority?: $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Date | string | null
+  expiresAt?: Date | string | null
 }
 
 export type NotificationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationListRelationFilter = {
@@ -359,6 +486,13 @@ export type NotificationCountOrderByAggregateInput = {
   isRead?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  gymId?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  actionData?: Prisma.SortOrder
+  metadata?: Prisma.SortOrder
+  readAt?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
 }
 
 export type NotificationMaxOrderByAggregateInput = {
@@ -370,6 +504,11 @@ export type NotificationMaxOrderByAggregateInput = {
   isRead?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  gymId?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  readAt?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
 }
 
 export type NotificationMinOrderByAggregateInput = {
@@ -381,6 +520,11 @@ export type NotificationMinOrderByAggregateInput = {
   isRead?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  gymId?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  readAt?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
 }
 
 export type NotificationCreateNestedManyWithoutUserInput = {
@@ -425,24 +569,88 @@ export type NotificationUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
 }
 
+export type EnumNotificationTypeFieldUpdateOperationsInput = {
+  set?: $Enums.NotificationType
+}
+
+export type NullableEnumNotificationPriorityFieldUpdateOperationsInput = {
+  set?: $Enums.NotificationPriority | null
+}
+
+export type NotificationCreateNestedManyWithoutGymInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutGymInput, Prisma.NotificationUncheckedCreateWithoutGymInput> | Prisma.NotificationCreateWithoutGymInput[] | Prisma.NotificationUncheckedCreateWithoutGymInput[]
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutGymInput | Prisma.NotificationCreateOrConnectWithoutGymInput[]
+  createMany?: Prisma.NotificationCreateManyGymInputEnvelope
+  connect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+}
+
+export type NotificationUncheckedCreateNestedManyWithoutGymInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutGymInput, Prisma.NotificationUncheckedCreateWithoutGymInput> | Prisma.NotificationCreateWithoutGymInput[] | Prisma.NotificationUncheckedCreateWithoutGymInput[]
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutGymInput | Prisma.NotificationCreateOrConnectWithoutGymInput[]
+  createMany?: Prisma.NotificationCreateManyGymInputEnvelope
+  connect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+}
+
+export type NotificationUpdateManyWithoutGymNestedInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutGymInput, Prisma.NotificationUncheckedCreateWithoutGymInput> | Prisma.NotificationCreateWithoutGymInput[] | Prisma.NotificationUncheckedCreateWithoutGymInput[]
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutGymInput | Prisma.NotificationCreateOrConnectWithoutGymInput[]
+  upsert?: Prisma.NotificationUpsertWithWhereUniqueWithoutGymInput | Prisma.NotificationUpsertWithWhereUniqueWithoutGymInput[]
+  createMany?: Prisma.NotificationCreateManyGymInputEnvelope
+  set?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  disconnect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  delete?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  connect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  update?: Prisma.NotificationUpdateWithWhereUniqueWithoutGymInput | Prisma.NotificationUpdateWithWhereUniqueWithoutGymInput[]
+  updateMany?: Prisma.NotificationUpdateManyWithWhereWithoutGymInput | Prisma.NotificationUpdateManyWithWhereWithoutGymInput[]
+  deleteMany?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
+}
+
+export type NotificationUncheckedUpdateManyWithoutGymNestedInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutGymInput, Prisma.NotificationUncheckedCreateWithoutGymInput> | Prisma.NotificationCreateWithoutGymInput[] | Prisma.NotificationUncheckedCreateWithoutGymInput[]
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutGymInput | Prisma.NotificationCreateOrConnectWithoutGymInput[]
+  upsert?: Prisma.NotificationUpsertWithWhereUniqueWithoutGymInput | Prisma.NotificationUpsertWithWhereUniqueWithoutGymInput[]
+  createMany?: Prisma.NotificationCreateManyGymInputEnvelope
+  set?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  disconnect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  delete?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  connect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  update?: Prisma.NotificationUpdateWithWhereUniqueWithoutGymInput | Prisma.NotificationUpdateWithWhereUniqueWithoutGymInput[]
+  updateMany?: Prisma.NotificationUpdateManyWithWhereWithoutGymInput | Prisma.NotificationUpdateManyWithWhereWithoutGymInput[]
+  deleteMany?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
+}
+
 export type NotificationCreateWithoutUserInput = {
   id?: string
-  title?: string | null
+  title: string
   message: string
   link?: string | null
   isRead?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  type: $Enums.NotificationType
+  priority?: $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Date | string | null
+  expiresAt?: Date | string | null
+  Gym?: Prisma.GymCreateNestedOneWithoutNotificationInput
 }
 
 export type NotificationUncheckedCreateWithoutUserInput = {
   id?: string
-  title?: string | null
+  title: string
   message: string
   link?: string | null
   isRead?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  gymId?: string | null
+  type: $Enums.NotificationType
+  priority?: $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Date | string | null
+  expiresAt?: Date | string | null
 }
 
 export type NotificationCreateOrConnectWithoutUserInput = {
@@ -477,52 +685,215 @@ export type NotificationScalarWhereInput = {
   NOT?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
   id?: Prisma.StringFilter<"Notification"> | string
   userId?: Prisma.StringFilter<"Notification"> | string
-  title?: Prisma.StringNullableFilter<"Notification"> | string | null
+  title?: Prisma.StringFilter<"Notification"> | string
   message?: Prisma.StringFilter<"Notification"> | string
   link?: Prisma.StringNullableFilter<"Notification"> | string | null
   isRead?: Prisma.BoolFilter<"Notification"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
+  gymId?: Prisma.StringNullableFilter<"Notification"> | string | null
+  type?: Prisma.EnumNotificationTypeFilter<"Notification"> | $Enums.NotificationType
+  priority?: Prisma.EnumNotificationPriorityNullableFilter<"Notification"> | $Enums.NotificationPriority | null
+  actionData?: Prisma.JsonNullableFilter<"Notification">
+  metadata?: Prisma.JsonNullableFilter<"Notification">
+  readAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
+  expiresAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
 }
 
-export type NotificationCreateManyUserInput = {
+export type NotificationCreateWithoutGymInput = {
   id?: string
-  title?: string | null
+  title: string
   message: string
   link?: string | null
   isRead?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  type: $Enums.NotificationType
+  priority?: $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Date | string | null
+  expiresAt?: Date | string | null
+  user: Prisma.UserCreateNestedOneWithoutNotificationsInput
+}
+
+export type NotificationUncheckedCreateWithoutGymInput = {
+  id?: string
+  userId: string
+  title: string
+  message: string
+  link?: string | null
+  isRead?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  type: $Enums.NotificationType
+  priority?: $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Date | string | null
+  expiresAt?: Date | string | null
+}
+
+export type NotificationCreateOrConnectWithoutGymInput = {
+  where: Prisma.NotificationWhereUniqueInput
+  create: Prisma.XOR<Prisma.NotificationCreateWithoutGymInput, Prisma.NotificationUncheckedCreateWithoutGymInput>
+}
+
+export type NotificationCreateManyGymInputEnvelope = {
+  data: Prisma.NotificationCreateManyGymInput | Prisma.NotificationCreateManyGymInput[]
+  skipDuplicates?: boolean
+}
+
+export type NotificationUpsertWithWhereUniqueWithoutGymInput = {
+  where: Prisma.NotificationWhereUniqueInput
+  update: Prisma.XOR<Prisma.NotificationUpdateWithoutGymInput, Prisma.NotificationUncheckedUpdateWithoutGymInput>
+  create: Prisma.XOR<Prisma.NotificationCreateWithoutGymInput, Prisma.NotificationUncheckedCreateWithoutGymInput>
+}
+
+export type NotificationUpdateWithWhereUniqueWithoutGymInput = {
+  where: Prisma.NotificationWhereUniqueInput
+  data: Prisma.XOR<Prisma.NotificationUpdateWithoutGymInput, Prisma.NotificationUncheckedUpdateWithoutGymInput>
+}
+
+export type NotificationUpdateManyWithWhereWithoutGymInput = {
+  where: Prisma.NotificationScalarWhereInput
+  data: Prisma.XOR<Prisma.NotificationUpdateManyMutationInput, Prisma.NotificationUncheckedUpdateManyWithoutGymInput>
+}
+
+export type NotificationCreateManyUserInput = {
+  id?: string
+  title: string
+  message: string
+  link?: string | null
+  isRead?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  gymId?: string | null
+  type: $Enums.NotificationType
+  priority?: $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Date | string | null
+  expiresAt?: Date | string | null
 }
 
 export type NotificationUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  Gym?: Prisma.GymUpdateOneWithoutNotificationNestedInput
 }
 
 export type NotificationUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type NotificationCreateManyGymInput = {
+  id?: string
+  userId: string
+  title: string
+  message: string
+  link?: string | null
+  isRead?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  type: $Enums.NotificationType
+  priority?: $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Date | string | null
+  expiresAt?: Date | string | null
+}
+
+export type NotificationUpdateWithoutGymInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
+}
+
+export type NotificationUncheckedUpdateWithoutGymInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type NotificationUncheckedUpdateManyWithoutGymInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  priority?: Prisma.NullableEnumNotificationPriorityFieldUpdateOperationsInput | $Enums.NotificationPriority | null
+  actionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -536,6 +907,14 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   isRead?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  gymId?: boolean
+  type?: boolean
+  priority?: boolean
+  actionData?: boolean
+  metadata?: boolean
+  readAt?: boolean
+  expiresAt?: boolean
+  Gym?: boolean | Prisma.Notification$GymArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
 
@@ -548,6 +927,14 @@ export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   isRead?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  gymId?: boolean
+  type?: boolean
+  priority?: boolean
+  actionData?: boolean
+  metadata?: boolean
+  readAt?: boolean
+  expiresAt?: boolean
+  Gym?: boolean | Prisma.Notification$GymArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
 
@@ -560,6 +947,14 @@ export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   isRead?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  gymId?: boolean
+  type?: boolean
+  priority?: boolean
+  actionData?: boolean
+  metadata?: boolean
+  readAt?: boolean
+  expiresAt?: boolean
+  Gym?: boolean | Prisma.Notification$GymArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
 
@@ -572,33 +967,51 @@ export type NotificationSelectScalar = {
   isRead?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  gymId?: boolean
+  type?: boolean
+  priority?: boolean
+  actionData?: boolean
+  metadata?: boolean
+  readAt?: boolean
+  expiresAt?: boolean
 }
 
-export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "message" | "link" | "isRead" | "createdAt" | "updatedAt", ExtArgs["result"]["notification"]>
+export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "message" | "link" | "isRead" | "createdAt" | "updatedAt" | "gymId" | "type" | "priority" | "actionData" | "metadata" | "readAt" | "expiresAt", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  Gym?: boolean | Prisma.Notification$GymArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type NotificationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  Gym?: boolean | Prisma.Notification$GymArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type NotificationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  Gym?: boolean | Prisma.Notification$GymArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Notification"
   objects: {
+    Gym: Prisma.$GymPayload<ExtArgs> | null
     user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    title: string | null
+    title: string
     message: string
     link: string | null
     isRead: boolean
     createdAt: Date
     updatedAt: Date
+    gymId: string | null
+    type: $Enums.NotificationType
+    priority: $Enums.NotificationPriority | null
+    actionData: runtime.JsonValue | null
+    metadata: runtime.JsonValue | null
+    readAt: Date | null
+    expiresAt: Date | null
   }, ExtArgs["result"]["notification"]>
   composites: {}
 }
@@ -993,6 +1406,7 @@ readonly fields: NotificationFieldRefs;
  */
 export interface Prisma__NotificationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  Gym<T extends Prisma.Notification$GymArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Notification$GymArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1031,6 +1445,13 @@ export interface NotificationFieldRefs {
   readonly isRead: Prisma.FieldRef<"Notification", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Notification", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Notification", 'DateTime'>
+  readonly gymId: Prisma.FieldRef<"Notification", 'String'>
+  readonly type: Prisma.FieldRef<"Notification", 'NotificationType'>
+  readonly priority: Prisma.FieldRef<"Notification", 'NotificationPriority'>
+  readonly actionData: Prisma.FieldRef<"Notification", 'Json'>
+  readonly metadata: Prisma.FieldRef<"Notification", 'Json'>
+  readonly readAt: Prisma.FieldRef<"Notification", 'DateTime'>
+  readonly expiresAt: Prisma.FieldRef<"Notification", 'DateTime'>
 }
     
 
@@ -1424,6 +1845,25 @@ export type NotificationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many Notifications to delete.
    */
   limit?: number
+}
+
+/**
+ * Notification.Gym
+ */
+export type Notification$GymArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Gym
+   */
+  select?: Prisma.GymSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Gym
+   */
+  omit?: Prisma.GymOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GymInclude<ExtArgs> | null
+  where?: Prisma.GymWhereInput
 }
 
 /**

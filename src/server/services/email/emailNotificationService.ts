@@ -936,6 +936,147 @@ export class EmailNotificationService {
       return false;
     }
   }
+
+  // Send payment reminder for upcoming billing cycle end
+  async sendPaymentReminder(subscriptionId: string): Promise<boolean> {
+    try {
+      const subscription = await prisma.gymSubscription.findUnique({
+        where: { id: subscriptionId },
+        include: {
+          memberProfile: {
+            include: {
+              user: true,
+            },
+          },
+          plan: {
+            include: {
+              gym: true,
+            },
+          },
+        },
+      });
+
+      if (!subscription || !subscription.memberProfile?.user || !subscription.currentPeriodEnd) {
+        process.env.NODE_ENV === "development" && console.error('Subscription or user not found:', subscriptionId);
+        return false;
+      }
+
+      const daysRemaining = Math.ceil(
+        (subscription.currentPeriodEnd.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
+      );
+
+      const { paymentReminderTemplate } = require('@/lib/email-templates');
+
+      const template = paymentReminderTemplate({
+        userName: subscription.memberProfile.user.name || 'Member',
+        planName: subscription.plan.name,
+        gymName: subscription.plan.gym.name,
+        cycleEndDate: subscription.currentPeriodEnd.toISOString(),
+        amount: subscription.plan.price,
+        currency: 'INR', // Default currency, could be made configurable
+        paymentUrl: `${process.env.NEXTAUTH_URL}/${subscription.plan.gymId}/member/billing`,
+        daysRemaining,
+      });
+
+      return await this.emailService.sendEmail({
+        to: subscription.memberProfile.user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      process.env.NODE_ENV === "development" && console.error('Failed to send payment reminder:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Send plan change scheduled notification
+   * Requirement 11.3: Notify member of scheduled plan change
+   */
+  async sendPlanChangeScheduledNotification(data: {
+    userId: string;
+    memberName: string;
+    currentPlanName: string;
+    newPlanName: string;
+    effectiveDate: Date;
+    gymName: string;
+  }): Promise<boolean> {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: data.userId },
+      });
+
+      if (!user) {
+        console.error('User not found:', data.userId);
+        return false;
+      }
+
+      const { planChangeScheduledTemplate } = await import('@/lib/email-templates');
+
+      const template = planChangeScheduledTemplate({
+        memberName: data.memberName,
+        currentPlanName: data.currentPlanName,
+        newPlanName: data.newPlanName,
+        effectiveDate: data.effectiveDate.toISOString(),
+        gymName: data.gymName,
+      });
+
+      return await this.emailService.sendEmail({
+        to: user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send plan change scheduled notification:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Send plan change applied notification
+   * Requirement 11.4: Notify member when plan change is applied
+   */
+  async sendPlanChangeAppliedNotification(data: {
+    userId: string;
+    memberName: string;
+    oldPlanName: string;
+    newPlanName: string;
+    newPlanPrice: number;
+    gymName: string;
+  }): Promise<boolean> {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: data.userId },
+      });
+
+      if (!user) {
+        console.error('User not found:', data.userId);
+        return false;
+      }
+
+      const { planChangeAppliedTemplate } = await import('@/lib/email-templates');
+
+      const template = planChangeAppliedTemplate({
+        memberName: data.memberName,
+        oldPlanName: data.oldPlanName,
+        newPlanName: data.newPlanName,
+        newPlanPrice: data.newPlanPrice,
+        gymName: data.gymName,
+      });
+
+      return await this.emailService.sendEmail({
+        to: user.email,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+      });
+    } catch (error) {
+      console.error('Failed to send plan change applied notification:', error);
+      return false;
+    }
+  }
 }
 
 // Singleton instance

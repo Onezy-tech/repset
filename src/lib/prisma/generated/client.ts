@@ -236,3 +236,8 @@ export type MigrationRequest = Prisma.MigrationRequestModel
  * 
  */
 export type MigrationNotification = Prisma.MigrationNotificationModel
+/**
+ * Model NotificationPreference
+ * 
+ */
+export type NotificationPreference = Prisma.NotificationPreferenceModel

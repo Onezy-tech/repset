@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCurrency, formatPercentage } from '@/lib/financial-formatting';
 import { api } from '@/trpc/provider';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -53,21 +54,6 @@ export default function RevenueAnalyticsDashboard({ gymId }: RevenueAnalyticsDas
             cacheTime: 10 * 60 * 1000,
         }
     );
-
-    // Format currency
-    const formatCurrency = (value: number): string => {
-        return new Intl.NumberFormat('en-IN', {
-            style: 'currency',
-            currency: 'INR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(value);
-    };
-
-    // Format percentage
-    const formatPercentage = (value: number): string => {
-        return `${value.toFixed(1)}%`;
-    };
 
     const isLoading = analyticsLoading || trendLoading;
     const hasError = analyticsError || trendError;
