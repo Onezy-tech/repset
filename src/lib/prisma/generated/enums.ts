@@ -65,10 +65,8 @@ export type Timeline = (typeof Timeline)[keyof typeof Timeline]
 
 
 export const SubscriptionStatus = {
-  PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
-  SUSPENDED: 'SUSPENDED',
   CANCELLED: 'CANCELLED',
   EXPIRED: 'EXPIRED'
 } as const
@@ -226,10 +224,7 @@ export const AuditAction = {
   DISCOUNT_APPLIED: 'DISCOUNT_APPLIED',
   GYM_STATUS_SYNC: 'GYM_STATUS_SYNC',
   UPGRADED: 'UPGRADED',
-  DOWNGRADED: 'DOWNGRADED',
-  PLAN_CHANGE_SCHEDULED: 'PLAN_CHANGE_SCHEDULED',
-  PLAN_CHANGED: 'PLAN_CHANGED',
-  PLAN_CHANGE_CANCELLED: 'PLAN_CHANGE_CANCELLED'
+  DOWNGRADED: 'DOWNGRADED'
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
@@ -325,3 +320,33 @@ export const MigrationPriority = {
 } as const
 
 export type MigrationPriority = (typeof MigrationPriority)[keyof typeof MigrationPriority]
+
+
+export const NotificationPriority = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH'
+} as const
+
+export type NotificationPriority = (typeof NotificationPriority)[keyof typeof NotificationPriority]
+
+
+export const NotificationType = {
+  ATTENDANCE_CHECK_IN: 'ATTENDANCE_CHECK_IN',
+  ATTENDANCE_CHECK_OUT: 'ATTENDANCE_CHECK_OUT',
+  PAYMENT_SUCCESS: 'PAYMENT_SUCCESS',
+  PAYMENT_FAILED: 'PAYMENT_FAILED',
+  CLASS_REGISTERED: 'CLASS_REGISTERED',
+  CLASS_CANCELLED: 'CLASS_CANCELLED',
+  CLASS_REMINDER: 'CLASS_REMINDER',
+  MEMBERSHIP_EXPIRING: 'MEMBERSHIP_EXPIRING',
+  MEMBERSHIP_EXPIRED: 'MEMBERSHIP_EXPIRED',
+  STAFF_SHIFT_REMINDER: 'STAFF_SHIFT_REMINDER',
+  ADMIN_ALERT: 'ADMIN_ALERT',
+  SYSTEM_ANNOUNCEMENT: 'SYSTEM_ANNOUNCEMENT',
+  NEW_MEMBER_REGISTERED: 'NEW_MEMBER_REGISTERED',
+  PAYMENT_PENDING_APPROVAL: 'PAYMENT_PENDING_APPROVAL',
+  MEMBER_ISSUE_REPORTED: 'MEMBER_ISSUE_REPORTED'
+} as const
+
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

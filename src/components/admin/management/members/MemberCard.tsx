@@ -162,29 +162,6 @@ export default function MemberCard({
 
     const paymentStatus = getPaymentStatus();
 
-    const formatDate = (dateInput: string | Date | undefined | null) => {
-        if (!dateInput) return 'N/A';
-        const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
-        return date.toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-        });
-    };
-
-    const formatDateTime = (dateInput: string | Date | undefined | null) => {
-        if (!dateInput) return 'Never';
-        const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
-        const now = new Date();
-        const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-
-        if (diffInHours < 24) {
-            return `${diffInHours}h ago`;
-        } else {
-            return formatDate(dateInput);
-        }
-    };
-
     return (
         <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -259,14 +236,14 @@ export default function MemberCard({
                     <div className="flex items-center justify-between">
                         <div className="text-white font-medium text-sm">{member.plan?.name || 'No Plan'}</div>
                         <div className="text-green-400 font-bold text-sm">
-                            {safeFormatCurrency(member.plan?.price)}
+                            {safeFormatCurrency(member.plan?.price || 0)}
                         </div>
                     </div>
 
                     <div className="flex items-center justify-between text-xs">
                         <span className="text-gray-400">Next Billing</span>
                         <div className="flex items-center gap-1">
-                            <span className="text-white">{formatDate(member.subscription?.nextBilling)}</span>
+                            <span className="text-white">{member.subscription?.nextBilling ? new Date(member.subscription.nextBilling).toLocaleDateString() : 'N/A'}</span>
                             {paymentStatus && (
                                 <i className={`${paymentStatus.icon} ${paymentStatus.color}`}></i>
                             )}
@@ -321,7 +298,7 @@ export default function MemberCard({
                 </div>
                 <div>
                     <div className="text-white font-semibold text-xs truncate">
-                        {formatDateTime(member.lastCheckIn)}
+                        {member.lastCheckIn ? new Date(member.lastCheckIn).toLocaleString() : 'Never'}
                     </div>
                     <div className="text-gray-400 text-xs">Last Check-in</div>
                 </div>

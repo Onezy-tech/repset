@@ -30,7 +30,9 @@ const updateSubscriptionStatusSchema = z.object({
 const extendSubscriptionSchema = z.object({
   gymId: z.string().min(1, "Gym ID is required"),
   subscriptionId: z.string().min(1, "Subscription ID is required"),
-  extensionDays: z.number().min(1, "Extension days must be positive"),
+  extensionDays: z.number()
+    .min(1, "Extension days must be greater than zero")
+    .max(365, "Extension days cannot exceed 365 days"),
   reason: z.string().optional(),
 });
 

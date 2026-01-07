@@ -302,7 +302,7 @@ async function main() {
           currentPeriodEnd: subscriptionEndDate,
           status: subscriptionStatus,
           autoRenewal: faker.datatype.boolean(0.6),
-          totalPaid: selectedPlan.price,
+          // totalPaid and outstandingAmount are calculated dynamically
           lastPaymentDate: subscriptionStartDate,
           createdAt: subscriptionStartDate,
           updatedAt: subscriptionStartDate

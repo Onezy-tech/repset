@@ -64,8 +64,41 @@ Complete guide to all documentation files created for the RepSet mobile platform
    - Browser compatibility
    - Related issues and PRs
 
+### Financial System Documentation
+7. **[FINANCIAL_SYSTEM_API.md](./FINANCIAL_SYSTEM_API.md)** ⭐
+   - Complete API reference
+   - All endpoints documented
+   - Service methods and usage
+   - Error handling guide
+   - Best practices
+   - **Start here for API integration!**
+
+8. **[FINANCIAL_SYSTEM_DEVELOPER_GUIDE.md](./FINANCIAL_SYSTEM_DEVELOPER_GUIDE.md)** ⭐
+   - Architecture overview
+   - Implementation patterns
+   - Common pitfalls and solutions
+   - Testing strategies
+   - Performance considerations
+   - **Essential for developers!**
+
+9. **[FINANCIAL_SYSTEM_MIGRATION_GUIDE.md](./FINANCIAL_SYSTEM_MIGRATION_GUIDE.md)** ⭐
+   - Step-by-step migration instructions
+   - Code update examples
+   - Rollback procedures
+   - Data validation scripts
+   - Troubleshooting guide
+   - **Required for migration!**
+
+10. **[FINANCIAL_SYSTEM_DEPLOYMENT_CHECKLIST.md](./FINANCIAL_SYSTEM_DEPLOYMENT_CHECKLIST.md)**
+    - Pre-deployment checklist
+    - Staging deployment steps
+    - Production deployment steps
+    - Smoke tests
+    - Monitoring and validation
+    - **Use for deployments!**
+
 ### Architecture & Design
-7. **[ARCHITECTURE_DIAGRAMS.md](./ARCHITECTURE_DIAGRAMS.md)**
+11. **[ARCHITECTURE_DIAGRAMS.md](./ARCHITECTURE_DIAGRAMS.md)**
    - Component layout structure
    - Safe area visualization
    - CSS environment variables reference
@@ -77,7 +110,7 @@ Complete guide to all documentation files created for the RepSet mobile platform
    - Performance metrics
 
 ### Code Reference
-8. **[CODE_CHANGES_REFERENCE.md](./CODE_CHANGES_REFERENCE.md)**
+12. **[CODE_CHANGES_REFERENCE.md](./CODE_CHANGES_REFERENCE.md)**
    - Exact code modifications
    - Before/after comparisons
    - Rationale for each change
@@ -91,7 +124,7 @@ Complete guide to all documentation files created for the RepSet mobile platform
 ## 🚀 Setup Scripts
 
 ### Automation
-9. **[setup-android.sh](./setup-android.sh)**
+13. **[setup-android.sh](./setup-android.sh)**
    - Automated Android setup script
    - Installs dependencies
    - Adds Android platform
@@ -125,6 +158,12 @@ Complete guide to all documentation files created for the RepSet mobile platform
 **Learn the Architecture**
 → [ARCHITECTURE_DIAGRAMS.md](./ARCHITECTURE_DIAGRAMS.md) → [CODE_CHANGES_REFERENCE.md](./CODE_CHANGES_REFERENCE.md)
 
+**Work with Financial System**
+→ [FINANCIAL_SYSTEM_API.md](./FINANCIAL_SYSTEM_API.md) → [FINANCIAL_SYSTEM_DEVELOPER_GUIDE.md](./FINANCIAL_SYSTEM_DEVELOPER_GUIDE.md)
+
+**Migrate Financial System**
+→ [FINANCIAL_SYSTEM_MIGRATION_GUIDE.md](./FINANCIAL_SYSTEM_MIGRATION_GUIDE.md) → [FINANCIAL_SYSTEM_DEPLOYMENT_CHECKLIST.md](./FINANCIAL_SYSTEM_DEPLOYMENT_CHECKLIST.md)
+
 **Prepare for Release**
 → [MOBILE_PLATFORM_README.md](./MOBILE_PLATFORM_README.md) (Release sections)
 
@@ -140,6 +179,10 @@ Complete guide to all documentation files created for the RepSet mobile platform
 | IOS_ANDROID_SETUP.md | Platform Info | Both Platforms | Beginner |
 | NAVBAR_FIX_SUMMARY.md | Problem Solution | Everyone | Intermediate |
 | SAFE_AREA_DETAILS.md | Technical Deep-Dive | Tech Leads | Advanced |
+| FINANCIAL_SYSTEM_API.md | API Reference | Developers | Intermediate |
+| FINANCIAL_SYSTEM_DEVELOPER_GUIDE.md | Implementation Guide | Developers | Intermediate |
+| FINANCIAL_SYSTEM_MIGRATION_GUIDE.md | Migration Steps | DevOps/Leads | Advanced |
+| FINANCIAL_SYSTEM_DEPLOYMENT_CHECKLIST.md | Deployment Guide | DevOps | Advanced |
 | ARCHITECTURE_DIAGRAMS.md | System Design | Architects | Advanced |
 | CODE_CHANGES_REFERENCE.md | Exact Changes | Reviewers | Advanced |
 | setup-android.sh | Automation | Setup | Beginner |
@@ -264,6 +307,12 @@ repset/
 **Architecture**
 - ARCHITECTURE_DIAGRAMS.md
 - CODE_CHANGES_REFERENCE.md
+
+**Financial System**
+- FINANCIAL_SYSTEM_API.md
+- FINANCIAL_SYSTEM_DEVELOPER_GUIDE.md
+- FINANCIAL_SYSTEM_MIGRATION_GUIDE.md
+- FINANCIAL_SYSTEM_DEPLOYMENT_CHECKLIST.md
 
 **Troubleshooting**
 - QUICK_COMMANDS.md (Troubleshooting section)

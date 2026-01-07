@@ -91,6 +91,37 @@ export default function SubscriptionManagementModal({
   const params = useParams();
   const gymId = params?.gymId as string;
 
+  // Helper function to calculate financials from payments (matches FinancialCalculationService logic)
+  const calculateFinancials = (subscription: any) => {
+    if (!subscription || !subscription.payments) {
+      return { totalPaid: 0, outstandingAmount: subscription?.plan?.price || 0, totalDiscounts: 0 };
+    }
+
+    // Filter only CAPTURED payments
+    const capturedPayments = subscription.payments.filter((p: any) => p.status === 'CAPTURED');
+
+    // Calculate total paid (sum of finalAmount, fallback to amount)
+    const totalPaid = capturedPayments.reduce((sum: number, p: any) => {
+      return sum + (p.finalAmount ?? p.amount);
+    }, 0);
+
+    // Calculate total discounts
+    const totalDiscounts = capturedPayments.reduce((sum: number, p: any) => {
+      return sum + (p.discountAmount ?? 0);
+    }, 0);
+
+    // Calculate outstanding amount: max(0, plan_price - total_paid)
+    const planPrice = subscription.plan?.price || 0;
+    const outstandingAmount = Math.max(0, planPrice - totalPaid);
+
+    return {
+      totalPaid,
+      outstandingAmount,
+      totalDiscounts,
+      isFullyPaid: outstandingAmount === 0
+    };
+  };
+
   // API queries
   const { data: memberData, isLoading: memberLoading } = api.gym.members.getMemberById.useQuery(
     { gymId, memberId: memberId || '' },
@@ -297,6 +328,12 @@ export default function SubscriptionManagementModal({
     }
   };
 
+  // Note: The following handlers are commented out as the backend endpoints were removed in Task 7
+  // These methods (recalculateSubscription, updateOutstanding, upgradeSubscription) are no longer supported
+  // Financial calculations are now done dynamically via FinancialCalculationService
+  // Plan changes are scheduled for next billing cycle via schedulePlanChange endpoint
+
+  /*
   const handleRecalculateSubscription = async () => {
     if (!selectedSubscriptionId) {
       toast.error('No subscription selected');
@@ -356,6 +393,7 @@ export default function SubscriptionManagementModal({
       setIsLoading(false);
     }
   };
+  */
 
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -635,6 +673,8 @@ export default function SubscriptionManagementModal({
                               <div className="flex items-center justify-between mb-3">
                                 <h4 className="text-md font-medium text-white">Payment Summary</h4>
                                 <div className="flex gap-2">
+                                  {/* Recalculate button removed - financials are now calculated dynamically */}
+                                  {/*
                                   <button
                                     onClick={handleRecalculateSubscription}
                                     disabled={isLoading}
@@ -643,6 +683,9 @@ export default function SubscriptionManagementModal({
                                     <i className="ri-refresh-line"></i>
                                     Recalculate
                                   </button>
+                                  */}
+                                  {/* Edit Outstanding button removed - outstanding amounts are now calculated dynamically, not stored */}
+                                  {/*
                                   <button
                                     onClick={() => {
                                       setEditOutstandingForm({
@@ -656,16 +699,17 @@ export default function SubscriptionManagementModal({
                                     <i className="ri-edit-line"></i>
                                     Edit Outstanding
                                   </button>
+                                  */}
                                 </div>
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                                 <div>
                                   <label className="text-sm text-gray-400">Total Paid</label>
-                                  <div className="text-green-400 font-medium">₹{currentSubscription.totalPaid.toLocaleString()}</div>
+                                  <div className="text-green-400 font-medium">₹{calculateFinancials(currentSubscription).totalPaid.toLocaleString()}</div>
                                 </div>
                                 <div>
                                   <label className="text-sm text-gray-400">Outstanding</label>
-                                  <div className="text-red-400 font-medium">₹{currentSubscription.outstandingAmount.toLocaleString()}</div>
+                                  <div className="text-red-400 font-medium">₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}</div>
                                 </div>
                                 <div>
                                   <label className="text-sm text-gray-400">Last Payment</label>
@@ -1125,112 +1169,77 @@ export default function SubscriptionManagementModal({
                     </motion.div>
                   )}
 
-                  {/* Edit Outstanding Mode */}
-                  {mode === 'editOutstanding' && (
+                  {/* Edit Outstanding Mode - DEPRECATED: Outstanding amounts are now calculated dynamically */}
+                  {mode === 'editOutstanding' && currentSubscription && (
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="space-y-6"
                     >
                       <div className="bg-gray-800/30 rounded-xl p-6">
-                        <h3 className="text-lg font-bold text-white mb-6">Edit Outstanding Amount</h3>
+                        <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 mb-6">
+                          <div className="flex items-start gap-3">
+                            <i className="ri-information-line text-yellow-400 text-xl"></i>
+                            <div>
+                              <h4 className="text-yellow-400 font-medium mb-1">Feature Deprecated</h4>
+                              <p className="text-gray-300 text-sm">
+                                Outstanding amounts are now calculated automatically from payments.
+                                To adjust the outstanding amount, please record a payment or refund instead.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <h3 className="text-lg font-bold text-white mb-6">Financial Summary</h3>
 
                         <div className="space-y-4">
                           {/* Current Outstanding */}
                           <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">
-                              Current Outstanding Amount
+                              Current Outstanding Amount (Calculated)
                             </label>
                             <div className="text-red-400 font-medium text-lg">
-                              ₹{currentSubscription?.outstandingAmount.toLocaleString()}
+                              ₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}
                             </div>
                           </div>
 
-                          {/* New Outstanding Amount */}
-                          <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-2">
-                              New Outstanding Amount *
-                            </label>
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={editOutstandingForm.outstandingAmount}
-                              onChange={(e) => setEditOutstandingForm(prev => ({
-                                ...prev,
-                                outstandingAmount: parseFloat(e.target.value) || 0
-                              }))}
-                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
-                              placeholder="Enter new outstanding amount"
-                            />
-                          </div>
-
-                          {/* Impact Preview */}
-                          {currentSubscription && (
-                            <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                              <h4 className="text-blue-400 font-medium mb-2">Impact Preview</h4>
-                              <div className="space-y-2 text-sm">
-                                <div className="flex justify-between">
-                                  <span className="text-gray-400">Plan Price:</span>
-                                  <span className="text-white">₹{currentSubscription.plan.price.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-400">New Outstanding:</span>
-                                  <span className="text-red-400">₹{editOutstandingForm.outstandingAmount.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-400">New Total Paid:</span>
-                                  <span className="text-green-400">
-                                    ₹{Math.max(0, currentSubscription.plan.price - editOutstandingForm.outstandingAmount).toLocaleString()}
-                                  </span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-400">New Status:</span>
-                                  <span className={editOutstandingForm.outstandingAmount === 0 ? "text-green-400" : "text-yellow-400"}>
-                                    {editOutstandingForm.outstandingAmount === 0 ? "ACTIVE" : "INACTIVE"}
-                                  </span>
-                                </div>
+                          {/* Financial Breakdown */}
+                          <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                            <h4 className="text-blue-400 font-medium mb-2">Financial Breakdown</h4>
+                            <div className="space-y-2 text-sm">
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Plan Price:</span>
+                                <span className="text-white">₹{currentSubscription.plan.price.toLocaleString()}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Total Paid:</span>
+                                <span className="text-green-400">₹{calculateFinancials(currentSubscription).totalPaid.toLocaleString()}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Outstanding:</span>
+                                <span className="text-red-400">₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Total Discounts:</span>
+                                <span className="text-yellow-400">₹{calculateFinancials(currentSubscription).totalDiscounts.toLocaleString()}</span>
                               </div>
                             </div>
-                          )}
-
-                          {/* Reason */}
-                          <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-2">
-                              Reason for Change *
-                            </label>
-                            <textarea
-                              value={editOutstandingForm.reason}
-                              onChange={(e) => setEditOutstandingForm(prev => ({ ...prev, reason: e.target.value }))}
-                              rows={3}
-                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 resize-none"
-                              placeholder="Provide a reason for changing the outstanding amount..."
-                            />
                           </div>
                         </div>
 
                         <div className="flex gap-3 mt-6">
+                          {/* Update Outstanding button removed - outstanding amounts are calculated dynamically */}
                           <button
-                            onClick={handleUpdateOutstanding}
-                            disabled={isLoading || !editOutstandingForm.reason || editOutstandingForm.outstandingAmount < 0}
-                            className="flex-1 px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:from-gray-600 disabled:to-gray-700 text-white rounded-lg transition-all duration-200 disabled:cursor-not-allowed"
+                            disabled={true}
+                            className="flex-1 px-6 py-3 bg-gray-600 text-gray-400 rounded-lg cursor-not-allowed"
+                            title="This feature has been removed - outstanding amounts are now calculated dynamically"
                           >
-                            {isLoading ? (
-                              <>
-                                <div className="animate-spin w-4 h-4 border-2 border-white/30 border-t-white rounded-full mr-2 inline-block"></div>
-                                Updating...
-                              </>
-                            ) : (
-                              <>
-                                <i className="ri-save-line mr-2"></i>
-                                Update Outstanding
-                              </>
-                            )}
+                            <i className="ri-save-line mr-2"></i>
+                            Update Outstanding (Disabled)
                           </button>
                           <button
                             onClick={() => setMode('view')}
-                            disabled={isLoading}
-                            className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-all duration-200"
                           >
                             Cancel
                           </button>
@@ -1263,7 +1272,7 @@ export default function SubscriptionManagementModal({
                                 </div>
                                 <div className="text-right">
                                   <div className="text-gray-400 text-sm">Outstanding</div>
-                                  <div className="text-red-400 font-medium">₹{currentSubscription.outstandingAmount.toLocaleString()}</div>
+                                  <div className="text-red-400 font-medium">₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}</div>
                                 </div>
                               </div>
                             </div>
@@ -1294,22 +1303,23 @@ export default function SubscriptionManagementModal({
                               const selectedPlan = plansData?.plans?.find((plan: any) => plan.id === upgradeForm.newPlanId);
                               if (!selectedPlan) return null;
 
+                              const currentFinancials = calculateFinancials(currentSubscription);
                               const priceDifference = selectedPlan.price - currentSubscription.plan.price;
                               const isUpgrade = priceDifference > 0;
 
                               let newOutstanding: number;
-                              let newTotalPaid = currentSubscription.totalPaid;
+                              let newTotalPaid = currentFinancials.totalPaid;
 
                               if (isUpgrade) {
-                                newOutstanding = currentSubscription.outstandingAmount + priceDifference;
+                                newOutstanding = currentFinancials.outstandingAmount + priceDifference;
                               } else {
                                 const absoluteDifference = Math.abs(priceDifference);
-                                if (currentSubscription.outstandingAmount >= absoluteDifference) {
-                                  newOutstanding = currentSubscription.outstandingAmount - absoluteDifference;
+                                if (currentFinancials.outstandingAmount >= absoluteDifference) {
+                                  newOutstanding = currentFinancials.outstandingAmount - absoluteDifference;
                                 } else {
-                                  const excessAmount = absoluteDifference - currentSubscription.outstandingAmount;
+                                  const excessAmount = absoluteDifference - currentFinancials.outstandingAmount;
                                   newOutstanding = 0;
-                                  newTotalPaid = currentSubscription.totalPaid + excessAmount;
+                                  newTotalPaid = currentFinancials.totalPaid + excessAmount;
                                 }
                               }
 
@@ -1327,7 +1337,7 @@ export default function SubscriptionManagementModal({
                                     </div>
                                     <div className="flex justify-between">
                                       <span className="text-gray-400">Current Outstanding:</span>
-                                      <span className="text-red-400">₹{currentSubscription.outstandingAmount.toLocaleString()}</span>
+                                      <span className="text-red-400">₹{currentFinancials.outstandingAmount.toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between">
                                       <span className="text-gray-400">New Outstanding:</span>
@@ -1335,7 +1345,7 @@ export default function SubscriptionManagementModal({
                                     </div>
                                     <div className="flex justify-between">
                                       <span className="text-gray-400">Current Total Paid:</span>
-                                      <span className="text-green-400">₹{currentSubscription.totalPaid.toLocaleString()}</span>
+                                      <span className="text-green-400">₹{currentFinancials.totalPaid.toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between">
                                       <span className="text-gray-400">New Total Paid:</span>
@@ -1355,9 +1365,9 @@ export default function SubscriptionManagementModal({
                                       💡 Tip: Member will need to pay ₹{newOutstanding.toLocaleString()} to activate the upgraded plan
                                     </div>
                                   )}
-                                  {!isUpgrade && newTotalPaid > currentSubscription.totalPaid && (
+                                  {!isUpgrade && newTotalPaid > currentFinancials.totalPaid && (
                                     <div className="mt-3 p-2 bg-green-900/20 rounded text-xs text-green-300">
-                                      💡 Tip: ₹{(newTotalPaid - currentSubscription.totalPaid).toLocaleString()} will be credited to member's account
+                                      💡 Tip: ₹{(newTotalPaid - currentFinancials.totalPaid).toLocaleString()} will be credited to member's account
                                     </div>
                                   )}
                                 </div>
@@ -1381,22 +1391,14 @@ export default function SubscriptionManagementModal({
                         </div>
 
                         <div className="flex gap-3 mt-6">
+                          {/* Upgrade Subscription button removed - use Schedule Plan Change instead */}
                           <button
-                            onClick={handleUpgradeSubscription}
-                            disabled={isLoading || !upgradeForm.newPlanId || !upgradeForm.reason}
-                            className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-700 text-white rounded-lg transition-all duration-200 disabled:cursor-not-allowed"
+                            disabled={true}
+                            className="flex-1 px-6 py-3 bg-gray-600 text-gray-400 rounded-lg cursor-not-allowed"
+                            title="This feature has been removed - use Schedule Plan Change for next billing cycle"
                           >
-                            {isLoading ? (
-                              <>
-                                <div className="animate-spin w-4 h-4 border-2 border-white/30 border-t-white rounded-full mr-2 inline-block"></div>
-                                Updating...
-                              </>
-                            ) : (
-                              <>
-                                <i className="ri-arrow-up-line mr-2"></i>
-                                Update Plan
-                              </>
-                            )}
+                            <i className="ri-arrow-up-line mr-2"></i>
+                            Update Plan (Disabled - Use Schedule Plan Change)
                           </button>
                           <button
                             onClick={() => setMode('view')}
@@ -1415,6 +1417,6 @@ export default function SubscriptionManagementModal({
           </div>
         </motion.div>
       </motion.div>
-    </AnimatePresence>
+    </AnimatePresence >
   );
 }

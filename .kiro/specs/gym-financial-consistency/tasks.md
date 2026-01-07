@@ -189,7 +189,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test audit log contains all required fields
   - _Requirements: 8.1, 8.5_
 
-- [ ] 14. Implement simple payment collection
+- [x] 14. Implement simple payment collection
   - Require full payment at subscription creation
   - Activate subscription immediately upon payment
   - Display payment due date clearly
@@ -202,7 +202,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test subscription expired if no payment
   - _Requirements: 14.2, 14.3, 14.6_
 
-- [ ] 15. Implement subscription extension validation
+- [x] 15. Implement subscription extension validation
   - Validate extension days > 0
   - Validate extension days <= 365
   - Calculate new end date correctly
@@ -216,7 +216,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test extension only allowed for correct statuses
   - _Requirements: 13.1, 13.2, 13.7_
 
-- [ ] 16. Create database migration to remove calculated fields
+- [x] 16. Create database migration to remove calculated fields
   - Create Prisma migration file
   - Remove totalPaid field from GymSubscription
   - Remove outstandingAmount field from GymSubscription
@@ -230,7 +230,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test rollback works correctly
   - _Requirements: 10.6_
 
-- [ ] 17. Update all TRPC endpoints to use new services
+- [x] 17. Update all TRPC endpoints to use new services
   - Update members.getMembers endpoint
   - Update dashboard.getFinancials endpoint
   - Update payments.recordPayment endpoint
@@ -244,7 +244,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test endpoints handle errors gracefully
   - _Requirements: 16.7, 16.10_
 
-- [ ] 18. Update frontend components to display financial data
+- [x] 18. Update frontend components to display financial data
   - Update members list table to show calculated financials
   - Update member detail page to show financial breakdown
   - Update dashboard to show analytics from new service
@@ -257,7 +257,7 @@ This implementation plan transforms the gym financial system from having three c
   - Test financials update when payment recorded
   - _Requirements: 16.7, 16.10_
 
-- [ ] 19. Final checkpoint - Ensure all tests pass
+- [x] 19. Final checkpoint - Ensure all tests pass
   - Run complete test suite
   - Verify all property tests pass (100+ iterations each)
   - Verify all integration tests pass
@@ -265,7 +265,7 @@ This implementation plan transforms the gym financial system from having three c
   - Check for any console errors or warnings
   - Ask the user if questions arise
 
-- [ ] 20. Documentation and deployment
+- [x] 20. Documentation and deployment
   - Update API documentation
   - Update developer documentation
   - Create migration guide for existing data

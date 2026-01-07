@@ -262,6 +262,7 @@ export class SubscriptionManagementService {
 
     /**
      * Extends a subscription by adding days to the current period end
+     * Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7
      */
     async extendSubscription(input: ExtendSubscriptionInput) {
         const subscription = await this.prisma.gymSubscription.findUnique({
@@ -279,22 +280,36 @@ export class SubscriptionManagementService {
             });
         }
 
+        // Requirement 13.1: Validate extension days is greater than zero
         if (input.extensionDays <= 0) {
             throw new TRPCError({
                 code: "BAD_REQUEST",
-                message: "Extension days must be positive"
+                message: "Extension days must be greater than zero"
             });
         }
 
-        const oldValue = {
-            currentPeriodEnd: subscription.currentPeriodEnd
-        };
+        // Requirement 13.2: Validate extension days does not exceed 365 days
+        if (input.extensionDays > 365) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Extension days cannot exceed 365 days"
+            });
+        }
 
-        // Calculate new end date
-        const newEndDate = new Date(subscription.currentPeriodEnd || new Date());
+        // Requirement 13.7: Allow extensions only for ACTIVE or EXPIRED subscriptions
+        if (subscription.status !== 'ACTIVE' && subscription.status !== 'EXPIRED') {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: `Extensions are only allowed for ACTIVE or EXPIRED subscriptions. Current status: ${subscription.status}`
+            });
+        }
+
+        // Requirement 13.3: Calculate new end date as current_period_end + extension_days
+        const currentEndDate = subscription.currentPeriodEnd || new Date();
+        const newEndDate = new Date(currentEndDate);
         newEndDate.setDate(newEndDate.getDate() + input.extensionDays);
 
-        // Update subscription
+        // Requirement 13.4: Update currentPeriodEnd to the new end date
         const updatedSubscription = await this.prisma.gymSubscription.update({
             where: { id: input.subscriptionId },
             data: {
@@ -308,11 +323,12 @@ export class SubscriptionManagementService {
             }
         });
 
-        // Create audit log for subscription extension (Requirement 13.5)
+        // Requirement 13.5: Record the extension in audit log
+        // Requirement 13.6: Record who performed the extension and the reason
         await this.auditTrailService.logSubscriptionExtension({
             subscriptionId: subscription.id,
             extensionDays: input.extensionDays,
-            oldEndDate: subscription.currentPeriodEnd || new Date(),
+            oldEndDate: currentEndDate,
             newEndDate,
             reason: input.reason || `Extended by ${input.extensionDays} days`
         });

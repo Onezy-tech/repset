@@ -1,6 +1,8 @@
-import { AuditAction, DiscountType, PaymentStatus, PaymentType, PrismaClient } from "@/lib/prisma/generated/client";
+import { DiscountType, PaymentStatus, PaymentType, PrismaClient } from "@/lib/prisma/generated/client";
 import { ServiceContext } from "@/server/types/serviceContext";
 import { TRPCError } from "@trpc/server";
+import { AuditTrailService } from "../financial/AuditTrailService";
+import { FinancialCalculationService } from "../financial/FinancialCalculationService";
 
 export interface RecordPaymentInput {
     gymSubscriptionId?: string;
@@ -56,6 +58,7 @@ export interface PaymentFilters {
 
 export class PaymentProcessingService {
     private auditTrailService: AuditTrailService;
+    private financialService: FinancialCalculationService;
 
     constructor(
         private prisma: PrismaClient,
@@ -63,6 +66,7 @@ export class PaymentProcessingService {
         private adminProfileId?: string
     ) {
         this.auditTrailService = new AuditTrailService(prisma, userId);
+        this.financialService = new FinancialCalculationService();
     }
 
     /**
@@ -202,12 +206,10 @@ export class PaymentProcessingService {
                             newStatus = 'INACTIVE';
                         }
 
-                        // Update subscription within the same transaction
+                        // Update subscription within the same transaction (totalPaid/outstandingAmount calculated dynamically)
                         await tx.gymSubscription.update({
                             where: { id: input.gymSubscriptionId },
                             data: {
-                                totalPaid,
-                                outstandingAmount,
                                 lastPaymentDate: createdPayment.createdAt,
                                 status: newStatus,
                                 currentPeriodEnd: newPeriodEnd,
@@ -262,15 +264,34 @@ export class PaymentProcessingService {
                 }
 
                 // Log outstanding amount adjustment (Requirement 8.4)
-                const oldOutstanding = gymSubscription.outstandingAmount;
-                const newOutstanding = Math.max(0, gymSubscription.plan.price - (gymSubscription.totalPaid + finalAmount));
+                // Calculate financials dynamically
+                const allPayments = await this.prisma.payment.findMany({
+                    where: {
+                        gymSubscriptionId: input.gymSubscriptionId,
+                        status: 'CAPTURED'
+                    },
+                    select: {
+                        status: true,
+                        amount: true,
+                        finalAmount: true,
+                        discountAmount: true
+                    }
+                });
+
+                const financials = this.financialService.calculateFinancials({
+                    planPrice: gymSubscription.plan.price,
+                    payments: allPayments
+                });
+
+                const oldOutstanding = financials.outstandingAmount - finalAmount; // Approximate old value
+                const newOutstanding = financials.outstandingAmount;
 
                 if (oldOutstanding !== newOutstanding) {
                     await this.auditTrailService.logOutstandingAmountAdjustment({
                         subscriptionId: input.gymSubscriptionId!,
                         oldAmount: oldOutstanding,
                         newAmount: newOutstanding,
-                        totalPaid: gymSubscription.totalPaid + finalAmount,
+                        totalPaid: financials.totalPaid,
                         reason: `Outstanding amount updated after payment: ${payment.receiptNumber}`
                     });
                 }
@@ -300,6 +321,7 @@ export class PaymentProcessingService {
 
     /**
      * Calculates discount details including discount amount and final amount
+     * Uses FinancialCalculationService for consistency (Requirements: 1.1, 3.1, 3.2, 3.3)
      */
     async calculateDiscountDetails(
         originalAmount: number,
@@ -312,37 +334,16 @@ export class PaymentProcessingService {
             };
         }
 
-        let discountAmount = 0;
+        // Use FinancialCalculationService for discount calculation
+        const discountAmount = this.financialService.calculateDiscountAmount(
+            originalAmount,
+            discount
+        );
 
-        switch (discount.type) {
-            case 'PERCENTAGE':
-                if (discount.value > 100) {
-                    throw new TRPCError({
-                        code: "BAD_REQUEST",
-                        message: "Percentage discount cannot exceed 100%"
-                    });
-                }
-                discountAmount = (originalAmount * discount.value) / 100;
-                break;
-
-            case 'FIXED_AMOUNT':
-                if (discount.value > originalAmount) {
-                    throw new TRPCError({
-                        code: "BAD_REQUEST",
-                        message: "Fixed discount amount cannot exceed original amount"
-                    });
-                }
-                discountAmount = discount.value;
-                break;
-
-            default:
-                throw new TRPCError({
-                    code: "BAD_REQUEST",
-                    message: "Invalid discount type"
-                });
-        }
-
-        const finalAmount = originalAmount - discountAmount;
+        const finalAmount = this.financialService.calculateFinalAmount(
+            originalAmount,
+            discountAmount
+        );
 
         return {
             discountAmount: Math.round(discountAmount * 100) / 100, // Round to 2 decimal places
@@ -354,7 +355,7 @@ export class PaymentProcessingService {
      * Links a payment to a subscription and updates subscription status
      */
     async linkPaymentToSubscription(paymentId: string, subscriptionId: string) {
-        return await this.prisma.$transaction(async (tx) => {
+        const updatedSubscription = await this.prisma.$transaction(async (tx) => {
             const payment = await tx.payment.findUnique({
                 where: { id: paymentId }
             });
@@ -414,12 +415,10 @@ export class PaymentProcessingService {
                 newStatus = 'INACTIVE';
             }
 
-            // Update subscription with new totals and status
+            // Update subscription with status and dates (totalPaid/outstandingAmount calculated dynamically)
             const updatedSubscription = await tx.gymSubscription.update({
                 where: { id: subscriptionId },
                 data: {
-                    totalPaid: actualTotalPaid,
-                    outstandingAmount: newOutstandingAmount,
                     lastPaymentDate: payment.createdAt,
                     status: newStatus,
                     currentPeriodEnd: newPeriodEnd,
@@ -478,348 +477,366 @@ export class PaymentProcessingService {
             }
 
             // Log outstanding amount adjustment
+            // Calculate old outstanding (before this payment was linked)
+            const paymentsBeforeLink = allPayments.filter(p => p.id !== paymentId);
+            const totalPaidBefore = paymentsBeforeLink.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
+            const oldOutstanding = Math.max(0, subscription.plan.price - totalPaidBefore);
+
             await this.auditTrailService.logOutstandingAmountAdjustment({
                 subscriptionId,
-                oldAmount: subscription.outstandingAmount,
+                oldAmount: oldOutstanding,
                 newAmount: outstandingAmount,
                 totalPaid,
                 reason: `Outstanding amount updated after linking payment: ${payment.receiptNumber}`
             });
         }
-    }            return updatedSubscription;
-        });
+
+        return updatedSubscription;
     }
 
     /**
      * Validates payment input data
+     * Uses FinancialCalculationService for payment validation (Requirements: 2.1, 2.2, 2.3, 2.4, 2.5)
      */
-    async validatePaymentInput(input: RecordPaymentInput): Promise < PaymentValidationResult > {
-    const errors: string[] = [];
+    async validatePaymentInput(input: RecordPaymentInput): Promise<PaymentValidationResult> {
+        const errors: string[] = [];
 
-    // Validate amount
-    if(input.amount <= 0) {
-    errors.push("Payment amount must be positive");
-}
+        // Validate amount
+        if (input.amount <= 0) {
+            errors.push("Payment amount must be positive");
+        }
 
-// Validate gym exists
-const gym = await this.prisma.gym.findUnique({
-    where: { id: input.gymId }
-});
+        // Validate gym exists
+        const gym = await this.prisma.gym.findUnique({
+            where: { id: input.gymId }
+        });
 
-if (!gym) {
-    errors.push("Gym not found");
-}
+        if (!gym) {
+            errors.push("Gym not found");
+        }
 
-// Validate member profile if provided
-if (input.memberProfileId) {
-    const memberProfile = await this.prisma.memberProfile.findUnique({
-        where: { id: input.memberProfileId }
-    });
+        // Validate member profile if provided
+        if (input.memberProfileId) {
+            const memberProfile = await this.prisma.memberProfile.findUnique({
+                where: { id: input.memberProfileId }
+            });
 
-    if (!memberProfile) {
-        errors.push("Member profile not found");
-    }
-}
+            if (!memberProfile) {
+                errors.push("Member profile not found");
+            }
+        }
 
-// Validate subscription if provided
-if (input.gymSubscriptionId) {
-    const subscription = await this.prisma.gymSubscription.findUnique({
-        where: { id: input.gymSubscriptionId },
-        include: { plan: true }
-    });
+        // Validate subscription if provided and get plan price for validation
+        let planPrice = 0;
+        if (input.gymSubscriptionId) {
+            const subscription = await this.prisma.gymSubscription.findUnique({
+                where: { id: input.gymSubscriptionId },
+                include: { plan: true }
+            });
 
-    if (!subscription) {
-        errors.push("Gym subscription not found");
-    } else if (subscription.plan.gymId !== input.gymId) {
-        errors.push("Subscription does not belong to the specified gym");
-    }
-}
+            if (!subscription) {
+                errors.push("Gym subscription not found");
+            } else if (subscription.plan.gymId !== input.gymId) {
+                errors.push("Subscription does not belong to the specified gym");
+            } else {
+                planPrice = subscription.plan.price;
+            }
+        }
 
-// Validate discount
-if (input.discount) {
-    if (input.discount.value < 0) {
-        errors.push("Discount value cannot be negative");
-    }
+        // Use FinancialCalculationService for payment validation (Requirements: 2.1, 2.2, 2.3, 2.4, 2.5)
+        if (planPrice > 0) {
+            const validation = this.financialService.validatePayment({
+                amount: input.amount,
+                planPrice: planPrice,
+                discount: input.discount
+            });
 
-    if (input.discount.type === 'PERCENTAGE' && input.discount.value > 100) {
-        errors.push("Percentage discount cannot exceed 100%");
-    }
+            if (!validation.isValid) {
+                errors.push(...validation.errors);
+            }
+        } else {
+            // Basic validation when no plan price available
+            if (input.discount) {
+                if (input.discount.value < 0) {
+                    errors.push("Discount value cannot be negative");
+                }
 
-    if (input.discount.type === 'FIXED_AMOUNT' && input.discount.value > input.amount) {
-        errors.push("Fixed discount amount cannot exceed payment amount");
-    }
-}
+                if (input.discount.type === 'PERCENTAGE' && input.discount.value > 100) {
+                    errors.push("Percentage discount cannot exceed 100%");
+                }
 
-// Validate receipt number uniqueness if provided
-if (input.receiptNumber) {
-    const existingPayment = await this.prisma.payment.findUnique({
-        where: { receiptNumber: input.receiptNumber }
-    });
+                if (input.discount.type === 'FIXED_AMOUNT' && input.discount.value > input.amount) {
+                    errors.push("Fixed discount amount cannot exceed payment amount");
+                }
+            }
+        }
 
-    if (existingPayment) {
-        errors.push("Receipt number already exists");
-    }
-}
+        // Validate receipt number uniqueness if provided
+        if (input.receiptNumber) {
+            const existingPayment = await this.prisma.payment.findUnique({
+                where: { receiptNumber: input.receiptNumber }
+            });
 
-return {
-    isValid: errors.length === 0,
-    errors
-};
+            if (existingPayment) {
+                errors.push("Receipt number already exists");
+            }
+        }
+
+        return {
+            isValid: errors.length === 0,
+            errors
+        };
     }
 
     /**
      * Generates a unique receipt number
      */
-    async generateReceiptNumber(gymId: string): Promise < string > {
-    const gym = await this.prisma.gym.findUnique({
-        where: { id: gymId },
-        select: { name: true }
-    });
+    async generateReceiptNumber(gymId: string): Promise<string> {
+        const gym = await this.prisma.gym.findUnique({
+            where: { id: gymId },
+            select: { name: true }
+        });
 
-    const gymPrefix = gym?.name.substring(0, 3).toUpperCase() || 'GYM';
-    const timestamp = Date.now().toString().slice(-8);
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+        const gymPrefix = gym?.name.substring(0, 3).toUpperCase() || 'GYM';
+        const timestamp = Date.now().toString().slice(-8);
+        const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
 
-    return `${gymPrefix}-${timestamp}-${random}`;
-}
+        return `${gymPrefix}-${timestamp}-${random}`;
+    }
 
     /**
      * Generates a payment receipt
      */
-    async generatePaymentReceipt(paymentId: string): Promise < PaymentReceipt > {
-    const payment = await this.prisma.payment.findUnique({
-        where: { id: paymentId },
-        include: {
-            user: true,
-            gym: true,
-            gymSubscription: {
-                include: {
-                    plan: true,
-                    memberProfile: { include: { user: true } }
+    async generatePaymentReceipt(paymentId: string): Promise<PaymentReceipt> {
+        const payment = await this.prisma.payment.findUnique({
+            where: { id: paymentId },
+            include: {
+                user: true,
+                gym: true,
+                gymSubscription: {
+                    include: {
+                        plan: true,
+                        memberProfile: { include: { user: true } }
+                    }
+                },
+                recordedByAdmin: {
+                    include: { user: true }
                 }
-            },
-            recordedByAdmin: {
-                include: { user: true }
             }
-        }
-    });
-
-    if(!payment) {
-        throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Payment not found"
         });
-    }
+
+        if (!payment) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Payment not found"
+            });
+        }
 
         const memberName = payment.gymSubscription?.memberProfile.user.name ||
-        payment.user?.name ||
-        'Unknown Member';
+            payment.user?.name ||
+            'Unknown Member';
 
-    return {
-        receiptNumber: payment.receiptNumber || 'N/A',
-        paymentId: payment.id,
-        memberName,
-        gymName: payment.gym?.name || 'Unknown Gym',
-        planName: payment.gymSubscription?.plan.name,
-        originalAmount: payment.originalAmount || payment.amount,
-        discountAmount: payment.discountAmount || 0,
-        finalAmount: payment.finalAmount || payment.amount,
-        paymentType: payment.paymentType,
-        paymentDate: payment.createdAt,
-        recordedBy: payment.recordedByAdmin?.user.name || 'System',
-        notes: payment.notes || undefined
-    };
-}
+        return {
+            receiptNumber: payment.receiptNumber || 'N/A',
+            paymentId: payment.id,
+            memberName,
+            gymName: payment.gym?.name || 'Unknown Gym',
+            planName: payment.gymSubscription?.plan.name,
+            originalAmount: payment.originalAmount || payment.amount,
+            discountAmount: payment.discountAmount || 0,
+            finalAmount: payment.finalAmount || payment.amount,
+            paymentType: payment.paymentType,
+            paymentDate: payment.createdAt,
+            recordedBy: payment.recordedByAdmin?.user.name || 'System',
+            notes: payment.notes || undefined
+        };
+    }
 
     /**
      * Gets payment history with filtering and pagination
      */
     async getPaymentHistory(
-    gymId: string,
-    filters ?: PaymentFilters,
-    pagination ?: { page: number; limit: number }
-) {
-    // Build where clause
-    const where: any = {
-        gymId,
-        planScope: 'GYM'
-    };
-
-    if (filters?.status && filters.status.length > 0) {
-        where.status = { in: filters.status };
-    }
-
-    if (filters?.paymentType && filters.paymentType.length > 0) {
-        where.paymentType = { in: filters.paymentType };
-    }
-
-    if (filters?.memberProfileId) {
-        // Get the user ID for this member profile first
-        const memberProfile = await this.prisma.memberProfile.findUnique({
-            where: { id: filters.memberProfileId },
-            select: { userId: true }
-        });
-
-        if (memberProfile) {
-            where.userId = memberProfile.userId;
-        }
-    }
-
-    if (filters?.gymSubscriptionId) {
-        where.gymSubscriptionId = filters.gymSubscriptionId;
-    }
-
-    if (filters?.dateRange) {
-        where.createdAt = {
-            gte: filters.dateRange.start,
-            lte: filters.dateRange.end
+        gymId: string,
+        filters?: PaymentFilters,
+        pagination?: { page: number; limit: number }
+    ) {
+        // Build where clause
+        const where: any = {
+            gymId,
+            planScope: 'GYM'
         };
-    }
 
-    if (filters?.minAmount !== undefined || filters?.maxAmount !== undefined) {
-        where.finalAmount = {};
-        if (filters.minAmount !== undefined) {
-            where.finalAmount.gte = filters.minAmount;
+        if (filters?.status && filters.status.length > 0) {
+            where.status = { in: filters.status };
         }
-        if (filters.maxAmount !== undefined) {
-            where.finalAmount.lte = filters.maxAmount;
-        }
-    }
 
-    if (filters?.search) {
-        where.OR = [
-            { receiptNumber: { contains: filters.search, mode: "insensitive" } },
-            { notes: { contains: filters.search, mode: "insensitive" } },
-            {
-                gymSubscription: {
-                    memberProfile: {
-                        user: {
-                            OR: [
-                                { name: { contains: filters.search, mode: "insensitive" } },
-                                { email: { contains: filters.search, mode: "insensitive" } }
-                            ]
+        if (filters?.paymentType && filters.paymentType.length > 0) {
+            where.paymentType = { in: filters.paymentType };
+        }
+
+        if (filters?.memberProfileId) {
+            // Get the user ID for this member profile first
+            const memberProfile = await this.prisma.memberProfile.findUnique({
+                where: { id: filters.memberProfileId },
+                select: { userId: true }
+            });
+
+            if (memberProfile) {
+                where.userId = memberProfile.userId;
+            }
+        }
+
+        if (filters?.gymSubscriptionId) {
+            where.gymSubscriptionId = filters.gymSubscriptionId;
+        }
+
+        if (filters?.dateRange) {
+            where.createdAt = {
+                gte: filters.dateRange.start,
+                lte: filters.dateRange.end
+            };
+        }
+
+        if (filters?.minAmount !== undefined || filters?.maxAmount !== undefined) {
+            where.finalAmount = {};
+            if (filters.minAmount !== undefined) {
+                where.finalAmount.gte = filters.minAmount;
+            }
+            if (filters.maxAmount !== undefined) {
+                where.finalAmount.lte = filters.maxAmount;
+            }
+        }
+
+        if (filters?.search) {
+            where.OR = [
+                { receiptNumber: { contains: filters.search, mode: "insensitive" } },
+                { notes: { contains: filters.search, mode: "insensitive" } },
+                {
+                    gymSubscription: {
+                        memberProfile: {
+                            user: {
+                                OR: [
+                                    { name: { contains: filters.search, mode: "insensitive" } },
+                                    { email: { contains: filters.search, mode: "insensitive" } }
+                                ]
+                            }
                         }
                     }
                 }
-            }
-        ];
-    }
+            ];
+        }
 
-    // Get total count
-    const totalCount = await this.prisma.payment.count({ where });
+        // Get total count
+        const totalCount = await this.prisma.payment.count({ where });
 
-    // Calculate pagination
-    const page = pagination?.page || 1;
-    const limit = pagination?.limit || 20;
-    const skip = (page - 1) * limit;
+        // Calculate pagination
+        const page = pagination?.page || 1;
+        const limit = pagination?.limit || 20;
+        const skip = (page - 1) * limit;
 
-    // Get payments
-    const payments = await this.prisma.payment.findMany({
-        where,
-        include: {
-            user: true,
-            gymSubscription: {
-                include: {
-                    plan: true,
-                    memberProfile: { include: { user: true } }
+        // Get payments
+        const payments = await this.prisma.payment.findMany({
+            where,
+            include: {
+                user: true,
+                gymSubscription: {
+                    include: {
+                        plan: true,
+                        memberProfile: { include: { user: true } }
+                    }
+                },
+                recordedByAdmin: {
+                    include: { user: true }
                 }
             },
-            recordedByAdmin: {
-                include: { user: true }
-            }
-        },
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit
-    });
+            orderBy: { createdAt: 'desc' },
+            skip,
+            take: limit
+        });
 
-    return {
-        payments,
-        pagination: {
-            page,
-            limit,
-            total: totalCount,
-            totalPages: Math.ceil(totalCount / limit),
-            hasNext: page * limit < totalCount,
-            hasPrev: page > 1
-        }
-    };
-}
+        return {
+            payments,
+            pagination: {
+                page,
+                limit,
+                total: totalCount,
+                totalPages: Math.ceil(totalCount / limit),
+                hasNext: page * limit < totalCount,
+                hasPrev: page > 1
+            }
+        };
+    }
 
     /**
      * Recalculates and updates subscription status based on payments
      * Useful for fixing subscriptions that may be out of sync
      */
     async recalculateSubscriptionStatus(subscriptionId: string) {
-    return await this.prisma.$transaction(async (tx) => {
-        const subscription = await tx.gymSubscription.findUnique({
-            where: { id: subscriptionId },
-            include: { plan: true }
-        });
-
-        if (!subscription) {
-            throw new TRPCError({
-                code: "NOT_FOUND",
-                message: "Subscription not found"
+        return await this.prisma.$transaction(async (tx) => {
+            const subscription = await tx.gymSubscription.findUnique({
+                where: { id: subscriptionId },
+                include: { plan: true }
             });
-        }
 
-        // Get all captured payments for this subscription
-        const allPayments = await tx.payment.findMany({
-            where: {
-                gymSubscriptionId: subscriptionId,
-                status: 'CAPTURED'
+            if (!subscription) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Subscription not found"
+                });
             }
+
+            // Get all captured payments for this subscription
+            const allPayments = await tx.payment.findMany({
+                where: {
+                    gymSubscriptionId: subscriptionId,
+                    status: 'CAPTURED'
+                }
+            });
+
+            const actualTotalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
+            const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid);
+
+            // Determine correct status based on Requirements 5.2, 5.3, 5.7
+            let newStatus = subscription.status;
+            let newPeriodEnd = subscription.currentPeriodEnd;
+
+            if (actualTotalPaid >= subscription.plan.price) {
+                // Fully paid - should be ACTIVE (Requirement 5.2)
+                if (subscription.status !== 'ACTIVE') {
+                    newStatus = 'ACTIVE';
+                    const baseDate = new Date();
+                    newPeriodEnd = new Date(baseDate);
+                    newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
+                }
+            } else if (actualTotalPaid > 0) {
+                // Partially paid - should be INACTIVE (Requirement 5.3)
+                newStatus = 'INACTIVE';
+            } else {
+                // No payments - should be PENDING (Requirement 5.7)
+                newStatus = 'PENDING';
+            }
+
+            // Update subscription (totalPaid/outstandingAmount calculated dynamically)
+            const updatedSubscription = await tx.gymSubscription.update({
+                where: { id: subscriptionId },
+                data: {
+                    status: newStatus,
+                    currentPeriodEnd: newPeriodEnd,
+                    lastStatusChange: newStatus !== subscription.status ? new Date() : subscription.lastStatusChange,
+                    statusChangedBy: (newStatus !== subscription.status && this.adminProfileId) ? this.adminProfileId : subscription.statusChangedBy,
+                    lastPaymentDate: allPayments.length > 0 ? allPayments[allPayments.length - 1]?.createdAt : subscription.lastPaymentDate
+                }
+            });
+
+            return updatedSubscription;
         });
-
-        const actualTotalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
-        const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid);
-
-        // Determine correct status based on Requirements 5.2, 5.3, 5.7
-        let newStatus = subscription.status;
-        let newPeriodEnd = subscription.currentPeriodEnd;
-
-        if (actualTotalPaid >= subscription.plan.price) {
-            // Fully paid - should be ACTIVE (Requirement 5.2)
-            if (subscription.status !== 'ACTIVE') {
-                newStatus = 'ACTIVE';
-                const baseDate = new Date();
-                newPeriodEnd = new Date(baseDate);
-                newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
-            }
-        } else if (actualTotalPaid > 0) {
-            // Partially paid - should be INACTIVE (Requirement 5.3)
-            newStatus = 'INACTIVE';
-        } else {
-            // No payments - should be PENDING (Requirement 5.7)
-            newStatus = 'PENDING';
-        }
-
-        // Update subscription
-        const updatedSubscription = await tx.gymSubscription.update({
-            where: { id: subscriptionId },
-            data: {
-                totalPaid: actualTotalPaid,
-                outstandingAmount: newOutstandingAmount,
-                status: newStatus,
-                currentPeriodEnd: newPeriodEnd,
-                lastStatusChange: newStatus !== subscription.status ? new Date() : subscription.lastStatusChange,
-                statusChangedBy: (newStatus !== subscription.status && this.adminProfileId) ? this.adminProfileId : subscription.statusChangedBy,
-                lastPaymentDate: allPayments.length > 0 ? allPayments[allPayments.length - 1]?.createdAt : subscription.lastPaymentDate
-            }
-        });
-
-        return updatedSubscription;
-    });
+    }
 }
 
 /**
-}
-
-/**
-* Utility function to fix subscription inconsistencies
-* Can be called from anywhere to ensure subscription data is accurate
-*/
+ * Utility function to fix subscription inconsistencies
+ * Can be called from anywhere to ensure subscription data is accurate
+ */
 export async function fixSubscriptionInconsistencies(
     prisma: PrismaClient,
     subscriptionId: string,
@@ -855,18 +872,13 @@ export async function fixSubscriptionInconsistencies(
             correctStatus = 'INACTIVE';
         }
 
-        // Check if update is needed
-        const needsUpdate =
-            subscription.totalPaid !== actualTotalPaid ||
-            subscription.outstandingAmount !== correctOutstandingAmount ||
-            subscription.status !== correctStatus;
+        // Check if update is needed (only status needs checking now)
+        const needsUpdate = subscription.status !== correctStatus;
 
         if (needsUpdate) {
             await prisma.gymSubscription.update({
                 where: { id: subscriptionId },
                 data: {
-                    totalPaid: actualTotalPaid,
-                    outstandingAmount: correctOutstandingAmount,
                     status: correctStatus,
                     lastStatusChange: correctStatus !== subscription.status ? new Date() : subscription.lastStatusChange,
                     statusChangedBy: correctStatus !== subscription.status && adminProfileId ? adminProfileId : subscription.statusChangedBy,
@@ -903,7 +915,7 @@ export async function fixAllGymSubscriptions(
             // Get subscription data before fix
             const beforeFix = await prisma.gymSubscription.findUnique({
                 where: { id: subscription.id },
-                select: { totalPaid: true, outstandingAmount: true, status: true }
+                select: { status: true }
             });
 
             await fixSubscriptionInconsistencies(prisma, subscription.id, adminProfileId);
@@ -911,15 +923,11 @@ export async function fixAllGymSubscriptions(
             // Get subscription data after fix
             const afterFix = await prisma.gymSubscription.findUnique({
                 where: { id: subscription.id },
-                select: { totalPaid: true, outstandingAmount: true, status: true }
+                select: { status: true }
             });
 
-            // Check if any values changed
-            if (beforeFix && afterFix && (
-                beforeFix.totalPaid !== afterFix.totalPaid ||
-                beforeFix.outstandingAmount !== afterFix.outstandingAmount ||
-                beforeFix.status !== afterFix.status
-            )) {
+            // Check if status changed
+            if (beforeFix && afterFix && beforeFix.status !== afterFix.status) {
                 fixedCount++;
             }
         }

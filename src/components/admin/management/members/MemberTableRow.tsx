@@ -270,51 +270,56 @@ export default function MemberTableRow({
                             const validOutstandingAmount = isNaN(outstandingAmount) ? 0 : outstandingAmount;
 
                             if (validOutstandingAmount > 0) {
+                                // Prepare financial breakdown for tooltip
+                                const breakdown = {
+                                    lines: [
+                                        {
+                                            label: 'Plan Price',
+                                            value: safeFormatCurrency(member.plan?.price || 0),
+                                            className: 'text-gray-300'
+                                        },
+                                        {
+                                            label: 'Total Paid',
+                                            value: safeFormatCurrency(member.totalPaid || 0),
+                                            className: 'text-blue-400'
+                                        },
+                                        ...(member.hasDiscount && member.discountAmount ? [{
+                                            label: 'Discount',
+                                            value: safeFormatCurrency(member.discountAmount),
+                                            className: 'text-yellow-400'
+                                        }] : []),
+                                        {
+                                            label: 'Outstanding',
+                                            value: safeFormatCurrency(validOutstandingAmount),
+                                            className: 'text-red-400 font-bold'
+                                        }
+                                    ]
+                                };
+
                                 return (
                                     <div className="flex items-center gap-1 group relative">
                                         <i className="ri-error-warning-line text-red-400 text-xs"></i>
                                         <span className="text-red-400 font-medium text-sm">
                                             {safeFormatCurrency(validOutstandingAmount)}
                                         </span>
-                                        {/* Tooltip */}
+                                        {/* Enhanced Tooltip with Financial Breakdown */}
                                         <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
                                             <div className="text-center">
-                                                <div className="font-medium">Outstanding Amount</div>
-                                                {(() => {
-                                                    const discountInfo = safeGetDiscountInfo(member);
-                                                    if (discountInfo.hasDiscount && discountInfo.originalPrice > 0) {
-                                                        return (
-                                                            <>
-                                                                <div className="text-gray-400 mt-1 line-through">
-                                                                    Original: {safeFormatCurrency(discountInfo.originalPrice)}
-                                                                </div>
-                                                                <div className="text-green-400">
-                                                                    Discounted: {safeFormatCurrency(member.plan?.price)}
-                                                                </div>
-                                                                <div className="text-yellow-400 text-xs">
-                                                                    Saved: {safeFormatCurrency(discountInfo.discountAmount)}
-                                                                </div>
-                                                            </>
-                                                        );
-                                                    } else {
-                                                        return (
-                                                            <div className="text-gray-300 mt-1">
-                                                                Plan: {safeFormatCurrency(member.originalPlanPrice || member.plan?.price)}
-                                                            </div>
-                                                        );
-                                                    }
-                                                })()}
-                                                <div className="text-gray-300">
-                                                    Paid: {safeFormatCurrency(member.totalPaid)}
-                                                </div>
+                                                <div className="font-medium mb-2">Financial Breakdown</div>
+                                                {breakdown.lines.map((line, idx) => (
+                                                    <div key={idx} className={`flex justify-between gap-4 ${line.className || 'text-gray-300'}`}>
+                                                        <span>{line.label}:</span>
+                                                        <span className="font-medium">{line.value}</span>
+                                                    </div>
+                                                ))}
                                                 {member.lastPaymentDate && (
-                                                    <div className="text-gray-300 mt-1">
-                                                        Last Payment: {formatDate(member.lastPaymentDate)}
+                                                    <div className="text-gray-400 mt-2 pt-2 border-t border-gray-700">
+                                                        Last Payment: {new Date(member.lastPaymentDate).toLocaleDateString()}
                                                     </div>
                                                 )}
                                                 {member.nextBillingDate && (
-                                                    <div className="text-gray-300">
-                                                        Next Due: {formatDate(member.nextBillingDate)}
+                                                    <div className="text-gray-400">
+                                                        Next Due: {new Date(member.nextBillingDate).toLocaleDateString()}
                                                     </div>
                                                 )}
                                             </div>
@@ -324,9 +329,30 @@ export default function MemberTableRow({
                                 );
                             } else {
                                 return (
-                                    <div className="flex items-center gap-1">
+                                    <div className="flex items-center gap-1 group relative">
                                         <i className="ri-check-line text-green-400 text-xs"></i>
                                         <span className="text-green-400 font-medium text-sm">Paid</span>
+                                        {/* Tooltip for fully paid members */}
+                                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                                            <div className="text-center">
+                                                <div className="font-medium text-green-400 mb-2">Fully Paid</div>
+                                                <div className="flex justify-between gap-4 text-gray-300">
+                                                    <span>Plan Price:</span>
+                                                    <span className="font-medium">{safeFormatCurrency(member.plan?.price || 0)}</span>
+                                                </div>
+                                                <div className="flex justify-between gap-4 text-blue-400">
+                                                    <span>Total Paid:</span>
+                                                    <span className="font-medium">{safeFormatCurrency(member.totalPaid || 0)}</span>
+                                                </div>
+                                                {member.hasDiscount && member.discountAmount && member.discountAmount > 0 && (
+                                                    <div className="flex justify-between gap-4 text-yellow-400 mt-1">
+                                                        <span>Discount:</span>
+                                                        <span className="font-medium">{safeFormatCurrency(member.discountAmount)}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-800"></div>
+                                        </div>
                                     </div>
                                 );
                             }

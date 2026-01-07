@@ -42,7 +42,7 @@ export class AuditTrailService {
                 data: {
                     subscriptionId,
                     action: 'PAYMENT_RECORDED' as AuditAction,
-                    oldValue: null,
+                    oldValue: undefined,
                     newValue: {
                         paymentId,
                         amount,
@@ -280,7 +280,7 @@ export class AuditTrailService {
                 data: {
                     subscriptionId,
                     action: 'SUSPENDED' as AuditAction,
-                    oldValue: null,
+                    oldValue: undefined,
                     newValue: {
                         suspendedAt: new Date().toISOString()
                     },
@@ -308,7 +308,7 @@ export class AuditTrailService {
                 data: {
                     subscriptionId,
                     action: 'CANCELLED' as AuditAction,
-                    oldValue: null,
+                    oldValue: undefined,
                     newValue: {
                         cancelledAt: new Date().toISOString()
                     },

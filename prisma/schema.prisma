@@ -27,6 +27,7 @@ model User {
   memberProfile          MemberProfile?
   migrationNotifications MigrationNotification[]
   notifications          Notification[]
+  NotificationPreference NotificationPreference?
   payments               Payment[]
   paymentMethods         PaymentMethod[]
   SecurityAuditLog       SecurityAuditLog[]
@@ -101,9 +102,9 @@ model MemberProfile {
   pushNotifications    Boolean           @default(true)
   classReminders       Boolean           @default(true)
   workoutReminders     Boolean           @default(true)
-  biometricId          String?           @unique
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
+  biometricId          String?           @unique
   gymSubscriptions     GymSubscription[]
   measurements         Measurement[]
   memberInvites        MemberInvite[]
@@ -326,15 +327,28 @@ model StaffRoleAssignment {
 }
 
 model Notification {
-  id        String   @id @default(cuid())
-  userId    String
-  title     String?
-  message   String
-  link      String?
-  isRead    Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id])
+  id         String                @id @default(cuid())
+  userId     String
+  title      String                @db.VarChar(200)
+  message    String
+  link       String?
+  isRead     Boolean               @default(false)
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+  gymId      String?
+  type       NotificationType
+  priority   NotificationPriority? @default(MEDIUM)
+  actionData Json?
+  metadata   Json?
+  readAt     DateTime?
+  expiresAt  DateTime?
+  Gym        Gym?                  @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  user       User                  @relation(fields: [userId], references: [id])
+
+  @@index([expiresAt])
+  @@index([gymId, createdAt])
+  @@index([type, createdAt])
+  @@index([userId, isRead, createdAt])
 }
 
 model PlatformPlan {
@@ -446,6 +460,7 @@ model Gym {
   invoices             Invoice[]             @relation("GymInvoices")
   MemberInvite         MemberInvite[]
   migrationRequests    MigrationRequest[]
+  Notification         Notification[]
   Payment              Payment[]
   PaymentMethodConfig  PaymentMethodConfig[]
   SecurityAuditLog     SecurityAuditLog[]
@@ -529,10 +544,7 @@ model GymSubscription {
   lastStatusChange       DateTime               @default(now())
   statusChangedBy        String?
   statusChangeReason     String?
-  totalPaid              Float                  @default(0)
-  outstandingAmount      Float                  @default(0)
   lastPaymentDate        DateTime?
-  scheduledPlanChange    Json?
   createdAt              DateTime               @default(now())
   updatedAt              DateTime               @updatedAt
   memberProfile          MemberProfile          @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
@@ -961,6 +973,19 @@ model MigrationNotification {
   @@index([recipientId, isRead, createdAt])
 }
 
+model NotificationPreference {
+  id              String   @id
+  userId          String   @unique
+  enabledTypes    String[]
+  enableToast     Boolean  @default(true)
+  enablePush      Boolean  @default(true)
+  quietHoursStart Int?
+  quietHoursEnd   Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime
+  User            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 enum Role {
   SUPERADMIN
   ADMIN
@@ -999,10 +1024,8 @@ enum Timeline {
 }
 
 enum SubscriptionStatus {
-  PENDING
   ACTIVE
   INACTIVE
-  SUSPENDED
   CANCELLED
   EXPIRED
 }
@@ -1116,9 +1139,6 @@ enum AuditAction {
   GYM_STATUS_SYNC
   UPGRADED
   DOWNGRADED
-  PLAN_CHANGE_SCHEDULED
-  PLAN_CHANGED
-  PLAN_CHANGE_CANCELLED
 }
 
 enum SimpleSupportStatus {
@@ -1184,4 +1204,28 @@ enum MigrationPriority {
   MEDIUM
   HIGH
   URGENT
+}
+
+enum NotificationPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum NotificationType {
+  ATTENDANCE_CHECK_IN
+  ATTENDANCE_CHECK_OUT
+  PAYMENT_SUCCESS
+  PAYMENT_FAILED
+  CLASS_REGISTERED
+  CLASS_CANCELLED
+  CLASS_REMINDER
+  MEMBERSHIP_EXPIRING
+  MEMBERSHIP_EXPIRED
+  STAFF_SHIFT_REMINDER
+  ADMIN_ALERT
+  SYSTEM_ANNOUNCEMENT
+  NEW_MEMBER_REGISTERED
+  PAYMENT_PENDING_APPROVAL
+  MEMBER_ISSUE_REPORTED
 }
