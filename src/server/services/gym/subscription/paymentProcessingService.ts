@@ -201,8 +201,8 @@ export class PaymentProcessingService {
                             const baseDate = new Date();
                             newPeriodEnd = new Date(baseDate);
                             newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
-                        } else if (totalPaid > 0 && outstandingAmount > 0 && subscription.status === 'PENDING') {
-                            // Has partial payment - move from PENDING to INACTIVE (Requirement 5.3)
+                        } else if (totalPaid > 0 && outstandingAmount > 0 && subscription.status !== 'ACTIVE') {
+                            // Has partial payment - move from any non-ACTIVE status to INACTIVE (Requirement 5.3)
                             newStatus = 'INACTIVE';
                         }
 
@@ -407,8 +407,8 @@ export class PaymentProcessingService {
                 const baseDate = new Date(); // Start from today when activating
                 newPeriodEnd = new Date(baseDate);
                 newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
-            } else if (hasPartialPayment && subscription.status === 'PENDING') {
-                // Partially paid - move from PENDING to INACTIVE (Requirement 5.3)
+            } else if (hasPartialPayment && subscription.status !== 'ACTIVE') {
+                // Partially paid - move from any non-ACTIVE status to INACTIVE (Requirement 5.3)
                 newStatus = 'INACTIVE';
             } else if (hasPartialPayment && subscription.status === 'INACTIVE') {
                 // Partially paid - keep as INACTIVE but update totals
@@ -813,7 +813,7 @@ export class PaymentProcessingService {
                 newStatus = 'INACTIVE';
             } else {
                 // No payments - should be PENDING (Requirement 5.7)
-                newStatus = 'PENDING';
+                newStatus = 'INACTIVE';
             }
 
             // Update subscription (totalPaid/outstandingAmount calculated dynamically)

@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient, SubscriptionStatus } from "@/lib/prisma/generated/client";
+import { PrismaClient, SubscriptionStatus } from "@/lib/prisma/generated/client";
 import { ServiceContext } from "@/server/types/serviceContext";
 import { TRPCError } from "@trpc/server";
 import { AuditTrailService } from "../financial/AuditTrailService";
@@ -93,15 +93,21 @@ export class SubscriptionManagementService {
             });
         }
 
-        // Check if member already has an active subscription to this gym
-        const existingSubscription = memberProfile.gymSubscriptions.find(
-            sub => sub.plan.gymId === plan.gymId
-        );
+        // Check if member already has an active or pending subscription to this gym
+        // Allow renewal if subscription is EXPIRED or CANCELLED
+        const blockingSubscriptions = await this.prisma.gymSubscription.findMany({
+            where: {
+                memberProfileId: input.memberProfileId,
+                plan: { gymId: plan.gymId },
+                status: { in: ['ACTIVE', 'INACTIVE'] } // Only block ACTIVE and INACTIVE, allow EXPIRED/CANCELLED
+            }
+        });
 
-        if (existingSubscription) {
+        if (blockingSubscriptions.length > 0) {
+            const status = blockingSubscriptions[0]?.status;
             throw new TRPCError({
                 code: "BAD_REQUEST",
-                message: "Member already has an active subscription to this gym"
+                message: `Member has an existing ${status} subscription. Please complete or cancel it before creating a new one.`
             });
         }
 
@@ -110,14 +116,14 @@ export class SubscriptionManagementService {
         const currentPeriodEnd = new Date(startDate);
         currentPeriodEnd.setDate(currentPeriodEnd.getDate() + plan.durationDays);
 
-        // Create subscription with PENDING status (awaiting payment)
+        // Create subscription with INACTIVE status (awaiting payment)
         const subscription = await this.prisma.gymSubscription.create({
             data: {
                 planId: input.planId,
                 memberProfileId: input.memberProfileId,
                 startDate,
                 currentPeriodEnd,
-                status: 'PENDING',
+                status: 'INACTIVE',
                 autoRenewal: input.autoRenewal || false,
                 gracePeriodDays: input.gracePeriodDays || 0,
                 lastStatusChange: new Date(),
@@ -201,12 +207,8 @@ export class SubscriptionManagementService {
 
         // Handle status-specific updates
         switch (input.status) {
-            case 'SUSPENDED':
-                updateData.suspendedAt = new Date();
-                updateData.suspensionReason = input.suspensionReason;
-                break;
             case 'INACTIVE':
-                // INACTIVE means unpaid but not manually suspended
+                // INACTIVE means unpaid or partially paid
                 updateData.suspendedAt = null;
                 updateData.suspensionReason = null;
                 break;
@@ -241,8 +243,8 @@ export class SubscriptionManagementService {
             reason: input.reason || `Status changed to ${input.status}`
         });
 
-        // Log suspension if applicable
-        if (input.status === 'SUSPENDED') {
+        // Log status change if applicable
+        if (input.status === 'INACTIVE') {
             await this.auditTrailService.logSubscriptionSuspension({
                 subscriptionId: subscription.id,
                 reason: input.suspensionReason || input.reason
@@ -339,7 +341,11 @@ export class SubscriptionManagementService {
     /**
      * Schedules a plan change to take effect at the next billing cycle
      * Requirements: 11.1, 11.2, 11.3
+     * 
+     * NOTE: This feature is disabled as scheduledPlanChange field doesn't exist in schema
+     * Use renewal instead for plan changes
      */
+    /*
     async schedulePlanChange(input: SchedulePlanChangeInput) {
         const subscription = await this.prisma.gymSubscription.findUnique({
             where: { id: input.subscriptionId },
@@ -452,11 +458,15 @@ export class SubscriptionManagementService {
 
         return updatedSubscription;
     }
+    */
 
     /**
      * Applies scheduled plan changes for subscriptions that have reached their cycle end
      * Requirements: 11.4, 11.5
+     * 
+     * NOTE: This feature is disabled as scheduledPlanChange field doesn't exist in schema
      */
+    /*
     async applyScheduledPlanChanges(gymId: string) {
         const now = new Date();
 
@@ -512,7 +522,7 @@ export class SubscriptionManagementService {
                         scheduledPlanChange: Prisma.JsonNull, // Clear the scheduled change
                         currentPeriodEnd: newPeriodEnd,
                         startDate: subscription.currentPeriodEnd || now, // New cycle starts
-                        status: 'PENDING', // Pending until payment for new plan
+                        status: 'INACTIVE', // Inactive until payment for new plan
                         lastStatusChange: new Date(),
                         statusChangedBy: 'SYSTEM'
                     },
@@ -575,10 +585,14 @@ export class SubscriptionManagementService {
             results
         };
     }
+    */
 
     /**
      * Cancels a scheduled plan change
+     * 
+     * NOTE: This feature is disabled as scheduledPlanChange field doesn't exist in schema
      */
+    /*
     async cancelScheduledPlanChange(subscriptionId: string, reason?: string) {
         const subscription = await this.prisma.gymSubscription.findUnique({
             where: { id: subscriptionId },
@@ -636,6 +650,7 @@ export class SubscriptionManagementService {
 
         return updatedSubscription;
     }
+    */
 
     /**
      * Cancels a subscription with proper reason tracking
@@ -796,14 +811,12 @@ export class SubscriptionManagementService {
     ): SubscriptionValidationResult {
         const errors: string[] = [];
 
-        // Define valid transitions according to Requirements 5.8-5.11
+        // Define valid transitions
         const validTransitions: Record<SubscriptionStatus, SubscriptionStatus[]> = {
-            PENDING: ['ACTIVE', 'CANCELLED', 'EXPIRED'],
-            ACTIVE: ['INACTIVE', 'SUSPENDED', 'CANCELLED', 'EXPIRED'],
+            ACTIVE: ['INACTIVE', 'CANCELLED', 'EXPIRED'],
             INACTIVE: ['ACTIVE', 'CANCELLED', 'EXPIRED'],
-            SUSPENDED: ['ACTIVE', 'CANCELLED', 'EXPIRED'],
             CANCELLED: [], // Cannot transition from cancelled (Requirement 5.11)
-            EXPIRED: ['ACTIVE'] // Can reactivate expired subscriptions (Requirement 5.10)
+            EXPIRED: ['ACTIVE', 'INACTIVE'] // Can reactivate expired subscriptions (Requirement 5.10)
         };
 
         if (!validTransitions[currentStatus]?.includes(newStatus)) {

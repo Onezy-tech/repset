@@ -97,8 +97,16 @@ Complete guide to all documentation files created for the RepSet mobile platform
     - Monitoring and validation
     - **Use for deployments!**
 
+11. **[SUBSCRIPTION_RENEWAL_BUSINESS_LOGIC.md](./SUBSCRIPTION_RENEWAL_BUSINESS_LOGIC.md)** ⭐
+    - Renewal vs upgrade/downgrade logic
+    - Payment calculation rules
+    - Status-based behavior
+    - Common scenarios and examples
+    - UI/UX considerations
+    - **Essential for subscription management!**
+
 ### Architecture & Design
-11. **[ARCHITECTURE_DIAGRAMS.md](./ARCHITECTURE_DIAGRAMS.md)**
+12. **[ARCHITECTURE_DIAGRAMS.md](./ARCHITECTURE_DIAGRAMS.md)**
    - Component layout structure
    - Safe area visualization
    - CSS environment variables reference
@@ -110,7 +118,7 @@ Complete guide to all documentation files created for the RepSet mobile platform
    - Performance metrics
 
 ### Code Reference
-12. **[CODE_CHANGES_REFERENCE.md](./CODE_CHANGES_REFERENCE.md)**
+13. **[CODE_CHANGES_REFERENCE.md](./CODE_CHANGES_REFERENCE.md)**
    - Exact code modifications
    - Before/after comparisons
    - Rationale for each change
@@ -124,7 +132,7 @@ Complete guide to all documentation files created for the RepSet mobile platform
 ## 🚀 Setup Scripts
 
 ### Automation
-13. **[setup-android.sh](./setup-android.sh)**
+14. **[setup-android.sh](./setup-android.sh)**
    - Automated Android setup script
    - Installs dependencies
    - Adds Android platform
@@ -161,6 +169,9 @@ Complete guide to all documentation files created for the RepSet mobile platform
 **Work with Financial System**
 → [FINANCIAL_SYSTEM_API.md](./FINANCIAL_SYSTEM_API.md) → [FINANCIAL_SYSTEM_DEVELOPER_GUIDE.md](./FINANCIAL_SYSTEM_DEVELOPER_GUIDE.md)
 
+**Understand Subscription Logic**
+→ [SUBSCRIPTION_RENEWAL_BUSINESS_LOGIC.md](./SUBSCRIPTION_RENEWAL_BUSINESS_LOGIC.md) → [FINANCIAL_SYSTEM_API.md](./FINANCIAL_SYSTEM_API.md)
+
 **Migrate Financial System**
 → [FINANCIAL_SYSTEM_MIGRATION_GUIDE.md](./FINANCIAL_SYSTEM_MIGRATION_GUIDE.md) → [FINANCIAL_SYSTEM_DEPLOYMENT_CHECKLIST.md](./FINANCIAL_SYSTEM_DEPLOYMENT_CHECKLIST.md)
 
@@ -183,6 +194,7 @@ Complete guide to all documentation files created for the RepSet mobile platform
 | FINANCIAL_SYSTEM_DEVELOPER_GUIDE.md | Implementation Guide | Developers | Intermediate |
 | FINANCIAL_SYSTEM_MIGRATION_GUIDE.md | Migration Steps | DevOps/Leads | Advanced |
 | FINANCIAL_SYSTEM_DEPLOYMENT_CHECKLIST.md | Deployment Guide | DevOps | Advanced |
+| SUBSCRIPTION_RENEWAL_BUSINESS_LOGIC.md | Business Logic | Developers | Intermediate |
 | ARCHITECTURE_DIAGRAMS.md | System Design | Architects | Advanced |
 | CODE_CHANGES_REFERENCE.md | Exact Changes | Reviewers | Advanced |
 | setup-android.sh | Automation | Setup | Beginner |
@@ -340,10 +352,10 @@ repset/
 
 | Metric | Value |
 |--------|-------|
-| Total Documentation Files | 8 |
-| Total Guide Files | 7 |
+| Total Documentation Files | 9 |
+| Total Guide Files | 8 |
 | Total Script Files | 1 |
-| Total Words | ~35,000 |
+| Total Words | ~40,000 |
 | Total Diagrams | 15+ |
 | Code Examples | 50+ |
 | Troubleshooting Items | 20+ |

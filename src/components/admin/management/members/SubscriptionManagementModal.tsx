@@ -39,12 +39,12 @@ interface EditOutstandingFormData {
   reason: string;
 }
 
-interface UpgradeSubscriptionFormData {
+interface RenewSubscriptionFormData {
   newPlanId: string;
   reason: string;
 }
 
-type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view' | 'editOutstanding' | 'upgrade';
+type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view' | 'editOutstanding' | 'renew';
 
 export default function SubscriptionManagementModal({
   isOpen,
@@ -83,7 +83,7 @@ export default function SubscriptionManagementModal({
     reason: ''
   });
 
-  const [upgradeForm, setUpgradeForm] = useState<UpgradeSubscriptionFormData>({
+  const [renewForm, setRenewForm] = useState<RenewSubscriptionFormData>({
     newPlanId: '',
     reason: ''
   });
@@ -246,7 +246,7 @@ export default function SubscriptionManagementModal({
       outstandingAmount: 0,
       reason: ''
     });
-    setUpgradeForm({
+    setRenewForm({
       newPlanId: '',
       reason: ''
     });
@@ -549,16 +549,18 @@ export default function SubscriptionManagementModal({
                           </button>
                         )}
 
-                        <button
-                          onClick={() => setMode('upgrade')}
-                          className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-xl text-left transition-all duration-200 whitespace-nowrap flex-shrink-0 lg:w-full ${mode === 'upgrade'
-                            ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
-                            : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
-                            }`}
-                        >
-                          <i className="ri-arrow-up-line text-sm lg:text-base"></i>
-                          <span className="text-xs lg:text-sm">Upgrade</span>
-                        </button>
+                        {currentSubscription && currentSubscription.status === 'EXPIRED' && (
+                          <button
+                            onClick={() => setMode('renew')}
+                            className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-xl text-left transition-all duration-200 whitespace-nowrap flex-shrink-0 lg:w-full ${mode === 'renew'
+                              ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                              : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
+                              }`}
+                          >
+                            <i className="ri-refresh-line text-sm lg:text-base"></i>
+                            <span className="text-xs lg:text-sm">Renew</span>
+                          </button>
+                        )}
 
                         <button
                           onClick={() => setMode('history')}
@@ -1248,21 +1250,21 @@ export default function SubscriptionManagementModal({
                     </motion.div>
                   )}
 
-                  {/* Upgrade Subscription Mode */}
-                  {mode === 'upgrade' && currentSubscription && (
+                  {/* Renew Subscription Mode */}
+                  {mode === 'renew' && currentSubscription && currentSubscription.status === 'EXPIRED' && (
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="space-y-6"
                     >
                       <div className="bg-gray-800/30 rounded-xl p-6">
-                        <h3 className="text-lg font-bold text-white mb-6">Upgrade/Downgrade Subscription</h3>
+                        <h3 className="text-lg font-bold text-white mb-6">Renew Subscription</h3>
 
                         <div className="space-y-4">
-                          {/* Current Plan */}
+                          {/* Previous Plan Info */}
                           <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">
-                              Current Plan
+                              Previous Plan (Expired)
                             </label>
                             <div className="p-3 bg-gray-900/50 border border-gray-700 rounded-lg">
                               <div className="flex items-center justify-between">
@@ -1271,8 +1273,10 @@ export default function SubscriptionManagementModal({
                                   <div className="text-gray-400 text-sm">₹{currentSubscription.plan.price.toLocaleString()} for {currentSubscription.plan.durationDays} days</div>
                                 </div>
                                 <div className="text-right">
-                                  <div className="text-gray-400 text-sm">Outstanding</div>
-                                  <div className="text-red-400 font-medium">₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}</div>
+                                  <div className={`px-2 py-1 rounded-full text-xs border ${getStatusColor('EXPIRED')}`}>
+                                    <i className={`${getStatusIcon('EXPIRED')} mr-1`}></i>
+                                    EXPIRED
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -1281,95 +1285,62 @@ export default function SubscriptionManagementModal({
                           {/* New Plan Selection */}
                           <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">
-                              New Plan *
+                              Select Plan for Renewal *
                             </label>
                             <select
-                              value={upgradeForm.newPlanId}
-                              onChange={(e) => setUpgradeForm(prev => ({ ...prev, newPlanId: e.target.value }))}
-                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
+                              value={renewForm.newPlanId}
+                              onChange={(e) => setRenewForm(prev => ({ ...prev, newPlanId: e.target.value }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
                             >
-                              <option value="">Choose a new plan...</option>
-                              {plansData?.plans?.filter((plan: any) => plan.id !== currentSubscription.planId).map((plan: any) => (
+                              <option value="">Choose a plan...</option>
+                              {plansData?.plans?.map((plan: any) => (
                                 <option key={plan.id} value={plan.id}>
                                   {plan.name} - ₹{plan.price.toLocaleString()} ({plan.durationDays} days)
                                 </option>
                               ))}
                             </select>
+                            <p className="text-xs text-gray-400 mt-1">You can renew with the same plan or choose a different one</p>
                           </div>
 
-                          {/* Price Difference Preview */}
-                          {upgradeForm.newPlanId && (
+                          {/* Renewal Preview */}
+                          {renewForm.newPlanId && (
                             (() => {
-                              const selectedPlan = plansData?.plans?.find((plan: any) => plan.id === upgradeForm.newPlanId);
+                              const selectedPlan = plansData?.plans?.find((plan: any) => plan.id === renewForm.newPlanId);
                               if (!selectedPlan) return null;
 
-                              const currentFinancials = calculateFinancials(currentSubscription);
-                              const priceDifference = selectedPlan.price - currentSubscription.plan.price;
-                              const isUpgrade = priceDifference > 0;
-
-                              let newOutstanding: number;
-                              let newTotalPaid = currentFinancials.totalPaid;
-
-                              if (isUpgrade) {
-                                newOutstanding = currentFinancials.outstandingAmount + priceDifference;
-                              } else {
-                                const absoluteDifference = Math.abs(priceDifference);
-                                if (currentFinancials.outstandingAmount >= absoluteDifference) {
-                                  newOutstanding = currentFinancials.outstandingAmount - absoluteDifference;
-                                } else {
-                                  const excessAmount = absoluteDifference - currentFinancials.outstandingAmount;
-                                  newOutstanding = 0;
-                                  newTotalPaid = currentFinancials.totalPaid + excessAmount;
-                                }
-                              }
+                              const isSamePlan = selectedPlan.id === currentSubscription.planId;
 
                               return (
-                                <div className={`p-4 border rounded-lg ${isUpgrade ? 'bg-orange-500/10 border-orange-500/20' : 'bg-green-500/10 border-green-500/20'}`}>
-                                  <h4 className={`font-medium mb-3 ${isUpgrade ? 'text-orange-400' : 'text-green-400'}`}>
-                                    {isUpgrade ? '📈 Upgrade Preview' : '📉 Downgrade Preview'}
+                                <div className="p-4 border rounded-lg bg-blue-500/10 border-blue-500/20">
+                                  <h4 className="font-medium mb-3 text-blue-400">
+                                    🔄 Renewal Preview
                                   </h4>
                                   <div className="space-y-2 text-sm">
                                     <div className="flex justify-between">
-                                      <span className="text-gray-400">Price Difference:</span>
-                                      <span className={isUpgrade ? 'text-orange-400' : 'text-green-400'}>
-                                        {isUpgrade ? '+' : ''}₹{priceDifference.toLocaleString()}
-                                      </span>
+                                      <span className="text-gray-400">Plan:</span>
+                                      <span className="text-white font-medium">{selectedPlan.name}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                      <span className="text-gray-400">Current Outstanding:</span>
-                                      <span className="text-red-400">₹{currentFinancials.outstandingAmount.toLocaleString()}</span>
+                                      <span className="text-gray-400">Duration:</span>
+                                      <span className="text-white">{selectedPlan.durationDays} days</span>
                                     </div>
                                     <div className="flex justify-between">
-                                      <span className="text-gray-400">New Outstanding:</span>
-                                      <span className="text-red-400">₹{newOutstanding.toLocaleString()}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-400">Current Total Paid:</span>
-                                      <span className="text-green-400">₹{currentFinancials.totalPaid.toLocaleString()}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-400">New Total Paid:</span>
-                                      <span className="text-green-400">₹{newTotalPaid.toLocaleString()}</span>
+                                      <span className="text-gray-400">Amount to Pay:</span>
+                                      <span className="text-blue-400 font-medium text-lg">₹{selectedPlan.price.toLocaleString()}</span>
                                     </div>
                                     <div className="border-t border-gray-600 pt-2 mt-2">
-                                      <div className="flex justify-between">
-                                        <span className="text-gray-400">New Status:</span>
-                                        <span className={newOutstanding === 0 ? "text-green-400" : "text-yellow-400"}>
-                                          {newOutstanding === 0 ? "ACTIVE" : "INACTIVE"}
-                                        </span>
+                                      <div className="flex justify-between items-center">
+                                        <span className="text-gray-400">Status After Renewal:</span>
+                                        <div className="text-right">
+                                          <div className="text-yellow-400 text-sm">INACTIVE</div>
+                                          <div className="text-xs text-gray-400">→ ACTIVE after payment</div>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
-                                  {isUpgrade && newOutstanding > 0 && (
-                                    <div className="mt-3 p-2 bg-orange-900/20 rounded text-xs text-orange-300">
-                                      💡 Tip: Member will need to pay ₹{newOutstanding.toLocaleString()} to activate the upgraded plan
-                                    </div>
-                                  )}
-                                  {!isUpgrade && newTotalPaid > currentFinancials.totalPaid && (
-                                    <div className="mt-3 p-2 bg-green-900/20 rounded text-xs text-green-300">
-                                      💡 Tip: ₹{(newTotalPaid - currentFinancials.totalPaid).toLocaleString()} will be credited to member's account
-                                    </div>
-                                  )}
+                                  <div className="mt-3 p-2 bg-blue-900/20 rounded text-xs text-blue-300">
+                                    💡 Tip: {isSamePlan ? 'Renewing with the same plan.' : 'Switching to a different plan.'} Member will need to pay ₹{selectedPlan.price.toLocaleString()} to activate the subscription.
+                                  </div>
                                 </div>
                               );
                             })()
@@ -1378,27 +1349,64 @@ export default function SubscriptionManagementModal({
                           {/* Reason */}
                           <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">
-                              Reason for Change *
+                              Reason for Renewal (Optional)
                             </label>
                             <textarea
-                              value={upgradeForm.reason}
-                              onChange={(e) => setUpgradeForm(prev => ({ ...prev, reason: e.target.value }))}
+                              value={renewForm.reason}
+                              onChange={(e) => setRenewForm(prev => ({ ...prev, reason: e.target.value }))}
                               rows={3}
-                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 resize-none"
-                              placeholder="Provide a reason for changing the subscription plan..."
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none"
+                              placeholder="Optional: Provide a reason for the renewal..."
                             />
                           </div>
                         </div>
 
                         <div className="flex gap-3 mt-6">
-                          {/* Upgrade Subscription button removed - use Schedule Plan Change instead */}
                           <button
-                            disabled={true}
-                            className="flex-1 px-6 py-3 bg-gray-600 text-gray-400 rounded-lg cursor-not-allowed"
-                            title="This feature has been removed - use Schedule Plan Change for next billing cycle"
+                            onClick={async () => {
+                              if (!renewForm.newPlanId) {
+                                toast.error('Please select a plan');
+                                return;
+                              }
+
+                              setIsLoading(true);
+                              try {
+                                // Create new subscription for renewal
+                                const result = await createSubscriptionMutation.mutateAsync({
+                                  gymId,
+                                  memberProfileId: memberId!,
+                                  planId: renewForm.newPlanId,
+                                  startDate: new Date(),
+                                  autoRenewal: false,
+                                  gracePeriodDays: 0
+                                });
+
+                                // Manually refetch to update UI immediately
+                                await refetchSubscriptions();
+
+                                // Call parent onSuccess to refresh member list
+                                onSuccess();
+
+                                toast.success('Subscription renewed successfully! Member needs to make payment to activate.');
+
+                                // Switch to view mode to show the new subscription
+                                setMode('view');
+
+                                // Set the newly created subscription as selected
+                                if (result?.data?.id) {
+                                  setSelectedSubscriptionId(result.data.id);
+                                }
+                              } catch (error: any) {
+                                toast.error(error.message || 'Failed to renew subscription');
+                              } finally {
+                                setIsLoading(false);
+                              }
+                            }}
+                            disabled={!renewForm.newPlanId || isLoading}
+                            className="flex-1 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            <i className="ri-arrow-up-line mr-2"></i>
-                            Update Plan (Disabled - Use Schedule Plan Change)
+                            <i className="ri-refresh-line mr-2"></i>
+                            {isLoading ? 'Renewing...' : 'Renew Subscription'}
                           </button>
                           <button
                             onClick={() => setMode('view')}
