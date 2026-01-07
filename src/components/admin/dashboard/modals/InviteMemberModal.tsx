@@ -300,9 +300,8 @@ export default function InviteMemberModal({
       };
 
       if (formData.collectPaymentNow) {
-        const finalAmount = calculateFinalAmount();
         inviteData.paymentDetails = {
-          amount: finalAmount,
+          amount: formData.paymentAmount, // Send original plan price, not final amount
           currency: formData.currency,
           paymentType: formData.paymentType,
           transactionId: `temp_${Date.now()}`,

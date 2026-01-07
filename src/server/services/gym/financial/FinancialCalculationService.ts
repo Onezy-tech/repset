@@ -87,7 +87,11 @@ export class FinancialCalculationService {
 
         // Calculate outstanding amount (Requirement 1.3)
         // Formula: max(0, plan_price - total_paid - total_discounts)
-        // Discounts reduce the amount owed, so they should be subtracted from outstanding
+        // Explanation: 
+        // - totalPaid is the actual money received (finalAmount after discount)
+        // - totalDiscounts is the discount amount given
+        // - Together (totalPaid + totalDiscounts) should equal the plan price for full payment
+        // Example: Plan ₹2,499, Paid ₹2,000, Discount ₹499 → Outstanding = ₹2,499 - ₹2,000 - ₹499 = ₹0
         const outstandingAmount = Math.max(0, input.planPrice - totalPaid - totalDiscounts);
 
         // Round to 2 decimal places to avoid floating point precision issues
