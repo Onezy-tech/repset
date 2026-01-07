@@ -116,14 +116,14 @@ export class SubscriptionManagementService {
         const currentPeriodEnd = new Date(startDate);
         currentPeriodEnd.setDate(currentPeriodEnd.getDate() + plan.durationDays);
 
-        // Create subscription with INACTIVE status (awaiting payment)
+        // Create subscription with ACTIVE status (member gets immediate access, outstanding tracked separately)
         const subscription = await this.prisma.gymSubscription.create({
             data: {
                 planId: input.planId,
                 memberProfileId: input.memberProfileId,
                 startDate,
                 currentPeriodEnd,
-                status: 'INACTIVE',
+                status: 'ACTIVE',
                 autoRenewal: input.autoRenewal || false,
                 gracePeriodDays: input.gracePeriodDays || 0,
                 lastStatusChange: new Date(),

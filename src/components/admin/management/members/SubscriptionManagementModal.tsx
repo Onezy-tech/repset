@@ -568,7 +568,7 @@ export default function SubscriptionManagementModal({
 
                     {currentSubscription && (
                       <>
-                        {currentSubscription.status === 'INACTIVE' && calculateFinancials(currentSubscription).outstandingAmount > 0 && (
+                        {currentSubscription.status === 'ACTIVE' && calculateFinancials(currentSubscription).outstandingAmount > 0 && (
                           <button
                             onClick={() => {
                               setPaymentForm(prev => ({
@@ -1685,14 +1685,14 @@ export default function SubscriptionManagementModal({
                                       <div className="flex justify-between items-center">
                                         <span className="text-gray-400">Status After Renewal:</span>
                                         <div className="text-right">
-                                          <div className="text-yellow-400 text-sm">INACTIVE</div>
-                                          <div className="text-xs text-gray-400">→ ACTIVE after payment</div>
+                                          <div className="text-green-400 text-sm font-medium">ACTIVE</div>
+                                          <div className="text-xs text-gray-400">Outstanding tracked separately</div>
                                         </div>
                                       </div>
                                     </div>
                                   </div>
                                   <div className="mt-3 p-2 bg-blue-900/20 rounded text-xs text-blue-300">
-                                    💡 Tip: {isSamePlan ? 'Renewing with the same plan.' : 'Switching to a different plan.'} Member will need to pay ₹{selectedPlan.price.toLocaleString()} to activate the subscription.
+                                    💡 Tip: {isSamePlan ? 'Renewing with the same plan.' : 'Switching to a different plan.'} Subscription will be ACTIVE immediately. Outstanding amount of ₹{selectedPlan.price.toLocaleString()} will be tracked until payment is collected.
                                   </div>
                                 </div>
                               );

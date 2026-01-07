@@ -196,22 +196,17 @@ export class PaymentProcessingService {
                         const roundedOutstanding = Math.round(outstandingAmount * 100) / 100;
                         const roundedTotalPaid = Math.round(totalPaid * 100) / 100;
 
-                        // Determine correct status based on Requirements 5.2, 5.3, 5.7
+                        // Subscription stays ACTIVE regardless of payment status
+                        // Outstanding amount is tracked separately
                         let newStatus = subscription.status;
                         let newPeriodEnd = subscription.currentPeriodEnd;
 
-                        // Use tolerance-based comparison for floating point safety (within 0.01 = 1 paisa)
-                        const isFullyPaid = roundedOutstanding <= 0.01;
-
-                        if (isFullyPaid && subscription.status !== 'ACTIVE') {
-                            // Fully paid - activate subscription (Requirement 5.2)
+                        // Only activate if currently not ACTIVE (for new subscriptions)
+                        if (subscription.status !== 'ACTIVE') {
                             newStatus = 'ACTIVE';
                             const baseDate = new Date();
                             newPeriodEnd = new Date(baseDate);
                             newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
-                        } else if (roundedTotalPaid > 0 && roundedOutstanding > 0.01 && subscription.status !== 'ACTIVE') {
-                            // Has partial payment - move from any non-ACTIVE status to INACTIVE (Requirement 5.3)
-                            newStatus = 'INACTIVE';
                         }
 
                         // Update subscription within the same transaction (totalPaid/outstandingAmount calculated dynamically)
@@ -404,31 +399,19 @@ export class PaymentProcessingService {
             const roundedOutstanding = Math.round(newOutstandingAmount * 100) / 100;
             const roundedTotalPaid = Math.round(actualTotalPaid * 100) / 100;
 
-            // Use tolerance-based comparison for floating point safety (within 0.01 = 1 paisa)
-            const isFullyPaid = roundedOutstanding <= 0.01;
-
-            // Determine if subscription should be activated
-            const shouldActivate = subscription.status !== 'ACTIVE' && isFullyPaid;
-
-            // Determine if subscription should be partially paid (has some payment but not fully paid)
-            const hasPartialPayment = roundedTotalPaid > 0 && roundedOutstanding > 0.01;
-
-            // Calculate new period end if activating
-            let newPeriodEnd = subscription.currentPeriodEnd;
+            // Subscription stays ACTIVE regardless of payment status
+            // Outstanding amount is tracked separately
             let newStatus = subscription.status;
+            let newPeriodEnd = subscription.currentPeriodEnd;
+
+            // Only activate if currently not ACTIVE (for new subscriptions)
+            const shouldActivate = subscription.status !== 'ACTIVE';
 
             if (shouldActivate) {
-                // Fully paid - activate subscription (Requirement 5.2)
                 newStatus = 'ACTIVE';
-                const baseDate = new Date(); // Start from today when activating
+                const baseDate = new Date();
                 newPeriodEnd = new Date(baseDate);
                 newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
-            } else if (hasPartialPayment && subscription.status !== 'ACTIVE') {
-                // Partially paid - move from any non-ACTIVE status to INACTIVE (Requirement 5.3)
-                newStatus = 'INACTIVE';
-            } else if (hasPartialPayment && subscription.status === 'INACTIVE') {
-                // Partially paid - keep as INACTIVE but update totals
-                newStatus = 'INACTIVE';
             }
 
             // Update subscription with status and dates (totalPaid/outstandingAmount calculated dynamically)
