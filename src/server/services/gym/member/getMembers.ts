@@ -230,15 +230,30 @@ export async function getMembers(
           (att) => att.userId === profile.user.id
         );
 
-        // Calculate financial information using FinancialCalculationService
+        // Calculate financial information across ALL subscriptions for this member
         // Requirements: 1.1, 1.2, 1.3, 10.3
-        const planPrice = activeSubscription?.plan?.price ?? 0;
-        const financials = financialService.calculateFinancials({
-          planPrice,
-          payments: activeSubscription?.payments ?? [],
+        let totalOutstanding = 0;
+        let totalPaidAcrossAll = 0;
+        let totalDiscountsAcrossAll = 0;
+
+        // Calculate outstanding for each subscription and sum them up
+        profile.gymSubscriptions.forEach((subscription) => {
+          const planPrice = subscription.plan?.price ?? 0;
+          const financials = financialService.calculateFinancials({
+            planPrice,
+            payments: subscription.payments ?? [],
+          });
+
+          totalOutstanding += financials.outstandingAmount;
+          totalPaidAcrossAll += financials.totalPaid;
+          totalDiscountsAcrossAll += financials.totalDiscounts;
         });
 
-        const { totalPaid, outstandingAmount, totalDiscounts } = financials;
+        // Use active subscription's plan price for display
+        const planPrice = activeSubscription?.plan?.price ?? 0;
+        const totalPaid = totalPaidAcrossAll;
+        const outstandingAmount = totalOutstanding;
+        const totalDiscounts = totalDiscountsAcrossAll;
 
         // Extract discount information from latest payment
         let discountInfo = {
