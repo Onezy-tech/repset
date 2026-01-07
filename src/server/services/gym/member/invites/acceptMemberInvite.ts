@@ -293,7 +293,7 @@ export async function acceptMemberInvite(data: AcceptMemberInviteData) {
                 memberProfileId: memberProfile.id,
                 startDate,
                 currentPeriodEnd,
-                status: "INACTIVE", // Will activate after payment (Requirement 5.7)
+                status: "ACTIVE", // Member gets immediate access, outstanding tracked separately
                 autoRenewal: false,
                 gracePeriodDays: 0,
                 // totalPaid and outstandingAmount are calculated dynamically

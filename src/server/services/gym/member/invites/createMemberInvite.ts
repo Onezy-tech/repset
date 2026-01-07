@@ -855,7 +855,7 @@ export async function createMemberInvite(
               memberProfileId: memberProfile.id,
               startDate: subscriptionStartDate,
               currentPeriodEnd,
-              status: "INACTIVE", // Set to INACTIVE since no payment collected yet (Requirement 5.7)
+              status: "ACTIVE", // Member gets immediate access, outstanding tracked separately
               autoRenewal: false,
               gracePeriodDays: 0,
               // Remove: outstandingAmount, totalPaid (calculated dynamically)
