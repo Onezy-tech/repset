@@ -86,14 +86,18 @@ export class FinancialCalculationService {
         }, 0);
 
         // Calculate outstanding amount (Requirement 1.3)
-        // Formula: max(0, plan_price - total_paid)
-        const outstandingAmount = Math.max(0, input.planPrice - totalPaid);
+        // Formula: max(0, plan_price - total_paid - total_discounts)
+        // Discounts reduce the amount owed, so they should be subtracted from outstanding
+        const outstandingAmount = Math.max(0, input.planPrice - totalPaid - totalDiscounts);
+
+        // Round to 2 decimal places to avoid floating point precision issues
+        const roundedOutstanding = Math.round(outstandingAmount * 100) / 100;
 
         return {
-            totalPaid,
-            totalDiscounts,
-            outstandingAmount,
-            isFullyPaid: outstandingAmount === 0,
+            totalPaid: Math.round(totalPaid * 100) / 100,
+            totalDiscounts: Math.round(totalDiscounts * 100) / 100,
+            outstandingAmount: roundedOutstanding,
+            isFullyPaid: roundedOutstanding <= 0.01, // Use tolerance-based comparison (within 1 paisa)
         };
     }
 

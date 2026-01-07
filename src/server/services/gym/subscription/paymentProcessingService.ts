@@ -189,19 +189,27 @@ export class PaymentProcessingService {
                         });
 
                         const totalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
-                        const outstandingAmount = Math.max(0, subscription.plan.price - totalPaid);
+                        const totalDiscounts = allPayments.reduce((sum, p) => sum + (p.discountAmount || 0), 0);
+                        const outstandingAmount = Math.max(0, subscription.plan.price - totalPaid - totalDiscounts);
+
+                        // Round to 2 decimal places to avoid floating point precision issues
+                        const roundedOutstanding = Math.round(outstandingAmount * 100) / 100;
+                        const roundedTotalPaid = Math.round(totalPaid * 100) / 100;
 
                         // Determine correct status based on Requirements 5.2, 5.3, 5.7
                         let newStatus = subscription.status;
                         let newPeriodEnd = subscription.currentPeriodEnd;
 
-                        if (outstandingAmount === 0 && subscription.status !== 'ACTIVE') {
+                        // Use tolerance-based comparison for floating point safety (within 0.01 = 1 paisa)
+                        const isFullyPaid = roundedOutstanding <= 0.01;
+
+                        if (isFullyPaid && subscription.status !== 'ACTIVE') {
                             // Fully paid - activate subscription (Requirement 5.2)
                             newStatus = 'ACTIVE';
                             const baseDate = new Date();
                             newPeriodEnd = new Date(baseDate);
                             newPeriodEnd.setDate(newPeriodEnd.getDate() + subscription.plan.durationDays);
-                        } else if (totalPaid > 0 && outstandingAmount > 0 && subscription.status !== 'ACTIVE') {
+                        } else if (roundedTotalPaid > 0 && roundedOutstanding > 0.01 && subscription.status !== 'ACTIVE') {
                             // Has partial payment - move from any non-ACTIVE status to INACTIVE (Requirement 5.3)
                             newStatus = 'INACTIVE';
                         }
@@ -389,13 +397,21 @@ export class PaymentProcessingService {
             });
 
             const actualTotalPaid = allPayments.reduce((sum, p) => sum + (p.finalAmount || p.amount), 0);
-            const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid);
+            const actualTotalDiscounts = allPayments.reduce((sum, p) => sum + (p.discountAmount || 0), 0);
+            const newOutstandingAmount = Math.max(0, subscription.plan.price - actualTotalPaid - actualTotalDiscounts);
+
+            // Round to 2 decimal places to avoid floating point precision issues
+            const roundedOutstanding = Math.round(newOutstandingAmount * 100) / 100;
+            const roundedTotalPaid = Math.round(actualTotalPaid * 100) / 100;
+
+            // Use tolerance-based comparison for floating point safety (within 0.01 = 1 paisa)
+            const isFullyPaid = roundedOutstanding <= 0.01;
 
             // Determine if subscription should be activated
-            const shouldActivate = subscription.status !== 'ACTIVE' && newOutstandingAmount === 0;
+            const shouldActivate = subscription.status !== 'ACTIVE' && isFullyPaid;
 
             // Determine if subscription should be partially paid (has some payment but not fully paid)
-            const hasPartialPayment = actualTotalPaid > 0 && newOutstandingAmount > 0;
+            const hasPartialPayment = roundedTotalPaid > 0 && roundedOutstanding > 0.01;
 
             // Calculate new period end if activating
             let newPeriodEnd = subscription.currentPeriodEnd;

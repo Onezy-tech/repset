@@ -44,7 +44,19 @@ interface RenewSubscriptionFormData {
   reason: string;
 }
 
-type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view' | 'editOutstanding' | 'renew';
+interface PaymentFormData {
+  amount: number;
+  paymentType: 'CASH' | 'BANK_TRANSFER' | 'UPI' | 'CARD' | 'CHEQUE' | 'ONLINE' | 'OTHER';
+  discount?: {
+    type: 'PERCENTAGE' | 'FIXED_AMOUNT';
+    value: number;
+    reason?: string;
+  };
+  notes?: string;
+  receiptNumber?: string;
+}
+
+type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view' | 'editOutstanding' | 'renew' | 'payment';
 
 export default function SubscriptionManagementModal({
   isOpen,
@@ -88,13 +100,20 @@ export default function SubscriptionManagementModal({
     reason: ''
   });
 
+  const [paymentForm, setPaymentForm] = useState<PaymentFormData>({
+    amount: 0,
+    paymentType: 'CASH',
+    notes: '',
+    receiptNumber: ''
+  });
+
   const params = useParams();
   const gymId = params?.gymId as string;
 
   // Helper function to calculate financials from payments (matches FinancialCalculationService logic)
   const calculateFinancials = (subscription: any) => {
     if (!subscription || !subscription.payments) {
-      return { totalPaid: 0, outstandingAmount: subscription?.plan?.price || 0, totalDiscounts: 0 };
+      return { totalPaid: 0, outstandingAmount: subscription?.plan?.price || 0, totalDiscounts: 0, isFullyPaid: false };
     }
 
     // Filter only CAPTURED payments
@@ -110,15 +129,21 @@ export default function SubscriptionManagementModal({
       return sum + (p.discountAmount ?? 0);
     }, 0);
 
-    // Calculate outstanding amount: max(0, plan_price - total_paid)
+    // Calculate outstanding amount: max(0, plan_price - total_paid - total_discounts)
+    // Discounts reduce the amount owed, so they should be subtracted from outstanding
     const planPrice = subscription.plan?.price || 0;
-    const outstandingAmount = Math.max(0, planPrice - totalPaid);
+    const outstandingAmount = Math.max(0, planPrice - totalPaid - totalDiscounts);
+
+    // Round to 2 decimal places to avoid floating point precision issues
+    const roundedTotalPaid = Math.round(totalPaid * 100) / 100;
+    const roundedOutstanding = Math.round(outstandingAmount * 100) / 100;
+    const roundedDiscounts = Math.round(totalDiscounts * 100) / 100;
 
     return {
-      totalPaid,
-      outstandingAmount,
-      totalDiscounts,
-      isFullyPaid: outstandingAmount === 0
+      totalPaid: roundedTotalPaid,
+      outstandingAmount: roundedOutstanding,
+      totalDiscounts: roundedDiscounts,
+      isFullyPaid: roundedOutstanding <= 0.01 // Use tolerance-based comparison (within 1 paisa)
     };
   };
 
@@ -199,6 +224,18 @@ export default function SubscriptionManagementModal({
     }
   });
 
+  const recordPaymentMutation = api.gym.paymentManagement.recordPayment.useMutation({
+    onSuccess: () => {
+      toast.success('Payment recorded successfully! Subscription updated.');
+      refetchSubscriptions();
+      onSuccess();
+      setMode('view');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Failed to record payment');
+    }
+  });
+
 
 
   // Reset form when modal opens/closes
@@ -249,6 +286,12 @@ export default function SubscriptionManagementModal({
     setRenewForm({
       newPlanId: '',
       reason: ''
+    });
+    setPaymentForm({
+      amount: 0,
+      paymentType: 'CASH',
+      notes: '',
+      receiptNumber: ''
     });
   };
 
@@ -525,6 +568,25 @@ export default function SubscriptionManagementModal({
 
                     {currentSubscription && (
                       <>
+                        {currentSubscription.status === 'INACTIVE' && calculateFinancials(currentSubscription).outstandingAmount > 0 && (
+                          <button
+                            onClick={() => {
+                              setPaymentForm(prev => ({
+                                ...prev,
+                                amount: calculateFinancials(currentSubscription).outstandingAmount
+                              }));
+                              setMode('payment');
+                            }}
+                            className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-xl text-left transition-all duration-200 whitespace-nowrap flex-shrink-0 lg:w-full ${mode === 'payment'
+                              ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                              : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
+                              }`}
+                          >
+                            <i className="ri-money-dollar-circle-line text-sm lg:text-base"></i>
+                            <span className="text-xs lg:text-sm">Collect Payment</span>
+                          </button>
+                        )}
+
                         <button
                           onClick={() => setMode('status')}
                           className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-xl text-left transition-all duration-200 whitespace-nowrap flex-shrink-0 lg:w-full ${mode === 'status'
@@ -1171,6 +1233,297 @@ export default function SubscriptionManagementModal({
                     </motion.div>
                   )}
 
+                  {/* Payment Collection Mode */}
+                  {mode === 'payment' && currentSubscription && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-6"
+                    >
+                      <div className="bg-gray-800/30 rounded-xl p-6">
+                        <h3 className="text-lg font-bold text-white mb-6">Collect Payment</h3>
+
+                        {/* Subscription Summary */}
+                        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4 mb-6">
+                          <div className="flex items-center gap-3 mb-3">
+                            <i className="ri-information-line text-blue-400 text-xl"></i>
+                            <h4 className="text-blue-400 font-medium">Subscription Details</h4>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                              <span className="text-gray-400">Plan:</span>
+                              <span className="text-white ml-2 font-medium">{currentSubscription.plan.name}</span>
+                            </div>
+                            <div>
+                              <span className="text-gray-400">Status:</span>
+                              <span className="text-yellow-400 ml-2 font-medium">{currentSubscription.status}</span>
+                            </div>
+                            <div>
+                              <span className="text-gray-400">Plan Price:</span>
+                              <span className="text-white ml-2 font-medium">₹{currentSubscription.plan.price.toLocaleString()}</span>
+                            </div>
+                            <div>
+                              <span className="text-gray-400">Outstanding:</span>
+                              <span className="text-red-400 ml-2 font-medium">₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          {/* Payment Amount */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Payment Amount *
+                            </label>
+                            <input
+                              type="number"
+                              value={paymentForm.amount}
+                              onChange={(e) => setPaymentForm(prev => ({ ...prev, amount: parseFloat(e.target.value) || 0 }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                              placeholder="Enter amount"
+                              min="0"
+                              step="0.01"
+                            />
+                            <p className="text-xs text-gray-400 mt-1">
+                              Outstanding: ₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}
+                            </p>
+                          </div>
+
+                          {/* Payment Type */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Payment Method *
+                            </label>
+                            <select
+                              value={paymentForm.paymentType}
+                              onChange={(e) => setPaymentForm(prev => ({ ...prev, paymentType: e.target.value as any }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                            >
+                              <option value="CASH">Cash</option>
+                              <option value="UPI">UPI</option>
+                              <option value="CARD">Card</option>
+                              <option value="BANK_TRANSFER">Bank Transfer</option>
+                              <option value="CHEQUE">Cheque</option>
+                              <option value="ONLINE">Online</option>
+                              <option value="OTHER">Other</option>
+                            </select>
+                          </div>
+
+                          {/* Discount Section */}
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <label className="text-sm font-medium text-gray-300">
+                                Apply Discount (Optional)
+                              </label>
+                              {paymentForm.discount && (
+                                <button
+                                  onClick={() => setPaymentForm(prev => ({ ...prev, discount: undefined }))}
+                                  className="text-xs text-red-400 hover:text-red-300"
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+
+                            {!paymentForm.discount ? (
+                              <button
+                                onClick={() => setPaymentForm(prev => ({
+                                  ...prev,
+                                  discount: { type: 'PERCENTAGE', value: 0, reason: '' }
+                                }))}
+                                className="w-full px-4 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-gray-400 hover:text-white hover:border-gray-600 transition-all duration-200"
+                              >
+                                <i className="ri-discount-percent-line mr-2"></i>
+                                Add Discount
+                              </button>
+                            ) : (
+                              <div className="space-y-3 p-4 bg-gray-900/50 border border-gray-700 rounded-lg">
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block text-xs text-gray-400 mb-1">Type</label>
+                                    <select
+                                      value={paymentForm.discount.type}
+                                      onChange={(e) => setPaymentForm(prev => ({
+                                        ...prev,
+                                        discount: { ...prev.discount!, type: e.target.value as any }
+                                      }))}
+                                      className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded text-white text-sm"
+                                    >
+                                      <option value="PERCENTAGE">Percentage</option>
+                                      <option value="FIXED_AMOUNT">Fixed Amount</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs text-gray-400 mb-1">Value</label>
+                                    <input
+                                      type="number"
+                                      value={paymentForm.discount.value}
+                                      onChange={(e) => setPaymentForm(prev => ({
+                                        ...prev,
+                                        discount: { ...prev.discount!, value: parseFloat(e.target.value) || 0 }
+                                      }))}
+                                      className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded text-white text-sm"
+                                      placeholder={paymentForm.discount.type === 'PERCENTAGE' ? '0-100' : 'Amount'}
+                                      min="0"
+                                      max={paymentForm.discount.type === 'PERCENTAGE' ? 100 : undefined}
+                                    />
+                                  </div>
+                                </div>
+                                <div>
+                                  <label className="block text-xs text-gray-400 mb-1">Reason</label>
+                                  <input
+                                    type="text"
+                                    value={paymentForm.discount.reason || ''}
+                                    onChange={(e) => setPaymentForm(prev => ({
+                                      ...prev,
+                                      discount: { ...prev.discount!, reason: e.target.value }
+                                    }))}
+                                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded text-white text-sm"
+                                    placeholder="Reason for discount"
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Payment Calculation Preview */}
+                          {paymentForm.amount > 0 && (
+                            <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                              <h4 className="text-blue-400 font-medium mb-3 text-sm">💰 Payment Calculation</h4>
+                              <div className="space-y-2 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-400">Payment Amount:</span>
+                                  <span className="text-white font-medium">₹{paymentForm.amount.toLocaleString()}</span>
+                                </div>
+                                {paymentForm.discount && paymentForm.discount.value > 0 && (
+                                  <>
+                                    <div className="flex justify-between text-yellow-400">
+                                      <span>Discount ({paymentForm.discount.type === 'PERCENTAGE' ? `${paymentForm.discount.value}%` : 'Fixed'}):</span>
+                                      <span>
+                                        -₹{(paymentForm.discount.type === 'PERCENTAGE'
+                                          ? (paymentForm.amount * paymentForm.discount.value / 100)
+                                          : paymentForm.discount.value
+                                        ).toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="border-t border-gray-600 pt-2 flex justify-between">
+                                      <span className="text-gray-400">Final Amount to Collect:</span>
+                                      <span className="text-green-400 font-bold text-lg">
+                                        ₹{(paymentForm.discount.type === 'PERCENTAGE'
+                                          ? paymentForm.amount - (paymentForm.amount * paymentForm.discount.value / 100)
+                                          : paymentForm.amount - paymentForm.discount.value
+                                        ).toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="border-t border-gray-600 pt-2 flex justify-between">
+                                      <span className="text-gray-400">Outstanding After Payment:</span>
+                                      <span className="text-white font-medium">
+                                        ₹{(() => {
+                                          const finalAmount = paymentForm.discount.type === 'PERCENTAGE'
+                                            ? paymentForm.amount - (paymentForm.amount * paymentForm.discount.value / 100)
+                                            : paymentForm.amount - paymentForm.discount.value;
+                                          const discountAmount = paymentForm.discount.type === 'PERCENTAGE'
+                                            ? (paymentForm.amount * paymentForm.discount.value / 100)
+                                            : paymentForm.discount.value;
+                                          // Outstanding = Current Outstanding - Final Amount - Discount Amount
+                                          return Math.max(0, calculateFinancials(currentSubscription).outstandingAmount - finalAmount - discountAmount).toLocaleString();
+                                        })()}
+                                      </span>
+                                    </div>
+                                  </>
+                                )}
+                                {(!paymentForm.discount || paymentForm.discount.value === 0) && (
+                                  <>
+                                    <div className="border-t border-gray-600 pt-2 flex justify-between">
+                                      <span className="text-gray-400">Final Amount to Collect:</span>
+                                      <span className="text-green-400 font-bold text-lg">₹{paymentForm.amount.toLocaleString()}</span>
+                                    </div>
+                                    <div className="border-t border-gray-600 pt-2 flex justify-between">
+                                      <span className="text-gray-400">Outstanding After Payment:</span>
+                                      <span className="text-white font-medium">
+                                        ₹{Math.max(0, calculateFinancials(currentSubscription).outstandingAmount - paymentForm.amount).toLocaleString()}
+                                      </span>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                              <div className="mt-3 p-2 bg-blue-900/20 rounded text-xs text-blue-300">
+                                💡 The "Final Amount to Collect" is what the member actually pays. This amount will be recorded as payment toward the subscription.
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Notes */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Notes (Optional)
+                            </label>
+                            <textarea
+                              value={paymentForm.notes || ''}
+                              onChange={(e) => setPaymentForm(prev => ({ ...prev, notes: e.target.value }))}
+                              rows={3}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200 resize-none"
+                              placeholder="Add any notes about this payment..."
+                            />
+                          </div>
+
+                          {/* Receipt Number */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Receipt Number (Optional)
+                            </label>
+                            <input
+                              type="text"
+                              value={paymentForm.receiptNumber || ''}
+                              onChange={(e) => setPaymentForm(prev => ({ ...prev, receiptNumber: e.target.value }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                              placeholder="Auto-generated if left empty"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex gap-3 mt-6">
+                          <button
+                            onClick={async () => {
+                              if (paymentForm.amount <= 0) {
+                                toast.error('Please enter a valid payment amount');
+                                return;
+                              }
+
+                              setIsLoading(true);
+                              try {
+                                await recordPaymentMutation.mutateAsync({
+                                  gymId,
+                                  memberProfileId: memberId!,
+                                  subscriptionId: currentSubscription.id,
+                                  amount: paymentForm.amount,
+                                  paymentType: paymentForm.paymentType,
+                                  discount: paymentForm.discount,
+                                  notes: paymentForm.notes,
+                                  receiptNumber: paymentForm.receiptNumber
+                                });
+                              } finally {
+                                setIsLoading(false);
+                              }
+                            }}
+                            disabled={isLoading || paymentForm.amount <= 0}
+                            className="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <i className="ri-check-line mr-2"></i>
+                            {isLoading ? 'Recording...' : 'Record Payment'}
+                          </button>
+                          <button
+                            onClick={() => setMode('view')}
+                            disabled={isLoading}
+                            className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
                   {/* Edit Outstanding Mode - DEPRECATED: Outstanding amounts are now calculated dynamically */}
                   {mode === 'editOutstanding' && currentSubscription && (
                     <motion.div
@@ -1387,14 +1740,20 @@ export default function SubscriptionManagementModal({
                                 // Call parent onSuccess to refresh member list
                                 onSuccess();
 
-                                toast.success('Subscription renewed successfully! Member needs to make payment to activate.');
+                                toast.success('Subscription renewed! Now collect payment.');
 
-                                // Switch to view mode to show the new subscription
-                                setMode('view');
-
-                                // Set the newly created subscription as selected
+                                // Set the newly created subscription as selected and switch to payment mode
                                 if (result?.data?.id) {
                                   setSelectedSubscriptionId(result.data.id);
+                                  // Pre-fill payment amount with plan price
+                                  setPaymentForm(prev => ({
+                                    ...prev,
+                                    amount: result.data.plan.price
+                                  }));
+                                  // Switch to payment mode to collect payment immediately
+                                  setMode('payment');
+                                } else {
+                                  setMode('view');
                                 }
                               } catch (error: any) {
                                 toast.error(error.message || 'Failed to renew subscription');
