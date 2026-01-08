@@ -5,6 +5,8 @@ import {
   DeductionType,
   SalaryType,
   ShiftType,
+  STAFF_ROLE_DESCRIPTIONS,
+  STAFF_ROLE_LABELS,
   StaffRoleType
 } from '@/types/staff-roles';
 import { useUser } from '@clerk/nextjs';
@@ -354,11 +356,9 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
 
     // Role Definition validation
     if (!formData.roleDefinitionId || !formData.roleDefinitionId.trim()) {
-      newErrors.roleDefinitionId = 'Please enter a role title';
-    } else if (formData.roleDefinitionId.trim().length < 2) {
-      newErrors.roleDefinitionId = 'Role title must be at least 2 characters';
-    } else if (formData.roleDefinitionId.trim().length > 100) {
-      newErrors.roleDefinitionId = 'Role title must be less than 100 characters';
+      newErrors.roleDefinitionId = 'Please select a staff role';
+    } else if (!Object.values(StaffRoleType).includes(formData.roleDefinitionId as StaffRoleType)) {
+      newErrors.roleDefinitionId = 'Please select a valid staff role';
     }
 
     // Employment Details validation
@@ -824,13 +824,12 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                       <i className="ri-user-star-line text-purple-400"></i>
                       Role & Position
                     </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                       <div>
                         <label className="block text-white font-medium mb-2 text-sm">
-                          Role Title <span className="text-red-400">*</span>
+                          Staff Role <span className="text-red-400">*</span>
                         </label>
-                        <input
-                          type="text"
+                        <select
                           value={formData.roleDefinitionId}
                           onChange={e => {
                             setFormData(prev => ({ ...prev, roleDefinitionId: e.target.value }));
@@ -838,46 +837,25 @@ export default function InviteStaffModal({ isOpen, onClose, onSuccess }: InviteS
                               setErrors(prev => ({ ...prev, roleDefinitionId: undefined }));
                             }
                           }}
-                          placeholder="e.g., Personal Trainer, Front Desk Manager, Nutritionist"
                           disabled={isSubmitting || createStaffInviteMutation.isPending}
-                          className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.roleDefinitionId ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
+                          className={`w-full px-4 py-3 bg-gray-800/50 border rounded-lg text-white focus:ring-2 focus:ring-red-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${errors.roleDefinitionId ? 'border-red-500' : 'border-gray-700 focus:border-red-500'
                             }`}
-                        />
+                        >
+                          <option value="">Select a role...</option>
+                          {Object.entries(STAFF_ROLE_LABELS).map(([key, label]) => (
+                            <option key={key} value={key}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
                         {errors.roleDefinitionId && (
                           <p className="text-red-400 text-xs mt-1">{errors.roleDefinitionId}</p>
                         )}
-                        <p className="text-gray-500 text-xs mt-2">
-                          Enter the job title or position for this staff member
-                        </p>
-                      </div>
-
-                      <div>
-                        <label className="block text-white font-medium mb-2 text-sm">
-                          Quick Suggestions
-                        </label>
-                        <div className="flex flex-wrap gap-2">
-                          {['Personal Trainer', 'Fitness Instructor', 'Front Desk', 'Manager', 'Nutritionist', 'Maintenance'].map(suggestion => (
-                            <motion.button
-                              key={suggestion}
-                              type="button"
-                              whileHover={{ scale: 1.05 }}
-                              whileTap={{ scale: 0.95 }}
-                              onClick={() => {
-                                setFormData(prev => ({ ...prev, roleDefinitionId: suggestion }));
-                                if (errors.roleDefinitionId) {
-                                  setErrors(prev => ({ ...prev, roleDefinitionId: undefined }));
-                                }
-                              }}
-                              disabled={isSubmitting || createStaffInviteMutation.isPending}
-                              className="px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/20 rounded-lg text-xs transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              {suggestion}
-                            </motion.button>
-                          ))}
-                        </div>
-                        <p className="text-gray-500 text-xs mt-2">
-                          Click to use a common role title
-                        </p>
+                        {formData.roleDefinitionId && STAFF_ROLE_DESCRIPTIONS[formData.roleDefinitionId as StaffRoleType] && (
+                          <p className="text-gray-400 text-xs mt-2">
+                            {STAFF_ROLE_DESCRIPTIONS[formData.roleDefinitionId as StaffRoleType]}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
