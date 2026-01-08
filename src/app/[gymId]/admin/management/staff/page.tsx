@@ -124,10 +124,18 @@ export default function AdminStaffPage() {
       const matchesStatus = filters.status === 'all' || member.status === filters.status;
       const matchesDepartment = filters.department === 'all' || member.department === filters.department;
 
-      const matchesContractType = filters.contractType === 'all';
+      // Contract type filter - check employmentDetails
+      const memberContractType = (member as any)?.employmentDetails?.contractType;
+      const matchesContractType = filters.contractType === 'all' || memberContractType === filters.contractType;
+
+      // Attendance status filter - simplified for now (can be enhanced with real attendance data)
       const matchesAttendanceStatus = filters.attendanceStatus === 'all';
+
+      // Location and shift filters - not implemented yet, always match
       const matchesLocation = filters.location === 'all';
       const matchesShift = filters.shift === 'all';
+
+      // Certification filter - not implemented yet, always match
       const matchesCertification = filters.certification === 'all';
 
       return matchesSearch && matchesRole && matchesStatus && matchesDepartment && matchesContractType && matchesAttendanceStatus && matchesLocation && matchesShift && matchesCertification;
