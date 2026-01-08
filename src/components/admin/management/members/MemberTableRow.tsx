@@ -510,6 +510,73 @@ export default function MemberTableRow({
 
                                 <div className="border-t border-gray-700 my-1"></div>
 
+                                {/* Resend Invite - Only for pending members */}
+                                {member.inviteStatus === 'pending' && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            // Trigger resend invite
+                                            const event = new CustomEvent('resendInvite', { detail: { memberId: member.id } });
+                                            window.dispatchEvent(event);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-mail-send-line text-blue-400"></i>
+                                        Resend Invite
+                                    </button>
+                                )}
+
+                                {/* Send Invite - Only for queried members */}
+                                {member.inviteStatus === 'queried' && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            // Trigger send invite for queried member
+                                            const event = new CustomEvent('sendInviteToQuery', { detail: { memberId: member.id } });
+                                            window.dispatchEvent(event);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-mail-send-line text-green-400"></i>
+                                        Send Invite
+                                    </button>
+                                )}
+
+                                {/* Edit Details - Only for pending and queried members */}
+                                {(member.inviteStatus === 'pending' || member.inviteStatus === 'queried') && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            // Trigger edit member
+                                            const event = new CustomEvent('editMember', { detail: { memberId: member.id } });
+                                            window.dispatchEvent(event);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-edit-line text-yellow-400"></i>
+                                        Edit Details
+                                    </button>
+                                )}
+
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        // Trigger delete member
+                                        const event = new CustomEvent('deleteMember', { detail: { memberId: member.id } });
+                                        window.dispatchEvent(event);
+                                        setIsDropdownOpen(false);
+                                    }}
+                                    className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-gray-700 hover:text-red-300 transition-colors duration-150 flex items-center gap-2"
+                                >
+                                    <i className="ri-delete-bin-line"></i>
+                                    {member.inviteStatus === 'pending' ? 'Delete Invite' : 'Remove Member'}
+                                </button>
+
+                                <div className="border-t border-gray-700 my-1"></div>
+
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
