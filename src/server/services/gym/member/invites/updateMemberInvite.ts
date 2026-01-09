@@ -137,8 +137,22 @@ export async function updateMemberInvite(
                             user: true,
                         },
                     },
+                    createdUser: true, // Include pre-created user
                 },
             });
+
+            // If there's a pre-created user, update their details too
+            if (updatedInvite.createdUserId && updatedInvite.createdUser) {
+                const userUpdateData: any = {};
+                if (name !== undefined) userUpdateData.name = name;
+                if (email !== undefined) userUpdateData.email = email;
+                if (phone !== undefined) userUpdateData.phone = phone;
+
+                await ctx.prisma.user.update({
+                    where: { id: updatedInvite.createdUserId },
+                    data: userUpdateData,
+                });
+            }
 
             return {
                 success: true,

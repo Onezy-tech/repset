@@ -39,10 +39,15 @@ export default function EditMemberModal({
         phone?: string;
     }>({});
 
+    const utils = api.useUtils();
+
     // Update invite mutation (for pending and queried invites only)
     const updateInviteMutation = api.gym.memberInvites.updateInvite.useMutation({
-        onSuccess: () => {
+        onSuccess: async () => {
             toast.success("Invite details updated successfully!");
+            // Invalidate queries to force refetch
+            await utils.gym.members.getMembers.invalidate();
+            await utils.gym.memberInvites.getInvites.invalidate();
             onSuccess?.();
             onClose();
         },
