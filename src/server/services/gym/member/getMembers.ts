@@ -455,44 +455,47 @@ export async function getMembers(
       });
 
       // Transform query members to match member format
-      const transformedQueryMembers = queryMembers.map((qm) => ({
-        id: qm.id,
-        user: {
-          id: qm.id, // Use invite ID as user ID for query members
-          name: qm.name || "",
-          email: qm.email || "",
-          phone: qm.phone || "",
-          imageUrl: null,
+      const transformedQueryMembers = queryMembers.map((qm) => {
+
+        return {
+          id: qm.id,
+          user: {
+            id: qm.id, // Use invite ID as user ID for query members
+            name: qm.name || "",
+            email: qm.email || "",
+            phone: qm.phone || "",
+            imageUrl: null,
+            createdAt: qm.createdAt,
+            updatedAt: qm.updatedAt,
+          },
+          gymId: gymId,
+          joinDate: qm.createdAt,
+          status: "none" as any, // No subscription status for queried members
+          avatar: null,
+          lastCheckIn: null,
+          totalVisits: 0,
+          renewalDate: null,
+          paymentStatus: "pending" as any,
+          monthlyVisits: 0,
+          averageSessionDuration: 0,
+          outstandingAmount: 0,
+          totalPaid: 0,
+          originalPlanPrice: 0,
+          hasDiscount: false,
+          discountAmount: 0,
+          discountType: null,
+          originalAmount: 0,
+          finalAmount: 0,
+          lastPaymentDate: null,
+          inviteStatus: "queried",
+          inviteDate: qm.createdAt,
+          inviteAcceptedDate: null,
+          plan: null,
+          subscription: null,
           createdAt: qm.createdAt,
           updatedAt: qm.updatedAt,
-        },
-        gymId: gymId,
-        joinDate: qm.createdAt,
-        status: "queried" as any,
-        avatar: null,
-        lastCheckIn: null,
-        totalVisits: 0,
-        renewalDate: null,
-        paymentStatus: "pending" as any,
-        monthlyVisits: 0,
-        averageSessionDuration: 0,
-        outstandingAmount: 0,
-        totalPaid: 0,
-        originalPlanPrice: 0,
-        hasDiscount: false,
-        discountAmount: 0,
-        discountType: null,
-        originalAmount: 0,
-        finalAmount: 0,
-        lastPaymentDate: null,
-        inviteStatus: "queried" as any,
-        inviteDate: qm.createdAt,
-        inviteAcceptedDate: null,
-        plan: null,
-        subscription: null,
-        createdAt: qm.createdAt,
-        updatedAt: qm.updatedAt,
-      }));
+        };
+      });
 
       // Merge query members with regular members
       const allMembers = [...members, ...transformedQueryMembers];

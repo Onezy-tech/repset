@@ -444,13 +444,66 @@ await emailNotificationService.sendMemberInvitation({
 - [ ] Verify email/WhatsApp notifications are sent correctly
 - [ ] Verify historical data is preserved after soft delete
 
+## Current Issue: Queried Members Not Appearing in Frontend (DEBUGGING)
+
+### Problem
+Queried members (like "Ranjeet Singh") are being transformed correctly in the backend but are NOT appearing in the final API response that reaches the frontend. The user's JSON data shows only 3 members, none with `inviteStatus: "queried"`.
+
+### Debug Logging Added (January 9, 2026)
+Added comprehensive logging to `src/server/services/gym/member/getMembers.ts` to track queried members through the entire flow:
+
+**Logging Points**:
+1. **Line ~500**: After fetching queried members from database
+   ```typescript
+   console.log('[getMembers] Query members found:', queryMembers.length);
+   console.log('[getMembers] Query members data:', queryMembers.map(...));
+   ```
+   - Shows count and data of queried members found in database
+
+2. **Line ~520**: During transformation of each queried member
+   ```typescript
+   console.log('[getMembers] Transforming query member:', {...});
+   ```
+   - Shows each queried member being transformed
+
+3. **Line ~512**: After merging queried members with regular members
+   ```typescript
+   console.log('[getMembers] After merge - allMembers count:', allMembers.length);
+   console.log('[getMembers] After merge - queried members:', ...);
+   ```
+   - Shows total count and queried members in merged array
+
+4. **Line ~575**: Before final return statement
+   ```typescript
+   console.log('[getMembers] Final filteredMembers count:', filteredMembers.length);
+   console.log('[getMembers] Queried members in final array:', ...);
+   ```
+   - Shows final count and queried members in response
+
+### Next Steps for User
+1. **Refresh the page** to trigger a new getMembers API call
+2. **Check server logs** for the new debug output
+3. **Identify where queried members disappear**:
+   - If not found in step 1: Database query issue (check InviteStatus enum)
+   - If found in step 1 but not in step 2: Transformation issue
+   - If found in step 2 but not in step 3: Merge issue (array spread problem)
+   - If found in step 3 but not in step 4: Filter issue (check filter logic)
+   - If found in step 4 but not in frontend: Serialization/network issue
+
+### Potential Root Causes
+1. **Database Query**: The `InviteStatus.QUERIED` enum value might not match database
+2. **Filtering**: One of the filters (status, plan, outstanding, etc.) might be removing queried members
+3. **Serialization**: tRPC might be having issues serializing the queried member objects
+4. **Frontend Filtering**: The frontend might be filtering them out client-side
+
 ## Next Steps
 
 1. **Test the fixes**: Verify that the Prisma query error is resolved and inviteId is properly populated
-2. **End-to-end testing**: Test all three features (resend, edit, delete) with real data
-3. **Remove workaround**: Once inviteId is confirmed to be working, the separate pending invites query in MembersDirectory can be removed (lines 160-169)
-4. **Performance optimization**: Consider caching invite data to reduce database queries
-5. **Error handling**: Add more specific error messages for different failure scenarios
+2. **Debug queried members**: Use the new logging to identify where they disappear
+3. **End-to-end testing**: Test all three features (resend, edit, delete) with real data
+4. **Remove workaround**: Once inviteId is confirmed to be working, the separate pending invites query in MembersDirectory can be removed (lines 160-169)
+5. **Performance optimization**: Consider caching invite data to reduce database queries
+6. **Error handling**: Add more specific error messages for different failure scenarios
 
 
 ## Security Considerations

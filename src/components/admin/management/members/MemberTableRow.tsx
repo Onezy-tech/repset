@@ -248,12 +248,21 @@ export default function MemberTableRow({
             </td>
             <td className="px-4 py-3">
                 <div className="flex items-center gap-1.5">
-                    <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
-                        <i className={`${getStatusIcon(member.subscription?.status || 'expired')} text-xs`}></i>
-                        <span className="capitalize">{member.subscription?.status || 'expired'}</span>
-                    </div>
-                    {paymentStatus && (
-                        <i className={`${paymentStatus.icon} ${paymentStatus.color} text-xs`} title={`Payment ${paymentStatus.status}`}></i>
+                    {member.inviteStatus === 'queried' ? (
+                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium bg-gray-500/20 text-gray-400 border-gray-500/30">
+                            <i className="ri-question-line text-xs"></i>
+                            <span>N/A</span>
+                        </div>
+                    ) : (
+                        <>
+                            <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
+                                <i className={`${getStatusIcon(member.subscription?.status || 'expired')} text-xs`}></i>
+                                <span className="capitalize">{member.subscription?.status || 'expired'}</span>
+                            </div>
+                            {paymentStatus && (
+                                <i className={`${paymentStatus.icon} ${paymentStatus.color} text-xs`} title={`Payment ${paymentStatus.status}`}></i>
+                            )}
+                        </>
                     )}
                 </div>
             </td>
