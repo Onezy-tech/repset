@@ -117,20 +117,24 @@ export async function softDeleteMember(
                     },
                 });
 
-                // 3. Create an audit log entry
-                await tx.auditLog.create({
+                // 3. Create a security audit log entry
+                await tx.securityAuditLog.create({
                     data: {
                         userId: ctx.user.id,
-                        action: "MEMBER_SOFT_DELETE",
-                        entityType: "MEMBER",
-                        entityId: memberId,
-                        details: {
-                            gymId,
+                        action: "DELETE",
+                        resource: "MEMBER",
+                        resourceId: memberId,
+                        gymId,
+                        result: "ALLOWED",
+                        reason: reason || "Member soft delete",
+                        ipAddress: "0.0.0.0", // TODO: Get actual IP from request
+                        userAgent: "Admin Panel",
+                        severity: "MEDIUM",
+                        metadata: {
                             memberName: user.name,
                             memberEmail: user.email,
-                            reason: reason || "No reason provided",
                             deletedBy: adminProfile.id,
-                            deletedAt: new Date(),
+                            deletedAt: new Date().toISOString(),
                         },
                     },
                 });

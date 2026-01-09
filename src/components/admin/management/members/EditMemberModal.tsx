@@ -39,19 +39,7 @@ export default function EditMemberModal({
         phone?: string;
     }>({});
 
-    // Update member mutation (for accepted members)
-    const updateMemberMutation = api.gym.members.updateMember.useMutation({
-        onSuccess: () => {
-            toast.success("Member details updated successfully!");
-            onSuccess?.();
-            onClose();
-        },
-        onError: (error: any) => {
-            toast.error(error.message || "Failed to update member details");
-        },
-    });
-
-    // Update invite mutation (for pending invites)
+    // Update invite mutation (for pending and queried invites only)
     const updateInviteMutation = api.gym.memberInvites.updateInvite.useMutation({
         onSuccess: () => {
             toast.success("Invite details updated successfully!");
@@ -107,27 +95,27 @@ export default function EditMemberModal({
     const handleSubmit = async () => {
         if (!validateForm()) return;
 
+        // Safety check: Only allow editing pending and queried invites
+        if (member.inviteStatus !== 'pending' && member.inviteStatus !== 'queried') {
+            toast.error('Cannot edit details for accepted members');
+            return;
+        }
+
+        if (!member.inviteId) {
+            toast.error('Invite ID not found');
+            return;
+        }
+
         setIsSubmitting(true);
 
         try {
-            if ((member.inviteStatus === 'pending' || member.inviteStatus === 'queried') && member.inviteId) {
-                // Update pending or queried invite
-                await updateInviteMutation.mutateAsync({
-                    inviteId: member.inviteId,
-                    name: formData.name,
-                    email: formData.email,
-                    phone: formData.phone,
-                });
-            } else {
-                // Update accepted member
-                await updateMemberMutation.mutateAsync({
-                    memberId: member.id,
-                    gymId,
-                    name: formData.name,
-                    email: formData.email,
-                    phone: formData.phone,
-                });
-            }
+            // Update pending or queried invite
+            await updateInviteMutation.mutateAsync({
+                inviteId: member.inviteId,
+                name: formData.name,
+                email: formData.email,
+                phone: formData.phone,
+            });
         } catch (error) {
             // Error handled by mutation
         } finally {

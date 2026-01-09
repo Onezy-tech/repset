@@ -451,3 +451,61 @@ await emailNotificationService.sendMemberInvitation({
 3. **Remove workaround**: Once inviteId is confirmed to be working, the separate pending invites query in MembersDirectory can be removed (lines 160-169)
 4. **Performance optimization**: Consider caching invite data to reduce database queries
 5. **Error handling**: Add more specific error messages for different failure scenarios
+
+
+## Security Considerations
+
+### Why Edit is Restricted to Pending/Queried Only
+
+**CRITICAL SECURITY RULE**: Accepted members CANNOT have their email edited through the admin panel because:
+
+1. **Login Credentials**: The email is used for authentication. Changing it would:
+   - Break the member's ability to log in
+   - Potentially lock them out of their account
+   - Require password reset and re-verification
+
+2. **Data Integrity**: Accepted members have:
+   - Active subscriptions tied to their user account
+   - Payment history
+   - Attendance records
+   - Personal data and preferences
+
+3. **Proper Process**: If an accepted member needs to change their email:
+   - They should do it through their own profile settings
+   - This ensures proper verification and security
+   - Maintains audit trail of the change
+
+### UI Enforcement
+
+The "Edit Details" button is only shown for:
+- `inviteStatus === 'pending'`
+- `inviteStatus === 'queried'`
+
+The `EditMemberModal` includes safety checks to prevent accidental editing of accepted members:
+```typescript
+// Safety check: Only allow editing pending and queried invites
+if (member.inviteStatus !== 'pending' && member.inviteStatus !== 'queried') {
+    toast.error('Cannot edit details for accepted members');
+    return;
+}
+```
+
+### Backend Validation
+
+The `updateMemberInvite` service validates invite status:
+```typescript
+// Only allow updating pending and queried invites
+if (memberInvite.inviteStatus !== InviteStatus.PENDING && 
+    memberInvite.inviteStatus !== InviteStatus.QUERIED) {
+    throw new Error(`Cannot update invite with status: ${memberInvite.inviteStatus}`);
+}
+```
+
+## Email Notifications
+
+Currently, the system does NOT send email notifications when invite details are updated. This is intentional because:
+
+1. **For Pending Invites**: The member hasn't accepted yet, so they'll receive the updated details when they accept
+2. **For Queried Members**: They haven't been formally invited yet, so no notification is needed
+
+If you want to notify members after updating their details, you can use the "Resend Invite" button which will send the updated information via email and WhatsApp.
