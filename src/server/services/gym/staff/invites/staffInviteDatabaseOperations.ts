@@ -248,22 +248,6 @@ async function createUserWithTempClerkId(
                     phone: data.phone,
                 }
             });
-        } else {
-            // User exists, check if they already have a staff profile for this gym
-            const existingStaffProfile = await tx.staffProfile.findUnique({
-                where: { userId: user.id },
-                include: {
-                    roleAssignments: {
-                        where: {
-                            roleDefinition: { gymId: data.gymId }
-                        }
-                    }
-                }
-            });
-
-            if (existingStaffProfile && existingStaffProfile.roleAssignments.length > 0) {
-                throw new Error("User is already a staff member of this gym.");
-            }
         }
 
         return user;
@@ -279,7 +263,7 @@ async function createUserWithTempClerkId(
 }
 
 /**
- * Create staff profile linked to User (mirroring member invitation pattern)
+ * Create or get existing staff profile linked to User (allowing multiple gym assignments)
  */
 async function createStaffProfileRecord(
     tx: any,
@@ -289,19 +273,53 @@ async function createStaffProfileRecord(
     context: { requestId?: string; userId?: string }
 ): Promise<any> {
     try {
-        const staffProfile = await tx.staffProfile.create({
-            data: {
-                userId: userId, // Link to the User with temporary Clerk ID
-                employeeId: data.employeeId,
-                status: "PENDING",
-                roleType: data.roleType,
-                department: data.department,
-                startDate: data.startDate,
-                employmentDetails: data.employmentDetails,
-                // Use direct foreign key assignment since relations aren't working properly
-                staffInviteId: staffInviteId,
-            },
+        // Check if user already has a staff profile
+        let staffProfile = await tx.staffProfile.findUnique({
+            where: { userId: userId }
         });
+
+        if (staffProfile) {
+            // Staff profile exists - check if they're already assigned to this gym
+            const existingRoleAssignment = await tx.staffRoleAssignment.findFirst({
+                where: {
+                    staffProfileId: staffProfile.id,
+                    roleDefinition: {
+                        gymId: data.gymId
+                    }
+                }
+            });
+
+            if (existingRoleAssignment) {
+                throw new Error("User is already a staff member of this gym.");
+            }
+
+            // Update the existing staff profile with new invitation details
+            // This allows the same user to be staff at multiple gyms
+            staffProfile = await tx.staffProfile.update({
+                where: { id: staffProfile.id },
+                data: {
+                    // Keep existing data but update if needed
+                    employeeId: data.employeeId,
+                    // Don't override status if already ACTIVE
+                    ...(staffProfile.status !== "ACTIVE" && { status: "PENDING" }),
+                    staffInviteId: staffInviteId,
+                },
+            });
+        } else {
+            // Create new staff profile
+            staffProfile = await tx.staffProfile.create({
+                data: {
+                    userId: userId,
+                    employeeId: data.employeeId,
+                    status: "PENDING",
+                    roleType: data.roleType,
+                    department: data.department,
+                    startDate: data.startDate,
+                    employmentDetails: data.employmentDetails,
+                    staffInviteId: staffInviteId,
+                },
+            });
+        }
 
         return staffProfile;
     } catch (error) {

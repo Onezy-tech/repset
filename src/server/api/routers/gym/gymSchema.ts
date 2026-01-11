@@ -287,6 +287,24 @@ export const deleteMemberInviteInput = z.object({
   inviteId: z.string(),
 });
 
+export const updateMemberInviteInput = z.object({
+  inviteId: z.string(),
+  name: z.string().min(1, "Name is required").optional(),
+  email: z.string().email().optional(),
+  phone: z.string().optional(),
+  planId: z.string().optional(),
+});
+
+export const resendMemberInviteInput = z.object({
+  inviteId: z.string(),
+});
+
+export const softDeleteMemberInput = z.object({
+  memberId: z.string(),
+  gymId: z.string(),
+  reason: z.string().optional(),
+});
+
 export const createQueryMemberInput = z.object({
   gymId: z.string(),
   name: z.string().min(1, "Name is required"),

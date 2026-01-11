@@ -113,6 +113,7 @@ export async function getMembers(
           // Include member invites directly in the query
           memberInvites: {
             select: {
+              id: true,
               inviteStatus: true,
               createdAt: true,
               updatedAt: true,
@@ -129,17 +130,31 @@ export async function getMembers(
 
       // Get invite data for all members (if MemberInvite model exists)
       const memberIds = memberProfiles.map(profile => profile.id);
+      const memberEmails = memberProfiles.map(profile => profile.user.email);
       let memberInvites: any[] = [];
 
       try {
         // Try to fetch member invites using Prisma ORM
+        // Query by both createdMemberProfileId (for accepted invites) and email (for pending invites)
         memberInvites = await ctx.prisma.memberInvite.findMany({
           where: {
-            createdMemberProfileId: {
-              in: memberIds
-            }
+            gymId: gymId,
+            OR: [
+              {
+                createdMemberProfileId: {
+                  in: memberIds
+                }
+              },
+              {
+                email: {
+                  in: memberEmails
+                }
+              }
+            ]
           },
           select: {
+            id: true,
+            email: true,
             createdMemberProfileId: true,
             inviteStatus: true,
             createdAt: true,
@@ -149,6 +164,8 @@ export async function getMembers(
 
         // Transform to match expected format
         memberInvites = memberInvites.map(invite => ({
+          inviteId: invite.id,
+          email: invite.email,
           memberProfileId: invite.createdMemberProfileId,
           inviteStatus: invite.inviteStatus,
           inviteDate: invite.createdAt,
@@ -281,13 +298,21 @@ export async function getMembers(
         let inviteStatus = "direct";
         let inviteDate = null;
         let inviteAcceptedDate = null;
+        let inviteId = null;
 
         // Use the included memberInvites relation first, fallback to separate query
-        const memberInvite = (profile as any).memberInvites?.[0] || memberInvites.find(
-          (invite: any) => invite.memberProfileId === profile.id
+        // Match by memberProfileId OR by email (for pending invites)
+        const includedInvite = (profile as any).memberInvites?.[0];
+        const separateInvite = memberInvites.find(
+          (invite: any) =>
+            invite.memberProfileId === profile.id ||
+            invite.email === profile.user.email
         );
+        const memberInvite = includedInvite || separateInvite;
 
         if (memberInvite) {
+          // For included invites, use 'id' directly; for separate query, use 'inviteId'
+          inviteId = memberInvite.id || memberInvite.inviteId;
           inviteDate = memberInvite.createdAt || memberInvite.inviteDate;
 
           switch (memberInvite.inviteStatus) {
@@ -379,6 +404,7 @@ export async function getMembers(
           inviteStatus,
           inviteDate,
           inviteAcceptedDate,
+          inviteId,
 
           plan: activeSubscription?.plan
             ? {
@@ -429,44 +455,47 @@ export async function getMembers(
       });
 
       // Transform query members to match member format
-      const transformedQueryMembers = queryMembers.map((qm) => ({
-        id: qm.id,
-        user: {
-          id: qm.id, // Use invite ID as user ID for query members
-          name: qm.name || "",
-          email: qm.email || "",
-          phone: qm.phone || "",
-          imageUrl: null,
+      const transformedQueryMembers = queryMembers.map((qm) => {
+
+        return {
+          id: qm.id,
+          user: {
+            id: qm.id, // Use invite ID as user ID for query members
+            name: qm.name || "",
+            email: qm.email || "",
+            phone: qm.phone || "",
+            imageUrl: null,
+            createdAt: qm.createdAt,
+            updatedAt: qm.updatedAt,
+          },
+          gymId: gymId,
+          joinDate: qm.createdAt,
+          status: "none" as any, // No subscription status for queried members
+          avatar: null,
+          lastCheckIn: null,
+          totalVisits: 0,
+          renewalDate: null,
+          paymentStatus: "pending" as any,
+          monthlyVisits: 0,
+          averageSessionDuration: 0,
+          outstandingAmount: 0,
+          totalPaid: 0,
+          originalPlanPrice: 0,
+          hasDiscount: false,
+          discountAmount: 0,
+          discountType: null,
+          originalAmount: 0,
+          finalAmount: 0,
+          lastPaymentDate: null,
+          inviteStatus: "queried",
+          inviteDate: qm.createdAt,
+          inviteAcceptedDate: null,
+          plan: null,
+          subscription: null,
           createdAt: qm.createdAt,
           updatedAt: qm.updatedAt,
-        },
-        gymId: gymId,
-        joinDate: qm.createdAt,
-        status: "queried" as any,
-        avatar: null,
-        lastCheckIn: null,
-        totalVisits: 0,
-        renewalDate: null,
-        paymentStatus: "pending" as any,
-        monthlyVisits: 0,
-        averageSessionDuration: 0,
-        outstandingAmount: 0,
-        totalPaid: 0,
-        originalPlanPrice: 0,
-        hasDiscount: false,
-        discountAmount: 0,
-        discountType: null,
-        originalAmount: 0,
-        finalAmount: 0,
-        lastPaymentDate: null,
-        inviteStatus: "queried" as any,
-        inviteDate: qm.createdAt,
-        inviteAcceptedDate: null,
-        plan: null,
-        subscription: null,
-        createdAt: qm.createdAt,
-        updatedAt: qm.updatedAt,
-      }));
+        };
+      });
 
       // Merge query members with regular members
       const allMembers = [...members, ...transformedQueryMembers];

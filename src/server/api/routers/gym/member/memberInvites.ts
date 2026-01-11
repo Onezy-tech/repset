@@ -4,17 +4,23 @@ import {
   createMemberInvite,
   deleteMemberInvite,
   getMemberInvites,
+  resendMemberInvite,
+  softDeleteMember,
+  updateMemberInvite,
 } from "@/server/services/gym";
 
+import { InviteStatus } from "@/lib/prisma/generated/client";
 import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { GymRole } from "@/types/types";
-import {  InviteStatus  } from "@/lib/prisma/generated/client";
 import { protectedProcedure, router } from "../../../trpc";
 import {
   createMemberInviteInput,
   createQueryMemberInput,
   deleteMemberInviteInput,
   getMemberInvitesInput,
+  resendMemberInviteInput,
+  softDeleteMemberInput,
+  updateMemberInviteInput,
 } from "../gymSchema";
 
 export const memberInvitesRouter = router({
@@ -197,6 +203,109 @@ export const memberInvitesRouter = router({
         },
         {
           operationName: "createQueryMember",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
+        }
+      );
+    }),
+
+  // Resend invitation to a pending member
+  resendInvite: protectedProcedure
+    .input(resendMemberInviteInput)
+    .mutation(async ({ ctx, input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "resendMemberInvite" }
+            });
+          }
+
+          const result = await resendMemberInvite(
+            {
+              prisma: ctx.prisma,
+              user: { id: ctx.user.id }
+            },
+            input.inviteId
+          );
+
+          return createApiResponse(result.data, result.message);
+        },
+        {
+          operationName: "resendMemberInvite",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
+        }
+      );
+    }),
+
+  // Update member invite details (for pending invites)
+  updateInvite: protectedProcedure
+    .input(updateMemberInviteInput)
+    .mutation(async ({ ctx, input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "updateMemberInvite" }
+            });
+          }
+
+          const result = await updateMemberInvite(
+            {
+              prisma: ctx.prisma,
+              user: { id: ctx.user.id }
+            },
+            {
+              inviteId: input.inviteId,
+              name: input.name,
+              email: input.email,
+              phone: input.phone,
+              planId: input.planId,
+            }
+          );
+
+          return createApiResponse(result.data, result.message);
+        },
+        {
+          operationName: "updateMemberInvite",
+          userId: ctx.user?.id,
+          requestId: ctx.requestId,
+        }
+      );
+    }),
+
+  // Soft delete a member from the gym
+  softDeleteMember: protectedProcedure
+    .input(softDeleteMemberInput)
+    .mutation(async ({ ctx, input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              requestId: ctx.requestId,
+              context: { operation: "softDeleteMember" }
+            });
+          }
+
+          const result = await softDeleteMember(
+            {
+              prisma: ctx.prisma,
+              user: { id: ctx.user.id }
+            },
+            {
+              memberId: input.memberId,
+              gymId: input.gymId,
+              reason: input.reason,
+            }
+          );
+
+          return createApiResponse(result.data, result.message);
+        },
+        {
+          operationName: "softDeleteMember",
           userId: ctx.user?.id,
           requestId: ctx.requestId,
         }
