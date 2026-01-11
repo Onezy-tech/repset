@@ -88,7 +88,7 @@ export default function BulkMessageModal({
         { enabled: isOpen }
     );
 
-    const sendBulkMessageMutation = api.admin.whatsapp.sendBulkMessage.useMutation();
+    const sendQueuedMessageMutation = api.admin.whatsapp.sendQueuedMessage.useMutation();
 
     // Reset form when modal opens/closes
     useEffect(() => {
@@ -131,40 +131,109 @@ export default function BulkMessageModal({
             return;
         }
 
+        // Filter members with phone numbers
+        const membersToSend = selectedMembers.filter(member => member.phone);
+        const membersWithoutPhone = selectedMembers.filter(member => !member.phone);
+
+        if (membersToSend.length === 0) {
+            toast.error("No members with phone numbers selected");
+            return;
+        }
+
         setIsSubmitting(true);
         setSendingProgress({
             isActive: true,
             current: 0,
-            total: selectedMembers.length,
+            total: membersToSend.length,
         });
 
-        try {
-            const memberIds = selectedMembers.map(member => member.id);
+        const messageResults: BulkMessageResult[] = [];
 
-            const result = await sendBulkMessageMutation.mutateAsync({
-                gymId,
-                memberIds,
-                message: formData.message.trim(),
+        // Add results for members without phone numbers
+        for (const member of membersWithoutPhone) {
+            messageResults.push({
+                memberId: member.id,
+                memberName: member.name,
+                phone: undefined,
+                success: false,
+                error: "No phone number available",
             });
+        }
 
-            if (result.success && result.data) {
-                const { totalSent, totalFailed, results: bulkResults } = result.data;
+        try {
+            // Send messages one by one with random delays
+            for (let i = 0; i < membersToSend.length; i++) {
+                const member = membersToSend[i];
+                if (!member) continue;
 
-                setResults(bulkResults || []);
-                setShowResults(true);
+                // Update progress
+                setSendingProgress({
+                    isActive: true,
+                    current: i,
+                    total: membersToSend.length,
+                    currentMember: member.name,
+                });
 
-                if (totalSent > 0) {
-                    toast.success(`Successfully sent ${totalSent} of ${totalSent + totalFailed} messages`);
-                } else {
-                    toast.error(`Failed to send any messages (${totalFailed} failures)`);
+                try {
+                    // Send message
+                    const result = await sendQueuedMessageMutation.mutateAsync({
+                        gymId,
+                        memberId: member.id,
+                        message: formData.message.trim(),
+                    });
+
+                    messageResults.push({
+                        memberId: member.id,
+                        memberName: member.name,
+                        phone: member.phone,
+                        success: result.success,
+                        error: result.success ? undefined : result.data?.error || "Failed to send message",
+                    });
+                } catch (error: any) {
+                    // Handle individual message error without stopping the queue
+                    messageResults.push({
+                        memberId: member.id,
+                        memberName: member.name,
+                        phone: member.phone,
+                        success: false,
+                        error: error.message || "Failed to send message",
+                    });
                 }
+
+                // Update progress after sending
+                setSendingProgress({
+                    isActive: true,
+                    current: i + 1,
+                    total: membersToSend.length,
+                    currentMember: member.name,
+                });
+
+                // Add random delay between messages (5-45 seconds)
+                // Skip delay for the last message
+                // ⚙️ CONFIGURATION: Adjust these values to change delay between messages
+                if (i < membersToSend.length - 1) {
+                    const minDelay = 5000; // 5 seconds - minimum delay between messages
+                    const maxDelay = 45000; // 45 seconds - maximum delay between messages (WhatsApp safe limit)
+                    const randomDelay = Math.floor(Math.random() * (maxDelay - minDelay + 1)) + minDelay;
+                    await new Promise(resolve => setTimeout(resolve, randomDelay));
+                }
+            }
+
+            // Show results
+            setResults(messageResults);
+            setShowResults(true);
+
+            const totalSent = messageResults.filter(r => r.success).length;
+            const totalFailed = messageResults.filter(r => !r.success).length;
+
+            if (totalSent > 0) {
+                toast.success(`Successfully sent ${totalSent} of ${messageResults.length} messages`);
             } else {
-                toast.error(result.message || "Failed to send bulk messages");
+                toast.error(`Failed to send any messages (${totalFailed} failures)`);
             }
         } catch (error: any) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error sending bulk messages:", error);
-            const errorMessage = error.message || "Failed to send bulk messages. Please try again.";
-            toast.error(errorMessage);
+            process.env.NODE_ENV === "development" && console.error("Error in bulk message queue:", error);
+            toast.error("An error occurred while sending messages");
         } finally {
             setIsSubmitting(false);
             setSendingProgress({ isActive: false, current: 0, total: 0 });
