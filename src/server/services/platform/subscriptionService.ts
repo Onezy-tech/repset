@@ -1,10 +1,10 @@
-import { 
+import {
   PaymentStatus,
   PlanScope,
   PrismaClient,
   SubscriptionStatus,
   TrialStatus
- } from "@/lib/prisma/generated/client";
+} from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { logger } from "../../../lib/logger";
 import { razorpayService } from "../../../lib/services/razorpay";
@@ -135,7 +135,7 @@ export async function getPlatformSubscriptionByAdminId(
   try {
     const subscription = await ctx.prisma.platformSubscription.findUnique({
       where: { adminProfileId },
-      include: { 
+      include: {
         plan: {
           select: {
             id: true,
@@ -172,7 +172,8 @@ export async function getPlatformSubscriptionByAdminId(
 export async function activatePlatformSubscription(
   ctx: { prisma: PrismaClient },
   subscriptionId: string,
-  razorpaySubscriptionId?: string
+  razorpaySubscriptionId?: string,
+  isManualActivation?: boolean
 ): Promise<PlatformSubscriptionWithPlan> {
   const { prisma } = ctx;
 
@@ -240,6 +241,7 @@ export async function activatePlatformSubscription(
     subscriptionId,
     adminProfileId: subscriptionWithAdmin.adminProfileId,
     razorpaySubscriptionId,
+    isManualActivation: isManualActivation || false,
   });
 
   return {
@@ -274,6 +276,70 @@ export async function createPlatformPayment(
       providerSignature: input.providerSignature,
       status: PaymentStatus.PENDING,
     },
+  });
+
+  return payment;
+}
+
+/**
+ * Create manual platform payment (for super admin use)
+ */
+export async function createManualPlatformPayment(
+  ctx: { prisma: PrismaClient },
+  input: {
+    userId: string;
+    subscriptionId: string;
+    amount: number;
+    recordedByAdminId: string;
+    paymentType?: "CASH" | "BANK_TRANSFER" | "CHEQUE" | "UPI" | "OTHER";
+    notes?: string;
+    paymentDate?: Date;
+  }
+) {
+  const { prisma } = ctx;
+
+  // Verify subscription exists
+  const subscription = await prisma.platformSubscription.findUnique({
+    where: { id: input.subscriptionId },
+    include: { plan: true },
+  });
+
+  if (!subscription) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Subscription not found",
+    });
+  }
+
+  // Generate receipt number
+  const timestamp = Date.now();
+  const receiptNumber = `PLAT-MAN-${timestamp}`;
+  const providerOrderId = `manual_order_${timestamp}`;
+
+  const payment = await prisma.payment.create({
+    data: {
+      userId: input.userId,
+      platformSubscriptionId: input.subscriptionId,
+      planScope: PlanScope.PLATFORM,
+      amount: input.amount,
+      finalAmount: input.amount,
+      currency: "INR",
+      providerOrderId,
+      status: PaymentStatus.CAPTURED,
+      paymentType: input.paymentType || "CASH",
+      isManual: true,
+      recordedByAdminId: input.recordedByAdminId,
+      receiptNumber,
+      notes: input.notes,
+      createdAt: input.paymentDate || new Date(),
+    },
+  });
+
+  logger.info("Manual platform payment created", {
+    paymentId: payment.id,
+    subscriptionId: input.subscriptionId,
+    amount: input.amount,
+    recordedBy: input.recordedByAdminId,
   });
 
   return payment;

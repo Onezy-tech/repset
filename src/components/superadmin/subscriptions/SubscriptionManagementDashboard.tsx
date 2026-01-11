@@ -27,8 +27,8 @@ export default function SubscriptionManagementDashboard() {
     // Fetch subscriptions with filters
     const { data: subscriptionsData, isLoading: subscriptionsLoading, refetch } = api.superAdmin.subscriptions.getAllSubscriptions.useQuery({
         search: searchTerm,
-        status: statusFilter as any,
-        trialStatus: trialStatusFilter as any,
+        status: (statusFilter as "ACTIVE" | "INACTIVE" | "CANCELLED" | "EXPIRED" | undefined) || undefined,
+        trialStatus: (trialStatusFilter as "ACTIVE" | "EXPIRED" | "EXPIRING_SOON" | "CONVERTED" | undefined) || undefined,
         limit: pageSize,
         offset: currentPage * pageSize,
     });
