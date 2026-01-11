@@ -292,25 +292,22 @@ export default function InviteMemberModal({
         planId: formData.planId,
         invitedByAdminProfileId: adminProfileId,
         currency: formData.currency,
-        discount: formData.applyDiscount ? {
-          type: formData.discountType === "percentage" ? "PERCENTAGE" : "FIXED_AMOUNT",
-          value: formData.discountAmount,
-          reason: "Pre-invite discount"
-        } : undefined
       };
 
       if (formData.collectPaymentNow) {
+        const discountData = formData.applyDiscount ? {
+          type: formData.discountType === "percentage" ? "PERCENTAGE" : "FIXED_AMOUNT",
+          value: formData.discountAmount,
+          reason: "Pre-invite discount"
+        } : undefined;
+
         inviteData.paymentDetails = {
           amount: formData.paymentAmount, // Send original plan price, not final amount
           currency: formData.currency,
           paymentType: formData.paymentType,
           transactionId: `temp_${Date.now()}`,
           paymentDate: new Date(),
-          discount: formData.applyDiscount ? {
-            type: formData.discountType === "percentage" ? "PERCENTAGE" : "FIXED_AMOUNT",
-            value: formData.discountAmount,
-            reason: "Pre-invite discount"
-          } : undefined,
+          discount: discountData,
           metadata: {
             originalAmount: formData.paymentAmount,
             discountApplied: formData.applyDiscount,
