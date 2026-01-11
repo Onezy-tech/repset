@@ -1,4 +1,9 @@
-import { ApiResponse } from "@/types/types";
+import { createInvoiceNotificationService } from "@/server/services/platform/invoiceNotificationService";
+import {
+    activatePlatformSubscription,
+    createManualPlatformPayment
+} from "@/server/services/platform/subscriptionService";
+import { ApiResponse, PlanScope } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { router, superAdminProcedure } from "../../trpc";
@@ -17,6 +22,15 @@ const subscriptionUpdateSchema = z.object({
     subscriptionId: z.string(),
     status: z.enum(["ACTIVE", "INACTIVE", "EXPIRED", "CANCELLED"]).optional(),
     notes: z.string().optional(),
+});
+
+const recordManualPaymentSchema = z.object({
+    subscriptionId: z.string().cuid("Invalid subscription ID"),
+    amount: z.number().positive("Amount must be positive"),
+    paymentType: z.enum(["CASH", "BANK_TRANSFER", "CHEQUE", "UPI", "OTHER"]).default("CASH"),
+    notes: z.string().optional(),
+    paymentDate: z.date().optional(),
+    activateSubscription: z.boolean().default(true),
 });
 
 export const superAdminSubscriptionsRouter = router({
@@ -565,6 +579,121 @@ export const superAdminSubscriptionsRouter = router({
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: `Failed to update subscription: ${error instanceof Error ? error.message : "Unknown error"}`,
+                });
+            }
+        }),
+
+    // Record manual payment for platform subscription
+    recordManualPayment: superAdminProcedure
+        .input(recordManualPaymentSchema)
+        .mutation(async ({ ctx, input }) => {
+            try {
+                const { subscriptionId, amount, paymentType, notes, paymentDate, activateSubscription } = input;
+
+                // Get subscription details
+                const subscription = await ctx.prisma.platformSubscription.findUnique({
+                    where: { id: subscriptionId },
+                    include: {
+                        plan: true,
+                        adminProfile: {
+                            include: {
+                                user: true,
+                            },
+                        },
+                    },
+                });
+
+                if (!subscription) {
+                    throw new TRPCError({
+                        code: "NOT_FOUND",
+                        message: "Subscription not found",
+                    });
+                }
+
+                // Create manual payment record
+                const payment = await createManualPlatformPayment(ctx, {
+                    userId: subscription.adminProfile.userId,
+                    subscriptionId,
+                    amount,
+                    recordedByAdminId: ctx.user?.id || "",
+                    paymentType,
+                    notes,
+                    paymentDate,
+                });
+
+                // Activate subscription if requested
+                let activatedSubscription = null;
+                if (activateSubscription && subscription.status !== "ACTIVE") {
+                    activatedSubscription = await activatePlatformSubscription(
+                        ctx,
+                        subscriptionId,
+                        undefined,
+                        true // isManualActivation
+                    );
+                }
+
+                // Generate invoice
+                try {
+                    const invoiceService = createInvoiceNotificationService(ctx.prisma);
+                    const billingPeriodStart = new Date();
+                    const billingPeriodEnd = new Date(billingPeriodStart);
+                    billingPeriodEnd.setDate(billingPeriodEnd.getDate() + subscription.plan.duration);
+
+                    await invoiceService.processSuccessfulPayment({
+                        paymentId: payment.id,
+                        userId: subscription.adminProfile.userId,
+                        planScope: PlanScope.PLATFORM,
+                        platformSubscriptionId: subscriptionId,
+                        billingPeriodStart,
+                        billingPeriodEnd,
+                        isRenewal: subscription.status === "ACTIVE",
+                        nextBillingDate: activatedSubscription?.nextBillingAt || undefined,
+                    });
+                } catch (invoiceError) {
+                    // Log but don't fail the payment
+                    console.error("Failed to generate invoice:", invoiceError);
+                }
+
+                return {
+                    success: true,
+                    data: {
+                        payment: {
+                            id: payment.id,
+                            amount: payment.amount,
+                            receiptNumber: payment.receiptNumber,
+                            status: payment.status,
+                            createdAt: payment.createdAt,
+                        },
+                        subscription: activatedSubscription ? {
+                            id: activatedSubscription.id,
+                            status: activatedSubscription.status,
+                            currentPeriodEnd: activatedSubscription.currentPeriodEnd,
+                        } : null,
+                    },
+                    message: activateSubscription
+                        ? "Payment recorded and subscription activated successfully"
+                        : "Payment recorded successfully",
+                } as ApiResponse<{
+                    payment: {
+                        id: string;
+                        amount: number;
+                        receiptNumber: string | null;
+                        status: string;
+                        createdAt: Date;
+                    };
+                    subscription: {
+                        id: string;
+                        status: string;
+                        currentPeriodEnd: Date | null;
+                    } | null;
+                }>;
+            } catch (error) {
+                if (error instanceof TRPCError) {
+                    throw error;
+                }
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: `Failed to record manual payment: ${error instanceof Error ? error.message : "Unknown error"}`,
                 });
             }
         }),
