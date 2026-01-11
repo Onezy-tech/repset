@@ -223,6 +223,7 @@ export type UserWhereInput = {
   memberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
   migrationNotifications?: Prisma.MigrationNotificationListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  NotificationPreference?: Prisma.XOR<Prisma.NotificationPreferenceNullableScalarRelationFilter, Prisma.NotificationPreferenceWhereInput> | null
   payments?: Prisma.PaymentListRelationFilter
   paymentMethods?: Prisma.PaymentMethodListRelationFilter
   SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
@@ -253,6 +254,7 @@ export type UserOrderByWithRelationInput = {
   memberProfile?: Prisma.MemberProfileOrderByWithRelationInput
   migrationNotifications?: Prisma.MigrationNotificationOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  NotificationPreference?: Prisma.NotificationPreferenceOrderByWithRelationInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   paymentMethods?: Prisma.PaymentMethodOrderByRelationAggregateInput
   SecurityAuditLog?: Prisma.SecurityAuditLogOrderByRelationAggregateInput
@@ -286,6 +288,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   memberProfile?: Prisma.XOR<Prisma.MemberProfileNullableScalarRelationFilter, Prisma.MemberProfileWhereInput> | null
   migrationNotifications?: Prisma.MigrationNotificationListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  NotificationPreference?: Prisma.XOR<Prisma.NotificationPreferenceNullableScalarRelationFilter, Prisma.NotificationPreferenceWhereInput> | null
   payments?: Prisma.PaymentListRelationFilter
   paymentMethods?: Prisma.PaymentMethodListRelationFilter
   SecurityAuditLog?: Prisma.SecurityAuditLogListRelationFilter
@@ -346,6 +349,7 @@ export type UserCreateInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -376,6 +380,7 @@ export type UserUncheckedCreateInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -406,6 +411,7 @@ export type UserUpdateInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -436,6 +442,7 @@ export type UserUncheckedUpdateInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -805,6 +812,20 @@ export type UserUpdateOneRequiredWithoutMigrationNotificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMigrationNotificationsInput, Prisma.UserUpdateWithoutMigrationNotificationsInput>, Prisma.UserUncheckedUpdateWithoutMigrationNotificationsInput>
 }
 
+export type UserCreateNestedOneWithoutNotificationPreferenceInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferenceInput, Prisma.UserUncheckedCreateWithoutNotificationPreferenceInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationPreferenceInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationPreferenceNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferenceInput, Prisma.UserUncheckedCreateWithoutNotificationPreferenceInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationPreferenceInput
+  upsert?: Prisma.UserUpsertWithoutNotificationPreferenceInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationPreferenceInput, Prisma.UserUpdateWithoutNotificationPreferenceInput>, Prisma.UserUncheckedUpdateWithoutNotificationPreferenceInput>
+}
+
 export type UserCreateWithoutUserRolesInput = {
   id?: string
   clerkId: string
@@ -824,6 +845,7 @@ export type UserCreateWithoutUserRolesInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -853,6 +875,7 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -898,6 +921,7 @@ export type UserUpdateWithoutUserRolesInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -927,6 +951,7 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -955,6 +980,7 @@ export type UserCreateWithoutAdminProfileInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -984,6 +1010,7 @@ export type UserUncheckedCreateWithoutAdminProfileInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1029,6 +1056,7 @@ export type UserUpdateWithoutAdminProfileInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -1058,6 +1086,7 @@ export type UserUncheckedUpdateWithoutAdminProfileInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1087,6 +1116,7 @@ export type UserCreateWithoutMemberProfileInput = {
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -1116,6 +1146,7 @@ export type UserUncheckedCreateWithoutMemberProfileInput = {
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1161,6 +1192,7 @@ export type UserUpdateWithoutMemberProfileInput = {
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -1190,6 +1222,7 @@ export type UserUncheckedUpdateWithoutMemberProfileInput = {
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1220,6 +1253,7 @@ export type UserCreateWithoutStaffProfileInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -1249,6 +1283,7 @@ export type UserUncheckedCreateWithoutStaffProfileInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1294,6 +1329,7 @@ export type UserUpdateWithoutStaffProfileInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -1323,6 +1359,7 @@ export type UserUncheckedUpdateWithoutStaffProfileInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1351,6 +1388,7 @@ export type UserCreateWithoutNotificationsInput = {
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -1380,6 +1418,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1425,6 +1464,7 @@ export type UserUpdateWithoutNotificationsInput = {
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -1454,6 +1494,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1484,6 +1525,7 @@ export type UserCreateWithoutPaymentsInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
@@ -1513,6 +1555,7 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
@@ -1558,6 +1601,7 @@ export type UserUpdateWithoutPaymentsInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
@@ -1587,6 +1631,7 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
@@ -1615,6 +1660,7 @@ export type UserCreateWithoutInvoicesInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -1644,6 +1690,7 @@ export type UserUncheckedCreateWithoutInvoicesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1689,6 +1736,7 @@ export type UserUpdateWithoutInvoicesInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -1718,6 +1766,7 @@ export type UserUncheckedUpdateWithoutInvoicesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1748,6 +1797,7 @@ export type UserCreateWithoutPaymentMethodsInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
@@ -1777,6 +1827,7 @@ export type UserUncheckedCreateWithoutPaymentMethodsInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
@@ -1822,6 +1873,7 @@ export type UserUpdateWithoutPaymentMethodsInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
@@ -1851,6 +1903,7 @@ export type UserUncheckedUpdateWithoutPaymentMethodsInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
@@ -1879,6 +1932,7 @@ export type UserCreateWithoutMemberInvitesInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -1908,6 +1962,7 @@ export type UserUncheckedCreateWithoutMemberInvitesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1953,6 +2008,7 @@ export type UserUpdateWithoutMemberInvitesInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -1982,6 +2038,7 @@ export type UserUncheckedUpdateWithoutMemberInvitesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2012,6 +2069,7 @@ export type UserCreateWithoutStaffInviteInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -2041,6 +2099,7 @@ export type UserUncheckedCreateWithoutStaffInviteInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2086,6 +2145,7 @@ export type UserUpdateWithoutStaffInviteInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -2115,6 +2175,7 @@ export type UserUncheckedUpdateWithoutStaffInviteInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2144,6 +2205,7 @@ export type UserCreateWithoutSecurityAuditLogInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
@@ -2173,6 +2235,7 @@ export type UserUncheckedCreateWithoutSecurityAuditLogInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
@@ -2218,6 +2281,7 @@ export type UserUpdateWithoutSecurityAuditLogInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
@@ -2247,6 +2311,7 @@ export type UserUncheckedUpdateWithoutSecurityAuditLogInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
@@ -2276,6 +2341,7 @@ export type UserCreateWithoutSubscriptionAuditLogInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -2305,6 +2371,7 @@ export type UserUncheckedCreateWithoutSubscriptionAuditLogInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2350,6 +2417,7 @@ export type UserUpdateWithoutSubscriptionAuditLogInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -2379,6 +2447,7 @@ export type UserUncheckedUpdateWithoutSubscriptionAuditLogInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2408,6 +2477,7 @@ export type UserCreateWithoutSupportTicketsCreatedInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -2437,6 +2507,7 @@ export type UserUncheckedCreateWithoutSupportTicketsCreatedInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2482,6 +2553,7 @@ export type UserUpdateWithoutSupportTicketsCreatedInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -2511,6 +2583,7 @@ export type UserUncheckedUpdateWithoutSupportTicketsCreatedInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2540,6 +2613,7 @@ export type UserCreateWithoutSupportMessagesSentInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -2569,6 +2643,7 @@ export type UserUncheckedCreateWithoutSupportMessagesSentInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2614,6 +2689,7 @@ export type UserUpdateWithoutSupportMessagesSentInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -2643,6 +2719,7 @@ export type UserUncheckedUpdateWithoutSupportMessagesSentInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2671,6 +2748,7 @@ export type UserCreateWithoutClassesAsInstructorInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -2700,6 +2778,7 @@ export type UserUncheckedCreateWithoutClassesAsInstructorInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2745,6 +2824,7 @@ export type UserUpdateWithoutClassesAsInstructorInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -2774,6 +2854,7 @@ export type UserUncheckedUpdateWithoutClassesAsInstructorInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2803,6 +2884,7 @@ export type UserCreateWithoutInstructedClassesInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -2832,6 +2914,7 @@ export type UserUncheckedCreateWithoutInstructedClassesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2877,6 +2960,7 @@ export type UserUpdateWithoutInstructedClassesInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -2906,6 +2990,7 @@ export type UserUncheckedUpdateWithoutInstructedClassesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2935,6 +3020,7 @@ export type UserCreateWithoutAttendancesInput = {
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -2964,6 +3050,7 @@ export type UserUncheckedCreateWithoutAttendancesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -3009,6 +3096,7 @@ export type UserUpdateWithoutAttendancesInput = {
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -3038,6 +3126,7 @@ export type UserUncheckedUpdateWithoutAttendancesInput = {
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
   migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -3067,6 +3156,7 @@ export type UserCreateWithoutMigrationNotificationsInput = {
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
@@ -3096,6 +3186,7 @@ export type UserUncheckedCreateWithoutMigrationNotificationsInput = {
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
   memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -3141,6 +3232,7 @@ export type UserUpdateWithoutMigrationNotificationsInput = {
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
   SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
@@ -3169,6 +3261,143 @@ export type UserUncheckedUpdateWithoutMigrationNotificationsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  NotificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUncheckedUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutNotificationPreferenceInput = {
+  id?: string
+  clerkId: string
+  name?: string | null
+  email: string
+  phone?: string | null
+  imageUrl?: string | null
+  platformRoles?: $Enums.Role
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  instructedClasses?: Prisma.ClassEnrollmentCreateNestedManyWithoutUserInput
+  classesAsInstructor?: Prisma.GymClassCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
+  id?: string
+  clerkId: string
+  name?: string | null
+  email: string
+  phone?: string | null
+  imageUrl?: string | null
+  platformRoles?: $Enums.Role
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  instructedClasses?: Prisma.ClassEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  classesAsInstructor?: Prisma.GymClassUncheckedCreateNestedManyWithoutInstructorInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutUserInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedCreateNestedManyWithoutRecipientInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedUserInput
+  staffProfile?: Prisma.StaffProfileUncheckedCreateNestedOneWithoutUserInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  supportMessagesSent?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  supportTicketsCreated?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutNotificationPreferenceInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferenceInput, Prisma.UserUncheckedCreateWithoutNotificationPreferenceInput>
+}
+
+export type UserUpsertWithoutNotificationPreferenceInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationPreferenceInput, Prisma.UserUncheckedUpdateWithoutNotificationPreferenceInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferenceInput, Prisma.UserUncheckedCreateWithoutNotificationPreferenceInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationPreferenceInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationPreferenceInput, Prisma.UserUncheckedUpdateWithoutNotificationPreferenceInput>
+}
+
+export type UserUpdateWithoutNotificationPreferenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  instructedClasses?: Prisma.ClassEnrollmentUpdateManyWithoutUserNestedInput
+  classesAsInstructor?: Prisma.GymClassUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUpdateManyWithoutRecipientNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedUserNestedInput
+  staffProfile?: Prisma.StaffProfileUpdateOneWithoutUserNestedInput
+  SubscriptionAuditLog?: Prisma.SubscriptionAuditLogUpdateManyWithoutPerformedByUserNestedInput
+  supportMessagesSent?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  supportTicketsCreated?: Prisma.SupportTicketUpdateManyWithoutCreatedByUserNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRoles?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  instructedClasses?: Prisma.ClassEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  classesAsInstructor?: Prisma.GymClassUncheckedUpdateManyWithoutInstructorNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedUserNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutUserNestedInput
+  migrationNotifications?: Prisma.MigrationNotificationUncheckedUpdateManyWithoutRecipientNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
@@ -3357,6 +3586,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   memberProfile?: boolean | Prisma.User$memberProfileArgs<ExtArgs>
   migrationNotifications?: boolean | Prisma.User$migrationNotificationsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  NotificationPreference?: boolean | Prisma.User$NotificationPreferenceArgs<ExtArgs>
   payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   paymentMethods?: boolean | Prisma.User$paymentMethodsArgs<ExtArgs>
   SecurityAuditLog?: boolean | Prisma.User$SecurityAuditLogArgs<ExtArgs>
@@ -3416,6 +3646,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   memberProfile?: boolean | Prisma.User$memberProfileArgs<ExtArgs>
   migrationNotifications?: boolean | Prisma.User$migrationNotificationsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  NotificationPreference?: boolean | Prisma.User$NotificationPreferenceArgs<ExtArgs>
   payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   paymentMethods?: boolean | Prisma.User$paymentMethodsArgs<ExtArgs>
   SecurityAuditLog?: boolean | Prisma.User$SecurityAuditLogArgs<ExtArgs>
@@ -3442,6 +3673,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     memberProfile: Prisma.$MemberProfilePayload<ExtArgs> | null
     migrationNotifications: Prisma.$MigrationNotificationPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    NotificationPreference: Prisma.$NotificationPreferencePayload<ExtArgs> | null
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     paymentMethods: Prisma.$PaymentMethodPayload<ExtArgs>[]
     SecurityAuditLog: Prisma.$SecurityAuditLogPayload<ExtArgs>[]
@@ -3865,6 +4097,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   memberProfile<T extends Prisma.User$memberProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$memberProfileArgs<ExtArgs>>): Prisma.Prisma__MemberProfileClient<runtime.Types.Result.GetResult<Prisma.$MemberProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   migrationNotifications<T extends Prisma.User$migrationNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$migrationNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MigrationNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  NotificationPreference<T extends Prisma.User$NotificationPreferenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$NotificationPreferenceArgs<ExtArgs>>): Prisma.Prisma__NotificationPreferenceClient<runtime.Types.Result.GetResult<Prisma.$NotificationPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   payments<T extends Prisma.User$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentMethods<T extends Prisma.User$paymentMethodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentMethodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentMethodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   SecurityAuditLog<T extends Prisma.User$SecurityAuditLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SecurityAuditLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4503,6 +4736,25 @@ export type User$notificationsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
+}
+
+/**
+ * User.NotificationPreference
+ */
+export type User$NotificationPreferenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NotificationPreference
+   */
+  select?: Prisma.NotificationPreferenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NotificationPreference
+   */
+  omit?: Prisma.NotificationPreferenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationPreferenceInclude<ExtArgs> | null
+  where?: Prisma.NotificationPreferenceWhereInput
 }
 
 /**

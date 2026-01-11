@@ -39,12 +39,24 @@ interface EditOutstandingFormData {
   reason: string;
 }
 
-interface UpgradeSubscriptionFormData {
+interface RenewSubscriptionFormData {
   newPlanId: string;
   reason: string;
 }
 
-type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view' | 'editOutstanding' | 'upgrade';
+interface PaymentFormData {
+  amount: number;
+  paymentType: 'CASH' | 'BANK_TRANSFER' | 'UPI' | 'CARD' | 'CHEQUE' | 'ONLINE' | 'OTHER';
+  discount?: {
+    type: 'PERCENTAGE' | 'FIXED_AMOUNT';
+    value: number;
+    reason?: string;
+  };
+  notes?: string;
+  receiptNumber?: string;
+}
+
+type ModalMode = 'create' | 'edit' | 'extend' | 'status' | 'history' | 'view' | 'editOutstanding' | 'renew' | 'payment';
 
 export default function SubscriptionManagementModal({
   isOpen,
@@ -83,13 +95,57 @@ export default function SubscriptionManagementModal({
     reason: ''
   });
 
-  const [upgradeForm, setUpgradeForm] = useState<UpgradeSubscriptionFormData>({
+  const [renewForm, setRenewForm] = useState<RenewSubscriptionFormData>({
     newPlanId: '',
     reason: ''
   });
 
+  const [paymentForm, setPaymentForm] = useState<PaymentFormData>({
+    amount: 0,
+    paymentType: 'CASH',
+    notes: '',
+    receiptNumber: ''
+  });
+
   const params = useParams();
   const gymId = params?.gymId as string;
+
+  // Helper function to calculate financials from payments (matches FinancialCalculationService logic)
+  const calculateFinancials = (subscription: any) => {
+    if (!subscription || !subscription.payments) {
+      return { totalPaid: 0, outstandingAmount: subscription?.plan?.price || 0, totalDiscounts: 0, isFullyPaid: false };
+    }
+
+    // Filter only CAPTURED payments
+    const capturedPayments = subscription.payments.filter((p: any) => p.status === 'CAPTURED');
+
+    // Calculate total paid (sum of finalAmount, fallback to amount)
+    const totalPaid = capturedPayments.reduce((sum: number, p: any) => {
+      return sum + (p.finalAmount ?? p.amount);
+    }, 0);
+
+    // Calculate total discounts
+    const totalDiscounts = capturedPayments.reduce((sum: number, p: any) => {
+      return sum + (p.discountAmount ?? 0);
+    }, 0);
+
+    // Calculate outstanding amount: max(0, plan_price - total_paid - total_discounts)
+    // Discounts reduce the amount owed, so they should be subtracted from outstanding
+    const planPrice = subscription.plan?.price || 0;
+    const outstandingAmount = Math.max(0, planPrice - totalPaid - totalDiscounts);
+
+    // Round to 2 decimal places to avoid floating point precision issues
+    const roundedTotalPaid = Math.round(totalPaid * 100) / 100;
+    const roundedOutstanding = Math.round(outstandingAmount * 100) / 100;
+    const roundedDiscounts = Math.round(totalDiscounts * 100) / 100;
+
+    return {
+      totalPaid: roundedTotalPaid,
+      outstandingAmount: roundedOutstanding,
+      totalDiscounts: roundedDiscounts,
+      isFullyPaid: roundedOutstanding <= 0.01 // Use tolerance-based comparison (within 1 paisa)
+    };
+  };
 
   // API queries
   const { data: memberData, isLoading: memberLoading } = api.gym.members.getMemberById.useQuery(
@@ -163,46 +219,20 @@ export default function SubscriptionManagementModal({
       onSuccess();
       setMode('view');
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(error.message || 'Failed to cancel subscription');
     }
   });
 
-  const recalculateSubscriptionMutation = api.gym.subscriptionManagement.recalculateSubscriptionTotals.useMutation({
+  const recordPaymentMutation = api.gym.paymentManagement.recordPayment.useMutation({
     onSuccess: () => {
-      toast.success('Subscription totals recalculated successfully');
+      toast.success('Payment recorded successfully! Subscription updated.');
       refetchSubscriptions();
-      refetchHistory();
-      onSuccess();
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to recalculate subscription totals');
-    }
-  });
-
-  const updateOutstandingMutation = api.gym.subscriptionManagement.updateOutstandingAmount.useMutation({
-    onSuccess: () => {
-      toast.success('Outstanding amount updated successfully');
-      refetchSubscriptions();
-      refetchHistory();
       onSuccess();
       setMode('view');
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update outstanding amount');
-    }
-  });
-
-  const upgradeSubscriptionMutation = api.gym.subscriptionManagement.upgradeSubscription.useMutation({
-    onSuccess: () => {
-      toast.success('Subscription plan updated successfully');
-      refetchSubscriptions();
-      refetchHistory();
-      onSuccess();
-      setMode('view');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to upgrade subscription');
+      toast.error(error.message || 'Failed to record payment');
     }
   });
 
@@ -253,9 +283,15 @@ export default function SubscriptionManagementModal({
       outstandingAmount: 0,
       reason: ''
     });
-    setUpgradeForm({
+    setRenewForm({
       newPlanId: '',
       reason: ''
+    });
+    setPaymentForm({
+      amount: 0,
+      paymentType: 'CASH',
+      notes: '',
+      receiptNumber: ''
     });
   };
 
@@ -335,6 +371,12 @@ export default function SubscriptionManagementModal({
     }
   };
 
+  // Note: The following handlers are commented out as the backend endpoints were removed in Task 7
+  // These methods (recalculateSubscription, updateOutstanding, upgradeSubscription) are no longer supported
+  // Financial calculations are now done dynamically via FinancialCalculationService
+  // Plan changes are scheduled for next billing cycle via schedulePlanChange endpoint
+
+  /*
   const handleRecalculateSubscription = async () => {
     if (!selectedSubscriptionId) {
       toast.error('No subscription selected');
@@ -394,6 +436,7 @@ export default function SubscriptionManagementModal({
       setIsLoading(false);
     }
   };
+  */
 
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -525,6 +568,25 @@ export default function SubscriptionManagementModal({
 
                     {currentSubscription && (
                       <>
+                        {currentSubscription.status === 'ACTIVE' && calculateFinancials(currentSubscription).outstandingAmount > 0 && (
+                          <button
+                            onClick={() => {
+                              setPaymentForm(prev => ({
+                                ...prev,
+                                amount: calculateFinancials(currentSubscription).outstandingAmount
+                              }));
+                              setMode('payment');
+                            }}
+                            className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-xl text-left transition-all duration-200 whitespace-nowrap flex-shrink-0 lg:w-full ${mode === 'payment'
+                              ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                              : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
+                              }`}
+                          >
+                            <i className="ri-money-dollar-circle-line text-sm lg:text-base"></i>
+                            <span className="text-xs lg:text-sm">Collect Payment</span>
+                          </button>
+                        )}
+
                         <button
                           onClick={() => setMode('status')}
                           className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-xl text-left transition-all duration-200 whitespace-nowrap flex-shrink-0 lg:w-full ${mode === 'status'
@@ -549,16 +611,18 @@ export default function SubscriptionManagementModal({
                           </button>
                         )}
 
-                        <button
-                          onClick={() => setMode('upgrade')}
-                          className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-xl text-left transition-all duration-200 whitespace-nowrap flex-shrink-0 lg:w-full ${mode === 'upgrade'
-                            ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
-                            : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
-                            }`}
-                        >
-                          <i className="ri-arrow-up-line text-sm lg:text-base"></i>
-                          <span className="text-xs lg:text-sm">Upgrade</span>
-                        </button>
+                        {currentSubscription && currentSubscription.status === 'EXPIRED' && (
+                          <button
+                            onClick={() => setMode('renew')}
+                            className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-xl text-left transition-all duration-200 whitespace-nowrap flex-shrink-0 lg:w-full ${mode === 'renew'
+                              ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                              : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
+                              }`}
+                          >
+                            <i className="ri-refresh-line text-sm lg:text-base"></i>
+                            <span className="text-xs lg:text-sm">Renew</span>
+                          </button>
+                        )}
 
                         <button
                           onClick={() => setMode('history')}
@@ -673,6 +737,8 @@ export default function SubscriptionManagementModal({
                               <div className="flex items-center justify-between mb-3">
                                 <h4 className="text-md font-medium text-white">Payment Summary</h4>
                                 <div className="flex gap-2">
+                                  {/* Recalculate button removed - financials are now calculated dynamically */}
+                                  {/*
                                   <button
                                     onClick={handleRecalculateSubscription}
                                     disabled={isLoading}
@@ -681,6 +747,9 @@ export default function SubscriptionManagementModal({
                                     <i className="ri-refresh-line"></i>
                                     Recalculate
                                   </button>
+                                  */}
+                                  {/* Edit Outstanding button removed - outstanding amounts are now calculated dynamically, not stored */}
+                                  {/*
                                   <button
                                     onClick={() => {
                                       setEditOutstandingForm({
@@ -694,16 +763,17 @@ export default function SubscriptionManagementModal({
                                     <i className="ri-edit-line"></i>
                                     Edit Outstanding
                                   </button>
+                                  */}
                                 </div>
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                                 <div>
                                   <label className="text-sm text-gray-400">Total Paid</label>
-                                  <div className="text-green-400 font-medium">₹{currentSubscription.totalPaid.toLocaleString()}</div>
+                                  <div className="text-green-400 font-medium">₹{calculateFinancials(currentSubscription).totalPaid.toLocaleString()}</div>
                                 </div>
                                 <div>
                                   <label className="text-sm text-gray-400">Outstanding</label>
-                                  <div className="text-red-400 font-medium">₹{currentSubscription.outstandingAmount.toLocaleString()}</div>
+                                  <div className="text-red-400 font-medium">₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}</div>
                                 </div>
                                 <div>
                                   <label className="text-sm text-gray-400">Last Payment</label>
@@ -1163,107 +1233,284 @@ export default function SubscriptionManagementModal({
                     </motion.div>
                   )}
 
-                  {/* Edit Outstanding Mode */}
-                  {mode === 'editOutstanding' && (
+                  {/* Payment Collection Mode */}
+                  {mode === 'payment' && currentSubscription && (
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="space-y-6"
                     >
                       <div className="bg-gray-800/30 rounded-xl p-6">
-                        <h3 className="text-lg font-bold text-white mb-6">Edit Outstanding Amount</h3>
+                        <h3 className="text-lg font-bold text-white mb-6">Collect Payment</h3>
 
-                        <div className="space-y-4">
-                          {/* Current Outstanding */}
-                          <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-2">
-                              Current Outstanding Amount
-                            </label>
-                            <div className="text-red-400 font-medium text-lg">
-                              ₹{currentSubscription?.outstandingAmount.toLocaleString()}
+                        {/* Subscription Summary */}
+                        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4 mb-6">
+                          <div className="flex items-center gap-3 mb-3">
+                            <i className="ri-information-line text-blue-400 text-xl"></i>
+                            <h4 className="text-blue-400 font-medium">Subscription Details</h4>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                              <span className="text-gray-400">Plan:</span>
+                              <span className="text-white ml-2 font-medium">{currentSubscription.plan.name}</span>
+                            </div>
+                            <div>
+                              <span className="text-gray-400">Status:</span>
+                              <span className="text-yellow-400 ml-2 font-medium">{currentSubscription.status}</span>
+                            </div>
+                            <div>
+                              <span className="text-gray-400">Plan Price:</span>
+                              <span className="text-white ml-2 font-medium">₹{currentSubscription.plan.price.toLocaleString()}</span>
+                            </div>
+                            <div>
+                              <span className="text-gray-400">Outstanding:</span>
+                              <span className="text-red-400 ml-2 font-medium">₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}</span>
                             </div>
                           </div>
+                        </div>
 
-                          {/* New Outstanding Amount */}
+                        <div className="space-y-4">
+                          {/* Payment Amount */}
                           <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">
-                              New Outstanding Amount *
+                              Payment Amount *
                             </label>
                             <input
                               type="number"
+                              value={paymentForm.amount}
+                              onChange={(e) => setPaymentForm(prev => ({ ...prev, amount: parseFloat(e.target.value) || 0 }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                              placeholder="Enter amount"
                               min="0"
                               step="0.01"
-                              value={editOutstandingForm.outstandingAmount}
-                              onChange={(e) => setEditOutstandingForm(prev => ({
-                                ...prev,
-                                outstandingAmount: parseFloat(e.target.value) || 0
-                              }))}
-                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
-                              placeholder="Enter new outstanding amount"
                             />
+                            <p className="text-xs text-gray-400 mt-1">
+                              Outstanding: ₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}
+                            </p>
                           </div>
 
-                          {/* Impact Preview */}
-                          {currentSubscription && (
+                          {/* Payment Type */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Payment Method *
+                            </label>
+                            <select
+                              value={paymentForm.paymentType}
+                              onChange={(e) => setPaymentForm(prev => ({ ...prev, paymentType: e.target.value as any }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                            >
+                              <option value="CASH">Cash</option>
+                              <option value="UPI">UPI</option>
+                              <option value="CARD">Card</option>
+                              <option value="BANK_TRANSFER">Bank Transfer</option>
+                              <option value="CHEQUE">Cheque</option>
+                              <option value="ONLINE">Online</option>
+                              <option value="OTHER">Other</option>
+                            </select>
+                          </div>
+
+                          {/* Discount Section */}
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <label className="text-sm font-medium text-gray-300">
+                                Apply Discount (Optional)
+                              </label>
+                              {paymentForm.discount && (
+                                <button
+                                  onClick={() => setPaymentForm(prev => ({ ...prev, discount: undefined }))}
+                                  className="text-xs text-red-400 hover:text-red-300"
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+
+                            {!paymentForm.discount ? (
+                              <button
+                                onClick={() => setPaymentForm(prev => ({
+                                  ...prev,
+                                  discount: { type: 'PERCENTAGE', value: 0, reason: '' }
+                                }))}
+                                className="w-full px-4 py-2 bg-gray-800/50 border border-gray-700 rounded-lg text-gray-400 hover:text-white hover:border-gray-600 transition-all duration-200"
+                              >
+                                <i className="ri-discount-percent-line mr-2"></i>
+                                Add Discount
+                              </button>
+                            ) : (
+                              <div className="space-y-3 p-4 bg-gray-900/50 border border-gray-700 rounded-lg">
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block text-xs text-gray-400 mb-1">Type</label>
+                                    <select
+                                      value={paymentForm.discount.type}
+                                      onChange={(e) => setPaymentForm(prev => ({
+                                        ...prev,
+                                        discount: { ...prev.discount!, type: e.target.value as any }
+                                      }))}
+                                      className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded text-white text-sm"
+                                    >
+                                      <option value="PERCENTAGE">Percentage</option>
+                                      <option value="FIXED_AMOUNT">Fixed Amount</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs text-gray-400 mb-1">Value</label>
+                                    <input
+                                      type="number"
+                                      value={paymentForm.discount.value}
+                                      onChange={(e) => setPaymentForm(prev => ({
+                                        ...prev,
+                                        discount: { ...prev.discount!, value: parseFloat(e.target.value) || 0 }
+                                      }))}
+                                      className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded text-white text-sm"
+                                      placeholder={paymentForm.discount.type === 'PERCENTAGE' ? '0-100' : 'Amount'}
+                                      min="0"
+                                      max={paymentForm.discount.type === 'PERCENTAGE' ? 100 : undefined}
+                                    />
+                                  </div>
+                                </div>
+                                <div>
+                                  <label className="block text-xs text-gray-400 mb-1">Reason</label>
+                                  <input
+                                    type="text"
+                                    value={paymentForm.discount.reason || ''}
+                                    onChange={(e) => setPaymentForm(prev => ({
+                                      ...prev,
+                                      discount: { ...prev.discount!, reason: e.target.value }
+                                    }))}
+                                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded text-white text-sm"
+                                    placeholder="Reason for discount"
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Payment Calculation Preview */}
+                          {paymentForm.amount > 0 && (
                             <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                              <h4 className="text-blue-400 font-medium mb-2">Impact Preview</h4>
+                              <h4 className="text-blue-400 font-medium mb-3 text-sm">💰 Payment Calculation</h4>
                               <div className="space-y-2 text-sm">
                                 <div className="flex justify-between">
-                                  <span className="text-gray-400">Plan Price:</span>
-                                  <span className="text-white">₹{currentSubscription.plan.price.toLocaleString()}</span>
+                                  <span className="text-gray-400">Payment Amount:</span>
+                                  <span className="text-white font-medium">₹{paymentForm.amount.toLocaleString()}</span>
                                 </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-400">New Outstanding:</span>
-                                  <span className="text-red-400">₹{editOutstandingForm.outstandingAmount.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-400">New Total Paid:</span>
-                                  <span className="text-green-400">
-                                    ₹{Math.max(0, currentSubscription.plan.price - editOutstandingForm.outstandingAmount).toLocaleString()}
-                                  </span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-400">New Status:</span>
-                                  <span className={editOutstandingForm.outstandingAmount === 0 ? "text-green-400" : "text-yellow-400"}>
-                                    {editOutstandingForm.outstandingAmount === 0 ? "ACTIVE" : "INACTIVE"}
-                                  </span>
-                                </div>
+                                {paymentForm.discount && paymentForm.discount.value > 0 && (
+                                  <>
+                                    <div className="flex justify-between text-yellow-400">
+                                      <span>Discount ({paymentForm.discount.type === 'PERCENTAGE' ? `${paymentForm.discount.value}%` : 'Fixed'}):</span>
+                                      <span>
+                                        -₹{(paymentForm.discount.type === 'PERCENTAGE'
+                                          ? (paymentForm.amount * paymentForm.discount.value / 100)
+                                          : paymentForm.discount.value
+                                        ).toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="border-t border-gray-600 pt-2 flex justify-between">
+                                      <span className="text-gray-400">Final Amount to Collect:</span>
+                                      <span className="text-green-400 font-bold text-lg">
+                                        ₹{(paymentForm.discount.type === 'PERCENTAGE'
+                                          ? paymentForm.amount - (paymentForm.amount * paymentForm.discount.value / 100)
+                                          : paymentForm.amount - paymentForm.discount.value
+                                        ).toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="border-t border-gray-600 pt-2 flex justify-between">
+                                      <span className="text-gray-400">Outstanding After Payment:</span>
+                                      <span className="text-white font-medium">
+                                        ₹{(() => {
+                                          const finalAmount = paymentForm.discount.type === 'PERCENTAGE'
+                                            ? paymentForm.amount - (paymentForm.amount * paymentForm.discount.value / 100)
+                                            : paymentForm.amount - paymentForm.discount.value;
+                                          const discountAmount = paymentForm.discount.type === 'PERCENTAGE'
+                                            ? (paymentForm.amount * paymentForm.discount.value / 100)
+                                            : paymentForm.discount.value;
+                                          // Outstanding = Current Outstanding - Final Amount - Discount Amount
+                                          return Math.max(0, calculateFinancials(currentSubscription).outstandingAmount - finalAmount - discountAmount).toLocaleString();
+                                        })()}
+                                      </span>
+                                    </div>
+                                  </>
+                                )}
+                                {(!paymentForm.discount || paymentForm.discount.value === 0) && (
+                                  <>
+                                    <div className="border-t border-gray-600 pt-2 flex justify-between">
+                                      <span className="text-gray-400">Final Amount to Collect:</span>
+                                      <span className="text-green-400 font-bold text-lg">₹{paymentForm.amount.toLocaleString()}</span>
+                                    </div>
+                                    <div className="border-t border-gray-600 pt-2 flex justify-between">
+                                      <span className="text-gray-400">Outstanding After Payment:</span>
+                                      <span className="text-white font-medium">
+                                        ₹{Math.max(0, calculateFinancials(currentSubscription).outstandingAmount - paymentForm.amount).toLocaleString()}
+                                      </span>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                              <div className="mt-3 p-2 bg-blue-900/20 rounded text-xs text-blue-300">
+                                💡 The "Final Amount to Collect" is what the member actually pays. This amount will be recorded as payment toward the subscription.
                               </div>
                             </div>
                           )}
 
-                          {/* Reason */}
+                          {/* Notes */}
                           <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">
-                              Reason for Change *
+                              Notes (Optional)
                             </label>
                             <textarea
-                              value={editOutstandingForm.reason}
-                              onChange={(e) => setEditOutstandingForm(prev => ({ ...prev, reason: e.target.value }))}
+                              value={paymentForm.notes || ''}
+                              onChange={(e) => setPaymentForm(prev => ({ ...prev, notes: e.target.value }))}
                               rows={3}
-                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 resize-none"
-                              placeholder="Provide a reason for changing the outstanding amount..."
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200 resize-none"
+                              placeholder="Add any notes about this payment..."
+                            />
+                          </div>
+
+                          {/* Receipt Number */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Receipt Number (Optional)
+                            </label>
+                            <input
+                              type="text"
+                              value={paymentForm.receiptNumber || ''}
+                              onChange={(e) => setPaymentForm(prev => ({ ...prev, receiptNumber: e.target.value }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                              placeholder="Auto-generated if left empty"
                             />
                           </div>
                         </div>
 
                         <div className="flex gap-3 mt-6">
                           <button
-                            onClick={handleUpdateOutstanding}
-                            disabled={isLoading || !editOutstandingForm.reason || editOutstandingForm.outstandingAmount < 0}
-                            className="flex-1 px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:from-gray-600 disabled:to-gray-700 text-white rounded-lg transition-all duration-200 disabled:cursor-not-allowed"
+                            onClick={async () => {
+                              if (paymentForm.amount <= 0) {
+                                toast.error('Please enter a valid payment amount');
+                                return;
+                              }
+
+                              setIsLoading(true);
+                              try {
+                                await recordPaymentMutation.mutateAsync({
+                                  gymId,
+                                  memberProfileId: memberId!,
+                                  subscriptionId: currentSubscription.id,
+                                  amount: paymentForm.amount,
+                                  paymentType: paymentForm.paymentType,
+                                  discount: paymentForm.discount,
+                                  notes: paymentForm.notes,
+                                  receiptNumber: paymentForm.receiptNumber
+                                });
+                              } finally {
+                                setIsLoading(false);
+                              }
+                            }}
+                            disabled={isLoading || paymentForm.amount <= 0}
+                            className="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            {isLoading ? (
-                              <>
-                                <div className="animate-spin w-4 h-4 border-2 border-white/30 border-t-white rounded-full mr-2 inline-block"></div>
-                                Updating...
-                              </>
-                            ) : (
-                              <>
-                                <i className="ri-save-line mr-2"></i>
-                                Update Outstanding
-                              </>
-                            )}
+                            <i className="ri-check-line mr-2"></i>
+                            {isLoading ? 'Recording...' : 'Record Payment'}
                           </button>
                           <button
                             onClick={() => setMode('view')}
@@ -1277,21 +1524,100 @@ export default function SubscriptionManagementModal({
                     </motion.div>
                   )}
 
-                  {/* Upgrade Subscription Mode */}
-                  {mode === 'upgrade' && currentSubscription && (
+                  {/* Edit Outstanding Mode - DEPRECATED: Outstanding amounts are now calculated dynamically */}
+                  {mode === 'editOutstanding' && currentSubscription && (
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="space-y-6"
                     >
                       <div className="bg-gray-800/30 rounded-xl p-6">
-                        <h3 className="text-lg font-bold text-white mb-6">Upgrade/Downgrade Subscription</h3>
+                        <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 mb-6">
+                          <div className="flex items-start gap-3">
+                            <i className="ri-information-line text-yellow-400 text-xl"></i>
+                            <div>
+                              <h4 className="text-yellow-400 font-medium mb-1">Feature Deprecated</h4>
+                              <p className="text-gray-300 text-sm">
+                                Outstanding amounts are now calculated automatically from payments.
+                                To adjust the outstanding amount, please record a payment or refund instead.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <h3 className="text-lg font-bold text-white mb-6">Financial Summary</h3>
 
                         <div className="space-y-4">
-                          {/* Current Plan */}
+                          {/* Current Outstanding */}
                           <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">
-                              Current Plan
+                              Current Outstanding Amount (Calculated)
+                            </label>
+                            <div className="text-red-400 font-medium text-lg">
+                              ₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}
+                            </div>
+                          </div>
+
+                          {/* Financial Breakdown */}
+                          <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                            <h4 className="text-blue-400 font-medium mb-2">Financial Breakdown</h4>
+                            <div className="space-y-2 text-sm">
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Plan Price:</span>
+                                <span className="text-white">₹{currentSubscription.plan.price.toLocaleString()}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Total Paid:</span>
+                                <span className="text-green-400">₹{calculateFinancials(currentSubscription).totalPaid.toLocaleString()}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Outstanding:</span>
+                                <span className="text-red-400">₹{calculateFinancials(currentSubscription).outstandingAmount.toLocaleString()}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-400">Total Discounts:</span>
+                                <span className="text-yellow-400">₹{calculateFinancials(currentSubscription).totalDiscounts.toLocaleString()}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-3 mt-6">
+                          {/* Update Outstanding button removed - outstanding amounts are calculated dynamically */}
+                          <button
+                            disabled={true}
+                            className="flex-1 px-6 py-3 bg-gray-600 text-gray-400 rounded-lg cursor-not-allowed"
+                            title="This feature has been removed - outstanding amounts are now calculated dynamically"
+                          >
+                            <i className="ri-save-line mr-2"></i>
+                            Update Outstanding (Disabled)
+                          </button>
+                          <button
+                            onClick={() => setMode('view')}
+                            className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-all duration-200"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Renew Subscription Mode */}
+                  {mode === 'renew' && currentSubscription && currentSubscription.status === 'EXPIRED' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-6"
+                    >
+                      <div className="bg-gray-800/30 rounded-xl p-6">
+                        <h3 className="text-lg font-bold text-white mb-6">Renew Subscription</h3>
+
+                        <div className="space-y-4">
+                          {/* Previous Plan Info */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                              Previous Plan (Expired)
                             </label>
                             <div className="p-3 bg-gray-900/50 border border-gray-700 rounded-lg">
                               <div className="flex items-center justify-between">
@@ -1300,8 +1626,10 @@ export default function SubscriptionManagementModal({
                                   <div className="text-gray-400 text-sm">₹{currentSubscription.plan.price.toLocaleString()} for {currentSubscription.plan.durationDays} days</div>
                                 </div>
                                 <div className="text-right">
-                                  <div className="text-gray-400 text-sm">Outstanding</div>
-                                  <div className="text-red-400 font-medium">₹{currentSubscription.outstandingAmount.toLocaleString()}</div>
+                                  <div className={`px-2 py-1 rounded-full text-xs border ${getStatusColor('EXPIRED')}`}>
+                                    <i className={`${getStatusIcon('EXPIRED')} mr-1`}></i>
+                                    EXPIRED
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -1310,94 +1638,62 @@ export default function SubscriptionManagementModal({
                           {/* New Plan Selection */}
                           <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">
-                              New Plan *
+                              Select Plan for Renewal *
                             </label>
                             <select
-                              value={upgradeForm.newPlanId}
-                              onChange={(e) => setUpgradeForm(prev => ({ ...prev, newPlanId: e.target.value }))}
-                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
+                              value={renewForm.newPlanId}
+                              onChange={(e) => setRenewForm(prev => ({ ...prev, newPlanId: e.target.value }))}
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
                             >
-                              <option value="">Choose a new plan...</option>
-                              {plansData?.plans?.filter((plan: any) => plan.id !== currentSubscription.planId).map((plan: any) => (
+                              <option value="">Choose a plan...</option>
+                              {plansData?.plans?.map((plan: any) => (
                                 <option key={plan.id} value={plan.id}>
                                   {plan.name} - ₹{plan.price.toLocaleString()} ({plan.durationDays} days)
                                 </option>
                               ))}
                             </select>
+                            <p className="text-xs text-gray-400 mt-1">You can renew with the same plan or choose a different one</p>
                           </div>
 
-                          {/* Price Difference Preview */}
-                          {upgradeForm.newPlanId && (
+                          {/* Renewal Preview */}
+                          {renewForm.newPlanId && (
                             (() => {
-                              const selectedPlan = plansData?.plans?.find((plan: any) => plan.id === upgradeForm.newPlanId);
+                              const selectedPlan = plansData?.plans?.find((plan: any) => plan.id === renewForm.newPlanId);
                               if (!selectedPlan) return null;
 
-                              const priceDifference = selectedPlan.price - currentSubscription.plan.price;
-                              const isUpgrade = priceDifference > 0;
-
-                              let newOutstanding: number;
-                              let newTotalPaid = currentSubscription.totalPaid;
-
-                              if (isUpgrade) {
-                                newOutstanding = currentSubscription.outstandingAmount + priceDifference;
-                              } else {
-                                const absoluteDifference = Math.abs(priceDifference);
-                                if (currentSubscription.outstandingAmount >= absoluteDifference) {
-                                  newOutstanding = currentSubscription.outstandingAmount - absoluteDifference;
-                                } else {
-                                  const excessAmount = absoluteDifference - currentSubscription.outstandingAmount;
-                                  newOutstanding = 0;
-                                  newTotalPaid = currentSubscription.totalPaid + excessAmount;
-                                }
-                              }
+                              const isSamePlan = selectedPlan.id === currentSubscription.planId;
 
                               return (
-                                <div className={`p-4 border rounded-lg ${isUpgrade ? 'bg-orange-500/10 border-orange-500/20' : 'bg-green-500/10 border-green-500/20'}`}>
-                                  <h4 className={`font-medium mb-3 ${isUpgrade ? 'text-orange-400' : 'text-green-400'}`}>
-                                    {isUpgrade ? '📈 Upgrade Preview' : '📉 Downgrade Preview'}
+                                <div className="p-4 border rounded-lg bg-blue-500/10 border-blue-500/20">
+                                  <h4 className="font-medium mb-3 text-blue-400">
+                                    🔄 Renewal Preview
                                   </h4>
                                   <div className="space-y-2 text-sm">
                                     <div className="flex justify-between">
-                                      <span className="text-gray-400">Price Difference:</span>
-                                      <span className={isUpgrade ? 'text-orange-400' : 'text-green-400'}>
-                                        {isUpgrade ? '+' : ''}₹{priceDifference.toLocaleString()}
-                                      </span>
+                                      <span className="text-gray-400">Plan:</span>
+                                      <span className="text-white font-medium">{selectedPlan.name}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                      <span className="text-gray-400">Current Outstanding:</span>
-                                      <span className="text-red-400">₹{currentSubscription.outstandingAmount.toLocaleString()}</span>
+                                      <span className="text-gray-400">Duration:</span>
+                                      <span className="text-white">{selectedPlan.durationDays} days</span>
                                     </div>
                                     <div className="flex justify-between">
-                                      <span className="text-gray-400">New Outstanding:</span>
-                                      <span className="text-red-400">₹{newOutstanding.toLocaleString()}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-400">Current Total Paid:</span>
-                                      <span className="text-green-400">₹{currentSubscription.totalPaid.toLocaleString()}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-400">New Total Paid:</span>
-                                      <span className="text-green-400">₹{newTotalPaid.toLocaleString()}</span>
+                                      <span className="text-gray-400">Amount to Pay:</span>
+                                      <span className="text-blue-400 font-medium text-lg">₹{selectedPlan.price.toLocaleString()}</span>
                                     </div>
                                     <div className="border-t border-gray-600 pt-2 mt-2">
-                                      <div className="flex justify-between">
-                                        <span className="text-gray-400">New Status:</span>
-                                        <span className={newOutstanding === 0 ? "text-green-400" : "text-yellow-400"}>
-                                          {newOutstanding === 0 ? "ACTIVE" : "INACTIVE"}
-                                        </span>
+                                      <div className="flex justify-between items-center">
+                                        <span className="text-gray-400">Status After Renewal:</span>
+                                        <div className="text-right">
+                                          <div className="text-green-400 text-sm font-medium">ACTIVE</div>
+                                          <div className="text-xs text-gray-400">Outstanding tracked separately</div>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
-                                  {isUpgrade && newOutstanding > 0 && (
-                                    <div className="mt-3 p-2 bg-orange-900/20 rounded text-xs text-orange-300">
-                                      💡 Tip: Member will need to pay ₹{newOutstanding.toLocaleString()} to activate the upgraded plan
-                                    </div>
-                                  )}
-                                  {!isUpgrade && newTotalPaid > currentSubscription.totalPaid && (
-                                    <div className="mt-3 p-2 bg-green-900/20 rounded text-xs text-green-300">
-                                      💡 Tip: ₹{(newTotalPaid - currentSubscription.totalPaid).toLocaleString()} will be credited to member's account
-                                    </div>
-                                  )}
+                                  <div className="mt-3 p-2 bg-blue-900/20 rounded text-xs text-blue-300">
+                                    💡 Tip: {isSamePlan ? 'Renewing with the same plan.' : 'Switching to a different plan.'} Subscription will be ACTIVE immediately. Outstanding amount of ₹{selectedPlan.price.toLocaleString()} will be tracked until payment is collected.
+                                  </div>
                                 </div>
                               );
                             })()
@@ -1406,35 +1702,70 @@ export default function SubscriptionManagementModal({
                           {/* Reason */}
                           <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">
-                              Reason for Change *
+                              Reason for Renewal (Optional)
                             </label>
                             <textarea
-                              value={upgradeForm.reason}
-                              onChange={(e) => setUpgradeForm(prev => ({ ...prev, reason: e.target.value }))}
+                              value={renewForm.reason}
+                              onChange={(e) => setRenewForm(prev => ({ ...prev, reason: e.target.value }))}
                               rows={3}
-                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 resize-none"
-                              placeholder="Provide a reason for changing the subscription plan..."
+                              className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none"
+                              placeholder="Optional: Provide a reason for the renewal..."
                             />
                           </div>
                         </div>
 
                         <div className="flex gap-3 mt-6">
                           <button
-                            onClick={handleUpgradeSubscription}
-                            disabled={isLoading || !upgradeForm.newPlanId || !upgradeForm.reason}
-                            className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-700 text-white rounded-lg transition-all duration-200 disabled:cursor-not-allowed"
+                            onClick={async () => {
+                              if (!renewForm.newPlanId) {
+                                toast.error('Please select a plan');
+                                return;
+                              }
+
+                              setIsLoading(true);
+                              try {
+                                // Create new subscription for renewal
+                                const result = await createSubscriptionMutation.mutateAsync({
+                                  gymId,
+                                  memberProfileId: memberId!,
+                                  planId: renewForm.newPlanId,
+                                  startDate: new Date(),
+                                  autoRenewal: false,
+                                  gracePeriodDays: 0
+                                });
+
+                                // Manually refetch to update UI immediately
+                                await refetchSubscriptions();
+
+                                // Call parent onSuccess to refresh member list
+                                onSuccess();
+
+                                toast.success('Subscription renewed! Now collect payment.');
+
+                                // Set the newly created subscription as selected and switch to payment mode
+                                if (result?.data?.id) {
+                                  setSelectedSubscriptionId(result.data.id);
+                                  // Pre-fill payment amount with plan price
+                                  setPaymentForm(prev => ({
+                                    ...prev,
+                                    amount: result.data.plan.price
+                                  }));
+                                  // Switch to payment mode to collect payment immediately
+                                  setMode('payment');
+                                } else {
+                                  setMode('view');
+                                }
+                              } catch (error: any) {
+                                toast.error(error.message || 'Failed to renew subscription');
+                              } finally {
+                                setIsLoading(false);
+                              }
+                            }}
+                            disabled={!renewForm.newPlanId || isLoading}
+                            className="flex-1 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            {isLoading ? (
-                              <>
-                                <div className="animate-spin w-4 h-4 border-2 border-white/30 border-t-white rounded-full mr-2 inline-block"></div>
-                                Updating...
-                              </>
-                            ) : (
-                              <>
-                                <i className="ri-arrow-up-line mr-2"></i>
-                                Update Plan
-                              </>
-                            )}
+                            <i className="ri-refresh-line mr-2"></i>
+                            {isLoading ? 'Renewing...' : 'Renew Subscription'}
                           </button>
                           <button
                             onClick={() => setMode('view')}
@@ -1453,6 +1784,6 @@ export default function SubscriptionManagementModal({
           </div>
         </motion.div>
       </motion.div>
-    </AnimatePresence>
+    </AnimatePresence >
   );
 }
