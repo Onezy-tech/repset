@@ -1,6 +1,6 @@
+import { InviteStatus } from "@/lib/prisma/generated/client";
 import { ServiceContext } from "@/server/types/serviceContext";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
-import {  InviteStatus  } from "@/lib/prisma/generated/client";
 
 export interface GetMemberInvitesOptions {
   status?: InviteStatus | InviteStatus[];
@@ -47,19 +47,28 @@ export async function getMemberInvites(
         gymId,
       };
 
-      // Add status filtering
+      // Add status filtering with proper handling of expiration filter
       if (options.status) {
         if (Array.isArray(options.status)) {
-          whereClause.inviteStatus = { in: options.status };
+          // If we have an array of statuses, use 'in' operator
+          if (!options.includeExpired) {
+            // Exclude EXPIRED from the array if not included
+            const statusesWithoutExpired = options.status.filter(s => s !== InviteStatus.EXPIRED);
+            if (statusesWithoutExpired.length > 0) {
+              whereClause.inviteStatus = { in: statusesWithoutExpired };
+            }
+          } else {
+            whereClause.inviteStatus = { in: options.status };
+          }
         } else {
-          whereClause.inviteStatus = options.status;
+          // Single status - only apply if it's not EXPIRED or if we want to include expired
+          if (options.status !== InviteStatus.EXPIRED || options.includeExpired) {
+            whereClause.inviteStatus = options.status;
+          }
         }
-      }
-
-      // Add expiration filtering (exclude expired by default)
-      if (!options.includeExpired) {
+      } else if (!options.includeExpired) {
+        // No specific status filter, but exclude expired
         whereClause.inviteStatus = {
-          ...whereClause.inviteStatus,
           not: InviteStatus.EXPIRED,
         };
       }
@@ -164,8 +173,8 @@ export async function getMemberInvites(
         planName: invite.createdSubscription?.plan?.name,
         planPrice: invite.createdSubscription?.plan?.price,
         // Check if invite is expired (older than 30 days and still pending)
-        isExpired: invite.inviteStatus === InviteStatus.PENDING && 
-                   new Date(invite.createdAt).getTime() < Date.now() - (30 * 24 * 60 * 60 * 1000),
+        isExpired: invite.inviteStatus === InviteStatus.PENDING &&
+          new Date(invite.createdAt).getTime() < Date.now() - (30 * 24 * 60 * 60 * 1000),
         // Days since invite was created
         daysSinceCreated: Math.floor((Date.now() - new Date(invite.createdAt).getTime()) / (24 * 60 * 60 * 1000)),
       }));

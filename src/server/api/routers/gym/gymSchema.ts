@@ -150,6 +150,12 @@ export const createMemberInviteInput = z.object({
       message: "Payment date cannot be in the future",
     }),
     metadata: z.record(z.any()).optional(),
+    // Discount information
+    discount: z.object({
+      type: z.enum(["FIXED_AMOUNT", "PERCENTAGE"]),
+      value: z.number().min(0, "Discount value must be non-negative"),
+      reason: z.string().optional(),
+    }).optional(),
   }).optional(),
 
   // New subscription details (optional)
@@ -285,6 +291,24 @@ export const getMemberInvitesInput = z.object({
 
 export const deleteMemberInviteInput = z.object({
   inviteId: z.string(),
+});
+
+export const updateMemberInviteInput = z.object({
+  inviteId: z.string(),
+  name: z.string().min(1, "Name is required").optional(),
+  email: z.string().email().optional(),
+  phone: z.string().optional(),
+  planId: z.string().optional(),
+});
+
+export const resendMemberInviteInput = z.object({
+  inviteId: z.string(),
+});
+
+export const softDeleteMemberInput = z.object({
+  memberId: z.string(),
+  gymId: z.string(),
+  reason: z.string().optional(),
 });
 
 export const createQueryMemberInput = z.object({

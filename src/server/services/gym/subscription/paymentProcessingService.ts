@@ -142,12 +142,12 @@ export class PaymentProcessingService {
                         gymId: input.gymId,
                         gymSubscriptionId: input.gymSubscriptionId,
                         planScope: 'GYM',
-                        amount: input.amount,
-                        originalAmount: input.amount,
+                        amount: finalAmount, // Store final amount (what was actually paid)
+                        originalAmount: input.amount, // Store original amount before discount
                         discountAmount,
                         discountType: input.discount?.type || null,
                         discountReason: input.discount?.reason || null,
-                        finalAmount,
+                        finalAmount, // Store final amount after discount
                         paymentType: input.paymentType,
                         isManual: true,
                         recordedByAdminId,
