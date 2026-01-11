@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { WhatsAppQueueManager, type QueueState } from "@/lib/whatsapp-queue";
+import { api } from "@/trpc";
 import { AlertTriangle, CheckCircle, Loader2, MessageCircle, WifiOff, X, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -19,6 +20,10 @@ export default function QueueStatusWidget() {
     const [isExpanded, setIsExpanded] = useState(true);
     const [isOnline, setIsOnline] = useState(true);
     const [showAbortDialog, setShowAbortDialog] = useState(false);
+    const [hasResumed, setHasResumed] = useState(false);
+
+    // Get the sendQueuedMessage mutation
+    const sendQueuedMessageMutation = api.admin.whatsapp.sendQueuedMessage.useMutation();
 
     useEffect(() => {
         const queueManager = WhatsAppQueueManager.getInstance();
@@ -33,6 +38,41 @@ export default function QueueStatusWidget() {
         const initialQueue = queueManager.getQueue();
         if (initialQueue) {
             setQueue(initialQueue);
+
+            // Auto-resume queue if it's processing but stuck
+            if (
+                initialQueue.isProcessing &&
+                !hasResumed &&
+                !initialQueue.isAborted
+            ) {
+                const hasPending = initialQueue.messages.some(
+                    m => m.status === 'pending' || m.status === 'sending'
+                );
+
+                if (hasPending) {
+                    console.log('Auto-resuming queue after page load...');
+                    setHasResumed(true);
+
+                    // Resume processing with the send function
+                    setTimeout(() => {
+                        queueManager.startProcessing(async (gymId: string, memberId: string, message: string) => {
+                            try {
+                                const result = await sendQueuedMessageMutation.mutateAsync({
+                                    gymId,
+                                    memberId,
+                                    message,
+                                });
+                                return result;
+                            } catch (error: any) {
+                                return {
+                                    success: false,
+                                    data: { error: error.message || "Failed to send message" }
+                                };
+                            }
+                        });
+                    }, 1000); // Small delay to ensure component is mounted
+                }
+            }
         }
 
         // Monitor online status
@@ -48,7 +88,7 @@ export default function QueueStatusWidget() {
             window.removeEventListener('online', handleOnline);
             window.removeEventListener('offline', handleOffline);
         };
-    }, []);
+    }, [hasResumed, sendQueuedMessageMutation]);
 
     const handleAbortClick = () => {
         setShowAbortDialog(true);

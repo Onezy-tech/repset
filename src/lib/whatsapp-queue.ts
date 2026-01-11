@@ -40,10 +40,7 @@ export class WhatsAppQueueManager {
 
     private constructor() {
         this.loadQueue();
-        // Resume processing if there's a pending queue
-        if (this.queue && !this.queue.isAborted && this.queue.isProcessing) {
-            this.resumeProcessing();
-        }
+        // Note: Queue will be resumed when component subscribes and provides sendMessageFn
     }
 
     static getInstance(): WhatsAppQueueManager {
@@ -129,24 +126,13 @@ export class WhatsAppQueueManager {
     async startProcessing(
         sendMessageFn: (gymId: string, memberId: string, message: string) => Promise<{ success: boolean; data?: any }>
     ): Promise<void> {
-        if (!this.queue || this.isProcessing) {
+        if (!this.queue) {
             return;
         }
 
-        this.isProcessing = true;
-        this.queue.isProcessing = true;
-        this.abortController = new AbortController();
-        this.saveQueue();
-        this.notifyListeners();
-
-        await this.processQueue(sendMessageFn);
-    }
-
-    /**
-     * Resume processing after page reload or connection restore
-     */
-    private async resumeProcessing() {
-        if (!this.queue || this.isProcessing) {
+        // If already processing, don't start again
+        if (this.isProcessing) {
+            console.log('Queue already processing, skipping...');
             return;
         }
 
@@ -155,17 +141,26 @@ export class WhatsAppQueueManager {
             m => m.status === 'pending' || m.status === 'sending'
         );
 
-        if (hasPending) {
-            console.log('Resuming WhatsApp queue processing...');
-            // Reset any "sending" status to "pending"
-            this.queue.messages.forEach(msg => {
-                if (msg.status === 'sending') {
-                    msg.status = 'pending';
-                }
-            });
-            this.saveQueue();
-            this.notifyListeners();
+        if (!hasPending && !this.queue.isProcessing) {
+            console.log('No pending messages in queue');
+            return;
         }
+
+        // Reset any "sending" status to "pending" (in case of page refresh)
+        this.queue.messages.forEach(msg => {
+            if (msg.status === 'sending') {
+                msg.status = 'pending';
+            }
+        });
+
+        this.isProcessing = true;
+        this.queue.isProcessing = true;
+        this.abortController = new AbortController();
+        this.saveQueue();
+        this.notifyListeners();
+
+        console.log('Starting queue processing...');
+        await this.processQueue(sendMessageFn);
     }
 
     /**

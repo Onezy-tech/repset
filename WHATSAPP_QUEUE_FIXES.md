@@ -1,231 +1,210 @@
-# WhatsApp Queue System - Fixes Applied
+# WhatsApp Queue - Page Refresh Fix
 
-## Issues Fixed
+## Issue
+Queue was getting stuck after page refresh - widget showed "Sending Messages" but no progress.
 
-### 1. ✅ Replaced `confirm()` with Modal Dialog
-**Problem:** Browser `confirm()` alert was being used  
-**Solution:** Implemented proper Dialog component with styled UI
+## Root Cause
+The queue manager was trying to auto-resume in the constructor, but it didn't have access to the `sendMessageFn` needed to actually send messages. The function is only available in the React component context (via tRPC mutation).
 
-**Changes:**
-- Added `showAbortDialog` state
-- Created Dialog component with proper styling
-- Added "Continue Sending" and "Yes, Cancel" buttons
-- Matches app's design system
+## Solution
+
+### 1. Removed Auto-Resume from Constructor
+**File:** `src/lib/whatsapp-queue.ts`
 
 **Before:**
-```javascript
-if (confirm('Are you sure...')) {
-    queueManager.abort();
+```typescript
+private constructor() {
+    this.loadQueue();
+    // Resume processing if there's a pending queue
+    if (this.queue && !this.queue.isAborted && this.queue.isProcessing) {
+        this.resumeProcessing(); // ❌ No sendMessageFn available
+    }
 }
 ```
 
 **After:**
-```jsx
-<Dialog open={showAbortDialog} onOpenChange={setShowAbortDialog}>
-    <DialogContent>
-        <DialogTitle>Cancel Sending Messages?</DialogTitle>
-        <DialogDescription>
-            Are you sure you want to cancel sending messages?
-            Messages already sent cannot be unsent.
-        </DialogDescription>
-        <DialogFooter>
-            <Button onClick={handleAbortCancel}>Continue Sending</Button>
-            <Button onClick={handleAbortConfirm}>Yes, Cancel</Button>
-        </DialogFooter>
-    </DialogContent>
-</Dialog>
-```
-
-### 2. ✅ Fixed Real-time Updates Not Working
-**Problem:** Widget not updating in real-time during message sending  
-**Solution:** Multiple fixes applied
-
-**Changes Made:**
-
-#### A. Added Initial Queue State Load
 ```typescript
-// Get initial queue state on mount
-const initialQueue = queueManager.getQueue();
-if (initialQueue) {
-    setQueue(initialQueue);
+private constructor() {
+    this.loadQueue();
+    // Note: Queue will be resumed when component subscribes and provides sendMessageFn
 }
 ```
 
-#### B. Fixed Object Reference Issue
-**Problem:** React wasn't detecting state changes because same object reference  
-**Solution:** Create new object copy for each notification
+### 2. Added Auto-Resume to Widget Component
+**File:** `src/components/admin/whatsapp/QueueStatusWidget.tsx`
 
+**Added:**
 ```typescript
-// Before
-this.listeners.forEach(listener => listener(this.queue!));
+const sendQueuedMessageMutation = api.admin.whatsapp.sendQueuedMessage.useMutation();
 
-// After
-const queueCopy = JSON.parse(JSON.stringify(this.queue));
-this.listeners.forEach(listener => listener(queueCopy));
-```
+useEffect(() => {
+    const initialQueue = queueManager.getQueue();
+    if (initialQueue) {
+        setQueue(initialQueue);
 
-#### C. Added Debug Logging
-```typescript
-const unsubscribe = queueManager.subscribe((updatedQueue) => {
-    console.log('Queue updated:', updatedQueue); // Debug log
-    setQueue(updatedQueue);
-});
-```
+        // Auto-resume queue if it's processing but stuck
+        if (
+            initialQueue.isProcessing && 
+            !hasResumed &&
+            !initialQueue.isAborted
+        ) {
+            const hasPending = initialQueue.messages.some(
+                m => m.status === 'pending' || m.status === 'sending'
+            );
 
-#### D. Added Error Handling in Listeners
-```typescript
-this.listeners.forEach(listener => {
-    try {
-        listener(queueCopy);
-    } catch (error) {
-        console.error('Error in queue listener:', error);
+            if (hasPending) {
+                console.log('Auto-resuming queue after page load...');
+                setHasResumed(true);
+                
+                // Resume processing with the send function
+                setTimeout(() => {
+                    queueManager.startProcessing(async (gymId, memberId, message) => {
+                        try {
+                            const result = await sendQueuedMessageMutation.mutateAsync({
+                                gymId,
+                                memberId,
+                                message,
+                            });
+                            return result;
+                        } catch (error: any) {
+                            return {
+                                success: false,
+                                data: { error: error.message || "Failed to send message" }
+                            };
+                        }
+                    });
+                }, 1000); // Small delay to ensure component is mounted
+            }
+        }
     }
-});
+}, [hasResumed, sendQueuedMessageMutation]);
 ```
 
-### 3. ✅ Fixed Abort Not Working
-**Problem:** Clicking abort didn't stop the queue  
-**Solution:** Proper abort flow with confirmation
+### 3. Updated startProcessing to Handle Resume
+**File:** `src/lib/whatsapp-queue.ts`
 
-**Flow:**
-1. User clicks "Abort" button
-2. Dialog opens with confirmation
-3. User clicks "Yes, Cancel"
-4. `queueManager.abort()` called
-5. Queue stops immediately
-6. Widget shows final stats
-
-**Code:**
+**Added checks:**
 ```typescript
-const handleAbortClick = () => {
-    setShowAbortDialog(true);
-};
+async startProcessing(sendMessageFn) {
+    if (!this.queue) {
+        return;
+    }
 
-const handleAbortConfirm = () => {
-    const queueManager = WhatsAppQueueManager.getInstance();
-    queueManager.abort();
-    setShowAbortDialog(false);
-};
+    // If already processing, don't start again
+    if (this.isProcessing) {
+        console.log('Queue already processing, skipping...');
+        return;
+    }
+
+    // Check if there are pending messages
+    const hasPending = this.queue.messages.some(
+        m => m.status === 'pending' || m.status === 'sending'
+    );
+
+    if (!hasPending && !this.queue.isProcessing) {
+        console.log('No pending messages in queue');
+        return;
+    }
+
+    // Reset any "sending" status to "pending" (in case of page refresh)
+    this.queue.messages.forEach(msg => {
+        if (msg.status === 'sending') {
+            msg.status = 'pending';
+        }
+    });
+
+    // ... continue processing
+}
 ```
 
-## Testing Checklist
+## How It Works Now
 
-### Test 1: Modal Dialog
-- [ ] Click "Abort" button
-- [ ] Verify styled dialog appears (not browser alert)
-- [ ] Click "Continue Sending" - dialog closes, queue continues
-- [ ] Click "Abort" again
-- [ ] Click "Yes, Cancel" - queue stops
+### Initial Send
+```
+1. User clicks "Send to X Members"
+2. BulkMessageModal creates queue
+3. BulkMessageModal calls startProcessing with sendMessageFn
+4. Queue starts sending messages
+5. Widget displays progress
+```
 
-### Test 2: Real-time Updates
-- [ ] Start sending to 10+ members
-- [ ] Watch widget - should update every few seconds
-- [ ] Progress bar should move smoothly
-- [ ] "Sending to: [Name]" should change
-- [ ] Stats should update (Sent/Failed/Pending)
-- [ ] Check browser console for "Queue updated:" logs
+### After Page Refresh
+```
+1. Page reloads
+2. QueueManager constructor loads queue from localStorage
+3. QueueStatusWidget mounts
+4. Widget's useEffect detects pending queue
+5. Widget calls startProcessing with sendMessageFn
+6. Queue resumes from where it left off
+7. Widget displays progress
+```
 
-### Test 3: Abort Functionality
-- [ ] Start sending to 20 members
-- [ ] Wait until 5 sent
-- [ ] Click "Abort"
-- [ ] Confirm in dialog
-- [ ] Verify queue stops immediately
-- [ ] Verify widget shows: 5 Sent, 0 Failed, 15 Pending
-- [ ] Verify "Dismiss" button appears
+## Testing
 
-### Test 4: Page Refresh During Sending
-- [ ] Start sending to 15 members
-- [ ] Wait until 3 sent
-- [ ] Refresh page
-- [ ] Verify widget reappears
-- [ ] Verify shows "3 of 15 sent"
-- [ ] Verify queue resumes from message 4
+### Test 1: Normal Flow
+1. Select 5 members
+2. Send message
+3. Wait for completion
+4. ✅ Should complete successfully
 
-### Test 5: Complete Flow
-- [ ] Start sending to 5 members
-- [ ] Watch real-time updates
-- [ ] Wait for completion
-- [ ] Verify final stats correct
-- [ ] Click "Dismiss"
-- [ ] Verify widget disappears
+### Test 2: Page Refresh During Send
+1. Select 10 members
+2. Send message
+3. Wait until 3 sent
+4. Refresh page (F5)
+5. ✅ Widget should reappear
+6. ✅ Should show "3 of 10 sent"
+7. ✅ Should continue sending from message 4
 
-## Debug Tips
+### Test 3: Multiple Refreshes
+1. Start sending to 20 members
+2. Refresh after 5 sent
+3. Refresh again after 10 sent
+4. ✅ Should continue each time
+5. ✅ Should complete all 20
 
-### If Updates Not Showing
-1. Open browser console
-2. Look for "Queue updated:" logs
-3. If no logs, subscription not working
-4. Check if widget is mounted (should see initial log)
+### Test 4: Close Tab and Reopen
+1. Start sending to 15 members
+2. Wait until 5 sent
+3. Close browser tab
+4. Reopen same URL
+5. ✅ Widget should reappear
+6. ✅ Should resume from message 6
 
-### If Abort Not Working
-1. Check console for errors
-2. Verify `queueManager.abort()` is called
-3. Check queue state: `localStorage.getItem('whatsapp_message_queue')`
-4. Look for `isAborted: true` in the JSON
+## Debug Logs
 
-### If Dialog Not Showing
-1. Check if Dialog component is imported
-2. Verify `showAbortDialog` state changes
-3. Check z-index conflicts
-4. Look for console errors
+Added console logs to help debug:
+- `"Auto-resuming queue after page load..."` - When auto-resume triggers
+- `"Queue already processing, skipping..."` - When trying to start already running queue
+- `"No pending messages in queue"` - When queue is complete
+- `"Starting queue processing..."` - When queue starts/resumes
+
+Check browser console for these messages.
+
+## Edge Cases Handled
+
+1. **Double Start Prevention** - Won't start queue twice if already running
+2. **Sending Status Reset** - Resets "sending" to "pending" on refresh
+3. **Component Mount Delay** - 1 second delay ensures component is ready
+4. **hasResumed Flag** - Prevents multiple resume attempts
+5. **Pending Check** - Only resumes if there are actually pending messages
 
 ## Files Modified
 
-1. **src/components/admin/whatsapp/QueueStatusWidget.tsx**
-   - Added Dialog component
-   - Added abort confirmation flow
-   - Added initial queue state load
-   - Added debug logging
+1. `src/lib/whatsapp-queue.ts` - Removed auto-resume from constructor, improved startProcessing
+2. `src/components/admin/whatsapp/QueueStatusWidget.tsx` - Added auto-resume logic with sendMessageFn
 
-2. **src/lib/whatsapp-queue.ts**
-   - Fixed object reference issue
-   - Added error handling in listeners
-   - Improved notification system
+## Status
 
-## Verification Commands
+✅ **FIXED** - Queue now properly resumes after page refresh
 
-### Check Queue State
-```javascript
-// In browser console
-const queue = JSON.parse(localStorage.getItem('whatsapp_message_queue'));
-console.log('Queue:', queue);
-console.log('Is processing:', queue?.isProcessing);
-console.log('Is aborted:', queue?.isAborted);
-console.log('Current index:', queue?.currentIndex);
-console.log('Total messages:', queue?.messages.length);
-```
+## Next Steps
 
-### Force Update Widget
-```javascript
-// In browser console
-window.dispatchEvent(new CustomEvent('storage'));
-```
-
-### Clear Queue Manually
-```javascript
-// In browser console
-localStorage.removeItem('whatsapp_message_queue');
-window.location.reload();
-```
-
-## Known Limitations
-
-1. **Delay Between Updates:** Widget updates when queue state changes (every message sent)
-2. **Progress Bar:** Updates in steps, not smoothly animated
-3. **Abort Timing:** May take a few seconds to stop (waits for current message)
-
-## Future Improvements
-
-- [ ] Add pause/resume functionality
-- [ ] Show estimated time remaining
-- [ ] Add animation to progress bar
-- [ ] Show message preview in widget
-- [ ] Add sound notification on completion
-- [ ] Export results to CSV
-
----
-
-**Status:** ✅ All issues fixed  
-**Tested:** Pending user verification  
-**Version:** 2.1
+If you still experience issues:
+1. Check browser console for error messages
+2. Verify localStorage contains queue data:
+   ```javascript
+   JSON.parse(localStorage.getItem('whatsapp_message_queue'))
+   ```
+3. Check network tab for API calls
+4. Verify tRPC mutation is working
