@@ -150,6 +150,12 @@ export const createMemberInviteInput = z.object({
       message: "Payment date cannot be in the future",
     }),
     metadata: z.record(z.any()).optional(),
+    // Discount information
+    discount: z.object({
+      type: z.enum(["FIXED_AMOUNT", "PERCENTAGE"]),
+      value: z.number().min(0, "Discount value must be non-negative"),
+      reason: z.string().optional(),
+    }).optional(),
   }).optional(),
 
   // New subscription details (optional)
