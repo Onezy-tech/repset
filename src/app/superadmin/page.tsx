@@ -1,13 +1,13 @@
-import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { verifySuperAdminAccess } from "@/lib/superAdminAuth";
-import PlatformStats from "@/components/superadmin/dashboard/PlatformStats";
 import ActivityFeed from "@/components/superadmin/dashboard/ActivityFeed";
-import SystemAlerts from "@/components/superadmin/dashboard/SystemAlerts";
+import PlatformStats from "@/components/superadmin/dashboard/PlatformStats";
 import QuickActions from "@/components/superadmin/dashboard/QuickActions";
+import SystemAlerts from "@/components/superadmin/dashboard/SystemAlerts";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { verifySuperAdminAccess } from "@/lib/superAdminAuth";
 import { getSuperAdminDashboardData } from "@/server/services/superAdmin/serverHelpers";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 // Force dynamic rendering since we use auth() which requires headers
 export const dynamic = 'force-dynamic';
@@ -29,7 +29,7 @@ function LoadingSkeleton() {
           </Card>
         ))}
       </div>
-      
+
       {/* Main Content Skeleton */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -44,7 +44,7 @@ function LoadingSkeleton() {
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader>
             <Skeleton className="h-6 w-24" />
@@ -79,7 +79,7 @@ function LoadingSkeleton() {
 async function DashboardContent() {
   // Fetch real data from server-side helper
   const dashboardResult = await getSuperAdminDashboardData();
-  
+
   if (!dashboardResult.success) {
     throw new Error(dashboardResult.error);
   }
@@ -160,17 +160,17 @@ export default async function SuperAdminDashboard() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Super Admin Dashboard</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="text-3xl sm:text-4xl font-black text-white">Super Admin Dashboard</h1>
+          <p className="text-gray-400 mt-2">
             Platform overview and system management
           </p>
         </div>
         <div className="flex items-center space-x-2">
-          <button className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
-            <i className="ri-refresh-line mr-2"></i>
-            Refresh Data
+          <button className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-lg hover:from-red-700 hover:to-red-800 transition-all duration-200 shadow-lg hover:shadow-red-500/20 flex items-center gap-2">
+            <i className="ri-refresh-line"></i>
+            <span className="hidden sm:inline">Refresh Data</span>
           </button>
         </div>
       </div>

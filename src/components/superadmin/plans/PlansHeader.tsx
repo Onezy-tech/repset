@@ -106,7 +106,7 @@ export default function PlansHeader({ setShowCreateModal, searchQuery = '', onSe
                     <button
                         onClick={handleExportPlans}
                         disabled={isExporting || !plansData?.plans?.length}
-                        className="px-4 py-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg border border-gray-700 transition-colors flex items-center gap-2 whitespace-nowrap"
+                        className="px-4 py-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg border border-gray-700 transition-all duration-200 hover:border-gray-600 flex items-center gap-2 whitespace-nowrap"
                     >
                         {isExporting ? (
                             <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
@@ -118,7 +118,7 @@ export default function PlansHeader({ setShowCreateModal, searchQuery = '', onSe
 
                     <button
                         onClick={() => setShowCreateModal(true)}
-                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors whitespace-nowrap flex items-center gap-2"
+                        className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-lg transition-all duration-200 shadow-lg hover:shadow-red-500/20 whitespace-nowrap flex items-center gap-2"
                     >
                         <i className="ri-add-line"></i>
                         Create Plan

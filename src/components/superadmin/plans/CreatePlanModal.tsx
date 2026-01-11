@@ -490,9 +490,9 @@ export default function CreatePlanModal({ isOpen, onClose, onSuccess }: CreatePl
                                                 return rest;
                                             });
                                         }}
-                                        className={`px-3 sm:px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 ${!formData.gymLimit
-                                            ? 'bg-green-600 hover:bg-green-700 text-white'
-                                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                                        className={`px-3 sm:px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 shadow-lg ${!formData.gymLimit
+                                            ? 'bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white hover:shadow-green-500/20'
+                                            : 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white hover:shadow-red-500/20'
                                             }`}
                                     >
                                         {!formData.gymLimit ? (
@@ -541,7 +541,7 @@ export default function CreatePlanModal({ isOpen, onClose, onSuccess }: CreatePl
                                 <button
                                     type="submit"
                                     disabled={createPlanMutation.isPending || Object.keys(validationErrors).length > 0}
-                                    className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all flex items-center justify-center gap-2 text-sm"
+                                    className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all shadow-lg hover:shadow-red-500/20 flex items-center justify-center gap-2 text-sm"
                                 >
                                     {createPlanMutation.isPending ? (
                                         <>

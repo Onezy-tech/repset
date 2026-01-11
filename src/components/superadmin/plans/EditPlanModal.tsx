@@ -279,9 +279,9 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
                             <button
                                 type="button"
                                 onClick={() => setFormData(prev => ({ ...prev, gymLimit: '' }))}
-                                className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${!formData.gymLimit
-                                    ? 'bg-green-600 text-white'
-                                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+                                className={`px-4 py-2 rounded-lg whitespace-nowrap transition-all duration-200 shadow-lg ${!formData.gymLimit
+                                    ? 'bg-gradient-to-r from-green-600 to-green-700 text-white hover:shadow-green-500/20'
+                                    : 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white hover:shadow-red-500/20'
                                     }`}
                             >
                                 {!formData.gymLimit ? '✓ Unlimited' : 'Set Unlimited'}
@@ -328,7 +328,7 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
                                     type="button"
                                     onClick={handleCreateRazorpayPlan}
                                     disabled={createRazorpayPlanMutation.isPending || !razorpayConnectionTest?.success}
-                                    className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-sm flex items-center gap-2 disabled:opacity-50"
+                                    className="px-4 py-2 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-lg text-sm flex items-center gap-2 disabled:opacity-50 shadow-lg hover:shadow-orange-500/20 transition-all duration-200"
                                 >
                                     {createRazorpayPlanMutation.isPending && (
                                         <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
@@ -363,7 +363,7 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
                             Plan Features
                         </h4>
                         <p className="text-xs text-gray-300 leading-relaxed">
-                            Features for this plan are automatically managed based on the platform's tier system. 
+                            Features for this plan are automatically managed based on the platform's tier system.
                             The plan will have access to all features appropriate for its tier level.
                         </p>
                     </div>
@@ -400,7 +400,7 @@ export default function EditPlanModal({ isOpen, onClose, plan, onDataChange }: E
                         <button
                             type="submit"
                             disabled={updatePlanMutation.isPending}
-                            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+                            className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-lg hover:from-red-700 hover:to-red-800 disabled:opacity-50 shadow-lg hover:shadow-red-500/20 transition-all duration-200 flex items-center gap-2"
                         >
                             {updatePlanMutation.isPending && (
                                 <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
