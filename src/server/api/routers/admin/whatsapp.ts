@@ -478,6 +478,55 @@ export const whatsappRouter = router({
         }),
 
     /**
+     * Send queued WhatsApp message (single message with delay)
+     * Used for bulk messaging with rate limiting
+     */
+    sendQueuedMessage: secureAdminProcedure
+        .input(z.object({
+            gymId: z.string().min(1),
+            memberId: z.string().min(1),
+            message: z.string().min(1).max(1000),
+        }))
+        .mutation(async ({ ctx, input }) => {
+            try {
+                // Validate gym access
+                await validateGymAccess(ctx.user!.id, input.gymId, ctx.prisma);
+
+                // Get admin profile ID
+                const adminProfileId = await getAdminProfileId(ctx.user!.id, ctx.prisma);
+
+                // Get member details
+                const member = await getMemberDetails(input.memberId, input.gymId, ctx.prisma);
+
+                // Send message
+                const whatsappService = whatsappServiceFactory.createService();
+                const result = await whatsappService.sendMessage(
+                    adminProfileId,
+                    member.phone!,
+                    input.message
+                );
+
+                return {
+                    success: result.success,
+                    data: {
+                        ...result,
+                        memberId: member.id,
+                        memberName: member.name,
+                    },
+                };
+            } catch (error) {
+                // Return error without throwing to allow queue to continue
+                return {
+                    success: false,
+                    data: {
+                        memberId: input.memberId,
+                        error: error instanceof Error ? error.message : "Failed to send message",
+                    },
+                };
+            }
+        }),
+
+    /**
      * Check if WhatsApp is ready for messaging
      * Requirements: 1.5, 2.1, 2.2, 3.1, 3.2
      */
