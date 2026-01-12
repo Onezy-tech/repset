@@ -2,10 +2,11 @@ import { prisma } from "@/db";
 import { generateUniqueTemporaryClerkId } from "@/lib/clerk-id-utils";
 import { DiscountType, Gender, PaymentType } from "@/lib/prisma/generated/client";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
+import { triggerMemberInvitationNotification } from "@/server/services/whatsapp/eventHooks";
 import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 import { GymRole } from "@/types/types";
 import { AuditTrailService, FinancialCalculationService } from "../../financial";
-import { createPaymentProcessingService, DiscountInput } from "../../subscription";
+import { DiscountInput, createPaymentProcessingService } from "../../subscription";
 
 /**
  * Helper function to find or create a user for member invites
@@ -1007,6 +1008,18 @@ export async function createMemberInvite(
   } catch (error) {
     process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp invitation service error (non-critical):', error);
     // WhatsApp failures are non-critical and shouldn't affect the invitation process
+  }
+
+  // Trigger official WhatsApp notification (non-blocking)
+  if (phone) {
+    triggerMemberInvitationNotification(ctx.prisma, {
+      gymId,
+      inviteId: memberInvite.id,
+      recipientPhone: phone,
+    }).catch((error: any) => {
+      console.error('Failed to trigger member invitation WhatsApp notification:', error);
+      // Don't fail the invitation creation if WhatsApp notification fails
+    });
   }
 
   return memberInvite;

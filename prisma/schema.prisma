@@ -56,23 +56,29 @@ model UserRole {
 }
 
 model AdminProfile {
-  id                         String                @id @default(cuid())
-  userId                     String                @unique
-  unofficialWhatsappClientId String?
-  unofficialWhatsappAPIKey   String?
-  createdAt                  DateTime              @default(now())
-  updatedAt                  DateTime              @updatedAt
-  user                       User                  @relation(fields: [userId], references: [id])
-  createdGyms                Gym[]                 @relation("GymCreator")
-  sentInvites                MemberInvite[]
-  migrationRequests          MigrationRequest[]
-  Payment                    Payment[]
-  recordedPayments           Payment[]             @relation("AdminRecordedPayments")
-  platformSubscription       PlatformSubscription?
-  StaffInvite                StaffInvite[]
-  sentStaffInvites           StaffInvite[]         @relation("AdminStaffInvites")
-  StaffRoleAssignment        StaffRoleAssignment[]
-  managedGyms                Gym[]                 @relation("GymAdmins")
+  id                          String                @id @default(cuid())
+  userId                      String                @unique
+  unofficialWhatsappClientId  String?
+  unofficialWhatsappAPIKey    String?
+  whatsappMethod              WhatsAppMethod?       @default(UNOFFICIAL)
+  officialWhatsappWABAId      String?
+  officialWhatsappPhoneId     String?
+  officialWhatsappSystemToken String?
+  officialWhatsappConnectedAt DateTime?
+  createdAt                   DateTime              @default(now())
+  updatedAt                   DateTime              @updatedAt
+  user                        User                  @relation(fields: [userId], references: [id])
+  createdGyms                 Gym[]                 @relation("GymCreator")
+  sentInvites                 MemberInvite[]
+  migrationRequests           MigrationRequest[]
+  Payment                     Payment[]
+  recordedPayments            Payment[]             @relation("AdminRecordedPayments")
+  platformSubscription        PlatformSubscription?
+  StaffInvite                 StaffInvite[]
+  sentStaffInvites            StaffInvite[]         @relation("AdminStaffInvites")
+  StaffRoleAssignment         StaffRoleAssignment[]
+  managedGyms                 Gym[]                 @relation("GymAdmins")
+  whatsappTemplates           WhatsAppTemplate[]
 }
 
 model MemberProfile {
@@ -472,6 +478,8 @@ model Gym {
   supportTickets       SupportTicket[]       @relation("GymSupportTickets")
   userRoles            UserRole[]
   admins               AdminProfile[]        @relation("GymAdmins")
+  eventTriggers        EventTrigger[]
+  whatsappMessages     WhatsAppMessage[]
 
   @@index([latitude, longitude])
   @@index([status])
@@ -984,6 +992,99 @@ model NotificationPreference {
   createdAt       DateTime @default(now())
   updatedAt       DateTime
   User            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WhatsAppTemplate {
+  id              String           @id @default(cuid())
+  adminProfileId  String
+  name            String
+  category        TemplateCategory
+  language        String           @default("en")
+  bodyText        String
+  variables       Json
+  metaTemplateId  String?
+  status          TemplateStatus   @default(PENDING)
+  rejectionReason String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  adminProfile    AdminProfile     @relation(fields: [adminProfileId], references: [id], onDelete: Cascade)
+  eventTriggers   EventTrigger[]
+
+  @@unique([adminProfileId, name])
+  @@index([adminProfileId, status])
+}
+
+model EventTrigger {
+  id              String           @id @default(cuid())
+  gymId           String
+  eventType       GymEventType
+  templateId      String
+  variableMapping Json
+  enabled         Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  gym             Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  template        WhatsAppTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([gymId, eventType])
+  @@index([gymId, enabled])
+}
+
+model WhatsAppMessage {
+  id             String        @id @default(cuid())
+  gymId          String
+  recipientPhone String
+  templateId     String?
+  messageBody    String
+  variables      Json?
+  status         MessageStatus @default(PENDING)
+  metaMessageId  String?
+  errorMessage   String?
+  retryCount     Int           @default(0)
+  scheduledAt    DateTime      @default(now())
+  sentAt         DateTime?
+  deliveredAt    DateTime?
+  readAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  gym            Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  @@index([gymId, status])
+  @@index([status, scheduledAt])
+}
+
+enum WhatsAppMethod {
+  UNOFFICIAL
+  OFFICIAL
+}
+
+enum TemplateCategory {
+  UTILITY
+  MARKETING
+  AUTHENTICATION
+}
+
+enum TemplateStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum MessageStatus {
+  PENDING
+  SENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum GymEventType {
+  MEMBERSHIP_EXPIRY
+  PAYMENT_RECEIVED
+  SUBSCRIPTION_RENEWAL
+  MEMBER_INVITATION
+  STAFF_INVITATION
 }
 
 enum Role {

@@ -9,6 +9,55 @@
 * 🟢 You can import this file directly.
 */
 
+export const WhatsAppMethod = {
+  UNOFFICIAL: 'UNOFFICIAL',
+  OFFICIAL: 'OFFICIAL'
+} as const
+
+export type WhatsAppMethod = (typeof WhatsAppMethod)[keyof typeof WhatsAppMethod]
+
+
+export const TemplateCategory = {
+  UTILITY: 'UTILITY',
+  MARKETING: 'MARKETING',
+  AUTHENTICATION: 'AUTHENTICATION'
+} as const
+
+export type TemplateCategory = (typeof TemplateCategory)[keyof typeof TemplateCategory]
+
+
+export const TemplateStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type TemplateStatus = (typeof TemplateStatus)[keyof typeof TemplateStatus]
+
+
+export const MessageStatus = {
+  PENDING: 'PENDING',
+  SENDING: 'SENDING',
+  SENT: 'SENT',
+  DELIVERED: 'DELIVERED',
+  READ: 'READ',
+  FAILED: 'FAILED'
+} as const
+
+export type MessageStatus = (typeof MessageStatus)[keyof typeof MessageStatus]
+
+
+export const GymEventType = {
+  MEMBERSHIP_EXPIRY: 'MEMBERSHIP_EXPIRY',
+  PAYMENT_RECEIVED: 'PAYMENT_RECEIVED',
+  SUBSCRIPTION_RENEWAL: 'SUBSCRIPTION_RENEWAL',
+  MEMBER_INVITATION: 'MEMBER_INVITATION',
+  STAFF_INVITATION: 'STAFF_INVITATION'
+} as const
+
+export type GymEventType = (typeof GymEventType)[keyof typeof GymEventType]
+
+
 export const Role = {
   SUPERADMIN: 'SUPERADMIN',
   ADMIN: 'ADMIN',
