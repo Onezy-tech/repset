@@ -9,7 +9,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { api } from "@/trpc";
-import { CheckCircle, Loader2, MessageCircle, QrCode, RefreshCw, Smartphone, Wifi, WifiOff } from "lucide-react";
+import { CheckCircle, Loader2, MessageCircle, QrCode, RefreshCw, Smartphone, Wifi } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -125,13 +125,15 @@ export default function WhatsAppSetupModal({
                             isLoading: false,
                         }));
                         toast.success(`WhatsApp connected as ${name}!`);
-                    } else if (qr && qr !== lastQrCodeRef.current) {
-                        // Only update QR code if it's different to prevent unnecessary re-renders
-                        lastQrCodeRef.current = qr;
-                        setSetupState(prev => ({
-                            ...prev,
-                            qrCode: qr,
-                        }));
+                    } else if (qr) {
+                        // Update QR code if it's different OR if we don't have one yet
+                        if (qr !== lastQrCodeRef.current) {
+                            lastQrCodeRef.current = qr;
+                            setSetupState(prev => ({
+                                ...prev,
+                                qrCode: qr,
+                            }));
+                        }
                     }
                 }
             } catch (error) {
@@ -213,9 +215,24 @@ export default function WhatsAppSetupModal({
                 toast.success("WhatsApp credentials generated successfully!");
                 await refetchCredentials();
 
-                // Fetch connection status to get QR code
-                const connectionResult = await refetchConnection();
-                const qr = connectionResult.data?.success ? connectionResult.data.data.qr : undefined;
+                // Wait a moment for the WhatsApp service to initialize the client
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Fetch connection status to get QR code with retry logic
+                let qr: string | undefined;
+                let attempts = 0;
+                const maxAttempts = 5;
+
+                while (!qr && attempts < maxAttempts) {
+                    const connectionResult = await refetchConnection();
+                    qr = connectionResult.data?.success ? connectionResult.data.data.qr : undefined;
+
+                    if (!qr && attempts < maxAttempts - 1) {
+                        // Wait 2 seconds before retrying
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                    }
+                    attempts++;
+                }
 
                 if (qr) {
                     lastQrCodeRef.current = qr;
@@ -227,6 +244,10 @@ export default function WhatsAppSetupModal({
                     isInitializing: false,
                     qrCode: qr,
                 });
+
+                if (!qr) {
+                    toast.info('QR code is being generated, please wait...');
+                }
             } else {
                 throw new Error("Failed to generate credentials");
             }
@@ -261,6 +282,7 @@ export default function WhatsAppSetupModal({
                 lastQrCodeRef.current = qr;
             }
 
+            // Stay in connection step with new QR code for reconnection
             setSetupState({
                 step: 'connection',
                 isLoading: true, // Start polling for new connection
@@ -513,18 +535,6 @@ export default function WhatsAppSetupModal({
                     className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
                 >
                     Go to Members
-                </Button>
-                <Button
-                    onClick={handleDisconnect}
-                    variant="outline"
-                    disabled={setupState.isLoading}
-                    className="border-red-500/20 text-red-400 hover:bg-red-500/10"
-                >
-                    {setupState.isLoading ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                        <WifiOff className="w-4 h-4" />
-                    )}
                 </Button>
             </div>
         </div>
