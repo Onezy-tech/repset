@@ -19,6 +19,11 @@ export * from "./member/invites/createMemberInvite";
 export * from "./member/invites/deleteMemberInvite";
 export * from "./member/invites/getMemberInvites";
 export * from "./member/invites/handleInviteExpiration";
+export * from "./member/invites/resendMemberInvite";
+export * from "./member/invites/updateMemberInvite";
+
+// Member management services
+export * from "./member/softDeleteMember";
 
 // Staff services
 export * from "./staff/createStaff";

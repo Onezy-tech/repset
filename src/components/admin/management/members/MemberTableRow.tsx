@@ -248,12 +248,21 @@ export default function MemberTableRow({
             </td>
             <td className="px-4 py-3">
                 <div className="flex items-center gap-1.5">
-                    <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
-                        <i className={`${getStatusIcon(member.subscription?.status || 'expired')} text-xs`}></i>
-                        <span className="capitalize">{member.subscription?.status || 'expired'}</span>
-                    </div>
-                    {paymentStatus && (
-                        <i className={`${paymentStatus.icon} ${paymentStatus.color} text-xs`} title={`Payment ${paymentStatus.status}`}></i>
+                    {member.inviteStatus === 'queried' ? (
+                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium bg-gray-500/20 text-gray-400 border-gray-500/30">
+                            <i className="ri-question-line text-xs"></i>
+                            <span>N/A</span>
+                        </div>
+                    ) : (
+                        <>
+                            <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${getStatusColor(member.subscription?.status || 'expired')}`}>
+                                <i className={`${getStatusIcon(member.subscription?.status || 'expired')} text-xs`}></i>
+                                <span className="capitalize">{member.subscription?.status || 'expired'}</span>
+                            </div>
+                            {paymentStatus && (
+                                <i className={`${paymentStatus.icon} ${paymentStatus.color} text-xs`} title={`Payment ${paymentStatus.status}`}></i>
+                            )}
+                        </>
                     )}
                 </div>
             </td>
@@ -507,6 +516,73 @@ export default function MemberTableRow({
                                         Enroll Biometric
                                     </button>
                                 )}
+
+                                <div className="border-t border-gray-700 my-1"></div>
+
+                                {/* Resend Invite - Only for pending members */}
+                                {member.inviteStatus === 'pending' && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            // Trigger resend invite
+                                            const event = new CustomEvent('resendInvite', { detail: { memberId: member.id } });
+                                            window.dispatchEvent(event);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-mail-send-line text-blue-400"></i>
+                                        Resend Invite
+                                    </button>
+                                )}
+
+                                {/* Send Invite - Only for queried members */}
+                                {member.inviteStatus === 'queried' && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            // Trigger send invite for queried member
+                                            const event = new CustomEvent('sendInviteToQuery', { detail: { memberId: member.id } });
+                                            window.dispatchEvent(event);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-mail-send-line text-green-400"></i>
+                                        Send Invite
+                                    </button>
+                                )}
+
+                                {/* Edit Details - Only for pending and queried members */}
+                                {(member.inviteStatus === 'pending' || member.inviteStatus === 'queried') && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            // Trigger edit member
+                                            const event = new CustomEvent('editMember', { detail: { memberId: member.id } });
+                                            window.dispatchEvent(event);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-edit-line text-yellow-400"></i>
+                                        Edit Details
+                                    </button>
+                                )}
+
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        // Trigger delete member
+                                        const event = new CustomEvent('deleteMember', { detail: { memberId: member.id } });
+                                        window.dispatchEvent(event);
+                                        setIsDropdownOpen(false);
+                                    }}
+                                    className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-gray-700 hover:text-red-300 transition-colors duration-150 flex items-center gap-2"
+                                >
+                                    <i className="ri-delete-bin-line"></i>
+                                    {member.inviteStatus === 'pending' ? 'Delete Invite' : 'Remove Member'}
+                                </button>
 
                                 <div className="border-t border-gray-700 my-1"></div>
 

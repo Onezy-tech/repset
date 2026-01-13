@@ -649,18 +649,27 @@ export async function createMemberInvite(
           // 5. Use pre-calculated discount and final amount (calculated before transaction)
 
           // 6. Record payment directly within transaction
+          // Store metadata with discount information for audit trail
+          const paymentMetadata = {
+            ...(paymentDetails!.metadata || {}),
+            discountType: paymentDetails!.discount?.type,
+            discountAmount,
+            originalAmount: paymentDetails!.amount,
+            discountApplied: !!paymentDetails!.discount
+          };
+
           const payment = await tx.payment.create({
             data: {
               userId: user.id,
               gymId,
               gymSubscriptionId: gymSubscription.id,
               planScope: "GYM",
-              amount: paymentDetails!.amount,
-              originalAmount: paymentDetails!.amount,
-              discountAmount,
+              amount: finalAmount, // Store final amount after discount in amount field
+              originalAmount: paymentDetails!.amount, // Store original plan price
+              discountAmount, // Store calculated discount amount
               discountType: paymentDetails!.discount?.type,
               discountReason: paymentDetails!.discount?.reason,
-              finalAmount,
+              finalAmount, // Store final amount after discount
               paymentType: paymentDetails!.paymentType,
               isManual: true,
               recordedByAdminId: adminProfile.id, // Use adminProfile.id instead of ctx.user.id
@@ -670,7 +679,7 @@ export async function createMemberInvite(
               providerOrderId: `manual_${paymentDetails!.transactionId}`,
               currency: paymentDetails!.currency,
               createdAt: paymentDetails!.paymentDate,
-              metadata: paymentDetails!.metadata || {}
+              metadata: paymentMetadata
             }
           }).catch((error) => {
             process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Failed to record payment:", error);

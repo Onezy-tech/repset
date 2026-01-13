@@ -4,8 +4,11 @@ import InviteMemberModal from '@/components/admin/dashboard/modals/InviteMemberM
 import { api } from '@/trpc';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { BulkMessageModal } from '../../whatsapp';
+import DeleteMemberModal from './DeleteMemberModal';
+import EditMemberModal from './EditMemberModal';
 import MemberCard from './MemberCard';
 import {
   MemberCardSkeleton,
@@ -56,6 +59,7 @@ interface Member {
   inviteStatus: 'pending' | 'accepted' | 'expired' | 'direct' | 'queried';
   inviteDate?: string | Date;
   inviteAcceptedDate?: string | Date;
+  inviteId?: string; // For pending invites
 
   // Updated payment info
   paymentHistory?: PaymentSummary[];
@@ -141,12 +145,39 @@ export default function MembersDirectory({
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedMemberForPayment, setSelectedMemberForPayment] = useState<string | null>(null);
   const [showBulkMessageModal, setShowBulkMessageModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedMemberForEdit, setSelectedMemberForEdit] = useState<Member | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedMemberForDelete, setSelectedMemberForDelete] = useState<Member | null>(null);
   const [dataProcessingError, setDataProcessingError] = useState<string | null>(null);
   const params = useParams();
   const gymId = params?.gymId as string;
 
   // Error handling hooks
   const { handleFinancialError } = useFinancialDataErrorHandler();
+
+  // Query pending invites to get inviteIds
+  const { data: pendingInvitesData } = api.gym.memberInvites.getInvites.useQuery(
+    {
+      gymId,
+      status: 'PENDING',
+    },
+    {
+      enabled: !!gymId,
+      refetchOnWindowFocus: false,
+    }
+  );
+
+  // Resend invite mutation
+  const resendInviteMutation = api.gym.memberInvites.resendInvite.useMutation({
+    onSuccess: () => {
+      toast.success("Invitation resent successfully!");
+      refetchMembers();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to resend invitation");
+    },
+  });
 
   // Check WhatsApp connection status
   const { data: whatsappStatus } = api.admin.whatsapp.isReady.useQuery(
@@ -288,6 +319,7 @@ export default function MembersDirectory({
             inviteStatus,
             inviteDate,
             inviteAcceptedDate,
+            inviteId: apiMember.inviteId, // Add inviteId for pending invites
 
             // Updated payment info
             paymentHistory,
@@ -318,6 +350,7 @@ export default function MembersDirectory({
             originalPlanPrice: 0,
             hasDiscount: false,
             inviteStatus: 'direct' as const,
+            inviteId: undefined,
             paymentHistory: [],
           };
         }
@@ -506,6 +539,88 @@ export default function MembersDirectory({
 
   const handleCloseBulkMessageModal = () => {
     setShowBulkMessageModal(false);
+  };
+
+  // Event listeners for custom events from MemberTableRow
+  useEffect(() => {
+    const handleResendInvite = (event: any) => {
+      const { memberId } = event.detail;
+      const member = allMembers.find(m => m.id === memberId);
+
+      if (member && member.inviteStatus === 'pending') {
+        let inviteIdToUse = member.inviteId;
+
+        // If inviteId is missing, try to find it from pending invites by email
+        if (!inviteIdToUse && pendingInvitesData?.data) {
+          const matchingInvite = pendingInvitesData.data.find(
+            (inv: any) => inv.email === member.email
+          );
+          inviteIdToUse = matchingInvite?.id;
+        }
+
+        if (inviteIdToUse) {
+          resendInviteMutation.mutate({ inviteId: inviteIdToUse });
+        } else {
+          toast.error('Invite ID not found. Please refresh the page and try again.');
+        }
+      } else {
+        toast.error('Unable to resend invite. Please try again.');
+      }
+    };
+
+    const handleSendInviteToQuery = (event: any) => {
+      const { memberId } = event.detail;
+      const member = allMembers.find(m => m.id === memberId);
+      if (member && member.inviteStatus === 'queried') {
+        // Open the invite modal - the user will need to select a plan and send the invite
+        toast.info('Please select a plan and send the invitation to this member.');
+        setShowInviteModal(true);
+        // Note: The invite modal doesn't support pre-filling data yet
+        // This could be enhanced in the future to pre-fill name, email, and phone
+      }
+    };
+
+    const handleEditMember = (event: any) => {
+      const { memberId } = event.detail;
+      const member = allMembers.find(m => m.id === memberId);
+      if (member) {
+        setSelectedMemberForEdit(member);
+        setShowEditModal(true);
+      }
+    };
+
+    const handleDeleteMember = (event: any) => {
+      const { memberId } = event.detail;
+      const member = allMembers.find(m => m.id === memberId);
+      if (member) {
+        setSelectedMemberForDelete(member);
+        setShowDeleteModal(true);
+      }
+    };
+
+    window.addEventListener('resendInvite', handleResendInvite);
+    window.addEventListener('sendInviteToQuery', handleSendInviteToQuery);
+    window.addEventListener('editMember', handleEditMember);
+    window.addEventListener('deleteMember', handleDeleteMember);
+
+    return () => {
+      window.removeEventListener('resendInvite', handleResendInvite);
+      window.removeEventListener('sendInviteToQuery', handleSendInviteToQuery);
+      window.removeEventListener('editMember', handleEditMember);
+      window.removeEventListener('deleteMember', handleDeleteMember);
+    };
+  }, [allMembers, resendInviteMutation, pendingInvitesData]);
+
+  const handleEditSuccess = () => {
+    refetchMembers();
+    setShowEditModal(false);
+    setSelectedMemberForEdit(null);
+  };
+
+  const handleDeleteSuccess = () => {
+    refetchMembers();
+    setShowDeleteModal(false);
+    setSelectedMemberForDelete(null);
   };
 
   // Get selected members data for bulk message modal
@@ -997,6 +1112,28 @@ export default function MembersDirectory({
           gymId={gymId}
           selectedMembers={selectedMembersData}
         />
+
+        {/* Edit Member Modal */}
+        {selectedMemberForEdit && (
+          <EditMemberModal
+            isOpen={showEditModal}
+            onClose={() => setShowEditModal(false)}
+            onSuccess={handleEditSuccess}
+            member={selectedMemberForEdit}
+            gymId={gymId}
+          />
+        )}
+
+        {/* Delete Member Modal */}
+        {selectedMemberForDelete && (
+          <DeleteMemberModal
+            isOpen={showDeleteModal}
+            onClose={() => setShowDeleteModal(false)}
+            onSuccess={handleDeleteSuccess}
+            member={selectedMemberForDelete}
+            gymId={gymId}
+          />
+        )}
       </motion.div>
     </MemberErrorBoundary>
   );

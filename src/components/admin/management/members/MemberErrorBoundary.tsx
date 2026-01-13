@@ -109,13 +109,13 @@ export function useFinancialDataErrorHandler() {
     };
 
     const safeGetInviteStatus = (member: any): {
-        status: 'pending' | 'accepted' | 'expired' | 'direct';
+        status: 'pending' | 'accepted' | 'expired' | 'direct' | 'queried';
         date?: string | Date;
         acceptedDate?: string | Date;
     } => {
         try {
             const status = member?.inviteStatus;
-            if (['pending', 'accepted', 'expired', 'direct'].includes(status)) {
+            if (['pending', 'accepted', 'expired', 'direct', 'queried'].includes(status)) {
                 return {
                     status,
                     date: member?.inviteDate,

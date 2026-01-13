@@ -1,9 +1,9 @@
 import { AuthenticationError } from "@/lib/errors";
 import { getMembers } from "@/server/services/gym/member/getMembers";
 
+import { InviteStatus } from "@/lib/prisma/generated/client";
 import { protectedProcedure, router } from "@/server/trpc";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
-import {  InviteStatus  } from "@/lib/prisma/generated/client";
 import { z } from "zod";
 
 const getMembersInput = z.object({
@@ -363,6 +363,76 @@ export const gymMembersRouter = router({
         },
         {
           operationName: "getMemberStats",
+          userId: ctx.user?.id,
+        }
+      );
+    }),
+
+  // Update member details
+  updateMember: protectedProcedure
+    .input(z.object({
+      memberId: z.string(),
+      gymId: z.string(),
+      name: z.string().optional(),
+      email: z.string().email().optional(),
+      phone: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      return await withServiceErrorHandling(
+        async () => {
+          if (!ctx.user) {
+            throw new AuthenticationError("User not authenticated", {
+              context: { operation: "updateMember" },
+            });
+          }
+
+          // Get the member profile
+          const memberProfile = await ctx.prisma.memberProfile.findUnique({
+            where: { id: input.memberId },
+            include: {
+              user: true,
+            },
+          });
+
+          if (!memberProfile) {
+            throw new Error("Member not found");
+          }
+
+          // Check if email is being changed and if it already exists
+          if (input.email && input.email !== memberProfile.user.email) {
+            const existingUser = await ctx.prisma.user.findUnique({
+              where: { email: input.email },
+            });
+
+            if (existingUser && existingUser.id !== memberProfile.user.id) {
+              throw new Error("A user with this email already exists");
+            }
+          }
+
+          // Update user details
+          const updateData: any = {};
+          if (input.name) updateData.name = input.name;
+          if (input.email) updateData.email = input.email;
+          if (input.phone) updateData.phone = input.phone;
+
+          const updatedUser = await ctx.prisma.user.update({
+            where: { id: memberProfile.user.id },
+            data: updateData,
+          });
+
+          return {
+            success: true,
+            message: "Member details updated successfully",
+            data: {
+              id: memberProfile.id,
+              name: updatedUser.name,
+              email: updatedUser.email,
+              phone: updatedUser.phone,
+            },
+          };
+        },
+        {
+          operationName: "updateMember",
           userId: ctx.user?.id,
         }
       );

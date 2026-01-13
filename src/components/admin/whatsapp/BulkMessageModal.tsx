@@ -9,22 +9,19 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
+import { WhatsAppQueueManager } from "@/lib/whatsapp-queue";
 import { api } from "@/trpc";
 import {
     AlertCircle,
-    CheckCircle,
-    Loader2,
     MessageCircle,
     Phone,
     PhoneOff,
     Send,
     User,
     Users,
-    WifiOff,
-    XCircle
+    WifiOff
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -48,21 +45,6 @@ interface ValidationErrors {
     message?: string;
 }
 
-interface BulkMessageResult {
-    memberId?: string;
-    memberName?: string;
-    phone?: string;
-    success: boolean;
-    error?: string;
-}
-
-interface SendingProgress {
-    isActive: boolean;
-    current: number;
-    total: number;
-    currentMember?: string;
-}
-
 export default function BulkMessageModal({
     isOpen,
     onClose,
@@ -73,14 +55,6 @@ export default function BulkMessageModal({
         message: "",
     });
     const [errors, setErrors] = useState<ValidationErrors>({});
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [sendingProgress, setSendingProgress] = useState<SendingProgress>({
-        isActive: false,
-        current: 0,
-        total: 0,
-    });
-    const [results, setResults] = useState<BulkMessageResult[]>([]);
-    const [showResults, setShowResults] = useState(false);
 
     // API queries and mutations
     const { data: connectionStatus, refetch: refetchConnection } = api.admin.whatsapp.isReady.useQuery(
@@ -88,17 +62,13 @@ export default function BulkMessageModal({
         { enabled: isOpen }
     );
 
-    const sendBulkMessageMutation = api.admin.whatsapp.sendBulkMessage.useMutation();
+    const sendQueuedMessageMutation = api.admin.whatsapp.sendQueuedMessage.useMutation();
 
     // Reset form when modal opens/closes
     useEffect(() => {
         if (isOpen) {
             setFormData({ message: "" });
             setErrors({});
-            setIsSubmitting(false);
-            setSendingProgress({ isActive: false, current: 0, total: 0 });
-            setResults([]);
-            setShowResults(false);
             refetchConnection();
         }
     }, [isOpen, refetchConnection]);
@@ -131,43 +101,43 @@ export default function BulkMessageModal({
             return;
         }
 
-        setIsSubmitting(true);
-        setSendingProgress({
-            isActive: true,
-            current: 0,
-            total: selectedMembers.length,
-        });
+        // Filter members with phone numbers
+        const membersToSend = selectedMembers.filter(member => member.phone);
+
+        if (membersToSend.length === 0) {
+            toast.error("No members with phone numbers selected");
+            return;
+        }
 
         try {
-            const memberIds = selectedMembers.map(member => member.id);
+            // Create queue
+            const queueManager = WhatsAppQueueManager.getInstance();
+            queueManager.createQueue(gymId, selectedMembers, formData.message.trim());
 
-            const result = await sendBulkMessageMutation.mutateAsync({
-                gymId,
-                memberIds,
-                message: formData.message.trim(),
+            // Start processing in background
+            queueManager.startProcessing(async (gymId: string, memberId: string, message: string) => {
+                try {
+                    const result = await sendQueuedMessageMutation.mutateAsync({
+                        gymId,
+                        memberId,
+                        message,
+                    });
+                    return result;
+                } catch (error: any) {
+                    return {
+                        success: false,
+                        data: { error: error.message || "Failed to send message" }
+                    };
+                }
             });
 
-            if (result.success && result.data) {
-                const { totalSent, totalFailed, results: bulkResults } = result.data;
+            toast.success(`Started sending messages to ${membersToSend.length} members. You can close this modal.`);
 
-                setResults(bulkResults || []);
-                setShowResults(true);
-
-                if (totalSent > 0) {
-                    toast.success(`Successfully sent ${totalSent} of ${totalSent + totalFailed} messages`);
-                } else {
-                    toast.error(`Failed to send any messages (${totalFailed} failures)`);
-                }
-            } else {
-                toast.error(result.message || "Failed to send bulk messages");
-            }
+            // Close modal immediately - queue continues in background
+            onClose();
         } catch (error: any) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error sending bulk messages:", error);
-            const errorMessage = error.message || "Failed to send bulk messages. Please try again.";
-            toast.error(errorMessage);
-        } finally {
-            setIsSubmitting(false);
-            setSendingProgress({ isActive: false, current: 0, total: 0 });
+            process.env.NODE_ENV === "development" && console.error("Error starting message queue:", error);
+            toast.error("Failed to start message queue");
         }
     };
 
@@ -181,20 +151,11 @@ export default function BulkMessageModal({
     };
 
     const handleClose = () => {
-        if (!isSubmitting) {
-            onClose();
-        }
-    };
-
-    const handleStartOver = () => {
-        setShowResults(false);
-        setResults([]);
-        setFormData({ message: "" });
-        setErrors({});
+        onClose();
     };
 
     const isWhatsAppReady = connectionStatus?.success && connectionStatus.data.isReady;
-    const canSendMessage = isWhatsAppReady && selectedMembers.length > 0 && !isSubmitting;
+    const canSendMessage = isWhatsAppReady && selectedMembers.length > 0;
     const membersWithPhone = selectedMembers.filter(member => member.phone);
     const membersWithoutPhone = selectedMembers.filter(member => !member.phone);
 
@@ -291,125 +252,11 @@ export default function BulkMessageModal({
         );
     };
 
-    const renderSendingProgress = () => {
-        if (!sendingProgress.isActive) return null;
-
-        const progressPercentage = sendingProgress.total > 0
-            ? (sendingProgress.current / sendingProgress.total) * 100
-            : 0;
-
-        return (
-            <div className="mb-4 p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                <div className="flex items-center gap-3 mb-3">
-                    <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
-                    <div>
-                        <p className="text-blue-400 text-sm font-medium">Sending Messages...</p>
-                        <p className="text-blue-300/80 text-xs">
-                            {sendingProgress.current} of {sendingProgress.total} messages sent
-                        </p>
-                    </div>
-                </div>
-                <Progress value={progressPercentage} className="h-2" />
-                {sendingProgress.currentMember && (
-                    <p className="text-blue-300/80 text-xs mt-2">
-                        Sending to: {sendingProgress.currentMember}
-                    </p>
-                )}
-            </div>
-        );
-    };
-
-    const renderResults = () => {
-        if (!showResults || results.length === 0) return null;
-
-        const successCount = results.filter(r => r.success).length;
-        const failureCount = results.filter(r => !r.success).length;
-
-        return (
-            <div className="space-y-4">
-                {/* Results Summary */}
-                <div className="p-4 rounded-lg bg-gray-800/50 border border-gray-600">
-                    <h3 className="text-white font-medium text-sm mb-3 flex items-center gap-2">
-                        <MessageCircle className="w-4 h-4" />
-                        Bulk Message Results
-                    </h3>
-                    <div className="grid grid-cols-2 gap-4 text-xs">
-                        <div className="flex items-center gap-2">
-                            <CheckCircle className="w-4 h-4 text-green-400" />
-                            <span className="text-green-400">{successCount} Successful</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <XCircle className="w-4 h-4 text-red-400" />
-                            <span className="text-red-400">{failureCount} Failed</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Detailed Results */}
-                <div className="max-h-64 overflow-y-auto">
-                    <ScrollArea className="h-full">
-                        <div className="space-y-2">
-                            {results.map((result, index) => (
-                                <div
-                                    key={`${result.memberId}-${index}`}
-                                    className={`flex items-center gap-3 p-3 rounded-lg border ${result.success
-                                        ? "bg-green-500/10 border-green-500/20"
-                                        : "bg-red-500/10 border-red-500/20"
-                                        }`}
-                                >
-                                    {result.success ? (
-                                        <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
-                                    ) : (
-                                        <XCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
-                                    )}
-                                    <div className="flex-1 min-w-0">
-                                        <p className={`text-sm font-medium ${result.success ? "text-green-400" : "text-red-400"
-                                            }`}>
-                                            {result.memberName || "Unknown Member"}
-                                        </p>
-                                        {result.phone && (
-                                            <p className="text-xs text-gray-400">{result.phone}</p>
-                                        )}
-                                        {result.error && (
-                                            <p className="text-xs text-red-300/80 mt-1">{result.error}</p>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </ScrollArea>
-                </div>
-
-                {/* Results Actions */}
-                <div className="flex gap-3">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleStartOver}
-                        className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-800"
-                    >
-                        Send Another Message
-                    </Button>
-                    <Button
-                        type="button"
-                        onClick={handleClose}
-                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-                    >
-                        Done
-                    </Button>
-                </div>
-            </div>
-        );
-    };
-
     const renderMessageForm = () => {
-        if (showResults) return null;
-
         return (
             <form onSubmit={handleSubmit} className="space-y-4">
                 {renderConnectionWarning()}
                 {renderMembersSummary()}
-                {renderSendingProgress()}
 
                 <div className="space-y-2">
                     <Label htmlFor="message" className="text-gray-200 text-sm font-medium">
@@ -424,7 +271,6 @@ export default function BulkMessageModal({
                         maxLength={1000}
                         className={`bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500 focus:ring-blue-500/20 resize-none ${errors.message ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : ""
                             }`}
-                        disabled={isSubmitting}
                     />
                     <div className="flex justify-between items-center">
                         {errors.message && (
@@ -449,7 +295,6 @@ export default function BulkMessageModal({
                         variant="outline"
                         onClick={handleClose}
                         className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-800"
-                        disabled={isSubmitting}
                     >
                         Cancel
                     </Button>
@@ -458,17 +303,8 @@ export default function BulkMessageModal({
                         disabled={!canSendMessage || !formData.message.trim() || membersWithPhone.length === 0}
                         className="flex-1 bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {isSubmitting ? (
-                            <>
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                Sending...
-                            </>
-                        ) : (
-                            <>
-                                <Send className="w-4 h-4 mr-2" />
-                                Send to {membersWithPhone.length} Member{membersWithPhone.length !== 1 ? 's' : ''}
-                            </>
-                        )}
+                        <Send className="w-4 h-4 mr-2" />
+                        Send to {membersWithPhone.length} Member{membersWithPhone.length !== 1 ? 's' : ''}
                     </Button>
                 </div>
             </form>
@@ -481,17 +317,14 @@ export default function BulkMessageModal({
                 <DialogHeader>
                     <DialogTitle className="text-white flex items-center gap-2">
                         <MessageCircle className="w-5 h-5 text-blue-500" />
-                        {showResults ? "Bulk Message Results" : "Send Bulk WhatsApp Message"}
+                        Send Bulk WhatsApp Message
                     </DialogTitle>
                     <DialogDescription className="text-gray-400">
-                        {showResults
-                            ? "Review the results of your bulk message operation"
-                            : "Send a WhatsApp message to multiple gym members at once"
-                        }
+                        Send a WhatsApp message to multiple gym members at once
                     </DialogDescription>
                 </DialogHeader>
 
-                {showResults ? renderResults() : renderMessageForm()}
+                {renderMessageForm()}
             </DialogContent>
         </Dialog>
     );

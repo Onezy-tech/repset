@@ -9,7 +9,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { api } from "@/trpc";
-import { CheckCircle, Loader2, MessageCircle, QrCode, RefreshCw, Smartphone, Wifi, WifiOff } from "lucide-react";
+import { CheckCircle, Loader2, MessageCircle, QrCode, RefreshCw, Smartphone, Wifi } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -122,26 +122,30 @@ export default function WhatsAppSetupModal({
                             step: 'connected',
                             clientName: name,
                             qrCode: undefined,
+                            isLoading: false,
                         }));
-                    } else if (qr && qr !== lastQrCodeRef.current) {
-                        // Only update QR code if it's different to prevent unnecessary re-renders
-                        lastQrCodeRef.current = qr;
-                        setSetupState(prev => ({
-                            ...prev,
-                            qrCode: qr,
-                        }));
+                        toast.success(`WhatsApp connected as ${name}!`);
+                    } else if (qr) {
+                        // Update QR code if it's different OR if we don't have one yet
+                        if (qr !== lastQrCodeRef.current) {
+                            lastQrCodeRef.current = qr;
+                            setSetupState(prev => ({
+                                ...prev,
+                                qrCode: qr,
+                            }));
+                        }
                     }
                 }
             } catch (error) {
-                process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error polling connection status:', error);
+                process.env.NODE_ENV === "development" && console.error('Error polling connection status:', error);
             }
         };
 
         // Initial poll
         pollConnection();
 
-        // Set up interval for subsequent polls (every 8 seconds to reduce load)
-        connectionIntervalRef.current = setInterval(pollConnection, 8000);
+        // Set up interval for subsequent polls (every 5 seconds for better responsiveness)
+        connectionIntervalRef.current = setInterval(pollConnection, 5000);
     };
 
     const initializeSetupState = async () => {
@@ -189,7 +193,7 @@ export default function WhatsAppSetupModal({
                 }
             }
         } catch (error) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error initializing setup state:', error);
+            process.env.NODE_ENV === "development" && console.error('Error initializing setup state:', error);
             setSetupState({
                 step: 'credentials',
                 isLoading: false,
@@ -210,16 +214,45 @@ export default function WhatsAppSetupModal({
             if (result.success) {
                 toast.success("WhatsApp credentials generated successfully!");
                 await refetchCredentials();
+
+                // Wait a moment for the WhatsApp service to initialize the client
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Fetch connection status to get QR code with retry logic
+                let qr: string | undefined;
+                let attempts = 0;
+                const maxAttempts = 5;
+
+                while (!qr && attempts < maxAttempts) {
+                    const connectionResult = await refetchConnection();
+                    qr = connectionResult.data?.success ? connectionResult.data.data.qr : undefined;
+
+                    if (!qr && attempts < maxAttempts - 1) {
+                        // Wait 2 seconds before retrying
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                    }
+                    attempts++;
+                }
+
+                if (qr) {
+                    lastQrCodeRef.current = qr;
+                }
+
                 setSetupState({
                     step: 'connection',
-                    isLoading: false,
+                    isLoading: true, // Start polling
                     isInitializing: false,
+                    qrCode: qr,
                 });
+
+                if (!qr) {
+                    toast.info('QR code is being generated, please wait...');
+                }
             } else {
                 throw new Error("Failed to generate credentials");
             }
         } catch (error: any) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error generating credentials:', error);
+            process.env.NODE_ENV === "development" && console.error('Error generating credentials:', error);
             const errorMessage = error.message || "Failed to generate WhatsApp credentials";
             setSetupState(prev => ({
                 ...prev,
@@ -236,13 +269,28 @@ export default function WhatsAppSetupModal({
         try {
             await disconnectMutation.mutateAsync({ gymId });
             toast.success("WhatsApp disconnected successfully");
+
+            // Clear refs
+            lastQrCodeRef.current = undefined;
+            clearConnectionPolling();
+
+            // Fetch fresh connection status to get new QR code
+            const result = await refetchConnection();
+            const qr = result.data?.success ? result.data.data.qr : undefined;
+
+            if (qr) {
+                lastQrCodeRef.current = qr;
+            }
+
+            // Stay in connection step with new QR code for reconnection
             setSetupState({
                 step: 'connection',
-                isLoading: false,
+                isLoading: true, // Start polling for new connection
                 isInitializing: false,
+                qrCode: qr,
             });
         } catch (error: any) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error disconnecting WhatsApp:', error);
+            process.env.NODE_ENV === "development" && console.error('Error disconnecting WhatsApp:', error);
             toast.error(error.message || "Failed to disconnect WhatsApp");
             setSetupState(prev => ({ ...prev, isLoading: false }));
         }
@@ -255,18 +303,38 @@ export default function WhatsAppSetupModal({
         try {
             const result = await refetchConnection();
             if (result.data?.success) {
-                const { qr } = result.data.data;
-                if (qr) {
+                const { ready, name, qr } = result.data.data;
+
+                // Check if connected
+                if (ready && name) {
+                    clearConnectionPolling();
+                    setSetupState(prev => ({
+                        ...prev,
+                        step: 'connected',
+                        clientName: name,
+                        qrCode: undefined,
+                        isLoading: false,
+                    }));
+                    toast.success(`WhatsApp connected as ${name}!`);
+                } else if (qr) {
+                    // Update with new QR code and restart polling
                     lastQrCodeRef.current = qr;
                     setSetupState(prev => ({
                         ...prev,
                         qrCode: qr,
-                        isLoading: false,
+                        isLoading: true, // Keep loading to trigger polling
                     }));
+                    toast.success('QR code refreshed');
+                } else {
+                    setSetupState(prev => ({ ...prev, isLoading: false }));
+                    toast.info('No QR code available, please try again');
                 }
+            } else {
+                setSetupState(prev => ({ ...prev, isLoading: false }));
+                toast.error('Failed to refresh QR code');
             }
         } catch (error) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error refreshing QR code:', error);
+            process.env.NODE_ENV === "development" && console.error('Error refreshing QR code:', error);
             toast.error('Failed to refresh QR code');
             setSetupState(prev => ({ ...prev, isLoading: false }));
         }
@@ -291,22 +359,29 @@ export default function WhatsAppSetupModal({
                     }));
                     toast.success(`WhatsApp connected as ${name}!`);
                 } else {
-                    // Update QR code if available
+                    // Update QR code if available and restart polling
                     if (qr && qr !== lastQrCodeRef.current) {
                         lastQrCodeRef.current = qr;
                         setSetupState(prev => ({
                             ...prev,
                             qrCode: qr,
-                            isLoading: false,
+                            isLoading: true, // Keep loading to trigger polling
                         }));
+                        toast.info('Still waiting for WhatsApp connection...');
                     } else {
-                        setSetupState(prev => ({ ...prev, isLoading: false }));
+                        setSetupState(prev => ({
+                            ...prev,
+                            isLoading: true, // Keep loading to continue polling
+                        }));
+                        toast.info('Still waiting for WhatsApp connection...');
                     }
-                    toast.info('Still waiting for WhatsApp connection...');
                 }
+            } else {
+                setSetupState(prev => ({ ...prev, isLoading: false }));
+                toast.error('Failed to check connection status');
             }
         } catch (error) {
-            process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error checking connection:', error);
+            process.env.NODE_ENV === "development" && console.error('Error checking connection:', error);
             toast.error('Failed to check connection status');
             setSetupState(prev => ({ ...prev, isLoading: false }));
         }
@@ -460,18 +535,6 @@ export default function WhatsAppSetupModal({
                     className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
                 >
                     Go to Members
-                </Button>
-                <Button
-                    onClick={handleDisconnect}
-                    variant="outline"
-                    disabled={setupState.isLoading}
-                    className="border-red-500/20 text-red-400 hover:bg-red-500/10"
-                >
-                    {setupState.isLoading ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                        <WifiOff className="w-4 h-4" />
-                    )}
                 </Button>
             </div>
         </div>
