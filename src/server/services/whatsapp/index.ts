@@ -16,6 +16,20 @@ export { WhatsAppApiClient } from './whatsappApiClient';
 export { WhatsAppService } from './whatsappService';
 export { WhatsAppServiceFactory } from './whatsappServiceFactory';
 
+// Encryption Service
+export { decryptCredential, encryptCredential, generateEncryptionKey } from './credentialEncryption';
+export type { EncryptedCredential } from './credentialEncryption';
+
+// Credential Validation Service
+export {
+    REQUIRED_PERMISSIONS, validateAllCredentials, validatePhoneId,
+    validateSystemUserToken, validateTokenPermissions, validateWABAId
+} from './credentialValidation';
+export type {
+    CredentialValidationResult,
+    PermissionValidationResult
+} from './credentialValidation';
+
 // Re-export commonly used types for convenience
 export type {
     BulkMessageResults,
@@ -31,4 +45,3 @@ export type {
     PhoneNumberFormatResult,
     ValidPhoneNumber
 } from './phoneNumberService';
-

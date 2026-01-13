@@ -28,6 +28,7 @@ async function loadCronModule() {
 import { runCleanupMaintenanceCron } from './cleanupMaintenanceCron';
 import { runGymStatusSyncCron } from './gymStatusSyncCron';
 import { runInviteExpirationCron } from './inviteExpirationCron';
+import { checkMembershipExpiry } from './membershipExpiryNotifications';
 import { runDailyMonitoringSummary, runMonitoringCron, runWeeklyMonitoringHealthCheck } from './monitoringCron';
 import { runPaymentReminderCron } from './paymentReminderCron';
 import { runPlanChangeCron } from './planChangeCron';
@@ -74,7 +75,7 @@ function getJobSchedules(config: typeof cronConfig) {
 interface CronJobConfig {
     name: string;
     schedule: string;
-    handler: () => Promise<void>;
+    handler: () => Promise<void | any>;
     enabled: boolean;
     description: string;
 }
@@ -163,6 +164,13 @@ class CronScheduler {
                 handler: runInviteExpirationCron,
                 enabled: true,
                 description: 'Process invite expirations and send reminders'
+            },
+            {
+                name: 'membershipExpiry',
+                schedule: '0 * * * *', // Every hour
+                handler: checkMembershipExpiry,
+                enabled: true,
+                description: 'Check for memberships expiring in 72 hours and send WhatsApp notifications'
             },
             {
                 name: 'gymStatusSync',
@@ -384,12 +392,13 @@ class CronScheduler {
         logger.info(`🔄 Manually triggering job: ${jobName}`);
 
         // Map job names to their handlers
-        const jobHandlers: Record<string, () => Promise<void>> = {
+        const jobHandlers: Record<string, () => Promise<void | any>> = {
             trialExpiry: runTrialExpiryCron,
             subscriptionExpiry: runSubscriptionExpiryCron,
             paymentReminder: runPaymentReminderCron,
             planChange: runPlanChangeCron,
             inviteExpiration: runInviteExpirationCron,
+            membershipExpiry: checkMembershipExpiry,
             gymStatusSync: runGymStatusSyncCron,
             subscriptionGymSync: runSubscriptionGymSyncCron,
             cleanupMaintenance: runCleanupMaintenanceCron,
@@ -429,6 +438,7 @@ class CronScheduler {
             { name: 'paymentReminder', schedule: '0 8 * * *', description: 'Daily at 8:00 AM - Payment reminders' },
             { name: 'planChange', schedule: '0 11 * * *', description: 'Daily at 11:00 AM - Apply plan changes' },
             { name: 'inviteExpiration', schedule: '0 2 * * *', description: 'Daily at 2:00 AM - Invite expiration' },
+            { name: 'membershipExpiry', schedule: '0 * * * *', description: 'Every hour - Membership expiry notifications' },
             { name: 'gymStatusSync', schedule: '0 */2 * * *', description: 'Every 2 hours - Gym status sync' },
             { name: 'subscriptionGymSync', schedule: '15 */4 * * *', description: 'Every 4 hours - Subscription sync' },
             { name: 'cleanupMaintenance', schedule: '0 3 * * 0', description: 'Weekly Sun 3:00 AM - Cleanup' },

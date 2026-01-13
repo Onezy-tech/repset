@@ -370,6 +370,8 @@ export type GymWhereInput = {
   supportTickets?: Prisma.SupportTicketListRelationFilter
   userRoles?: Prisma.UserRoleListRelationFilter
   admins?: Prisma.AdminProfileListRelationFilter
+  eventTriggers?: Prisma.EventTriggerListRelationFilter
+  whatsappMessages?: Prisma.WhatsAppMessageListRelationFilter
 }
 
 export type GymOrderByWithRelationInput = {
@@ -417,6 +419,8 @@ export type GymOrderByWithRelationInput = {
   supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
   userRoles?: Prisma.UserRoleOrderByRelationAggregateInput
   admins?: Prisma.AdminProfileOrderByRelationAggregateInput
+  eventTriggers?: Prisma.EventTriggerOrderByRelationAggregateInput
+  whatsappMessages?: Prisma.WhatsAppMessageOrderByRelationAggregateInput
 }
 
 export type GymWhereUniqueInput = Prisma.AtLeast<{
@@ -467,6 +471,8 @@ export type GymWhereUniqueInput = Prisma.AtLeast<{
   supportTickets?: Prisma.SupportTicketListRelationFilter
   userRoles?: Prisma.UserRoleListRelationFilter
   admins?: Prisma.AdminProfileListRelationFilter
+  eventTriggers?: Prisma.EventTriggerListRelationFilter
+  whatsappMessages?: Prisma.WhatsAppMessageListRelationFilter
 }, "id" | "slug">
 
 export type GymOrderByWithAggregationInput = {
@@ -571,6 +577,8 @@ export type GymCreateInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateInput = {
@@ -617,6 +625,8 @@ export type GymUncheckedCreateInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymUpdateInput = {
@@ -663,6 +673,8 @@ export type GymUpdateInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateInput = {
@@ -709,6 +721,8 @@ export type GymUncheckedUpdateInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateManyInput = {
@@ -1262,6 +1276,34 @@ export type GymUpdateOneWithoutMigrationRequestsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GymUpdateToOneWithWhereWithoutMigrationRequestsInput, Prisma.GymUpdateWithoutMigrationRequestsInput>, Prisma.GymUncheckedUpdateWithoutMigrationRequestsInput>
 }
 
+export type GymCreateNestedOneWithoutEventTriggersInput = {
+  create?: Prisma.XOR<Prisma.GymCreateWithoutEventTriggersInput, Prisma.GymUncheckedCreateWithoutEventTriggersInput>
+  connectOrCreate?: Prisma.GymCreateOrConnectWithoutEventTriggersInput
+  connect?: Prisma.GymWhereUniqueInput
+}
+
+export type GymUpdateOneRequiredWithoutEventTriggersNestedInput = {
+  create?: Prisma.XOR<Prisma.GymCreateWithoutEventTriggersInput, Prisma.GymUncheckedCreateWithoutEventTriggersInput>
+  connectOrCreate?: Prisma.GymCreateOrConnectWithoutEventTriggersInput
+  upsert?: Prisma.GymUpsertWithoutEventTriggersInput
+  connect?: Prisma.GymWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GymUpdateToOneWithWhereWithoutEventTriggersInput, Prisma.GymUpdateWithoutEventTriggersInput>, Prisma.GymUncheckedUpdateWithoutEventTriggersInput>
+}
+
+export type GymCreateNestedOneWithoutWhatsappMessagesInput = {
+  create?: Prisma.XOR<Prisma.GymCreateWithoutWhatsappMessagesInput, Prisma.GymUncheckedCreateWithoutWhatsappMessagesInput>
+  connectOrCreate?: Prisma.GymCreateOrConnectWithoutWhatsappMessagesInput
+  connect?: Prisma.GymWhereUniqueInput
+}
+
+export type GymUpdateOneRequiredWithoutWhatsappMessagesNestedInput = {
+  create?: Prisma.XOR<Prisma.GymCreateWithoutWhatsappMessagesInput, Prisma.GymUncheckedCreateWithoutWhatsappMessagesInput>
+  connectOrCreate?: Prisma.GymCreateOrConnectWithoutWhatsappMessagesInput
+  upsert?: Prisma.GymUpsertWithoutWhatsappMessagesInput
+  connect?: Prisma.GymWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GymUpdateToOneWithWhereWithoutWhatsappMessagesInput, Prisma.GymUpdateWithoutWhatsappMessagesInput>, Prisma.GymUncheckedUpdateWithoutWhatsappMessagesInput>
+}
+
 export type GymCreateWithoutUserRolesInput = {
   id?: string
   slug: string
@@ -1305,6 +1347,8 @@ export type GymCreateWithoutUserRolesInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutUserRolesInput = {
@@ -1350,6 +1394,8 @@ export type GymUncheckedCreateWithoutUserRolesInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutUserRolesInput = {
@@ -1411,6 +1457,8 @@ export type GymUpdateWithoutUserRolesInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutUserRolesInput = {
@@ -1456,6 +1504,8 @@ export type GymUncheckedUpdateWithoutUserRolesInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutCreatorInput = {
@@ -1501,6 +1551,8 @@ export type GymCreateWithoutCreatorInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutCreatorInput = {
@@ -1546,6 +1598,8 @@ export type GymUncheckedCreateWithoutCreatorInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutCreatorInput = {
@@ -1601,6 +1655,8 @@ export type GymCreateWithoutAdminsInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutAdminsInput = {
@@ -1646,6 +1702,8 @@ export type GymUncheckedCreateWithoutAdminsInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutAdminsInput = {
@@ -1756,6 +1814,8 @@ export type GymCreateWithoutStaffAttendanceInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutStaffAttendanceInput = {
@@ -1801,6 +1861,8 @@ export type GymUncheckedCreateWithoutStaffAttendanceInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutStaffAttendanceInput = {
@@ -1862,6 +1924,8 @@ export type GymUpdateWithoutStaffAttendanceInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffAttendanceInput = {
@@ -1907,6 +1971,8 @@ export type GymUncheckedUpdateWithoutStaffAttendanceInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutStaffPayrollInput = {
@@ -1952,6 +2018,8 @@ export type GymCreateWithoutStaffPayrollInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutStaffPayrollInput = {
@@ -1997,6 +2065,8 @@ export type GymUncheckedCreateWithoutStaffPayrollInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutStaffPayrollInput = {
@@ -2058,6 +2128,8 @@ export type GymUpdateWithoutStaffPayrollInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffPayrollInput = {
@@ -2103,6 +2175,8 @@ export type GymUncheckedUpdateWithoutStaffPayrollInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutStaffPaymentRecordInput = {
@@ -2148,6 +2222,8 @@ export type GymCreateWithoutStaffPaymentRecordInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutStaffPaymentRecordInput = {
@@ -2193,6 +2269,8 @@ export type GymUncheckedCreateWithoutStaffPaymentRecordInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutStaffPaymentRecordInput = {
@@ -2254,6 +2332,8 @@ export type GymUpdateWithoutStaffPaymentRecordInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffPaymentRecordInput = {
@@ -2299,6 +2379,8 @@ export type GymUncheckedUpdateWithoutStaffPaymentRecordInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutStaffRoleDefinitionsInput = {
@@ -2344,6 +2426,8 @@ export type GymCreateWithoutStaffRoleDefinitionsInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutStaffRoleDefinitionsInput = {
@@ -2389,6 +2473,8 @@ export type GymUncheckedCreateWithoutStaffRoleDefinitionsInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutStaffRoleDefinitionsInput = {
@@ -2450,6 +2536,8 @@ export type GymUpdateWithoutStaffRoleDefinitionsInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffRoleDefinitionsInput = {
@@ -2495,6 +2583,8 @@ export type GymUncheckedUpdateWithoutStaffRoleDefinitionsInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutNotificationInput = {
@@ -2540,6 +2630,8 @@ export type GymCreateWithoutNotificationInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutNotificationInput = {
@@ -2585,6 +2677,8 @@ export type GymUncheckedCreateWithoutNotificationInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutNotificationInput = {
@@ -2646,6 +2740,8 @@ export type GymUpdateWithoutNotificationInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutNotificationInput = {
@@ -2691,6 +2787,8 @@ export type GymUncheckedUpdateWithoutNotificationInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutImagesInput = {
@@ -2736,6 +2834,8 @@ export type GymCreateWithoutImagesInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutImagesInput = {
@@ -2781,6 +2881,8 @@ export type GymUncheckedCreateWithoutImagesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutImagesInput = {
@@ -2842,6 +2944,8 @@ export type GymUpdateWithoutImagesInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutImagesInput = {
@@ -2887,6 +2991,8 @@ export type GymUncheckedUpdateWithoutImagesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutQrCodesInput = {
@@ -2932,6 +3038,8 @@ export type GymCreateWithoutQrCodesInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutQrCodesInput = {
@@ -2977,6 +3085,8 @@ export type GymUncheckedCreateWithoutQrCodesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutQrCodesInput = {
@@ -3038,6 +3148,8 @@ export type GymUpdateWithoutQrCodesInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutQrCodesInput = {
@@ -3083,6 +3195,8 @@ export type GymUncheckedUpdateWithoutQrCodesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutGymPlanInput = {
@@ -3128,6 +3242,8 @@ export type GymCreateWithoutGymPlanInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutGymPlanInput = {
@@ -3173,6 +3289,8 @@ export type GymUncheckedCreateWithoutGymPlanInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutGymPlanInput = {
@@ -3234,6 +3352,8 @@ export type GymUpdateWithoutGymPlanInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutGymPlanInput = {
@@ -3279,6 +3399,8 @@ export type GymUncheckedUpdateWithoutGymPlanInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutPaymentInput = {
@@ -3324,6 +3446,8 @@ export type GymCreateWithoutPaymentInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutPaymentInput = {
@@ -3369,6 +3493,8 @@ export type GymUncheckedCreateWithoutPaymentInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutPaymentInput = {
@@ -3430,6 +3556,8 @@ export type GymUpdateWithoutPaymentInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutPaymentInput = {
@@ -3475,6 +3603,8 @@ export type GymUncheckedUpdateWithoutPaymentInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutInvoicesInput = {
@@ -3520,6 +3650,8 @@ export type GymCreateWithoutInvoicesInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutInvoicesInput = {
@@ -3565,6 +3697,8 @@ export type GymUncheckedCreateWithoutInvoicesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutInvoicesInput = {
@@ -3626,6 +3760,8 @@ export type GymUpdateWithoutInvoicesInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutInvoicesInput = {
@@ -3671,6 +3807,8 @@ export type GymUncheckedUpdateWithoutInvoicesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutMemberInviteInput = {
@@ -3716,6 +3854,8 @@ export type GymCreateWithoutMemberInviteInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutMemberInviteInput = {
@@ -3761,6 +3901,8 @@ export type GymUncheckedCreateWithoutMemberInviteInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutMemberInviteInput = {
@@ -3822,6 +3964,8 @@ export type GymUpdateWithoutMemberInviteInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutMemberInviteInput = {
@@ -3867,6 +4011,8 @@ export type GymUncheckedUpdateWithoutMemberInviteInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutStaffInviteInput = {
@@ -3912,6 +4058,8 @@ export type GymCreateWithoutStaffInviteInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutStaffInviteInput = {
@@ -3957,6 +4105,8 @@ export type GymUncheckedCreateWithoutStaffInviteInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutStaffInviteInput = {
@@ -4018,6 +4168,8 @@ export type GymUpdateWithoutStaffInviteInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutStaffInviteInput = {
@@ -4063,6 +4215,8 @@ export type GymUncheckedUpdateWithoutStaffInviteInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutSecurityAuditLogInput = {
@@ -4108,6 +4262,8 @@ export type GymCreateWithoutSecurityAuditLogInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutSecurityAuditLogInput = {
@@ -4153,6 +4309,8 @@ export type GymUncheckedCreateWithoutSecurityAuditLogInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutSecurityAuditLogInput = {
@@ -4214,6 +4372,8 @@ export type GymUpdateWithoutSecurityAuditLogInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutSecurityAuditLogInput = {
@@ -4259,6 +4419,8 @@ export type GymUncheckedUpdateWithoutSecurityAuditLogInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutPaymentMethodConfigInput = {
@@ -4304,6 +4466,8 @@ export type GymCreateWithoutPaymentMethodConfigInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutPaymentMethodConfigInput = {
@@ -4349,6 +4513,8 @@ export type GymUncheckedCreateWithoutPaymentMethodConfigInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutPaymentMethodConfigInput = {
@@ -4410,6 +4576,8 @@ export type GymUpdateWithoutPaymentMethodConfigInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutPaymentMethodConfigInput = {
@@ -4455,6 +4623,8 @@ export type GymUncheckedUpdateWithoutPaymentMethodConfigInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutSupportTicketsInput = {
@@ -4500,6 +4670,8 @@ export type GymCreateWithoutSupportTicketsInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutSupportTicketsInput = {
@@ -4545,6 +4717,8 @@ export type GymUncheckedCreateWithoutSupportTicketsInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutSupportTicketsInput = {
@@ -4606,6 +4780,8 @@ export type GymUpdateWithoutSupportTicketsInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutSupportTicketsInput = {
@@ -4651,6 +4827,8 @@ export type GymUncheckedUpdateWithoutSupportTicketsInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutClassCategoriesInput = {
@@ -4696,6 +4874,8 @@ export type GymCreateWithoutClassCategoriesInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutClassCategoriesInput = {
@@ -4741,6 +4921,8 @@ export type GymUncheckedCreateWithoutClassCategoriesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutClassCategoriesInput = {
@@ -4802,6 +4984,8 @@ export type GymUpdateWithoutClassCategoriesInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutClassCategoriesInput = {
@@ -4847,6 +5031,8 @@ export type GymUncheckedUpdateWithoutClassCategoriesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutClassesInput = {
@@ -4892,6 +5078,8 @@ export type GymCreateWithoutClassesInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutClassesInput = {
@@ -4937,6 +5125,8 @@ export type GymUncheckedCreateWithoutClassesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutClassesInput = {
@@ -4998,6 +5188,8 @@ export type GymUpdateWithoutClassesInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutClassesInput = {
@@ -5043,6 +5235,8 @@ export type GymUncheckedUpdateWithoutClassesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutAttendanceInput = {
@@ -5088,6 +5282,8 @@ export type GymCreateWithoutAttendanceInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutAttendanceInput = {
@@ -5133,6 +5329,8 @@ export type GymUncheckedCreateWithoutAttendanceInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutAttendanceInput = {
@@ -5194,6 +5392,8 @@ export type GymUpdateWithoutAttendanceInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutAttendanceInput = {
@@ -5239,6 +5439,8 @@ export type GymUncheckedUpdateWithoutAttendanceInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutMigrationRequestsInput = {
@@ -5284,6 +5486,8 @@ export type GymCreateWithoutMigrationRequestsInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutMigrationRequestsInput = {
@@ -5329,6 +5533,8 @@ export type GymUncheckedCreateWithoutMigrationRequestsInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
   admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutMigrationRequestsInput = {
@@ -5390,6 +5596,8 @@ export type GymUpdateWithoutMigrationRequestsInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutMigrationRequestsInput = {
@@ -5435,6 +5643,416 @@ export type GymUncheckedUpdateWithoutMigrationRequestsInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
+}
+
+export type GymCreateWithoutEventTriggersInput = {
+  id?: string
+  slug: string
+  name: string
+  address: string
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone: string
+  description?: string | null
+  logoUrl?: string | null
+  coverImageUrl?: string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.GymStatus
+  deletedAt?: Date | string | null
+  deletedByAdminId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
+  creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
+  images?: Prisma.GymImageCreateNestedManyWithoutGymInput
+  GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
+  qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  whatsappMessages?: Prisma.WhatsAppMessageCreateNestedManyWithoutGymInput
+}
+
+export type GymUncheckedCreateWithoutEventTriggersInput = {
+  id?: string
+  slug: string
+  name: string
+  address: string
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone: string
+  description?: string | null
+  logoUrl?: string | null
+  coverImageUrl?: string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.GymStatus
+  deletedAt?: Date | string | null
+  deletedByAdminId?: string | null
+  creatorId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
+  images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
+  GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
+  qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedCreateNestedManyWithoutGymInput
+}
+
+export type GymCreateOrConnectWithoutEventTriggersInput = {
+  where: Prisma.GymWhereUniqueInput
+  create: Prisma.XOR<Prisma.GymCreateWithoutEventTriggersInput, Prisma.GymUncheckedCreateWithoutEventTriggersInput>
+}
+
+export type GymUpsertWithoutEventTriggersInput = {
+  update: Prisma.XOR<Prisma.GymUpdateWithoutEventTriggersInput, Prisma.GymUncheckedUpdateWithoutEventTriggersInput>
+  create: Prisma.XOR<Prisma.GymCreateWithoutEventTriggersInput, Prisma.GymUncheckedCreateWithoutEventTriggersInput>
+  where?: Prisma.GymWhereInput
+}
+
+export type GymUpdateToOneWithWhereWithoutEventTriggersInput = {
+  where?: Prisma.GymWhereInput
+  data: Prisma.XOR<Prisma.GymUpdateWithoutEventTriggersInput, Prisma.GymUncheckedUpdateWithoutEventTriggersInput>
+}
+
+export type GymUpdateWithoutEventTriggersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumGymStatusFieldUpdateOperationsInput | $Enums.GymStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
+  creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
+  images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
+  GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
+  qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
+}
+
+export type GymUncheckedUpdateWithoutEventTriggersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumGymStatusFieldUpdateOperationsInput | $Enums.GymStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
+  images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
+  GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
+  qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
+}
+
+export type GymCreateWithoutWhatsappMessagesInput = {
+  id?: string
+  slug: string
+  name: string
+  address: string
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone: string
+  description?: string | null
+  logoUrl?: string | null
+  coverImageUrl?: string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.GymStatus
+  deletedAt?: Date | string | null
+  deletedByAdminId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
+  creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
+  images?: Prisma.GymImageCreateNestedManyWithoutGymInput
+  GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
+  qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerCreateNestedManyWithoutGymInput
+}
+
+export type GymUncheckedCreateWithoutWhatsappMessagesInput = {
+  id?: string
+  slug: string
+  name: string
+  address: string
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone: string
+  description?: string | null
+  logoUrl?: string | null
+  coverImageUrl?: string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.GymStatus
+  deletedAt?: Date | string | null
+  deletedByAdminId?: string | null
+  creatorId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
+  images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
+  GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
+  qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+  eventTriggers?: Prisma.EventTriggerUncheckedCreateNestedManyWithoutGymInput
+}
+
+export type GymCreateOrConnectWithoutWhatsappMessagesInput = {
+  where: Prisma.GymWhereUniqueInput
+  create: Prisma.XOR<Prisma.GymCreateWithoutWhatsappMessagesInput, Prisma.GymUncheckedCreateWithoutWhatsappMessagesInput>
+}
+
+export type GymUpsertWithoutWhatsappMessagesInput = {
+  update: Prisma.XOR<Prisma.GymUpdateWithoutWhatsappMessagesInput, Prisma.GymUncheckedUpdateWithoutWhatsappMessagesInput>
+  create: Prisma.XOR<Prisma.GymCreateWithoutWhatsappMessagesInput, Prisma.GymUncheckedCreateWithoutWhatsappMessagesInput>
+  where?: Prisma.GymWhereInput
+}
+
+export type GymUpdateToOneWithWhereWithoutWhatsappMessagesInput = {
+  where?: Prisma.GymWhereInput
+  data: Prisma.XOR<Prisma.GymUpdateWithoutWhatsappMessagesInput, Prisma.GymUncheckedUpdateWithoutWhatsappMessagesInput>
+}
+
+export type GymUpdateWithoutWhatsappMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumGymStatusFieldUpdateOperationsInput | $Enums.GymStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
+  creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
+  images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
+  GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
+  qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+}
+
+export type GymUncheckedUpdateWithoutWhatsappMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumGymStatusFieldUpdateOperationsInput | $Enums.GymStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
+  images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
+  GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
+  qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateManyCreatorInput = {
@@ -5504,6 +6122,8 @@ export type GymUpdateWithoutCreatorInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutCreatorInput = {
@@ -5549,6 +6169,8 @@ export type GymUncheckedUpdateWithoutCreatorInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
   admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateManyWithoutCreatorInput = {
@@ -5618,6 +6240,8 @@ export type GymUpdateWithoutAdminsInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  eventTriggers?: Prisma.EventTriggerUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutAdminsInput = {
@@ -5663,6 +6287,8 @@ export type GymUncheckedUpdateWithoutAdminsInput = {
   staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  eventTriggers?: Prisma.EventTriggerUncheckedUpdateManyWithoutGymNestedInput
+  whatsappMessages?: Prisma.WhatsAppMessageUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateManyWithoutAdminsInput = {
@@ -5717,6 +6343,8 @@ export type GymCountOutputType = {
   supportTickets: number
   userRoles: number
   admins: number
+  eventTriggers: number
+  whatsappMessages: number
 }
 
 export type GymCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5741,6 +6369,8 @@ export type GymCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.In
   supportTickets?: boolean | GymCountOutputTypeCountSupportTicketsArgs
   userRoles?: boolean | GymCountOutputTypeCountUserRolesArgs
   admins?: boolean | GymCountOutputTypeCountAdminsArgs
+  eventTriggers?: boolean | GymCountOutputTypeCountEventTriggersArgs
+  whatsappMessages?: boolean | GymCountOutputTypeCountWhatsappMessagesArgs
 }
 
 /**
@@ -5900,6 +6530,20 @@ export type GymCountOutputTypeCountAdminsArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.AdminProfileWhereInput
 }
 
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountEventTriggersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventTriggerWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountWhatsappMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WhatsAppMessageWhereInput
+}
+
 
 export type GymSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5946,6 +6590,8 @@ export type GymSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   supportTickets?: boolean | Prisma.Gym$supportTicketsArgs<ExtArgs>
   userRoles?: boolean | Prisma.Gym$userRolesArgs<ExtArgs>
   admins?: boolean | Prisma.Gym$adminsArgs<ExtArgs>
+  eventTriggers?: boolean | Prisma.Gym$eventTriggersArgs<ExtArgs>
+  whatsappMessages?: boolean | Prisma.Gym$whatsappMessagesArgs<ExtArgs>
   _count?: boolean | Prisma.GymCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gym"]>
 
@@ -6050,6 +6696,8 @@ export type GymInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   supportTickets?: boolean | Prisma.Gym$supportTicketsArgs<ExtArgs>
   userRoles?: boolean | Prisma.Gym$userRolesArgs<ExtArgs>
   admins?: boolean | Prisma.Gym$adminsArgs<ExtArgs>
+  eventTriggers?: boolean | Prisma.Gym$eventTriggersArgs<ExtArgs>
+  whatsappMessages?: boolean | Prisma.Gym$whatsappMessagesArgs<ExtArgs>
   _count?: boolean | Prisma.GymCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GymIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6084,6 +6732,8 @@ export type $GymPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
     userRoles: Prisma.$UserRolePayload<ExtArgs>[]
     admins: Prisma.$AdminProfilePayload<ExtArgs>[]
+    eventTriggers: Prisma.$EventTriggerPayload<ExtArgs>[]
+    whatsappMessages: Prisma.$WhatsAppMessagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6524,6 +7174,8 @@ export interface Prisma__GymClient<T, Null = never, ExtArgs extends runtime.Type
   supportTickets<T extends Prisma.Gym$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userRoles<T extends Prisma.Gym$userRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$userRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   admins<T extends Prisma.Gym$adminsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$adminsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  eventTriggers<T extends Prisma.Gym$eventTriggersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$eventTriggersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventTriggerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  whatsappMessages<T extends Prisma.Gym$whatsappMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$whatsappMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WhatsAppMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7472,6 +8124,54 @@ export type Gym$adminsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.AdminProfileScalarFieldEnum | Prisma.AdminProfileScalarFieldEnum[]
+}
+
+/**
+ * Gym.eventTriggers
+ */
+export type Gym$eventTriggersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventTrigger
+   */
+  select?: Prisma.EventTriggerSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventTrigger
+   */
+  omit?: Prisma.EventTriggerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventTriggerInclude<ExtArgs> | null
+  where?: Prisma.EventTriggerWhereInput
+  orderBy?: Prisma.EventTriggerOrderByWithRelationInput | Prisma.EventTriggerOrderByWithRelationInput[]
+  cursor?: Prisma.EventTriggerWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventTriggerScalarFieldEnum | Prisma.EventTriggerScalarFieldEnum[]
+}
+
+/**
+ * Gym.whatsappMessages
+ */
+export type Gym$whatsappMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WhatsAppMessage
+   */
+  select?: Prisma.WhatsAppMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WhatsAppMessage
+   */
+  omit?: Prisma.WhatsAppMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WhatsAppMessageInclude<ExtArgs> | null
+  where?: Prisma.WhatsAppMessageWhereInput
+  orderBy?: Prisma.WhatsAppMessageOrderByWithRelationInput | Prisma.WhatsAppMessageOrderByWithRelationInput[]
+  cursor?: Prisma.WhatsAppMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WhatsAppMessageScalarFieldEnum | Prisma.WhatsAppMessageScalarFieldEnum[]
 }
 
 /**
