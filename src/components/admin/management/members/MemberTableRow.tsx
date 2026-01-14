@@ -607,18 +607,19 @@ export default function MemberTableRow({
                                     </button>
                                 )}
 
+                                {/* Send Requery - For all members */}
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        // Trigger delete member
-                                        const event = new CustomEvent('deleteMember', { detail: { memberId: member.id } });
+                                        // Trigger send requery
+                                        const event = new CustomEvent('sendRequery', { detail: { memberId: member.id } });
                                         window.dispatchEvent(event);
                                         setIsDropdownOpen(false);
                                     }}
-                                    className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-gray-700 hover:text-red-300 transition-colors duration-150 flex items-center gap-2"
+                                    className="w-full px-4 py-2 text-left text-sm text-purple-400 hover:bg-gray-700 hover:text-purple-300 transition-colors duration-150 flex items-center gap-2"
                                 >
-                                    <i className="ri-delete-bin-line"></i>
-                                    {member.inviteStatus === 'pending' ? 'Delete Invite' : 'Remove Member'}
+                                    <i className="ri-mail-send-line"></i>
+                                    Send Requery
                                 </button>
 
                                 <div className="border-t border-gray-700 my-1"></div>

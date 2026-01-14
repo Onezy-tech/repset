@@ -7,7 +7,6 @@ import { useParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { BulkMessageModal } from '../../whatsapp';
-import DeleteMemberModal from './DeleteMemberModal';
 import EditMemberModal from './EditMemberModal';
 import MemberCard from './MemberCard';
 import {
@@ -17,10 +16,10 @@ import {
   useFinancialDataErrorHandler
 } from './MemberErrorBoundary';
 import MemberTableRow from './MemberTableRow';
+import PauseMembershipModal from './PauseMembershipModal';
 import PaymentRecordingModal from './PaymentRecordingModal';
 import ResumeMembershipModal from './ResumeMembershipModal';
 import SubscriptionManagementModal from './SubscriptionManagementModal';
-import PauseMembershipModal from './PauseMembershipModal';
 
 interface Member {
   id: string;
@@ -149,8 +148,6 @@ export default function MembersDirectory({
   const [showBulkMessageModal, setShowBulkMessageModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedMemberForEdit, setSelectedMemberForEdit] = useState<Member | null>(null);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [selectedMemberForDelete, setSelectedMemberForDelete] = useState<Member | null>(null);
   const [showPauseModal, setShowPauseModal] = useState(false);
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [selectedMemberForPause, setSelectedMemberForPause] = useState<{ subscriptionId: string; memberName: string; pausedAt?: Date } | null>(null);
@@ -181,6 +178,17 @@ export default function MembersDirectory({
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to resend invitation");
+    },
+  });
+
+  // Send requery mutation
+  const sendRequeryMutation = api.gym.memberInvites.sendRequery.useMutation({
+    onSuccess: () => {
+      toast.success("Requery sent successfully via email and WhatsApp!");
+      refetchMembers();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to send requery");
     },
   });
 
@@ -609,6 +617,19 @@ export default function MembersDirectory({
       }
     };
 
+    const handleSendRequery = (event: any) => {
+      const { memberId } = event.detail;
+      const member = allMembers.find(m => m.id === memberId);
+
+      if (member && gymId) {
+        // Send requery via the API
+        sendRequeryMutation.mutate({
+          memberId: member.id,
+          gymId: gymId,
+        });
+      }
+    };
+
     const handleEditMember = (event: any) => {
       const { memberId } = event.detail;
       const member = allMembers.find(m => m.id === memberId);
@@ -618,25 +639,16 @@ export default function MembersDirectory({
       }
     };
 
-    const handleDeleteMember = (event: any) => {
-      const { memberId } = event.detail;
-      const member = allMembers.find(m => m.id === memberId);
-      if (member) {
-        setSelectedMemberForDelete(member);
-        setShowDeleteModal(true);
-      }
-    };
-
     window.addEventListener('resendInvite', handleResendInvite);
     window.addEventListener('sendInviteToQuery', handleSendInviteToQuery);
+    window.addEventListener('sendRequery', handleSendRequery);
     window.addEventListener('editMember', handleEditMember);
-    window.addEventListener('deleteMember', handleDeleteMember);
 
     return () => {
       window.removeEventListener('resendInvite', handleResendInvite);
       window.removeEventListener('sendInviteToQuery', handleSendInviteToQuery);
+      window.removeEventListener('sendRequery', handleSendRequery);
       window.removeEventListener('editMember', handleEditMember);
-      window.removeEventListener('deleteMember', handleDeleteMember);
     };
   }, [allMembers, resendInviteMutation, pendingInvitesData]);
 
@@ -644,12 +656,6 @@ export default function MembersDirectory({
     refetchMembers();
     setShowEditModal(false);
     setSelectedMemberForEdit(null);
-  };
-
-  const handleDeleteSuccess = () => {
-    refetchMembers();
-    setShowDeleteModal(false);
-    setSelectedMemberForDelete(null);
   };
 
   // Get selected members data for bulk message modal
@@ -1170,17 +1176,6 @@ export default function MembersDirectory({
             onClose={() => setShowEditModal(false)}
             onSuccess={handleEditSuccess}
             member={selectedMemberForEdit}
-            gymId={gymId}
-          />
-        )}
-
-        {/* Delete Member Modal */}
-        {selectedMemberForDelete && (
-          <DeleteMemberModal
-            isOpen={showDeleteModal}
-            onClose={() => setShowDeleteModal(false)}
-            onSuccess={handleDeleteSuccess}
-            member={selectedMemberForDelete}
             gymId={gymId}
           />
         )}
