@@ -1147,3 +1147,264 @@ Thank you for your continued membership!
     text,
   };
 };
+
+// Paused membership follow-up template
+export const pausedMembershipTemplate = (data: {
+  memberName: string;
+  planName: string;
+  gymName: string;
+  gymAddress?: string;
+  gymPhone?: string;
+  gymEmail?: string;
+  dashboardUrl?: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>Your Paused Membership - Ready to Resume? ⏸️</h2>
+    <p>Hi ${data.memberName},</p>
+    <p>We hope you're doing well! We noticed your gym membership is currently paused.</p>
+    
+    <div class="info-box">
+        <h4>📋 Membership Details</h4>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        <p><strong>Gym:</strong> ${data.gymName}</p>
+        <p><strong>Status:</strong> Paused</p>
+    </div>
+    
+    <div class="success-box">
+        <h4>🏋️ Ready to Get Back on Track?</h4>
+        <p>Whenever you're ready to resume your fitness journey, we're here for you!</p>
+        <ul>
+            <li>Resume your membership anytime</li>
+            <li>Pick up right where you left off</li>
+            <li>Our team is ready to support you</li>
+        </ul>
+    </div>
+    
+    ${data.dashboardUrl ? `
+    <p style="text-align: center;">
+        <a href="${data.dashboardUrl}" class="button">Resume Membership</a>
+    </p>
+    ` : ''}
+    
+    <div class="info-box">
+        <h4>📞 Get in Touch</h4>
+        <p>Contact us to resume your membership and we'll help you get started again!</p>
+        ${data.gymPhone ? `<p><strong>Phone:</strong> ${data.gymPhone}</p>` : ''}
+        ${data.gymEmail ? `<p><strong>Email:</strong> ${data.gymEmail}</p>` : ''}
+        ${data.gymAddress ? `<p><strong>Address:</strong> ${data.gymAddress}</p>` : ''}
+    </div>
+    
+    <p>We look forward to seeing you back at the gym soon!</p>
+    <p>Stay strong! 💪</p>
+  `;
+
+  return {
+    subject: `Your Paused Membership - Ready to Resume? - ${data.gymName}`,
+    html: getBaseTemplate(content, `Paused Membership - ${data.gymName}`),
+    text: `Hi ${data.memberName}, your gym membership (${data.planName}) at ${data.gymName} is currently paused. Ready to resume? Contact us and we'll help you get back on track! ${data.gymPhone ? `Phone: ${data.gymPhone}. ` : ''}${data.gymEmail ? `Email: ${data.gymEmail}. ` : ''}We look forward to seeing you back at the gym!`,
+  };
+};
+
+// Expired/cancelled membership follow-up template
+export const expiredMembershipTemplate = (data: {
+  memberName: string;
+  planName: string;
+  gymName: string;
+  gymAddress?: string;
+  gymPhone?: string;
+  gymEmail?: string;
+  status: 'EXPIRED' | 'CANCELLED';
+  plans?: Array<{
+    name: string;
+    price: number;
+    durationDays: number;
+  }>;
+}): EmailTemplate => {
+  const formatDuration = (days: number) => {
+    if (days >= 365) {
+      const years = Math.round(days / 365);
+      return `${years} Year${years > 1 ? 's' : ''}`;
+    } else if (days >= 30) {
+      const months = Math.round(days / 30);
+      return `${months} Month${months > 1 ? 's' : ''}`;
+    }
+    return `${days} Days`;
+  };
+
+  const content = `
+    <h2>We'd Love to Have You Back! 🎯</h2>
+    <p>Hi ${data.memberName},</p>
+    <p>We noticed your gym membership has ${data.status === 'EXPIRED' ? 'expired' : 'been cancelled'}. We miss seeing you at the gym!</p>
+    
+    <div class="warning-box">
+        <h4>⏰ Previous Membership</h4>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        <p><strong>Gym:</strong> ${data.gymName}</p>
+        <p><strong>Status:</strong> ${data.status === 'EXPIRED' ? 'Expired' : 'Cancelled'}</p>
+    </div>
+    
+    <div class="success-box">
+        <h4>💪 Ready to Restart Your Fitness Journey?</h4>
+        <p>We'd love to have you back! Our team is ready to help you achieve your fitness goals.</p>
+        <ul>
+            <li>Flexible membership plans</li>
+            <li>Expert trainers and support</li>
+            <li>State-of-the-art equipment</li>
+            <li>Special renewal offers available</li>
+        </ul>
+    </div>
+    
+    ${data.plans && data.plans.length > 0 ? `
+    <div class="info-box">
+        <h4>💳 Available Membership Plans</h4>
+        ${data.plans.map(plan => `
+            <div style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                <h5 style="margin: 0 0 10px 0; color: #007bff;">${plan.name}</h5>
+                <p style="margin: 5px 0;"><strong>₹${plan.price.toLocaleString()}</strong> - ${formatDuration(plan.durationDays)}</p>
+            </div>
+        `).join('')}
+    </div>
+    ` : ''}
+    
+    <div class="info-box">
+        <h4>📞 Contact Us to Renew</h4>
+        <p>Get in touch with us to discuss renewal options and any special offers we might have for you!</p>
+        ${data.gymPhone ? `<p><strong>Phone:</strong> ${data.gymPhone}</p>` : ''}
+        ${data.gymEmail ? `<p><strong>Email:</strong> ${data.gymEmail}</p>` : ''}
+        ${data.gymAddress ? `<p><strong>Address:</strong> ${data.gymAddress}</p>` : ''}
+    </div>
+    
+    <p>We're excited to welcome you back and support you on your fitness journey!</p>
+    <p>See you soon! 🏋️</p>
+  `;
+
+  return {
+    subject: `We'd Love to Have You Back! - ${data.gymName}`,
+    html: getBaseTemplate(content, `Membership Renewal - ${data.gymName}`),
+    text: `Hi ${data.memberName}, we noticed your gym membership (${data.planName}) at ${data.gymName} has ${data.status === 'EXPIRED' ? 'expired' : 'been cancelled'}. We'd love to have you back! Contact us to discuss renewal options and special offers. ${data.gymPhone ? `Phone: ${data.gymPhone}. ` : ''}${data.gymEmail ? `Email: ${data.gymEmail}. ` : ''}We're excited to welcome you back!`,
+  };
+};
+
+// Active membership follow-up template
+export const activeMembershipFollowUpTemplate = (data: {
+  memberName: string;
+  planName: string;
+  gymName: string;
+  gymAddress?: string;
+  gymPhone?: string;
+  gymEmail?: string;
+}): EmailTemplate => {
+  const content = `
+    <h2>We Miss You at the Gym! 💪</h2>
+    <p>Hi ${data.memberName},</p>
+    <p>We hope you're doing well! We wanted to check in and see how your fitness journey is going.</p>
+    
+    <div class="success-box">
+        <h4>✅ Your Active Membership</h4>
+        <p><strong>Plan:</strong> ${data.planName}</p>
+        <p><strong>Gym:</strong> ${data.gymName}</p>
+        <p><strong>Status:</strong> Active</p>
+    </div>
+    
+    <div class="info-box">
+        <h4>🎯 Keep Your Momentum Going!</h4>
+        <p>If you haven't visited us recently, we'd love to see you back at the gym!</p>
+        <ul>
+            <li>Your membership is active and ready to use</li>
+            <li>Our trainers are here to help you reach your goals</li>
+            <li>New classes and programs available</li>
+            <li>Community events and challenges</li>
+        </ul>
+    </div>
+    
+    <div class="info-box">
+        <h4>💡 Need Help or Have Questions?</h4>
+        <p>If you need assistance with your workout routine or have any questions, our team is here to help!</p>
+        ${data.gymPhone ? `<p><strong>Phone:</strong> ${data.gymPhone}</p>` : ''}
+        ${data.gymEmail ? `<p><strong>Email:</strong> ${data.gymEmail}</p>` : ''}
+        ${data.gymAddress ? `<p><strong>Address:</strong> ${data.gymAddress}</p>` : ''}
+    </div>
+    
+    <p>Remember, consistency is key to achieving your fitness goals. We're here to support you every step of the way!</p>
+    <p>See you at the gym! 🏋️</p>
+  `;
+
+  return {
+    subject: `We Miss You at the Gym! - ${data.gymName}`,
+    html: getBaseTemplate(content, `Check-in - ${data.gymName}`),
+    text: `Hi ${data.memberName}, we hope you're doing well! We wanted to check in on your fitness journey at ${data.gymName}. Your ${data.planName} membership is active and ready to use. If you need any assistance or have questions, we're here to help! ${data.gymPhone ? `Phone: ${data.gymPhone}. ` : ''}${data.gymEmail ? `Email: ${data.gymEmail}. ` : ''}See you at the gym!`,
+  };
+};
+
+// No subscription follow-up template
+export const noSubscriptionFollowUpTemplate = (data: {
+  memberName: string;
+  gymName: string;
+  gymAddress?: string;
+  gymPhone?: string;
+  gymEmail?: string;
+  plans?: Array<{
+    name: string;
+    price: number;
+    durationDays: number;
+    description?: string;
+  }>;
+}): EmailTemplate => {
+  const formatDuration = (days: number) => {
+    if (days >= 365) {
+      const years = Math.round(days / 365);
+      return `${years} Year${years > 1 ? 's' : ''}`;
+    } else if (days >= 30) {
+      const months = Math.round(days / 30);
+      return `${months} Month${months > 1 ? 's' : ''}`;
+    }
+    return `${days} Days`;
+  };
+
+  const content = `
+    <h2>Complete Your Gym Membership! 🎉</h2>
+    <p>Hi ${data.memberName},</p>
+    <p>We noticed you haven't started a membership with us yet. We'd love to help you begin your fitness journey!</p>
+    
+    <div class="success-box">
+        <h4>🏋️ Why Join ${data.gymName}?</h4>
+        <ul>
+            <li>State-of-the-art fitness equipment</li>
+            <li>Expert trainers and personalized guidance</li>
+            <li>Flexible membership plans</li>
+            <li>Supportive fitness community</li>
+            <li>Convenient location and hours</li>
+        </ul>
+    </div>
+    
+    ${data.plans && data.plans.length > 0 ? `
+    <div class="info-box">
+        <h4>💳 Our Membership Plans</h4>
+        ${data.plans.map(plan => `
+            <div style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                <h5 style="margin: 0 0 10px 0; color: #007bff;">${plan.name}</h5>
+                <p style="margin: 5px 0;"><strong>₹${plan.price.toLocaleString()}</strong> - ${formatDuration(plan.durationDays)}</p>
+                ${plan.description ? `<p style="margin: 5px 0; color: #666;">${plan.description}</p>` : ''}
+            </div>
+        `).join('')}
+    </div>
+    ` : ''}
+    
+    <div class="info-box">
+        <h4>📞 Get Started Today!</h4>
+        <p>Contact us to discuss our available plans and find the perfect fit for your fitness goals!</p>
+        ${data.gymPhone ? `<p><strong>Phone:</strong> ${data.gymPhone}</p>` : ''}
+        ${data.gymEmail ? `<p><strong>Email:</strong> ${data.gymEmail}</p>` : ''}
+        ${data.gymAddress ? `<p><strong>Address:</strong> ${data.gymAddress}</p>` : ''}
+    </div>
+    
+    <p>Don't wait to start your transformation! We're here to support you every step of the way.</p>
+    <p>Let's get started! 💪</p>
+  `;
+
+  return {
+    subject: `Start Your Fitness Journey at ${data.gymName}! 🎉`,
+    html: getBaseTemplate(content, `Join ${data.gymName}`),
+    text: `Hi ${data.memberName}, we'd love to help you start your fitness journey at ${data.gymName}! Contact us to discuss our available plans and find the perfect fit for you. ${data.gymPhone ? `Phone: ${data.gymPhone}. ` : ''}${data.gymEmail ? `Email: ${data.gymEmail}. ` : ''}Let's get started!`,
+  };
+};
