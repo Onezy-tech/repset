@@ -12,6 +12,12 @@ import { FinancialCalculationService } from '../financial/FinancialCalculationSe
 
 /**
  * Dashboard financial metrics
+ * 
+ * - totalRevenue: All-time captured revenue minus refunds (from all subscriptions regardless of status)
+ * - totalOutstanding: Sum of unpaid amounts across all subscriptions
+ * - totalDiscounts: Sum of all discounts given
+ * - paymentCollectionRate: Percentage of expected revenue that was collected
+ * - averageRevenuePerMember: Average revenue per subscription
  */
 export interface DashboardFinancials {
     totalRevenue: number;
@@ -60,20 +66,22 @@ export class DashboardAnalyticsService {
      * @returns Dashboard financial metrics
      */
     async calculateDashboardFinancials(gymId: string): Promise<DashboardFinancials> {
-        // Fetch all active and inactive subscriptions with payments (Requirement 16.1, 16.2)
+        // Fetch ALL subscriptions with payments for accurate total revenue calculation (Requirement 16.1, 16.2)
+        // Note: Removed status filter to include revenue from all subscriptions (expired, cancelled, etc.)
         const subscriptions = await this.prisma.gymSubscription.findMany({
             where: {
                 plan: {
                     gymId
-                },
-                status: { in: ['ACTIVE', 'INACTIVE'] }
+                }
+                // No status filter - include ALL subscriptions for accurate total revenue
             },
             include: {
                 plan: true,
                 payments: {
                     where: {
                         status: { in: ['CAPTURED', 'REFUNDED'] }, // Include both captured and refunded (Requirement 12.1, 12.2)
-                        planScope: 'GYM' // Filter by GYM scope (Requirement 12.3)
+                        planScope: 'GYM', // Filter by GYM scope (Requirement 12.3)
+                        gymSubscriptionId: { not: null } // Only payments with valid subscription (exclude orphaned/test payments)
                     }
                 }
             }

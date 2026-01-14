@@ -541,15 +541,15 @@ model GymSubscription {
   suspensionReason       String?
   cancelledAt            DateTime?
   cancellationReason     String?
-  pausedAt               DateTime?
-  pauseReason            String?
-  pauseEndDate           DateTime?
   lastStatusChange       DateTime               @default(now())
   statusChangedBy        String?
   statusChangeReason     String?
   lastPaymentDate        DateTime?
   createdAt              DateTime               @default(now())
   updatedAt              DateTime               @updatedAt
+  pausedAt               DateTime?
+  pauseReason            String?
+  pauseEndDate           DateTime?
   memberProfile          MemberProfile          @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
   plan                   GymPlan                @relation(fields: [planId], references: [id], onDelete: Cascade)
   invoices               Invoice[]              @relation("GymSubscriptionInvoices")
@@ -1029,9 +1029,9 @@ enum Timeline {
 enum SubscriptionStatus {
   ACTIVE
   INACTIVE
-  PAUSED
   CANCELLED
   EXPIRED
+  PAUSED
 }
 
 enum PlatformPlanStatus {

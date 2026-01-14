@@ -3851,15 +3851,15 @@ export const GymSubscriptionScalarFieldEnum = {
   suspensionReason: 'suspensionReason',
   cancelledAt: 'cancelledAt',
   cancellationReason: 'cancellationReason',
-  pausedAt: 'pausedAt',
-  pauseReason: 'pauseReason',
-  pauseEndDate: 'pauseEndDate',
   lastStatusChange: 'lastStatusChange',
   statusChangedBy: 'statusChangedBy',
   statusChangeReason: 'statusChangeReason',
   lastPaymentDate: 'lastPaymentDate',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  pausedAt: 'pausedAt',
+  pauseReason: 'pauseReason',
+  pauseEndDate: 'pauseEndDate'
 } as const
 
 export type GymSubscriptionScalarFieldEnum = (typeof GymSubscriptionScalarFieldEnum)[keyof typeof GymSubscriptionScalarFieldEnum]
