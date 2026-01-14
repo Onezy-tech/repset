@@ -225,9 +225,9 @@ export default function MembersPage() {
               <div className="flex items-center gap-2">
                 <div className="text-gray-400 text-sm">
                   <i className="ri-calendar-line"></i>
-                  This month
+                  Current month
                 </div>
-                <div className="text-gray-500 text-sm">revenue</div>
+                <div className="text-gray-500 text-sm">payments</div>
               </div>
             </div>
 

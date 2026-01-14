@@ -265,14 +265,8 @@ RepSet is a multi-tenant gym management system that allows gym owners to manage 
 
 ## 📚 Documentation
 
-For detailed documentation, guides, and setup instructions, see the [docs](./docs) directory:
-
-- [Getting Started](./docs/START_HERE.md) - Quick start guide
-- [Architecture Diagrams](./docs/ARCHITECTURE_DIAGRAMS.md) - System architecture overview
-- [Mobile Setup](./docs/IOS_ANDROID_SETUP.md) - iOS and Android setup guide
-- [Android Build Guide](./docs/ANDROID_BUILD_GUIDE.md) - Android build instructions
-- [Quick Commands](./docs/QUICK_COMMANDS.md) - Common development commands
-- [Documentation Index](./docs/DOCUMENTATION_INDEX.md) - Complete documentation index
+- **[DOCUMENTATION.md](./DOCUMENTATION.md)** - Complete guide (setup, development, architecture, deployment)
+- **[demo-data-seed/README.md](./demo-data-seed/README.md)** - Demo data seeding
 
 ## 🚀 Quick Start
 
@@ -284,13 +278,14 @@ npm install
 cp .env.example .env
 
 # Run database migrations
-npm run db:push
+npx prisma generate
+npx prisma db push
 
 # Start development server
 npm run dev
 ```
 
-Visit `http://localhost:3000` to see the application.
+Visit `http://localhost:3000`
 
 ---
 

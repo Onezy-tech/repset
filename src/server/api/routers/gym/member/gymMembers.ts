@@ -284,6 +284,7 @@ export const gymMembersRouter = router({
               gymId: input.gymId,
               status: 'CAPTURED',
               planScope: 'GYM',
+              gymSubscriptionId: { not: null }, // Only payments with valid subscription
               createdAt: {
                 gte: monthStart,
                 lte: monthEnd,
