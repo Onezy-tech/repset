@@ -7,7 +7,6 @@
 import { logger } from '@/lib/logger';
 import { autoSeedPlatformPlans } from '@/lib/seed/platformPlans';
 import { initializeCronJobs } from './cron/cronScheduler';
-import { startWhatsAppWorkers, stopWhatsAppWorkers } from './services/whatsapp/startWorkers';
 
 let initialized = false;
 let initializationPromise: Promise<void> | null = null;
@@ -89,32 +88,6 @@ export async function initializeServer() {
                 logger.info('⏸️  Auto-seed disabled in development (set ENABLE_AUTO_SEED=true to enable)');
             }
 
-            // Start WhatsApp background workers only in production or if explicitly enabled
-            const shouldRunWhatsAppWorkers = process.env.NODE_ENV === 'production' ||
-                process.env.ENABLE_WHATSAPP_WORKERS === 'true';
-
-            if (shouldRunWhatsAppWorkers) {
-                if (shouldLog) {
-                    logger.info('📱 Starting WhatsApp background workers...');
-                }
-                try {
-                    startWhatsAppWorkers();
-                    if (shouldLog) {
-                        logger.info('✅ WhatsApp workers started successfully');
-                    }
-                } catch (error) {
-                    if (shouldLog) {
-                        logger.error('❌ Failed to start WhatsApp workers:', {
-                            error: error instanceof Error ? error.message : 'Unknown error'
-                        });
-                    }
-                }
-            } else {
-                if (shouldLog) {
-                    logger.info('⏸️  WhatsApp workers disabled (not in production mode, set ENABLE_WHATSAPP_WORKERS=true to enable)');
-                }
-            }
-
             // Initialize other services here as needed
 
             initialized = true;
@@ -132,40 +105,7 @@ export async function initializeServer() {
     return initializationPromise;
 }
 
-// Graceful shutdown handler
-export async function shutdownServer() {
-    const shouldLog = process.env.NODE_ENV === 'production' ||
-        process.env.ENABLE_SERVER_LOGS === 'true';
-
-    if (shouldLog) {
-        logger.info('🛑 Shutting down server...');
-    }
-
-    try {
-        // Stop WhatsApp workers
-        stopWhatsAppWorkers();
-        if (shouldLog) {
-            logger.info('✅ WhatsApp workers stopped');
-        }
-    } catch (error) {
-        if (shouldLog) {
-            logger.error('❌ Error during shutdown:', error);
-        }
-    }
-}
-
 // Auto-initialize when this module is imported
 initializeServer().catch(error => {
     logger.error('Failed to initialize server on startup:', error);
-});
-
-// Handle graceful shutdown
-process.on('SIGTERM', async () => {
-    await shutdownServer();
-    process.exit(0);
-});
-
-process.on('SIGINT', async () => {
-    await shutdownServer();
-    process.exit(0);
 });

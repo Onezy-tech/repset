@@ -16,7 +16,6 @@ import {
 } from "../../../lib/utils/errorHandling";
 import { DEFAULT_RETRY_OPTIONS, withRetry } from "../../../lib/utils/retry";
 import { PlanScope } from "../../../types/types";
-import { triggerPaymentReceivedNotification, triggerSubscriptionRenewalNotification } from "../whatsapp/eventHooks";
 import { createGymStatusManagementService } from "./gymStatusManagementService";
 import { createTrialManagementService } from "./trialManagementService";
 
@@ -228,19 +227,6 @@ export class WebhookProcessorService {
                 platformSubscriptionId: platformSubscription.id,
                 paymentId: payment?.id
             });
-
-            // Trigger WhatsApp notification for subscription renewal (non-blocking)
-            if (payment && platformSubscription.adminProfile?.user?.phone) {
-                triggerSubscriptionRenewalNotification(prisma, {
-                    gymId: platformSubscription.adminProfileId, // Using adminProfileId as gymId for platform subscriptions
-                    subscriptionId: platformSubscription.id,
-                    memberId: platformSubscription.adminProfileId,
-                    recipientPhone: platformSubscription.adminProfile.user.phone,
-                }).catch((error: any) => {
-                    logger.error('Failed to trigger subscription renewal WhatsApp notification:', error);
-                    // Don't fail the webhook processing if WhatsApp notification fails
-                });
-            }
 
             return {
                 handled: true,
@@ -468,30 +454,11 @@ export class WebhookProcessorService {
                 const platformSubscription = await prisma.platformSubscription.findFirst({
                     where: {
                         razorpaySubscriptionId: payment.subscription_id
-                    },
-                    include: {
-                        adminProfile: {
-                            include: {
-                                user: true
-                            }
-                        }
                     }
                 });
 
                 if (platformSubscription) {
-                    const paymentRecord = await this.recordPaymentFromWebhook(payment, platformSubscription);
-
-                    // Trigger WhatsApp notification for payment received (non-blocking)
-                    if (paymentRecord && platformSubscription.adminProfile?.user?.phone) {
-                        triggerPaymentReceivedNotification(prisma, {
-                            gymId: platformSubscription.adminProfileId, // Using adminProfileId as gymId for platform subscriptions
-                            paymentId: paymentRecord.id,
-                            recipientPhone: platformSubscription.adminProfile.user.phone,
-                        }).catch((error: any) => {
-                            logger.error('Failed to trigger payment received WhatsApp notification:', error);
-                            // Don't fail the webhook processing if WhatsApp notification fails
-                        });
-                    }
+                    await this.recordPaymentFromWebhook(payment, platformSubscription);
                 }
             }
 
@@ -648,7 +615,7 @@ export class WebhookProcessorService {
     private async recordPaymentFromWebhook(
         payment: any,
         platformSubscription: any
-    ): Promise<any> {
+    ): Promise<void> {
         return this.executeWebhookWithRetry(async () => {
             // Check if payment already exists
             const existingPayment = await prisma.payment.findFirst({
@@ -659,7 +626,7 @@ export class WebhookProcessorService {
 
             if (existingPayment) {
                 logger.info("Payment already recorded", { paymentId: payment.id });
-                return existingPayment;
+                return;
             }
 
             // Create payment record
@@ -759,8 +726,6 @@ export class WebhookProcessorService {
                     // Don't fail the webhook processing if invoice generation fails
                 }
             }
-
-            return paymentRecord;
         }, 'record-payment', {
             paymentId: payment.id,
             subscriptionId: platformSubscription.id

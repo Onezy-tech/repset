@@ -175,11 +175,6 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
         message: string
     ): Promise<{ message: string; success?: boolean }> {
         return WhatsAppErrorHandler.withErrorHandling(async () => {
-            // Validate inputs
-            if (!apiKey || !clientId || !number || !message) {
-                throw new Error('Missing required parameters for sendMessage');
-            }
-
             // Send apiKey and clientId in the request body (matching working test)
             const requestBody = {
                 apiKey,
@@ -188,17 +183,13 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
                 message,
             };
 
-            // Debug log the request details (with masked sensitive data)
-            console.log('Preparing to send WhatsApp message:', {
-                endpoint: '/send',
-                clientId: clientId.substring(0, 8) + '...',
-                clientIdLength: clientId.length,
-                apiKeyPrefix: apiKey.substring(0, 4),
-                apiKeyLength: apiKey.length,
-                number: number.replace(/\d(?=\d{2})/g, '*'),
-                messageLength: message.length,
-                messagePreview: message.substring(0, 20) + '...'
-            });
+            // Debug log the request details
+            console.log('Sending WhatsApp message:', {
+                    clientId: clientId.substring(0, 8) + '...',
+                    number: number.replace(/\d(?=\d{2})/g, '*'),
+                    message: message.substring(0, 20) + '...'
+                }
+            );
 
             const response = await this.makeRequest('/send', {
                 method: 'POST',
@@ -271,14 +262,6 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
             ...options.headers,
         };
 
-        // Log request details (mask sensitive data)
-        console.log('WhatsApp BaaS Request:', {
-            method: options.method,
-            url: url,
-            hasBody: !!options.body,
-            bodyLength: options.body ? String(options.body).length : 0,
-        });
-
         // Create abort controller for timeout
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), this.timeout);
@@ -295,31 +278,15 @@ export class WhatsAppApiClient implements IWhatsAppApiClient {
             // Check for HTTP errors
             if (!response.ok) {
                 const errorText = await response.text();
-
-                // Log the full error response for debugging
-                console.error('WhatsApp BaaS API Error:', {
-                    status: response.status,
-                    statusText: response.statusText,
-                    url: url,
-                    method: options.method,
-                    responseBody: errorText,
-                    requestBody: options.body ? JSON.parse(String(options.body)) : null,
-                });
-
                 let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
 
                 try {
                     const errorData = JSON.parse(errorText);
                     errorMessage = errorData.message || errorData.error || errorMessage;
-
-                    // If there's more detailed error info, include it
-                    if (errorData.details) {
-                        errorMessage += ` - ${errorData.details}`;
-                    }
                 } catch {
                     // If not JSON, use the text as error message
                     if (errorText) {
-                        errorMessage = `${errorMessage} - ${errorText}`;
+                        errorMessage = errorText;
                     }
                 }
 
